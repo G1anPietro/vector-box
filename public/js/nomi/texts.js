@@ -56,6 +56,8 @@
         "nm_infinite_short": ["Senza limite di tempo", "No time limit", "Sin límite de tiempo", "Sans limite de temps", "Ohne Zeitlimit"],
         "nm_stop": ["Chiudi il giro ora", "Close the round now", "Cerrar la ronda ahora", "Clore le tour maintenant", "Runde jetzt beenden"],
         "nm_auto_note": ["Consegnato in automatico quello che avevano scritto: {p}.", "What they had typed was handed in for them: {p}.", "Se entregó automáticamente lo que habían escrito: {p}.", "Ce qu’ils avaient écrit a été rendu automatiquement : {p}.", "Was sie getippt hatten, wurde automatisch abgegeben: {p}."],
+        "nm_hud_time": ["Tempo rimasto", "Time left", "Tiempo restante", "Temps restant", "Verbleibende Zeit"],
+        "nm_hud_next": ["Prossimo giro tra", "Next round in", "Siguiente ronda en", "Prochain tour dans", "Nächste Runde in"],
         "nm_players": ["Giocatori", "Players", "Jugadores", "Joueurs", "Spieler"],
         "nm_round_of": ["Giro {n} di {m}", "Round {n} of {m}", "Ronda {n} de {m}", "Tour {n} sur {m}", "Runde {n} von {m}"],
         "nm_letter_is": ["La lettera è", "The letter is", "La letra es", "La lettre est", "Der Buchstabe ist"],

@@ -45,16 +45,28 @@ window.NomiGame = (() => {
         u.timer = setTimeout(() => { if (window.SpiaApp) window.SpiaApp.refresh(); }, Math.max(150, at - Date.now() + 250));
     }
 
-    function countdown(at, total) {
-        const left = Math.max(0, (at - Date.now()) / 1000);
-        const bar = h('div', { class: 'nm-bar', 'aria-hidden': 'true' }, h('div', { class: 'nm-bar-fill', style: `animation-duration:${total}s;animation-delay:-${Math.max(0, total - left).toFixed(2)}s` }));
-        const num = h('span', { class: 'nm-count', 'aria-live': 'off' }, String(Math.ceil(left)));
+    /** The bar fixed at the bottom of the screen during the whole match: the letter and the time left (writing time, then the wait before the next round),
+     *  so the clock is never scrolled out of sight. No time limit shows an infinity sign. */
+    function hud() {
+        const g = G();
+        let at = null, total = 0;
+        if (g.phase === 'write' && g.q && g.q.time > 0) { at = endsAt('w', g.q.left); total = g.q.time; }
+        else if (g.phase === 'review' && g.review) { at = endsAt('r', g.review.next_left || 0); total = 35; }
+        const inf = g.phase === 'write' && g.q && g.q.time === 0;
+        const secs = () => (at === null ? 0 : Math.max(0, (at - Date.now()) / 1000));
+        const num = h('span', { class: 'nm-hud-n' }, inf ? '∞' : String(Math.ceil(secs())));
+        const left = secs();
+        const bar = at === null ? null : h('div', { class: 'nm-hud-bar', 'aria-hidden': 'true' }, h('div', { class: 'nm-hud-fill', style: `animation-duration:${total}s;animation-delay:-${Math.max(0, total - left).toFixed(2)}s` }));
+        const box = h('div', { class: 'nm-hud' + (g.phase === 'review' ? ' wait' : ''), role: 'timer', 'aria-label': t(g.phase === 'review' ? 'nm_hud_next' : 'nm_hud_time') },
+            h('span', { class: 'nm-hud-letter', 'aria-hidden': 'true' }, g.letter || ''), bar || h('div', { class: 'nm-hud-bar', 'aria-hidden': 'true' }), num);
         clearInterval(ticker);
-        ticker = setInterval(() => {
+        if (at !== null) ticker = setInterval(() => {
             if (!num.isConnected) { clearInterval(ticker); return; }
-            num.textContent = String(Math.max(0, Math.ceil((at - Date.now()) / 1000)));
+            const s = Math.ceil(secs());
+            num.textContent = String(s);
+            box.classList.toggle('urgent', s <= 10 && g.phase === 'write');
         }, 250);
-        return h('div', { class: 'nm-clock' }, bar, num);
+        return box;
     }
 
     /** Lower case, no accents, letters and digits only, without a leading article: the same rule as the server (nomi_lib.php), for the soft warning. */
@@ -135,7 +147,7 @@ window.NomiGame = (() => {
         if (!inf) refreshAt(at);
         clearTimeout(flushT);
         if (!inf) flushT = setTimeout(saveDraft, Math.max(0, at - Date.now() - 600));   // just before the end, so the last words are not lost
-        const clock = inf ? h('p', { class: 'nm-inf', role: 'status' }, t('nm_infinite')) : countdown(at, q.time);
+        const clock = inf ? h('p', { class: 'nm-inf', role: 'status' }, t('nm_infinite')) : null;   // the time left is in the bar fixed at the bottom (hud)
         const title = t('nm_round_of', { n: g.round, m: g.rounds });
         const cats = g.rules.cats;
         if (todo.length) {
@@ -238,7 +250,8 @@ window.NomiGame = (() => {
             stage(),
             g.phase === 'write' && g.q ? writeView() : reviewView(),
             C.section(t('nm_feed_title'), feed()),
-            hostPanel());
+            hostPanel(),
+            hud());
     }
 
     function resultCard() {

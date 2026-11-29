@@ -68,8 +68,8 @@ body {
     border: 2px solid var(--navy); border-radius: 6px; overflow: hidden;
 }
 .nm-card::before { content: ""; position: absolute; left: 24px; top: 0; bottom: 0; width: 2px; background: var(--margin); }
-.nm-lead { font: 800 clamp(18px, 5vw, 24px)/1.2 var(--hand); color: var(--navy); }
-.nm-letter { font: 800 clamp(96px, 34vw, 150px)/0.9 var(--hand); color: var(--navy); background: linear-gradient(transparent 62%, var(--marker) 62% 92%, transparent 92%); padding: 0 12px; animation: nm-pop 0.35s ease-out; }
+.nm-lead { min-width: 0; font: 800 clamp(18px, 5vw, 24px)/1.2 var(--hand); color: var(--navy); }
+.nm-letter { flex: none; font: 800 clamp(72px, 28vw, 150px)/0.9 var(--hand); color: var(--navy); background: linear-gradient(transparent 62%, var(--marker) 62% 92%, transparent 92%); padding: 0 12px; animation: nm-pop 0.35s ease-out; }
 @keyframes nm-pop { from { transform: rotate(-8deg) scale(0.7); opacity: 0; } to { transform: none; opacity: 1; } }
 .nm-who { text-align: center; font-weight: 800; margin: 0; }
 .nm-cut { margin: 0; padding: 8px 12px; text-align: center; font-weight: 800; background: var(--marker); color: var(--navy); border: 2px solid var(--navy); border-radius: 6px; }
@@ -90,11 +90,11 @@ body {
 .nm-cat { padding: 10px 12px; border: 2px solid var(--navy); border-radius: 8px; background: #fff; }
 .nm-cat-h { margin: 0 0 6px; font: 800 17px/1.2 var(--hand); text-transform: uppercase; letter-spacing: 0.06em; color: var(--navy); }
 .nm-answers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.nm-ans { display: grid; grid-template-columns: minmax(70px, 28%) minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--rule); }
-.nm-ans-by { font-weight: 800; overflow-wrap: anywhere; font-size: 15px; }
-.nm-ans-text { font: 700 19px/1.25 var(--hand); overflow-wrap: anywhere; }
-.nm-ans-pts { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.nm-ans .btn { grid-column: 1 / -1; justify-self: end; }
+.nm-ans { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "by pts" "text text" "btn btn"; gap: 2px 10px; align-items: baseline; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--rule); }
+.nm-ans-by { grid-area: by; font-weight: 800; overflow-wrap: anywhere; font-size: 15px; }
+.nm-ans-text { grid-area: text; font: 700 19px/1.25 var(--hand); overflow-wrap: anywhere; min-width: 0; }
+.nm-ans-pts { grid-area: pts; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.nm-ans .btn { grid-area: btn; justify-self: end; margin-top: 4px; }
 .nm-ans.solo { background: var(--marker); border-color: var(--navy); }
 .nm-ans.unique { background: #e3f1da; }
 .nm-ans.shared { background: var(--sheet); }
@@ -127,7 +127,19 @@ body {
 .nm-stand-name { flex: 1; min-width: 0; font-size: 19px; overflow-wrap: anywhere; }
 .nm-stand-n { flex: none; font-size: 15px; text-align: right; font-weight: 700; }
 
+/* the bar fixed at the bottom: letter, time left, number (navy on cream, yellow bar; red in the last 10 seconds) */
+.nm { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+.nm-hud { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; display: flex; align-items: center; gap: 12px; padding: 8px calc(14px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); background: var(--navy); color: #ffe9a8; border-top: 3px solid var(--margin); box-shadow: 0 -4px 14px rgba(27, 42, 82, 0.25); }
+.nm-hud-letter { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: var(--marker); color: var(--navy); font: 800 26px/1 var(--hand); }
+.nm-hud-bar { flex: 1; height: 12px; border-radius: 6px; background: rgba(255, 233, 168, 0.25); overflow: hidden; }
+.nm-hud-fill { height: 100%; background: var(--marker); transform-origin: left; animation: nm-drain linear forwards; }
+.nm-hud.urgent { background: #8f1d33; border-top-color: var(--marker); }
+.nm-hud.urgent .nm-hud-n { animation: nm-beat 1s ease-in-out infinite; }
+.nm-hud.wait .nm-hud-fill { background: #9fc0ff; }
+.nm-hud-n { flex: none; min-width: 2.2ch; text-align: right; font: 800 30px/1 var(--type); font-variant-numeric: tabular-nums; }
+@keyframes nm-beat { 50% { transform: scale(1.15); } }
 @media (prefers-reduced-motion: reduce) {
+    .nm-hud.urgent .nm-hud-n { animation: none; }
     .nm-flash, .nm-letter { animation: none; } .nm-bar-fill { animation-duration: 0.001s !important; }
 }
 
