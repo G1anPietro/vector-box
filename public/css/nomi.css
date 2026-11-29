@@ -103,6 +103,9 @@ body {
 .nm-ans.none .nm-ans-text { color: var(--faded); }
 .nm-ans.me .nm-ans-by { text-decoration: underline; text-decoration-thickness: 2px; }
 .nm-next { text-align: center; }
+.nm-inf { margin: 0; text-align: center; font: 800 18px/1.3 var(--hand); color: var(--navy); }
+.nm-auto { margin: 0; text-align: center; font-weight: 700; }
+.nm-stop { width: 100%; }
 .nm-flag { font-weight: 700; color: var(--stamp); }
 .nm-flag.unknown { color: var(--faded); }
 

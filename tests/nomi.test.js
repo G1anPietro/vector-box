@@ -47,7 +47,7 @@ const forceLetter = (r, letter) => {   // swap with the letter's place so the le
     if (k >= 0) g.letters[k] = g.letters[g.round - 1];
     g.q.letter = letter; g.letters[g.round - 1] = letter; r.setGame(g);
 };
-const expire = (r) => { const g = r.game(); g.q.deadline = Date.now() / 1000 - 1; r.setGame(g); };
+const expire = (r) => { const g = r.game(); g.q.deadline = Date.now() / 1000 - 5; r.setGame(g); };
 const cell = (review, cat, p) => review.cats.find((c) => c.cat === cat).answers.find((a) => a.p === p);
 
 test('settings are cleaned (categories in order, at least two, no strangers); two players are enough', async () => {
@@ -208,6 +208,72 @@ test('word marks: a word of another category or unknown in a closed category is 
     assert.equal(cell(rv, 'name', p1).flag, '', 'names are an open list: no mark');
     assert.equal(cell(rv, 'color', p2).flag, '');
     assert.equal(cell(rv, 'food', p2).pts, 10, 'the mark never changes the points');
+});
+
+test('no time limit: no deadline and no 10-second cut; the round ends when everybody hands in or the host closes it', async () => {
+    const r = await room({ cats: ['name', 'city'], time: 0 }, 3);
+    assert.equal((await r.a.state()).settings.time, 0);
+    await r.a.post({ action: 'start' });
+    forceLetter(r, 'M');
+    let P = (await r.a.state()).nomi;
+    assert.deepEqual([P.q.time, P.q.left], [0, null]);
+    assert.equal(r.game().q.deadline, null);
+    await submit(r, 1, ['Marco', 'Milano']);
+    assert.ok(!r.game().events.some((e) => e.t === 'cut'), 'nobody is rushed');
+    const g = r.game(); g.q.started = 1; r.setGame(g);   // a long time passes
+    assert.equal((await r.a.state()).nomi.phase, 'write', 'still open after any time');
+    assert.equal((await r.phones[1].post({ action: 'stop' })).status, 403, 'only the host closes it');
+    assert.equal((await r.a.post({ action: 'stop' })).json.success, true);
+    assert.equal((await r.a.state()).nomi.phase, 'review');
+    assert.equal((await r.a.post({ action: 'stop' })).json.error, 'not_now');
+    await r.a.post({ action: 'next' });
+    await submit(r, 1, ['Mario', 'Modena']); await submit(r, 2, ['Marta', 'Milano']); await submit(r, 3, ['Mia', 'Matera']);
+    assert.equal((await r.a.state()).nomi.phase, 'review', 'everybody handed in');
+});
+
+test('drafts: what is typed but not handed in is handed in when the time is up; late or foreign drafts are refused', async () => {
+    const r = await room({ cats: ['name', 'city'], time: 60 }, 3);
+    await r.a.post({ action: 'start' });
+    forceLetter(r, 'M');
+    const draft = (who, answers) => r.phones[who - 1].post({ action: 'draft', player_id: r.id['P' + who], answers });
+    assert.equal((await draft(1, ['Marco'])).json.error, 'bad_text', 'one box per category');
+    assert.equal((await draft(1, ['Marco', 'Milano'])).json.success, true);
+    assert.equal((await draft(2, ['', ''])).json.success, true, 'an empty draft is fine');
+    assert.equal((await r.a.post({ action: 'draft', player_id: r.id.P2, answers: ['a', 'b'] })).status, 403, 'not your player');
+    assert.deepEqual((await r.a.state()).nomi.me[0].draft, ['Marco', 'Milano'], 'my own draft comes back (a reload does not lose it)');
+    assert.ok(!JSON.stringify(await r.phones[1].state()).includes('Marco'), 'nobody else sees a draft');
+    await draft(1, ['Marcello', 'Milano']);   // typing goes on
+    await submit(r, 3, ['Mia', 'Modena']);   // P3 hands in properly; P1 and P2 do not
+    const g = r.game(); g.q.deadline = Date.now() / 1000 - 5; r.setGame(g);
+    const P = (await r.a.state()).nomi;
+    assert.equal(P.phase, 'review');
+    assert.equal(cell(P.review, 'name', r.id.P1).text, 'Marcello', 'the last draft was handed in');
+    assert.deepEqual(P.review.auto, [r.id.P1], 'only who had typed something; the empty draft of P2 is not');
+    assert.equal(cell(P.review, 'name', r.id.P2).kind, 'none');
+    assert.equal((await draft(1, ['x', 'y'])).json.error, 'not_now', 'no drafts after the review started');
+    // a draft that arrives a second after the deadline still counts (slow phones); three seconds late it does not
+    await r.a.post({ action: 'next' });
+    forceLetter(r, 'B');
+    let g2 = r.game(); g2.q.deadline = Date.now() / 1000 - 1; r.setGame(g2);
+    assert.equal((await draft(1, ['Bruno', 'Bari'])).json.success, true);
+    assert.equal((await r.a.state()).nomi.phase, 'write', 'a second after the deadline the round is still open (grace)');
+    g2 = r.game(); g2.q.deadline = Date.now() / 1000 - 5; r.setGame(g2);
+    assert.equal((await r.a.state()).nomi.phase, 'review');
+    assert.equal(cell((await r.a.state()).nomi.review, 'name', r.id.P1).text, 'Bruno', 'the late draft was kept');
+});
+
+test('the admin secret: an improbable word for a category and a letter, for admins only', async () => {
+    const admin = await makeAdmin(site, 'rare_admin');
+    const get = (c, q) => c.get('/api/spia.php?action=nomi_rare&' + q);
+    for (const [cat, letter] of [['animal', 'C'], ['food', 'P'], ['city', 'M'], ['name', 'S']]) {
+        const w = (await get(admin, `cat=${cat}&letter=${letter}&lang=it`)).json.word;
+        assert.ok(w && w[0].toUpperCase() === letter, `${cat} ${letter}: ${w}`);
+    }
+    assert.ok((await get(admin, 'cat=animal&letter=C&lang=en')).json.word, 'English too');
+    assert.equal((await get(admin, 'cat=bogus&letter=C')).status, 400);
+    assert.equal((await get(admin, 'cat=animal&letter=%3B')).status, 400);
+    assert.notEqual((await get(await new Client(site).init(), 'cat=animal&letter=C')).status, 200, 'not for everybody');
+    assert.match((await admin.get('/api/spia.php?action=ext')).text, /nm-rare/, 'the button is in the admin-only script');
 });
 
 test('translations: the five languages have the same keys and placeholders, every key the game uses exists, help and intro are complete', () => {

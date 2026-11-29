@@ -8,6 +8,8 @@ window.NomiGame = (() => {
     'use strict';
     let C = null;
     let ticker = null;
+    let writing = null;       // the sheet being written on this phone: {pid, collect()}, so the draft can be saved
+    let draftT = 0, flushT = 0;
     const MAX = 30;
     const ALL = ['name', 'thing', 'city', 'animal', 'job', 'film', 'color', 'food'];
 
@@ -115,11 +117,25 @@ window.NomiGame = (() => {
             h('span', { class: 'nm-letter', 'aria-label': g.letter }, g.letter));
     }
 
+    /** What is typed so far goes to the server (not as the sheet): when the time runs out it is handed in for the player. */
+    function saveDraft() {
+        if (!writing || !window.SpiaApp) return;
+        window.SpiaApp.api('POST', { action: 'draft', player_id: writing.pid, answers: writing.collect() }).catch(() => { /* the next key tries again */ });
+    }
+    window.addEventListener('pagehide', saveDraft);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) saveDraft(); });
+
+    const stopBtn = () => (isHost() ? h('button', { class: 'btn ghost nm-stop', onclick: () => C.run('stop') }, t('nm_stop')) : null);
+
     function writeView() {
         const g = G(), q = g.q;
         const todo = g.me.filter((m) => m.active && !m.sent);
-        const at = endsAt('w', q.left);
-        refreshAt(at);
+        const inf = q.time === 0;   // no time limit: the round ends when everybody has handed in (or the host closes it)
+        const at = inf ? 0 : endsAt('w', q.left);
+        if (!inf) refreshAt(at);
+        clearTimeout(flushT);
+        if (!inf) flushT = setTimeout(saveDraft, Math.max(0, at - Date.now() - 600));   // just before the end, so the last words are not lost
+        const clock = inf ? h('p', { class: 'nm-inf', role: 'status' }, t('nm_infinite')) : countdown(at, q.time);
         const title = t('nm_round_of', { n: g.round, m: g.rounds });
         const cats = g.rules.cats;
         if (todo.length) {
@@ -133,28 +149,33 @@ window.NomiGame = (() => {
                 const answers = cats.map((c, i) => { const el = document.getElementById(idOf(i)); return el ? el.value : ''; });
                 C.vibrate(25);
                 const r = await C.run('submit', { player_id: m.player_id, answers });
-                if (r) { C.ui.passed = null; cats.forEach((c, i) => { const el = document.getElementById(idOf(i)); if (el) el.value = ''; }); }
+                if (r) { writing = null; C.ui.passed = null; cats.forEach((c, i) => { const el = document.getElementById(idOf(i)); if (el) el.value = ''; }); }
             };
+            writing = { pid: m.player_id, collect: () => cats.map((c, i) => { const el = document.getElementById(idOf(i)); return el ? el.value : ''; }) };
             const check = (i) => () => {
+                clearTimeout(draftT); draftT = setTimeout(saveDraft, 800);
                 const el = document.getElementById(idOf(i)), note = document.getElementById(idOf(i) + '-note');
                 if (!el || !note) return;
                 const bad = !startsOk(el.value, g.letter);
                 el.classList.toggle('bad', bad);
                 note.textContent = bad ? t('nm_wrong_letter', { l: g.letter }) : '';
             };
-            return C.section(title, countdown(at, q.time), card(),
+            return C.section(title, clock, card(),
                 q.cut ? h('p', { class: 'nm-cut', role: 'status' }, t('nm_cut_view')) : null,
                 shared ? h('p', { class: 'nm-who' }, t('nm_writing', { p: name(m.player_id) })) : null,
                 h('div', { class: 'nm-sheet' }, cats.map((c, i) => h('div', { class: 'nm-field' },
                     h('label', { class: 'nm-label', for: idOf(i) }, catName(c)),
-                    h('input', { id: idOf(i), class: 'nm-input', type: 'text', maxlength: String(MAX), placeholder: t('nm_with_letter', { l: g.letter }), autocomplete: 'off', autocapitalize: 'sentences', spellcheck: 'false', 'aria-describedby': idOf(i) + '-note', oninput: check(i) }),
+                    h('input', { id: idOf(i), class: 'nm-input', type: 'text', maxlength: String(MAX), value: (m.draft && m.draft[i]) || '', placeholder: t('nm_with_letter', { l: g.letter }), autocomplete: 'off', autocapitalize: 'sentences', spellcheck: 'false', 'aria-describedby': idOf(i) + '-note', oninput: check(i) }),
                     h('p', { id: idOf(i) + '-note', class: 'nm-note small' }, '')))),
-                h('button', { class: 'btn primary big nm-send', onclick: send }, t('nm_send')));
+                h('button', { class: 'btn primary big nm-send', onclick: send }, t('nm_send')),
+                stopBtn());
         }
+        writing = null;
         const out = !g.me.some((m) => m.active);
-        return C.section(title, countdown(at, q.time), card(),
+        return C.section(title, clock, card(),
             q.cut ? h('p', { class: 'nm-cut', role: 'status' }, t('nm_cut_view')) : null,
-            h('p', { class: 'nm-wait' }, out ? t('nm_gone') : t('nm_wait_write', { n: g.sent.length, m: g.active.length })));
+            h('p', { class: 'nm-wait' }, out ? t('nm_gone') : t('nm_wait_write', { n: g.sent.length, m: g.active.length })),
+            stopBtn());
     }
 
     const KIND = { solo: 'nm_k_solo', unique: 'nm_k_unique', shared: 'nm_k_shared', wrong: 'nm_k_wrong', cancelled: 'nm_k_cancelled', none: 'nm_k_none' };
@@ -184,6 +205,7 @@ window.NomiGame = (() => {
                     h('span', { class: 'nm-ans-by' }, name(id)),
                     h('span', { class: 'nm-ans-text' }, ''),
                     h('span', { class: 'nm-ans-pts' }, h('b', null, '+' + (r.round[id] || 0))))))),
+            r.auto && r.auto.length ? h('p', { class: 'nm-auto small' }, t('nm_auto_note', { p: r.auto.map(name).join(', ') })) : null,
             h('p', { class: 'nm-next muted small' }, t(r.last ? 'nm_results_in' : 'nm_next_in'), ' ', h('b', { class: 'nm-count' }, String(Math.ceil(Math.max(0, (at - Date.now()) / 1000))))),
             host ? h('button', { class: 'btn ghost', onclick: () => C.run('next') }, t(r.last ? 'nm_see_results' : 'nm_next')) : null);
     }
@@ -212,7 +234,7 @@ window.NomiGame = (() => {
         return h('div', { class: 'stack nm' },
             !C.netOk ? h('div', { class: 'banner warn' }, t('connection_lost')) : null,
             flash.length ? h('div', { class: 'nm-flash', role: 'status' }, flash.map((e) => h('div', null, evText(e)))) : null,
-            h('div', { class: 'nm-top' }, h('span', null, t('nm_round_of', { n: g.round, m: g.rounds })), h('span', null, t('nm_seconds_n', { n: g.rules.time }))),
+            h('div', { class: 'nm-top' }, h('span', null, t('nm_round_of', { n: g.round, m: g.rounds })), h('span', null, g.rules.time === 0 ? '∞' : t('nm_seconds_n', { n: g.rules.time }))),
             stage(),
             g.phase === 'write' && g.q ? writeView() : reviewView(),
             C.section(t('nm_feed_title'), feed()),
@@ -233,7 +255,7 @@ window.NomiGame = (() => {
 
     function summary() {
         const s = C.state.settings;
-        const chips = [t('nm_rounds_n', { n: s.rounds }), t('nm_seconds_n', { n: s.time }), t('nm_sum_cats', { n: s.cats.length }), s.bots ? t('nm_sum_bots', { n: s.bots }) : null, s.family ? t('nm_sum_family') : null].filter(Boolean);
+        const chips = [t('nm_rounds_n', { n: s.rounds }), s.time === 0 ? t('nm_infinite_short') : t('nm_seconds_n', { n: s.time }), t('nm_sum_cats', { n: s.cats.length }), s.bots ? t('nm_sum_bots', { n: s.bots }) : null, s.family ? t('nm_sum_family') : null].filter(Boolean);
         return h('div', { class: 'chips' }, chips.map((c) => h('span', { class: 'chip soft' }, c)));
     }
 
@@ -254,7 +276,7 @@ window.NomiGame = (() => {
                 }, catName(c))))),
             h('div', { class: 'set-row' },
                 h('div', { class: 'set-text' }, h('span', { class: 'set-title' }, t('nm_set_time')), h('span', { class: 'set-desc' }, t('nm_set_time_d'))),
-                choice('time', [60, 90, 120], t('nm_set_time'), (v) => t('nm_seconds_n', { n: v }))),
+                choice('time', [0, 60, 90, 120], t('nm_set_time'), (v) => (v === 0 ? '∞' : t('nm_seconds_n', { n: v })))),
             h('div', { class: 'set-row' },
                 h('div', { class: 'set-text' }, h('span', { class: 'set-title' }, t('nm_set_rounds')), h('span', { class: 'set-desc' }, t('nm_set_rounds_d'))),
                 choice('rounds', [3, 5, 8], t('nm_set_rounds'), (v) => t('nm_rounds_n', { n: v }))),

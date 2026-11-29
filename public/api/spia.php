@@ -120,6 +120,12 @@ try {
             readfile(dirname(__DIR__, 2) . '/lib/spia-admin.js');
             exit;
         }
+        if ($action === 'nomi_rare') {   // admin only (the secret button of "Names, things, cities", see lib/spia-admin.js): an improbable word for a category and a letter
+            if (!$isAdmin) spiaUnknown();
+            $cat = (string)($_GET['cat'] ?? ''); $letter = strtoupper((string)($_GET['letter'] ?? ''));
+            if (!in_array($cat, NOMI_CATS, true) || !preg_match('/^[A-Z]$/', $letter)) spiaFail('bad_request', 400);
+            jsonResponse(['success' => true, 'word' => nomiRareWord($cat, $letter, (string)($_GET['lang'] ?? 'it'))]);
+        }
         if ($action !== 'state') spiaUnknown();
 
         // check the phone BEFORE taking the write lock: anonymous polls must not queue behind the chat and poker writes

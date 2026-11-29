@@ -17,6 +17,7 @@ const NOMI_MIN_PLAYERS = 2;
 const NOMI_MAX_LEN = 30;
 const NOMI_REVIEW_SECONDS = 35;
 const NOMI_CUT_SECONDS = 10;
+const NOMI_GRACE = 1.5;   // seconds after the deadline before the round closes: the last draft and sheet from slow phones still land
 
 function nomiDefaultSettings(): array {
     return ['cats' => NOMI_CATS, 'time' => 90, 'rounds' => 5, 'family' => true, 'bots' => 0, 'lang' => 'it'];
@@ -28,7 +29,7 @@ function nomiSanitizeSettings(array $in, array $base): array {
         $cats = array_values(array_filter(NOMI_CATS, fn($c) => in_array($c, $in['cats'], true)));   // canonical order, no strangers, no repeats
         if (count($cats) >= 2) $s['cats'] = $cats;
     }
-    if (isset($in['time']) && in_array($in['time'], [60, 90, 120], true)) $s['time'] = $in['time'];
+    if (isset($in['time']) && in_array($in['time'], [0, 60, 90, 120], true)) $s['time'] = $in['time'];
     if (isset($in['rounds']) && in_array($in['rounds'], [3, 5, 8], true)) $s['rounds'] = $in['rounds'];
     if (isset($in['bots']) && in_array($in['bots'], [0, 1, 2, 3], true)) $s['bots'] = $in['bots'];
     if (isset($in['lang']) && in_array($in['lang'], ['it', 'en'], true)) $s['lang'] = $in['lang'];
@@ -107,6 +108,17 @@ function nomiFlag(string $cat, string $text, string $lang): string {
         foreach ($forms as $f) if (isset($words[$other]['set'][$f])) return 'other';
     }
     return 'unknown';
+}
+
+/** For the admin's secret button: an improbable word for a category that starts with the letter (one of the longest in the list, which few people would write). */
+function nomiRareWord(string $cat, string $letter, string $lang): string {
+    $words = nomiWords($lang === 'en' ? 'en' : 'it');
+    $fit = array_values(array_filter($words[$cat]['list'] ?? [], fn($w) => nomiValid($w, $letter)));
+    if (!$fit) return '';
+    usort($fit, fn($a, $b) => strlen($b) <=> strlen($a));
+    $top = array_slice($fit, 0, max(1, (int)ceil(count($fit) / 3)));
+    $w = $top[random_int(0, count($top) - 1)];
+    return mb_strtoupper(mb_substr($w, 0, 1)) . mb_substr($w, 1);
 }
 
 /** What a computer player writes this round: a random known word that starts with the letter for most categories (it sometimes does not know one). */
@@ -194,7 +206,9 @@ function nomiEnd(array &$g, string $reason): void {
 function nomiStartRound(array &$g, ?float $now = null): void {
     $now = $now ?? microtime(true);
     $time = (int)$g['rules']['time'];
-    $g['q'] = ['letter' => $g['letters'][$g['round'] - 1], 'started' => $now, 'deadline' => $now + $time, 'time' => $time, 'cut' => false];
+    // time 0 = no limit: no deadline, no 10-second cut; the round ends when everybody has handed in (or the host closes it)
+    $g['q'] = ['letter' => $g['letters'][$g['round'] - 1], 'started' => $now, 'deadline' => $time > 0 ? $now + $time : null, 'time' => $time, 'cut' => false];
+    $g['drafts'] = []; $g['auto'] = [];
     $g['answers'] = []; $g['rejects'] = []; $g['review'] = null;
     foreach ($g['bots'] ?? [] as $b) $g['answers'][(string)$b] = nomiBotSheet($g['rules'], $g['q']['letter']);   // the computers hand in at once
     $g['phase'] = 'write';
@@ -217,6 +231,14 @@ function nomiFinishRound(array &$g, ?float $now = null): void {
 
 function nomiStartReview(array &$g, ?float $now = null): void {
     $now = $now ?? microtime(true);
+    // what a player typed but did not hand in is handed in for them (the drafts are saved while they write)
+    foreach (nomiActive($g) as $p) {
+        $k = (string)$p;
+        if (isset($g['answers'][$k]) || empty($g['drafts'][$k])) continue;
+        if (count(array_filter($g['drafts'][$k], fn($x) => $x !== '')) === 0) continue;
+        $g['answers'][$k] = $g['drafts'][$k];
+        $g['auto'][] = $p;
+    }
     $g['phase'] = 'review';
     $g['review'] = ['next_at' => $now + NOMI_REVIEW_SECONDS, 'last' => $g['round'] >= count($g['letters'])];
 }
@@ -227,7 +249,7 @@ function nomiTick(array &$g, ?float $now = null): bool {
     $now = $now ?? microtime(true);
     if ($g['phase'] === 'write') {
         $all = !array_filter(nomiActive($g), fn($p) => !isset($g['answers'][(string)$p]));
-        if ($now >= $g['q']['deadline'] || $all) { nomiStartReview($g, $now); return true; }
+        if (($g['q']['deadline'] !== null && $now >= $g['q']['deadline'] + NOMI_GRACE) || $all) { nomiStartReview($g, $now); return true; }
     } elseif ($g['phase'] === 'review' && $now >= $g['review']['next_at']) {
         nomiFinishRound($g, $now);
         return true;
@@ -268,14 +290,29 @@ function nomiPlayerLeft(array &$g, int $pid, string $ev = 'left'): void {
 /** Room actions for the game. Returns true (handled), null (not one of its actions) or an error code. */
 function nomiHandle(PDO $db, array $room, array $device, bool $isHost, array $in, string $action) {
     $g = nomiLoad($db, (int)$room['id']);
-    if ($g && nomiTick($g)) nomiSave($db, (int)$room['id'], $g);
-    $playing = $g && $g['status'] === 'play';
     $own = function ($pid) use ($db, $device): ?int {
         $st = $db->prepare('SELECT id FROM spia_players WHERE id = :id AND device_id = :d AND removed = 0');
         $st->execute([':id' => (int)$pid, ':d' => $device['id']]);
         $id = $st->fetchColumn();
         return $id === false ? null : (int)$id;
     };
+    if ($action === 'draft') {   // what a player has typed so far, saved while they write; it is handed in for them when the time is up (3 seconds of grace)
+        if (!$g || $g['status'] !== 'play' || $g['phase'] !== 'write') return 'not_now';
+        $pid = $own($in['player_id'] ?? 0);
+        if ($pid === null) return 'not_your_player';
+        if (!in_array($pid, nomiActive($g), true)) return 'you_are_out';
+        $dl = $g['q']['deadline'];
+        if (!isset($g['answers'][(string)$pid]) && ($dl === null || microtime(true) <= $dl + 3)) {
+            $raw = $in['answers'] ?? null; $n = count($g['rules']['cats']);
+            if (!is_array($raw) || count($raw) !== $n) return 'bad_text';
+            $g['drafts'][(string)$pid] = array_map(fn($a) => nomiCleanAnswer($a, !empty($g['rules']['family'])) ?? '', array_values($raw));
+            nomiTick($g);
+            nomiSave($db, (int)$room['id'], $g);
+        }
+        return true;
+    }
+    if ($g && nomiTick($g)) nomiSave($db, (int)$room['id'], $g);
+    $playing = $g && $g['status'] === 'play';
 
     switch ($action) {
         case 'settings':
@@ -291,6 +328,11 @@ function nomiHandle(PDO $db, array $room, array $device, bool $isHost, array $in
             if (!$isHost) return 'host_only';
             if (!$playing) return 'no_round';
             nomiEnd($g, 'host_ended');
+            break;
+        case 'stop':   // the host closes the writing now (what people typed is handed in for them)
+            if (!$isHost) return 'host_only';
+            if (!$playing || $g['phase'] !== 'write') return 'not_now';
+            nomiStartReview($g);
             break;
         case 'next':
             if (!$isHost) return 'host_only';
@@ -320,7 +362,7 @@ function nomiHandle(PDO $db, array $room, array $device, bool $isHost, array $in
             if ($pid === null) return 'not_your_player';
             if (!in_array($pid, nomiActive($g), true)) return 'you_are_out';
             if (isset($g['answers'][(string)$pid])) return 'already_wrote';
-            if (microtime(true) > $g['q']['deadline'] + 0.5) return 'not_now';
+            if ($g['q']['deadline'] !== null && microtime(true) > $g['q']['deadline'] + NOMI_GRACE) return 'not_now';
             $raw = $in['answers'] ?? null;
             $n = count($g['rules']['cats']);
             if (!is_array($raw) || count($raw) !== $n) return 'bad_text';
@@ -331,7 +373,7 @@ function nomiHandle(PDO $db, array $room, array $device, bool $isHost, array $in
                 $clean[] = $c;
             }
             $g['answers'][(string)$pid] = $clean;
-            if (!in_array('', $clean, true) && !$g['q']['cut']) {   // the first complete sheet: the others have 10 seconds left
+            if (!in_array('', $clean, true) && !$g['q']['cut'] && $g['q']['deadline'] !== null) {   // the first complete sheet: the others have 10 seconds left
                 $g['q']['cut'] = true;
                 $g['q']['deadline'] = min($g['q']['deadline'], microtime(true) + NOMI_CUT_SECONDS);
                 nomiEvent($g, ['t' => 'cut', 'p' => $pid]);
@@ -358,18 +400,18 @@ function nomiView(PDO $db, array $room, array $device, bool $adminSession): arra
     $phase = $g['phase'];
     $me = [];
     foreach (array_values(array_intersect($mine, $g['order'])) as $pid) {
-        $me[] = ['player_id' => $pid, 'active' => !in_array($pid, $g['gone'], true), 'sent' => isset($g['answers'][(string)$pid])];
+        $me[] = ['player_id' => $pid, 'active' => !in_array($pid, $g['gone'], true), 'sent' => isset($g['answers'][(string)$pid]), 'draft' => $phase === 'write' && !isset($g['answers'][(string)$pid]) ? ($g['drafts'][(string)$pid] ?? null) : null];
     }
     $review = null;
     if ($phase === 'review') {
         $sc = nomiScoreRound($g);
-        $review = ['cats' => $sc['cats'], 'round' => $sc['round'], 'last' => $g['review']['last'], 'next_left' => max(0, round($g['review']['next_at'] - $now, 1))];
+        $review = ['auto' => $g['auto'] ?? [], 'cats' => $sc['cats'], 'round' => $sc['round'], 'last' => $g['review']['last'], 'next_left' => max(0, round($g['review']['next_at'] - $now, 1))];
     }
     $view['nomi'] = [
         'match' => $g['match'], 'status' => $g['status'], 'phase' => $phase, 'round' => $g['round'], 'rounds' => count($g['letters']),
         'order' => $g['order'], 'active' => nomiActive($g), 'rules' => $g['rules'], 'bots' => $g['bots'] ?? [],
         'letter' => $g['q']['letter'] ?? null,
-        'q' => $phase === 'write' && $g['q'] ? ['time' => $g['q']['time'], 'left' => max(0, round($g['q']['deadline'] - $now, 1)), 'cut' => $g['q']['cut']] : null,
+        'q' => $phase === 'write' && $g['q'] ? ['time' => $g['q']['time'], 'left' => $g['q']['deadline'] === null ? null : max(0, round($g['q']['deadline'] - $now, 1)), 'cut' => $g['q']['cut']] : null,
         'sent' => in_array($phase, ['write'], true) ? array_map('intval', array_keys($g['answers'])) : [],
         'review' => $review, 'events' => $g['events'], 'result' => $g['result'], 'me' => $me,
         'scores' => array_map(fn($s) => $s['pts'], $g['stats']),
