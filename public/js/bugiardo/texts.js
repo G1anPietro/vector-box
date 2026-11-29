@@ -80,7 +80,7 @@
         "lb_voted_mark": ["ha votato", "has voted", "ha votado", "a voté", "hat abgestimmt"],
         "lb_round_of": ["Round {n} di {m}", "Round {n} of {m}", "Ronda {n} de {m}", "Manche {n} sur {m}", "Runde {n} von {m}"],
         "lb_your_q": ["La tua domanda segreta", "Your secret question", "Tu pregunta secreta", "Ta question secrète", "Deine geheime Frage"],
-        "lb_answer_title": ["Round {n}: rispondi in segreto", "Round {n}: answer in secret", "Ronda {n}: responde en secreto", "Manche {n} : réponds en secret", "Runde {n}: antworte heimlich"],
+        "lb_answer_title": ["Round {n}: rispondi in segreto", "Round {n}: answer in secret", "Ronda {n}: responde en secreto", "Manche {n} : réponds en secret", "Runde {n}: Antworte heimlich"],
         "lb_scale_hint": ["Scegli un numero da 0 a 10", "Pick a number from 0 to 10", "Elige un número del 0 al 10", "Choisis un nombre de 0 à 10", "Wähle eine Zahl von 0 bis 10"],
         "lb_choose_hint": ["Scegli una risposta", "Pick an answer", "Elige una respuesta", "Choisis une réponse", "Wähle eine Antwort"],
         "lb_type_hint": ["Scrivi una risposta breve (massimo 40 caratteri)", "Type a short answer (40 characters at most)", "Escribe una respuesta corta (40 caracteres como máximo)", "Écris une réponse courte (40 caractères au maximum)", "Schreib eine kurze Antwort (höchstens 40 Zeichen)"],

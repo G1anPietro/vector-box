@@ -71,7 +71,7 @@
     const M = META[GAME] || null;
     const K = (k) => `${GAME}_${k}`; // per-game storage keys (spia_token, lupus_token, ...)
     const PAGES = { spia: 'spia.html', lupus: 'lupus.html', cucu: 'cucu.html', botola: 'botola.html', probabile: 'probabile.html', preferiresti: 'preferiresti.html', bomba: 'bomba.html', undercover: 'undercover.html', mimo: 'mimo.html', obbligo: 'obbligo.html', proibita: 'proibita.html', indovina: 'indovina.html', dieci: 'dieci.html', bugiardo: 'bugiardo.html', bandiere: 'bandiere.html', inventato: 'inventato.html', bingo: 'bingo.html', storia: 'storia.html', scommessa: 'scommessa.html', nomi: 'nomi.html' };
-    const MIN_PLAYERS = { lupus: 4, cucu: 2, botola: 2, probabile: 3, preferiresti: 3, bomba: 3, undercover: 3, mimo: 2 , obbligo: 3, proibita: 2, indovina: 3, bugiardo: 3, bandiere: 2, bingo: 2, storia: 3, scommessa: 3, inventato: 2, dieci: 3, nomi: 2 }[GAME] || 3;
+    const MIN_PLAYERS = { lupus: 4, cucu: 2, botola: 2, probabile: 3, preferiresti: 3, bomba: 3, undercover: 3, mimo: 2 , obbligo: 3, proibita: 2, indovina: 3, bugiardo: 3, bandiere: 2, bingo: 2, storia: 3, scommessa: 3, inventato: 2, dieci: 3, nomi: 1 }[GAME] || 3;
     let LG = null; // the module's screens (js/lupus/game.js or js/cucu/game.js), set up in boot()
     const POLL_MS = 2000;
     const POLL_HIDDEN_MS = 8000;

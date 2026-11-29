@@ -93,18 +93,15 @@
         star.addEventListener('click', async (e) => { e.stopPropagation(); const v = r.is_starred ? 0 : 1; await api('', { action: 'star', ids: [r.id], value: v }).catch((x) => note(x.message)); r.is_starred = v; star.textContent = v ? '★' : '☆'; star.classList.toggle('on', !!v); });
         const from = el('span', 'wm-from', who(r));
         const mid = el('span', 'wm-mid'); if (r.label) mid.append(el('i', 'wm-dot l-' + r.label));
-        mid.append(el('b', '', (r.nfiles > 0 ? '📎 ' : '') + (r.subject || t('nosub'))), el('span', 'muted', ' — ' + (r.snippet || '')));
+        mid.append(el('b', '', (r.nfiles > 0 ? '📎 ' : '') + (r.subject || t('nosub')) + (r.nthread > 1 ? ' (' + r.nthread + ')' : '')), el('span', 'muted', ' — ' + (r.snippet || '')));
         const date = el('span', 'wm-date', when(r.created_at));
         li.append(cb, av, star, from, mid, date);
         li.addEventListener('click', () => (r.folder === 'draft' ? compose(r) : open(r.id, r.folder === 'sys')));
         return li;
     }
 
-    async function open(id, sys) {
-        const { message: m } = await api('?action=get&id=' + id + (sys ? '&sys=1' : ''));
-        state.open = m; syncBar(); show('read');
-        const box = $('wm-read'); box.replaceChildren();
-        box.append(el('h2', '', m.subject || t('nosub')));
+    // one message: who, to whom, when, the text, the attachments (and a look at the pictures and PDFs)
+    function renderMessage(box, m) {
         const meta = el('p', 'muted'); meta.textContent = t('from') + ': ' + (m.from_addr || '—') + '  ·  ' + t('to') + ': ' + (m.to_addr || '—') + (m.cc_addr ? '  ·  ' + t('cc') + ': ' + m.cc_addr : '') + (m.bcc_addr ? '  ·  ' + t('bcc') + ': ' + m.bcc_addr : '') + '  ·  ' + new Date(m.created_at * 1000).toLocaleString();
         box.append(meta, el('pre', 'wm-text', m.body));
         if (m.files && m.files.length) {
@@ -119,12 +116,35 @@
             }
             box.append(fl, pv);
         }
+    }
+
+    // a conversation: every message with the same subject (without Re:/Fwd:), oldest first; the older ones are folded, the newest is open
+    async function open(id, sys) {
+        const msgs = sys ? [(await api('?action=get&id=' + id + '&sys=1')).message] : (await api('?action=thread&id=' + id)).messages;
+        const m = msgs[msgs.length - 1];
+        m.ids = msgs.map((x) => x.id);
+        state.open = m; syncBar(); show('read');
+        const box = $('wm-read'); box.replaceChildren();
+        box.append(el('h2', '', m.subject || t('nosub')));
+        if (msgs.length > 1) box.append(el('p', 'muted', t('thread_n').replace('{n}', String(msgs.length))));
+        for (const x of msgs.slice(0, -1)) {
+            const d = el('details', 'wm-old'); d.append(el('summary', '', (x.folder === 'sent' ? t('you') : (x.from_addr || '—')) + ' · ' + when(x.created_at) + ' — ' + (x.body || '').replace(/\s+/g, ' ').slice(0, 70)));
+            renderMessage(d, x); box.append(d);
+        }
+        renderMessage(box, m);
         const acts = el('div', 'wm-acts');
         const rep = el('button', 'wm-pill', '↩ ' + t('reply')); rep.type = 'button';
         rep.addEventListener('click', () => compose(null, { to: bare(m.folder === 'sent' ? m.to_addr : m.from_addr), subject: /^re:/i.test(m.subject) ? m.subject : 'Re: ' + m.subject, body: '\n\n' + new Date(m.created_at * 1000).toLocaleString() + ', ' + m.from_addr + ' ' + t('wrote') + ':\n' + m.body.split('\n').map((l) => '> ' + l).join('\n') }));
         const fwd = el('button', 'wm-pill', '➦ ' + t('forward')); fwd.type = 'button';
         fwd.addEventListener('click', () => compose(null, { to: '', subject: /^fwd:/i.test(m.subject) ? m.subject : 'Fwd: ' + m.subject, body: '\n\n---------- \n' + t('from') + ': ' + m.from_addr + '\n\n' + m.body }));
-        acts.append(rep, fwd);
+        // reply to all: the sender, plus everybody else on the To and Cc lines (not me)
+        const mineSet = new Set(state.addresses.map((a) => a.address.toLowerCase()));
+        const others = [...new Set((m.to_addr + ',' + (m.cc_addr || '')).split(/[,;]+/).map(bare).filter((a) => a && !mineSet.has(a.toLowerCase()) && a.toLowerCase() !== bare(m.from_addr).toLowerCase()))];
+        if (m.folder !== 'sent' && m.folder !== 'draft' && others.length) {
+            const all = el('button', 'wm-pill', '↩↩ ' + t('replyall')); all.type = 'button';
+            all.addEventListener('click', () => compose(null, { to: bare(m.from_addr), cc: others.join(', '), subject: /^re:/i.test(m.subject) ? m.subject : 'Re: ' + m.subject, body: '\n\n' + new Date(m.created_at * 1000).toLocaleString() + ', ' + m.from_addr + ' ' + t('wrote') + ':\n' + m.body.split('\n').map((l) => '> ' + l).join('\n') }));
+            acts.append(rep, all, fwd);
+        } else acts.append(rep, fwd);
         if (state.addresses.length === 0 || sys) acts.hidden = true;
         box.append(acts);
         boot().catch(() => {});
@@ -139,7 +159,7 @@
         $('wm-win-title').textContent = t('newm');
         $('wm-to').value = draft ? draft.to_addr : (pre ? pre.to : '');
         $('wm-subject').value = draft ? draft.subject : (pre ? pre.subject : '');
-        $('wm-cc').value = draft ? (draft.cc_addr || '') : ''; $('wm-bcc').value = ''; $('wm-ccrow').hidden = !$('wm-cc').value;
+        $('wm-cc').value = draft ? (draft.cc_addr || '') : (pre && pre.cc) || ''; $('wm-bcc').value = ''; $('wm-ccrow').hidden = !$('wm-cc').value;
         $('wm-body').value = ''; state.sigBlock = '';
         if (!draft) { swapSig(); $('wm-body').value += pre ? pre.body : ''; }
         $('wm-win-msg').textContent = !state.admin ? t('local_only') : (state.driver ? '' : t('off'));
@@ -222,7 +242,7 @@
     }
 
     async function bulk(kind) {
-        const ids = state.open ? [state.open.id] : [...state.sel];
+        const ids = state.open ? (state.open.ids || [state.open.id]) : [...state.sel];
         if (!ids.length) return;
         if (kind === 'delete' && !window.confirm(t('confirm_del'))) return;
         const map = { read: { action: 'read', value: 1 }, unread: { action: 'read', value: 0 }, trash: { action: 'trash' }, restore: { action: 'restore' }, delete: { action: 'delete' } };
@@ -332,7 +352,7 @@
 
     $('wm-label').addEventListener('change', async (e) => {
         const v = e.target.value; if (v === '?') return;
-        const ids = state.open ? [state.open.id] : [...state.sel]; e.target.value = '?';
+        const ids = state.open ? (state.open.ids || [state.open.id]) : [...state.sel]; e.target.value = '?';
         if (!ids.length) return;
         try { await api('', { action: 'label', ids, value: v }); if (state.open) state.open.label = v; else await load(); } catch (x) { note(x.message); }
     });

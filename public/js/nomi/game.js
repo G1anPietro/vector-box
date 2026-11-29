@@ -14,7 +14,8 @@ window.NomiGame = (() => {
     const G = () => C.state.nomi;
     const t = (k, v) => C.t(k, v);
     const h = (...a) => C.h(...a);
-    const name = (id) => C.pname(id) || '?';
+    const name = (id) => (id < 0 ? t('nm_bot', { n: -id }) : (C.pname(id) || '?'));   // the computer players have negative ids
+    const known = (id) => id < 0 || !!C.playerById(id);
     const mine = () => C.myPlayers().map((p) => p.id);
     const isMine = (pid) => mine().includes(pid);
     const isHost = () => !!C.state.is_host;
@@ -96,7 +97,7 @@ window.NomiGame = (() => {
     /** The row of players: who has already handed in the sheet (only that, never what). */
     function stage() {
         const g = G();
-        return h('ul', { class: 'nm-crowd', 'aria-label': t('nm_players') }, g.order.filter((id) => C.playerById(id)).map((id) => {
+        return h('ul', { class: 'nm-crowd', 'aria-label': t('nm_players') }, g.order.filter(known).map((id) => {
             const active = g.active.includes(id);
             const done = g.phase === 'write' && g.sent.includes(id);
             return h('li', { class: 'nm-chip' + (active ? '' : ' gone') + (isMine(id) ? ' me' : '') + (done ? ' done' : '') },
@@ -168,13 +169,13 @@ window.NomiGame = (() => {
             h('h3', { class: 'nm-cat-h' }, catName(cat.cat)),
             h('ul', { class: 'nm-answers' }, cat.answers.map((a) => h('li', { class: 'nm-ans ' + (a.kind || 'ok') + (isMine(a.p) ? ' me' : '') },
                 h('span', { class: 'nm-ans-by' }, name(a.p)),
-                h('span', { class: 'nm-ans-text' }, a.text || '—'),
+                h('span', { class: 'nm-ans-text' }, a.text || '—', a.flag ? h('small', { class: 'nm-flag ' + a.flag }, ' ' + t(a.flag === 'other' ? 'nm_flag_other' : 'nm_flag_unknown')) : null),
                 h('span', { class: 'nm-ans-pts' }, h('b', null, '+' + a.pts), ' ', h('span', { class: 'small' }, t(KIND[a.kind || (a.pts >= 20 ? 'solo' : a.pts >= 10 ? 'unique' : 'shared')]))),
                 host && a.text ? h('button', {
                     class: 'btn small ghost', 'aria-label': t('nm_cancel_aria', { p: name(a.p), c: catName(cat.cat) }),
                     onclick: () => C.run('reject', { player_id: a.p, cat: ci }),
                 }, a.kind === 'cancelled' ? t('nm_restore') : t('nm_cancel')) : null)))));
-        const ranking = g.active.filter((id) => C.playerById(id)).sort((a, b) => (r.round[b] || 0) - (r.round[a] || 0));
+        const ranking = g.active.filter(known).sort((a, b) => (r.round[b] || 0) - (r.round[a] || 0));
         return C.section(t('nm_review_title'), card(),
             ...sections,
             h('section', { class: 'nm-cat nm-round' },
@@ -199,7 +200,7 @@ window.NomiGame = (() => {
         return h('details', { class: 'panel nm-host' },
             h('summary', null, t('nm_host_tools')),
             h('p', { class: 'small muted' }, t('nm_host_note')),
-            h('div', { class: 'nm-exclude' }, g.active.filter((id) => C.playerById(id)).map((id) => h('button', {
+            h('div', { class: 'nm-exclude' }, g.active.filter((id) => id > 0 && known(id)).map((id) => h('button', {
                 class: 'btn small ghost', onclick: () => C.askConfirm(t('nm_exclude_q', { p: name(id) }), t('nm_exclude', { p: name(id) }), () => C.run('exclude', { player_id: id }), true),
             }, t('nm_exclude', { p: name(id) })))),
             h('button', { class: 'btn ghost', onclick: () => C.askConfirm(t('nm_end_q'), t('nm_end'), () => C.run('end'), true) }, t('nm_end')));
@@ -224,7 +225,7 @@ window.NomiGame = (() => {
         return h('section', { class: 'panel result nm-result' },
             h('div', { class: 'stamp result-stamp' }, t('nm_standings')),
             h('div', { class: 'muted' }, t('nm_reason_' + res.reason)),
-            h('ol', { class: 'nm-standings' }, res.rows.filter((r) => C.playerById(r.p)).map((r, i) => h('li', { class: 'nm-stand' + (i === 0 && r.pts > 0 ? ' first' : '') },
+            h('ol', { class: 'nm-standings' }, res.rows.filter((r) => known(r.p)).map((r, i) => h('li', { class: 'nm-stand' + (i === 0 && r.pts > 0 ? ' first' : '') },
                 h('span', { class: 'nm-stand-rank', 'aria-hidden': 'true' }, String(i + 1)),
                 h('b', { class: 'nm-stand-name' }, name(r.p)),
                 h('span', { class: 'nm-stand-n' }, t('nm_pts_total', { n: r.pts, b: r.best }))))));
@@ -232,7 +233,7 @@ window.NomiGame = (() => {
 
     function summary() {
         const s = C.state.settings;
-        const chips = [t('nm_rounds_n', { n: s.rounds }), t('nm_seconds_n', { n: s.time }), t('nm_sum_cats', { n: s.cats.length }), s.family ? t('nm_sum_family') : null].filter(Boolean);
+        const chips = [t('nm_rounds_n', { n: s.rounds }), t('nm_seconds_n', { n: s.time }), t('nm_sum_cats', { n: s.cats.length }), s.bots ? t('nm_sum_bots', { n: s.bots }) : null, s.family ? t('nm_sum_family') : null].filter(Boolean);
         return h('div', { class: 'chips' }, chips.map((c) => h('span', { class: 'chip soft' }, c)));
     }
 
@@ -257,6 +258,12 @@ window.NomiGame = (() => {
             h('div', { class: 'set-row' },
                 h('div', { class: 'set-text' }, h('span', { class: 'set-title' }, t('nm_set_rounds')), h('span', { class: 'set-desc' }, t('nm_set_rounds_d'))),
                 choice('rounds', [3, 5, 8], t('nm_set_rounds'), (v) => t('nm_rounds_n', { n: v }))),
+            h('div', { class: 'set-row' },
+                h('div', { class: 'set-text' }, h('span', { class: 'set-title' }, t('nm_set_bots')), h('span', { class: 'set-desc' }, t('nm_set_bots_d'))),
+                choice('bots', [0, 1, 2, 3], t('nm_set_bots'), (v) => (v === 0 ? t('nm_bots_none') : String(v)))),
+            h('div', { class: 'set-row' },
+                h('div', { class: 'set-text' }, h('span', { class: 'set-title' }, t('nm_set_lang')), h('span', { class: 'set-desc' }, t('nm_set_lang_d'))),
+                choice('lang', ['it', 'en'], t('nm_set_lang'), (v) => t('nm_lang_' + v))),
             toggle('family', t('nm_set_family'), t('nm_set_family_d')),
         ];
     }

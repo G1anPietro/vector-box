@@ -77,7 +77,7 @@ test.describe('webmail', () => {
         const r = await wm(admin, { action: 'send', from_id: adminFrom, to: 'someone@gmail.com', subject: 'Hi\r\nBcc: x@y.z', body: 'hello out there' });
         assert.deepEqual([r.json.success, r.json.external, r.json.sent_now], [true, 1, 1]);
         const out = fs.readFileSync(log, 'utf8');
-        assert.match(out, /from=capo@talvera\.site\tto=someone@gmail\.com/);
+        assert.match(out, /from=Capo <capo@talvera\.site>\tto=someone@gmail\.com/);
         assert.ok(!/^Bcc:/mi.test(out), 'no header injection through the subject');
         assert.equal((await wm(admin, { action: 'send', from_id: adminFrom, to: 'not an address', subject: 's', body: 'b' })).json.error.includes('address'), true);
         assert.equal((await wm(admin, { action: 'send', from_id: fromId, to: 'x@gmail.com', subject: 's', body: 'b' })).json.success, false, 'cannot write from somebody else\'s address');
@@ -204,6 +204,9 @@ test.describe('webmail', () => {
         const row = (await bob.get('/api/webmail.php?action=list&folder=inbox')).json.rows.find((x) => x.subject === 'ccmsg');
         const got = (await bob.get('/api/webmail.php?action=get&id=' + row.id)).json.message;
         assert.deepEqual([got.cc_addr, got.bcc_addr], ['boss@talvera.site', ''], 'the Cc is shown, the Bcc is not');
+        assert.equal(got.to_addr, 'bob@talvera.site', 'everybody sees the To line');
+        const bccd = (await ada.get('/api/webmail.php?action=list&folder=inbox')).json.rows.find((x) => x.subject === 'ccmsg');
+        assert.equal(bccd.to_addr, 'bob@talvera.site, files.rcpt@talvera.site', 'a Bcc got it with their own address added, never the other Bcc');
         const sent = (await ada.get('/api/webmail.php?action=list&folder=sent')).json.rows.find((x) => x.subject === 'ccmsg');
         const sm = (await ada.get('/api/webmail.php?action=get&id=' + sent.id)).json.message;
         assert.deepEqual([sm.cc_addr, sm.bcc_addr], ['boss@talvera.site', 'files.rcpt@talvera.site'], 'the sender keeps both');
@@ -216,8 +219,10 @@ test.describe('webmail', () => {
         assert.equal((await ada.get('/api/webmail.php?action=list&folder=label:work')).json.rows.length, 0, 'labels are mine');
         // the search looks in every folder but the trash
         const all = (await ada.get('/api/webmail.php?action=list&folder=all&q=zebra')).json.rows;
-        assert.ok(all.some((x) => x.folder === 'sent') && all.some((x) => x.folder === 'inbox'), 'sent and inbox together');
-        await wm(ada, { action: 'trash', ids: all.map((x) => x.id) });
+        assert.deepEqual([all.length, all[0].nthread], [1, 2], 'the sent copy and the inbox copy are one conversation');
+        const both = (await ada.get('/api/webmail.php?action=thread&id=' + all[0].id)).json.messages;
+        assert.deepEqual(both.map((x) => x.folder).sort(), ['inbox', 'sent'], 'sent and inbox together');
+        await wm(ada, { action: 'trash', ids: both.map((x) => x.id) });
         assert.equal((await ada.get('/api/webmail.php?action=list&folder=all&q=zebra')).json.rows.length, 0, 'not the trash');
         // picture preview: shown inline only when the bytes are a picture; anything else stays a download
         const png = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.from('fake image data')]).toString('base64');
@@ -230,5 +235,26 @@ test.describe('webmail', () => {
         const b = await fetchFile(files.find((f) => f.name === 'liar.png'), '&preview=1');
         assert.equal(b.headers.get('content-type'), 'application/octet-stream'); assert.match(b.headers.get('content-disposition'), /^attachment/);
         assert.match((await fetchFile(files.find((f) => f.name === 'p.png'), '')).headers.get('content-disposition'), /^attachment/, 'no preview asked: a download');
+    });
+
+    test('conversations: one row per subject with the count, the thread shows every message oldest first and marks them read', async () => {
+        const me = (await ada.get('/api/webmail.php?action=boot')).json.addresses[0];
+        const bobMe = (await bob.get('/api/webmail.php?action=boot')).json.addresses[0];
+        await wm(ada, { action: 'send', from_id: me.id, to: 'bob@talvera.site', subject: 'Lunch plans', body: 'first' });
+        await wm(bob, { action: 'send', from_id: bobMe.id, to: me.address, subject: 'Re: Lunch plans', body: 'second' });
+        await wm(ada, { action: 'send', from_id: me.id, to: 'bob@talvera.site', subject: 'RE: re: lunch plans', body: 'third' });
+        const rows = (await bob.get('/api/webmail.php?action=list&folder=inbox')).json.rows.filter((r) => /lunch plans/i.test(r.subject));
+        assert.equal(rows.length, 1, 'one row for the whole conversation');
+        assert.equal(rows[0].nthread, 3, 'bob has three messages in it (two received, one sent)');
+        assert.equal(rows[0].is_read, 0, 'unread while any received one is unread');
+        const th = (await bob.get('/api/webmail.php?action=thread&id=' + rows[0].id)).json.messages;
+        assert.deepEqual(th.map((x) => x.body), ['first', 'second', 'third'], 'oldest first, both directions');
+        assert.ok(th.every((x) => x.folder === 'sent' || x.is_read === 1));
+        assert.equal((await ada.get('/api/webmail.php?action=thread&id=' + rows[0].id)).status, 404, 'not my message');
+        assert.equal((await bob.get('/api/webmail.php?action=list&folder=inbox')).json.rows.find((r) => /lunch plans/i.test(r.subject)).is_read, 1);
+        // an empty subject is never merged with another empty one
+        await wm(ada, { action: 'send', from_id: me.id, to: 'bob@talvera.site', subject: '', body: 'no subject A' });
+        await wm(ada, { action: 'send', from_id: me.id, to: 'bob@talvera.site', subject: '', body: 'no subject B' });
+        assert.equal((await bob.get('/api/webmail.php?action=list&folder=inbox')).json.rows.filter((r) => r.subject === '').length, 2);
     });
 });

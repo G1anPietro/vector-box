@@ -97,13 +97,27 @@ function mailVerifyMessage(PDO $db, array $account, string $email, string $lang)
         . "\n\nIf it was not you, ignore this message: nothing happens without the click.\n"];
 }
 
+/** A readable sender name for a person's own address: "ada.rossi@x.org" -> "Ada Rossi <ada.rossi@x.org>" (a bare address looks more like spam). */
+function mailFromWithName(string $addr): string {
+    if (str_contains($addr, '<')) return $addr;
+    $name = ucwords(str_replace(['.', '_', '-'], ' ', strstr($addr, '@', true) ?: ''));
+    return $name !== '' ? $name . ' <' . $addr . '>' : $addr;
+}
+
+/** The HTML twin of a plain text body (mail with both parts is trusted more than text alone): escaped, line breaks kept, links clickable. */
+function mailHtml(string $text): string {
+    $e = htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $e = preg_replace('~(https?://[^\s<]+[^\s<.,;:!?)\]])~i', '<a href="$1">$1</a>', $e) ?? $e;
+    return '<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;white-space:pre-wrap">' . $e . '</div>';
+}
+
 /** The real sending of one queued row. Throws on failure. */
 function mailTransport(array $row): void {
     $driver = mailDriver();
     $files = [];
     if (!empty($row['id'])) { $fs = getDbConnection()->prepare('SELECT * FROM mail_files WHERE queue_id = :q'); $fs->execute([':q' => $row['id']]); $files = $fs->fetchAll(); }
     $from = mailLine((string)envValue('MAIL_FROM', 'vector-box <no-reply@localhost>'));
-    if (!empty($row['from_email']) && mailValidAddress((string)$row['from_email'])) $from = $row['from_email'];   // a person's own address (kind 'user')
+    if (!empty($row['from_email']) && mailValidAddress((string)$row['from_email'])) $from = mailFromWithName((string)$row['from_email']);   // a person's own address (kind 'user')
     if ($driver === 'log') {
         $file = dirname(__DIR__, 2) . '/data/mail.log';
         file_put_contents($file, date('c') . "\tfrom=" . $from . "\tto=" . $row['to_email'] . "\tsubject=" . $row['subject'] . ($files ? "\tfiles=" . implode('|', array_map(fn($f) => $f['name'] . ':' . $f['size'], $files)) : '') . "\n" . $row['body'] . "\n----\n", FILE_APPEND | LOCK_EX);
@@ -116,7 +130,7 @@ function mailTransport(array $row): void {
         $ch = curl_init($url);
         curl_setopt_array($ch, [
             CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode(['from' => $from, 'to' => [$row['to_email']], 'subject' => $row['subject'] !== '' ? $row['subject'] : '(no subject)', 'text' => trim($row['body']) !== '' ? $row['body'] : ' ']
+            CURLOPT_POSTFIELDS => json_encode(['from' => $from, 'to' => [$row['to_email']], 'subject' => $row['subject'] !== '' ? $row['subject'] : '(no subject)', 'text' => trim($row['body']) !== '' ? $row['body'] : ' ', 'html' => mailHtml((string)$row['body'])]
                 + ($files ? ['attachments' => array_map(fn($f) => ['filename' => $f['name'], 'content' => base64_encode((string)file_get_contents(mfPath($f)))], $files)] : []), JSON_UNESCAPED_UNICODE),
             CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $key],
             CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_SSL_VERIFYPEER => true,

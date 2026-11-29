@@ -34,6 +34,7 @@ $pages = [
     ['/pages/memory.html', 'monthly', '0.7'],
     ['/pages/parola.html', 'monthly', '0.7'],
     ['/pages/tris.html', 'monthly', '0.7'],
+    ['/pages/blackjack.html', 'monthly', '0.7'],
     ['/pages/botola.html', 'monthly', '0.8'],
     ['/pages/skillcheck.html', 'monthly', '0.7'],
     ['/pages/snake.html', 'monthly', '0.7'],
@@ -53,6 +54,7 @@ $pages = [
     ['/pages/sicurezza.php', 'yearly', '0.2'],
     ['/pages/come-funziona.php', 'monthly', '0.6'],
     ['/pages/contatti.php', 'monthly', '0.4'],
+    ['/pages/chi-siamo.php', 'monthly', '0.4'],
     ['/pages/wikipedia.php', 'yearly', '0.3'],
     ['/pages/novita.php', 'weekly', '0.3'],
 ];

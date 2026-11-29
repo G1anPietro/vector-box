@@ -19,7 +19,7 @@ const NOMI_REVIEW_SECONDS = 35;
 const NOMI_CUT_SECONDS = 10;
 
 function nomiDefaultSettings(): array {
-    return ['cats' => NOMI_CATS, 'time' => 90, 'rounds' => 5, 'family' => true];
+    return ['cats' => NOMI_CATS, 'time' => 90, 'rounds' => 5, 'family' => true, 'bots' => 0, 'lang' => 'it'];
 }
 
 function nomiSanitizeSettings(array $in, array $base): array {
@@ -30,6 +30,8 @@ function nomiSanitizeSettings(array $in, array $base): array {
     }
     if (isset($in['time']) && in_array($in['time'], [60, 90, 120], true)) $s['time'] = $in['time'];
     if (isset($in['rounds']) && in_array($in['rounds'], [3, 5, 8], true)) $s['rounds'] = $in['rounds'];
+    if (isset($in['bots']) && in_array($in['bots'], [0, 1, 2, 3], true)) $s['bots'] = $in['bots'];
+    if (isset($in['lang']) && in_array($in['lang'], ['it', 'en'], true)) $s['lang'] = $in['lang'];
     $s['family'] = isset($in['family']) && is_bool($in['family']) ? $in['family'] : (bool)$s['family'];
     return $s;
 }
@@ -64,6 +66,59 @@ function nomiValid(string $text, string $letter): bool {
     if (strlen(str_replace(' ', '', $n)) < 2) return false;
     $l = strtolower($letter);
     return $n[0] === $l || nomiCore($n)[0] === $l;
+}
+
+/** The word lists of one language (lib/nomi-words-<lang>.json: {category: [words]}), each word also as its normalised form. */
+function nomiWords(string $lang): array {
+    static $cache = [];
+    if (isset($cache[$lang])) return $cache[$lang];
+    $raw = json_decode((string)@file_get_contents(dirname(__DIR__, 2) . '/lib/nomi-words-' . $lang . '.json'), true);
+    $out = [];
+    foreach (NOMI_CATS as $cat) {
+        $list = array_values(array_filter(is_array($raw[$cat] ?? null) ? $raw[$cat] : [], 'is_string'));
+        $set = [];
+        foreach ($list as $w) { $n = nomiCore(nomiNorm($w)); if ($n !== '') $set[$n] = true; }
+        $out[$cat] = ['list' => $list, 'set' => $set];
+    }
+    return $cache[$lang] = $out;
+}
+
+/** The forms a written word may take in the list: itself, and the singular / masculine of a plural or a feminine (gatti -> gatto, cani -> cane, cats -> cat). */
+function nomiForms(string $n): array {
+    $f = [$n];
+    if (strlen($n) > 3) {
+        $last = substr($n, -1); $stem = substr($n, 0, -1);
+        if ($last === 'i' || $last === 'e') { $f[] = $stem . 'o'; $f[] = $stem . 'a'; $f[] = $stem . 'e'; $f[] = $stem . 'io'; }
+        if ($last === 'a') { $f[] = $stem . 'o'; }
+        if ($last === 's') { $f[] = $stem; if (str_ends_with($n, 'ies')) $f[] = substr($n, 0, -3) . 'y'; if (str_ends_with($n, 'es')) $f[] = substr($n, 0, -2); }
+    }
+    return $f;
+}
+
+/** A soft hint for the review, never a score: '' (fine, or this category has no closed list), 'unknown' (not in the list) or 'other' (it is a word of another list). */
+function nomiFlag(string $cat, string $text, string $lang): string {
+    if (!in_array($cat, ['animal', 'color', 'food', 'job'], true) || $text === '') return '';
+    $words = nomiWords($lang);
+    if (!$words[$cat]['set']) return '';   // no list installed
+    $forms = nomiForms(nomiCore(nomiNorm($text)));
+    foreach ($forms as $f) if (isset($words[$cat]['set'][$f])) return '';
+    foreach (['animal', 'color', 'food', 'job'] as $other) {
+        if ($other === $cat) continue;
+        foreach ($forms as $f) if (isset($words[$other]['set'][$f])) return 'other';
+    }
+    return 'unknown';
+}
+
+/** What a computer player writes this round: a random known word that starts with the letter for most categories (it sometimes does not know one). */
+function nomiBotSheet(array $rules, string $letter): array {
+    $words = nomiWords($rules['lang'] ?? 'it');
+    $sheet = [];
+    foreach ($rules['cats'] as $cat) {
+        $fit = array_values(array_filter($words[$cat]['list'] ?? [], fn($w) => nomiValid($w, $letter)));
+        $w = ($fit && random_int(1, 100) <= 80) ? $fit[random_int(0, count($fit) - 1)] : '';
+        $sheet[] = $w === '' ? '' : mb_strtoupper(mb_substr($w, 0, 1)) . mb_substr($w, 1);
+    }
+    return $sheet;
 }
 
 function nomiLoad(PDO $db, int $roomId): ?array {
@@ -109,7 +164,7 @@ function nomiScoreRound(array $g): array {
             $text = (string)($g['answers'][(string)$p][$ci] ?? '');
             $cancelled = in_array($p . ':' . $ci, $g['rejects'], true);
             $ok = $text !== '' && !$cancelled && nomiValid($text, $letter);
-            $rows[$p] = ['p' => $p, 'text' => $text, 'ok' => $ok, 'kind' => $text === '' ? 'none' : ($cancelled ? 'cancelled' : ($ok ? '' : 'wrong')), 'pts' => 0];
+            $rows[$p] = ['p' => $p, 'flag' => nomiFlag($cat, $text, $g['rules']['lang'] ?? 'it'), 'text' => $text, 'ok' => $ok, 'kind' => $text === '' ? 'none' : ($cancelled ? 'cancelled' : ($ok ? '' : 'wrong')), 'pts' => 0];
             if ($ok) $keys[$p] = nomiCore(nomiNorm($text));
         }
         $count = array_count_values($keys);
@@ -141,6 +196,7 @@ function nomiStartRound(array &$g, ?float $now = null): void {
     $time = (int)$g['rules']['time'];
     $g['q'] = ['letter' => $g['letters'][$g['round'] - 1], 'started' => $now, 'deadline' => $now + $time, 'time' => $time, 'cut' => false];
     $g['answers'] = []; $g['rejects'] = []; $g['review'] = null;
+    foreach ($g['bots'] ?? [] as $b) $g['answers'][(string)$b] = nomiBotSheet($g['rules'], $g['q']['letter']);   // the computers hand in at once
     $g['phase'] = 'write';
     nomiEvent($g, ['t' => 'round', 'n' => $g['round'], 'l' => $g['q']['letter']]);
 }
@@ -182,12 +238,14 @@ function nomiTick(array &$g, ?float $now = null): bool {
 function nomiStart(PDO $db, array $room): ?string {
     $s = nomiSanitizeSettings([], json_decode($room['settings'], true) ?: []);
     $players = spiaPlayers($db, (int)$room['id']);
-    if (count($players) < NOMI_MIN_PLAYERS) return 'need_players_nomi';
-    $order = array_map(fn($p) => (int)$p['id'], $players);
+    $bots = range(-1, -$s['bots']);
+    if ($s['bots'] === 0) $bots = [];
+    if (count($players) + count($bots) < NOMI_MIN_PLAYERS || !$players) return 'need_players_nomi';
+    $order = array_merge(array_map(fn($p) => (int)$p['id'], $players), $bots);   // computers have negative ids
     $prev = nomiLoad($db, (int)$room['id']);
     $g = [
         'match' => (int)($prev['match'] ?? 0) + 1,
-        'status' => 'play', 'phase' => 'write', 'rules' => $s, 'order' => $order, 'gone' => [],
+        'status' => 'play', 'phase' => 'write', 'rules' => $s, 'order' => $order, 'gone' => [], 'bots' => $bots,
         'letters' => array_slice(nomiShuffle(str_split(NOMI_LETTERS)), 0, $s['rounds']),
         'stats' => array_fill_keys(array_map('strval', $order), ['pts' => 0, 'best' => 0]),
         'round' => 1, 'q' => null, 'answers' => [], 'rejects' => [], 'review' => null,
@@ -204,7 +262,7 @@ function nomiPlayerLeft(array &$g, int $pid, string $ev = 'left'): void {
     if ($g['status'] !== 'play' || !in_array($pid, $g['order'], true) || in_array($pid, $g['gone'], true)) return;
     $g['gone'][] = $pid;
     nomiEvent($g, ['t' => $ev, 'p' => $pid]);
-    if (count(nomiActive($g)) < NOMI_MIN_PLAYERS) nomiEnd($g, 'too_few');
+    if (count(nomiActive($g)) < NOMI_MIN_PLAYERS || !array_filter(nomiActive($g), fn($x) => $x > 0)) nomiEnd($g, 'too_few');
 }
 
 /** Room actions for the game. Returns true (handled), null (not one of its actions) or an error code. */
@@ -243,7 +301,7 @@ function nomiHandle(PDO $db, array $room, array $device, bool $isHost, array $in
             if (!$isHost) return 'host_only';
             if (!$playing) return 'no_round';
             $pid = $in['player_id'] ?? null;
-            if (!is_int($pid) || !in_array($pid, nomiActive($g), true)) return 'bad_target';
+            if (!is_int($pid) || $pid < 1 || !in_array($pid, nomiActive($g), true)) return 'bad_target';
             nomiPlayerLeft($g, $pid, 'excluded');
             break;
         case 'reject':   // the host cancels (or gives back) one doubtful word of the review
@@ -309,7 +367,7 @@ function nomiView(PDO $db, array $room, array $device, bool $adminSession): arra
     }
     $view['nomi'] = [
         'match' => $g['match'], 'status' => $g['status'], 'phase' => $phase, 'round' => $g['round'], 'rounds' => count($g['letters']),
-        'order' => $g['order'], 'active' => nomiActive($g), 'rules' => $g['rules'],
+        'order' => $g['order'], 'active' => nomiActive($g), 'rules' => $g['rules'], 'bots' => $g['bots'] ?? [],
         'letter' => $g['q']['letter'] ?? null,
         'q' => $phase === 'write' && $g['q'] ? ['time' => $g['q']['time'], 'left' => max(0, round($g['q']['deadline'] - $now, 1)), 'cut' => $g['q']['cut']] : null,
         'sent' => in_array($phase, ['write'], true) ? array_map('intval', array_keys($g['answers'])) : [],

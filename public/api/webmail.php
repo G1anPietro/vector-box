@@ -24,6 +24,12 @@ function wmSniff(string $head): string {
     return '';
 }
 
+/** The subject without "Re:" / "Fwd:" (and the Italian/German/Spanish forms), lower case: the messages with the same key are one conversation. */
+function wmThreadKey(string $subject): string {
+    $s = preg_replace('/^(?:\s*(?:re|r|fwd?|i|aw|wg|sv|tr|rv)\s*:\s*)+/iu', '', $subject) ?? $subject;
+    return trim(mb_strtolower(trim($s), 'UTF-8'));
+}
+
 function wmDomain(): string { return strtolower(trim((string)envValue('MAIL_DOMAIN', 'talvera.site'))); }
 
 /** The addresses of one account, as full addresses. */
@@ -101,9 +107,27 @@ try {
                 $a = '%' . $addr . '%';   // addresses hold only letters, digits and . _ - @ : no LIKE wildcards but _ , harmless here
                 $where .= " AND (lower(from_addr) LIKE ? OR lower(to_addr) LIKE ?)"; array_push($args, $a, $a);
             }
-            $st = $db->prepare("SELECT id, folder, from_addr, to_addr, subject, substr(replace(body, char(10), ' '), 1, 110) AS snippet, is_read, is_starred, label, created_at, (SELECT COUNT(*) FROM mail_files f WHERE f.message_id = mail_inbox.id) AS nfiles FROM mail_inbox WHERE $where ORDER BY id DESC LIMIT 100");
+            $st = $db->prepare("SELECT id, folder, from_addr, to_addr, subject, substr(replace(body, char(10), ' '), 1, 110) AS snippet, is_read, is_starred, label, created_at, (SELECT COUNT(*) FROM mail_files f WHERE f.message_id = mail_inbox.id) AS nfiles FROM mail_inbox WHERE $where ORDER BY id DESC LIMIT " . (in_array($folder, ['draft', 'trash'], true) ? 100 : 400));
             $st->execute($args);
-            jsonResponse(['success' => true, 'rows' => $st->fetchAll()]);
+            $rows = $st->fetchAll();
+            if (!in_array($folder, ['draft', 'trash'], true)) {
+                // conversations: one row per subject (the newest message), with how many messages the conversation has in all
+                $all = $db->prepare("SELECT subject FROM mail_inbox WHERE account_id = ? AND folder NOT IN ('trash', 'draft')");
+                $all->execute([$me]);
+                $size = [];
+                foreach ($all->fetchAll(PDO::FETCH_COLUMN) as $sub) { $k = wmThreadKey((string)$sub); if ($k !== '') $size[$k] = ($size[$k] ?? 0) + 1; }
+                $seen = []; $out = [];
+                foreach ($rows as $r) {
+                    $k = wmThreadKey((string)$r['subject']);
+                    if ($k === '') { $r['nthread'] = 1; $out[] = $r; continue; }
+                    if (isset($seen[$k])) { if ((int)$r['is_read'] === 0 && $r['folder'] === 'inbox') $out[$seen[$k]]['is_read'] = 0; continue; }
+                    $seen[$k] = count($out);
+                    $r['nthread'] = $size[$k] ?? 1;
+                    $out[] = $r;
+                }
+                $rows = array_slice($out, 0, 100);
+            }
+            jsonResponse(['success' => true, 'rows' => $rows]);
         }
         if ($action === 'get' && $isAdmin && ($_GET['sys'] ?? '') === '1') {
             $st = $db->prepare('SELECT kind, status, last_error, to_email, from_email, subject, body, created_at FROM mail_queue WHERE id = :id');
@@ -140,6 +164,29 @@ try {
             header('Cache-Control: private, no-store');
             readfile(mfPath($f));
             exit();
+        }
+        if ($action === 'thread') {   // the whole conversation of a message of mine: oldest first, the inbox ones become read
+            $st = $db->prepare('SELECT * FROM mail_inbox WHERE id = :id AND account_id = :a');
+            $st->execute([':id' => (int)($_GET['id'] ?? 0), ':a' => $me]);
+            $m = $st->fetch();
+            if (!$m) jsonFail('not_found', 'Message not found', 404);
+            $key = wmThreadKey((string)$m['subject']);
+            $msgs = [$m];
+            if ($key !== '' && !in_array($m['folder'], ['draft', 'trash'], true)) {
+                $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], textCut($key, 100)) . '%';
+                $q = $db->prepare("SELECT * FROM mail_inbox WHERE account_id = :a AND folder NOT IN ('trash', 'draft') AND subject LIKE :l ESCAPE '\\' ORDER BY created_at, id LIMIT 200");
+                $q->execute([':a' => $me, ':l' => $like]);
+                $msgs = array_values(array_filter($q->fetchAll(), fn($r) => wmThreadKey((string)$r['subject']) === $key));
+                $msgs = array_slice($msgs, -50);
+            }
+            $fs = $db->prepare('SELECT id, name, size, mime FROM mail_files WHERE message_id = :m AND account_id = :a ORDER BY id');
+            foreach ($msgs as &$x) {
+                if ((int)$x['is_read'] === 0 && $x['folder'] === 'inbox') { $db->prepare('UPDATE mail_inbox SET is_read = 1 WHERE id = :id')->execute([':id' => $x['id']]); $x['is_read'] = 1; }
+                $fs->execute([':m' => $x['id'], ':a' => $me]);
+                $x['files'] = array_map(fn($f) => ['id' => (int)$f['id'], 'name' => $f['name'], 'size' => (int)$f['size'], 'mime' => (string)$f['mime']], $fs->fetchAll());
+            }
+            unset($x);
+            jsonResponse(['success' => true, 'messages' => $msgs]);
         }
         if ($action === 'get') {
             $st = $db->prepare('SELECT * FROM mail_inbox WHERE id = :id AND account_id = :a');
@@ -313,7 +360,8 @@ try {
         try {
             foreach ($to as $addr) {
                 $owner = wmOwnerOf($db, $addr);
-                if ($owner !== null) { $mid = wmStore($db, $owner, 'inbox', $from, $addr, $subject, $body, 0, implode(', ', $ccL)); foreach ($files as $f) mfClone($db, $f, $owner, $mid, null); }
+                // everybody sees the whole To line (a Bcc'd person also gets their own address there)
+                if ($owner !== null) { $mid = wmStore($db, $owner, 'inbox', $from, implode(', ', in_array($addr, $toL, true) ? $toL : array_merge($toL, [$addr])), $subject, $body, 0, implode(', ', $ccL)); foreach ($files as $f) mfClone($db, $f, $owner, $mid, null); }
                 else { $qid = mailEnqueue($db, null, $me, $addr, $subject, $body, 'user', $from); $queued[] = $qid; foreach ($files as $f) mfClone($db, $f, $me, null, $qid); }
             }
             $sid = wmStore($db, $me, 'sent', $from, implode(', ', $toL), $subject, $body, 1, implode(', ', $ccL), implode(', ', $bccL));

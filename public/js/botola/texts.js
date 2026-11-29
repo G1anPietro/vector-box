@@ -448,7 +448,7 @@
         "bo_ev_fell": "{p} fällt durch die Falltür!",
         "bo_ev_life": "{p} verliert ein Leben",
         "bo_ev_slowest": "Der Langsamste fällt: {p}",
-        "bo_ev_nobody": "Alle lagen falsch: niemand fällt",
+        "bo_ev_nobody": "Alle lagen falsch: Niemand fällt",
         "bo_ev_left": "{p} verlässt das Spiel",
         "bo_ev_end": "{p} gewinnt!",
         "bo_ev_end_none": "Partie beendet",

@@ -436,7 +436,7 @@
         "pr_reason_host_ended": "Die Runde wurde vorzeitig beendet.",
         "pr_reason_too_few": "Es sind weniger als 3 Spieler übrig.",
         "pr_set_rounds": "Anzahl der Sätze",
-        "pr_set_rounds_d": "Wie viele Runden die Runde dauert.",
+        "pr_set_rounds_d": "Wie viele Runden die Partie dauert.",
         "pr_set_time": "Zeit zum Abstimmen",
         "pr_set_time_d": "Sekunden pro Satz.",
         "pr_seconds_n": "{n} s",

@@ -42,7 +42,11 @@ async function room(settings = {}, n = 3) {
     return { a, phones, code, id, game, setGame, n };
 }
 const submit = (r, who, answers) => r.phones[who - 1].post({ action: 'submit', player_id: r.id['P' + who], answers });
-const forceLetter = (r, letter) => { const g = r.game(); g.q.letter = letter; g.letters[g.round - 1] = letter; r.setGame(g); };
+const forceLetter = (r, letter) => {   // swap with the letter's place so the letters stay all different
+    const g = r.game(), k = g.letters.indexOf(letter);
+    if (k >= 0) g.letters[k] = g.letters[g.round - 1];
+    g.q.letter = letter; g.letters[g.round - 1] = letter; r.setGame(g);
+};
 const expire = (r) => { const g = r.game(); g.q.deadline = Date.now() / 1000 - 1; r.setGame(g); };
 const cell = (review, cat, p) => review.cats.find((c) => c.cat === cat).answers.find((a) => a.p === p);
 
@@ -54,7 +58,9 @@ test('settings are cleaned (categories in order, at least two, no strangers); tw
     await r.a.post({ action: 'settings', settings: { cats: ['city'] } });
     assert.deepEqual((await r.a.state()).settings.cats, ['name', 'food'], 'a single category is refused');
     await r.a.post({ action: 'settings', settings: { cats: ['animal', 'job', 'color'], time: 60, rounds: 3 } });
-    assert.deepEqual((await r.a.state()).settings, { cats: ['animal', 'job', 'color'], time: 60, rounds: 3, family: true });
+    assert.deepEqual((await r.a.state()).settings, { cats: ['animal', 'job', 'color'], time: 60, rounds: 3, family: true, bots: 0, lang: 'it' });
+    await r.a.post({ action: 'settings', settings: { bots: 7, lang: 'xx' } });
+    assert.deepEqual([(await r.a.state()).settings.bots, (await r.a.state()).settings.lang], [0, 'it'], 'bad bots and language keep the old values');
     const solo = await Phone.fresh();
     await solo.post({ action: 'create', game: 'nomi', players: ['Lonely'] });
     const st = await solo.post({ action: 'start' });
@@ -167,6 +173,41 @@ test('a player who leaves or is excluded is out; with one player left the match 
     await r.phones[1].post({ action: 'leave' });
     const e = (await r.a.state()).nomi;
     assert.equal(e.status, 'ended'); assert.equal(e.result.reason, 'too_few');
+});
+
+test('computers: one person can play alone with them; they hand in at once with real words that start with the letter; they cannot be excluded', async () => {
+    const solo = await Phone.fresh();
+    const code = (await solo.post({ action: 'create', game: 'nomi', players: ['Alone'], settings: { cats: ['animal', 'color', 'food'], bots: 0 } })).json.code;
+    assert.equal((await solo.post({ action: 'start' })).json.error, 'need_players_nomi', 'alone with no computer is not a game');
+    await solo.post({ action: 'settings', settings: { bots: 2, lang: 'it' } });
+    assert.equal((await solo.post({ action: 'start' })).json.success, true);
+    const P = (await solo.state()).nomi, me = (await solo.state()).players[0].id;
+    assert.deepEqual(P.order, [me, -1, -2]); assert.deepEqual(P.bots, [-1, -2]);
+    assert.deepEqual(P.sent.sort((a, b) => a - b), [-2, -1], 'the computers have already handed in');
+    const raw = JSON.stringify(await solo.state());
+    assert.equal((await solo.post({ action: 'submit', player_id: me, answers: ['', '', ''] })).json.success, true);
+    const rv = (await solo.state()).nomi.review, L = P.letter.toLowerCase();
+    let words = 0;
+    for (const cat of rv.cats) for (const a of cat.answers.filter((x) => x.p < 0 && x.text)) { words++; assert.equal(a.text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^(?:il|lo|la|le|gli|i|un|uno|una) /, '')[0] === L || a.text.toLowerCase()[0] === L, true, a.text + ' starts with ' + L); assert.equal(a.flag, '', 'a computer writes known words'); }
+    assert.ok(words >= 1, 'the computers wrote something');
+    assert.equal((await solo.post({ action: 'exclude', player_id: -1 })).json.error, 'bad_target', 'a computer cannot be excluded');
+    assert.equal((await solo.post({ action: 'reject', player_id: -1, cat: 0 })).json.success, true, 'but the host may cancel one of its words');
+    assert.ok(raw.length > 0);
+});
+
+test('word marks: a word of another category or unknown in a closed category is flagged (never scored differently); open categories are not', async () => {
+    const r = await room({ cats: ['animal', 'color', 'food', 'name'], lang: 'it' }, 2);
+    await r.a.post({ action: 'start' });
+    forceLetter(r, 'G');
+    await submit(r, 1, ['Giuseppe', 'Gatti', 'Gatto', 'Gelato']);   // the boxes follow the canonical order: name, animal, color, food
+    await submit(r, 2, ['Gigi', 'Gufo', 'Giallo', 'Gxyzq']);
+    const rv = (await r.a.state()).nomi.review, [p1, p2] = [r.id.P1, r.id.P2];
+    assert.equal(cell(rv, 'animal', p1).flag, '', 'a plural of a known word is fine');
+    assert.equal(cell(rv, 'color', p1).flag, 'other', 'gatto is an animal, not a colour');
+    assert.equal(cell(rv, 'food', p2).flag, 'unknown');
+    assert.equal(cell(rv, 'name', p1).flag, '', 'names are an open list: no mark');
+    assert.equal(cell(rv, 'color', p2).flag, '');
+    assert.equal(cell(rv, 'food', p2).pts, 10, 'the mark never changes the points');
 });
 
 test('translations: the five languages have the same keys and placeholders, every key the game uses exists, help and intro are complete', () => {

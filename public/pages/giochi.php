@@ -187,6 +187,14 @@ $GAMES = [
         'how'  => ['it' => 'serve un account', 'en' => 'needs an account'],
     ],
     [
+        'group' => 'solo', 'look' => 'solitario', 'href' => 'blackjack.html', 'icon' => '../assets/blackjack/icon.svg',
+        'name' => ['it' => 'Blackjack', 'en' => 'Blackjack'],
+        'line' => ['it' => 'Arriva a 21 senza sballare e batti il banco: carta, stai, raddoppia, dividi. Fiches finte, niente denaro vero.',
+                   'en' => 'Get to 21 without going over and beat the dealer: hit, stand, double, split. Play chips, no real money.'],
+        'who'  => ['it' => '1 giocatore', 'en' => '1 player'],
+        'how'  => ['it' => 'senza account', 'en' => 'no account'],
+    ],
+    [
         'group' => 'solo', 'look' => 'solitario', 'href' => 'solitario.html', 'icon' => '../assets/solitario/icon.svg',
         'name' => ['it' => 'Solitario', 'en' => 'Solitaire'],
         'line' => ['it' => 'Il Klondike di sempre: trascina, doppio clic, suggerimenti, quattro tavoli.',
@@ -346,7 +354,7 @@ $KIND_OF = [
     'nonhomai' => 'talk', 'dieci' => 'talk', 'storia' => 'talk', 'probabile' => 'talk', 'preferiresti' => 'talk', 'obbligo' => 'talk', 'bingo' => 'talk', 'nomi' => 'quiz',
     'bomba' => 'action', 'mimo' => 'action', 'proibita' => 'action', 'scommessa' => 'action',
     'botola' => 'quiz', 'indovina' => 'quiz', 'bandiere' => 'quiz', 'inventato' => 'quiz', 'parola' => 'quiz', 'impiccato' => 'quiz',
-    'cucu' => 'cards', 'desktop' => 'cards', 'solitario' => 'cards',
+    'cucu' => 'cards', 'desktop' => 'cards', 'solitario' => 'cards', 'blackjack' => 'cards',
     'skillcheck' => 'arcade', 'simon' => 'arcade', 'snake' => 'arcade', 'tetris' => 'arcade', 'difesa' => 'arcade', 'dungeon' => 'arcade', 'hack' => 'arcade',
     'dueamila' => 'puzzle', 'minato' => 'puzzle', 'vita' => 'puzzle', 'memory' => 'puzzle', 'forza4' => 'puzzle', 'tris' => 'puzzle', 'vault' => 'puzzle',
 ];

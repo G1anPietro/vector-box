@@ -34,7 +34,7 @@
             'Il faut au moins 2 joueurs par équipe (avec un seul téléphone, 1).',
             'Es braucht mindestens 2 Spieler pro Team (mit einem einzigen Handy 1).'],
         err_bad_teams: ['Ogni squadra deve avere abbastanza giocatori.', 'Every team needs enough players.', 'Cada equipo necesita suficientes jugadores.', 'Chaque équipe doit avoir assez de joueurs.', 'Jedes Team braucht genug Spieler.'],
-        err_not_mime: ['Non tocca a te mimare.', 'It is not your turn to mime.', 'No te toca hacer de mimo.', 'Ce n’est pas à toi de mimer.', 'Du bist nicht mit Pantomime dran.'],
+        err_not_mime: ['Non tocca a te mimare.', 'It is not your turn to mime.', 'No te toca hacer de mimo.', 'Ce n’est pas à toi de mimer.', 'Du bist nicht als Pantomime dran.'],
         err_no_passes: ['Hai finito i passi.', 'You have no passes left.', 'Ya no te quedan pasos.', 'Tu n’as plus de passes.', 'Du hast keine Pässe mehr.'],
         err_no_questions: ['Le parole non sono disponibili.', 'The words are not available.', 'Las palabras no están disponibles.', 'Les mots ne sont pas disponibles.', 'Die Wörter sind nicht verfügbar.'],
         intro_mm_1_t: ['Il mimo', 'The mime', 'El mimo', 'Le mime', 'Der Pantomime'],
@@ -84,7 +84,7 @@
             'Può anche giocare. Fa partire la partita, può far partire il turno al posto di un mimo assente, saltare un turno e chiudere la partita in qualsiasi momento.',
             'Can play too. Starts the match, can start a turn for an absent mime, skip a turn and end the match at any time.',
             'Puede jugar también. Inicia la partida, puede arrancar el turno por un mimo ausente, saltar un turno y cerrar la partida en cualquier momento.',
-            'Peut aussi jouer. Lance la partie, peut démarrer le tour à la place d’un mime absent, passer un tour et terminer la partie à tout moment.',
+            'Il peut aussi jouer. Il lance la partie, peut démarrer le tour à la place d’un mime absent, passer un tour et terminer la partie à tout moment.',
             'Darf auch mitspielen. Startet die Partie, kann die Runde für einen abwesenden Pantomimen starten, eine Runde überspringen und die Partie jederzeit beenden.'],
         help_mm_settings_t: ['Impostazioni', 'Settings', 'Ajustes', 'Réglages', 'Einstellungen'],
         help_mm_settings: [

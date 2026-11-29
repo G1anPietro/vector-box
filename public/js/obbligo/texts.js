@@ -43,7 +43,7 @@
             'Whoever answers or does the dare presses Done. Everybody else votes in secret “done” or “not valid”: if “done” beats “not valid”, you score a point.',
             'Quien responde o cumple el reto pulsa Hecho. Todos los demás votan en secreto «hecho» o «no vale»: si los «hecho» superan a los «no vale», sumas un punto.',
             'Celui qui répond ou relève le défi appuie sur Fait. Tous les autres votent en secret « fait » ou « pas valable » : si les « fait » l’emportent, tu marques un point.',
-            'Wer antwortet oder die Aufgabe erledigt, drückt Fertig. Alle anderen stimmen geheim mit „erledigt“ oder „gilt nicht“ ab: Gibt es mehr „erledigt“, bekommst du einen Punkt.'],
+            'Wer antwortet oder die Aufgabe erledigt, drückt Fertig. Alle anderen stimmen geheim mit „erledigt“ oder „gilt nicht“ ab: Gibt es mehr „erledigt“ als „gilt nicht“, bekommst du einen Punkt.'],
         intro_ob_3_t: ['Turni giusti', 'Fair turns', 'Turnos justos', 'Tours équitables', 'Faire Runden'],
         intro_ob_3: [
             'Tutti giocano lo stesso numero di turni (1, 2 o 3 giri). Puoi cambiare carta una volta per turno e passare una volta a partita. Vince chi ha più punti.',
@@ -157,7 +157,7 @@
         ob_reason_finished: ['Tutti hanno giocato tutti i loro turni.', 'Everybody has played all their turns.', 'Todos han jugado todos sus turnos.', 'Tout le monde a joué tous ses tours.', 'Alle haben alle ihre Züge gespielt.'],
         ob_reason_host_ended: ['La partita è stata chiusa prima della fine.', 'The match was ended early.', 'La partida se cerró antes del final.', 'La partie a été terminée avant la fin.', 'Die Partie wurde vorzeitig beendet.'],
         ob_reason_too_few: ['Sono rimasti meno di 3 giocatori.', 'Fewer than 3 players are left.', 'Quedan menos de 3 jugadores.', 'Il reste moins de 3 joueurs.', 'Es sind weniger als 3 Spieler übrig.'],
-        ob_stand_n: ['{d} fatti · {f} no · {s} passi', '{d} done · {f} failed · {s} passes', '{d} hechos · {f} no · {s} pases', '{d} faits · {f} ratés · {s} passes', '{d} erledigt · {f} nicht · {s} Pässe'],
+        ob_stand_n: ['{d} fatti · {f} no · {s} passi', '{d} done · {f} failed · {s} passes', '{d} hechos · {f} no vale · {s} pases', '{d} faits · {f} ratés · {s} passes', '{d} erledigt · {f} nicht · {s} Pässe'],
         ob_set_laps: ['Giri a testa', 'Laps each', 'Vueltas por jugador', 'Tours par joueur', 'Runden pro Person'],
         ob_set_laps_d: ['Quanti turni gioca ognuno: sono sempre gli stessi per tutti.', 'How many turns each person plays: always the same for everybody.', 'Cuántos turnos juega cada uno: siempre los mismos para todos.', 'Combien de tours joue chacun : toujours les mêmes pour tous.', 'Wie viele Züge jede Person spielt: für alle immer gleich.'],
         ob_set_cats: ['Categorie delle carte', 'Card categories', 'Categorías de cartas', 'Catégories de cartes', 'Kartenkategorien'],

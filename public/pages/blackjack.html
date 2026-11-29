@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" data-lang-switch>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#16141c">
+    <title data-i18n="title">Blackjack — vector-box</title>
+    <!-- link previews; the domain is written out here (static page): change it with the domain -->
+    <meta name="description" content="Free blackjack in your browser against the dealer, with play chips: hit, stand, double down and split. No account, no real money." data-i18n-attr="content:desc">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="vector-box">
+    <meta property="og:title" content="Blackjack — vector-box">
+    <meta property="og:description" content="Free blackjack in your browser against the dealer, with play chips: hit, stand, double down and split. No account, no real money.">
+    <meta property="og:url" content="https://talvera.site/pages/blackjack.html">
+    <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
+    <meta name="twitter:card" content="summary">
+    <script src="../js/i18n.js?v=1550120119"></script>
+    <link rel="icon" href="../assets/blackjack/icon.svg?v=1" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/arcade.css?v=1868069187">
+    <link rel="stylesheet" href="../css/blackjack.css?v=1611193974">
+    <script src="../js/arcade-fx.js?v=1058792597" defer></script>
+    <script src="../js/blackjack.js?v=1168398696" defer></script>
+</head>
+<body>
+    <header class="ar-top"><a href="giochi.php" data-i18n="back">← Games</a><h1 data-i18n="h1">Blackjack</h1><span class="ar-hbtns"><span id="fx-toggle"></span><button type="button" id="bj-new" data-i18n="new">Reset chips</button></span></header>
+    <main class="ar-main">
+    <div class="ar-bar"><div class="ar-box"><small data-i18n="chips">Chips</small><strong id="bj-chips">—</strong></div><div class="ar-box"><small data-i18n="bet">Bet</small><strong id="bj-stake">0</strong></div><div class="ar-box"><small data-i18n="best">Best</small><strong id="bj-best">—</strong></div></div>
+    <section class="bj-table" aria-label="Table" data-i18n-attr="aria-label:table">
+        <div class="bj-side"><h2 class="bj-who" data-i18n="dealer">Dealer</h2><div id="bj-dealer" class="bj-row"></div></div>
+        <div class="bj-side"><h2 class="bj-who" data-i18n="you">You</h2><div id="bj-player" class="bj-hands"></div></div>
+    </section>
+    <div id="bj-bet" class="ar-bar" role="group" aria-label="Bet" data-i18n-attr="aria-label:bet"><button type="button" data-bet="10">+10</button><button type="button" data-bet="20">+20</button><button type="button" data-bet="50">+50</button><button type="button" data-bet="100">+100</button><button type="button" id="bj-clear" data-i18n="clear">Clear bet</button><button type="button" id="bj-deal" class="bj-go" data-i18n="deal">Deal</button></div>
+    <div id="bj-moves" class="ar-bar" role="group" aria-label="Moves" data-i18n-attr="aria-label:moves" hidden><button type="button" id="bj-hit" data-i18n="hit">Hit</button><button type="button" id="bj-stand" data-i18n="stand">Stand</button><button type="button" id="bj-double" data-i18n="double">Double</button><button type="button" id="bj-split" data-i18n="split">Split</button></div>
+    <div id="bj-msg" class="ar-msg" role="status"></div>
+    <p class="ar-help" data-i18n="help">Get to 21 without going over and beat the dealer. Blackjack pays 3 to 2; the dealer stands on every 17. You can double on your first two cards and split a pair once. The chips are play chips: there is no real money.</p>
+    <div id="vb-lang" style="text-align:center;margin:10px 0"></div>
+    </main>
+</body>
+</html>

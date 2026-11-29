@@ -127,7 +127,7 @@
         "bg_phr_add": ["Aggiungi", "Add", "Añadir", "Ajouter", "Hinzufügen"],
         "bg_phr_del": ["Togli: {t}", "Remove: {t}", "Quitar: {t}", "Retirer : {t}", "Entfernen: {t}"],
         "bg_phr_empty": ["Ancora nessuna frase.", "No phrase yet.", "Aún no hay frases.", "Pas encore de phrase.", "Noch keine Sätze."],
-        "bg_phr_closed": ["L’host ha chiuso l’aggiunta: solo lui scrive le frasi.", "The host closed adding: only they write the phrases.", "El anfitrión cerró la adición: solo él escribe las frases.", "L’hôte a fermé l’ajout : lui seul écrit les phrases.", "Der Host hat das Hinzufügen gesperrt: Nur er schreibt die Sätze."],
+        "bg_phr_closed": ["L’host ha chiuso l’aggiunta: solo lui scrive le frasi.", "The host closed adding: only they write the phrases.", "El anfitrión ha desactivado añadir frases: solo él escribe las frases.", "L’hôte a fermé l’ajout : lui seul écrit les phrases.", "Der Host hat das Hinzufügen gesperrt: Nur er schreibt die Sätze."],
         "bg_lists_title": ["Liste di partenza", "Starter lists", "Listas de partida", "Listes de départ", "Startlisten"],
         "bg_list_load": ["Aggiungi la lista: {n}", "Add the list: {n}", "Añadir la lista: {n}", "Ajouter la liste : {n}", "Liste hinzufügen: {n}"],
         "bg_list_lesson": ["A lezione", "In class", "En clase", "En cours", "Im Unterricht"],

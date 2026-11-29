@@ -49,6 +49,16 @@ test('the home menu points to it (under the lead and in the footer), it is in th
     assert.ok((await (await fetch(`${site.base}/sitemap.php`)).text()).includes('/pages/come-funziona.php'));
 });
 
+test('the about page is public, links to privacy/donations/source, and the home footer and the sitemap list it', async () => {
+    const c = new Client(site);
+    const page = await c.get('/pages/chi-siamo.php?lang=en');
+    assert.equal(page.status, 200);
+    for (const link of ['dona.php', 'privacy.php', 'contatti.php', 'github.com/G1anPietro/vector-box']) assert.ok(page.text.includes(link), link);
+    assert.match((await c.get('/pages/chi-siamo.php?lang=it')).text, /<h1>Chi siamo<\/h1>/);
+    assert.match((await c.get('/?lang=it')).text, /<footer[\s\S]*chi-siamo\.php[^>]*>Chi siamo</);
+    assert.ok((await (await fetch(`${site.base}/sitemap.php`)).text()).includes('/pages/chi-siamo.php'));
+});
+
 test('the contact page shows the support address, and the home footer links to it', async () => {
     const c = new Client(site);
     const page = await c.get('/pages/contatti.php?lang=en');

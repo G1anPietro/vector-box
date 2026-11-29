@@ -47,6 +47,17 @@ $pages = $count(fn($r) => $r['page']);
 $refs = $count(fn($r) => $r['ref'] === '-' ? tt('direct / app', 'diretto / app') : $r['ref']);
 $devices = $count(fn($r) => $r['device']);
 $users = $count(fn($r) => $r['user'] === '-' ? null : $r['user']);
+// the games (every static page /pages/<game>.html): how many visits each one had and how many of those were people coming back
+$gameVisits = []; $gameBack = [];
+foreach ($rows as $r) {
+    if (!preg_match('#^/pages/([a-z0-9_-]+)\.html#', $r['page'], $m)) continue;
+    $gameVisits[$m[1]] = ($gameVisits[$m[1]] ?? 0) + 1;
+    if ($r['returning']) $gameBack[$m[1]] = ($gameBack[$m[1]] ?? 0) + 1;
+}
+arsort($gameVisits);
+$gameVisits = array_slice($gameVisits, 0, 30, true);
+$gameLabels = [];   // "name (12 back)": the returning visitors are the ones who liked it
+foreach ($gameVisits as $g => $n) $gameLabels[$g . ' · ' . (int)round(100 * ($gameBack[$g] ?? 0) / $n) . '% ' . tt('back', 'tornano')] = $n;
 $total = count($rows);
 $unique = count(array_unique(array_map(fn($r) => $r['ip'] . '|' . $r['device'], $rows)));
 $returning = count(array_filter($rows, fn($r) => $r['returning']));
@@ -189,6 +200,8 @@ function barList(array $items, int $total, callable $h): void {
                 </tbody></table>
             </details>
         </section>
+
+        <section class="panel-s"><h2><?= tt('Games', 'Giochi') ?></h2><p class="hint"><?= tt('Visits to each game page; the percentage is how many of those were people coming back.', 'Visite a ogni pagina di gioco; la percentuale è quante erano di persone che tornano.') ?></p><?php barList($gameLabels, array_sum($gameVisits), $h); ?></section>
 
         <div class="grid">
             <section class="panel-s"><h2><?= tt('Landing pages', 'Pagine di arrivo') ?></h2><?php barList($pages, $total, $h); ?></section>

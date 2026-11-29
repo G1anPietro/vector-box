@@ -103,6 +103,8 @@ body {
 .nm-ans.none .nm-ans-text { color: var(--faded); }
 .nm-ans.me .nm-ans-by { text-decoration: underline; text-decoration-thickness: 2px; }
 .nm-next { text-align: center; }
+.nm-flag { font-weight: 700; color: var(--stamp); }
+.nm-flag.unknown { color: var(--faded); }
 
 .nm-flash { position: sticky; top: 6px; z-index: 5; background: var(--navy); color: #ffe9a8; border-radius: 8px; padding: 10px 14px; font-weight: 800; box-shadow: 0 4px 0 var(--margin); animation: nm-in 0.3s ease-out; }
 @keyframes nm-in { from { transform: translateY(-8px) scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }

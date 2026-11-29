@@ -75,6 +75,9 @@ a.wm-chip:hover { border-color: var(--link); }
 .wm-burger, .wm-fab, .wm-rail-home, .wm-rail-links, .wm-av, .wm-scrim { display: none; }
 .wm-burger { font: inherit; font-size: 22px; color: var(--text); background: none; border: 0; min-width: 44px; min-height: 44px; cursor: pointer; }
 .wm-rail-links a { color: var(--text); text-decoration: none; padding: 10px 14px; }
+/* a conversation: the older messages are folded */
+.wm-old { border: 1px solid var(--plank); border-radius: 10px; margin: 8px 0; padding: 4px 12px; background: var(--dusk); }
+.wm-old summary { cursor: pointer; padding: 8px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* labels, Cc/Bcc, signature, picture previews, the "Undo" bar */
 .wm-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; flex: none; }
 .l-work { background: #6aa8ff; } .l-personal { background: #6fd39b; } .l-important { background: #ff7b7b; } .l-later { background: #b99cff; }

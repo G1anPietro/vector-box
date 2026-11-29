@@ -316,7 +316,7 @@
         "intro_pb_2_t": "Le gardien appuie sur BUZZ",
         "intro_pb_2": "Un joueur de l’équipe adverse voit la même carte et écoute. S’il entend un mot interdit, il appuie sur BUZZ : ton équipe perd un point et la carte suivante arrive.",
         "intro_pb_3_t": "Temps et points",
-        "intro_pb_3": "Chaque mot trouvé vaut un point. Tu peux passer 3 cartes au maximum par tour. Le jeu compte le temps ; puis c’est à l’autre équipe. Gagne celui qui a le plus de points après les manches choisies.",
+        "intro_pb_3": "Chaque mot trouvé vaut un point. Tu peux passer 3 cartes au maximum par tour. Le jeu compte le temps ; puis c’est à l’autre équipe. L’équipe qui a le plus de points après les manches choisies gagne.",
         "help_pb_basics_t": "Le but",
         "help_pb_basics": "Deux équipes, rouge et blanche, jouent à tour de rôle. À chaque tour, une équipe essaie de deviner le plus de mots possible avant la fin du temps. L’équipe qui a le plus de points après toutes les manches gagne. Il faut au moins 4 joueurs (2 par équipe) sur plusieurs téléphones, ou 2 si vous n’en utilisez qu’un.",
         "help_pb_turn_t": "Le tour",

@@ -50,7 +50,7 @@ sudo chmod 640 /var/www/vector-box/.env
 If Node (this repo's `server.js`) runs as another user, add that user to the `www-data`
 group so it can read `.env` and write `data/node_sessions.sqlite`.
 
-## 3. nginx (`server_name vector-box.duckdns.org`, the 443 block)
+## 3. nginx (`server_name talvera.site www.talvera.site`, the 443 block; the old `vector-box.duckdns.org` name only redirects)
 
 ```nginx
 # HTTP/2: each open chat tab holds one SSE connection; over HTTP/1.1 browsers allow only
@@ -138,7 +138,7 @@ location = /api/chat/stream {
 # Never proxy /internal/ : PHP reaches it directly on 127.0.0.1
 ```
 
-Check: `curl -s -o /dev/null -w '%{http_code}\n' https://vector-box.duckdns.org/api/chat/stream`
+Check: `curl -s -o /dev/null -w '%{http_code}\n' https://talvera.site/api/chat/stream`
 must print `401` (no token), not `200`/`404`. Then open the chat: the status line under the
 log should show "● N online".
 
