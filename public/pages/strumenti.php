@@ -25,7 +25,7 @@ $asset = fn(string $rel) => $rel . '?v=' . filemtime(__DIR__ . '/../' . $rel);
     <link rel="icon" href="../assets/solitario/icon.svg?v=1" type="image/svg+xml">
     <link rel="stylesheet" href="../css/giochi.css?v=4">
     <link rel="stylesheet" href="../css/account.css?v=<?= filemtime(__DIR__ . '/../css/account.css') ?>">
-    <link rel="stylesheet" href="<?= $asset('css/strumenti.css') ?>">
+    <link rel="stylesheet" href="../<?= $asset('css/strumenti.css') ?>">
     <?php foreach ($TOOLS as $id => $_): ?><link rel="stylesheet" href="../<?= $asset("css/strumenti/$id.css") ?>">
     <?php endforeach; ?>
 </head>
@@ -33,18 +33,27 @@ $asset = fn(string $rel) => $rel . '?v=' . filemtime(__DIR__ . '/../' . $rel);
     <header class="top"><a class="home" href="../index.php">vector-box</a><a class="back" href="../index.php">&larr; <?= tt('Menu', 'Menu') ?></a></header>
     <main class="acc tools-wrap">
         <h1><?= tt('Tools', 'Strumenti') ?></h1>
-        <nav class="tool-nav" aria-label="<?= tt('Tools', 'Strumenti') ?>">
-            <?php foreach ($TOOLS as $id => [$name]): ?><a href="#strumento-<?= $id ?>"><?= $name ?></a>
-            <?php endforeach; ?>
-        </nav>
-        <?php foreach ($TOOLS as $id => [$name, $line]): ?>
-        <section id="strumento-<?= $id ?>" class="card tool" aria-labelledby="h-<?= $id ?>">
-            <h2 id="h-<?= $id ?>"><?= $name ?></h2>
-            <p class="hint"><?= $line ?></p>
-            <div id="tool-<?= $id ?>"></div>
-        </section>
-        <?php endforeach; ?>
+        <div class="tools-layout">
+            <aside class="tools-side" aria-label="<?= tt('Tools', 'Strumenti') ?>">
+                <input type="search" id="tool-search" class="input" placeholder="<?= tt('Search tools…', 'Cerca uno strumento…') ?>" autocomplete="off" aria-label="<?= tt('Search tools', 'Cerca uno strumento') ?>">
+                <nav id="tool-list" class="tool-nav">
+                    <?php foreach ($TOOLS as $id => [$name]): ?><a href="#strumento-<?= $id ?>" data-tool="<?= $id ?>"><?= $name ?></a>
+                    <?php endforeach; ?>
+                </nav>
+                <p class="hint" id="tool-none" hidden><?= tt('No tool matches.', 'Nessuno strumento trovato.') ?></p>
+            </aside>
+            <div class="tools-content">
+                <?php foreach ($TOOLS as $id => [$name, $line]): ?>
+                <section id="strumento-<?= $id ?>" class="card tool" aria-labelledby="h-<?= $id ?>">
+                    <h2 id="h-<?= $id ?>"><?= $name ?></h2>
+                    <p class="hint"><?= $line ?></p>
+                    <div id="tool-<?= $id ?>"></div>
+                </section>
+                <?php endforeach; ?>
+            </div>
+        </div>
     </main>
+    <script src="../<?= $asset('js/strumenti.js') ?>" defer></script>
     <?php foreach ($TOOLS as $id => $_): ?><script src="../<?= $asset("js/strumenti/$id.js") ?>" defer></script>
     <?php endforeach; ?>
 </body>

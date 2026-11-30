@@ -1,8 +1,20 @@
-/* css/strumenti.css — the tools page: shared bits. Each tool has its own css/strumenti/<name>.css and js/strumenti/<name>.js. */
-.tools-wrap { max-width: 860px; }
-.tool-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
-.tool-nav a { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line, #3a3548); text-decoration: none; font-size: 0.9rem; }
+/* css/strumenti.css — the tools page: a list of tools on the side, the chosen tool on the right. Each tool has its own css/strumenti/<name>.css and js/strumenti/<name>.js. */
+.tools-wrap { max-width: 1100px; }
+.tools-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px; align-items: start; }
+.tools-side { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); display: grid; gap: 10px; }
+.tool-nav { display: grid; gap: 4px; }
+.tool-nav a { display: block; padding: 9px 12px; border-radius: 10px; border: 1px solid transparent; text-decoration: none; line-height: 1.25; }
+.tool-nav a:hover, .tool-nav a:focus-visible { border-color: var(--plank, #3a3548); }
+.tool-nav a[aria-current="page"] { border-color: var(--link, #f2c66d); color: var(--link, #f2c66d); font-weight: 700; }
+.tool-nav a[hidden] { display: none; }
 .tool { margin-bottom: 18px; }
 .tool h2 { margin-top: 0; }
 .tool textarea, .tool select, .tool input[type=text], .tool input[type=number] { width: 100%; box-sizing: border-box; }
 .tool pre.out { white-space: pre-wrap; word-break: break-word; user-select: text; overflow-x: auto; }
+/* phones: the list goes on top as a row you can scroll sideways */
+@media (max-width: 760px) {
+    .tools-layout { grid-template-columns: minmax(0, 1fr); }
+    .tools-side { position: static; }
+    .tool-nav { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .tool-nav a { flex: none; border-color: var(--plank, #3a3548); white-space: nowrap; }
+}

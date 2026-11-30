@@ -17,11 +17,13 @@ test('the page is served in Italian and English with one card, one script and on
         assert.match(html, title);
         for (const t of TOOLS) {
             assert.ok(html.includes(`id="tool-${t}"`), lang + ' container ' + t);
-            assert.ok(html.includes(`href="#strumento-${t}"`), lang + ' shortcut ' + t);
+            assert.ok(html.includes(`href="#strumento-${t}" data-tool="${t}"`), lang + ' side list entry ' + t);
             assert.match(html, new RegExp(`js/strumenti/${t}\\.js\\?v=\\d+`), lang + ' script ' + t);
             assert.match(html, new RegExp(`css/strumenti/${t}\\.css\\?v=\\d+`), lang + ' css ' + t);
             for (const f of [`js/strumenti/${t}.js`, `css/strumenti/${t}.css`]) assert.ok(fs.statSync(path.join(__dirname, '..', 'public', f)).size > 0, f + ' is not empty');
         }
+        assert.ok(html.includes('id="tool-search"') && html.includes('class="tools-side"'), lang + ' side list with a search box');
+        assert.match(html, /js\/strumenti\.js\?v=\d+/, lang + ' layout script');
     }
 });
 
