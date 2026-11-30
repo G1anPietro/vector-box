@@ -15,8 +15,8 @@ test('word lists: 5 letters a-z, lowercase, unique, answers accepted as guesses'
     const acc = new Set([...ANSWERS, ...EXTRA]);
     assert.equal(acc.size, ANSWERS.length + EXTRA.length, 'lists do not overlap');
     assert.ok(ANSWERS.every((w) => acc.has(w)));
-    assert.ok(ANSWERS.length >= 600 && ANSWERS.length <= 900, 'answers: ' + ANSWERS.length);
-    assert.ok(EXTRA.length >= 900 && EXTRA.length <= 2500, 'extra: ' + EXTRA.length);
+    assert.ok(ANSWERS.length >= 600 && ANSWERS.length <= 1500, 'answers: ' + ANSWERS.length);
+    assert.ok(EXTRA.length >= 900 && EXTRA.length <= 9000, 'extra: ' + EXTRA.length);
     for (const bad of ['vulva', 'cacca', 'fotti']) assert.ok(!acc.has(bad), bad);
 });
 
@@ -114,8 +114,8 @@ test('6-letter lists: 6 letters a-z, lowercase, unique, no overlap, sizes, nothi
     assert.equal(new Set(EXTRA6).size, EXTRA6.length);
     const acc = new Set([...ANSWERS6, ...EXTRA6]);
     assert.equal(acc.size, ANSWERS6.length + EXTRA6.length, 'lists do not overlap');
-    assert.ok(ANSWERS6.length >= 350 && ANSWERS6.length <= 600, 'answers: ' + ANSWERS6.length);
-    assert.ok(EXTRA6.length >= 700 && EXTRA6.length <= 1500, 'extra: ' + EXTRA6.length);
+    assert.ok(ANSWERS6.length >= 350 && ANSWERS6.length <= 1000, 'answers: ' + ANSWERS6.length);
+    assert.ok(EXTRA6.length >= 700 && EXTRA6.length <= 20000, 'extra: ' + EXTRA6.length);
     for (const bad of ['frocio', 'cagare', 'vagina', 'idiota']) assert.ok(!acc.has(bad), bad);
 });
 

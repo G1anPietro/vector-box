@@ -1,0 +1,15 @@
+/* css/strumenti/unita.css — unit converter. Uses .input/.btn/.hint from account.css and its colour variables. */
+#tool-unita .unita-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
+#tool-unita .unita-field { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; min-width: 0; }
+#tool-unita .unita-label { color: var(--muted); font-size: 14px; font-weight: 700; }
+#tool-unita .unita-row .btn { min-height: 44px; margin: 6px 0; }
+#tool-unita .unita-error { margin: 8px 0; color: #ff9a8d; font-weight: 700; }
+#tool-unita .unita-error:empty { display: none; }
+#tool-unita .unita-bin { display: inline-flex; align-items: center; gap: 8px; margin: 10px 0; color: var(--muted); cursor: pointer; min-height: 40px; }
+#tool-unita .unita-main { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 14px 0 8px; padding: 14px 16px; border: 1px solid var(--link); border-left-width: 6px; border-radius: 10px; background: var(--dusk-2); }
+#tool-unita .unita-mainv { flex: 1 1 220px; font: 700 20px/1.35 system-ui, sans-serif; overflow-wrap: anywhere; }
+#tool-unita .unita-main .btn, #tool-unita .unita-item .btn { min-height: 40px; }
+#tool-unita .unita-h { margin: 18px 0 6px; font-size: 17px; }
+#tool-unita .unita-item { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--plank); flex-wrap: wrap; }
+#tool-unita .unita-name { flex: 1 1 180px; color: var(--muted); }
+#tool-unita .unita-val { flex: 1 1 200px; font-family: ui-monospace, monospace; color: var(--link); overflow-wrap: anywhere; }

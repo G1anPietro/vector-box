@@ -1,0 +1,35 @@
+/* css/strumenti/basi.css — number bases. Uses .input/.btn/.hint from account.css and its colour variables. */
+#tool-basi .bs-field { margin: 10px 0; }
+#tool-basi .bs-field > label { display: block; margin-bottom: 4px; color: var(--muted); font-weight: 700; }
+#tool-basi .bs-mono { font-family: ui-monospace, monospace; }
+#tool-basi .bs-check { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin: 4px 16px 4px 0; cursor: pointer; }
+#tool-basi .bs-check input { width: 20px; height: 20px; accent-color: var(--link); }
+#tool-basi .bs-sect { margin-top: 24px; padding-top: 4px; border-top: 1px solid var(--plank); }
+#tool-basi .bs-sect:first-of-type { border-top: 0; margin-top: 8px; }
+#tool-basi .bs-h { margin: 12px 0 6px; font-size: 17px; }
+#tool-basi .bs-row { display: grid; grid-template-columns: minmax(110px, 28%) 1fr auto; align-items: center; gap: 4px 12px; margin: 6px 0; padding: 8px 10px; border: 1px solid var(--plank); border-radius: 10px; background: var(--dusk-2); }
+#tool-basi .bs-k { color: var(--muted); font-weight: 700; overflow-wrap: anywhere; }
+#tool-basi .bs-v { min-width: 0; font: 15px/1.4 ui-monospace, monospace; color: var(--text); overflow-wrap: anywhere; word-break: break-all; }
+#tool-basi .bs-copy { min-height: 40px; }
+#tool-basi .bs-twos { margin: 12px 0; }
+#tool-basi .bs-muted { color: var(--muted); }
+#tool-basi .bs-err { margin: 8px 0; color: #ff9a8d; font-weight: 700; }
+#tool-basi .bs-bits { display: flex; flex-wrap: wrap; gap: 10px 14px; margin: 10px 0; }
+#tool-basi .bs-nib { display: grid; grid-template-columns: repeat(4, 40px); gap: 2px 4px; }
+#tool-basi .bs-bit { min-width: 40px; min-height: 40px; border: 1px solid var(--plank); border-radius: 8px; background: transparent; color: var(--muted); font: 800 17px ui-monospace, monospace; cursor: pointer; }
+#tool-basi .bs-bit.on { background: var(--link); border-color: var(--link); color: var(--dusk); }
+#tool-basi .bs-bit:focus-visible { outline: 3px solid var(--link); outline-offset: 1px; }
+#tool-basi .bs-idx { text-align: center; color: var(--muted); font-size: 11px; }
+#tool-basi .bs-nib .bs-idx { grid-row: 2; }
+#tool-basi .bs-ieee { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; font: 700 15px ui-monospace, monospace; overflow-wrap: anywhere; }
+#tool-basi .bs-ieee span { padding: 3px 6px; border-radius: 6px; word-break: break-all; }
+#tool-basi .bs-sg { background: #7a2f26; color: #fff; }
+#tool-basi .bs-ex { background: #1f4d7a; color: #fff; }
+#tool-basi .bs-ma { background: #2c5f3d; color: #fff; }
+#tool-basi .bs-scroll { overflow-x: auto; margin: 10px 0; }
+#tool-basi .bs-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+#tool-basi .bs-table th, #tool-basi .bs-table td { padding: 6px 8px; border-bottom: 1px solid var(--plank); text-align: left; font-family: ui-monospace, monospace; white-space: nowrap; }
+#tool-basi .bs-table th { color: var(--muted); }
+#tool-basi .bs-details { margin: 14px 0; }
+#tool-basi .bs-details summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+@media (max-width: 560px) { #tool-basi .bs-row { grid-template-columns: 1fr auto; } #tool-basi .bs-k { grid-column: 1 / -1; } }

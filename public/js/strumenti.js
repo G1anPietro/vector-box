@@ -20,9 +20,11 @@
         let shown = 0;
         for (const a of links) {
             const sec = sections.get(a.dataset.tool);
-            const hit = q === '' || norm(a.textContent + ' ' + (sec ? sec.querySelector('.hint').textContent : '')).includes(q);
+            const hay = norm(a.textContent + ' ' + (sec ? sec.querySelector('.hint').textContent : '') + ' ' + (a.dataset.k || ''));
+            const hit = q === '' || q.split(/\s+/).every((w) => hay.includes(w));   // every typed word must appear
             a.hidden = !hit; if (hit) shown++;
         }
+        for (const h of document.querySelectorAll('#tool-list .tool-group')) h.hidden = q !== '';   // the group titles only make sense when the whole list is shown
         if (none) none.hidden = shown > 0;
     });
 })();

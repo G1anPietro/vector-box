@@ -1,0 +1,27 @@
+/* css/strumenti/mailheader.css — e-mail header analyser. Uses .input/.btn/.hint from account.css and its colour variables. */
+#tool-mailheader .mh-label { display: block; margin-bottom: 4px; color: var(--muted); font-weight: 700; }
+#tool-mailheader .mh-input { width: 100%; min-height: 180px; font-family: ui-monospace, monospace; font-size: 13px; resize: vertical; box-sizing: border-box; }
+#tool-mailheader .mh-bar { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+#tool-mailheader .mh-bar .btn, #tool-mailheader .btn.small { min-height: 40px; }
+#tool-mailheader .mh-h { margin: 20px 0 6px; font-size: 17px; }
+#tool-mailheader .mh-row { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--plank); flex-wrap: wrap; }
+#tool-mailheader .mh-k { min-width: 110px; color: var(--muted); font-weight: 700; }
+#tool-mailheader .mh-v { flex: 1 1 240px; overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: 14px; }
+#tool-mailheader .mh-row .btn { margin-left: auto; }
+#tool-mailheader .mh-bad, #tool-mailheader .mh-warn { color: #ff9a8d; font-weight: 700; }
+#tool-mailheader .mh-good { color: #6fdc8c; }
+#tool-mailheader .mh-list { margin: 4px 0; padding-left: 22px; }
+#tool-mailheader .mh-hops { list-style: none; margin: 8px 0; padding: 0 0 0 14px; border-left: 3px solid var(--link); }
+#tool-mailheader .mh-hop { position: relative; margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--plank); border-radius: 10px; background: var(--dusk-2); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+#tool-mailheader .mh-hop.slow { border-color: #d9a441; }
+#tool-mailheader .mh-hop.skew { border-color: #ff9a8d; }
+#tool-mailheader .mh-hopmain { flex: 1 1 100%; font-weight: 700; overflow-wrap: anywhere; }
+#tool-mailheader .mh-hopdet { flex: 1 1 260px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+#tool-mailheader .mh-auth { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; flex-wrap: wrap; }
+#tool-mailheader .mh-badge { padding: 3px 10px; border-radius: 999px; font: 700 13px/1.4 system-ui, sans-serif; border: 1px solid var(--plank); }
+#tool-mailheader .mh-badge.good { color: #6fdc8c; border-color: #2f7a46; }
+#tool-mailheader .mh-badge.bad { color: #ff9a8d; border-color: #7a2f26; }
+#tool-mailheader .mh-badge.mid { color: #e6c36a; border-color: #8a6d1f; }
+#tool-mailheader .mh-scroll { overflow-x: auto; }
+#tool-mailheader .mh-table { width: 100%; border-collapse: collapse; }
+#tool-mailheader .mh-table td { padding: 6px 10px; border-bottom: 1px solid var(--plank); vertical-align: top; }

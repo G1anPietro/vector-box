@@ -1,0 +1,28 @@
+/* css/strumenti/jwt.css — JWT decoder. Uses .input/.btn/.hint from account.css and its colour variables. */
+#tool-jwt .jwt-mono { font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
+#tool-jwt textarea.jwt-mono { resize: vertical; overflow-wrap: anywhere; }
+#tool-jwt .jwt-lab { display: block; margin: 12px 0 4px; font-weight: 700; color: var(--muted); }
+#tool-jwt .jwt-alg .jwt-lab { display: inline; }
+#tool-jwt .jwt-block { margin: 12px 0; }
+#tool-jwt .jwt-bh { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+#tool-jwt .jwt-bh .jwt-lab { margin: 0; }
+#tool-jwt .jwt-pre { margin: 6px 0; padding: 10px 12px; max-height: 320px; overflow: auto; border: 1px solid var(--plank); border-radius: 10px; background: var(--dusk-2); font: 13px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+#tool-jwt .jwt-h { margin: 18px 0 6px; font-size: 17px; }
+#tool-jwt .jwt-scroll { overflow-x: auto; margin: 6px 0; }
+#tool-jwt .jwt-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+#tool-jwt .jwt-table th, #tool-jwt .jwt-table td { padding: 6px 10px; border-bottom: 1px solid var(--plank); text-align: left; vertical-align: top; user-select: text; }
+#tool-jwt .jwt-table th { color: var(--muted); }
+#tool-jwt .jwt-warn { margin: 4px 0; padding-left: 20px; }
+#tool-jwt .jwt-warn li { padding: 3px 0; }
+#tool-jwt .jwt-warn .bad { color: #ff9a8d; font-weight: 700; }
+#tool-jwt .jwt-warn .warn { color: #f5c84c; }
+#tool-jwt .jwt-warn .info { color: var(--muted); }
+#tool-jwt .jwt-msg:empty { display: none; }
+#tool-jwt .jwt-msg { margin: 10px 0; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--plank); font-weight: 700; overflow-wrap: anywhere; }
+#tool-jwt .jwt-msg.ok { border-color: #2e7d4f; color: #7ed49b; }
+#tool-jwt .jwt-msg.bad { border-color: #7a2f26; color: #ff9a8d; }
+#tool-jwt .jwt-msg.warn { border-color: #8a6d1d; color: #f5c84c; }
+#tool-jwt .jwt-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+#tool-jwt .jwt-row .btn { min-height: 40px; }
+#tool-jwt .jwt-enc { margin: 18px 0; }
+#tool-jwt .jwt-enc > summary { cursor: pointer; font-weight: 700; min-height: 32px; }

@@ -15,7 +15,15 @@
     /** Whole days from the epoch to the LOCAL calendar date of `d` (same number for everybody on the same day, DST-proof). */
     function dayNumber(d) { return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 86400000); }
     const puzzleNumber = (d) => dayNumber(d) + 1;
-    const dailyWord = (d, answers) => { const o = dailyOrder(answers), n = dayNumber(d); return o[((n % o.length) + o.length) % o.length]; };
+    /**
+     * The word of day `d`. `base` = how many answers the list had when the game shipped: the first `base` are shuffled alone, so the days
+     * of that first cycle never change; answers added later (appended at the end) follow, shuffled among themselves. Without `base`: whole list.
+     */
+    const dailyWord = (d, answers, base) => {
+        const b = base > 0 && base < answers.length ? base : answers.length;
+        const o = dailyOrder(answers.slice(0, b)).concat(dailyOrder(answers.slice(b))), n = dayNumber(d);
+        return o[((n % o.length) + o.length) % o.length];
+    };
 
     /** 'c' right place, 'p' elsewhere in the word, 'a' absent. A repeated letter is marked 'p' only as many times as it is left in the answer. */
     function score(guess, answer) {

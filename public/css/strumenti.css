@@ -6,6 +6,9 @@
 .tool-nav a { display: block; padding: 9px 12px; border-radius: 10px; border: 1px solid transparent; text-decoration: none; line-height: 1.25; }
 .tool-nav a:hover, .tool-nav a:focus-visible { border-color: var(--plank, #3a3548); }
 .tool-nav a[aria-current="page"] { border-color: var(--link, #f2c66d); color: var(--link, #f2c66d); font-weight: 700; }
+.tool-group { margin: 12px 0 2px 4px; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #9a94ad); }
+.tool-group:first-child { margin-top: 0; }
+.tool-group[hidden] { display: none; }
 .tool-nav a[hidden] { display: none; }
 .tool { margin-bottom: 18px; }
 .tool h2 { margin-top: 0; }
@@ -16,5 +19,6 @@
     .tools-layout { grid-template-columns: minmax(0, 1fr); }
     .tools-side { position: static; }
     .tool-nav { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .tool-group { display: none; }
     .tool-nav a { flex: none; border-color: var(--plank, #3a3548); white-space: nowrap; }
 }

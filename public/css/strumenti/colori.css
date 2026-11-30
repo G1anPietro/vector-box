@@ -1,0 +1,29 @@
+/* css/strumenti/colori.css — colour converter. Uses .input/.btn/.hint from account.css and its colour variables. */
+#tool-colori .colori-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; align-items: end; }
+#tool-colori .colori-field { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; min-width: 0; }
+#tool-colori .colori-label { color: var(--muted); font-size: 14px; font-weight: 700; }
+#tool-colori .colori-picker { width: 100%; height: 44px; padding: 2px; border: 1px solid var(--plank); border-radius: 8px; background: var(--dusk-2); cursor: pointer; }
+#tool-colori .colori-alpha { width: 100%; min-height: 40px; }
+#tool-colori .colori-error { margin: 8px 0; color: #ff9a8d; font-weight: 700; }
+#tool-colori .colori-error:empty { display: none; }
+#tool-colori .colori-prev { height: 70px; margin: 10px 0; border: 1px solid var(--plank); border-radius: 10px; background-image: linear-gradient(45deg, #888 25%, transparent 25%, transparent 75%, #888 75%), linear-gradient(45deg, #888 25%, #ccc 25%, #ccc 75%, #888 75%); background-size: 16px 16px; background-position: 0 0, 8px 8px; }
+#tool-colori .colori-h { margin: 18px 0 6px; font-size: 17px; }
+#tool-colori .colori-line { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--plank); flex-wrap: wrap; }
+#tool-colori .colori-line .btn { min-height: 40px; margin-left: auto; }
+#tool-colori .colori-k { min-width: 96px; color: var(--muted); font-weight: 700; }
+#tool-colori .colori-v { flex: 1 1 200px; font-family: ui-monospace, monospace; color: var(--link); overflow-wrap: anywhere; }
+#tool-colori .colori-strip { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+#tool-colori .colori-sw { width: 56px; height: 56px; border: 2px solid var(--plank); border-radius: 10px; cursor: pointer; padding: 0; }
+#tool-colori .colori-strip.small .colori-sw { width: 40px; height: 40px; }
+#tool-colori .colori-hexes { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+#tool-colori .colori-contrast { margin: 10px 0; padding: 16px; border: 1px solid var(--plank); border-radius: 10px; font-size: 16px; }
+#tool-colori .colori-big { font-size: 24px; font-weight: 700; }
+#tool-colori .colori-ratio { font: 700 20px/1.3 system-ui, sans-serif; margin: 6px 0; }
+#tool-colori .colori-scroll { overflow-x: auto; }
+#tool-colori .colori-table { border-collapse: collapse; width: 100%; }
+#tool-colori .colori-table th, #tool-colori .colori-table td { padding: 7px 10px; border-bottom: 1px solid var(--plank); text-align: left; }
+#tool-colori .colori-ok { color: #6fdc8c; font-weight: 700; }
+#tool-colori .colori-no { color: #ff9a8d; font-weight: 700; }
+#tool-colori .colori-cvdrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+#tool-colori .colori-cvdrow .colori-k { min-width: 130px; }
+@media (max-width: 600px) { #tool-colori .colori-row { grid-template-columns: 1fr; } }

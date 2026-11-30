@@ -138,7 +138,7 @@
             len = m === 'six' ? 6 : 5; accepted = len === 6 ? accepted6 : accepted5; buildBoard();
             today = L.dayNumber(new Date());
             if (m !== 'free') {
-                answer = L.dailyWord(new Date(), len === 6 ? W6.ANSWERS6 : W.ANSWERS);
+                answer = len === 6 ? L.dailyWord(new Date(), W6.ANSWERS6, W6.BASE6) : L.dailyWord(new Date(), W.ANSWERS, W.BASE);
                 const s = load(len === 6 ? DAILY6_KEY : DAILY_KEY);
                 // a saved game counts only if it is today's and every word in it is still valid (a tampered value is ignored)
                 const ok = s && s.day === today && Array.isArray(s.guesses) && s.guesses.length <= L.TRIES && s.guesses.every((g) => typeof g === 'string' && new RegExp('^[a-z]{' + len + '}$').test(g));

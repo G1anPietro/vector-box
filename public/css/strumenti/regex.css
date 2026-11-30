@@ -1,0 +1,26 @@
+/* css/strumenti/regex.css — regex tester. Uses .input/.btn/.hint from account.css and its colour variables. */
+#tool-regex .rx-mono { font-family: ui-monospace, Consolas, monospace; }
+#tool-regex textarea.rx-mono { font-size: 14px; resize: vertical; }
+#tool-regex .rx-lab { display: block; margin: 14px 0 4px; font-weight: 700; color: var(--muted); }
+#tool-regex .rx-flags { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0; }
+#tool-regex .rx-flag { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; min-width: 40px; font: 700 16px ui-monospace, Consolas, monospace; cursor: pointer; }
+#tool-regex .rx-msg:empty { display: none; }
+#tool-regex .rx-msg { margin: 10px 0; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--plank); font-weight: 700; }
+#tool-regex .rx-msg.bad { border-color: #7a2f26; color: #ff9a8d; }
+#tool-regex .rx-msg.warn { border-color: #8a6d1d; color: #f5c84c; }
+#tool-regex .rx-hl { min-height: 3em; max-height: 320px; overflow: auto; padding: 10px 12px; border: 1px solid var(--plank); border-radius: 10px; background: var(--dusk-2); font: 14px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+#tool-regex .rx-m0, #tool-regex .rx-m1 { color: inherit; border-radius: 3px; padding: 1px 0; }
+#tool-regex .rx-m0 { background: rgba(245, 200, 76, 0.45); }
+#tool-regex .rx-m1 { background: rgba(86, 182, 255, 0.45); }
+#tool-regex .rx-m0.zero, #tool-regex .rx-m1.zero { display: inline-block; width: 2px; height: 1.2em; vertical-align: text-bottom; background: #ff6b5b; }
+#tool-regex .rx-count { margin: 12px 0 6px; font-weight: 700; }
+#tool-regex .rx-scroll { overflow-x: auto; margin: 6px 0; }
+#tool-regex .rx-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+#tool-regex .rx-table th, #tool-regex .rx-table td { padding: 6px 10px; border-bottom: 1px solid var(--plank); text-align: left; vertical-align: top; overflow-wrap: anywhere; user-select: text; }
+#tool-regex .rx-table th { color: var(--muted); }
+#tool-regex .rx-h { margin: 18px 0 6px; font-size: 17px; }
+#tool-regex .rx-exp { margin: 4px 0; padding-left: 20px; }
+#tool-regex .rx-exp li { padding: 3px 0; overflow-wrap: anywhere; }
+#tool-regex .rx-exp code { padding: 1px 6px; border-radius: 5px; background: var(--dusk-2); color: var(--link); font-family: ui-monospace, Consolas, monospace; }
+#tool-regex .rx-cheat { margin: 14px 0; }
+#tool-regex .rx-cheat > summary { cursor: pointer; font-weight: 700; min-height: 32px; }

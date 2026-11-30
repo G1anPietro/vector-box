@@ -1,0 +1,27 @@
+/* css/strumenti/diff.css — text compare. Uses .input/.btn/.hint from account.css and its colour variables. Side by side on wide screens, stacked on phones. */
+#tool-diff .diff-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#tool-diff .diff-lab { display: block; margin: 0 0 4px; font-weight: 700; color: var(--muted); }
+#tool-diff .diff-text { font-family: ui-monospace, Consolas, monospace; font-size: 14px; resize: vertical; white-space: pre; overflow: auto; }
+#tool-diff .diff-opts { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 12px 0; }
+#tool-diff .diff-opts .btn { min-height: 40px; padding: 8px 14px; font-size: 15px; }
+#tool-diff .diff-chk { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; cursor: pointer; }
+#tool-diff .diff-summary { margin: 8px 0; font-weight: 700; overflow-wrap: anywhere; }
+#tool-diff .diff-view { border: 1px solid var(--plank); border-radius: 8px; overflow: hidden; font: 13px/1.45 ui-monospace, Consolas, monospace; user-select: text; }
+#tool-diff .diff-view:empty { display: none; }
+#tool-diff .diff-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+#tool-diff .diff-cell { display: flex; gap: 8px; padding: 1px 8px; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.45em; border-left: 3px solid transparent; }
+#tool-diff .diff-cell.empty { background: var(--dusk-2); }
+#tool-diff .diff-cell.del { background: rgba(255, 107, 91, 0.14); border-left-color: #ff6b5b; }
+#tool-diff .diff-cell.add { background: rgba(126, 212, 155, 0.14); border-left-color: #7ed49b; }
+#tool-diff .diff-n { flex: none; min-width: 3ch; text-align: right; color: var(--muted); user-select: none; }
+#tool-diff .diff-t { flex: 1; min-width: 0; }
+#tool-diff .diff-w { padding: 0 1px; border-radius: 3px; color: inherit; }
+#tool-diff .del .diff-w { background: rgba(255, 107, 91, 0.45); }
+#tool-diff .add .diff-w { background: rgba(126, 212, 155, 0.45); }
+#tool-diff .diff-fold { padding: 3px 10px; background: var(--dusk-2); color: var(--muted); font-style: italic; text-align: center; }
+#tool-diff .diff-view > .hint { margin: 8px 10px; }
+@media (max-width: 760px) {
+    #tool-diff .diff-inputs { grid-template-columns: 1fr; }
+    #tool-diff .diff-row { display: block; }
+    #tool-diff .diff-cell.empty { display: none; }
+}

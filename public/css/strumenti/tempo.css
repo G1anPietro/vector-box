@@ -1,0 +1,14 @@
+/* css/strumenti/tempo.css — dates and timestamps. Uses .input/.btn/.hint from account.css and its colour variables. */
+#tool-tempo .tp-field { margin: 10px 0; }
+#tool-tempo .tp-field > label { display: block; margin-bottom: 4px; color: var(--muted); font-weight: 700; }
+#tool-tempo .tp-sect { margin-top: 24px; padding-top: 4px; border-top: 1px solid var(--plank); }
+#tool-tempo .tp-h { margin: 12px 0 6px; font-size: 17px; }
+#tool-tempo .tp-row { display: grid; grid-template-columns: minmax(120px, 30%) 1fr auto; align-items: center; gap: 4px 12px; margin: 6px 0; padding: 8px 10px; border: 1px solid var(--plank); border-radius: 10px; background: var(--dusk-2); }
+#tool-tempo .tp-k { color: var(--muted); font-weight: 700; overflow-wrap: anywhere; }
+#tool-tempo .tp-v { min-width: 0; font: 15px/1.4 ui-monospace, monospace; color: var(--text); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+#tool-tempo .tp-copy { min-height: 40px; }
+#tool-tempo .tp-amt { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0 12px; }
+#tool-tempo .tp-err { margin: 8px 0; color: #ff9a8d; font-weight: 700; }
+#tool-tempo .tp-err:empty { display: none; }
+#tool-tempo .tp-count { margin: 12px 0; padding: 14px 16px; border: 1px solid var(--link); border-left-width: 6px; border-radius: 10px; background: var(--dusk-2); font: 700 20px/1.35 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { #tool-tempo .tp-row { grid-template-columns: 1fr auto; } #tool-tempo .tp-k { grid-column: 1 / -1; } }

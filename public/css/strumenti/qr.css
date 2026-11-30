@@ -1,0 +1,17 @@
+/* css/strumenti/qr.css — QR code generator. Uses .input/.btn/.hint from account.css and its colour variables. */
+#tool-qr .qr-field { margin: 10px 0; }
+#tool-qr .qr-field > label { display: block; margin-bottom: 4px; color: var(--muted); font-weight: 700; }
+#tool-qr .qr-check { display: inline-flex !important; align-items: center; gap: 8px; min-height: 40px; color: var(--text) !important; cursor: pointer; }
+#tool-qr .qr-check input { width: 20px; height: 20px; accent-color: var(--link); }
+#tool-qr textarea.input { resize: vertical; }
+#tool-qr .qr-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 14px; }
+#tool-qr .qr-color { width: 100%; height: 44px; padding: 2px; border: 1px solid var(--plank); border-radius: 10px; background: transparent; cursor: pointer; }
+#tool-qr .qr-preview { display: flex; justify-content: center; margin: 16px 0; }
+#tool-qr .qr-svg { width: min(100%, 320px); height: auto; border: 1px solid var(--plank); border-radius: 8px; background: #fff; }
+#tool-qr .qr-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+#tool-qr .qr-actions .btn { min-height: 44px; }
+#tool-qr .qr-warn { margin: 8px 0; color: #e6c84a; font-weight: 700; }
+#tool-qr .qr-warn:empty, #tool-qr .qr-err:empty { display: none; }
+#tool-qr .qr-err { margin: 8px 0; color: #ff9a8d; font-weight: 700; }
+#tool-qr .qr-content { display: block; padding: 10px 12px; border: 1px solid var(--plank); border-radius: 10px; background: var(--dusk-2); color: var(--text); font: 14px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 200px; overflow: auto; }
+#tool-qr .qr-content:empty { display: none; }
