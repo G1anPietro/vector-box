@@ -372,6 +372,18 @@ function isRoomHidden(PDO $db, string $roomId): bool {
 // Security headers
 // ------------------------------------------------------------------
 
+// Behind nginx: nginx already adds X-Content-Type-Options and Referrer-Policy to every response, so a copy sent by PHP made the header
+// arrive twice ("nosniff, nosniff"), which scanners call an unusual value. Drop PHP's copy just before the headers go out.
+// A Referrer-Policy that is STRICTER than nginx's (no-referrer on the token pages) is kept.
+if (PHP_SAPI !== 'cli' && str_starts_with((string)($_SERVER['SERVER_SOFTWARE'] ?? ''), 'nginx')) {
+    header_register_callback(function (): void {
+        header_remove('X-Content-Type-Options');
+        foreach (headers_list() as $h) {
+            if (strcasecmp(trim($h), 'Referrer-Policy: strict-origin-when-cross-origin') === 0) header_remove('Referrer-Policy');
+        }
+    });
+}
+
 /** Baseline headers for every PHP response (sent when helpers.php is loaded). */
 function sendBaseSecurityHeaders(): void {
     if (PHP_SAPI === 'cli' || headers_sent()) return;

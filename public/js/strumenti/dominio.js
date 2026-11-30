@@ -21,7 +21,7 @@
         weak_signature: 'Firma debole (SHA-1 o MD5).', weak_key: 'Chiave troppo corta.', certgood: 'Certificato valido e fidato.',
         days: (n) => n < 0 ? `scaduto da ${-n} giorni` : `scade tra ${n} giorni`, issuer: 'Emesso da', subject: 'Nome', names: 'Nomi coperti', key: 'Chiave', valid: 'Valido dal',
         hsts: ['HSTS attivo: il browser userà sempre HTTPS.', 'HSTS dura poco: meglio almeno 6 mesi.', 'Manca HSTS: il browser può ancora usare HTTP.'],
-        csp: ['Content-Security-Policy presente.', 'La CSP è presente ma permette script non sicuri (unsafe-inline, *).', 'Manca la CSP: nessun freno contro script iniettati.'],
+        csp: ['Content-Security-Policy presente.', 'La CSP è presente ma lascia aperti gli script:', 'Manca la CSP: nessun freno contro script iniettati.'],
         xfo: ['Protegge dal clickjacking (la pagina non si incornicia).', 'Valore insolito per X-Frame-Options.', 'Manca la protezione dal clickjacking.'],
         xcto: ['nosniff attivo.', 'Valore insolito per X-Content-Type-Options.', 'Manca X-Content-Type-Options: nosniff.'],
         referrer: ['Referrer-Policy presente.', 'Referrer-Policy poco prudente (unsafe-url).', 'Manca Referrer-Policy: l\'indirizzo può finire ad altri siti.'],
@@ -30,6 +30,7 @@
         disclosure: ['Il server non rivela versioni.', 'Il server rivela software o versioni (aiuta chi attacca).', ''],
         httpGood: 'La porta 80 manda a HTTPS.', httpWarn: 'La porta 80 risponde senza mandare a HTTPS.', httpUnknown: 'La porta 80 non risponde.',
         redirRefused: 'Un reindirizzamento puntava a un indirizzo non consentito ed è stato rifiutato.', hops: 'Reindirizzamenti seguiti',
+        why: { no_script_src: 'nessuna regola per gli script (né script-src né default-src)', 'unsafe-inline': 'script scritti dentro la pagina (unsafe-inline)', 'unsafe-eval': 'eval() consentito (unsafe-eval)', '*': 'script da qualsiasi sito (*)', 'data:': 'script da data:', 'http:': 'script da qualsiasi sito http', 'https:': 'script da qualsiasi sito https' },
         records: 'Mostra i record', status: 'Risposta',
     } : {
         ph: 'example.com', go: 'Check', busy: 'Checking…', label: 'Site name (domain only, no https://)',
@@ -48,7 +49,7 @@
         weak_signature: 'Weak signature (SHA-1 or MD5).', weak_key: 'Key too short.', certgood: 'Valid and trusted certificate.',
         days: (n) => n < 0 ? `expired ${-n} days ago` : `expires in ${n} days`, issuer: 'Issued by', subject: 'Name', names: 'Names covered', key: 'Key', valid: 'Valid from',
         hsts: ['HSTS is on: browsers will always use HTTPS.', 'HSTS is short: aim for at least 6 months.', 'No HSTS: browsers may still use HTTP.'],
-        csp: ['Content-Security-Policy present.', 'CSP present but allows unsafe scripts (unsafe-inline, *).', 'No CSP: nothing slows down injected scripts.'],
+        csp: ['Content-Security-Policy present.', 'CSP present but leaves scripts open:', 'No CSP: nothing slows down injected scripts.'],
         xfo: ['Protected from clickjacking (the page cannot be framed).', 'Unusual X-Frame-Options value.', 'No clickjacking protection.'],
         xcto: ['nosniff is on.', 'Unusual X-Content-Type-Options value.', 'X-Content-Type-Options: nosniff is missing.'],
         referrer: ['Referrer-Policy present.', 'Careless Referrer-Policy (unsafe-url).', 'No Referrer-Policy: the address may leak to other sites.'],
@@ -57,6 +58,7 @@
         disclosure: ['The server does not reveal versions.', 'The server reveals software or versions (helps attackers).', ''],
         httpGood: 'Port 80 redirects to HTTPS.', httpWarn: 'Port 80 answers without redirecting to HTTPS.', httpUnknown: 'Port 80 does not answer.',
         redirRefused: 'A redirect pointed to a forbidden address and was refused.', hops: 'Redirects followed',
+        why: { no_script_src: 'no rule for scripts (neither script-src nor default-src)', 'unsafe-inline': 'scripts written inside the page (unsafe-inline)', 'unsafe-eval': 'eval() allowed (unsafe-eval)', '*': 'scripts from any site (*)', 'data:': 'scripts from data:', 'http:': 'scripts from any http site', 'https:': 'scripts from any https site' },
         records: 'Show records', status: 'Response',
     };
     const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'text') n.textContent = v; else n.setAttribute(k, v); } n.append(...kids); return n; };
@@ -113,7 +115,7 @@
             kids.push(section(T.cert, list(rows), info));
         } else kids.push(section(T.cert, list([row('bad', T.noconn)])));
         const w = j.web;
-        const hrows = w.checks.map((c) => row(c.status, say(c.key, c.status), c.value || ''));
+        const hrows = w.checks.map((c) => row(c.status, say(c.key, c.status) + (c.status === 'warn' && c.reasons && c.reasons.length ? ' ' + c.reasons.map((r) => T.why[r] || r).join(', ') + '.' : ''), c.value || ''));
         if (w.error) hrows.unshift(row('bad', T.noconn));
         if (w.redirect_refused) hrows.push(row('warn', T.redirRefused));
         const sec = section(T.hdr, list(hrows));

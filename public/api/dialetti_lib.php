@@ -9,6 +9,19 @@ const DIALECTS = [
     'bergamasco'  => ['it' => 'Bergamasco',  'en' => 'Bergamasque', 'area_it' => 'Bergamo e provincia', 'area_en' => 'Bergamo and its province'],
     'napoletano'  => ['it' => 'Napoletano',  'en' => 'Neapolitan',  'area_it' => 'Napoli e Campania',   'area_en' => 'Naples and Campania'],
     'romano'      => ['it' => 'Romano',      'en' => 'Roman',       'area_it' => 'Roma e Lazio',        'area_en' => 'Rome and Lazio'],
+    'siciliano'   => ['it' => 'Siciliano',   'en' => 'Sicilian',    'area_it' => 'Sicilia',                    'area_en' => 'Sicily'],
+    'sardo'       => ['it' => 'Sardo',       'en' => 'Sardinian',   'area_it' => 'Sardegna',                   'area_en' => 'Sardinia'],
+    'friulano'    => ['it' => 'Friulano',    'en' => 'Friulian',    'area_it' => 'Friuli',                     'area_en' => 'Friuli'],
+    'piemontese'  => ['it' => 'Piemontese',  'en' => 'Piedmontese', 'area_it' => 'Piemonte',                   'area_en' => 'Piedmont'],
+    'milanese'    => ['it' => 'Milanese',    'en' => 'Milanese',    'area_it' => 'Milano e dintorni',          'area_en' => 'Milan and around'],
+    'genovese'    => ['it' => 'Ligure (genovese)', 'en' => 'Ligurian (Genoese)', 'area_it' => 'Liguria e Genova', 'area_en' => 'Liguria and Genoa'],
+    'toscano'     => ['it' => 'Toscano (fiorentino)', 'en' => 'Tuscan (Florentine)', 'area_it' => 'Toscana',    'area_en' => 'Tuscany'],
+    'bolognese'   => ['it' => 'Bolognese',   'en' => 'Bolognese',   'area_it' => 'Bologna e Romagna',          'area_en' => 'Bologna and Romagna'],
+    'barese'      => ['it' => 'Pugliese (barese)', 'en' => 'Apulian (Bari)', 'area_it' => 'Bari e Puglia',     'area_en' => 'Bari and Apulia'],
+    'calabrese'   => ['it' => 'Calabrese',   'en' => 'Calabrian',   'area_it' => 'Calabria',                   'area_en' => 'Calabria'],
+    'umbro'       => ['it' => 'Umbro',       'en' => 'Umbrian',     'area_it' => 'Umbria',                     'area_en' => 'Umbria'],
+    'marchigiano' => ['it' => 'Marchigiano', 'en' => 'Marchigiano', 'area_it' => 'Marche',                     'area_en' => 'The Marche'],
+    'trentino'    => ['it' => 'Trentino',    'en' => 'Trentino',    'area_it' => 'Trentino',                   'area_en' => 'Trentino'],
 ];
 
 const DIALECT_AUDIO_MAX_BYTES = 1572864;   // 1.5 MB

@@ -187,3 +187,26 @@ test('real network: example.com (only with NET_TESTS=1)', { skip: !process.env.N
     assert.ok(out.dns.records.A.length > 0);
     assert.ok(out.cert && out.cert.days_left > 0);
 });
+
+// ---- CSP: only the script policy counts; nosniff sent twice is still nosniff ----
+{
+    const { execFileSync } = require('child_process');
+    const path = require('path');
+    const LIB = path.join(__dirname, '..', 'public/api/domain_check_lib.php');
+    const weak = (csp) => JSON.parse(execFileSync('php', ['-r', 'require $argv[1]; echo json_encode(dcCspWeakness($argv[2]));', LIB, csp], { encoding: 'utf8' }));
+    const xcto = (v) => JSON.parse(execFileSync('php', ['-r', 'require $argv[1]; foreach (dcGradeHeaders(["x-content-type-options" => $argv[2]]) as $r) if ($r["key"] === "xcto") echo json_encode($r["status"]);', LIB, v], { encoding: 'utf8' }));
+    test('CSP grading looks at the script policy only', () => {
+        const real = "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' blob:; img-src 'self' data: blob:; connect-src 'self'";
+        assert.deepEqual(weak(real), []);                                               // 'unsafe-inline' in style-src, data: in img-src: not a script problem
+        assert.deepEqual(weak("default-src 'self' 'unsafe-inline'"), ['unsafe-inline']);  // no script-src: default-src applies
+        assert.deepEqual(weak("script-src 'self' 'unsafe-inline' 'unsafe-eval' *"), ['unsafe-inline', 'unsafe-eval', '*']);
+        assert.deepEqual(weak("script-src 'nonce-abc' 'unsafe-inline'"), []);          // browsers ignore unsafe-inline when a nonce is present
+        assert.deepEqual(weak("script-src 'self' https: data:"), ['https:', 'data:']);
+        assert.deepEqual(weak("img-src 'self'"), ['no_script_src']);
+    });
+    test('nosniff sent twice by a server still counts as nosniff; a wrong value does not', () => {
+        assert.equal(xcto('nosniff, nosniff'), 'good');
+        assert.equal(xcto('nosniff'), 'good');
+        assert.equal(xcto('sniff'), 'warn');
+    });
+}

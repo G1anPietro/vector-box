@@ -191,6 +191,33 @@ function dcGradeCert(array $c, string $host, int $now): array {
     return $c;
 }
 
+/**
+ * Why a Content-Security-Policy leaves scripts weak (empty list = fine). Only the script policy counts (script-src, else default-src):
+ * 'unsafe-inline' in style-src is very common and far less dangerous, so it is not a reason. 'unsafe-inline' is ignored by browsers
+ * when a nonce, a hash or 'strict-dynamic' is present, so then it is not a reason either.
+ * @return string[] 'unsafe-inline', 'unsafe-eval', '*', 'data:', 'http:', 'https:' or 'no_script_src'
+ */
+function dcCspWeakness(string $csp): array {
+    $d = [];
+    foreach (explode(';', $csp) as $part) {
+        $t = preg_split('/\s+/', trim(strtolower($part)));
+        if (!$t || $t[0] === '') continue;
+        $name = array_shift($t);
+        if (!isset($d[$name])) $d[$name] = $t;   // a repeated directive: the first one counts
+    }
+    $src = $d['script-src'] ?? $d['default-src'] ?? null;
+    if ($src === null) return ['no_script_src'];
+    $strict = false;
+    foreach ($src as $x) if (str_starts_with($x, "'nonce-") || str_starts_with($x, "'sha") || $x === "'strict-dynamic'") $strict = true;
+    $why = [];
+    foreach ($src as $x) {
+        if ($x === "'unsafe-inline'" && !$strict) $why[] = 'unsafe-inline';
+        elseif ($x === "'unsafe-eval'") $why[] = 'unsafe-eval';
+        elseif (in_array($x, ['*', 'data:', 'http:', 'https:'], true)) $why[] = $x;
+    }
+    return array_values(array_unique($why));
+}
+
 /** One entry per header: key, status (good | warn | missing | bad), value (cut). */
 function dcGradeHeaders(array $h): array {
     $v = fn(string $k) => isset($h[$k]) ? (function_exists('mb_substr') ? mb_substr($h[$k], 0, 300) : substr($h[$k], 0, 300)) : null;
@@ -205,13 +232,13 @@ function dcGradeHeaders(array $h): array {
     }
     $csp = $v('content-security-policy');
     if ($csp === null) $add('csp', 'missing');
-    else $add('csp', preg_match("/unsafe-inline|unsafe-eval|(?:default|script)-src[^;]*(?:\\s\\*|\\sdata:|\\shttps?:)(?:\\s|;|\$)/i", $csp) ? 'warn' : 'good', $csp);
+    else { $why = dcCspWeakness($csp); $add('csp', $why ? 'warn' : 'good', $csp, ['reasons' => $why]); }
     $xfo = $v('x-frame-options');
     $fa = $csp !== null && stripos($csp, 'frame-ancestors') !== false;
     if ($xfo === null && !$fa) $add('xfo', 'missing');
     else $add('xfo', ($fa || preg_match('/^(deny|sameorigin)\b/i', $xfo)) ? 'good' : 'warn', $xfo ?? 'frame-ancestors');
     $x = $v('x-content-type-options');
-    $add('xcto', $x === null ? 'missing' : (strtolower(trim($x)) === 'nosniff' ? 'good' : 'warn'), $x);
+    $add('xcto', $x === null ? 'missing' : (strtolower(trim(explode(',', $x)[0])) === 'nosniff' ? 'good' : 'warn'), $x);   // a header sent twice arrives as "nosniff, nosniff": browsers take the first value
     $r = $v('referrer-policy');
     $add('referrer', $r === null ? 'missing' : (preg_match('/unsafe-url/i', $r) ? 'warn' : 'good'), $r);
     $p = $v('permissions-policy') ?? $v('feature-policy');
