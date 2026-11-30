@@ -818,3 +818,105 @@ test('endpoint: only the start costs a rate-limit unit (6 per 2 minutes), sectio
     for (let i = 0; i < 4; i++) assert.equal((await c.post('/api/domain_check.php', { host: `nsh-${i}-vb.com` })).status, 200);
     assert.equal((await c.post('/api/domain_check.php', { host: 'nsh-x-vb.com' })).status, 429);
 });
+
+// ====================== the page script itself (public/js/strumenti/dominio.js) ======================
+// It runs here in a tiny fake DOM with a fake fetch: the flow start -> sections -> render, and every failure path must show a message.
+const vm = require('vm');
+const fs2 = require('fs');
+const JS_PATH = path.resolve(__dirname, '..', 'public', 'js', 'strumenti', 'dominio.js');
+
+class FakeEl {
+    constructor(tag) { this.tagName = tag; this.children = []; this.attrs = {}; this.listeners = {}; this.value = ''; this.disabled = false; this._t = ''; }
+    get textContent() { return this.children.length ? this.children.map((c) => (typeof c === 'string' ? c : c.textContent)).join('') : this._t; }
+    set textContent(v) { this._t = String(v); this.children = []; }
+    append(...k) { this.children.push(...k); }
+    replaceChildren(...k) { this.children = k; this._t = ''; }
+    setAttribute(k, v) { this.attrs[k] = String(v); }
+    getAttribute(k) { return this.attrs[k]; }
+    addEventListener(t, f) { (this.listeners[t] ||= []).push(f); }
+    async fire(t, ev = {}) { for (const f of this.listeners[t] || []) await f({ preventDefault() {}, ...ev }); }
+    remove() {} select() {}
+    find(pred, acc = []) { if (pred(this)) acc.push(this); for (const c of this.children) if (typeof c !== 'string') c.find(pred, acc); return acc; }
+    byClass(c) { return this.find((e) => (e.attrs.class || '').split(' ').includes(c)); }
+}
+function loadPage(lang, fetchImpl, clip) {
+    const root = new FakeEl('div');
+    const document = { documentElement: { lang }, body: new FakeEl('body'), createElement: (t) => new FakeEl(t), getElementById: (id) => (id === 'tool-dominio' ? root : null), execCommand: () => false };
+    const sandbox = { document, fetch: fetchImpl, navigator: { clipboard: clip }, console, setTimeout: () => 0, JSON, Object, Array, Date, Math, String, Number, Map, Promise, Error, RegExp };
+    vm.runInNewContext(fs2.readFileSync(JS_PATH, 'utf8'), sandbox);
+    const form = root.find((e) => e.tagName === 'form')[0], input = root.find((e) => e.tagName === 'input')[0], btn = root.find((e) => e.tagName === 'button')[0];
+    const out = root.byClass('dom-out')[0];
+    return { root, form, input, btn, out, submit: async (text) => { input.value = text; await form.fire('submit'); } };
+}
+const jres = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => { if (body === undefined) throw new Error('not json'); return body; } });
+const SECS = ['dns', 'domain', 'email'];
+function api(overrides = {}) {
+    const calls = [];
+    const f = async (url, init) => {
+        const b = JSON.parse(init.body); calls.push(b);
+        if (overrides.any) { const r = overrides.any(b, calls); if (r) return r; }
+        if (b.token) return jres(200, { success: true, section: b.section, checks: [{ section: 'dns', key: 'address', status: 'good' }, { section: 'email', key: 'spf', status: 'bad', value: 'v=spf1 +all', reasons: ['plus_all'] }], extra: b.section === 'dns' ? { dns: { records: { A: ['93.184.216.34'] } } } : {} });
+        return jres(200, { success: true, host: b.host, token: 'tok', expires_in: 180, sections: SECS });
+    };
+    f.calls = calls;
+    return f;
+}
+
+test('page script: the whole flow in a fake DOM (start, one request per section, progress line, rows, score, copy button) in both languages', async () => {
+    for (const lang of ['it', 'en']) {
+        const copied = [];
+        const f = api();
+        const pg = loadPage(lang, f, { writeText: async (t) => { copied.push(t); } });
+        await pg.submit(' https://Example.com/some/path?x=1 ');
+        assert.equal(pg.input.value, 'example.com');                                    // a pasted URL is cut down to the host
+        assert.deepEqual(f.calls.map((c) => c.section || 'start'), ['start', ...SECS]);   // ONE request per section after the start: the bug was "only the start"
+        assert.ok(f.calls.slice(1).every((c) => c.token === 'tok' && c.host === 'example.com'));
+        const txt = pg.out.textContent;
+        assert.match(txt, lang === 'it' ? /DNS ✓ · Dominio ✓ · Email ✓/ : /DNS ✓ · Domain ✓ · Email ✓/);   // the progress line
+        assert.match(txt, lang === 'it' ? /Punteggio \d+\/100 \([A-F]\)/ : /Score \d+\/100 \([A-F]\)/);
+        assert.equal(pg.out.byClass('dom-row').length, 6);                               // 2 checks x 3 sections
+        assert.ok(pg.out.byClass('dom-sec').length >= 2);
+        assert.ok(pg.out.byClass('dom-sec').some((d) => 'open' in d.attrs));           // a section with a problem starts open
+        assert.equal(pg.out.byClass('dom-err').length, 0);
+        assert.equal(pg.btn.disabled, false);
+        const copy = pg.out.byClass('dom-copy')[0]; assert.ok(copy);
+        await copy.fire('click');
+        assert.match(copied[0], /example\.com/); assert.match(copied[0], /\[(PROBLEMA|PROBLEM)\]/);
+    }
+});
+
+test('page script: runFlow with a fake post gives the same model, in order, and calls update after every step', async () => {
+    const { runFlow, counts } = require(JS_PATH);
+    const seen = [];
+    const post = async (b) => (b.token ? { ok: true, status: 200, j: { success: true, checks: [{ section: 'dns', key: 'address', status: 'good' }], extra: {} } } : { ok: true, status: 200, j: { success: true, host: 'x.com', token: 't', sections: ['dns', 'cert'] } });
+    const st = await runFlow('x.com', post, (s) => seen.push(JSON.stringify(s.progress)));
+    assert.equal(st.done, true); assert.equal(st.checks.length, 2); assert.deepEqual(st.progress, { dns: 'ok', cert: 'ok' }); assert.deepEqual(st.messages, []);
+    assert.equal(seen[0], '{"dns":"wait","cert":"wait"}'); assert.ok(seen.includes('{"dns":"run","cert":"wait"}')); assert.ok(seen.length >= 6);
+    assert.equal(counts(st.checks).score, 100);
+});
+
+test('page script: failures are always visible (start 429 / 400 / 500 / not JSON / network error / old server shape, a section 500 / 429 / network error, an expired ticket)', async () => {
+    const msg = async (lang, f) => { const pg = loadPage(lang, f, {}); await pg.submit('example.com'); return { text: pg.out.textContent, errs: pg.out.byClass('dom-err').map((e) => e.textContent), pg }; };
+    // the start
+    let r = await msg('en', api({ any: (b) => (!b.token ? jres(429, { success: false, code: 'RATE' }) : null) })); assert.deepEqual(r.errs, ['Too many checks: try again in a few minutes.']);
+    r = await msg('it', api({ any: (b) => (!b.token ? jres(429, { success: false, code: 'RATE' }) : null) })); assert.deepEqual(r.errs, ['Troppi controlli: riprova tra qualche minuto.']);
+    r = await msg('en', api({ any: (b) => (!b.token ? jres(400, { success: false, code: 'bad_host' }) : null) })); assert.match(r.errs[0], /public domain name/);
+    r = await msg('en', api({ any: (b) => (!b.token ? jres(400, { success: false, code: 'not_public' }) : null) })); assert.match(r.errs[0], /public address/);
+    r = await msg('en', api({ any: (b) => (!b.token ? jres(500, undefined) : null) })); assert.match(r.errs[0], /did not work/);
+    r = await msg('en', async () => { throw new Error('offline'); }); assert.match(r.errs[0], /did not work/);
+    r = await msg('en', api({ any: (b) => (!b.token ? jres(200, { success: true, host: 'example.com' }) : null) })); assert.match(r.errs[0], /out of date, reload/);   // an answer in the old (single-call) shape is never silence
+    r = await msg('it', api({ any: (b) => (!b.token ? jres(200, { success: true, host: 'example.com', checks: [] }) : null) })); assert.match(r.errs[0], /ricaricala/);
+    assert.equal(r.pg.btn.disabled, false);
+    // one section fails: a visible message with the part and the HTTP status, the others are still drawn
+    const f1 = api({ any: (b) => (b.section === 'domain' ? jres(500, undefined) : null) });
+    r = await msg('en', f1); assert.deepEqual(f1.calls.map((c) => c.section || 'start'), ['start', ...SECS]);
+    assert.deepEqual(r.errs, ['Domain: this part failed (HTTP 500)']); assert.match(r.text, /DNS ✓ · Domain ✗ · Email ✓/); assert.equal(r.pg.out.byClass('dom-row').length, 4);
+    r = await msg('it', api({ any: (b) => (b.section === 'email' ? jres(429, { success: false, code: 'RATE' }) : null) })); assert.match(r.errs[0], /Email: questa parte è già stata controllata \(HTTP 429\)/);
+    r = await msg('en', api({ any: (b) => { if (b.section === 'dns') throw new Error('net'); return null; } })); assert.match(r.errs[0], /DNS: this part failed$/);
+    // the ticket expires halfway: say so and stop asking
+    const f2 = api({ any: (b) => (b.section === 'domain' ? jres(403, { success: false, code: 'expired' }) : null) });
+    r = await msg('en', f2); assert.deepEqual(f2.calls.map((c) => c.section || 'start'), ['start', 'dns', 'domain']);
+    assert.deepEqual(r.errs, ['The check timed out: start again.']); assert.equal(r.pg.btn.disabled, false);
+    // a section answers 200 but without a checks list: also a message
+    r = await msg('en', api({ any: (b) => (b.section === 'dns' ? jres(200, { success: true }) : null) })); assert.match(r.errs[0], /DNS: this part failed/);
+});

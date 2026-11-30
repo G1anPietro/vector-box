@@ -2,16 +2,16 @@
 // The server does the checking (api/domain_check.php) and sends a flat list of checks {section, key, status, value, reasons}; everything it sends
 // is drawn with textContent. Each check's sentence comes from K[key] = [title, good, warn, bad, info] below; reasons from W[code].
 (() => {
-    const root = document.getElementById('tool-dominio');
-    if (!root) return;
-    const it = document.documentElement.lang === 'it';
+    const hasDom = typeof document !== 'undefined';   // false when the file is loaded by the tests (node), which only use runFlow() and the dictionaries
+    const root = hasDom ? document.getElementById('tool-dominio') : null;
+    const it = hasDom && document.documentElement.lang === 'it';
     const T = it ? {
         ph: 'esempio.it', go: 'Controlla', busy: 'Controllo in corso… può volerci mezzo minuto.', label: 'Nome del sito (solo dominio, senza https://)',
         bad_host: 'Scrivi un nome di dominio pubblico, per esempio example.com.', not_public: 'Questo nome non punta a un indirizzo pubblico: non lo controllo.',
         RATE: 'Troppi controlli: riprova tra qualche minuto.', fail: 'Il controllo non è riuscito: riprova più tardi.',
         good: 'ok', warn: 'attenzione', bad: 'problema', missing: 'manca', info: 'info', unknown: 'non so',
         sections: { dns: 'DNS', domain: 'Registrazione del dominio', email: 'Posta (email)', cert: 'Certificato', connection: 'Connessione (TLS e HTTP)', headers: 'Header web', files: 'File noti' },
-        sum: 'Riepilogo', score: 'Punteggio', copy: 'Copia il rapporto come testo', copied: 'Copiato.', parts: { dns: 'DNS', domain: 'Dominio', email: 'Email', nsauth: 'Server dei nomi', mailsrv: 'Server di posta', cert: 'Certificato', connection: 'Connessione', headers: 'Header', tlsx: 'TLS', httpx: 'HTTP', files: 'File' }, expired_ticket: 'Il controllo è scaduto: ricomincia.', records: 'Mostra i record DNS', days: (n) => { n = +n; return n < 0 ? `scaduto da ${-n} giorni` : `${n} giorni`; }, years: (d) => { d = +d; return d >= 730 ? `${Math.floor(d / 365)} anni` : `${d} giorni`; },
+        sum: 'Riepilogo', stale: 'Risposta inattesa dal server: la pagina potrebbe essere vecchia, ricaricala.', sec_fail: 'questa parte non è riuscita', sec_rate: 'questa parte è già stata controllata', score: 'Punteggio', copy: 'Copia il rapporto come testo', copied: 'Copiato.', parts: { dns: 'DNS', domain: 'Dominio', email: 'Email', nsauth: 'Server dei nomi', mailsrv: 'Server di posta', cert: 'Certificato', connection: 'Connessione', headers: 'Header', tlsx: 'TLS', httpx: 'HTTP', files: 'File' }, expired_ticket: 'Il controllo è scaduto: ricomincia.', records: 'Mostra i record DNS', days: (n) => { n = +n; return n < 0 ? `scaduto da ${-n} giorni` : `${n} giorni`; }, years: (d) => { d = +d; return d >= 730 ? `${Math.floor(d / 365)} anni` : `${d} giorni`; },
         issuer: 'Emesso da', subject: 'Nome', names: 'Nomi coperti', key: 'Chiave', valid: 'Valido dal', hops: 'Reindirizzamenti seguiti', ms: 'ms', open: 'aperta', more: 'Altro',
     } : {
         ph: 'example.com', go: 'Check', busy: 'Checking… this can take up to half a minute.', label: 'Site name (domain only, no https://)',
@@ -19,7 +19,7 @@
         RATE: 'Too many checks: try again in a few minutes.', fail: 'The check did not work: try again later.',
         good: 'good', warn: 'warning', bad: 'problem', missing: 'missing', info: 'info', unknown: 'unknown',
         sections: { dns: 'DNS', domain: 'Domain registration', email: 'Email', cert: 'Certificate', connection: 'Connection (TLS and HTTP)', headers: 'Web headers', files: 'Well-known files' },
-        sum: 'Summary', score: 'Score', copy: 'Copy the report as text', copied: 'Copied.', parts: { dns: 'DNS', domain: 'Domain', email: 'Email', nsauth: 'Name servers', mailsrv: 'Mail servers', cert: 'Certificate', connection: 'Connection', headers: 'Headers', tlsx: 'TLS', httpx: 'HTTP', files: 'Files' }, expired_ticket: 'The check timed out: start again.', records: 'Show the DNS records', days: (n) => { n = +n; return n < 0 ? `expired ${-n} days ago` : `${n} days`; }, years: (d) => { d = +d; return d >= 730 ? `${Math.floor(d / 365)} years` : `${d} days`; },
+        sum: 'Summary', stale: 'Unexpected answer from the server: the page may be out of date, reload it.', sec_fail: 'this part failed', sec_rate: 'this part was already checked', score: 'Score', copy: 'Copy the report as text', copied: 'Copied.', parts: { dns: 'DNS', domain: 'Domain', email: 'Email', nsauth: 'Name servers', mailsrv: 'Mail servers', cert: 'Certificate', connection: 'Connection', headers: 'Headers', tlsx: 'TLS', httpx: 'HTTP', files: 'Files' }, expired_ticket: 'The check timed out: start again.', records: 'Show the DNS records', days: (n) => { n = +n; return n < 0 ? `expired ${-n} days ago` : `${n} days`; }, years: (d) => { d = +d; return d >= 730 ? `${Math.floor(d / 365)} years` : `${d} days`; },
         issuer: 'Issued by', subject: 'Name', names: 'Names covered', key: 'Key', valid: 'Valid from', hops: 'Redirects followed', ms: 'ms', open: 'open', more: 'More',
     };
     // K[key] = [title, good, warn, bad, info]; "missing" uses the bad sentence. An empty slot falls back to the nearest one.
@@ -328,6 +328,39 @@
         return v;
     };
 
+    const GRADE = (n) => (n >= 90 ? 'A' : n >= 80 ? 'B' : n >= 70 ? 'C' : n >= 55 ? 'D' : 'F');
+    const counts = (list) => { const c = { good: 0, warn: 0, bad: 0, missing: 0, info: 0 }; for (const x of list) c[x.status] = (c[x.status] || 0) + 1; const den = c.good + c.warn + c.bad + c.missing; c.score = den ? Math.round(100 * (c.good + 0.5 * c.warn) / den) : 0; return c; };
+
+    // The whole client flow, with no DOM: start -> the sections one by one -> the model the page draws. `post(body)` returns {ok, status, j}.
+    // Nothing fails silently: every refusal, error or unexpected answer ends up in state.messages. update(state) is called after every step.
+    async function runFlow(host, post, update) {
+        const state = { host, checks: [], extra: {}, progress: {}, messages: [], done: false };
+        const stop = (msg) => { state.messages.push(msg); state.done = true; update(state); return state; };
+        let st;
+        try { st = await post({ host }); } catch (e) { st = { ok: false, status: 0, j: null }; }
+        if (!st.ok) return stop((st.j && typeof T[st.j.code] === 'string' && T[st.j.code]) || (st.status === 429 ? T.RATE : T.fail));
+        if (typeof st.j.token !== 'string' || !Array.isArray(st.j.sections) || !st.j.sections.length) return stop(T.stale);
+        state.host = st.j.host || host;
+        for (const s of st.j.sections) state.progress[s] = 'wait';
+        update(state);
+        for (const s of st.j.sections) {
+            state.progress[s] = 'run'; update(state);
+            let r;
+            try { r = await post({ token: st.j.token, section: s, host: state.host }); } catch (e) { r = { ok: false, status: 0, j: null }; }
+            if (r.ok && r.j && Array.isArray(r.j.checks)) { state.checks.push(...r.j.checks); Object.assign(state.extra, r.j.extra || {}); state.progress[s] = 'ok'; }
+            else {
+                state.progress[s] = 'fail';
+                if (r.status === 403) { state.messages.push(T.expired_ticket); update(state); break; }   // the ticket is gone: the other sections would fail too
+                state.messages.push(`${T.parts[s] || s}: ${r.status === 429 ? T.sec_rate : T.sec_fail}${r.status ? ` (HTTP ${r.status})` : ''}`);
+            }
+            update(state);
+        }
+        state.done = true; update(state);
+        return state;
+    }
+    if (typeof module === 'object' && module && module.exports) module.exports = { runFlow, counts, GRADE, T, K, W, sentence, reasonText, fmtValue };
+    if (!root) return;
+
     const form = el('form', { class: 'dom-form', autocomplete: 'off' });
     const input = el('input', { type: 'text', id: 'dom-host', placeholder: T.ph, maxlength: '300', autocapitalize: 'off', spellcheck: 'false', 'aria-label': T.label });
     const btn = el('button', { type: 'submit', class: 'btn', text: T.go });
@@ -375,8 +408,6 @@
     // ---- the progressive flow: one ticket, then the sections one by one, each drawn as soon as it arrives ----
     let state = null;   // { host, checks, extra, progress: {section: 'wait'|'run'|'ok'|'fail'}, done }
     const opened = new Map();   // sections the visitor opened or closed by hand
-    const GRADE = (n) => (n >= 90 ? 'A' : n >= 80 ? 'B' : n >= 70 ? 'C' : n >= 55 ? 'D' : 'F');
-    const counts = (list) => { const c = { good: 0, warn: 0, bad: 0, missing: 0, info: 0 }; for (const x of list) c[x.status] = (c[x.status] || 0) + 1; const den = c.good + c.warn + c.bad + c.missing; c.score = den ? Math.round(100 * (c.good + 0.5 * c.warn) / den) : 0; return c; };
 
     function reportText() {
         const lines = [`${state.host}  ${T.score} ${counts(state.checks).score}/100`];
@@ -404,7 +435,9 @@
         if (!state) return;
         const prog = el('p', { class: 'dom-progress hint' });
         prog.textContent = Object.keys(state.progress).map((s) => `${T.parts[s] || s} ${{ wait: '–', run: '…', ok: '✓', fail: '✗' }[state.progress[s]]}`).join(' · ');
-        out.append(prog);
+        if (Object.keys(state.progress).length) out.append(prog);
+        for (const m of state.messages) out.append(el('p', { class: 'dom-err', role: 'alert', text: m }));
+        if (!Object.keys(state.progress).length) return;   // the start itself failed: the message is all there is
         const s = counts(state.checks);
         const bar = el('div', { class: 'dom-summary' }, el('strong', { text: `${T.sum}: ` }));
         for (const [st, n] of [['good', s.good], ['warn', s.warn], ['bad', s.bad + s.missing], ['info', s.info]]) bar.append(el('span', { class: 'dom-chip dom-' + st, text: `${n} ${T[st]}` }));
@@ -447,24 +480,9 @@
         if (!host) return;
         running = true; btn.disabled = true; out.append(el('p', { class: 'hint', text: T.busy }));
         try {
-            const st = await post({ host });
-            if (!st.ok) { out.replaceChildren(el('p', { class: 'dom-err', text: (st.j && T[st.j.code]) || (st.status === 429 ? T.RATE : T.fail) })); return; }
-            state = { host: st.j.host, checks: [], extra: {}, progress: Object.fromEntries(st.j.sections.map((s) => [s, 'wait'])), done: false };
-            render();
-            for (const s of st.j.sections) {
-                state.progress[s] = 'run'; render();
-                let r;
-                try { r = await post({ token: st.j.token, section: s, host: st.j.host }); } catch (err) { r = { ok: false, status: 0, j: null }; }
-                if (r.ok) { state.checks.push(...r.j.checks); Object.assign(state.extra, r.j.extra || {}); state.progress[s] = 'ok'; }
-                else {
-                    state.progress[s] = 'fail';
-                    if (r.status === 403) { render(); out.append(el('p', { class: 'dom-err', text: T.expired_ticket })); break; }
-                }
-                render();
-            }
-            state.done = true; render();
+            await runFlow(host, post, (s) => { state = s; render(); });
         } catch (err) {
-            out.replaceChildren(el('p', { class: 'dom-err', text: T.fail }));
+            out.replaceChildren(el('p', { class: 'dom-err', role: 'alert', text: T.fail }));
         } finally { running = false; btn.disabled = false; }
     });
 })();
