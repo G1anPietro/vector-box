@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 69;
+const DB_SCHEMA_VERSION = 70;
 
 /**
  * Session bootstrap.
@@ -674,6 +674,21 @@ function migrateV57(PDO $db): void {
         state TEXT NOT NULL,
         updated_at INTEGER NOT NULL
     )");
+}
+
+function migrateV70(PDO $db): void {
+    // passkeys (WebAuthn): one row per device key; only the PUBLIC key is kept, so a database leak cannot sign anybody in
+    $db->exec("CREATE TABLE IF NOT EXISTS passkeys (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        cred_id TEXT NOT NULL UNIQUE,       -- credential id, base64url
+        public_key TEXT NOT NULL,           -- PEM
+        sign_count INTEGER NOT NULL DEFAULT 0,
+        name TEXT NOT NULL DEFAULT '',
+        created_at INTEGER NOT NULL,
+        last_used INTEGER NOT NULL DEFAULT 0
+    )");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_passkeys_user ON passkeys(user_id)');
 }
 
 function migrateV69(PDO $db): void {
@@ -1521,6 +1536,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 69) {
             migrateV69($db);
+        }
+        if ($current < 70) {
+            migrateV70($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

@@ -112,3 +112,13 @@ details.danger form { margin-top: 12px; }
 .rec-game dd { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 6px 0; border-top: 1px solid var(--plank); }
 .rec-game dd span { flex: 1 1 8em; }
 .rec-game dd time { color: var(--muted); font-size: 0.85em; }
+
+.passkey-box { margin-top: 14px; text-align: center; }
+.pk-list { display: grid; gap: 8px; margin-bottom: 12px; }
+.pk-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.pk-name { font-weight: 600; }
+.pk-row .hint { flex: 1 1 12em; margin: 0; }
+#passkeys-body .input { margin-bottom: 8px; }
+
+.avatar.ascii { width: auto; height: auto; margin: 0; padding: 8px 10px; border-radius: 12px; background: #0c0a14; font: 700 10px/1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; white-space: pre; letter-spacing: 0; }
+@media (max-width: 520px) { .avatar.ascii { width: auto; height: auto; font-size: 9px; } }

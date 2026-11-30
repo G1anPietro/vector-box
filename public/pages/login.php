@@ -143,6 +143,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$step2) {
     <link rel="icon" href="../assets/solitario/icon.svg?v=1" type="image/svg+xml">
     <link rel="stylesheet" href="../css/giochi.css?v=4">
     <link rel="stylesheet" href="../css/account.css?v=<?= filemtime(__DIR__ . '/../css/account.css') ?>">
+    <script src="../js/passkey.js?v=<?= filemtime(__DIR__ . '/../js/passkey.js') ?>" defer></script>
 </head>
 <body class="shelf-page account-page">
     <header class="top">
@@ -210,6 +211,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$step2) {
                 <p class="swap"><a href="password_reset.php"><?= tt('Forgot your password?', 'Password dimenticata?') ?></a></p>
                 <p class="swap"><?= tt('New here?', 'Sei nuovo?') ?> <a href="login.php?mode=register<?= $q ?>"><?= tt('Create an account', 'Crea un account') ?></a></p>
             </form>
+            <div class="passkey-box">
+                <p class="swap"><?= tt('or', 'oppure') ?></p>
+                <button type="button" id="passkey-login" class="btn ghost wide" data-next="<?= htmlspecialchars($afterLogin) ?>"><?= tt('Sign in with a passkey', 'Accedi con una passkey') ?></button>
+                <p class="hint" id="passkey-note" role="status"></p>
+            </div>
             <?php endif; ?>
             <?php endif; ?>
         </section>

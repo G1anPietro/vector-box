@@ -165,6 +165,8 @@ session_write_close();
     <link rel="stylesheet" href="../css/account.css?v=<?= filemtime(__DIR__ . '/../css/account.css') ?>">
     <script src="../js/account_data.js?v=<?php echo APP_VERSION; ?>" defer></script>
     <script src="../js/sessions.js?v=<?= filemtime(__DIR__ . '/../js/sessions.js') ?>" defer></script>
+    <script src="../js/ascii-avatar.js?v=<?= filemtime(__DIR__ . '/../js/ascii-avatar.js') ?>" defer></script>
+    <script src="../js/passkey.js?v=<?= filemtime(__DIR__ . '/../js/passkey.js') ?>" defer></script>
     <script src="../js/account-ui.js?v=<?= filemtime(__DIR__ . '/../js/account-ui.js') ?>" defer></script>
     <?php if (!empty($account['is_admin'])): ?><script src="../js/vendor/qrcode.js?v=1.4.4" defer></script><script src="../js/totp.js?v=<?= filemtime(__DIR__ . '/../js/totp.js') ?>" defer></script><?php endif; ?>
 </head>
@@ -176,7 +178,7 @@ session_write_close();
 
     <main class="acc">
         <section class="who card" aria-label="<?= tt('Your account', 'Il tuo account') ?>">
-            <span class="avatar" aria-hidden="true"><?= htmlspecialchars(strtoupper(textCut((string)$username, 1))) ?></span>
+            <pre class="avatar ascii" data-ascii-avatar="<?= htmlspecialchars($username) ?>" aria-hidden="true"><?= htmlspecialchars(strtoupper(textCut((string)$username, 1))) ?></pre>
             <div class="who-text">
                 <h1><?= htmlspecialchars($username) ?></h1>
                 <p class="chips">
@@ -251,6 +253,13 @@ session_write_close();
                 <?php $notice('change_password'); ?>
                 <div class="actions"><button type="submit" name="action" value="change_password" class="btn"><?= tt('Update password', 'Aggiorna la password') ?></button></div>
             </form>
+
+            <section id="passkeys" class="card" aria-labelledby="passkeys-title">
+                <h3 id="passkeys-title"><?= tt('Passkeys', 'Passkey') ?></h3>
+                <p class="hint"><?= tt('Sign in with your fingerprint, face or device PIN instead of the password. Only a public key is kept here.', 'Entra con impronta, volto o PIN del dispositivo invece della password. Qui si conserva solo una chiave pubblica.') ?></p>
+                <p class="hint" id="passkeys-state" role="status"></p>
+                <div id="passkeys-body"></div>
+            </section>
 
             <section id="sessions" class="card" aria-labelledby="sessions-title">
                 <h3 id="sessions-title"><?= tt('Where you are signed in', 'Dove hai eseguito l\'accesso') ?></h3>

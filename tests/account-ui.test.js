@@ -25,7 +25,7 @@ test('account page: the site theme, four section shortcuts that point at real se
         assert.ok(html.includes(`<a href="#${id}">`), 'shortcut ' + id);
         assert.ok(html.includes(`<section id="${id}"`), 'section ' + id);
     }
-    assert.match(html, /<h1>ui_user<\/h1>/); assert.match(html, /class="avatar"[^>]*>U</);
+    assert.match(html, /<h1>ui_user<\/h1>/); assert.match(html, /class="avatar ascii" data-ascii-avatar="ui_user"[^>]*>U</); assert.ok(html.includes('id="passkeys-body"'), 'the passkeys card');
     // every form keeps its token and its action; the filled button is the main action of its card
     assert.equal((html.match(/name="csrf_token" value="[0-9a-f]+"/g) || []).length, 4);
     assert.ok(!html.includes('rice-selector') && !html.includes('save_theme'), 'no theme choice on the account page');

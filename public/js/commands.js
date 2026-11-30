@@ -393,6 +393,7 @@ const commandHandlers = {
                 const data = await res.json();
                 if (data.success) {
                     printGuestLog(`================ USER PROFILE: ${escapeHTML(data.username)} ================`, COLORS.INFO);
+                    if (window.asciiAvatar) printGuestLog(`<pre style="font-family: monospace; margin: 0; line-height: 1.1;">${asciiAvatar(data.username).text}</pre>`, COLORS.CYAN);   // characters from [ .:-=+*#%@] only: nothing to escape
                     printGuestLog(`ROLE: ${data.is_admin ? 'ADMINISTRATOR' : 'STANDARD USER'}`, COLORS.PRIMARY);
                     printGuestLog(`JOINED: ${data.created_at || 'RECORDED'}`, COLORS.PRIMARY);
                     printGuestLog(`BIO: ${escapeHTML(data.bio || 'No public bio set.')}`, COLORS.CYAN);
