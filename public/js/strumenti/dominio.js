@@ -11,7 +11,7 @@
         RATE: 'Troppi controlli: riprova tra qualche minuto.', fail: 'Il controllo non è riuscito: riprova più tardi.',
         good: 'ok', warn: 'attenzione', bad: 'problema', missing: 'manca', info: 'info', unknown: 'non so',
         sections: { dns: 'DNS', domain: 'Registrazione del dominio', email: 'Posta (email)', cert: 'Certificato', connection: 'Connessione (TLS e HTTP)', headers: 'Header web', files: 'File noti' },
-        sum: 'Riepilogo', records: 'Mostra i record DNS', days: (n) => { n = +n; return n < 0 ? `scaduto da ${-n} giorni` : `${n} giorni`; }, years: (d) => { d = +d; return d >= 730 ? `${Math.floor(d / 365)} anni` : `${d} giorni`; },
+        sum: 'Riepilogo', score: 'Punteggio', copy: 'Copia il rapporto come testo', copied: 'Copiato.', parts: { dns: 'DNS', domain: 'Dominio', email: 'Email', nsauth: 'Server dei nomi', mailsrv: 'Server di posta', cert: 'Certificato', connection: 'Connessione', headers: 'Header', tlsx: 'TLS', httpx: 'HTTP', files: 'File' }, expired_ticket: 'Il controllo è scaduto: ricomincia.', records: 'Mostra i record DNS', days: (n) => { n = +n; return n < 0 ? `scaduto da ${-n} giorni` : `${n} giorni`; }, years: (d) => { d = +d; return d >= 730 ? `${Math.floor(d / 365)} anni` : `${d} giorni`; },
         issuer: 'Emesso da', subject: 'Nome', names: 'Nomi coperti', key: 'Chiave', valid: 'Valido dal', hops: 'Reindirizzamenti seguiti', ms: 'ms', open: 'aperta', more: 'Altro',
     } : {
         ph: 'example.com', go: 'Check', busy: 'Checking… this can take up to half a minute.', label: 'Site name (domain only, no https://)',
@@ -19,7 +19,7 @@
         RATE: 'Too many checks: try again in a few minutes.', fail: 'The check did not work: try again later.',
         good: 'good', warn: 'warning', bad: 'problem', missing: 'missing', info: 'info', unknown: 'unknown',
         sections: { dns: 'DNS', domain: 'Domain registration', email: 'Email', cert: 'Certificate', connection: 'Connection (TLS and HTTP)', headers: 'Web headers', files: 'Well-known files' },
-        sum: 'Summary', records: 'Show the DNS records', days: (n) => { n = +n; return n < 0 ? `expired ${-n} days ago` : `${n} days`; }, years: (d) => { d = +d; return d >= 730 ? `${Math.floor(d / 365)} years` : `${d} days`; },
+        sum: 'Summary', score: 'Score', copy: 'Copy the report as text', copied: 'Copied.', parts: { dns: 'DNS', domain: 'Domain', email: 'Email', nsauth: 'Name servers', mailsrv: 'Mail servers', cert: 'Certificate', connection: 'Connection', headers: 'Headers', tlsx: 'TLS', httpx: 'HTTP', files: 'Files' }, expired_ticket: 'The check timed out: start again.', records: 'Show the DNS records', days: (n) => { n = +n; return n < 0 ? `expired ${-n} days ago` : `${n} days`; }, years: (d) => { d = +d; return d >= 730 ? `${Math.floor(d / 365)} years` : `${d} days`; },
         issuer: 'Issued by', subject: 'Name', names: 'Names covered', key: 'Key', valid: 'Valid from', hops: 'Redirects followed', ms: 'ms', open: 'open', more: 'More',
     };
     // K[key] = [title, good, warn, bad, info]; "missing" uses the bad sentence. An empty slot falls back to the nearest one.
@@ -98,6 +98,57 @@
         sitemap: ['sitemap.xml', 'C\'è una sitemap.xml.', 'sitemap.xml risponde ma non è XML.', '', 'Nessuna sitemap.xml.'],
         change_password: ['change-password', '', '', '', 'Indirizzo noto per cambiare la password (facoltativo).'],
         favicon: ['favicon.ico', 'C\'è un favicon.ico.', 'favicon.ico risponde ma non è un\'immagine.', '', 'Nessun favicon.ico.'],
+        cname_record: ['CNAME all\'apice', '', '', '', 'Il nome ha un CNAME: non può avere altri record (MX, TXT) sullo stesso nome.'],
+        txt_size: ['Dimensione dei TXT', 'I record TXT hanno una dimensione normale.', 'I record TXT sono molto grandi: le risposte DNS possono non entrare in un pacchetto.'],
+        wildcard_dns: ['Record wildcard', 'Nessun wildcard: i nomi inventati non rispondono.', '', '', 'Un nome inventato risponde: c\'è un record wildcard.'],
+        ns_auth: ['Server dei nomi (diretto)', 'Ogni server dei nomi risponde ed è autorevole.', '', 'Un server dei nomi non risponde o non è autorevole.'],
+        ns_serial: ['Serial SOA', 'Tutti i server dei nomi hanno lo stesso serial: sono allineati.', 'I server dei nomi hanno serial diversi: uno è in ritardo.', '', 'Serial non confrontabile.'],
+        ns_speed: ['Velocità dei server dei nomi', 'I server dei nomi rispondono in fretta.', 'Un server dei nomi è lento.'],
+        ipv6_infra: ['IPv6 su NS e MX', '', '', '', 'Quanti server dei nomi e di posta hanno un indirizzo IPv6.'],
+        https_rr: ['Record HTTPS (SVCB)', 'Il record HTTPS aiuta i browser a usare subito HTTP/3 e ECH.', '', '', 'Nessun record HTTPS (facoltativo).'],
+        dmarc_align: ['Allineamento DMARC', '', '', '', 'Quanto stretto deve essere l\'allineamento di DKIM (adkim) e SPF (aspf).'],
+        dmarc_ruf: ['Rapporti forensi DMARC', '', '', '', 'Indirizzo per i rapporti forensi (ruf).'],
+        dmarc_rua_auth: ['Autorizzazione dei rapporti', 'I rapporti DMARC possono andare all\'indirizzo scelto.', 'Il dominio dei rapporti non autorizza la ricezione: i rapporti si perdono.'],
+        mtasts_age: ['Durata MTA-STS', 'La politica MTA-STS dura almeno un giorno.', 'La politica MTA-STS dura troppo poco.'],
+        mtasts_mx: ['MX nella politica MTA-STS', 'Tutti gli MX sono nella politica MTA-STS.', '', 'Un MX non è nella politica MTA-STS: i server che la rispettano non gli consegnano posta.'],
+        mx_starttls: ['STARTTLS sui server di posta', 'I server di posta offrono la cifratura STARTTLS.', '', 'Un server di posta non offre STARTTLS: la posta viaggia in chiaro.', 'Non sono riuscito a controllare (la porta 25 è spesso bloccata).'],
+        mx_banner: ['Banner SMTP', '', '', '', 'Come si presenta il server di posta.'],
+        mx_cert: ['Certificato dei server di posta', 'I certificati dei server di posta sono validi.', 'Il certificato di un server di posta ha un problema (nome o scadenza).', 'Il certificato di un server di posta è scaduto.'],
+        fcrdns: ['DNS inverso confermato', 'Il DNS inverso dei server di posta corrisponde all\'indirizzo.', 'Il DNS inverso di un server di posta non è confermato: la posta può finire nello spam.'],
+        dane: ['DANE (TLSA)', 'I server di posta pubblicano un record DANE.', '', '', 'Nessun DANE (facoltativo).'],
+        dnsbl: ['Liste nere (DNSBL)', 'Gli indirizzi non sono nelle liste nere controllate.', '', 'Un indirizzo è in una lista nera: la posta può essere rifiutata.', 'Le liste non hanno dato una risposta utilizzabile.'],
+        cert_chain_order: ['Ordine della catena', 'I certificati della catena sono nell\'ordine giusto.', 'La catena è inviata nell\'ordine sbagliato.'],
+        cert_eku: ['Uso del certificato', 'Il certificato è fatto per i server web.', 'Il certificato non è fatto per i server web.'],
+        cert_ocsp: ['OCSP', 'Il certificato indica un server OCSP.', '', '', 'Il certificato non indica un server OCSP (le autorità lo stanno abbandonando).'],
+        hsts_class: ['Durata HSTS', 'HSTS dura abbastanza.', 'HSTS dura poco.', 'HSTS con max-age 0: lo spegne.'],
+        redirect_downgrade: ['Passaggio a HTTP', 'I reindirizzamenti restano su HTTPS.', '', 'Un reindirizzamento porta da HTTPS a HTTP: la connessione perde la cifratura.'],
+        tls_fs: ['Forward secrecy', 'Il server usa la forward secrecy: le sessioni passate restano segrete.', 'Accetta anche cifrari senza forward secrecy.', 'Non offre la forward secrecy.', 'Non verificabile (forse solo TLS 1.3).'],
+        tls_3des: ['3DES', '3DES rifiutato: giusto.', 'Accetta ancora 3DES (debole).', '', 'Non verificabile da questo server.'],
+        tls_rc4: ['RC4', 'RC4 rifiutato: giusto.', '', 'Accetta ancora RC4 (rotto).', 'Non verificabile da questo server.'],
+        tls_null: ['Cifrari NULL', 'I cifrari senza cifratura sono rifiutati.', '', 'Accetta cifrari senza cifratura.', 'Non verificabile da questo server.'],
+        tls_export: ['Cifrari EXPORT', 'I cifrari EXPORT sono rifiutati.', '', 'Accetta cifrari EXPORT (rotti).', 'Non verificabile da questo server.'],
+        tls_cbc: ['Cifrari CBC', 'I cifrari CBC sono rifiutati.', '', '', 'Accetta anche cifrari CBC (più vecchi, ma ancora usati).'],
+        bare_ip: ['Sito per indirizzo IP', '', '', '', 'Cosa risponde il server se lo chiami per indirizzo IP, senza nome.'],
+        ipv6_reach: ['Raggiungibile via IPv6', 'Il sito risponde anche su IPv6.', '', '', 'Non sono riuscito a raggiungere l\'indirizzo IPv6 da questo server (può mancare IPv6 qui).'],
+        permissions_detail: ['Permissions-Policy: contenuto', 'Camera, microfono e posizione sono disattivati.', '', '', 'Alcune funzioni (camera, microfono, posizione) non sono disattivate.'],
+        csp_deep: ['CSP: altri controlli', 'La CSP non ha caratteri jolly pericolosi.', 'La CSP ha caratteri jolly in connect-src o frame-src.', '', 'La CSP non chiede upgrade-insecure-requests.'],
+        csp_report_only: ['CSP in sola segnalazione', '', 'C\'è solo una CSP "report-only": non blocca nulla.', '', 'Oltre alla CSP attiva c\'è una CSP "report-only" di prova.'],
+        cors: ['CORS', '', '', 'CORS permette qualsiasi sito insieme ai cookie: pericoloso.', 'CORS aperto a qualsiasi sito (senza cookie).'],
+        link_preload: ['Link preload', '', '', '', 'Il server anticipa risorse con Link: preload.'],
+        reporting: ['Segnalazioni (NEL, Report-To)', '', '', '', 'Il sito raccoglie segnalazioni di errori dai browser.'],
+        compression: ['Compressione', 'La pagina è compressa.', 'La pagina non è compressa: si scarica più lenta.', '', 'Non verificabile (la pagina non risponde 200).'],
+        vary: ['Vary', 'Vary dice che la risposta dipende dalla compressione.', 'Manca Vary: Accept-Encoding: le cache possono servire la versione sbagliata.'],
+        etag: ['ETag', '', '', '', 'ETag permette ai browser di riusare la pagina.'],
+        charset: ['Charset', 'La codifica dei caratteri è dichiarata.', '', '', 'La pagina non dichiara la codifica nell\'header.'],
+        trace: ['Metodo TRACE', 'TRACE è disattivato.', '', 'TRACE è attivo: può servire a rubare cookie.', 'Non verificabile.'],
+        options_allow: ['Metodi permessi', '', 'Tra i metodi permessi compare TRACE.', '', 'Metodi che il server dichiara di accettare.'],
+        ads_txt: ['ads.txt', '', '', '', 'Lista dei venditori di pubblicità autorizzati.'],
+        humans_txt: ['humans.txt', '', '', '', 'Pagina dei crediti per le persone.'],
+        manifest: ['Manifest web', '', '', '', 'File che rende il sito installabile come app.'],
+        security_txt_contact: ['security.txt: contatto', 'Il security.txt indica un contatto.', 'Il security.txt non indica nessun contatto.'],
+        security_txt_expires: ['security.txt: scadenza', 'Il security.txt non è scaduto.', 'Il security.txt scade presto o non ha scadenza.', 'Il security.txt è scaduto.'],
+        security_txt_policy: ['security.txt: politica', '', '', '', 'Indirizzo della politica di segnalazione.'],
+        robots_sitemap: ['Sitemap in robots.txt', 'Il robots.txt indica la sitemap.', '', '', 'Il robots.txt non indica la sitemap.'],
     } : {
         address: ['Address', 'The name points to an address.', '', 'The name points to no address.'],
         ipv6: ['IPv6', 'Also answers on IPv6.', 'No IPv6 (not serious).'],
@@ -173,6 +224,57 @@
         sitemap: ['sitemap.xml', 'A sitemap.xml exists.', 'sitemap.xml answers but is not XML.', '', 'No sitemap.xml.'],
         change_password: ['change-password', '', '', '', 'Well-known address to change the password (optional).'],
         favicon: ['favicon.ico', 'A favicon.ico exists.', 'favicon.ico answers but is not an image.', '', 'No favicon.ico.'],
+        cname_record: ['Apex CNAME', '', '', '', 'The name has a CNAME: it cannot carry other records (MX, TXT) on the same name.'],
+        txt_size: ['TXT size', 'The TXT records are of normal size.', 'The TXT records are very large: DNS answers may not fit in one packet.'],
+        wildcard_dns: ['Wildcard record', 'No wildcard: invented names do not answer.', '', '', 'An invented name answers: there is a wildcard record.'],
+        ns_auth: ['Name servers (direct)', 'Every name server answers and is authoritative.', '', 'A name server does not answer or is not authoritative.'],
+        ns_serial: ['SOA serial', 'All name servers have the same serial: they are in sync.', 'The name servers have different serials: one is lagging.', '', 'Serials could not be compared.'],
+        ns_speed: ['Name server speed', 'The name servers answer quickly.', 'A name server is slow.'],
+        ipv6_infra: ['IPv6 on NS and MX', '', '', '', 'How many name servers and mail servers have an IPv6 address.'],
+        https_rr: ['HTTPS record (SVCB)', 'The HTTPS record helps browsers use HTTP/3 and ECH at once.', '', '', 'No HTTPS record (optional).'],
+        dmarc_align: ['DMARC alignment', '', '', '', 'How strict DKIM (adkim) and SPF (aspf) alignment must be.'],
+        dmarc_ruf: ['DMARC forensic reports', '', '', '', 'Address for forensic reports (ruf).'],
+        dmarc_rua_auth: ['Report authorisation', 'DMARC reports may go to the chosen address.', 'The reporting domain does not authorise receiving: the reports are lost.'],
+        mtasts_age: ['MTA-STS lifetime', 'The MTA-STS policy lasts at least a day.', 'The MTA-STS policy lasts too little.'],
+        mtasts_mx: ['MX in the MTA-STS policy', 'Every MX is in the MTA-STS policy.', '', 'An MX is not in the MTA-STS policy: senders that honour it will not deliver mail to it.'],
+        mx_starttls: ['STARTTLS on mail servers', 'The mail servers offer STARTTLS encryption.', '', 'A mail server does not offer STARTTLS: mail travels in the clear.', 'Could not check (port 25 is often blocked).'],
+        mx_banner: ['SMTP banner', '', '', '', 'How the mail server introduces itself.'],
+        mx_cert: ['Mail server certificates', 'The mail servers\' certificates are valid.', 'A mail server\'s certificate has a problem (name or expiry).', 'A mail server\'s certificate has expired.'],
+        fcrdns: ['Confirmed reverse DNS', 'The mail servers\' reverse DNS matches their address.', 'A mail server\'s reverse DNS is not confirmed: its mail may land in spam.'],
+        dane: ['DANE (TLSA)', 'The mail servers publish a DANE record.', '', '', 'No DANE (optional).'],
+        dnsbl: ['Blacklists (DNSBL)', 'The addresses are not on the blacklists checked.', '', 'An address is on a blacklist: mail may be rejected.', 'The lists gave no usable answer.'],
+        cert_chain_order: ['Chain order', 'The chain certificates are in the right order.', 'The chain is sent in the wrong order.'],
+        cert_eku: ['Certificate purpose', 'The certificate is meant for web servers.', 'The certificate is not meant for web servers.'],
+        cert_ocsp: ['OCSP', 'The certificate names an OCSP server.', '', '', 'The certificate names no OCSP server (authorities are dropping it).'],
+        hsts_class: ['HSTS lifetime', 'HSTS lasts long enough.', 'HSTS is short-lived.', 'HSTS with max-age 0: it turns it off.'],
+        redirect_downgrade: ['Downgrade to HTTP', 'Redirects stay on HTTPS.', '', 'A redirect goes from HTTPS to HTTP: the connection loses its encryption.'],
+        tls_fs: ['Forward secrecy', 'The server uses forward secrecy: past sessions stay secret.', 'It also accepts ciphers without forward secrecy.', 'It does not offer forward secrecy.', 'Cannot be checked (maybe TLS 1.3 only).'],
+        tls_3des: ['3DES', '3DES refused: right.', 'Still accepts 3DES (weak).', '', 'Cannot be tested from this server.'],
+        tls_rc4: ['RC4', 'RC4 refused: right.', '', 'Still accepts RC4 (broken).', 'Cannot be tested from this server.'],
+        tls_null: ['NULL ciphers', 'Ciphers without encryption are refused.', '', 'Accepts ciphers without encryption.', 'Cannot be tested from this server.'],
+        tls_export: ['EXPORT ciphers', 'EXPORT ciphers are refused.', '', 'Accepts EXPORT ciphers (broken).', 'Cannot be tested from this server.'],
+        tls_cbc: ['CBC ciphers', 'CBC ciphers are refused.', '', '', 'Also accepts CBC ciphers (older, but still used).'],
+        bare_ip: ['Site by IP address', '', '', '', 'What the server answers when called by IP address, without a name.'],
+        ipv6_reach: ['Reachable over IPv6', 'The site also answers on IPv6.', '', '', 'Could not reach the IPv6 address from this server (IPv6 may be missing here).'],
+        permissions_detail: ['Permissions-Policy: contents', 'Camera, microphone and location are turned off.', '', '', 'Some features (camera, microphone, location) are not turned off.'],
+        csp_deep: ['CSP: other controls', 'The CSP has no dangerous wildcards.', 'The CSP has wildcards in connect-src or frame-src.', '', 'The CSP does not ask for upgrade-insecure-requests.'],
+        csp_report_only: ['Report-only CSP', '', 'Only a "report-only" CSP exists: it blocks nothing.', '', 'Besides the enforced CSP there is a trial "report-only" one.'],
+        cors: ['CORS', '', '', 'CORS allows any site together with cookies: dangerous.', 'CORS is open to any site (without cookies).'],
+        link_preload: ['Link preload', '', '', '', 'The server hints resources with Link: preload.'],
+        reporting: ['Reporting (NEL, Report-To)', '', '', '', 'The site collects error reports from browsers.'],
+        compression: ['Compression', 'The page is compressed.', 'The page is not compressed: it downloads slower.', '', 'Cannot be checked (the page does not answer 200).'],
+        vary: ['Vary', 'Vary says the answer depends on compression.', 'No Vary: Accept-Encoding: caches may serve the wrong version.'],
+        etag: ['ETag', '', '', '', 'ETag lets browsers reuse the page.'],
+        charset: ['Charset', 'The character set is declared.', '', '', 'The page does not declare its character set in the header.'],
+        trace: ['TRACE method', 'TRACE is off.', '', 'TRACE is on: it can help steal cookies.', 'Cannot be checked.'],
+        options_allow: ['Allowed methods', '', 'TRACE appears among the allowed methods.', '', 'Methods the server says it accepts.'],
+        ads_txt: ['ads.txt', '', '', '', 'List of authorised ad sellers.'],
+        humans_txt: ['humans.txt', '', '', '', 'Credits page for people.'],
+        manifest: ['Web manifest', '', '', '', 'File that makes the site installable as an app.'],
+        security_txt_contact: ['security.txt: contact', 'The security.txt names a contact.', 'The security.txt names no contact.'],
+        security_txt_expires: ['security.txt: expiry', 'The security.txt has not expired.', 'The security.txt expires soon or has no expiry.', 'The security.txt has expired.'],
+        security_txt_policy: ['security.txt: policy', '', '', '', 'Address of the disclosure policy.'],
+        robots_sitemap: ['Sitemap in robots.txt', 'The robots.txt points to the sitemap.', '', '', 'The robots.txt does not point to the sitemap.'],
     };
     // reasons: short concrete causes shown next to a warning or a problem
     const W = it ? {
@@ -188,6 +290,12 @@
         unreachable: 'non raggiungibile', both_serve: 'risponde da solo', other_status: 'risposta diversa', not_public: 'indirizzo non pubblico: rifiutato', bad_redirect: 'indirizzo di destinazione non valido: rifiutato', timeout: 'tempo scaduto', connect: 'connessione non riuscita',
         'unsafe-inline': "'unsafe-inline' negli script", 'unsafe-eval': "'unsafe-eval' negli script", '*': 'script da qualsiasi sito', 'data:': 'script data:', 'http:': 'script da http:', 'https:': 'script da qualsiasi https:', no_script_src: 'nessuna regola per gli script',
         no_secure: 'senza Secure', no_httponly: 'senza HttpOnly', no_samesite: 'senza SameSite',
+        lame: 'non risponde come autorevole', serial_mismatch: 'serial diversi', include_missing: 'un include non ha nessun record SPF', rua_unauthorized: 'il dominio dei rapporti non li autorizza', short_max_age: 'max_age sotto un giorno',
+        mx_not_covered: 'MX non coperto dalla politica', port25_unreachable: 'porta 25 non raggiungibile da qui', no_starttls: 'nessun STARTTLS', starttls_failed: 'STARTTLS offerto ma non riuscito', not_confirmed: 'non confermato', listed: 'in lista nera', unknown_answers: 'risposte non utilizzabili',
+        wildcard: 'wildcard attivo', txt_large: 'più di 1500 byte', no_server_auth: 'manca l\'uso per server web', no_ocsp: 'nessun OCSP', out_of_order: 'catena in ordine sbagliato', age_zero: 'max-age 0', age_lt_week: 'meno di una settimana', age_lt_6m: 'meno di 6 mesi', age_1y: 'oltre un anno', age_6m: 'oltre 6 mesi',
+        downgrade: 'porta a http://', non_fs_accepted: 'accetta cifrari senza forward secrecy', no_fs: 'nessuna forward secrecy', tls12_refused: 'TLS 1.2 rifiutato', serves_site: 'risponde con il sito', refuses: 'rifiuta o non risponde', unreachable_from_here: 'non raggiungibile da qui',
+        connect_wildcard: 'connect-src *', frame_wildcard: 'frame-src *', no_upgrade: 'senza upgrade-insecure-requests', report_only_only: 'solo report-only', report_only_too: 'anche report-only', wildcard_credentials: 'origine * con credenziali',
+        no_compression: 'nessuna compressione', no_vary_encoding: 'manca Vary: Accept-Encoding', no_charset: 'manca il charset', trace_enabled: 'TRACE risponde 200', trace_listed: 'TRACE tra i metodi', no_contact: 'manca Contact', no_expires: 'manca Expires', several: 'più di una', not_200: 'la pagina non risponde 200', not_disabled: 'non disattivato',
     } : {
         one_ns: 'only one name server', same_network: 'all in the same network', iodef: 'with an iodef address for reports', refresh_odd: 'unusual refresh', retry_odd: 'unusual retry', expire_odd: 'expire too short',
         ttl_low: 'very low TTL', ttl_high: 'very high TTL', ds_not_validated: 'DS present but not validated', unsigned: 'domain not signed', unchecked: 'could not check', failed: 'checks failed', skipped: 'skipped for time',
@@ -201,6 +309,12 @@
         unreachable: 'unreachable', both_serve: 'served on its own', other_status: 'different answer', not_public: 'non-public address: refused', bad_redirect: 'invalid redirect target: refused', timeout: 'timed out', connect: 'connection failed',
         'unsafe-inline': "'unsafe-inline' in scripts", 'unsafe-eval': "'unsafe-eval' in scripts", '*': 'scripts from any site', 'data:': 'data: scripts', 'http:': 'scripts from http:', 'https:': 'scripts from any https:', no_script_src: 'no script rule',
         no_secure: 'no Secure', no_httponly: 'no HttpOnly', no_samesite: 'no SameSite',
+        lame: 'does not answer as authoritative', serial_mismatch: 'different serials', include_missing: 'an include has no SPF record', rua_unauthorized: 'the reporting domain does not authorise them', short_max_age: 'max_age under a day',
+        mx_not_covered: 'MX not covered by the policy', port25_unreachable: 'port 25 not reachable from here', no_starttls: 'no STARTTLS', starttls_failed: 'STARTTLS offered but failed', not_confirmed: 'not confirmed', listed: 'listed', unknown_answers: 'unusable answers',
+        wildcard: 'wildcard active', txt_large: 'over 1500 bytes', no_server_auth: 'not for web servers', no_ocsp: 'no OCSP', out_of_order: 'chain in the wrong order', age_zero: 'max-age 0', age_lt_week: 'under a week', age_lt_6m: 'under 6 months', age_1y: 'over a year', age_6m: 'over 6 months',
+        downgrade: 'leads to http://', non_fs_accepted: 'accepts ciphers without forward secrecy', no_fs: 'no forward secrecy', tls12_refused: 'TLS 1.2 refused', serves_site: 'serves the site', refuses: 'refuses or does not answer', unreachable_from_here: 'not reachable from here',
+        connect_wildcard: 'connect-src *', frame_wildcard: 'frame-src *', no_upgrade: 'no upgrade-insecure-requests', report_only_only: 'report-only only', report_only_too: 'also report-only', wildcard_credentials: 'origin * with credentials',
+        no_compression: 'no compression', no_vary_encoding: 'no Vary: Accept-Encoding', no_charset: 'no charset', trace_enabled: 'TRACE answers 200', trace_listed: 'TRACE among the methods', no_contact: 'no Contact', no_expires: 'no Expires', several: 'more than one', not_200: 'the page does not answer 200', not_disabled: 'not turned off',
     };
     const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'text') n.textContent = v; else n.setAttribute(k, v); } n.append(...kids); return n; };
     const SLOT = { good: [1], warn: [2, 3], bad: [3, 2], missing: [3, 2], info: [4, 1] };
@@ -258,42 +372,99 @@
         return info;
     }
 
-    function render(j) {
-        out.replaceChildren();
-        const s = j.summary || {};
-        const bar = el('div', { class: 'dom-summary' }, el('strong', { text: T.sum + ': ' }));
-        for (const [st, n] of [['good', s.good], ['warn', s.warn], ['bad', (s.bad || 0) + (s.missing || 0)], ['info', s.info]]) bar.append(el('span', { class: 'dom-chip dom-' + st, text: `${n || 0} ${T[st]}` }));
-        out.append(bar);
+    // ---- the progressive flow: one ticket, then the sections one by one, each drawn as soon as it arrives ----
+    let state = null;   // { host, checks, extra, progress: {section: 'wait'|'run'|'ok'|'fail'}, done }
+    const opened = new Map();   // sections the visitor opened or closed by hand
+    const GRADE = (n) => (n >= 90 ? 'A' : n >= 80 ? 'B' : n >= 70 ? 'C' : n >= 55 ? 'D' : 'F');
+    const counts = (list) => { const c = { good: 0, warn: 0, bad: 0, missing: 0, info: 0 }; for (const x of list) c[x.status] = (c[x.status] || 0) + 1; const den = c.good + c.warn + c.bad + c.missing; c.score = den ? Math.round(100 * (c.good + 0.5 * c.warn) / den) : 0; return c; };
+
+    function reportText() {
+        const lines = [`${state.host}  ${T.score} ${counts(state.checks).score}/100`];
         for (const sec of ['dns', 'domain', 'email', 'cert', 'connection', 'headers', 'files']) {
-            const list = (j.checks || []).filter((c) => c.section === sec);
+            const list = state.checks.filter((c) => c.section === sec);
+            if (!list.length) continue;
+            lines.push('', `== ${T.sections[sec]} ==`);
+            for (const c of list) {
+                const why = (c.reasons || []).filter((x) => c.status !== 'good').map(reasonText).join('; ');
+                const val = fmtValue(c.key, c.value);
+                lines.push(`[${(T[c.status] || c.status).toUpperCase()}] ${(K[c.key] && K[c.key][0]) || c.key}: ${sentence(c.key, c.status)}${why ? ` (${why})` : ''}${val ? ` [${val}]` : ''}`);
+            }
+        }
+        return lines.join('\n');
+    }
+    async function copyText(text) {
+        try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* fall through */ }
+        const ta = el('textarea', { style: 'position:fixed;opacity:0' }); ta.value = text; document.body.append(ta); ta.select();
+        let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        ta.remove(); return ok;
+    }
+
+    function render() {
+        out.replaceChildren();
+        if (!state) return;
+        const prog = el('p', { class: 'dom-progress hint' });
+        prog.textContent = Object.keys(state.progress).map((s) => `${T.parts[s] || s} ${{ wait: '–', run: '…', ok: '✓', fail: '✗' }[state.progress[s]]}`).join(' · ');
+        out.append(prog);
+        const s = counts(state.checks);
+        const bar = el('div', { class: 'dom-summary' }, el('strong', { text: `${T.sum}: ` }));
+        for (const [st, n] of [['good', s.good], ['warn', s.warn], ['bad', s.bad + s.missing], ['info', s.info]]) bar.append(el('span', { class: 'dom-chip dom-' + st, text: `${n} ${T[st]}` }));
+        bar.append(el('span', { class: 'dom-score dom-' + (s.score >= 80 ? 'good' : s.score >= 55 ? 'warn' : 'bad'), text: `${T.score} ${s.score}/100 (${GRADE(s.score)})${state.done ? '' : ' …'}` }));
+        out.append(bar);
+        if (state.done && state.checks.length) {
+            const cb = el('button', { type: 'button', class: 'btn dom-copy', text: T.copy });
+            cb.addEventListener('click', async () => { const ok = await copyText(reportText()); cb.textContent = ok ? T.copied : T.copy; setTimeout(() => { cb.textContent = T.copy; }, 2000); });
+            out.append(cb);
+        }
+        for (const sec of ['dns', 'domain', 'email', 'cert', 'connection', 'headers', 'files']) {
+            const list = state.checks.filter((c) => c.section === sec);
             if (!list.length) continue;
             const problems = list.filter((c) => c.status === 'warn' || c.status === 'bad' || c.status === 'missing').length;
             const d = el('details', { class: 'dom-sec' });
-            if (problems) d.setAttribute('open', '');
-            const head = el('summary', {}, el('span', { class: 'dom-sec-name', text: T.sections[sec] }), el('span', { class: 'dom-sec-count' + (problems ? ' dom-warn' : ' dom-good'), text: problems ? String(problems) : '✓' }));
-            d.append(head, el('ul', { class: 'dom-list' }, ...list.map(row)));
-            if (sec === 'dns') d.append(recordsBlock(j.dns.records));
-            if (sec === 'cert' && j.cert) d.append(certInfo(j.cert));
-            if (sec === 'connection' && j.web && j.web.hops && j.web.hops.length > 1) d.append(el('p', { class: 'hint', text: `${T.hops}: ${j.web.hops.map((h) => `${h.host} (${h.status})`).join(' → ')}` }));
+            if (opened.has(sec) ? opened.get(sec) : problems > 0) d.setAttribute('open', '');
+            d.addEventListener('toggle', () => opened.set(sec, d.open));
+            d.append(el('summary', {}, el('span', { class: 'dom-sec-name', text: T.sections[sec] }), el('span', { class: 'dom-sec-count' + (problems ? ' dom-warn' : ' dom-good'), text: problems ? String(problems) : '✓' })),
+                el('ul', { class: 'dom-list' }, ...list.map(row)));
+            if (sec === 'dns' && state.extra.dns) d.append(recordsBlock(state.extra.dns.records));
+            if (sec === 'cert' && state.extra.cert) d.append(certInfo(state.extra.cert));
+            if (sec === 'connection' && state.extra.hops && state.extra.hops.length > 1) d.append(el('p', { class: 'hint', text: `${T.hops}: ${state.extra.hops.map((h) => `${h.host} (${h.status})`).join(' → ')}` }));
             out.append(d);
         }
     }
 
+    const post = async (body) => {
+        const r = await fetch('../api/domain_check.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const j = await r.json().catch(() => null);
+        return { ok: r.ok && j && j.success, status: r.status, j };
+    };
+
+    let running = false;
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (running) return;
         const host = clean(input.value);
         input.value = host;
-        out.replaceChildren();
+        out.replaceChildren(); state = null; opened.clear();
         if (!host) return;
-        btn.disabled = true; out.append(el('p', { class: 'hint', text: T.busy }));
+        running = true; btn.disabled = true; out.append(el('p', { class: 'hint', text: T.busy }));
         try {
-            const r = await fetch('../api/domain_check.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ host }) });
-            const j = await r.json().catch(() => null);
-            if (r.ok && j && j.success) render(j);
-            else out.replaceChildren(el('p', { class: 'dom-err', text: (j && T[j.code]) || (r.status === 429 ? T.RATE : T.fail) }));
+            const st = await post({ host });
+            if (!st.ok) { out.replaceChildren(el('p', { class: 'dom-err', text: (st.j && T[st.j.code]) || (st.status === 429 ? T.RATE : T.fail) })); return; }
+            state = { host: st.j.host, checks: [], extra: {}, progress: Object.fromEntries(st.j.sections.map((s) => [s, 'wait'])), done: false };
+            render();
+            for (const s of st.j.sections) {
+                state.progress[s] = 'run'; render();
+                let r;
+                try { r = await post({ token: st.j.token, section: s, host: st.j.host }); } catch (err) { r = { ok: false, status: 0, j: null }; }
+                if (r.ok) { state.checks.push(...r.j.checks); Object.assign(state.extra, r.j.extra || {}); state.progress[s] = 'ok'; }
+                else {
+                    state.progress[s] = 'fail';
+                    if (r.status === 403) { render(); out.append(el('p', { class: 'dom-err', text: T.expired_ticket })); break; }
+                }
+                render();
+            }
+            state.done = true; render();
         } catch (err) {
             out.replaceChildren(el('p', { class: 'dom-err', text: T.fail }));
-        }
-        btn.disabled = false;
+        } finally { running = false; btn.disabled = false; }
     });
 })();

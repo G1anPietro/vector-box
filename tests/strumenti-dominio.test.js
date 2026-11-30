@@ -11,16 +11,22 @@ const LIB = path.resolve(__dirname, '..', 'public', 'api', 'domain_check_lib.php
 const NOW = 1800000000;
 const DRIVER = `require $argv[1]; $in = json_decode($argv[2], true); $calls = []; $resolved = [];
 $res = function ($h) use ($in, &$resolved) { if (isset($in['boom']) && strpos($h, $in['boom']) === 0) throw new Exception('boom'); $resolved[] = $h; return $in['dns'][$h] ?? $in['defdns'] ?? ['A' => ['93.184.216.34']]; };
-$seq = [];
-$con = function ($ip, $h, $p, $t, $o = []) use ($in, &$calls, &$seq) {
+$seq = []; $reqs = [];
+$con = function ($ip, $h, $p, $t, $o = []) use ($in, &$calls, &$seq, &$reqs) {
     $calls[] = "$ip|$h|$p";
-    $path = explode('?', $o['path'] ?? '/')[0];
-    $key = isset($o['probe']) ? "$h:$p#" . $o['probe'] : "$h:$p" . ($path === '/' ? '' : $path);
-    $v = $in['net'][$key] ?? ['error' => 'connect'];
+    $path = explode('?', $o['path'] ?? '/')[0]; $m = $o['method'] ?? 'HEAD';
+    $reqs[] = ['ip' => $ip, 'host' => $h, 'port' => $p, 'path' => $path, 'method' => $m, 'probe' => $o['probe'] ?? null];
+    if (isset($o['probe'])) { $key = "$h:$p#" . $o['probe']; $v = $in['net']["$ip|$key"] ?? $in['net'][$key] ?? ['error' => 'connect']; }
+    else {
+        $key = !empty($o['bare']) ? "$h:$p#bare" : "$h:$p" . ($path === '/' ? '' : $path) . (($m === 'OPTIONS' || $m === 'TRACE') ? "#$m" : (($m === 'GET' && ($o['body_max'] ?? 0) == 0 && $path === '/') ? '#GET' : ''));
+        $v = $in['net']["$ip|$key"] ?? $in['net'][$key] ?? ['error' => 'connect'];
+    }
     if (isset($v['seq'])) { $i = $seq[$key] ?? 0; $seq[$key] = $i + 1; $v = $v['seq'][min($i, count($v['seq']) - 1)]; }
     return $v;
 };
-echo json_encode(['r' => dcCheck($in['host'], $res, $con, $in['now'] ?? ${NOW}), 'calls' => $calls, 'resolved' => $resolved]);`;
+if (isset($in['section'])) { $ctx = dcCtx($in['host'], $res, $con, $in['now'] ?? ${NOW}); $r = isset($ctx['refused']) ? $ctx : dcSection($in['section'], $ctx); }
+else $r = dcCheck($in['host'], $res, $con, $in['now'] ?? ${NOW});
+echo json_encode(['r' => $r, 'calls' => $calls, 'reqs' => $reqs, 'resolved' => $resolved]);`;
 const run = (input) => JSON.parse(execFileSync('php', ['-r', DRIVER, LIB, JSON.stringify(input)]).toString());
 const php = (code, ...args) => execFileSync('php', ['-r', `require $argv[1]; ${code}`, LIB, ...args]).toString();
 
@@ -463,4 +469,352 @@ test('dcHttpGet refuses every unsafe hop: http, other port, userinfo, IP literal
     assert.equal(get('https://good.example.com/x', '/same').error, 'too_many_redirects');   // loops forever on itself: stops after 3
     assert.equal(get('http://good.example.com/', '').error, 'bad_url');
     assert.equal(get('https://127.0.0.1/', '').error, 'bad_url');
+});
+
+// ====================== round 3: more checks, tokens, the progressive flow ======================
+const sec = (section, dns = {}, net = {}, o = {}) => run({
+    host: 'example.com', section,
+    dns: { 'example.com': { A: ['93.184.216.34'], ...(dns.apex || {}) }, ...Object.fromEntries(Object.entries(dns).filter(([k]) => k !== 'apex')) },
+    net: { ...site(o.cert || cert(), o.headers || GOOD_HEADERS), ...net },
+});
+const doh = (...bodies) => ({ 'cloudflare-dns.com:443/dns-query': { seq: bodies.map((b) => ({ status: 200, headers: {}, body: JSON.stringify(b) })) } });
+
+test('email: SPF include without a record, DMARC alignment / ruf / external rua authorisation, MTA-STS age and MX coverage', () => {
+    let o = sec('email', { apex: { MX: MX2, TXT: ['v=spf1 include:gone.example.org -all'] } });
+    assert.equal(stt(o, 'spf_lookups'), 'bad'); assert.deepEqual(rs(o, 'spf_lookups'), ['include_missing']);
+    const dm = (txt, extra = {}) => sec('email', { apex: { MX: MX2 }, '_dmarc.example.com': { TXT: [txt] }, ...extra });
+    o = dm('v=DMARC1; p=reject; adkim=s; aspf=r; ruf=mailto:f@example.com; rua=mailto:r@example.com');
+    assert.equal(ck(o, 'dmarc_align').value, 'adkim=s aspf=r'); assert.equal(stt(o, 'dmarc_ruf'), 'info'); assert.equal(stt(o, 'dmarc_rua_auth'), 'good');   // same domain: nothing to authorise
+    o = dm('v=DMARC1; p=reject; rua=mailto:r@reports.example.org'); assert.equal(stt(o, 'dmarc_rua_auth'), 'warn'); assert.deepEqual(rs(o, 'dmarc_rua_auth'), ['rua_unauthorized']);
+    o = dm('v=DMARC1; p=reject; rua=mailto:r@reports.example.org', { 'example.com._report._dmarc.reports.example.org': { TXT: ['v=DMARC1'] } }); assert.equal(stt(o, 'dmarc_rua_auth'), 'good');
+    const sts = { '_mta-sts.example.com': { TXT: ['v=STSv1; id=1'] } };
+    const pol = (body) => ({ 'mta-sts.example.com:443/.well-known/mta-sts.txt': { status: 200, headers: {}, body } });
+    o = sec('email', { apex: { MX: MX2 }, ...sts }, pol('mode: enforce\nmx: mx1.example.com\nmx: *.example.com\nmax_age: 604800\n'));
+    assert.equal(stt(o, 'mtasts_age'), 'good'); assert.equal(stt(o, 'mtasts_mx'), 'good');
+    o = sec('email', { apex: { MX: MX2 }, ...sts }, pol('mode: enforce\nmx: mail.other.org\nmax_age: 60\n'));
+    assert.equal(stt(o, 'mtasts_age'), 'warn'); assert.equal(stt(o, 'mtasts_mx'), 'bad'); assert.deepEqual(rs(o, 'mtasts_mx'), ['mx_not_covered']);
+});
+
+test('mail servers: STARTTLS on port 25 (offered / missing / unreachable), MX certificate, banner, FCrDNS, DANE, DNSBL (Spamhaus errors are never "listed")', () => {
+    const smtp = (v) => ({ 'mx1.example.com:25#smtp': v, 'mx2.example.com:25#smtp': v });
+    const good = { banner: '220 mx ESMTP', starttls: true, cert: cert({ cn: 'mx1.example.com', sans: ['mx1.example.com', 'mx2.example.com'] }), tls: 'TLSv1.3' };
+    const mx = (net, dns = {}) => sec('mailsrv', { apex: { MX: MX2 }, ...dns }, net);
+    let o = mx(smtp(good));
+    assert.equal(stt(o, 'mx_starttls'), 'good'); assert.equal(stt(o, 'mx_cert'), 'good'); assert.equal(ck(o, 'mx_banner').value, '220 mx ESMTP');
+    assert.ok(o.reqs.filter((r) => r.port === 25).every((r) => r.probe === 'smtp' && /^mx[12]\.example\.com$/.test(r.host)));
+    o = mx(smtp({ ...good, starttls: false, cert: null })); assert.equal(stt(o, 'mx_starttls'), 'bad'); assert.deepEqual(rs(o, 'mx_starttls'), ['no_starttls']);
+    o = mx(smtp({ ...good, cert: cert({ cn: 'mx1.example.com', sans: ['mx1.example.com'], not_after: NOW - 100 }) })); assert.equal(stt(o, 'mx_cert'), 'bad');
+    o = mx(smtp({ ...good, cert: cert({ cn: 'other.org', sans: ['other.org'] }) })); assert.equal(stt(o, 'mx_cert'), 'warn');
+    o = mx({}); assert.equal(stt(o, 'mx_starttls'), 'info'); assert.deepEqual(rs(o, 'mx_starttls'), ['port25_unreachable']);   // blocked port: never a verdict
+    assert.equal(stt(sec('mailsrv'), 'mx_starttls'), 'info');   // no MX
+    // forward-confirmed reverse DNS
+    assert.equal(stt(mx({}, { '34.216.184.93.in-addr.arpa': { PTR: ['mx1.example.com'] }, 'mx1.example.com': { A: ['93.184.216.34'] } }), 'fcrdns'), 'good');
+    o = mx({}, { '34.216.184.93.in-addr.arpa': { PTR: ['mx1.example.com'] }, 'mx1.example.com': { A: ['8.8.8.8'] } }); assert.equal(stt(o, 'fcrdns'), 'warn');
+    assert.equal(stt(mx({}), 'fcrdns'), 'warn');
+    // DANE through DoH
+    assert.equal(stt(mx(doh({ Status: 0, Answer: [{ type: 52, data: '3 1 1 abc' }] })), 'dane'), 'good');
+    assert.equal(stt(mx(doh({ Status: 0 })), 'dane'), 'info'); assert.equal(stt(mx({}), 'dane'), 'info');
+    // DNSBL
+    assert.equal(stt(mx({}), 'dnsbl'), 'good');
+    o = mx({}, { '34.216.184.93.zen.spamhaus.org': { A: ['127.0.0.2'] } }); assert.equal(stt(o, 'dnsbl'), 'bad'); assert.match(ck(o, 'dnsbl').value, /zen\.spamhaus\.org/);
+    o = mx({}, { '34.216.184.93.zen.spamhaus.org': { A: ['127.255.255.254'] }, '34.216.184.93.b.barracudacentral.org': { A: ['127.255.255.254'] }, '34.216.184.93.bl.spamcop.net': { A: ['127.255.255.254'] } });
+    assert.notEqual(stt(o, 'dnsbl'), 'bad'); assert.equal(stt(o, 'dnsbl'), 'info');
+});
+
+test('name servers: direct SOA query (serials, lame, slow), IPv6, HTTPS record through DoH, wildcard, apex CNAME, TXT size', () => {
+    const ns = { apex: { NS: ['ns1.example.org', 'ns2.example.org'] }, 'ns1.example.org': { A: ['8.8.8.8'] }, 'ns2.example.org': { A: ['1.1.1.1'] } };
+    const soa = (a, b) => ({ '8.8.8.8|example.com:53#soa': a, '1.1.1.1|example.com:53#soa': b });
+    const R = (serial, o = {}) => ({ rcode: 0, aa: true, serial, ms: 20, ...o });
+    let o = sec('nsauth', ns, soa(R(5), R(5)));
+    assert.equal(stt(o, 'ns_auth'), 'good'); assert.equal(stt(o, 'ns_serial'), 'good'); assert.equal(stt(o, 'ns_speed'), 'good');
+    assert.ok(o.reqs.filter((r) => r.port === 53).every((r) => r.probe === 'soa' && ['8.8.8.8', '1.1.1.1'].includes(r.ip)));
+    o = sec('nsauth', ns, soa(R(5), R(4))); assert.equal(stt(o, 'ns_serial'), 'warn'); assert.deepEqual(rs(o, 'ns_serial'), ['serial_mismatch']);
+    o = sec('nsauth', ns, soa(R(5), R(5, { aa: false }))); assert.equal(stt(o, 'ns_auth'), 'bad'); assert.match(ck(o, 'ns_auth').value, /ns2\.example\.org \(not authoritative\)/);
+    o = sec('nsauth', ns, soa(R(5), { error: 'connect' })); assert.equal(stt(o, 'ns_auth'), 'bad'); assert.match(ck(o, 'ns_auth').value, /connect/);
+    o = sec('nsauth', ns, soa(R(5, { ms: 900 }), R(5))); assert.equal(stt(o, 'ns_speed'), 'warn');
+    o = sec('nsauth', { ...ns, 'ns2.example.org': { A: ['10.0.0.9'] } }, soa(R(5), R(5)));   // a name server on a private address is never queried
+    assert.equal(stt(o, 'ns_auth'), 'bad'); assert.ok(!o.reqs.some((r) => r.ip === '10.0.0.9'));
+    assert.match(ck(sec('nsauth', { ...ns, 'ns1.example.org': { A: ['8.8.8.8'], AAAA: ['2001:4860::1'] } }, soa(R(5), R(5))), 'ipv6_infra').value, /NS 1\/2/);
+    o = sec('nsauth', {}, doh({ Answer: [{ type: 65, data: '1 . alpn=h2,h3 ech=AAA' }] })); assert.equal(stt(o, 'https_rr'), 'good'); assert.deepEqual(rs(o, 'https_rr'), ['ech']);
+    assert.equal(stt(sec('nsauth'), 'https_rr'), 'info');
+    // dns section extras
+    o = sec('dns', { apex: { CNAME: ['target.example.net'], TXT: ['x'.repeat(2000)] } });
+    assert.equal(stt(o, 'cname_record'), 'info'); assert.equal(stt(o, 'txt_size'), 'warn'); assert.equal(stt(o, 'wildcard_dns'), 'info');   // the fake resolver answers every name: looks like a wildcard
+    o = run({ host: 'example.com', section: 'dns', dns: { 'example.com': { A: ['93.184.216.34'] }, 'dc-': {} }, defdns: {} });
+    assert.equal(stt(o, 'wildcard_dns'), 'good');
+});
+
+test('certificate: EKU, OCSP, chain order', () => {
+    const c = (o) => sec('cert', {}, {}, { cert: cert({ sans: ['example.com'], chain_len: 2, eku: 'TLS Web Server Authentication, TLS Web Client Authentication', ocsp: true,
+        chain: [{ subj: '/CN=example.com', iss: '/CN=R3' }, { subj: '/CN=R3', iss: '/CN=Root' }], ...o }) });
+    let o = c({}); assert.equal(stt(o, 'cert_eku'), 'good'); assert.equal(stt(o, 'cert_ocsp'), 'good'); assert.equal(stt(o, 'cert_chain_order'), 'good');
+    o = c({ eku: 'Code Signing', ocsp: false, chain: [{ subj: '/CN=R3', iss: '/CN=Root' }, { subj: '/CN=example.com', iss: '/CN=R3' }] });
+    assert.equal(stt(o, 'cert_eku'), 'warn'); assert.equal(stt(o, 'cert_ocsp'), 'info'); assert.equal(stt(o, 'cert_chain_order'), 'warn'); assert.deepEqual(rs(o, 'cert_chain_order'), ['out_of_order']);
+});
+
+test('TLS: forward secrecy and weak ciphers by short handshakes (accepted = problem, refused = good, not offerable here = info)', () => {
+    const pr = (m) => Object.fromEntries(Object.entries(m).map(([k, v]) => [`example.com:443#${k}`, v]));
+    const weak = (v) => ({ c_3des: v, c_rc4: v, c_null: v, c_export: v, c_cbc: v });
+    let o = sec('tlsx', {}, pr({ c_fs: { ok: true }, c_nofs: { ok: false }, ...weak({ ok: false }) }));
+    assert.equal(stt(o, 'tls_fs'), 'good'); for (const k of ['tls_3des', 'tls_rc4', 'tls_null', 'tls_export', 'tls_cbc']) assert.equal(stt(o, k), 'good', k);
+    o = sec('tlsx', {}, pr({ c_fs: { ok: true }, c_nofs: { ok: true }, ...weak({ ok: true }) }));
+    assert.equal(stt(o, 'tls_fs'), 'warn'); assert.equal(stt(o, 'tls_3des'), 'warn'); assert.equal(stt(o, 'tls_rc4'), 'bad'); assert.equal(stt(o, 'tls_null'), 'bad'); assert.equal(stt(o, 'tls_export'), 'bad'); assert.equal(stt(o, 'tls_cbc'), 'info');
+    assert.equal(stt(sec('tlsx', {}, pr({ c_fs: { ok: false }, c_nofs: { ok: true } })), 'tls_fs'), 'bad');
+    assert.equal(stt(sec('tlsx', {}, pr({ c_fs: { ok: false }, c_nofs: { ok: false } })), 'tls_fs'), 'info');   // TLS 1.3-only server
+    o = sec('tlsx', {}, pr({ c_fs: { ok: false, local: true }, c_nofs: { ok: false }, ...weak({ ok: false, local: true }) }));
+    assert.equal(stt(o, 'tls_fs'), 'info'); assert.deepEqual(rs(o, 'tls_rc4'), ['local_unsupported']);
+    assert.equal(stt(sec('tlsx'), 'tls_rc4'), 'info');   // cannot connect: not "refused"
+});
+
+test('connection extras: HSTS age classes, redirect downgrade, TRACE / OPTIONS, bare IP, IPv6 reachability', () => {
+    const hs = (v) => stt(sec('connection', {}, {}, { headers: { ...GOOD_HEADERS, 'strict-transport-security': v } }), 'hsts_class');
+    assert.equal(hs('max-age=0'), 'bad'); assert.equal(hs('max-age=3600'), 'warn'); assert.equal(hs('max-age=10000000'), 'warn'); assert.equal(hs('max-age=20000000'), 'good'); assert.equal(hs('max-age=63072000'), 'good');
+    const redir = (loc) => sec('connection', {}, { 'example.com:443': { cert: cert(), status: 301, headers: { location: loc } } });
+    let o = redir('http://example.com/'); assert.equal(stt(o, 'redirect_downgrade'), 'bad'); assert.deepEqual(rs(o, 'redirect_downgrade'), ['downgrade']);
+    assert.equal(stt(redir('https://example.com/x'), 'redirect_downgrade'), 'good');
+    const hx = (net, dns = {}) => sec('httpx', dns, net);
+    assert.equal(stt(hx({ 'example.com:443#TRACE': { status: 405, headers: {} } }), 'trace'), 'good');
+    o = hx({ 'example.com:443#TRACE': { status: 200, headers: {} } }); assert.equal(stt(o, 'trace'), 'bad'); assert.deepEqual(rs(o, 'trace'), ['trace_enabled']);
+    assert.equal(stt(hx({}), 'trace'), 'info');
+    o = hx({ 'example.com:443#OPTIONS': { status: 204, headers: { allow: 'GET, HEAD, OPTIONS' } } }); assert.equal(stt(o, 'options_allow'), 'info');
+    assert.equal(stt(hx({ 'example.com:443#OPTIONS': { status: 200, headers: { allow: 'GET, TRACE' } } }), 'options_allow'), 'warn');
+    o = hx({ 'example.com:443#bare': { status: 200, headers: {}, cert: { cn: 'default.host' } } }); assert.equal(stt(o, 'bare_ip'), 'info'); assert.match(ck(o, 'bare_ip').value, /200 \/ cert default\.host/);
+    assert.ok(o.reqs.every((r) => r.port === 443));
+    assert.equal(stt(hx({}), 'bare_ip'), 'info');
+    o = hx({}, { apex: { AAAA: ['2606:4700::1111'] } }); assert.equal(stt(o, 'ipv6_reach'), 'good');
+    o = hx({ '2606:4700::1111|example.com:443': { error: 'connect' } }, { apex: { AAAA: ['2606:4700::1111'] } }); assert.equal(stt(o, 'ipv6_reach'), 'info');
+});
+
+test('headers deeper: Permissions-Policy contents, CSP depth, report-only, CORS, preload link, reporting; GET headers: compression, Vary, ETag, charset', () => {
+    const h = (extra, drop = []) => { const base = { ...GOOD_HEADERS, ...extra }; for (const d of drop) delete base[d]; return sec('headers', {}, {}, { headers: base }); };
+    assert.equal(stt(h({ 'permissions-policy': 'camera=(), microphone=(), geolocation=()' }), 'permissions_detail'), 'good');
+    let o = h({ 'permissions-policy': 'camera=(self)' }); assert.equal(stt(o, 'permissions_detail'), 'info'); assert.deepEqual(rs(o, 'permissions_detail'), ['not_disabled:camera', 'not_disabled:microphone', 'not_disabled:geolocation']);
+    o = h({ 'content-security-policy': "default-src 'self'; connect-src *; frame-src *; upgrade-insecure-requests" }); assert.equal(stt(o, 'csp_deep'), 'warn'); assert.deepEqual(rs(o, 'csp_deep'), ['connect_wildcard', 'frame_wildcard']);
+    assert.equal(stt(h({ 'content-security-policy': "default-src 'self'; upgrade-insecure-requests" }), 'csp_deep'), 'good');
+    o = h({ 'content-security-policy-report-only': "default-src 'self'" }, ['content-security-policy']); assert.equal(stt(o, 'csp_report_only'), 'warn');
+    assert.equal(stt(h({ 'content-security-policy-report-only': "default-src 'self'" }), 'csp_report_only'), 'info');
+    o = h({ 'access-control-allow-origin': '*', 'access-control-allow-credentials': 'true' }); assert.equal(stt(o, 'cors'), 'bad'); assert.deepEqual(rs(o, 'cors'), ['wildcard_credentials']);
+    o = h({ 'access-control-allow-origin': '*' }); assert.equal(stt(o, 'cors'), 'info'); assert.deepEqual(rs(o, 'cors'), ['wildcard']);
+    assert.equal(stt(h({ link: '</a.css>; rel=preload; as=style' }), 'link_preload'), 'info');
+    assert.equal(ck(h({ nel: '{}', 'report-to': 'x' }), 'reporting').value, 'report-to, nel');
+    const get = (v) => sec('headers', {}, { 'example.com:443#GET': v });
+    o = get({ status: 200, headers: { 'content-encoding': 'br', vary: 'Accept-Encoding', etag: '"abc"', 'content-type': 'text/html; charset=utf-8' } });
+    for (const k of ['compression', 'vary', 'charset']) assert.equal(stt(o, k), 'good', k);
+    assert.equal(stt(o, 'etag'), 'info');
+    o = get({ status: 200, headers: { 'content-encoding': 'gzip', 'content-type': 'text/html' } }); assert.equal(stt(o, 'vary'), 'warn'); assert.equal(stt(o, 'charset'), 'info');
+    o = get({ status: 200, headers: {} }); assert.equal(stt(o, 'compression'), 'warn'); assert.deepEqual(rs(o, 'compression'), ['no_compression']);
+    assert.equal(stt(get({ status: 301, headers: {} }), 'compression'), 'info'); assert.equal(stt(sec('headers'), 'compression'), 'info');
+});
+
+test('files: ads/humans/manifest, security.txt contact / expiry / policy (4 KB body), robots Sitemap line (8 KB body)', () => {
+    const f = (m) => sec('files', {}, Object.fromEntries(Object.entries(m).map(([p, v]) => [`example.com:443${p}`, v])));
+    const ok = (type, body) => ({ status: 200, headers: { 'content-type': type }, ...(body !== undefined ? { body } : {}) });
+    let o = f({ '/ads.txt': ok('text/plain'), '/humans.txt': ok('text/plain'), '/site.webmanifest': ok('application/manifest+json') });
+    assert.equal(stt(o, 'ads_txt'), 'info'); assert.deepEqual(rs(o, 'ads_txt'), ['present']); assert.equal(ck(o, 'manifest').value, '/site.webmanifest');
+    assert.deepEqual(rs(f({}), 'manifest'), ['absent']);
+    o = f({ '/.well-known/security.txt': ok('text/plain', 'Contact: mailto:s@example.com\nExpires: 2099-01-01T00:00:00Z\nPolicy: https://example.com/policy\n') });
+    assert.equal(stt(o, 'security_txt_contact'), 'good'); assert.equal(stt(o, 'security_txt_expires'), 'good'); assert.equal(ck(o, 'security_txt_policy').value, 'https://example.com/policy');
+    o = f({ '/.well-known/security.txt': ok('text/plain', 'Contact: mailto:s@example.com\nExpires: 2020-01-01T00:00:00Z\n') }); assert.equal(stt(o, 'security_txt_expires'), 'bad'); assert.deepEqual(rs(o, 'security_txt_expires'), ['expired']);
+    o = f({ '/.well-known/security.txt': ok('text/plain', 'Hello\n') }); assert.equal(stt(o, 'security_txt_contact'), 'warn'); assert.equal(stt(o, 'security_txt_expires'), 'warn');
+    assert.equal(ck(f({ '/.well-known/security.txt': ok('text/plain') }), 'security_txt_contact'), undefined);   // no body: no verdict
+    o = f({ '/robots.txt': ok('text/plain', 'User-agent: *\nSitemap: https://example.com/sitemap.xml\n') }); assert.equal(stt(o, 'robots_sitemap'), 'good');
+    assert.equal(stt(f({ '/robots.txt': ok('text/plain', 'User-agent: *\n') }), 'robots_sitemap'), 'info');
+    // the bodies are read through GET with a cap, never more
+    o = f({ '/.well-known/security.txt': ok('text/plain', 'Contact: x\n'), '/robots.txt': ok('text/plain', 'a') });
+    assert.deepEqual(o.reqs.filter((r) => r.method === 'GET').map((r) => r.path).sort(), ['/.well-known/security.txt', '/robots.txt']);
+});
+
+// ---- tokens ----
+test('tokens: valid, forged, tampered, expired, other client, other secret', () => {
+    const t = (code) => JSON.parse(php(`$tk = dcTokenIssue("example.com", ["93.184.216.34"], "203.0.113.7", "s3cret", 1000); ${code}`));
+    assert.deepEqual(t('echo json_encode(array_diff_key(dcTokenVerify($tk, "203.0.113.7", "s3cret", 1100), ["nonce" => 1]));'), { ok: true, host: 'example.com' });
+    assert.equal(t('echo json_encode(dcTokenVerify($tk, "203.0.113.7", "s3cret", 1100)["nonce"] !== "");'), true);
+    assert.equal(t('echo json_encode(dcTokenVerify($tk, "203.0.113.7", "s3cret", 1180)["ok"] ?? false);'), true);       // the last second of its 180
+    assert.equal(t('echo json_encode(dcTokenVerify($tk, "203.0.113.7", "s3cret", 1181)["error"]);'), 'expired');
+    assert.equal(t('echo json_encode(dcTokenVerify($tk, "198.51.100.9", "s3cret", 1100)["error"]);'), 'wrong_client');
+    assert.equal(t('echo json_encode(dcTokenVerify($tk, "203.0.113.7", "other", 1100)["error"]);'), 'forged');
+    assert.equal(t('[$b, $m] = explode(".", $tk); $p = json_decode(base64_decode(strtr($b, "-_", "+/")), true); $p["h"] = "evil.org"; echo json_encode(dcTokenVerify(dcB64(json_encode($p)) . "." . $m, "203.0.113.7", "s3cret", 1100)["error"]);'), 'forged');
+    for (const bad of ['', 'abc', 'a.b', 'x'.repeat(50) + '.' + 'f'.repeat(64), '../../etc.' + 'a'.repeat(64)]) {
+        assert.equal(JSON.parse(php('echo json_encode(dcTokenVerify($argv[2], "203.0.113.7", "s3cret", 1100)["error"] ?? "ok");', bad)), 'forged', bad);
+    }
+});
+
+// ---- the real network helpers, against local fake servers ----
+const dgram = require('dgram');
+const netmod = require('net');
+const { execFile } = require('child_process');
+const phpAsync = (code, ...args) => new Promise((resolve, reject) => execFile('php', ['-r', `require $argv[1]; ${code}`, LIB, ...args], (e, out) => (e ? reject(e) : resolve(out.toString()))));
+
+test('SOA probe: parses a real DNS answer (name compression, serial, AA flag, rcode) and survives garbage', async () => {
+    const enc = (n) => Buffer.concat([...n.split('.').map((l) => Buffer.concat([Buffer.from([l.length]), Buffer.from(l)])), Buffer.from([0])]);
+    const srv = dgram.createSocket('udp4');
+    let mode = 'ok';
+    srv.on('message', (msg, rinfo) => {
+        if (mode === 'garbage') return srv.send(Buffer.from('nope'), rinfo.port, rinfo.address);
+        const q = msg.subarray(12);   // question section as sent
+        const head = Buffer.alloc(12); msg.copy(head, 0, 0, 2); head.writeUInt16BE(mode === 'lame' ? 0x8000 : 0x8400, 2); head.writeUInt16BE(1, 4); head.writeUInt16BE(1, 6);
+        const rdata = Buffer.concat([enc('ns1.example.com'), Buffer.from([1, 0x68, 0xC0, 0x0C + 0]), Buffer.alloc(20)]);   // rname "h" + pointer to the question name (offset 12)
+        const serial = Buffer.alloc(4); serial.writeUInt32BE(2024010101);
+        rdata.fill(0, rdata.length - 20); serial.copy(rdata, rdata.length - 20);
+        const rr = Buffer.concat([Buffer.from([0xC0, 0x0C, 0, 6, 0, 1, 0, 0, 0, 60, 0, rdata.length]), rdata]);
+        srv.send(Buffer.concat([head, q, rr]), rinfo.port, rinfo.address);
+    });
+    await new Promise((r) => srv.bind(0, '127.0.0.1', r));
+    const port = srv.address().port;
+    try {
+        const probe = async () => JSON.parse(await phpAsync('echo json_encode(dcSoaProbe("127.0.0.1", "example.com", 2.0, (int)$argv[2]));', String(port)));
+        let r = await probe(); assert.equal(r.rcode, 0); assert.equal(r.aa, true); assert.equal(r.serial, 2024010101); assert.ok(r.ms >= 0);
+        mode = 'lame'; r = await probe(); assert.equal(r.aa, false);
+        mode = 'garbage'; r = await probe(); assert.ok(r.error);
+    } finally { srv.close(); }
+});
+
+test('SMTP probe: banner, STARTTLS offered or not, a failed upgrade, no banner at all', async () => {
+    const run1 = async (script) => {
+        const srv = netmod.createServer((c) => { script(c); c.on('error', () => {}); });
+        await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+        try { return JSON.parse(await phpAsync('echo json_encode(dcSmtpProbe("127.0.0.1", "mx.example.com", 2.0, (int)$argv[2]));', String(srv.address().port))); } finally { srv.close(); }
+    };
+    const talk = (offer, onStart) => (c) => {
+        c.write('220 mx.example.com ESMTP ready\r\n');
+        c.on('data', (d) => {
+            const t = d.toString();
+            if (/^EHLO/i.test(t)) c.write(offer ? '250-mx.example.com\r\n250-STARTTLS\r\n250 8BITMIME\r\n' : '250-mx.example.com\r\n250 8BITMIME\r\n');
+            else if (/^STARTTLS/i.test(t)) { onStart(c); }
+            else if (/^QUIT/i.test(t)) c.end('221 bye\r\n');
+        });
+    };
+    let r = await run1(talk(false, () => {})); assert.equal(r.starttls, false); assert.match(r.banner, /^220 mx\.example\.com/);
+    r = await run1(talk(true, (c) => c.write('454 TLS not available\r\n'))); assert.equal(r.starttls, true); assert.equal(r.starttls_failed, true); assert.equal(r.cert, null);
+    r = await run1((c) => c.end('554 no service\r\n')); assert.equal(r.error, 'banner');
+});
+
+test('the real connector only ever touches ports 80/443 (site), 25 (MX), 53 (name servers), only public addresses, and refuses everything else without connecting', () => {
+    const out = JSON.parse(php(`echo json_encode([
+        dcDefaultConnector("127.0.0.1", "x.com", 443, 1), dcDefaultConnector("10.0.0.1", "x.com", 25, 1, ["probe" => "smtp"]), dcDefaultConnector("169.254.169.254", "x.com", 80, 1),
+        dcDefaultConnector("93.184.216.34", "x.com", 22, 1), dcDefaultConnector("93.184.216.34", "x.com", 8080, 1), dcDefaultConnector("93.184.216.34", "x.com", 3306, 1),
+        dcDefaultConnector("93.184.216.34", "x.com", 25, 1), dcDefaultConnector("93.184.216.34", "x.com", 53, 1), dcDefaultConnector("93.184.216.34", "x.com", 80, 1, ["probe" => "smtp"]),
+        dcDefaultConnector("93.184.216.34", "x.com", 443, 1, ["probe" => "soa"]), dcDefaultConnector("93.184.216.34", "x.com", 25, 1, ["probe" => "tlsv1.2"]), dcDefaultConnector("::1", "x.com", 443, 1)]);`));
+    for (const r of out) assert.deepEqual(r, { error: 'refused' });
+    assert.equal(out.length, 12);
+});
+
+// ---- the whole flow ----
+const RICH = () => ({
+    host: 'example.com',
+    dns: {
+        'example.com': { A: ['93.184.216.34'], AAAA: ['2606:4700::1111'], MX: MX2, NS: ['ns1.example.org', 'ns2.example.org'], TXT: ['v=spf1 mx -all'] },
+        'ns1.example.org': { A: ['8.8.8.8'] }, 'ns2.example.org': { A: ['1.1.1.1'] }, '_dmarc.example.com': { TXT: ['v=DMARC1; p=reject; rua=mailto:r@reports.example.org'] },
+        '_mta-sts.example.com': { TXT: ['v=STSv1; id=1'] }, 'www.example.com': { A: ['93.184.216.35'] },
+    },
+    net: {
+        ...site(cert({ sans: ['example.com', 'www.example.com'], chain_len: 2, eku: 'TLS Web Server Authentication' })),
+        'example.com:443/.well-known/security.txt': { status: 200, headers: { 'content-type': 'text/plain' }, body: 'Contact: x\nExpires: 2099-01-01T00:00:00Z\n' },
+        'example.com:443/robots.txt': { status: 200, headers: { 'content-type': 'text/plain' }, body: 'Sitemap: https://example.com/s.xml\n' },
+        'mx1.example.com:25#smtp': { banner: '220 x', starttls: true, cert: cert({ cn: 'mx1.example.com', sans: ['mx1.example.com'] }) },
+        '8.8.8.8|example.com:53#soa': { rcode: 0, aa: true, serial: 1, ms: 5 }, '1.1.1.1|example.com:53#soa': { rcode: 0, aa: true, serial: 1, ms: 5 },
+        'example.com:443#TRACE': { status: 405, headers: {} }, 'example.com:443#GET': { status: 200, headers: { 'content-encoding': 'br' } },
+        'mta-sts.example.com:443/.well-known/mta-sts.txt': { status: 200, headers: {}, body: 'mode: enforce\nmax_age: 86400\nmx: *.example.com\n' },
+    },
+});
+
+test('no recon: across a full report, every request is one of the listed kinds (ports 80/443/25/53, a fixed set of paths, no private address)', () => {
+    const allowedFiles = JSON.parse(php('echo json_encode(DC_FILE_PATHS);'));
+    const sections = JSON.parse(php('echo json_encode(DC_SECTIONS);'));
+    assert.ok(allowedFiles.length >= 8); assert.equal(sections.length, 11);
+    for (const f of ['/.env', '/.git/config', '/wp-admin', '/phpinfo.php', '/admin', '/backup.zip', '/server-status']) assert.ok(!allowedFiles.includes(f), f);
+    const o = run(RICH());
+    assert.ok(o.reqs.length > 40, `only ${o.reqs.length} requests`);
+    const bad = o.reqs.filter((r) => {
+        if (/^(127\.|10\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(r.ip) || r.ip === '::1') return true;
+        if (r.port === 53) return r.probe !== 'soa';
+        if (r.port === 25) return r.probe !== 'smtp' || !/^mx[12]\.example\.com$/.test(r.host);
+        if (![80, 443].includes(r.port)) return true;
+        if (r.probe) return r.port !== 443;
+        if (!['HEAD', 'GET', 'OPTIONS', 'TRACE'].includes(r.method)) return true;
+        if (r.host === 'cloudflare-dns.com') return r.path !== '/dns-query';
+        if (/^rdap\./.test(r.host)) return !/^\/(.+\/)?domain\/[a-z0-9.-]+$/.test(r.path);
+        if (r.host === 'mta-sts.example.com') return r.path !== '/.well-known/mta-sts.txt';
+        if (r.method === 'OPTIONS' || r.method === 'TRACE') return r.path !== '/';
+        if (r.port === 80) return r.path !== '/' || r.method !== 'HEAD';
+        return !['/', ...allowedFiles].includes(r.path);
+    });
+    assert.deepEqual(bad, []);
+    const paths = new Set(o.reqs.filter((r) => r.port === 443 && !r.probe && r.host === 'example.com').map((r) => r.path));
+    for (const p of ['/', '/robots.txt', '/.well-known/security.txt', '/sitemap.xml', '/favicon.ico', '/ads.txt', '/humans.txt', '/manifest.json']) assert.ok(paths.has(p), p);
+    assert.ok(o.reqs.some((r) => r.port === 25) && o.reqs.some((r) => r.port === 53));
+    // bodies: only the small policy / JSON / text files are ever asked for (everything else is HEAD or a GET read for headers only)
+    const bodyPaths = new Set(o.reqs.filter((r) => r.method === 'GET').map((r) => r.path));
+    for (const p of bodyPaths) assert.ok(['/', '/.well-known/security.txt', '/robots.txt', '/.well-known/mta-sts.txt', '/dns-query', '/domain/example.com', '/com/v1/domain/example.com'].includes(p) || /domain/.test(p), p);
+});
+
+test('progressive flow: the sections run one by one give the same checks as the single report, and each section on its own refuses internal targets', () => {
+    const rich = RICH();
+    const all = run(rich);
+    const sections = JSON.parse(php('echo json_encode(DC_SECTIONS);'));
+    const keys = new Set();
+    for (const s of sections) {
+        const part = run({ ...rich, section: s });
+        assert.ok(Array.isArray(part.r.checks), s);
+        for (const c of part.r.checks) keys.add(`${c.section}/${c.key}`);
+    }
+    const allKeys = new Set(all.r.checks.map((c) => `${c.section}/${c.key}`));
+    assert.deepEqual([...keys].sort(), [...allKeys].sort());
+    assert.ok(allKeys.size > 90, `${allKeys.size} distinct checks`);
+    assert.ok(all.r.summary.score > 0 && all.r.summary.score <= 100);
+    // a name that is private is refused by EVERY section, not only the first call
+    for (const s of sections) {
+        const o = run({ host: 'sneaky.example.com', section: s, dns: { 'sneaky.example.com': { A: ['10.0.0.5'] } }, net: site(cert()) });
+        assert.equal(o.r.refused, 'not_public', s); assert.deepEqual(o.calls, [], s);
+    }
+    // ...and a name that turns private between the first call and a later section (rebinding) is refused at that section
+    const later = run({ host: 'example.com', section: 'headers', dns: { 'example.com': { A: ['127.0.0.1'] } }, net: site(cert()) });
+    assert.equal(later.r.refused, 'not_public'); assert.deepEqual(later.calls, []);
+});
+
+test('the score and the counts add up', () => {
+    const s = JSON.parse(php('echo json_encode(dcSummary([["status" => "good"], ["status" => "good"], ["status" => "warn"], ["status" => "bad"], ["status" => "info"], ["status" => "missing"]]));'));
+    assert.deepEqual(s, { good: 2, warn: 1, bad: 1, missing: 1, info: 1, score: 50 });   // (2 + 0.5) / 5
+    assert.equal(JSON.parse(php('echo json_encode(dcSummary([])["score"]);')), 0);
+});
+
+// ---- the endpoint, progressive ----
+let srv2;
+test.before(async () => { srv2 = await startSite(); });
+test.after(async () => { await srv2.stop(); });
+
+test('endpoint: start gives a ticket; sections need it, the right host, CSRF; each section is capped at 2 calls per ticket', async () => {
+    const c = await new Client(srv2).init();
+    const host = 'no-such-host-vector-box-test.com';
+    assert.equal((await c.post('/api/domain_check.php', { host }, { csrf: false })).status, 403);
+    const start = await c.post('/api/domain_check.php', { host });
+    assert.equal(start.status, 200, start.text);
+    assert.equal(start.json.host, host); assert.match(start.json.token, /^[\w-]+\.[0-9a-f]{64}$/); assert.equal(start.json.sections.length, 11); assert.equal(start.json.expires_in, 180);
+    const tk = start.json.token;
+    // forged / tampered / unknown section / other host / no CSRF
+    assert.equal((await c.post('/api/domain_check.php', { token: 'x'.repeat(30) + '.' + 'a'.repeat(64), section: 'files' })).status, 403);
+    assert.equal((await c.post('/api/domain_check.php', { token: tk.slice(0, -1) + (tk.endsWith('0') ? '1' : '0'), section: 'files' })).json.code, 'forged');
+    assert.equal((await c.post('/api/domain_check.php', { token: tk, section: 'passwd' })).status, 400);
+    assert.equal((await c.post('/api/domain_check.php', { token: tk, section: 'files', host: 'other-host.com' })).json.code, 'wrong_host');
+    assert.equal((await c.post('/api/domain_check.php', { token: tk, section: 'files' }, { csrf: false })).status, 403);
+    // the cap: 2 per section, then 429 (another section is still allowed)
+    const a = await c.post('/api/domain_check.php', { token: tk, section: 'files', host });
+    assert.equal(a.status, 200, a.text); assert.equal(a.json.section, 'files'); assert.deepEqual(a.json.checks, []);
+    assert.equal((await c.post('/api/domain_check.php', { token: tk, section: 'files' })).status, 200);
+    const third = await c.post('/api/domain_check.php', { token: tk, section: 'files' });
+    assert.equal(third.status, 429); assert.equal(third.json.code, 'RATE');
+    assert.equal((await c.post('/api/domain_check.php', { token: tk, section: 'cert' })).status, 200);
+    // a ticket made for one browser is useless in another (bound to the client address and the session secret): tampering is the same as forging
+    const other = await new Client(srv2).init();
+    assert.equal((await other.post('/api/domain_check.php', { token: tk, section: 'httpx' })).status, 200);   // same address here (127.0.0.1): allowed, the address check itself is unit-tested above
+});
+
+test('endpoint: only the start costs a rate-limit unit (6 per 2 minutes), sections do not', async () => {
+    const c = await new Client(srv2).init();
+    const s = await c.post('/api/domain_check.php', { host: 'another-no-such-host-vb.com' });
+    assert.equal(s.status, 200, s.text);
+    for (const sec of ['files', 'cert', 'httpx', 'tlsx', 'connection', 'headers']) assert.equal((await c.post('/api/domain_check.php', { token: s.json.token, section: sec })).status, 200, sec);
+    // 2 starts so far on this site (one in the previous test, one here), so 4 more are allowed and the 7th is refused
+    for (let i = 0; i < 4; i++) assert.equal((await c.post('/api/domain_check.php', { host: `nsh-${i}-vb.com` })).status, 200);
+    assert.equal((await c.post('/api/domain_check.php', { host: 'nsh-x-vb.com' })).status, 429);
 });

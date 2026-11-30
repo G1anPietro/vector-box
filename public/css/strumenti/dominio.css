@@ -22,3 +22,7 @@ dl.dom-info dt { opacity: 0.7; } dl.dom-info dd { margin: 0; overflow-wrap: anyw
 .dom-rec { margin-top: 8px; }
 .dom-err { color: #f85149; }
 @media (max-width: 480px) { dl.dom-info { grid-template-columns: 1fr; } }
+.dom-progress { margin: 6px 0; word-spacing: 2px; }
+.dom-score { margin-left: auto; font-weight: 700; padding: 2px 10px; border-radius: 6px; border: 1px solid currentColor; }
+.dom-score.dom-good { color: #3fb950; } .dom-score.dom-warn { color: #d29922; } .dom-score.dom-bad { color: #f85149; }
+.dom-copy { margin: 0 0 10px; }
