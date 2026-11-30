@@ -510,14 +510,15 @@ function visitorCountry(): ?string {
  * scripts of the static pages too (js/i18n.js), which is why it is not HttpOnly (a language is not a secret).
  */
 function pageLang(): string {
-    static $cached = null;
+    static $cached = null, $cookieSent = false;   // the cookie goes out ONCE per request: a page with 50 tt() calls used to send 50 Set-Cookie headers and nginx answered 502 ("too big header")
     $q = $_GET['lang'] ?? '';
     if ($cached !== null && $q === '') return $cached;
     $explicit = in_array(strtolower((string)$q), SITE_LANGS, true);
     $cookie = $_COOKIE['vb_lang'] ?? null;
     $needCountry = !$explicit && !in_array(strtolower((string)$cookie), SITE_LANGS, true);
     [$lang] = detectLang($q, $cookie, (string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? ''), $needCountry ? visitorCountry() : null);
-    if ($explicit && !headers_sent()) {
+    if ($explicit && !$cookieSent && !headers_sent()) {
+        $cookieSent = true;
         setcookie('vb_lang', $lang, ['expires' => time() + 31536000, 'path' => '/', 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => false]);
     }
     return $cached = $lang;

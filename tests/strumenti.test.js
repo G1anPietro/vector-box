@@ -34,3 +34,13 @@ test('the old desktop window is gone and the page is on the menu and in the site
     assert.ok((await new Client(site).get('/?lang=it')).text.includes('href="pages/strumenti.php"'));
     assert.ok((await (await fetch(site.base + '/sitemap.php')).text()).includes('/pages/strumenti.php'));
 });
+
+test('?lang= sends the language cookie once, not once per tt() call (50 of them made nginx answer 502 "too big header")', async () => {
+    for (const lang of ['it', 'en']) {
+        const res = await fetch(`${site.base}/pages/strumenti.php?lang=${lang}`);
+        const cookies = res.headers.getSetCookie().filter((c) => c.startsWith('vb_lang='));
+        assert.equal(cookies.length, 1, lang);
+        const total = [...res.headers].reduce((n, [k, v]) => n + k.length + v.length + 4, 0);
+        assert.ok(total < 3000, 'response headers stay small: ' + total);
+    }
+});
