@@ -64,6 +64,18 @@ $CARDS = [
                    'en' => 'A copy of the Italian Wikipedia on this server: search and read, no ads.'],
     ],
     [
+        'look' => 'tools', 'href' => 'pages/strumenti.php', 'glyph' => '⚙',
+        'name' => ['it' => 'Strumenti', 'en' => 'Tools'],
+        'line' => ['it' => 'Codifiche, spiegatore di cron, configurazioni Nginx, controllo di dominio e comandi Linux per problema.',
+                   'en' => 'Encoder, cron explainer, Nginx configs, domain check and Linux commands by problem.'],
+    ],
+    [
+        'look' => 'dialect', 'href' => 'pages/dialetti.php', 'glyph' => '♪',
+        'name' => ['it' => 'Dizionario dei dialetti', 'en' => 'Dialect dictionary'],
+        'line' => ['it' => 'Parole e modi di dire dei dialetti, mandati da chi li parla, con l\'audio.',
+                   'en' => 'Words and sayings in the dialects, sent by the people who speak them, with audio.'],
+    ],
+    [
         'look' => 'os', 'href' => 'desktop.php', 'glyph' => '>_',
         'name' => ['it' => 'Sistema operativo', 'en' => 'Operating system'],
         'line' => ['it' => 'Il desktop cyberpunk: terminale, chat, poker e finestre da spostare.',

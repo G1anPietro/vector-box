@@ -79,6 +79,7 @@ function accountExport(PDO $db, int $userId): array {
         'game_scores' => $all('SELECT game, variant, score, created_at FROM game_scores WHERE user_id = :i', $u),
         'parola_stats' => $all('SELECT stats, daily, updated_at FROM parola_stats WHERE user_id = :i', $u),
         'passkeys' => $all('SELECT name, created_at, last_used FROM passkeys WHERE user_id = :i', $u),
+        'dialect_entries' => $all('SELECT dialect, kind, term, meaning_it, example, status, audio_ms, created_at FROM dialect_words WHERE author_id = :i', $u),
         'signed_in_devices' => $all('SELECT label, country, created_at, last_seen FROM account_sessions WHERE user_id = :i', $u),
         'donations' => $all('SELECT amount_cents, currency, donated_at, display_name, is_public FROM donors WHERE account_id = :i', $u),
     ];
@@ -112,6 +113,10 @@ function accountErase(PDO $db, int $userId, bool $deleteMaterials): array {
         }
         $run('DELETE FROM account_sessions WHERE user_id = :i', $u);
         $run('DELETE FROM passkeys WHERE user_id = :i', $u);
+        $ds = $db->prepare('SELECT audio_file FROM dialect_words WHERE author_id = :i AND audio_file IS NOT NULL'); $ds->execute($u);
+        foreach ($ds->fetchAll(PDO::FETCH_COLUMN) as $a) $files[] = dirname(__DIR__, 2) . '/data/dialect_audio/' . basename((string)$a);
+        $run('DELETE FROM dialect_reports WHERE user_id = :i OR word_id IN (SELECT id FROM dialect_words WHERE author_id = :i)', $u);
+        $run('DELETE FROM dialect_words WHERE author_id = :i', $u);
         $run('DELETE FROM parola_stats WHERE user_id = :i', $u);
         $run('DELETE FROM class_board WHERE user_id = :i', $u);
         $run('DELETE FROM news_idea_votes WHERE user_id = :i OR idea_id IN (SELECT id FROM news_ideas WHERE user_id = :i)', $u);

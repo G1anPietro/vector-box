@@ -1,0 +1,8 @@
+/* css/strumenti.css — the tools page: shared bits. Each tool has its own css/strumenti/<name>.css and js/strumenti/<name>.js. */
+.tools-wrap { max-width: 860px; }
+.tool-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.tool-nav a { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line, #3a3548); text-decoration: none; font-size: 0.9rem; }
+.tool { margin-bottom: 18px; }
+.tool h2 { margin-top: 0; }
+.tool textarea, .tool select, .tool input[type=text], .tool input[type=number] { width: 100%; box-sizing: border-box; }
+.tool pre.out { white-space: pre-wrap; word-break: break-word; user-select: text; overflow-x: auto; }

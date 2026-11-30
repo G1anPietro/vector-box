@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const mq = window.matchMedia('(max-width: 768px)');
     const SHORT = {
         'win-terminal': 'TERM', 'win-chatfeed': 'CHAT', 'win-msgbox': 'UPLINK', 'win-poker': 'POKER',
-        'win-tools': 'TOOLS', 'win-vault': 'VAULT', 'win-status': 'STATUS', 'win-guestbook': 'WALL', 'win-dm': 'DM',
+        'win-vault': 'VAULT', 'win-status': 'STATUS', 'win-guestbook': 'WALL', 'win-dm': 'DM',
     };
     const KEY = 'm_app';
     const DEFAULT_APP = 'win-chatfeed';

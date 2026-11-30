@@ -1,0 +1,8 @@
+/* css/strumenti/nginx.css — Nginx config generator */
+#tool-nginx .ngx-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 16px; }
+#tool-nginx .ngx-row label { display: block; font-size: 0.85rem; margin-bottom: 3px; }
+#tool-nginx .ngx-check label { display: flex; gap: 8px; align-items: flex-start; }
+#tool-nginx .ngx-err { display: block; color: #ff6b81; font-size: 0.8rem; min-height: 0; }
+#tool-nginx .ngx-pre { font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; padding: 10px; border: 1px solid var(--line, #3a3548); border-radius: 6px; max-height: 480px; overflow: auto; white-space: pre; user-select: text; }
+#tool-nginx h3 { margin: 16px 0 6px; font-size: 1rem; }
+#tool-nginx [hidden] { display: none !important; }

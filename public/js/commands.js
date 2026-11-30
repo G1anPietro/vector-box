@@ -412,8 +412,8 @@ const commandHandlers = {
     },
 
     tools(args, printGuestLog) {
-        focusWindow('win-tools');
-        printGuestLog(">> TOOLBOX WORKBENCH: Window focused.", COLORS.PRIMARY);
+        printGuestLog(">> TOOLS: moved to pages/strumenti.php, opening...", COLORS.PRIMARY);
+        setTimeout(() => { window.location.href = 'pages/strumenti.php'; }, 600);
     },
 
     join(args, printGuestLog) {

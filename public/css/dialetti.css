@@ -1,0 +1,25 @@
+/* public/css/dialetti.css — dialect dictionary (on top of giochi.css + account.css) */
+.dz .card { margin-bottom: 16px; }
+.dz-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.dz-tabs button { font: inherit; cursor: pointer; padding: 6px 14px; min-height: 40px; border: 1px solid var(--plank); border-radius: 999px; background: transparent; color: inherit; }
+.dz-tabs button[aria-selected="true"] { border-color: var(--link); color: var(--link); }
+.dz-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.dz-filters input { flex: 1 1 180px; min-width: 0; }
+.dz input:not([type=radio]):not([type=file]), .dz select { font: inherit; padding: 8px 10px; min-height: 40px; max-width: 100%; box-sizing: border-box; border: 1px solid var(--plank); border-radius: 8px; background: var(--dusk-2); color: inherit; }
+.dz form label { display: block; margin-top: 10px; }
+.dz form label input:not([type=radio]):not([type=file]), .dz form label select { display: block; width: 100%; margin-top: 4px; }
+.dz-radio { display: flex; gap: 18px; margin-top: 10px; }
+.dz-radio label { margin: 0 !important; }
+.dz-list { display: grid; gap: 10px; }
+.dz-item { border: 1px solid var(--plank); border-radius: 10px; padding: 10px 12px; }
+.dz-term { font-size: 24px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.dz-meaning { margin-top: 2px; overflow-wrap: anywhere; }
+.dz-ex { margin-top: 2px; font-style: italic; color: var(--muted); overflow-wrap: anywhere; }
+.dz-meta { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
+.dz-meta .btn { min-width: 44px; }
+.dz-audio { border: 1px solid var(--plank); border-radius: 10px; margin: 14px 0 0; padding: 8px 12px 12px; min-width: 0; }
+.dz-rec, .dz-file { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.dz-time { font-variant-numeric: tabular-nums; }
+#recPreview { width: 100%; margin-top: 8px; }
+.dz-status-pending { color: var(--link); }
+.dz-status-rejected { color: #ff6b5b; }

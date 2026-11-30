@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 70;
+const DB_SCHEMA_VERSION = 71;
 
 /**
  * Session bootstrap.
@@ -674,6 +674,38 @@ function migrateV57(PDO $db): void {
         state TEXT NOT NULL,
         updated_at INTEGER NOT NULL
     )");
+}
+
+function migrateV71(PDO $db): void {
+    // dialect dictionary: words and sayings sent by the users (audio bytes are files in data/dialect_audio/, never under public/)
+    $db->exec("CREATE TABLE IF NOT EXISTS dialect_words (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        dialect TEXT NOT NULL,
+        kind TEXT NOT NULL DEFAULT 'word',          -- word | phrase
+        term TEXT NOT NULL,
+        meaning_it TEXT NOT NULL,
+        example TEXT NOT NULL DEFAULT '',
+        term_norm TEXT NOT NULL DEFAULT '',         -- lower case, no accents: search and duplicates
+        meaning_norm TEXT NOT NULL DEFAULT '',
+        example_norm TEXT NOT NULL DEFAULT '',
+        audio_file TEXT,
+        audio_mime TEXT,
+        audio_ms INTEGER NOT NULL DEFAULT 0,
+        author_id INTEGER,                          -- NULL = the site's own entries
+        status TEXT NOT NULL DEFAULT 'pending',     -- pending | approved | rejected
+        reports INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        decided_at INTEGER NOT NULL DEFAULT 0
+    )");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_dialect_words_list ON dialect_words(status, dialect, term_norm)');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_dialect_words_author ON dialect_words(author_id, status)');
+    $db->exec('CREATE TABLE IF NOT EXISTS dialect_reports (
+        word_id INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+        PRIMARY KEY (word_id, user_id)
+    )');
+    require_once __DIR__ . '/dialetti_lib.php';
+    dialectSeed($db);
 }
 
 function migrateV70(PDO $db): void {
@@ -1539,6 +1571,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 70) {
             migrateV70($db);
+        }
+        if ($current < 71) {
+            migrateV71($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

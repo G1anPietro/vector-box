@@ -1,0 +1,19 @@
+/* css/strumenti/dominio.css — Domain check */
+.dom-form { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 12px; }
+.dom-form input { flex: 1 1 220px; min-width: 0; }
+.dom-sec { margin: 14px 0; }
+.dom-sec h3 { margin: 0 0 6px; font-size: 1rem; }
+.dom-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.dom-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 6px 10px; border-left: 4px solid var(--line, #3a3548); border-radius: 4px; background: rgba(255, 255, 255, 0.04); }
+.dom-badge { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; min-width: 5.5em; font-weight: 700; }
+.dom-text { flex: 1 1 14em; }
+.dom-detail { flex-basis: 100%; font-size: 0.8rem; opacity: 0.75; overflow-wrap: anywhere; }
+.dom-good { border-left-color: #3fb950; } .dom-good .dom-badge { color: #3fb950; }
+.dom-warn { border-left-color: #d29922; } .dom-warn .dom-badge { color: #d29922; }
+.dom-bad, .dom-missing { border-left-color: #f85149; } .dom-bad .dom-badge, .dom-missing .dom-badge { color: #f85149; }
+.dom-unknown .dom-badge { opacity: 0.7; }
+.dom-info { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0 0; font-size: 0.9rem; }
+.dom-info dt { opacity: 0.7; } .dom-info dd { margin: 0; overflow-wrap: anywhere; }
+.dom-rec { margin-top: 8px; }
+.dom-err { color: #f85149; }
+@media (max-width: 480px) { .dom-info { grid-template-columns: 1fr; } }

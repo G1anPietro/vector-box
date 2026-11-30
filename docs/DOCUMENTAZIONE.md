@@ -35,7 +35,7 @@ nero) restano nel browser; le etichette sono in inglese come l'index. Nel menu c
 | **CHAT_FEED** | La chat pubblica, divisa in stanze (le schede in alto). |
 | **UPLINK** | Lascia un messaggio privato a chi gestisce il sito: arriva come notifica sul suo telefono. |
 | **POKER** | Texas Hold'em con fiches finte, contro altri giocatori e bot (serve un account). |
-| **TOOLS** | Strumenti: banner ASCII, ROT13/ROT47, cifrario di Cesare, Morse, binario. |
+| **TOOLS** | Spostato nella pagina `pages/strumenti.php` (il comando `tools` apre la pagina). |
 | **VAULT** | Il caveau dell'ARG: inserisci le chiavi trovate in giro per il sito. |
 | **STATUS** | Stato del server: da quanto è acceso, carico, memoria, servizi. |
 | **WALL** | Il muro dei graffiti: lascia una frase visibile a tutti. |

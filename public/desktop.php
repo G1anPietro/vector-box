@@ -227,42 +227,6 @@ $canViewResume = $access['resume'];
             </div>
         </div>
 
-        <!-- 5. DEVELOPER / SECURITY TOOLBOX WORKBENCH -->
-        <div id="win-tools" class="cyber-panel draggable-window hidden" style="top: 150px; left: 180px; width: 520px; height: 360px;">
-            <div class="window-header">
-                <span>>_ TOOLBOX // ENCODER_CONVERTER</span>
-                <div class="win-controls">
-                    <button class="win-btn win-btn-min" title="<?= tt('Minimize', 'Riduci') ?>">_</button>
-                    <button class="win-btn win-btn-max" title="<?= tt('Maximize', 'Ingrandisci') ?>">□</button>
-                    <button class="win-btn win-btn-close" title="<?= tt('Close', 'Chiudi') ?>">X</button>
-                </div>
-            </div>
-            <div class="window-content-inner">
-                <div class="tools-container">
-                    <select id="tool-mode" class="tools-select">
-                        <option value="b64-enc">Base64 Encode</option>
-                        <option value="b64-dec">Base64 Decode</option>
-                        <option value="url-enc">URL Encode</option>
-                        <option value="url-dec">URL Decode</option>
-                        <option value="hex-enc">Hex Encode</option>
-                        <option value="sha256">SHA-256 Hash</option>
-                        <option value="banner">ASCII Banner</option>
-                        <option value="rot13">ROT13</option>
-                        <option value="rot47">ROT47</option>
-                        <option value="caesar">Caesar Shift (+key)</option>
-                        <option value="caesar-dec">Caesar Unshift (-key)</option>
-                        <option value="morse-enc">Morse Encode</option>
-                        <option value="morse-dec">Morse Decode</option>
-                        <option value="bin-enc">Binary Encode</option>
-                        <option value="bin-dec">Binary Decode</option>
-                    </select>
-                    <input type="number" id="tool-key" class="tools-select" min="1" max="25" value="3" title="<?= tt('Caesar key', 'Chiave di Cesare') ?>" style="display: none;">
-                    <textarea id="tool-input" class="tools-textarea" placeholder="<?= tt('Input raw string...', 'Testo da convertire...') ?>"></textarea>
-                    <textarea id="tool-output" class="tools-textarea" placeholder="<?= tt('Converted result...', 'Risultato...') ?>" readonly></textarea>
-                </div>
-            </div>
-        </div>
-
         <!-- 6. ARG CIPHER VAULT WINDOW -->
         <div id="win-vault" class="cyber-panel draggable-window hidden" style="top: 200px; left: 320px; width: 520px; height: 320px;">
             <div class="window-header">
@@ -364,7 +328,6 @@ $canViewResume = $access['resume'];
             <button class="taskbar-btn active" id="tb-win-chatfeed">>_ CHAT_FEED</button>
             <button class="taskbar-btn active" id="tb-win-msgbox">>_ UPLINK</button>
             <button class="taskbar-btn" id="tb-win-poker">>_ POKER</button>
-            <button class="taskbar-btn" id="tb-win-tools">>_ TOOLS</button>
             <button class="taskbar-btn" id="tb-win-vault">>_ VAULT</button>
             <button class="taskbar-btn" id="tb-win-status">>_ STATUS</button>
             <button class="taskbar-btn" id="tb-win-guestbook">>_ WALL</button>
