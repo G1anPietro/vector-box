@@ -15,7 +15,7 @@ if (!is_array($in) || !is_string($in['host'] ?? null)) jsonFail('bad_request', '
 if (!checkRateLimit('domain_check', 6, 120, null, true, true) || !checkRateLimit('domain_check_hour', 40, 3600, null, true, true)) {
     jsonFail('RATE', 'Too many checks. Try again in a few minutes', 429);
 }
-@set_time_limit(20);
+@set_time_limit(40);   // the report has its own 30 s deadline; each network step is at most 4 s
 try {
     $r = dcCheck($in['host']);
 } catch (Throwable $e) {

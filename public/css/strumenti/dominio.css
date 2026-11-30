@@ -1,19 +1,24 @@
 /* css/strumenti/dominio.css — Domain check */
 .dom-form { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 12px; }
 .dom-form input { flex: 1 1 220px; min-width: 0; }
-.dom-sec { margin: 14px 0; }
-.dom-sec h3 { margin: 0 0 6px; font-size: 1rem; }
+.dom-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 12px; }
+.dom-chip { padding: 2px 10px; border-radius: 999px; border: 1px solid currentColor; font-size: 0.85rem; }
+.dom-chip.dom-info { color: inherit; opacity: 0.75; }
+.dom-sec { margin: 10px 0; border: 1px solid var(--line, #3a3548); border-radius: 6px; padding: 0 10px 8px; }
+.dom-sec > summary { cursor: pointer; padding: 8px 0; display: flex; justify-content: space-between; gap: 10px; font-weight: 700; }
+.dom-sec-count { font-size: 0.85rem; min-width: 1.6em; text-align: center; border-radius: 999px; padding: 0 6px; border: 1px solid currentColor; }
 .dom-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .dom-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 6px 10px; border-left: 4px solid var(--line, #3a3548); border-radius: 4px; background: rgba(255, 255, 255, 0.04); }
 .dom-badge { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; min-width: 5.5em; font-weight: 700; }
-.dom-text { flex: 1 1 14em; }
-.dom-detail { flex-basis: 100%; font-size: 0.8rem; opacity: 0.75; overflow-wrap: anywhere; }
-.dom-good { border-left-color: #3fb950; } .dom-good .dom-badge { color: #3fb950; }
-.dom-warn { border-left-color: #d29922; } .dom-warn .dom-badge { color: #d29922; }
-.dom-bad, .dom-missing { border-left-color: #f85149; } .dom-bad .dom-badge, .dom-missing .dom-badge { color: #f85149; }
-.dom-unknown .dom-badge { opacity: 0.7; }
-.dom-info { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0 0; font-size: 0.9rem; }
-.dom-info dt { opacity: 0.7; } .dom-info dd { margin: 0; overflow-wrap: anywhere; }
+.dom-body { flex: 1 1 14em; min-width: 0; overflow-wrap: anywhere; }
+.dom-why { opacity: 0.85; }
+.dom-detail { display: block; font-size: 0.8rem; opacity: 0.75; margin-top: 2px; white-space: pre-wrap; }
+.dom-good { border-left-color: #3fb950; } .dom-good .dom-badge, .dom-chip.dom-good, .dom-sec-count.dom-good { color: #3fb950; }
+.dom-warn { border-left-color: #d29922; } .dom-warn .dom-badge, .dom-chip.dom-warn, .dom-sec-count.dom-warn { color: #d29922; }
+.dom-bad, .dom-missing { border-left-color: #f85149; } .dom-bad .dom-badge, .dom-missing .dom-badge, .dom-chip.dom-bad { color: #f85149; }
+.dom-info { border-left-color: #58a6ff; } .dom-row.dom-info .dom-badge { color: #58a6ff; }
+dl.dom-info { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0 0; font-size: 0.9rem; border: 0; }
+dl.dom-info dt { opacity: 0.7; } dl.dom-info dd { margin: 0; overflow-wrap: anywhere; }
 .dom-rec { margin-top: 8px; }
 .dom-err { color: #f85149; }
-@media (max-width: 480px) { .dom-info { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { dl.dom-info { grid-template-columns: 1fr; } }
