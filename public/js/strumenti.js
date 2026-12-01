@@ -5,7 +5,7 @@
     const sections = new Map([...document.querySelectorAll('section.tool')].map((s) => [s.id.replace('strumento-', ''), s]));
     if (!links.length || !sections.size) return;
     document.documentElement.classList.add('tools-js');
-    const fromHash = () => { const id = location.hash.replace(/^#strumento-/, ''); return sections.has(id) ? id : links[0].dataset.tool; };
+    const fromHash = () => { const id = location.hash ? location.hash.replace(/^#strumento-/, '') : (new URLSearchParams(location.search).get('tool') || ''); return sections.has(id) ? id : links[0].dataset.tool; };
     function show(id) {
         for (const [k, s] of sections) s.hidden = k !== id;
         for (const a of links) { if (a.dataset.tool === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }

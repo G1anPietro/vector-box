@@ -25,6 +25,22 @@ test.describe('search engines and link previews', () => {
         assert.match(html, /<meta name="description" content="Giochi da festa/);
     });
 
+    test('tools, dialects and home have canonical, og:locale, twitter card and JSON-LD; tools have visible text', async () => {
+        for (const [path, ld] of [['/pages/strumenti.php', 'WebApplication'], ['/pages/dialetti.php', 'WebPage'], ['/', 'WebSite']]) {
+            const html = await (await fetch(`${site.base}${path}?lang=it`)).text();
+            assert.ok(html.includes(`<link rel="canonical" href="https://example.test${path}">`), path + ' canonical');
+            assert.match(html, /og:locale" content="it_IT"/);
+            assert.match(html, /name="twitter:image" content="https:\/\/example\.test\/assets\/og\/vector-box\.png"/);
+            const m = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s);
+            assert.ok(m && m[1].includes(ld), path + ' json-ld');
+            JSON.parse(m[1]);
+            assert.equal((html.match(/<title>/g) || []).length, 1, path);
+        }
+        const tools = await (await fetch(`${site.base}/pages/strumenti.php?lang=en`)).text();
+        assert.match(tools, /Small free tools for developers and sysadmins/);
+        assert.equal((await fetch(site.base + '/assets/og/vector-box.png')).status, 200);
+    });
+
     test('static game pages have a description and a preview image that exists', async () => {
         for (const g of ['spia', 'lupus', 'nonhomai', 'solitario']) {
             const html = await (await fetch(`${site.base}/pages/${g}.html`)).text();

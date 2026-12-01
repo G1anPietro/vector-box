@@ -12,7 +12,7 @@ test.before(async () => { site = await startSite(); });
 test.after(() => site.stop());
 
 test('the page is served in Italian and English with one card, one script and one stylesheet per tool', async () => {
-    for (const [lang, title] of [['it', /Strumenti — vector-box/], ['en', /Tools — vector-box/]]) {
+    for (const [lang, title] of [['it', /Strumenti online gratuiti per sviluppatori/], ['en', /Free online tools for developers/]]) {
         const html = (await new Client(site).get('/pages/strumenti.php?lang=' + lang)).text;
         assert.match(html, title);
         for (const t of TOOLS) {

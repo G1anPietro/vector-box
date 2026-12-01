@@ -409,7 +409,7 @@ function siteUrl(): string {
 }
 
 /** Description + Open Graph tags (the preview shown when a link is shared on WhatsApp, Telegram…). */
-function socialMeta(string $title, string $description, string $path, string $image = '/assets/og/giochi.jpg'): string {
+function socialMeta(string $title, string $description, string $path, string $image = '/assets/og/giochi.jpg', ?array $jsonLd = null): string {
     $e = fn($s) => htmlspecialchars($s, ENT_QUOTES);
     $base = siteUrl();
     return '<meta name="description" content="' . $e($description) . '">' . "\n"
@@ -419,7 +419,13 @@ function socialMeta(string $title, string $description, string $path, string $im
         . '    <meta property="og:description" content="' . $e($description) . '">' . "\n"
         . '    <meta property="og:url" content="' . $e($base . $path) . '">' . "\n"
         . '    <meta property="og:image" content="' . $e($base . $image) . '">' . "\n"
-        . '    <meta name="twitter:card" content="summary_large_image">';
+        . '    <meta property="og:locale" content="' . (pageLang() === 'it' ? 'it_IT' : 'en_US') . '">' . "\n"
+        . '    <link rel="canonical" href="' . $e($base . $path) . '">' . "\n"
+        . '    <meta name="twitter:card" content="summary_large_image">' . "\n"
+        . '    <meta name="twitter:title" content="' . $e($title) . '">' . "\n"
+        . '    <meta name="twitter:description" content="' . $e($description) . '">' . "\n"
+        . '    <meta name="twitter:image" content="' . $e($base . $image) . '">'
+        . ($jsonLd ? "\n" . '    <script type="application/ld+json">' . str_replace('<', '\u003c', json_encode($jsonLd + ['@context' => 'https://schema.org'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) . '</script>' : '');
 }
 
 /** "Buy me a coffee" link (Ko-fi, Buy Me a Coffee, Liberapay…) from DONATE_URL, or '' when not set. */

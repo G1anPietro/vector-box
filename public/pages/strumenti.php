@@ -46,8 +46,11 @@ $asset = fn(string $rel) => $rel . '?v=' . filemtime(__DIR__ . '/../' . $rel);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#16141c">
-    <title><?= tt('Tools — vector-box', 'Strumenti — vector-box') ?></title>
-    <meta name="description" content="<?= tt('Free small tools for developers and sysadmins: encoder, cron explainer, Nginx config generator, domain check and Linux commands by problem.', 'Piccoli strumenti gratuiti per chi sviluppa e amministra server: codifiche, spiegatore di cron, generatore di configurazioni Nginx, controllo di dominio e comandi Linux per problema.') ?>">
+    <title><?= tt('Free online tools for developers: JSON, regex, JWT, QR, Cron, Nginx — vector-box', 'Strumenti online gratuiti per sviluppatori: JSON, regex, JWT, QR, Cron, Nginx — vector-box') ?></title>
+    <?= socialMeta(tt('Free online tools for developers — vector-box', 'Strumenti online gratuiti per sviluppatori — vector-box'), tt('16 free tools that run in your browser: JSON formatter, regex tester, JWT decoder, QR code and password generators, cron explainer, Nginx config, domain check, e-mail header analyser and Linux commands by problem.', '16 strumenti gratuiti che funzionano nel browser: formattatore JSON, prova delle regex, decodifica JWT, generatori di QR e password, spiegatore di cron, configurazioni Nginx, controllo di dominio, analisi delle intestazioni e-mail e comandi Linux per problema.'), '/pages/strumenti.php', '/assets/og/vector-box.png', [
+        '@graph' => array_merge([['@type' => 'WebSite', 'name' => 'vector-box', 'url' => siteUrl() . '/']],
+            array_map(fn($id, $t) => ['@type' => 'WebApplication', 'name' => strip_tags($t[0]), 'description' => strip_tags($t[1]), 'url' => siteUrl() . '/pages/strumenti.php?tool=' . $id,
+                'applicationCategory' => 'DeveloperApplication', 'operatingSystem' => 'Any', 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR']], array_keys($TOOLS), $TOOLS))]) ?>
     <script src="../js/csrf.js?v=<?= APP_VERSION ?>"></script>
     <link rel="icon" href="../assets/solitario/icon.svg?v=1" type="image/svg+xml">
     <link rel="stylesheet" href="../css/giochi.css?v=4">
@@ -60,6 +63,7 @@ $asset = fn(string $rel) => $rel . '?v=' . filemtime(__DIR__ . '/../' . $rel);
     <header class="top"><a class="home" href="../index.php">vector-box</a><a class="back" href="../index.php">&larr; <?= tt('Menu', 'Menu') ?></a></header>
     <main class="acc tools-wrap">
         <h1><?= tt('Tools', 'Strumenti') ?></h1>
+        <p class="hint"><?= tt('Small free tools for developers and sysadmins. They run in your browser: what you type is not sent to the server, no account needed.', 'Piccoli strumenti gratuiti per chi sviluppa e amministra server. Funzionano nel browser: quello che scrivi non viene inviato al server, senza account.') ?></p>
         <div class="tools-layout">
             <aside class="tools-side" aria-label="<?= tt('Tools', 'Strumenti') ?>">
                 <input type="search" id="tool-search" class="input" placeholder="<?= tt('Search tools…', 'Cerca uno strumento…') ?>" autocomplete="off" aria-label="<?= tt('Search tools', 'Cerca uno strumento') ?>">
