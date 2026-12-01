@@ -93,3 +93,27 @@
         ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => map.addEventListener(t, up));
     }
 })();
+
+// the side list: one section at a time, the chosen one lives in the address (#sez-bot). Old links to an inner id (#mappa, #bot, #attacchi) still work.
+// Without JavaScript every section stays visible one under the other.
+(() => {
+    'use strict';
+    const links = [...document.querySelectorAll('#stats-list a[data-sec]')];
+    const secs = new Map([...document.querySelectorAll('.stats-content > .sec')].map((s) => [s.id.replace('sez-', ''), s]));
+    if (!links.length || !secs.size) return;
+    document.documentElement.classList.add('stats-js');
+    for (const a of links) if (!secs.has(a.dataset.sec)) a.hidden = true;            // e.g. no speed data yet
+    const fromHash = () => {
+        const id = decodeURIComponent(location.hash.slice(1));
+        if (id.startsWith('sez-') && secs.has(id.slice(4))) return id.slice(4);
+        const el = id ? document.getElementById(id) : null;
+        const sec = el ? el.closest('.sec') : null;
+        return sec ? sec.id.replace('sez-', '') : links.find((a) => !a.hidden).dataset.sec;
+    };
+    const show = (id) => {
+        for (const [k, s] of secs) s.hidden = k !== id;
+        for (const a of links) { if (a.dataset.sec === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+    };
+    window.addEventListener('hashchange', () => { show(fromHash()); window.scrollTo({ top: 0 }); });
+    show(fromHash());
+})();

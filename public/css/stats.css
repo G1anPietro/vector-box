@@ -83,3 +83,39 @@ details .tbl { max-width: 320px; margin-top: 8px; }
 .map-hint { margin: 6px 0 0; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; }
+
+/* side list: one section at a time (js/stats.js); on phones the list is a row at the top */
+.stats { max-width: 1280px; }
+.stats-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 18px; align-items: start; }
+.stats-side { position: sticky; top: 76px; }
+.stats-nav { display: grid; gap: 4px; }
+.stats-nav a { display: block; padding: 9px 12px; border: 1px solid transparent; color: var(--ink-2); text-decoration: none; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase; }
+.stats-nav a:hover, .stats-nav a:focus-visible { border-color: var(--grid); color: var(--ink); }
+.stats-nav a[aria-current="page"] { border-color: #a855f7; color: #d8b4fe; box-shadow: inset 3px 0 0 #a855f7; }
+.stats-nav a[hidden], .stats-content .sec[hidden] { display: none; }
+.stats-content { min-width: 0; }
+.stats-content .sec > .sect-title:first-child { margin-top: 0; }
+@media (max-width: 760px) {
+    .stats-layout { grid-template-columns: minmax(0, 1fr); }
+    .stats-side { position: static; }
+    .stats-nav { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .stats-nav a { flex: none; border-color: var(--grid); white-space: nowrap; }
+}
+
+/* packet map: the world as outlines, the route as glowing purple lines (js/stats-route.js) */
+.route-go { background: #a855f7; color: #0d1117; border: 0; padding: 8px 16px; font: inherit; font-weight: 700; letter-spacing: 1px; cursor: pointer; min-height: 38px; }
+.route-go:disabled { opacity: .5; cursor: wait; }
+.route-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr); gap: 14px; align-items: start; margin: 10px 0; }
+.rmap { width: 100%; height: auto; display: block; background: #0a0e14; border: 1px solid var(--grid); }
+.rmap path.land { fill: #161d27; stroke: #263040; stroke-width: 0.25; vector-effect: non-scaling-stroke; }
+.rmap .seg { fill: none; stroke: #a855f7; stroke-width: 1.3; stroke-linecap: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 2px #a855f7); stroke-dasharray: 3 2; animation: route-flow 1s linear infinite; }
+.rmap .seg.solid { stroke-dasharray: 6 3; }
+.rmap .seg.gap { stroke: #6b4a8f; stroke-dasharray: 1 3; animation: none; filter: none; }
+.rmap .dot { fill: #e9d5ff; stroke: #a855f7; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.rmap .dot.end { fill: #22d3ee; stroke: #22d3ee; }
+.rmap .lbl { fill: #e9d5ff; font-size: 3px; font-family: monospace; paint-order: stroke; stroke: #0a0e14; stroke-width: .8px; }
+@keyframes route-flow { to { stroke-dashoffset: -10; } }
+@media (prefers-reduced-motion: reduce) { .rmap .seg { animation: none; } }
+.tbl tr.hop-lost td { color: var(--ink-2); font-style: italic; }
+.tbl tr.hop-on td { background: rgba(168, 85, 247, 0.12); }
+@media (max-width: 900px) { .route-grid { grid-template-columns: minmax(0, 1fr); } }

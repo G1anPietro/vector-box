@@ -7,6 +7,7 @@ require_once __DIR__ . '/../api/database.php';
 require_once __DIR__ . '/../api/bots.php';
 require_once __DIR__ . '/../api/geoip.php';
 require_once __DIR__ . '/../api/attacks.php';
+require_once __DIR__ . '/../api/traceroute_lib.php';
 
 initSession();
 if (empty($_SESSION['is_admin'])) {
@@ -136,6 +137,7 @@ foreach (['bots.log', 'bots.log.1'] as $f) {          // every bot line of the p
 uasort($byCountry, fn($a, $b) => (($b['h'] ?? 0) + ($b['b'] ?? 0)) <=> (($a['h'] ?? 0) + ($a['b'] ?? 0)));
 uasort($ipTop, fn($a, $b) => (($b['h'] ?? 0) + ($b['b'] ?? 0)) <=> (($a['h'] ?? 0) + ($a['b'] ?? 0)));
 $ipTop = array_slice($ipTop, 0, 15, true);
+$SECTIONS = ['visite' => tt('Visits', 'Visite'), 'mappa' => tt('Countries and addresses', 'Paesi e indirizzi'), 'bot' => 'Bot', 'attacchi' => tt('Attacks', 'Attacchi'), 'velocita' => tt('Speed', 'Velocità'), 'pacchetti' => tt('Packet map', 'Mappa dei pacchetti')];
 $ccKnown = fn($cc) => preg_match('/^[A-Z]{2}$/', $cc) && $cc !== '??';
 
 function barList(array $items, int $total, callable $h): void {
@@ -159,6 +161,7 @@ function barList(array $items, int $total, callable $h): void {
     <meta name="robots" content="noindex">
     <link rel="stylesheet" href="../css/stats.css?v=<?= filemtime(__DIR__ . '/../css/stats.css') ?>">
     <script src="../js/stats.js?v=<?= filemtime(__DIR__ . '/../js/stats.js') ?>" defer></script>
+    <script src="../js/stats-route.js?v=<?= filemtime(__DIR__ . '/../js/stats-route.js') ?>" defer></script>
 </head>
 <body class="stats-page">
     <header class="cyber-header">
@@ -174,6 +177,15 @@ function barList(array $items, int $total, callable $h): void {
             <?php endforeach; ?>
         </nav>
 
+        <div class="stats-layout">
+        <aside class="stats-side">
+            <nav id="stats-list" class="stats-nav" aria-label="<?= tt('Sections', 'Sezioni') ?>">
+                <?php foreach ($SECTIONS as $sid => $sname): ?><a href="#sez-<?= $sid ?>" data-sec="<?= $sid ?>"><?= $sname ?></a>
+                <?php endforeach; ?>
+            </nav>
+        </aside>
+        <div class="stats-content">
+        <div class="sec" id="sez-visite">
         <section class="tiles">
             <div class="tile"><span class="big"><?= $todayCount ?></span><span><?= tt('visits today', 'visite oggi') ?></span></div>
             <div class="tile"><span class="big"><?= $total ?></span><span><?= tt("visits in $days days", "visite in $days giorni") ?></span></div>
@@ -210,6 +222,8 @@ function barList(array $items, int $total, callable $h): void {
             <section class="panel-s"><h2><?= tt('Users with an account', 'Utenti con account') ?></h2><?php barList($users, $total, $h); ?></section>
         </div>
 
+        </div>
+        <div class="sec" id="sez-mappa">
         <section class="panel-s" id="mappa">
             <h2><?= tt('Map: where visitors and bots come from', 'Mappa: da dove arrivano visitatori e bot') ?></h2>
             <?php if (!$geoReady): ?>
@@ -279,6 +293,8 @@ function barList(array $items, int $total, callable $h): void {
             </table></div>
             <?php endif; ?>
         </section>
+        </div>
+        <div class="sec" id="sez-bot">
         <h2 class="sect-title" id="bot"><?= tt('Bots and automated requests', 'Bot e richieste automatiche') ?></h2>
         <section class="tiles">
             <div class="tile"><span class="big"><?= $botToday ?></span><span><?= tt('bot requests today', 'richieste di bot oggi') ?></span></div>
@@ -321,6 +337,8 @@ function barList(array $items, int $total, callable $h): void {
             </table></div>
             <?php endif; ?>
         </section>
+        </div>
+        <div class="sec" id="sez-attacchi">
         <?php $atk = attacksRead(); ?>
         <h2 class="sect-title" id="attacchi"><?= tt('Attacks on the server', 'Attacchi al server') ?></h2>
         <?php if (!$atk): ?>
@@ -373,8 +391,10 @@ function barList(array $items, int $total, callable $h): void {
         <?php endif; ?>
         <p class="note"><?= tt('Collected every 10 minutes from the system logs (the web server never reads them), last 7 days, local network addresses left out. Updated: ', 'Raccolti ogni 10 minuti dai log del sistema (il web server non li legge), ultimi 7 giorni, indirizzi della rete locale esclusi. Aggiornato: ') ?><?= $h(date('Y-m-d H:i', (int)$atk['generated_at'])) ?></p>
         <?php endif; ?>
+        </div>
         <?php $spd = $atk['speed'] ?? null; if ($spd && !empty($spd['n'])): $ms = fn($v) => number_format((float)$v, 0) . ' ms';
               $slow = array_filter($spd['endpoints'], fn($e) => $e['n'] >= 5); uasort($slow, fn($a, $b) => $b['p95'] <=> $a['p95']); $slow = array_slice($slow, 0, 8, true); ?>
+        <div class="sec" id="sez-velocita">
         <h2 class="sect-title" id="velocita"><?= tt('Speed', 'Velocità') ?></h2>
         <section class="tiles">
             <div class="tile"><span class="big"><?= $h($ms($spd['p50'])) ?></span><span><?= tt('median response time, last 24 h', 'tempo di risposta mediano, ultime 24 ore') ?></span></div>
@@ -392,7 +412,30 @@ function barList(array $items, int $total, callable $h): void {
                 <?php endforeach; ?></tbody>
             </table></div><?php endif; ?>
         </section>
+        </div>
         <?php endif; ?>
+        <div class="sec" id="sez-pacchetti">
+        <h2 class="sect-title"><?= tt('Packet map', 'Mappa dei pacchetti') ?></h2>
+        <section class="panel-s" id="route" data-api="../api/traceroute.php" data-world="../assets/stats/world.json">
+            <p class="hint"><?= tt('Follow the path the packets take from this server to you, or to a well-known site: one dot for each router (hop).', 'Segui il percorso dei pacchetti da questo server fino a te o a un sito noto: un punto per ogni router (hop).') ?></p>
+            <div class="map-modes" role="group" aria-label="<?= tt('Destination', 'Destinazione') ?>" id="route-targets">
+                <button type="button" class="on" data-t="me" aria-pressed="true"><?= tt('To me', 'Verso di me') ?></button>
+                <?php foreach (TRACEROUTE_TARGETS as $tid => $t): ?><button type="button" data-t="<?= $tid ?>" aria-pressed="false"><?= $h($t[0]) ?></button>
+                <?php endforeach; ?>
+            </div>
+            <p><button type="button" class="route-go" id="route-go"><?= tt('Trace the route', 'Traccia il percorso') ?></button> <span class="note" id="route-status" role="status" aria-live="polite"></span></p>
+            <div class="route-grid">
+                <svg class="rmap" id="route-map" viewBox="<?= $h($mapData['viewBox']) ?>" role="img" aria-label="<?= tt('World map with the path of the packets', 'Mappa del mondo con il percorso dei pacchetti') ?>" preserveAspectRatio="xMidYMid meet"></svg>
+                <div class="scroll"><table class="tbl" id="route-table">
+                    <thead><tr><th>#</th><th>IP</th><th><?= tt('Latency', 'Latenza') ?></th><th><?= tt('Country', 'Paese') ?></th></tr></thead>
+                    <tbody></tbody>
+                </table></div>
+            </div>
+            <p class="note"><?= tt('Dots sit in the middle of the country of each address (local database, nothing is sent to outside services); dashed lines cross routers that did not answer; private addresses have no place. Only a fixed list of sites or your own public address can be traced.', 'I punti stanno al centro del paese di ogni indirizzo (database locale, nulla va a servizi esterni); le linee tratteggiate attraversano router che non hanno risposto; gli indirizzi privati non hanno posto. Si può tracciare solo una lista fissa di siti o il proprio indirizzo pubblico.') ?></p>
+        </section>
+        </div>
+        </div>
+        </div>
         <p class="note"><?php if (pageLang() === 'it'): ?>I bot sono contati solo quando la richiesta arriva a PHP (pagine e indirizzi sconosciuti); quello che nginx scarta da solo non si vede qui. Gli scraper noti (SEO, dati) e chi sonda indirizzi come wp-login o .env più di 8 volte in un'ora vengono respinti. Non sono visite: la tabella "Ultime visite" non li include.<?php else: ?>Bots are counted only when the request reaches PHP (pages and unknown addresses); whatever nginx drops by itself does not show here. Known scrapers (SEO, data) and anyone probing addresses such as wp-login or .env more than 8 times in an hour are turned away. They are not visits: the "Latest visits" table does not include them.<?php endif; ?></p>
         <p class="note"><?= tt('A visit counts as new when the same IP with the same browser was not seen for 30 minutes. Robots, server checks and link previews are not counted.', 'Una visita è nuova quando lo stesso IP con lo stesso browser non si vedeva da 30 minuti. Robot, controlli del server e anteprime dei link non sono contati.') ?></p>
     </main>
