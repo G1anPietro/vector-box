@@ -10,20 +10,27 @@ header('Content-Type: application/json');
 $action = $_GET['action'] ?? $_POST['action'] ?? 'state';
 
 // Every request that mutates game state must carry the CSRF token
-if ($action !== 'state' || $_SERVER['REQUEST_METHOD'] === 'POST') {
+if (!in_array($action, ['state', 'rooms'], true) || $_SERVER['REQUEST_METHOD'] === 'POST') {
     requireCsrf();
 }
-$inputTarget = trim($_REQUEST['table_id'] ?? 'general');
+$inputTarget = trim($_REQUEST['table_id'] ?? '') ?: 'general';
 $username = $_SESSION['username'];
 $userId = $_SESSION['user_id'] ?? null;
 
 $db = getDbConnection();
+if (!in_array($action, ['state', 'rooms'], true) && !checkRateLimit('poker_act', 60, 10, $username)) {
+    jsonFail('rate_limited', 'Too many actions, slow down.', 429);
+}
 
 // Resolve room by ID or Room Code
 $stmt = $db->prepare("SELECT * FROM poker_tables WHERE id = :t OR room_code = :c");
 $stmt->execute([':t' => strtolower($inputTarget), ':c' => strtoupper($inputTarget)]);   // ids are stored lower case, codes upper case
 $table = $stmt->fetch();
 
+// A code or name that matches nothing is an error, not a silent jump to the general table
+if (!$table && !in_array($action, ['create_room', 'rooms'], true) && strtolower($inputTarget) !== 'general') {
+    jsonFail('not_found', 'Room not found.', 404);
+}
 if (!$table && $action !== 'create_room') {
     $tableId = 'general';
     $stmt = $db->prepare("SELECT * FROM poker_tables WHERE id = 'general'");
@@ -150,6 +157,7 @@ function resolveWinner($db, $tableId, $community) {
 
     if (count($activePlayers) === 1) {
         $winner = $activePlayers[0];
+        $winners = [$winner];
         $db->prepare("UPDATE poker_players SET chips = chips + :pot WHERE id = :id")->execute([':pot' => $pot, ':id' => $winner['id']]);
         $msg = "{$winner['username']} won {$pot} CR (Everyone else folded)!";
     } else {
@@ -182,7 +190,7 @@ function resolveWinner($db, $tableId, $community) {
     }
 
     $db->prepare("UPDATE poker_tables SET pot = 0, last_winner_msg = :m WHERE id = :tid")->execute([':m' => $msg, ':tid' => $tableId]);
-    recordHandResult($db, $handPlayers, $winner ?? null, $pot);
+    recordHandResult($db, $handPlayers, $winner ?? null, $pot, $winners ?? null);
 }
 
 /** Fisher-Yates with a CSPRNG (PHP's shuffle() is predictable). */
@@ -204,6 +212,32 @@ function botTurnPending($db, $tableId): bool {
     $stmt->execute([':tid' => $tableId, ':s' => $table['current_turn_seat']]);
     $p = $stmt->fetch();
     return $p && (int)$p['is_bot'] === 1 && (int)$p['is_folded'] === 0;
+}
+
+/**
+ * Keep the bots in step with the humans, only between hands: bots fill the table up to the room's bot_count
+ * and step aside (highest seat first) when people need the seats. Call inside the poker transaction.
+ */
+function rebalanceBots(PDO $db, array $table): void {
+    if (!in_array($table['game_stage'], ['waiting', 'showdown'], true)) return;
+    $max = max(2, (int)($table['max_players'] ?? 4));
+    $q = $db->prepare("SELECT id, seat, is_bot FROM poker_players WHERE table_id = :t ORDER BY seat");
+    $q->execute([':t' => $table['id']]);
+    $rows = $q->fetchAll();
+    $humans = count(array_filter($rows, fn($r) => !(int)$r['is_bot']));
+    $bots = array_values(array_filter($rows, fn($r) => (int)$r['is_bot']));
+    $want = $humans === 0 ? 0 : min((int)($table['bot_count'] ?? 1), max(0, $max - $humans));
+    while (count($bots) > $want) {
+        $b = array_pop($bots);
+        $db->prepare("DELETE FROM poker_players WHERE id = :id")->execute([':id' => $b['id']]);
+    }
+    $used = array_map(fn($r) => (int)$r['seat'], $rows);
+    for ($s = 0, $n = count($bots) + 1; count($bots) < $want && $s < $max; $s++) {
+        if (in_array($s, $used, true)) continue;
+        $db->prepare("INSERT INTO poker_players (table_id, username, seat, chips, is_bot) VALUES (:t, :n, :s, 1000, 1)")
+           ->execute([':t' => $table['id'], ':n' => 'CYBER_BOT_' . $n++, ':s' => $s]);
+        $bots[] = ['seat' => $s];
+    }
 }
 
 function processBotTurn($db, $tableId) {
@@ -261,6 +295,11 @@ try {
         }
         $newRoomId = substr($newRoomId, 0, 24);
         $roomCode = substr(preg_replace('/[^A-Z0-9_\-]/', '', $roomCode), 0, 12);
+        if (!$roomCode && !empty($_POST['private'])) {
+            // a private room gets a random code to hand out (no 0/O/1/I: easy to read aloud)
+            $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            for ($i = 0; $i < 5; $i++) $roomCode .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+        }
 
         if (!$newRoomId) {
             echo json_encode(['success' => false, 'error' => 'Invalid room name.']);
@@ -284,6 +323,19 @@ try {
 
         echo json_encode(['success' => true, 'room_id' => $newRoomId, 'room_code' => $roomCode]);
         exit();
+    }
+
+    // Lobby: public rooms (a room with a code is private: you need the code). Read only, no transaction.
+    if ($action === 'rooms') {
+        if (!checkRateLimit('poker_rooms', 30, 60, $username)) jsonFail('rate_limited', 'Too many requests.', 429);
+        $rows = $db->query("SELECT t.id, t.creator_username AS creator, t.game_stage AS stage, t.max_players, t.bot_count,
+                                   (SELECT COUNT(*) FROM poker_players p WHERE p.table_id = t.id AND p.is_bot = 0) AS humans
+                            FROM poker_tables t WHERE t.room_code IS NULL OR t.room_code = '' OR t.id = 'general'
+                            ORDER BY humans DESC, t.rowid DESC LIMIT 30")->fetchAll();
+        jsonResponse(['success' => true, 'rooms' => array_map(fn($r) => [
+            'id' => $r['id'], 'creator' => $r['creator'], 'stage' => strtoupper($r['stage']),
+            'max_players' => (int)$r['max_players'], 'bots' => (int)$r['bot_count'], 'humans' => (int)$r['humans'],
+        ], $rows)]);
     }
 
     // All mutations run in one exclusive transaction: two concurrent requests can no longer
@@ -340,7 +392,9 @@ try {
                 'current_turn_seat' => (int)$table['current_turn_seat'],
                 'last_winner_msg' => $table['last_winner_msg'] ?? ''
             ],
-            'players' => $sanitizedPlayers
+            'players' => $sanitizedPlayers,
+            'you' => $username,
+            'max_players' => (int)$table['max_players']
         ]);
         exit();
     }
@@ -375,6 +429,10 @@ try {
             $db->prepare("DELETE FROM poker_players WHERE table_id = :tid")->execute([':tid' => $tableId]);
             $db->prepare("UPDATE poker_tables SET pot = 0, current_bet = 0, community_cards = '[]', game_stage = 'waiting', last_winner_msg = '' WHERE id = :tid")
             ->execute([':tid' => $tableId]);
+        } else {
+            $fresh = $db->prepare("SELECT * FROM poker_tables WHERE id = :id");
+            $fresh->execute([':id' => $tableId]);
+            rebalanceBots($db, $fresh->fetch());   // the seat that opened up goes back to a bot, between hands
         }
 
         echo json_encode(['success' => true]);
@@ -401,6 +459,19 @@ try {
             }
         }
 
+        $idle = in_array($table['game_stage'], ['waiting', 'showdown'], true);
+        if ($assignedSeat === null && $idle) {
+            // a bot gives up its seat to a person (the bots refill the table afterwards)
+            $botSeat = $db->prepare("SELECT seat FROM poker_players WHERE table_id = :tid AND is_bot = 1 ORDER BY seat DESC LIMIT 1");
+            $botSeat->execute([':tid' => $tableId]);
+            $assignedSeat = $botSeat->fetchColumn();
+            if ($assignedSeat !== false) {
+                $assignedSeat = (int)$assignedSeat;
+                $db->prepare("DELETE FROM poker_players WHERE table_id = :tid AND seat = :s")->execute([':tid' => $tableId, ':s' => $assignedSeat]);
+            } else {
+                $assignedSeat = null;
+            }
+        }
         if ($assignedSeat === null) {
             echo json_encode(['success' => false, 'error' => 'Table is full.']);
             exit();
@@ -409,26 +480,7 @@ try {
         $stmt = $db->prepare("INSERT INTO poker_players (table_id, user_id, username, seat, chips, is_bot) VALUES (:tid, :uid, :u, :seat, 1000, 0)");
         $stmt->execute([':tid' => $tableId, ':uid' => $userId, ':u' => $username, ':seat' => $assignedSeat]);
 
-        // Auto-spawn specified bot count
-        $botCountNeeded = (int)($table['bot_count'] ?? 1);
-        for ($b = 1; $b <= $botCountNeeded; $b++) {
-            $stmt = $db->prepare("SELECT COUNT(*) FROM poker_players WHERE table_id = :tid AND is_bot = 1");
-            $stmt->execute([':tid' => $tableId]);
-            if ($stmt->fetchColumn() < $botCountNeeded) {
-                $stmtSeats = $db->prepare("SELECT seat FROM poker_players WHERE table_id = :tid");
-                $stmtSeats->execute([':tid' => $tableId]);
-                $used = $stmtSeats->fetchAll(PDO::FETCH_COLUMN);
-                
-                for ($s = 0; $s < 4; $s++) {
-                    if (!in_array($s, $used)) {
-                        $botName = "CYBER_BOT_$b";
-                        $db->prepare("INSERT INTO poker_players (table_id, username, seat, chips, is_bot) VALUES (:tid, :bname, :seat, 1000, 1)")
-                           ->execute([':tid' => $tableId, ':bname' => $botName, ':seat' => $s]);
-                        break;
-                    }
-                }
-            }
-        }
+        rebalanceBots($db, $table);
 
         echo json_encode(['success' => true, 'table_id' => $tableId, 'seat' => $assignedSeat]);
         exit();
@@ -453,6 +505,10 @@ try {
             echo json_encode(['success' => false, 'error' => 'A hand is already in progress.']);
             exit();
         }
+
+        // Between hands: broke players get a fresh stack (play chips) and the bots fill the table
+        $db->prepare("UPDATE poker_players SET chips = 1000 WHERE table_id = :tid AND chips < 20")->execute([':tid' => $tableId]);
+        rebalanceBots($db, $table);
 
         $stmt = $db->prepare("SELECT id, seat FROM poker_players WHERE table_id = :tid ORDER BY seat ASC");
         $stmt->execute([':tid' => $tableId]);
