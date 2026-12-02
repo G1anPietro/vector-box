@@ -143,8 +143,11 @@ test('scoring: right answers score 1000 down to 500 by speed, wrong or missing s
     assert.equal((await ans(r, 2, 1)).status, 200);                                  // right, at half time
     let Q = (await r.a.state()).quizlive;
     const g1 = Q.reveal.gains[r.id.P1], g2 = Q.reveal.gains[r.id.P2];
-    assert.ok(g1 >= 990 && g1 <= 1000, 'instant: ' + g1);
-    assert.ok(g2 >= 745 && g2 <= 760, 'half the time: ' + g2);
+    // the server timed each answer including how long the request really took (more on a busy machine): check the formula on those times
+    const ms = (p) => r.game().answers[String(r.id[p])].ms, pts = (t) => Math.round(1000 * (1 - 0.5 * Math.min(1, t / 30000)));
+    assert.ok(ms('P2') >= 15000, 'at least half the time: ' + ms('P2'));
+    assert.equal(g1, pts(ms('P1')), 'quick: ' + g1); assert.equal(g2, pts(ms('P2')), 'half the time: ' + g2);
+    assert.ok(g1 > g2 && g2 <= 750, 'quick beats slow, half the time gives at most 750');
     assert.deepEqual(Q.board.map((b) => b.id), [r.id.P1, r.id.P2]);
     assert.equal(Q.board[0].points, g1);
     await r.a.post({ action: 'next' });                                             // question 2: P1 wrong, P2 silent

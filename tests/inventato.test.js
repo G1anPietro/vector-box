@@ -134,7 +134,11 @@ test('speed bonus: a slow right answer scores less than a quick one; no answer a
     const V = (await r.a.state()).inventato;
     assert.equal(V.phase, 'reveal');
     assert.ok(V.reveal.gain[r.id.P1] > V.reveal.gain[r.id.P2], 'quick > slow');
-    assert.ok(V.reveal.gain[r.id.P2] >= 124 && V.reveal.gain[r.id.P2] <= 126, 'about 125: ' + V.reveal.gain[r.id.P2]);
+    // the server timed P2 at 7.5 s plus however long the request really took (more on a busy machine): check the formula on that time
+    const ms = r.game().answers[String(r.id.P2)].ms;
+    assert.ok(ms >= 7500, 'at least half the time: ' + ms);
+    assert.equal(V.reveal.gain[r.id.P2], 100 + Math.round(50 * Math.max(0, 1 - ms / 15000)), 'slow gain from ' + ms + ' ms');
+    assert.ok(V.reveal.gain[r.id.P2] <= 125, 'half the time gives at most 125');
     assert.equal(V.reveal.gain[r.id.P3], undefined);
 });
 
