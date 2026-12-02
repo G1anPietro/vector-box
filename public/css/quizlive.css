@@ -49,7 +49,7 @@ body {
 .ql-q { font-size: clamp(20px, 5.4vw, 26px); font-weight: 800; line-height: 1.25; margin: 4px 0 14px; overflow-wrap: anywhere; }
 .ql-q.small { font-size: 17px; margin-bottom: 10px; color: var(--ink-soft); }
 .ql-who { text-align: center; font-weight: 800; color: var(--spot); margin: 0 0 8px; }
-.ql-opts { display: grid; gap: 10px; }
+.ql-opts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }   /* one column on a phone, 2x2 from 700px */
 .ql-opt {
     --tile: #5b3bb8; position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; text-align: left;
     border: 0; border-bottom: 5px solid rgba(0, 0, 0, 0.35); border-radius: 10px; background: var(--tile); color: #fff;
@@ -59,7 +59,7 @@ body {
 button.ql-opt:active { transform: translateY(3px); border-bottom-width: 2px; }
 .ql-shape { flex: none; width: 34px; text-align: center; font-size: 26px; line-height: 1; }
 .ql-opt-text { flex: 1; min-width: 0; overflow-wrap: break-word; }
-.ql-opts.reveal { flex: none; align-items: stretch; gap: 10px; }   /* undo spia.css .reveal (the role card): it stretched the tiles apart */
+.ql-opts.reveal { flex: none; align-items: stretch; gap: 12px; }   /* undo spia.css .reveal (the role card): it stretched the tiles apart */
 .ql-opts.reveal .ql-opt { cursor: default; }
 .ql-opt.good { outline: 4px solid var(--archive); }
 .ql-opt.bad { outline: 4px solid var(--stamp); }
@@ -79,11 +79,11 @@ button.ql-opt:active { transform: translateY(3px); border-bottom-width: 2px; }
 .ql-gain { color: var(--archive); font-weight: 800; }
 .ql-host summary { cursor: pointer; font-weight: 800; }
 
-/* the screen view: bigger, two columns of answers on a wide display */
+@media (min-width: 700px) { .ql-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* the screen view: bigger type on a wide display */
 @media (min-width: 900px) {
     .ql.screen { max-width: 1100px; margin: 0 auto; }
     .ql.screen .ql-q { font-size: clamp(30px, 4vw, 52px); text-align: center; }
-    .ql.screen .ql-opts { grid-template-columns: 1fr 1fr; }
     .ql.screen .ql-opt { min-height: 110px; font-size: clamp(20px, 2.4vw, 32px); }
     .ql.screen .ql-shape { font-size: 40px; width: 50px; }
     .ql.screen .ql-count { font-size: 48px; }
