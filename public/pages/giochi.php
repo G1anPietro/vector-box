@@ -107,6 +107,14 @@ $GAMES = [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
+        'group' => 'friends', 'look' => 'codenames', 'href' => 'codenames.html', 'icon' => '../assets/codenames/icon.svg',
+        'name' => ['it' => 'Codenames', 'en' => 'Codenames'],
+        'line' => ['it' => 'Due squadre, 25 parole e una mappa segreta che vedono solo i capitani: un indizio e un numero, e gli altri indovinano. Occhio all\'assassino.',
+                   'en' => 'Two teams, 25 words and a secret map only the captains see: one clue and one number, and the others guess. Beware the assassin.'],
+        'who'  => ['it' => '4–20 giocatori', 'en' => '4–20 players'],
+        'how'  => ['it' => 'un telefono a testa (i capitani ne hanno uno loro)', 'en' => 'one phone each (captains need their own)'],
+    ],
+    [
         'group' => 'friends', 'look' => 'dieci', 'href' => 'dieci.html', 'icon' => '../assets/dieci/icon.svg',
         'name' => ['it' => '10 su 10, ma…', 'en' => '10 out of 10, but…'],
         'line' => ['it' => 'Uno è un 10/10… ma: tutti scrivono il suo difetto più buffo, poi si vota in segreto la frase più divertente.',
@@ -352,7 +360,7 @@ $KINDS = [
 $KIND_OF = [
     'spia' => 'bluff', 'lupus' => 'bluff', 'undercover' => 'bluff', 'bugiardo' => 'bluff',
     'nonhomai' => 'talk', 'dieci' => 'talk', 'storia' => 'talk', 'probabile' => 'talk', 'preferiresti' => 'talk', 'obbligo' => 'talk', 'bingo' => 'talk', 'nomi' => 'quiz',
-    'bomba' => 'action', 'mimo' => 'action', 'proibita' => 'action', 'scommessa' => 'action',
+    'bomba' => 'action', 'codenames' => 'action', 'mimo' => 'action', 'proibita' => 'action', 'scommessa' => 'action',
     'botola' => 'quiz', 'indovina' => 'quiz', 'bandiere' => 'quiz', 'inventato' => 'quiz', 'parola' => 'quiz', 'impiccato' => 'quiz',
     'cucu' => 'cards', 'desktop' => 'cards', 'solitario' => 'cards', 'blackjack' => 'cards',
     'skillcheck' => 'arcade', 'simon' => 'arcade', 'snake' => 'arcade', 'tetris' => 'arcade', 'difesa' => 'arcade', 'dungeon' => 'arcade', 'hack' => 'arcade',
