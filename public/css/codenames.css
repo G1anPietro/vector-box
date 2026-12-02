@@ -1,0 +1,54 @@
+/* public/css/codenames.css — "Codenames" theme, loaded after spia.css on pages/codenames.html only.
+ * Dark navy desk like the other party games. Red and blue are paired with a letter on the captains' map, so colour is never the only cue. */
+:root {
+    --cn-red: #e5484d;
+    --cn-red-ink: #fff4f4;
+    --cn-blue: #4da3ff;
+    --cn-blue-ink: #06172b;
+    --cn-neutral: #e8d5a3;
+    --cn-neutral-ink: #1f2433;
+    --cn-assassin: #0b0f1d;
+}
+.cn { gap: 12px; }
+.cn-top { display: grid; gap: 6px; }
+.cn-score { display: flex; gap: 8px; flex-wrap: wrap; }
+.cn-pill { padding: 6px 12px; border-radius: 999px; font-weight: 700; border: 2px solid transparent; }
+.cn-pill.cn-r { background: var(--cn-red); color: var(--cn-red-ink); }
+.cn-pill.cn-b { background: var(--cn-blue); color: var(--cn-blue-ink); }
+.cn-pill.on { border-color: var(--chalk); box-shadow: 0 0 0 2px var(--desk), 0 0 0 4px var(--chalk); }
+.cn-turn { font-weight: 800; margin: 0; }
+.cn-clue { padding: 10px 14px; border-radius: 8px; border: 2px solid var(--chalk); background: var(--desk-2); font-size: 1.15rem; }
+.cn-clue.cn-r { border-color: var(--cn-red); }
+.cn-clue.cn-b { border-color: var(--cn-blue); }
+.cn-clue-word { text-transform: uppercase; letter-spacing: 0.04em; overflow-wrap: anywhere; }
+.cn-board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.cn-card {
+    position: relative; min-height: 64px; padding: 4px; border-radius: 6px; border: 2px solid var(--desk-line);
+    background: var(--sheet); color: var(--ink); font: inherit; font-weight: 700; font-size: clamp(10px, 3vw, 15px);
+    text-transform: uppercase; display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer;
+}
+.cn-card:disabled { cursor: default; opacity: 1; }
+.cn-card:not(:disabled):active { transform: translateY(2px); }
+.cn-word { overflow-wrap: anywhere; hyphens: auto; }
+.cn-mark { position: absolute; top: 1px; right: 4px; font-size: 12px; font-weight: 900; }
+.cn-card.key-r { border-color: var(--cn-red); } .cn-card.key-b { border-color: var(--cn-blue); }
+.cn-card.key-n { border-style: dashed; } .cn-card.key-a { border-color: var(--cn-assassin); background: #cfd3de; }
+.cn-card.key-r .cn-mark { color: #b0191f; } .cn-card.key-b .cn-mark { color: #0a4a99; }
+.cn-card.up-r { background: var(--cn-red); color: var(--cn-red-ink); border-color: var(--cn-red); }
+.cn-card.up-b { background: var(--cn-blue); color: var(--cn-blue-ink); border-color: var(--cn-blue); }
+.cn-card.up-n { background: var(--cn-neutral); color: var(--cn-neutral-ink); border-color: var(--cn-neutral); }
+.cn-card.up-a { background: var(--cn-assassin); color: #fff; border-color: var(--chalk); }
+.cn-card.up .cn-word { opacity: 0.9; text-decoration: line-through; text-decoration-thickness: 1px; }
+.cn-form { display: grid; gap: 8px; }
+.cn-row { display: flex; gap: 8px; }
+.cn-input { flex: 1; min-width: 0; padding: 10px; font: inherit; border-radius: 6px; border: 2px solid var(--desk-line); }
+.cn-num { padding: 10px; font: inherit; border-radius: 6px; border: 2px solid var(--desk-line); }
+.cn-actions { display: grid; gap: 6px; }
+.cn-wait { margin: 0; color: var(--faded); }
+.cn-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cn-team h3 { margin: 0 0 4px; }
+.cn-team.cn-r h3, h3.cn-r { color: var(--cn-red); } .cn-team.cn-b h3, h3.cn-b { color: var(--cn-blue); }
+.cn-team ul { margin: 0; padding-left: 18px; }
+.cn-team li.gone { text-decoration: line-through; opacity: 0.6; }
+.cn-feed { margin: 0; padding-left: 18px; }
+@media (prefers-reduced-motion: reduce) { .cn-card:not(:disabled):active { transform: none; } }

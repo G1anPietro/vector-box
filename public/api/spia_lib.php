@@ -640,6 +640,14 @@ function spiaRemovePlayer(PDO $db, array $room, ?array $round, int $playerId): v
         }
         return;
     }
+    if (($room['game'] ?? 'spia') === 'codenames') {
+        $g = codenamesLoad($db, (int)$room['id']);
+        if ($g) {
+            codenamesPlayerLeft($g, $playerId);
+            codenamesSave($db, (int)$room['id'], $g);
+        }
+        return;
+    }
     if (($room['game'] ?? 'spia') === 'dieci') {
         $g = dieciLoad($db, (int)$room['id']);
         if ($g) {
@@ -709,6 +717,7 @@ function spiaDeleteRooms(PDO $db, array $roomIds): void {
     $db->exec("DELETE FROM botola_games WHERE room_id IN ($in)");
     $db->exec("DELETE FROM probabile_games WHERE room_id IN ($in)");
     $db->exec("DELETE FROM dieci_games WHERE room_id IN ($in)");
+    $db->exec("DELETE FROM codenames_games WHERE room_id IN ($in)");
     $db->exec("DELETE FROM preferiresti_games WHERE room_id IN ($in)");
     $db->exec("DELETE FROM bomba_games WHERE room_id IN ($in)");
     $db->exec("DELETE FROM indovina_games WHERE room_id IN ($in)");
@@ -859,6 +868,7 @@ function spiaLiveView(PDO $db): array {
             'cucu' => ($room['game'] ?? 'spia') === 'cucu' ? cucuLiveInfo($db, (int)$room['id']) : null,
             'botola' => ($room['game'] ?? 'spia') === 'botola' ? botolaLiveInfo($db, (int)$room['id']) : null,
             'dieci' => ($room['game'] ?? 'spia') === 'dieci' ? dieciLiveInfo($db, (int)$room['id']) : null,
+            'codenames' => ($room['game'] ?? 'spia') === 'codenames' ? codenamesLiveInfo($db, (int)$room['id']) : null,
             'probabile' => ($room['game'] ?? 'spia') === 'probabile' ? probabileLiveInfo($db, (int)$room['id']) : null,
             'obbligo' => ($room['game'] ?? 'spia') === 'obbligo' ? obbligoLiveInfo($db, (int)$room['id']) : null,
             'scommessa' => ($room['game'] ?? 'spia') === 'scommessa' ? scommessaLiveInfo($db, (int)$room['id']) : null,
@@ -922,6 +932,7 @@ function spiaRoomView(PDO $db, array $room, array $device, bool $adminSession): 
     if (($room['game'] ?? 'spia') === 'nomi') return nomiView($db, $room, $device, $adminSession);
     if (($room['game'] ?? 'spia') === 'bomba') return bombaView($db, $room, $device, $adminSession);
     if (($room['game'] ?? 'spia') === 'preferiresti') return preferirestiView($db, $room, $device, $adminSession);
+    if (($room['game'] ?? 'spia') === 'codenames') return codenamesView($db, $room, $device, $adminSession);
     if (($room['game'] ?? 'spia') === 'dieci') return dieciView($db, $room, $device, $adminSession);
     if (($room['game'] ?? 'spia') === 'probabile') return probabileView($db, $room, $device, $adminSession);
     $view = spiaView($db, $room, $device, $adminSession);

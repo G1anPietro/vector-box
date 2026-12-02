@@ -1,0 +1,18 @@
+{
+  "name": "Codenames",
+  "short_name": "Codenames",
+  "description": "Codenames: due squadre, venticinque parole, una mappa segreta che vedono solo i capitani. Un indizio e un numero per turno.",
+  "start_url": "../../pages/codenames.html",
+  "scope": "../../pages/",
+  "display": "standalone",
+  "background_color": "#18213b",
+  "theme_color": "#18213b",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
