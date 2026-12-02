@@ -47,6 +47,11 @@
         return [head, ''].concat(scores.map((r) => r.map((x) => SQ[x]).join(''))).join('\n');
     }
 
+    /** "Copy result" text: `Parola <n> <tries>/6`, the squares, the link. Never the word. */
+    function copyText(n, scores, won, url) {
+        return ['Parola' + (n ? ' ' + n : '') + ' ' + (won ? scores.length : 'X') + '/' + TRIES].concat(scores.map((r) => r.map((x) => SQ[x]).join('')), url).join('\n');
+    }
+
     const EMPTY = () => ({ played: 0, won: 0, streak: 0, best: 0, last: null, dist: [0, 0, 0, 0, 0, 0] });
     /** New stats after a finished daily game (`day` = dayNumber; tries = 1..6 when won). A day already counted is ignored. */
     function addResult(s, day, won, tries) {
@@ -82,7 +87,7 @@
         return b.over && !a.over ? b : a;
     }
 
-    const api = { mergeStats, mergeDaily, LEN, TRIES, makeRng, dailyOrder, dayNumber, puzzleNumber, dailyWord, score, keyStates, shareText, addResult, shownStreak, EMPTY };
+    const api = { mergeStats, mergeDaily, LEN, TRIES, makeRng, dailyOrder, dayNumber, puzzleNumber, dailyWord, score, keyStates, shareText, copyText, addResult, shownStreak, EMPTY };
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     root.ParolaLogic = api;
 })(typeof window !== 'undefined' ? window : globalThis);

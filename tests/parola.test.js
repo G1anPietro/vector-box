@@ -161,3 +161,14 @@ test('mode, new and share buttons give up the focus after a click (Enter must se
     assert.match(js, /start\('free'\); e\.currentTarget\.blur\(\);/);
     assert.match(js, /share\(\); e\.currentTarget\.blur\(\);/);
 });
+
+test('copyText: "Parola n t/6", one row of squares per try, the link, never the word', () => {
+    const answer = 'cielo', guesses = ['vuoto', answer], sc = guesses.map((g) => L.score(g, answer));
+    const t = L.copyText(42, sc, true, 'https://talvera.site/');
+    const lines = t.split('\n');
+    assert.equal(lines[0], 'Parola 42 2/6');
+    assert.equal(lines.length, 4);
+    assert.equal(lines[3], 'https://talvera.site/');
+    assert.ok(!t.toLowerCase().includes(answer) && !t.includes('vuoto'));
+    assert.match(L.copyText(42, sc, false, 'u'), /^Parola 42 X\/6\n/);
+});

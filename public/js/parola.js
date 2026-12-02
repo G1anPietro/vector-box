@@ -4,7 +4,7 @@
     VBI18N.add('it', {
         title: 'Parola del giorno — vector-box', desc: 'Indovina la parola italiana di 5 lettere in 6 tentativi: una nuova ogni giorno, oppure gioca libero. Serie di vittorie e statistiche, nessun account.',
         back: '← Giochi', new: 'Nuova', daily: 'Del giorno', free: 'Libera', mode: 'Modalità', board: 'Tabellone', keyboard: 'Tastiera', enter: 'Invio', del: 'Cancella',
-        streak: 'Serie', played: 'Partite', wins: 'Vinte', share: 'Condividi', stats: 'Statistiche',
+        streak: 'Serie', played: 'Partite', wins: 'Vinte', share: 'Condividi', stats: 'Statistiche', copy_res: 'Copia risultato', copied_ok: 'Copiato!',
         six: '6 lettere', guest_hint: 'Accedi per tenere la serie su tutti i dispositivi.',
         help: 'Indovina la parola (5 lettere, o 6 nella modalità 6 lettere) in 6 tentativi. Dopo ogni tentativo: ● lettera giusta al posto giusto, ◆ lettera nella parola ma altrove, × lettera assente. Vale solo una parola italiana (senza accenti).',
         t_c: 'giusta', t_p: 'altrove', t_a: 'assente', t_empty: 'vuota', k_state: '{l}: {s}',
@@ -12,6 +12,7 @@
         copied: 'Risultato copiato negli appunti.', nocopy: 'Non riesco a copiare: seleziona il testo a mano.', share_title: 'Parola del giorno', free_title: 'Parola libera', six_title: 'Parola 6 lettere', dist: 'Tentativi: {d}',
     });
     VBI18N.add('en', {
+        copy_res: 'Copy result', copied_ok: 'Copied!',
         t_c: 'right place', t_p: 'elsewhere', t_a: 'absent', t_empty: 'empty', k_state: '{l}: {s}',
         six: '6 letters', guest_hint: 'Log in to keep your streak on every device.',
         short: '{n} letters are needed.', unknown: 'Not in the word list.', won: 'Well done! Solved in {n} tries.', lost: 'Too bad! The word was: {w}', done_today: 'You already played today. Come back tomorrow for the next one.',
@@ -92,7 +93,7 @@
             $('pa-played').textContent = String(stats_.played);
             $('pa-winpct').textContent = stats_.played ? Math.round(stats_.won * 100 / stats_.played) + '%' : '—';
             $('pa-dist').textContent = T('dist', { d: stats_.dist.join(' · ') });
-            $('pa-share').hidden = !over;
+            $('pa-share').hidden = !over; $('pa-copy').hidden = !over;
             document.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.mode === mode)));
             $('pa-new').hidden = mode !== 'free';
             $('pa-guest').hidden = account !== false;
@@ -162,6 +163,19 @@
             paint();
         }
 
+        async function copyResult() {
+            const won = guesses[guesses.length - 1] === answer;
+            const text = L.copyText(mode !== 'free' ? L.puzzleNumber(new Date()) : 0, scores(), won, 'https://talvera.site/');
+            let ok = false;
+            try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+                const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
+                document.body.append(ta); ta.select();
+                try { ok = document.execCommand('copy'); } catch (e2) { /* ok stays false */ }
+                ta.remove();
+            }
+            say(ok ? 'copied_ok' : 'nocopy'); paint();
+        }
+
         // ---- account: keep the streak and today's game on the server too (guests: localStorage only) ----
         let account = null;   // null = unknown yet, true = signed in, false = guest
         let lastSent = '';
@@ -204,6 +218,7 @@
         });
         document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => { start(b.dataset.mode); b.blur(); }));   // a focused button would be pressed again by the Enter that sends a word
         $('pa-new').addEventListener('click', (e) => { start('free'); e.currentTarget.blur(); });
+        $('pa-copy').addEventListener('click', copyResult);
         $('pa-share').addEventListener('click', (e) => { share(); e.currentTarget.blur(); });
         window.addEventListener('vb-lang', () => { keys.enter.textContent = T('enter'); paint(); });
         start('daily');
