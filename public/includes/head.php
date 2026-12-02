@@ -63,7 +63,6 @@ function renderHead($title = "Node // Vector-Box", $isSubpage = false, $customSc
             <script src="<?php echo $pathPrefix; ?>js/uplink_feed.js?v=<?php echo $ver; ?>" defer></script>
             <script src="<?php echo $pathPrefix; ?>js/window_manager.js?v=<?php echo $ver; ?>" defer></script>
             <script src="<?php echo $pathPrefix; ?>js/mobile.js?v=<?php echo $ver; ?>" defer></script>
-            <script src="<?php echo $pathPrefix; ?>js/poker.js?v=<?php echo $ver; ?>" defer></script>
             <script src="<?php echo $pathPrefix; ?>js/status.js?v=<?php echo $ver; ?>" defer></script>
             <script src="<?php echo $pathPrefix; ?>js/guestbook.js?v=<?php echo $ver; ?>" defer></script>
             <script src="<?php echo $pathPrefix; ?>js/dm.js?v=<?php echo $ver; ?>" defer></script>

@@ -82,7 +82,7 @@ test('private cards: the book reader only for who may read books, statistics onl
 test('the desktop moved to /desktop.php with its windows and a HOME link back to the menu; unknown paths are still 404', async () => {
     const d = await new Client(site).get('/desktop.php?lang=en');
     assert.equal(d.status, 200);
-    assert.ok(d.text.includes('id="win-terminal"') && d.text.includes('id="win-chatfeed"') && d.text.includes('id="win-poker"'));
+    assert.ok(d.text.includes('id="win-terminal"') && d.text.includes('id="win-chatfeed"') && !d.text.includes('id="win-poker"'), 'poker is a page of the games shelf, not a window');
     assert.match(d.text, /<a href="index\.php" class="menu-item">\/\/ HOME<\/a>/);
     assert.match(d.text, /og:url" content="[^"]*\/desktop\.php"/);
     const nope = await fetch(site.base + '/nonexistent');
@@ -92,7 +92,7 @@ test('the desktop moved to /desktop.php with its windows and a HOME link back to
 
 test('pages that need the desktop link to it, the others link to the menu', async () => {
     const g = (await new Client(site).get('/pages/giochi.php?lang=en')).text;
-    assert.ok(g.includes("href=\"../desktop.php\""), 'the poker card opens the desktop');
+    assert.ok(g.includes('href="poker.php"') && !g.includes('href="../desktop.php"'), 'the poker card opens the poker page');
     for (const p of ['/pages/vault.php', '/pages/hack.php']) assert.ok((await new Client(site).get(p)).text.includes('href="../desktop.php"'), p);
     assert.ok((await new Client(site).get('/pages/sicurezza.php?lang=en')).text.includes('href="../desktop.php">operating system page'));
     const login = (await new Client(site).get('/pages/login.php?lang=en')).text;

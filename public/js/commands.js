@@ -59,7 +59,7 @@ const COMMAND_DESCRIPTIONS = {
     "join": "Switch active public chat channel room feed. Usage: join <room_id>",
     "rooms": "List all active public chat channel rooms.",
     "create": "Create a new public chat channel room. Usage: create <room_id> [room_name]",
-    "poker": "Focus poker window or manage custom tables. Usage: poker [join [room|code]] | poker create <name> [bot_count] [code] | poker leave",
+    "poker": "Open the poker page. Usage: poker [room|code]",
     "vault": "Focus or launch the cipher decryption vault window.",
     "tools": "Focus or launch the developer/security converter workbench.",
     "/whois": "Display user profile metrics and public biography. Usage: /whois <username>",
@@ -478,47 +478,10 @@ const commandHandlers = {
     },
 
     poker(args, printGuestLog) {
-        focusWindow('win-poker');
-        printGuestLog(">> CYBER_POKER: Window focused.", COLORS.PRIMARY);
-
-        const action = args[0]?.toLowerCase();
-        const target = args[1];
-
-        if (action === 'leave') {
-            const btnLeave = document.getElementById('poker-btn-leave');
-            if (btnLeave) btnLeave.click();
-            printGuestLog(">> CYBER_POKER: Left poker table.", COLORS.WARNING);
-        } else if (action === 'join') {
-            if (target && typeof window.switchPokerRoom === 'function') {
-                window.switchPokerRoom(target);
-            }
-            const btnJoin = document.getElementById('poker-btn-join');
-            if (btnJoin) btnJoin.click();
-        } else if (action === 'create') {
-            const roomName = args[1];
-            const botCount = args[2] || "1";
-            const roomCode = args[3] || "";
-
-            if (!roomName) {
-                printGuestLog(">> USAGE: poker create <room_name> [bot_count] [room_code]", COLORS.ERROR);
-                return;
-            }
-
-            fetch('api/poker.php?action=create_room', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: `room_name=${encodeURIComponent(roomName)}&room_code=${encodeURIComponent(roomCode)}&bot_count=${botCount}`
-            }).then(r => r.json()).then(data => {
-                if (data.success) {
-                    printGuestLog(`>> POKER ROOM CREATED: #${data.room_id} (Code: ${data.room_code || 'NONE'})`, COLORS.PRIMARY);
-                    if (typeof window.switchPokerRoom === 'function') {
-                        window.switchPokerRoom(data.room_id);
-                    }
-                } else {
-                    printGuestLog(`>> ERROR: ${data.error}`, COLORS.ERROR);
-                }
-            });
-        }
+        // the game has its own page now: "poker [room|code]" opens it (and the room, if one is given)
+        const target = (args[0] && ['join', 'create'].includes(args[0].toLowerCase()) ? args[1] : args[0]) || '';
+        printGuestLog(">> CYBER_POKER: opening the poker page...", COLORS.PRIMARY);
+        window.location.href = 'pages/poker.php' + (target ? '?room=' + encodeURIComponent(target) : '');
     },
 
     cd(args, printGuestLog) {
