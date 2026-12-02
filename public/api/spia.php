@@ -29,6 +29,7 @@ require_once __DIR__ . '/mimo_lib.php';
 require_once __DIR__ . '/obbligo_lib.php';
 require_once __DIR__ . '/dieci_lib.php';
 require_once __DIR__ . '/scommessa_lib.php';
+require_once __DIR__ . '/quizlive_lib.php';
 
 initSession();
 header('Cache-Control: no-store');
@@ -141,6 +142,14 @@ try {
         $device = spiaDevice($db);
         $room = spiaRoom($db, (int)$device['room_id']);
         if (spiaTick($db, $room)) $room = spiaRoom($db, (int)$room['id']);
+        if ($room['game'] === 'quizlive') {
+            $g = quizliveLoad($db, (int)$room['id']);
+            if ($g && quizliveTick($g)) {
+                quizliveSaveAndAward($db, (int)$room['id'], $g);
+                spiaBump($db, (int)$room['id']);
+                $room = spiaRoom($db, (int)$room['id']);
+            }
+        }
         if ($room['game'] === 'lupus') {
             $g = lupusLoad($db, (int)$room['id']);
             if ($g && lupusTick($g)) {
@@ -293,7 +302,7 @@ try {
         if (!checkRateLimit('spia_create', 10, 600)) spiaFail('slow_down', 429);
         $db->exec('BEGIN IMMEDIATE');
         spiaPruneRooms($db);
-        $game = in_array($in['game'] ?? 'spia', ['lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi'], true) ? $in['game'] : 'spia';
+        $game = in_array($in['game'] ?? 'spia', ['lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive'], true) ? $in['game'] : 'spia';
         $rawSettings = is_array($in['settings'] ?? null) ? $in['settings'] : [];
         $settings = match ($game) {
             'lupus' => lupusSanitizeSettings($rawSettings, []),
@@ -315,6 +324,7 @@ try {
             'mimo' => mimoSanitizeSettings($rawSettings, []),
             'obbligo' => obbligoSanitizeSettings($rawSettings, []),
             'scommessa' => scommessaSanitizeSettings($rawSettings, []),
+            'quizlive' => quizliveSanitizeSettings($rawSettings, []),
             default => spiaSanitizeSettings($rawSettings, []),
         };
         $db->prepare('INSERT INTO spia_rooms (code, game, settings, created_at, updated_at) VALUES (:c, :g, :s, :t, :t)')
@@ -348,6 +358,8 @@ try {
     }
 
     // --- Everything else acts as a phone already in a room ---
+    // the limiter has its own connection: it must run before our write transaction opens
+    if (in_array($action, ['set_questions', 'load_sample'], true) && !checkRateLimit('quizlive_set', 60, 600)) spiaFail('slow_down', 429);
     $db->exec('BEGIN IMMEDIATE');
     $device = spiaDevice($db);
     $room = spiaRoom($db, (int)$device['room_id']);
@@ -371,6 +383,14 @@ try {
     }
     if ($room['game'] === 'botola') {
         $r = botolaHandle($db, $room, $device, $isHost, $in, $action);
+        if (is_string($r)) $fail($r, in_array($r, ['host_only', 'not_your_player', 'you_are_out'], true) ? 403 : 409);
+        $handled = $r === true;
+        if (!$handled && !in_array($action, ['leave', 'kick', 'host', 'take', 'player_add', 'player_remove', 'reset_scores', 'me'], true)) {
+            $fail('unknown_action');
+        }
+    }
+    if ($room['game'] === 'quizlive') {
+        $r = quizliveHandle($db, $room, $device, $isHost, $in, $action);
         if (is_string($r)) $fail($r, in_array($r, ['host_only', 'not_your_player', 'you_are_out'], true) ? 403 : 409);
         $handled = $r === true;
         if (!$handled && !in_array($action, ['leave', 'kick', 'host', 'take', 'player_add', 'player_remove', 'reset_scores', 'me'], true)) {

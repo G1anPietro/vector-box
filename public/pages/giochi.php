@@ -131,6 +131,14 @@ $GAMES = [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
+        'group' => 'friends', 'look' => 'quizlive', 'href' => 'quizlive.html', 'icon' => '../assets/quizlive/icon.svg',
+        'name' => ['it' => 'Quiz live', 'en' => 'Quiz live'],
+        'line' => ['it' => 'Scrivi le domande, mostrale su uno schermo e tutti rispondono dal telefono con il codice: più sei veloce, più punti fai.',
+                   'en' => 'Write the questions, show them on a screen and everybody answers from their phone with the code: the faster you are, the more points you score.'],
+        'who'  => ['it' => '1–20 giocatori', 'en' => '1–20 players'],
+        'how'  => ['it' => 'uno schermo per le domande, un telefono a testa', 'en' => 'one screen for the questions, one phone each'],
+    ],
+    [
         'group' => 'friends', 'look' => 'indovina', 'href' => 'indovina.html', 'icon' => '../assets/indovina/icon.svg',
         'name' => ['it' => 'Indovina cosa', 'en' => 'Guess what'],
         'line' => ['it' => 'Uno custodisce una parola segreta, gli altri la scoprono con domande sì o no. Venti domande, un solo tentativo a testa.',
@@ -351,7 +359,7 @@ $KINDS = [
 ];
 $KIND_OF = [
     'spia' => 'bluff', 'lupus' => 'bluff', 'undercover' => 'bluff', 'bugiardo' => 'bluff',
-    'nonhomai' => 'talk', 'dieci' => 'talk', 'storia' => 'talk', 'probabile' => 'talk', 'preferiresti' => 'talk', 'obbligo' => 'talk', 'bingo' => 'talk', 'nomi' => 'quiz',
+    'nonhomai' => 'talk', 'dieci' => 'talk', 'storia' => 'talk', 'probabile' => 'talk', 'preferiresti' => 'talk', 'obbligo' => 'talk', 'bingo' => 'talk', 'nomi' => 'quiz', 'quizlive' => 'quiz',
     'bomba' => 'action', 'mimo' => 'action', 'proibita' => 'action', 'scommessa' => 'action',
     'botola' => 'quiz', 'indovina' => 'quiz', 'bandiere' => 'quiz', 'inventato' => 'quiz', 'parola' => 'quiz', 'impiccato' => 'quiz',
     'cucu' => 'cards', 'desktop' => 'cards', 'solitario' => 'cards', 'blackjack' => 'cards',
