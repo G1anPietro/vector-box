@@ -34,7 +34,7 @@ nero) restano nel browser; le etichette sono in inglese come l'index. Nel menu c
 | **TERMINAL** | Riga di comando: `help` mostra tutti i comandi (elenco più sotto). |
 | **CHAT_FEED** | La chat pubblica, divisa in stanze (le schede in alto). |
 | **UPLINK** | Lascia un messaggio privato a chi gestisce il sito: arriva come notifica sul suo telefono. |
-| **POKER** | Texas Hold'em con fiches finte, contro altri giocatori e bot (serve un account). |
+| **POKER** | Non è più una finestra: il comando `poker [stanza|codice]` apre la pagina `pages/poker.php`. |
 | **TOOLS** | Spostato nella pagina `pages/strumenti.php` (il comando `tools` apre la pagina). |
 | **VAULT** | Il caveau dell'ARG: inserisci le chiavi trovate in giro per il sito. |
 | **STATUS** | Stato del server: da quanto è acceso, carico, memoria, servizi. |
@@ -117,7 +117,7 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano e ing
   a tre livelli o in due), **Impiccato** (parole italiane, 5 argomenti, serie di vittorie), **Simon** (luci e suoni).
 - **Node Breach**: trova la sequenza esadecimale nella griglia in 15 secondi.
 - **ARG Vault**: le chiavi sono nascoste in giro per il sito.
-- **Poker**: Texas Hold'em nella finestra POKER del desktop (serve un account), fino a 4 al tavolo, anche con i bot.
+- **Poker**: pagina `pages/poker.php` (nella pagina Giochi): Texas Hold'em a fiches finte, fino a 4 al tavolo; stanze pubbliche o private con codice, bot che riempiono i posti e si ritirano quando entrano persone, classifica (solo account).
   La mano migliore è scelta davvero (le cinque carte migliori su sette, kicker, scala minima A-2-3-4-5, piatto diviso
   in caso di parità); chi esce a metà mano passa il turno senza bloccare il tavolo.
 - In arrivo (non ancora in questo ramo): **Tetris** e il roguelike **Il Dungeon del Server**.
@@ -434,7 +434,7 @@ a ogni `fetch` verso il sito (il token arriva da `check_session.php`).
 | Endpoint | Chi | Richiesta |
 |---|---|---|
 | `spia.php` | tutti (telefono identificato dall'intestazione `X-Spia-Device`) | GET `?action=state` (vista di questo telefono, ogni ~2 s); POST `{action}`: `create`, `join`, `leave`, `kick`, `host`, `take`, `player_add`, `player_remove`, `settings`, `start`, `seen`, `vote_call`, `vote`, `vote_close`, `guess`, `end`, `reset_scores`; le azioni di Lupus per le stanze `game:"lupus"`; per `game:"cucu"`: `recite {ok}`, `knock`, `keep`, `swap`, `deck`, `confirm {player_id}`, `life {player_id, delta}`, `talk {player_id, dead_id}`, `admin_power {player_id}` (motore in `api/cucu_lib.php`) |
-| `poker.php` | utenti | GET `?action=state`; POST `?action=` `create_room`, `join`, `leave`, `deal`, `play` |
+| `poker.php` | utenti | GET `?action=state`; POST `?action=` `create_room` (`private=1` dà un codice casuale), `join`, `leave`, `deal`, `play`; GET `?action=rooms` (elenco pubblico) |
 | `poker_leaderboard.php` | tutti | classifica (`top`, e `me` se hai fatto l'accesso) |
 | `guestbook.php` | tutti / admin | GET: ultime frasi; POST `{action:"sign", message}` · admin `{action:"delete", id}` |
 | `visit.php` | tutti | GET `?p=/pages/…` → 204 (registro visite delle pagine statiche) |

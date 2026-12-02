@@ -21,13 +21,15 @@ test.after(() => site.stop());
 test('lobby: public rooms are listed, private ones (with a generated code) are not; an unknown code is a 404', async () => {
     assert.equal((await form(alice, 'action=create_room', { room_name: 'open-room', bot_count: '2' })).json.success, true);
     const priv = (await form(alice, 'action=create_room', { room_name: 'secret-room', bot_count: '1', private: '1' })).json;
+    assert.match(priv.room_id, /^secret-room-[0-9a-f]{6}$/);
     assert.match(priv.room_code, /^[A-Z2-9]{5}$/, 'a private room gets a random code');
     const list = (await alice.get('/api/poker.php?action=rooms')).json;
     const ids = list.rooms.map((r) => r.id);
-    assert.ok(ids.includes('open-room') && !ids.includes('secret-room'));
+    assert.ok(ids.includes('open-room') && !ids.includes(priv.room_id));
     assert.equal(list.rooms.find((r) => r.id === 'open-room').bots, 2);
     const viaCode = (await alice.get('/api/poker.php?action=state&table_id=' + priv.room_code.toLowerCase())).json;
-    assert.equal(viaCode.table.id, 'secret-room');
+    assert.equal(viaCode.table.id, priv.room_id);
+    assert.equal((await alice.get('/api/poker.php?action=state&table_id=secret-room')).status, 404, 'the name alone does not open it');
     const nope = await alice.get('/api/poker.php?action=state&table_id=NOPE99');
     assert.equal(nope.status, 404);
     assert.equal(nope.json.code, 'not_found');
@@ -70,4 +72,16 @@ test('a split pot credits every winner with a win and an equal share', async () 
     assert.deepEqual([st.ps_alice.hands_won, st.ps_alice.chips_won], [1, 150]);
     assert.deepEqual([st.ps_bob.hands_won, st.ps_bob.chips_won], [1, 150], 'the second winner is credited too, not only the first');
     assert.deepEqual([st.ps_carl.hands_won, st.ps_carl.chips_won], [0, 0]);
+});
+
+test('the poker page is served in both languages with every asset stamped, listed in the sitemap, and the desktop has no poker window any more', async () => {
+    const en = await new Client(site).get('/pages/poker.php?lang=en');
+    assert.equal(en.status, 200);
+    assert.match(en.text, /id="pk-lobby"/);
+    assert.match(en.text, /Public rooms/);
+    for (const f of ['css/poker.css', 'js/poker.js', 'js/csrf.js']) assert.match(en.text, new RegExp(`${f.replace('.', '\\.')}\\?v=\\d+`), f + ' has a stamp');
+    assert.match((await new Client(site).get('/pages/poker.php?lang=it')).text, /Stanze pubbliche/);
+    assert.match(await fetch(`${site.base}/sitemap.php`).then((r) => r.text()), /\/pages\/poker\.php/);
+    const desk = (await new Client(site).get('/desktop.php')).text;
+    assert.ok(!desk.includes('win-poker') && !desk.includes('poker-btn'));
 });

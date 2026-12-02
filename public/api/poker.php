@@ -293,7 +293,8 @@ try {
             echo json_encode(['success' => false, 'error' => 'Too many rooms created, try later.']);
             exit();
         }
-        $newRoomId = substr($newRoomId, 0, 24);
+        $newRoomId = substr($newRoomId, 0, !empty($_POST['private']) ? 17 : 24);
+        if (!empty($_POST['private']) && $newRoomId) $newRoomId .= '-' . bin2hex(random_bytes(3));   // a private room is reached by its code: its id cannot be guessed from the name
         $roomCode = substr(preg_replace('/[^A-Z0-9_\-]/', '', $roomCode), 0, 12);
         if (!$roomCode && !empty($_POST['private'])) {
             // a private room gets a random code to hand out (no 0/O/1/I: easy to read aloud)

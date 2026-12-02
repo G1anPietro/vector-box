@@ -1,313 +1,204 @@
-// public/js/poker.js
-document.addEventListener("DOMContentLoaded", () => {
-    let currentRoomTarget = 'general';
-    // Leaving the page aborts the poll in flight; don't report that as an error
-    let leavingPage = false;
-    window.addEventListener('pagehide', () => { leavingPage = true; });
-    window.addEventListener('beforeunload', () => { leavingPage = true; });
+// public/js/poker.js — the poker page (pages/poker.php): lobby, table, leaderboard. Server: api/poker.php, api/poker_leaderboard.php.
+// Every text from a user (names, room ids) goes in with textContent; csrf.js adds the token to the POSTs.
+(() => {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    if (!$('pk-lobby')) return;
+    let T = {};
+    try { T = JSON.parse($('pk-i18n').textContent); } catch (e) { /* the texts fall back to the keys */ }
+    const t = (k) => T[k] || k;
 
-    const potVal = document.getElementById('poker-pot-val');
-    const stageIndicator = document.getElementById('poker-stage-indicator');
-    const communityBox = document.getElementById('poker-community-cards');
-    const seatsGrid = document.getElementById('poker-seats-grid');
-    const winnerBanner = document.getElementById('poker-winner-banner');
-    
-    const btnJoin = document.getElementById('poker-btn-join');
-    const btnLeave = document.getElementById('poker-btn-leave');
-    const btnDeal = document.getElementById('poker-btn-deal');
-    const btnFold = document.getElementById('poker-btn-fold');
-    const btnCall = document.getElementById('poker-btn-call');
-    const btnRaise = document.getElementById('poker-btn-raise');
-    const betInput = document.getElementById('poker-bet-input');
+    let room = null;            // id of the room we are in
+    let leaving = false;        // page hidden/closing: an aborted poll is not an error
+    let busy = false;
+    let shareKey = '';
+    window.addEventListener('pagehide', () => { leaving = true; });
 
-    const btnJoinRoom = document.getElementById('poker-btn-join-room');
-    const joinRoomInput = document.getElementById('poker-join-input');
+    const el = (tag, cls, text) => {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text !== undefined) n.textContent = text;
+        return n;
+    };
+    const say = (msg) => { $('pk-msg').textContent = msg || ''; };
 
-    const btnCreateRoom = document.getElementById('poker-btn-create-room');
-    const createNameInput = document.getElementById('poker-create-name');
-    const createCodeInput = document.getElementById('poker-create-code');
-    const createBotsSelect = document.getElementById('poker-create-bots');
-
-    if (!seatsGrid) return;
-
-    // ---- Leaderboard ----------------------------------------------------------
-    const btnLeaderboard = document.getElementById('poker-btn-leaderboard');
-    const leaderboardBox = document.getElementById('poker-leaderboard');
-
-    const renderLeaderboard = (data) => {
-        leaderboardBox.replaceChildren();
-        const title = document.createElement('div');
-        title.style.cssText = 'color:#ffc800; font-weight:bold; margin-bottom:4px;';
-        title.textContent = '== ' + VBLang.t('pk_top') + ' ==';
-        leaderboardBox.appendChild(title);
-
-        const line = (cells, color) => {
-            const row = document.createElement('div');
-            row.style.cssText = 'display:grid; grid-template-columns: 2.2em 1fr 4.5em 4.5em 6em; gap:6px; padding:1px 0;';
-            if (color) row.style.color = color;
-            cells.forEach((c) => {
-                const span = document.createElement('span');
-                span.textContent = String(c);
-                span.style.overflow = 'hidden';
-                span.style.textOverflow = 'ellipsis';
-                span.style.whiteSpace = 'nowrap';
-                row.appendChild(span);
-            });
-            leaderboardBox.appendChild(row);
-        };
-
-        line(['#', VBLang.t('pk_player'), VBLang.t('pk_won'), 'WIN%', VBLang.t('pk_crwon')], 'var(--text-muted, #8ab4f8)');
-        if (!data.top.length) {
-            const empty = document.createElement('div');
-            empty.className = 'term-muted';
-            empty.textContent = VBLang.t('pk_nohands');
-            leaderboardBox.appendChild(empty);
-        }
-        data.top.forEach((r) => line([r.rank, r.username, `${r.hands_won}/${r.hands_played}`, `${r.win_rate}%`, r.chips_won]));
-        if (data.me && !data.top.some((r) => r.username === data.me.username)) {
-            line(['..', '', '', '', '']);
-            line([data.me.rank, data.me.username, `${data.me.hands_won}/${data.me.hands_played}`, `${data.me.win_rate}%`, data.me.chips_won], '#00f3ff');
-        }
-        if (data.me) {
-            const best = document.createElement('div');
-            best.className = 'term-muted';
-            best.style.marginTop = '4px';
-            best.textContent = VBLang.t('pk_biggest', { n: data.me.biggest_pot });
-            leaderboardBox.appendChild(best);
-        }
+    const api = async (action, fields) => {
+        const q = `../api/poker.php?action=${action}&table_id=${encodeURIComponent(room || 'general')}`;
+        const opts = { credentials: 'same-origin' };
+        if (fields) { opts.method = 'POST'; opts.body = new URLSearchParams(fields); }
+        const res = await fetch(q, opts);
+        let data = null;
+        try { data = await res.json(); } catch (e) { /* not JSON */ }
+        return { status: res.status, data: data || { success: false } };
     };
 
-    if (btnLeaderboard && leaderboardBox) {
-        btnLeaderboard.addEventListener('click', async () => {
-            if (!leaderboardBox.classList.contains('hidden')) {
-                leaderboardBox.classList.add('hidden');
-                return;
-            }
-            leaderboardBox.classList.remove('hidden');
-            leaderboardBox.textContent = VBLang.t('loading');
-            try {
-                const res = await fetch('api/poker_leaderboard.php', { credentials: 'same-origin' });
-                const data = await res.json();
-                if (data.success) renderLeaderboard(data);
-                else leaderboardBox.textContent = '>> ' + VBLang.t('pk_lb_fail');
-            } catch (err) {
-                leaderboardBox.textContent = '>> ' + VBLang.t('pk_lb_fail');
-            }
-        });
-    }
-
-    window.switchPokerRoom = (roomOrCode) => {
-        currentRoomTarget = roomOrCode || 'general';
-        fetchPokerState();
+    // ---- cards ---------------------------------------------------------------
+    const SUITS = { h: ['♥', 'red'], d: ['♦', 'red'], c: ['♣', 'blk'], s: ['♠', 'blk'] };
+    const card = (c) => {
+        const n = el('span', 'pk-card');
+        if (!c || c === '??') { n.classList.add('back'); n.setAttribute('aria-label', '?'); return n; }
+        const [sym, color] = SUITS[c.slice(-1).toLowerCase()] || ['?', 'blk'];
+        n.classList.add(color);
+        n.append(el('span', '', c.slice(0, -1).toUpperCase()), el('span', '', sym));
+        return n;
     };
 
-    const parseCard = (cardStr) => {
-        if (!cardStr || cardStr === '??') {
-            return { rank: '?', suitSymbol: '🂠', color: '#555555' };
-        }
-
-        const suitChar = cardStr.slice(-1).toLowerCase();
-        const rank = cardStr.slice(0, -1);
-
-        const suits = {
-            'h': { symbol: '♥', color: '#ff4444' },
-            'd': { symbol: '♦', color: '#ff4444' },
-            'c': { symbol: '♣', color: '#00f3ff' },
-            's': { symbol: '♠', color: '#00f3ff' }
-        };
-
-        const suitInfo = suits[suitChar] || { symbol: suitChar, color: 'var(--accent-color)' };
-        return { rank, suitSymbol: suitInfo.symbol, color: suitInfo.color };
-    };
-
-    const renderCard = (cardStr) => {
-        const { rank, suitSymbol, color } = parseCard(cardStr);
-
-        const span = document.createElement('span');
-        span.className = 'poker-card';
-        span.style.cssText = `
-            background: #020304;
-            border: 1px solid ${color};
-            color: ${color};
-            font-family: monospace;
-            font-size: 0.85rem;
-            font-weight: bold;
-            padding: 3px 6px;
-            border-radius: 3px;
-            display: inline-flex;
-            align-items: center;
-            gap: 2px;
-            box-shadow: 0 0 5px ${color}33;
-        `;
-
-        span.innerHTML = `<span>${rank}</span><span style="font-size: 1rem; line-height: 1;">${suitSymbol}</span>`;
-        return span;
-    };
-
-    const fetchPokerState = async () => {
+    // ---- lobby ---------------------------------------------------------------
+    const loadRooms = async () => {
+        const list = $('pk-rooms');
         try {
-            const res = await fetch(`api/poker.php?action=state&table_id=${currentRoomTarget}`);
-            const data = await res.json();
-
-            if (data.success) {
-                currentRoomTarget = data.table.id;
-                if (potVal) potVal.textContent = data.table.pot;
-                if (stageIndicator) {
-                    const codeDisplay = data.table.room_code ? ` [CODE: ${data.table.room_code}]` : '';
-                    stageIndicator.textContent = `${VBLang.t('pk_room')}: #${data.table.id}${codeDisplay} // ${VBLang.t('pk_stage')}: ${data.table.game_stage}`;
-                }
-
-                if (winnerBanner) {
-                    if (data.table.last_winner_msg) {
-                        winnerBanner.classList.remove('hidden');
-                        winnerBanner.textContent = `>> ${data.table.last_winner_msg}`;
-                    } else {
-                        winnerBanner.classList.add('hidden');
-                    }
-                }
-
-                if (communityBox) {
-                    communityBox.innerHTML = '';
-                    if (data.table.community_cards && data.table.community_cards.length > 0) {
-                        data.table.community_cards.forEach(c => communityBox.appendChild(renderCard(c)));
-                    } else {
-                        communityBox.innerHTML = '<span style="color:var(--text-muted); font-size:0.75rem;">' + VBLang.t('pk_nocards') + '</span>';
-                    }
-                }
-
-                seatsGrid.innerHTML = '';
-                if (data.players && data.players.length > 0) {
-                    data.players.forEach(p => {
-                        const isCurrentTurn = (p.seat === data.table.current_turn_seat && data.table.game_stage !== 'WAITING' && data.table.game_stage !== 'SHOWDOWN');
-                        const box = document.createElement('div');
-                        box.className = `poker-seat-box ${isCurrentTurn ? 'active-turn' : ''}`;
-                        box.style.cssText = `
-                            background: ${p.is_folded ? 'rgba(20,0,0,0.4)' : 'rgba(0, 0, 0, 0.6)'};
-                            border: 1px solid ${isCurrentTurn ? 'var(--accent-color)' : 'var(--border-color)'};
-                            padding: 8px;
-                            border-radius: 3px;
-                            opacity: ${p.is_folded ? '0.5' : '1'};
-                        `;
-
-                        box.innerHTML = `
-                            <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:0.8rem;">
-                                <span style="color:${isCurrentTurn ? 'var(--accent-color)' : '#fff'};">
-                                    <span class="pk-name"></span> ${p.is_bot ? '[BOT]' : ''} ${p.is_folded ? '<small>(' + VBLang.t('pk_folded') + ')</small>' : ''}
-                                </span>
-                                <span style="color:#ffaa00;">${Number(p.chips) || 0} CR</span>
-                            </div>
-                            <div class="card-row" style="display:flex; gap:4px; margin-top:6px;"></div>
-                        `;
-
-                        box.querySelector('.pk-name').textContent = p.username;   // names go in as text
-                        const cardRow = box.querySelector('.card-row');
-                        if (p.hole_cards && p.hole_cards.length > 0) {
-                            p.hole_cards.forEach(c => cardRow.appendChild(renderCard(c)));
-                        }
-                        seatsGrid.appendChild(box);
-                    });
-                } else {
-                    seatsGrid.innerHTML = '<div style="grid-column: span 2; text-align: center; color: var(--text-muted); padding: 20px;"></div>';
-                    seatsGrid.firstChild.textContent = '>> ' + VBLang.t('pk_empty');
-                }
-            }
-        } catch (err) {
-            if (!leavingPage && err && err.name !== 'AbortError') console.error("Poker State Fetch Error:", err);
-        }
+            const res = await fetch('../api/poker.php?action=rooms', { credentials: 'same-origin' });
+            const d = await res.json();
+            if (!d.success) return;
+            list.replaceChildren();
+            if (!d.rooms.length) list.append(el('li', 'pk-dim', t('norooms')));
+            d.rooms.forEach((r) => {
+                const li = el('li', 'pk-roomrow');
+                li.append(el('span', 'pk-roomname', '#' + r.id),
+                    el('span', 'pk-dim', `${r.humans}/${r.max_players} ${t('players')} · ${r.bots} ${t('bots')}`));
+                const b = el('button', '', t('join'));
+                b.type = 'button';
+                b.addEventListener('click', () => enter(r.id));
+                li.append(b);
+                list.append(li);
+            });
+        } catch (e) { if (!leaving) console.error(e); }
     };
 
-    if (btnJoinRoom && joinRoomInput) {
-        btnJoinRoom.addEventListener('click', () => {
-            const target = joinRoomInput.value.trim();
-            if (target) {
-                window.switchPokerRoom(target);
-                joinRoomInput.value = '';
-            }
+    const renderBoard = (d) => {
+        const box = $('pk-board');
+        box.replaceChildren();
+        const table = el('table', 'pk-lb');
+        const head = el('tr');
+        ['#', t('player'), t('won'), 'WIN%', t('crwon')].forEach((x) => head.append(el('th', '', x)));
+        table.append(head);
+        const row = (r, me) => {
+            const tr = el('tr', me ? 'me' : '');
+            [r.rank, r.username, `${r.hands_won}/${r.hands_played}`, `${r.win_rate}%`, r.chips_won].forEach((x) => tr.append(el('td', '', String(x))));
+            table.append(tr);
+        };
+        d.top.forEach((r) => row(r, d.me && r.username === d.me.username));
+        if (d.me && !d.top.some((r) => r.username === d.me.username)) row(d.me, true);
+        box.append(table);
+        if (!d.top.length) box.append(el('p', 'pk-dim', t('nohands')));
+        if (d.me) box.append(el('p', 'pk-dim', `${t('biggest')}: ${d.me.biggest_pot}`));
+        else box.append(el('p', 'pk-dim', t('guestnote')));
+    };
+    const loadBoard = async () => {
+        try {
+            const d = await (await fetch('../api/poker_leaderboard.php', { credentials: 'same-origin' })).json();
+            if (d.success) renderBoard(d); else $('pk-board').textContent = t('lbfail');
+        } catch (e) { $('pk-board').textContent = t('lbfail'); }
+    };
+
+    // ---- entering and leaving a room -----------------------------------------
+    const show = (inGame) => { $('pk-lobby').hidden = inGame; $('pk-game').hidden = !inGame; };
+    const enter = async (target) => {
+        say('');
+        room = target;
+        const st = await api('state');
+        if (!st.data.success) { room = null; say(st.status === 404 ? t('notfound') : t('fail')); return; }
+        room = st.data.table.id;
+        const j = await api('join', {});
+        if (!j.data.success && j.data.error !== 'Already seated.') {
+            // a full table is still worth watching, but sitting failed: say so
+            say(j.data.error || t('fail'));
+        }
+        shareKey = st.data.table.room_code || room;   // a private room is shared by its code, never by its id
+        history.replaceState(null, '', '?room=' + encodeURIComponent(shareKey));
+        show(true);
+        poll();
+    };
+    const exit = async () => {
+        if (room) await api('leave', {});
+        room = null;
+        history.replaceState(null, '', location.pathname);
+        show(false);
+        loadRooms(); loadBoard();
+    };
+
+    // ---- table ---------------------------------------------------------------
+    const draw = (d) => {
+        const tb = d.table, me = d.players.find((p) => p.username === d.you);
+        $('pk-title').textContent = `${t('room')} #${tb.id}` + (tb.room_code ? ` · ${t('code')}: ${tb.room_code}` : '') + ` · ${t(tb.game_stage)}`;
+        $('pk-pot').textContent = tb.pot;
+        const w = $('pk-winner');
+        w.hidden = !tb.last_winner_msg;
+        w.textContent = tb.last_winner_msg || '';
+
+        const com = $('pk-community');
+        com.replaceChildren();
+        if (tb.community_cards && tb.community_cards.length) tb.community_cards.forEach((c) => com.append(card(c)));
+        else com.append(el('span', 'pk-dim', t('nocards')));
+
+        const live = tb.game_stage !== 'WAITING' && tb.game_stage !== 'SHOWDOWN';
+        const seats = $('pk-seats');
+        seats.replaceChildren();
+        if (!d.players.length) seats.append(el('p', 'pk-dim', t('empty')));
+        d.players.forEach((p) => {
+            const turn = live && p.seat === tb.current_turn_seat && !p.is_folded;
+            const box = el('div', 'pk-seat' + (turn ? ' turn' : '') + (p.is_folded ? ' folded' : '') + (p.username === d.you ? ' mine' : ''));
+            const head = el('div', 'pk-seathead');
+            const name = el('span', 'pk-name', p.username);
+            if (p.is_bot) name.append(el('small', '', ' ' + t('bot')));
+            if (p.username === d.you) name.append(el('small', '', ' (' + t('you') + ')'));
+            if (p.is_folded) name.append(el('small', '', ' · ' + t('folded')));
+            head.append(name, el('span', 'pk-chips', String(Number(p.chips) || 0)));
+            const row = el('div', 'pk-cards');
+            (p.hole_cards || []).forEach((c) => row.append(card(c)));
+            box.append(head, row);
+            seats.append(box);
         });
-    }
 
-    if (btnCreateRoom && createNameInput) {
-        btnCreateRoom.addEventListener('click', async () => {
-            const name = createNameInput.value.trim();
-            const code = createCodeInput.value.trim();
-            const bots = createBotsSelect.value;
+        const myTurn = !!me && live && me.seat === tb.current_turn_seat && !me.is_folded;
+        $('pk-turn').textContent = !me ? '' : (myTurn ? t('yourturn') : (live ? t('waitturn') : ''));
+        ['pk-fold', 'pk-call', 'pk-raise'].forEach((id) => { $(id).disabled = !myTurn; });
+        $('pk-bet').disabled = !myTurn;
+        $('pk-deal').disabled = !me || live;
+    };
 
-            if (!name) return;
+    const poll = async () => {
+        if (!room || busy) return;
+        busy = true;
+        try {
+            const r = await api('state');
+            if (r.data.success) draw(r.data);
+            else if (r.status === 404) { room = null; show(false); }
+        } catch (e) { if (!leaving && e.name !== 'AbortError') console.error(e); }
+        busy = false;
+    };
 
-            const res = await fetch('api/poker.php?action=create_room', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: `room_name=${encodeURIComponent(name)}&room_code=${encodeURIComponent(code)}&bot_count=${bots}`
-            });
-            const data = await res.json();
+    const act = async (action, fields) => { await api(action, fields); poll(); };
+    $('pk-deal').addEventListener('click', () => act('deal', {}));
+    $('pk-fold').addEventListener('click', () => act('play', { user_action: 'fold' }));
+    $('pk-call').addEventListener('click', () => act('play', { user_action: 'call' }));
+    $('pk-raise').addEventListener('click', () => act('play', { user_action: 'raise', raise_amount: $('pk-bet').value || '40' }));
+    $('pk-leave').addEventListener('click', exit);
+    $('pk-share').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(location.origin + location.pathname + '?room=' + encodeURIComponent(shareKey)); $('pk-turn').textContent = t('copied'); } catch (e) { /* no clipboard */ }
+    });
 
-            if (data.success) {
-                createNameInput.value = '';
-                createCodeInput.value = '';
-                window.switchPokerRoom(data.room_id);
-            } else {
-                alert(data.error || VBLang.t('pk_create_fail'));
-            }
-        });
-    }
+    $('pk-join-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const v = $('pk-join-code').value.trim();
+        if (v) enter(v);
+    });
+    $('pk-create-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        say('');
+        const fields = { room_name: $('pk-create-name').value.trim(), bot_count: $('pk-create-bots').value };
+        if (!fields.room_name) return;
+        if ($('pk-create-private').checked) fields.private = '1';
+        room = null;
+        const r = await api('create_room', fields);
+        if (!r.data.success) { say(r.data.error || t('fail')); return; }
+        $('pk-create-name').value = '';
+        enter(r.data.room_code || r.data.room_id);
+    });
 
-    if (btnJoin) {
-        btnJoin.addEventListener('click', async () => {
-            const res = await fetch(`api/poker.php?action=join&table_id=${currentRoomTarget}`, { method: 'POST' });
-            const data = await res.json();
-            if (data.table_id) currentRoomTarget = data.table_id;
-            fetchPokerState();
-        });
-    }
-
-    if (btnLeave) {
-        btnLeave.addEventListener('click', async () => {
-            await fetch(`api/poker.php?action=leave&table_id=${currentRoomTarget}`, { method: 'POST' });
-            fetchPokerState();
-        });
-    }
-
-    if (btnDeal) {
-        btnDeal.addEventListener('click', async () => {
-            await fetch(`api/poker.php?action=deal&table_id=${currentRoomTarget}`, { method: 'POST' });
-            fetchPokerState();
-        });
-    }
-
-    if (btnCall) {
-        btnCall.addEventListener('click', async () => {
-            await fetch(`api/poker.php?action=play&table_id=${currentRoomTarget}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: 'user_action=call'
-            });
-            fetchPokerState();
-        });
-    }
-
-    if (btnRaise && betInput) {
-        btnRaise.addEventListener('click', async () => {
-            const amt = betInput.value || 40;
-            await fetch(`api/poker.php?action=play&table_id=${currentRoomTarget}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: `user_action=raise&raise_amount=${amt}`
-            });
-            fetchPokerState();
-        });
-    }
-
-    if (btnFold) {
-        btnFold.addEventListener('click', async () => {
-            await fetch(`api/poker.php?action=play&table_id=${currentRoomTarget}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: 'user_action=fold'
-            });
-            fetchPokerState();
-        });
-    }
-
-    setInterval(() => { if (!document.hidden) fetchPokerState(); }, 2000);   // a hidden tab does not poll (it runs bots and writes)
-    fetchPokerState();
-});
+    setInterval(() => { if (!document.hidden) poll(); }, 2000);   // a hidden tab does not poll (it runs bots and writes)
+    setInterval(() => { if (!document.hidden && !room) loadRooms(); }, 10000);
+    loadRooms(); loadBoard();
+    const wanted = new URLSearchParams(location.search).get('room');
+    if (wanted) enter(wanted);
+})();

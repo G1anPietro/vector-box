@@ -154,12 +154,3 @@ body.m-app .chat-tab-bar {
 }
 body.m-app .chat-tab-bar::-webkit-scrollbar { display: none; }
 body.m-app .chat-tab-bar > * { flex: 0 0 auto; white-space: nowrap; min-height: 40px; }
-
-/* Poker: the table-creation row wraps instead of squeezing the fields */
-body.m-app #poker-create-name,
-body.m-app #poker-create-code { flex: 1 1 110px; width: auto !important; min-width: 0; }
-body.m-app #poker-create-name { flex-basis: 140px; }
-body.m-app #win-poker div:has(> #poker-join-input),
-body.m-app #win-poker div:has(> #poker-create-name) { flex: 1 1 100% !important; flex-wrap: wrap; min-width: 0 !important; }
-body.m-app #win-poker div:has(> #poker-join-input) > *,
-body.m-app #win-poker div:has(> #poker-create-name) > * { min-height: 40px; }

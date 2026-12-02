@@ -78,8 +78,8 @@ $CARDS = [
     [
         'look' => 'os', 'href' => 'desktop.php', 'glyph' => '>_',
         'name' => ['it' => 'Sistema operativo', 'en' => 'Operating system'],
-        'line' => ['it' => 'Il desktop cyberpunk: terminale, chat, poker e finestre da spostare.',
-                   'en' => 'The cyberpunk desktop: terminal, chat, poker and windows you can move.'],
+        'line' => ['it' => 'Il desktop cyberpunk: terminale, chat e finestre da spostare.',
+                   'en' => 'The cyberpunk desktop: terminal, chat and windows you can move.'],
     ],
     [
         'look' => 'account', 'href' => $isLoggedIn ? 'pages/account.php' : 'pages/login.php', 'glyph' => '◉',

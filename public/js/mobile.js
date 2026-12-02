@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const mq = window.matchMedia('(max-width: 768px)');
     const SHORT = {
-        'win-terminal': 'TERM', 'win-chatfeed': 'CHAT', 'win-msgbox': 'UPLINK', 'win-poker': 'POKER',
+        'win-terminal': 'TERM', 'win-chatfeed': 'CHAT', 'win-msgbox': 'UPLINK',
         'win-vault': 'VAULT', 'win-status': 'STATUS', 'win-guestbook': 'WALL', 'win-dm': 'DM',
     };
     const KEY = 'm_app';

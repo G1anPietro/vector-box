@@ -181,14 +181,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 .map(match => `${parts[0]} ${match}`);
         }
 
-        // Poker Command Sub-arguments
-        if (cmdName === 'poker') {
-            const pokerArgs = ["join", "deal", "fold", "call"];
-            return pokerArgs
-                .filter(arg => arg.toLowerCase().startsWith(argPrefix))
-                .map(match => `${parts[0]} ${match}`);
-        }
-
         // Sub-commands & Presets Autocomplete
         if (cmdName === 'rice') {
             const defaultRices = [...Object.keys(window.THEMES || {}), "add"];

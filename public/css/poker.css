@@ -1,0 +1,53 @@
+/* Poker page: green felt table, white cards (red/black suits), gold chips. Shares the frame of giochi.css. */
+.pk-page h1 { font-size: clamp(40px, 9vw, 64px); }
+.pk-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; margin: 20px 0 16px; }
+.pk-panel { background: var(--dusk-2); border: 1px solid var(--plank); border-radius: 14px; padding: 16px; }
+.pk-panel h2 { font-size: 1.1rem; margin: 0 0 10px; color: #e3b448; }
+.pk-panel h2:not(:first-child) { margin-top: 18px; }
+.pk-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pk-col { display: grid; gap: 10px; }
+.pk-page input, .pk-page select { background: #0f0d14; color: var(--text); border: 1px solid var(--plank); border-radius: 8px; padding: 8px 10px; font: inherit; min-height: 40px; min-width: 0; }
+.pk-page input[type=checkbox] { min-height: 0; width: 18px; height: 18px; }
+.pk-page input:not([type=checkbox]) { flex: 1 1 140px; }
+.pk-page button { min-height: 40px; padding: 8px 14px; border-radius: 8px; border: 1px solid #e3b448; background: #2a2210; color: #f6e9d0; font: 700 1rem var(--serif); cursor: pointer; }
+.pk-page button:disabled { opacity: 0.4; cursor: default; }
+.pk-page button.pk-danger { border-color: #ff8a80; color: #ffb4ab; background: #2a1414; }
+.pk-page button.pk-ghost { background: transparent; }
+.pk-rooms { list-style: none; display: grid; gap: 8px; }
+.pk-roomrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.pk-roomname { font-weight: 800; }
+.pk-roomrow button { margin-left: auto; }
+.pk-dim { color: var(--muted); font-size: 0.9rem; }
+.pk-msg { min-height: 1.5em; margin-top: 8px; color: #ffb4ab; }
+.pk-board { overflow-x: auto; }
+.pk-lb { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.pk-lb th, .pk-lb td { text-align: left; padding: 4px 10px 4px 0; white-space: nowrap; }
+.pk-lb th { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
+.pk-lb tr.me td { color: #6fe3a0; }
+
+.pk-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 16px 0 10px; }
+.pk-bar #pk-title { flex: 1 1 200px; font-weight: 800; overflow-wrap: anywhere; }
+.pk-table { background: radial-gradient(ellipse at 50% 40%, #1a6b47, #0f4d33 72%); border: 6px solid #5a3a1c; border-radius: 120px / 70px; padding: 26px 18px 22px; text-align: center; box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45); }
+.pk-pot { color: #ffe9a8; font-size: 1.05rem; margin-bottom: 10px; }
+.pk-pot b { font: 800 1.4rem ui-monospace, monospace; }
+.pk-cards { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; min-height: 64px; align-items: center; }
+.pk-cards .pk-card, .pk-seat .pk-card { width: 44px; height: 64px; padding: 0; border: 0; border-radius: 6px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 700 1.15rem Georgia, serif; line-height: 1.1; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5); }
+.pk-card.red { color: #b71c1c; }
+.pk-card.blk { color: #16141c; }
+.pk-card.back { background: repeating-linear-gradient(45deg, #1b3a8a 0 6px, #274aa8 6px 12px); border: 3px solid #fff; }
+.pk-table .pk-dim { color: #cfe9dc; }
+.pk-winner { margin-top: 10px; padding: 6px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.35); color: #ffe9a8; font-weight: 700; }
+.pk-seats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; margin: 14px 0; }
+.pk-seat { background: #123d2a; border: 2px solid #0a3524; border-radius: 12px; padding: 10px; }
+.pk-seat.turn { border-color: #ffd54f; box-shadow: 0 0 12px rgba(255, 213, 79, 0.35); }
+.pk-seat.mine { background: #165a3c; }
+.pk-seat.folded { opacity: 0.5; }
+.pk-seathead { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-weight: 700; }
+.pk-name { overflow: hidden; text-overflow: ellipsis; }
+.pk-name small { font-weight: 400; color: #cfe9dc; }
+.pk-chips { color: #ffd54f; font-family: ui-monospace, monospace; }
+.pk-turn { min-height: 1.5em; color: #ffe9a8; font-weight: 700; margin-bottom: 8px; }
+.pk-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.pk-actions input { flex: 0 0 90px; width: 90px; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

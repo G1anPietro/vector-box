@@ -179,12 +179,12 @@ $GAMES = [
         'how'  => ['it' => 'un telefono a testa', 'en' => 'one phone each'],
     ],
     [
-        'group' => 'friends', 'look' => 'poker', 'href' => '../desktop.php', 'icon' => '♠',
+        'group' => 'friends', 'look' => 'poker', 'href' => 'poker.php', 'icon' => '♠',
         'name' => ['it' => 'Poker', 'en' => 'Poker'],
-        'line' => ['it' => 'Texas Hold’em a fiches finte, nella finestra POKER del desktop.',
-                   'en' => 'Texas Hold’em with play chips, in the POKER window of the desktop.'],
+        'line' => ['it' => 'Texas Hold’em a fiches finte: stanze con codice, bot per riempire il tavolo e classifica.',
+                   'en' => 'Texas Hold’em with play chips: rooms with a code, bots to fill the table and a leaderboard.'],
         'who'  => ['it' => 'fino a 4 al tavolo, anche con i bot', 'en' => 'up to 4 at the table, bots included'],
-        'how'  => ['it' => 'serve un account', 'en' => 'needs an account'],
+        'how'  => ['it' => 'anche da ospite; la classifica vuole un account', 'en' => 'guests welcome; the leaderboard needs an account'],
     ],
     [
         'group' => 'solo', 'look' => 'solitario', 'href' => 'blackjack.html', 'icon' => '../assets/blackjack/icon.svg',
@@ -411,8 +411,8 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
     <main class="wrap">
         <h1><?= $lang === 'it' ? 'Giochi' : 'Games' ?></h1>
         <p class="lead"><?= $lang === 'it'
-            ? 'Si gioca dal browser, senza scaricare niente e senza account (tranne il poker). Per i giochi da festa basta un telefono in mezzo al tavolo.'
-            : 'Play in the browser, nothing to install and no account needed (except poker). For the party games one phone on the table is enough.' ?></p>
+            ? 'Si gioca dal browser, senza scaricare niente e senza account. Per i giochi da festa basta un telefono in mezzo al tavolo.'
+            : 'Play in the browser, nothing to install and no account needed. For the party games one phone on the table is enough.' ?></p>
 
         <p class="lead"><a href="classifiche.php"><?= $lang === 'it' ? 'Classifiche dei giochi →' : 'Game leaderboards →' ?></a></p>
 

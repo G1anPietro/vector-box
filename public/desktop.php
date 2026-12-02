@@ -1,5 +1,5 @@
 <?php
-// public/desktop.php — the desktop: terminal, chat, poker and the other windows. The menu people land on is index.php.
+// public/desktop.php — the desktop: terminal, chat and the other windows. The menu people land on is index.php.
 require_once __DIR__ . '/includes/head.php';
 require_once __DIR__ . '/api/database.php';
 require_once __DIR__ . '/includes/home-access.php';
@@ -166,67 +166,6 @@ $canViewResume = $access['resume'];
             </div>
         </div>
 
-        <!-- 4. CYBERPUNK POKER MINIGAME CONTAINER -->
-        <div id="win-poker" class="cyber-panel draggable-window hidden" style="top: 140px; left: 240px; width: 660px; height: 500px;">
-            <div class="window-header">
-                <span>>_ CYBER_POKER // NEON_HOLDEM</span>
-                <div class="win-controls">
-                    <button class="win-btn win-btn-min" title="<?= tt('Minimize', 'Riduci') ?>">_</button>
-                    <button class="win-btn win-btn-max" title="<?= tt('Maximize', 'Ingrandisci') ?>">□</button>
-                    <button class="win-btn win-btn-close" title="<?= tt('Close', 'Chiudi') ?>">X</button>
-                </div>
-            </div>
-            <div class="window-content-inner" style="padding: 10px; display: flex; flex-direction: column; justify-content: space-between; height: calc(100% - 30px);">
-                <div style="display: flex; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; flex-wrap: wrap;">
-                    <div style="display: flex; gap: 4px; flex: 1; min-width: 220px;">
-                        <input type="text" id="poker-join-input" placeholder="<?= tt('Room/Code (e.g. general)', 'Stanza/Codice (es. general)') ?>" style="flex: 1; background: rgba(0,0,0,0.8); border: 1px solid var(--border-color); color: #fff; padding: 4px 8px; font-family: monospace; font-size: 0.75rem; outline: none;">
-                        <button id="poker-btn-join-room" type="button" class="nav-btn" style="padding: 4px 8px; font-size: 0.75rem;"><?= tt('SWITCH', 'CAMBIA') ?></button>
-                    </div>
-
-                    <div style="display: flex; gap: 4px; flex: 1; min-width: 280px;">
-                        <input type="text" id="poker-create-name" placeholder="<?= tt('New Table', 'Nuovo tavolo') ?>" style="width: 80px; background: rgba(0,0,0,0.8); border: 1px solid var(--border-color); color: #fff; padding: 4px 6px; font-family: monospace; font-size: 0.75rem; outline: none;">
-                        <input type="text" id="poker-create-code" placeholder="<?= tt('Code', 'Codice') ?>" style="width: 60px; background: rgba(0,0,0,0.8); border: 1px solid var(--border-color); color: #fff; padding: 4px 6px; font-family: monospace; font-size: 0.75rem; outline: none;">
-                        <select id="poker-create-bots" class="nav-btn" style="padding: 2px 4px; font-size: 0.75rem; background: #000;">
-                            <option value="1"><?= tt('1 Bot', '1 Bot') ?></option>
-                            <option value="2">2 Bots</option>
-                            <option value="3">3 Bots</option>
-                        </select>
-                        <button id="poker-btn-create-room" type="button" class="nav-btn" style="border-color: #00ff66; color: #00ff66; padding: 4px 8px; font-size: 0.75rem;">+ <?= tt('CREATE', 'CREA') ?></button>
-                        <button id="poker-btn-leaderboard" type="button" class="nav-btn" title="<?= tt('Leaderboard', 'Classifica') ?>" style="border-color: #ffc800; color: #ffc800; padding: 4px 8px; font-size: 0.75rem;">TOP</button>
-                    </div>
-                </div>
-
-                <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 0;">
-                    <div style="display: flex; flex-direction: column;">
-                        <span class="term-accent" style="font-weight: bold; font-size: 0.9rem;"><?= tt('POT', 'PIATTO') ?>: <span id="poker-pot-val">0</span> CR</span>
-                        <span id="poker-stage-indicator" style="font-size: 0.75rem; color: var(--text-muted);"><?= tt('STAGE: LOBBY', 'FASE: LOBBY') ?></span>
-                    </div>
-                    <div id="poker-community-cards" style="display: flex; gap: 6px;"></div>
-                </div>
-
-                <div id="poker-leaderboard" class="hidden" style="border: 1px solid #ffc800; padding: 6px 8px; margin: 6px 0; font-family: monospace; font-size: 0.78rem; max-height: 220px; overflow-y: auto;"></div>
-                <div id="poker-seats-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0; flex: 1; align-content: start;"></div>
-
-                <div id="poker-winner-banner" class="hidden" style="background: rgba(0, 255, 102, 0.15); border: 1px solid var(--accent-color); padding: 6px; text-align: center; font-size: 0.85rem; font-weight: bold; margin-bottom: 6px;"></div>
-
-                <div style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--border-color); padding-top: 6px;">
-                    <div style="display: flex; gap: 8px; align-items: center;">
-                        <span style="font-size: 0.75rem; color: var(--text-muted);"><?= tt('BET', 'PUNTATA') ?>:</span>
-                        <input type="number" id="poker-bet-input" value="40" min="10" step="10" style="width: 70px; background: rgba(0,0,0,0.8); border: 1px solid var(--border-color); color: #fff; padding: 4px; font-family: monospace; font-size: 0.85rem; outline: none;">
-                        <button id="poker-btn-raise" type="button" class="nav-btn" style="flex: 1; border-color: #ffaa00; color: #ffaa00; padding: 4px 8px; font-size: 0.75rem;"><?= tt('RAISE / BET', 'RILANCIA / PUNTA') ?></button>
-                    </div>
-
-                    <div style="display: flex; gap: 6px;">
-                        <button id="poker-btn-join" type="button" class="nav-btn" style="flex: 1; padding: 6px; font-size: 0.75rem;"><?= tt('SEAT', 'SIEDITI') ?></button>
-                        <button id="poker-btn-leave" type="button" class="nav-btn" style="flex: 1; border-color: #ff3333; color: #ff3333; padding: 6px; font-size: 0.75rem;"><?= tt('LEAVE', 'ESCI') ?></button>
-                        <button id="poker-btn-deal" type="button" class="nav-btn" style="flex: 1; border-color: #ffaa00; color: #ffaa00; padding: 6px; font-size: 0.75rem;"><?= tt('DEAL', 'DAI CARTE') ?></button>
-                        <button id="poker-btn-fold" type="button" class="nav-btn" style="flex: 1; border-color: #ff3333; color: #ff3333; padding: 6px; font-size: 0.75rem;"><?= tt('FOLD', 'PASSA') ?></button>
-                        <button id="poker-btn-call" type="button" class="nav-btn" style="flex: 1; border-color: #00f3ff; color: #00f3ff; padding: 6px; font-size: 0.75rem;"><?= tt('CALL/CHECK', 'VEDI/CHECK') ?></button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
         <!-- 6. ARG CIPHER VAULT WINDOW -->
         <div id="win-vault" class="cyber-panel draggable-window hidden" style="top: 200px; left: 320px; width: 520px; height: 320px;">
             <div class="window-header">
@@ -327,7 +266,6 @@ $canViewResume = $access['resume'];
             <button class="taskbar-btn active" id="tb-win-terminal">>_ TERMINAL</button>
             <button class="taskbar-btn active" id="tb-win-chatfeed">>_ CHAT_FEED</button>
             <button class="taskbar-btn active" id="tb-win-msgbox">>_ UPLINK</button>
-            <button class="taskbar-btn" id="tb-win-poker">>_ POKER</button>
             <button class="taskbar-btn" id="tb-win-vault">>_ VAULT</button>
             <button class="taskbar-btn" id="tb-win-status">>_ STATUS</button>
             <button class="taskbar-btn" id="tb-win-guestbook">>_ WALL</button>
