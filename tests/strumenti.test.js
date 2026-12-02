@@ -35,6 +35,43 @@ test('the old desktop window is gone and the page is on the menu and in the site
     assert.ok((await (await fetch(site.base + '/sitemap.php')).text()).includes('/pages/strumenti.php'));
 });
 
+test('?tool=<id> is a page of its own: title, description, canonical, h1, example and links to the other tools', async () => {
+    const page = async (q) => (await new Client(site).get('/pages/strumenti.php' + q)).text;
+    const tag = (html, re) => (html.match(re) || [])[1];
+    const json = await page('?tool=json&lang=it'), cron = await page('?tool=cron&lang=en');
+    assert.equal(tag(json, /<title>([^<]*)<\/title>/), 'Formattatore JSON — strumento online gratuito — vector-box');
+    assert.equal(tag(cron, /<title>([^<]*)<\/title>/), 'Cron explainer — free online tool — vector-box');
+    assert.match(json, /<link rel="canonical" href="[^"]*\/pages\/strumenti\.php\?tool=json">/);
+    assert.match(cron, /<link rel="canonical" href="[^"]*\/pages\/strumenti\.php\?tool=cron">/);
+    assert.match(cron, /<meta property="og:url" content="[^"]*\?tool=cron">/);
+    assert.notEqual(tag(json, /<meta name="description" content="([^"]*)"/), tag(cron, /<meta name="description" content="([^"]*)"/));
+    assert.match(json, /<h1>Formattatore JSON<\/h1>/);
+    assert.match(cron, /<h1>Cron explainer<\/h1>/);
+    assert.match(cron, /Example: &quot;30 2 \* \* 1-5&quot;/);
+    assert.ok(cron.includes('href="?tool=json"') && !cron.includes('href="?tool=cron"'), 'links to the other tools only');
+    assert.match(await page('?tool=dominio&lang=en'), /the domain name is sent to vector-box/);
+    for (const t of TOOLS) assert.match(await page('?tool=' + t + '&lang=it'), /<h1>[^<]+<\/h1>\s*<p>[^<]{40,}<\/p>\s*<p class="hint">Esempio/, 'explanation + example for ' + t);
+});
+
+test('an unknown ?tool= gets the generic page, without echoing the value', async () => {
+    for (const q of ['?tool=%3Cscript%3Ex', '?tool[]=json', '?tool=']) {
+        const res = await fetch(site.base + '/pages/strumenti.php' + q + '&lang=en');
+        const html = await res.text();
+        assert.equal(res.status, 200, q);
+        assert.match(html, /<title>Free online tools for developers/, q);
+        assert.match(html, /<link rel="canonical" href="[^"]*\/pages\/strumenti\.php">/, q);
+        assert.ok(!html.includes('<script>x'), q);
+    }
+});
+
+test('the sitemap lists one URL per tool, the same tools the page has', async () => {
+    const xml = await (await fetch(site.base + '/sitemap.php')).text();
+    const page = (await new Client(site).get('/pages/strumenti.php?lang=en')).text;
+    const ids = [...page.matchAll(/data-tool="([a-z]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(ids, TOOLS);
+    for (const t of ids) assert.ok(xml.includes(`/pages/strumenti.php?tool=${t}</loc>`), 'sitemap ' + t);
+});
+
 test('?lang= sends the language cookie once, not once per tt() call (50 of them made nginx answer 502 "too big header")', async () => {
     for (const lang of ['it', 'en']) {
         const res = await fetch(`${site.base}/pages/strumenti.php?lang=${lang}`);
