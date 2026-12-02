@@ -1,0 +1,26 @@
+{
+  "it": [
+    {"q": "Qual è la capitale d'Italia?", "o": ["Milano", "Roma", "Napoli", "Torino"], "r": 1},
+    {"q": "Quanti lati ha un esagono?", "o": ["5", "7", "8", "6"], "r": 3},
+    {"q": "Quale pianeta è chiamato il pianeta rosso?", "o": ["Marte", "Venere", "Giove", "Mercurio"], "r": 0},
+    {"q": "Chi ha dipinto la Gioconda?", "o": ["Michelangelo", "Raffaello", "Leonardo da Vinci", "Caravaggio"], "r": 2},
+    {"q": "Qual è l'oceano più grande della Terra?", "o": ["Atlantico", "Pacifico", "Indiano", "Artico"], "r": 1},
+    {"q": "Quanto fa 7 × 8?", "o": ["54", "48", "64", "56"], "r": 3},
+    {"q": "Qual è la formula chimica dell'acqua?", "o": ["CO2", "O2", "H2O", "NaCl"], "r": 2},
+    {"q": "In che anno l'uomo è arrivato per la prima volta sulla Luna?", "o": ["1961", "1969", "1972", "1957"], "r": 1},
+    {"q": "Qual è l'animale terrestre più veloce?", "o": ["Leone", "Cavallo", "Struzzo", "Ghepardo"], "r": 3},
+    {"q": "Quanti giorni ha un anno bisestile?", "o": ["366", "365", "364", "367"], "r": 0}
+  ],
+  "en": [
+    {"q": "What is the capital of Italy?", "o": ["Milan", "Rome", "Naples", "Turin"], "r": 1},
+    {"q": "How many sides does a hexagon have?", "o": ["5", "7", "8", "6"], "r": 3},
+    {"q": "Which planet is called the red planet?", "o": ["Mars", "Venus", "Jupiter", "Mercury"], "r": 0},
+    {"q": "Who painted the Mona Lisa?", "o": ["Michelangelo", "Raphael", "Leonardo da Vinci", "Caravaggio"], "r": 2},
+    {"q": "What is the largest ocean on Earth?", "o": ["Atlantic", "Pacific", "Indian", "Arctic"], "r": 1},
+    {"q": "What is 7 × 8?", "o": ["54", "48", "64", "56"], "r": 3},
+    {"q": "What is the chemical formula of water?", "o": ["CO2", "O2", "H2O", "NaCl"], "r": 2},
+    {"q": "In which year did humans first land on the Moon?", "o": ["1961", "1969", "1972", "1957"], "r": 1},
+    {"q": "What is the fastest land animal?", "o": ["Lion", "Horse", "Ostrich", "Cheetah"], "r": 3},
+    {"q": "How many days does a leap year have?", "o": ["366", "365", "364", "367"], "r": 0}
+  ]
+}
