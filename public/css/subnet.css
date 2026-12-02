@@ -1,0 +1,16 @@
+/* Subnetting rush (pages/subnet.html); bars, boxes and buttons come from arcade.css */
+.sn-card [hidden], .sn-last[hidden] { display: none; }   /* the display:flex below would beat the hidden attribute */
+.sn-levels { display: flex; gap: 6px; justify-content: center; margin-bottom: 10px; flex-wrap: wrap; }
+.sn-card, .sn-last { width: 100%; max-width: 520px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.sn-prompt { margin: 0 0 10px; font-size: 1.05rem; line-height: 1.45; overflow-wrap: anywhere; }
+.sn-form { display: flex; gap: 6px; flex-wrap: wrap; }
+.sn-form input { flex: 1 1 160px; min-width: 0; min-height: 44px; padding: 8px 10px; font: 1.1rem ui-monospace, monospace; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.sn-form input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sn-go { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.sn-yesno { display: flex; gap: 8px; }
+.sn-yesno button { flex: 1; min-height: 48px; font-weight: 700; }
+.sn-hint { margin: 8px 0 0; color: var(--muted); font-size: 0.8rem; min-height: 1.2em; }
+.sn-last { margin-top: 10px; border-left: 4px solid #ff5e5e; }
+.sn-last.ok { border-left-color: var(--accent); }
+.sn-last p { margin: 0 0 6px; color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+.sn-last pre { margin: 0; font: 0.8rem/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }

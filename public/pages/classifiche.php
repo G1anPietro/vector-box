@@ -13,6 +13,8 @@ $BOARDS = [
     ['snake', ['Snake', 'Snake'], 'snake.html', null],
     ['minato', ['Campo minato (tempo migliore)', 'Minesweeper (best time)'], 'minato.html',
         ['easy' => ['Facile', 'Easy'], 'medium' => ['Medio', 'Medium'], 'hard' => ['Difficile', 'Hard']]],
+    ['subnet', ['Subnetting rush', 'Subnetting rush'], 'subnet.html',
+        ['easy' => ['Facile', 'Easy'], 'medium' => ['Medio', 'Medium'], 'hard' => ['Difficile', 'Hard']]],
 ];
 $h = fn(string $s) => htmlspecialchars($s);
 $title = $it ? 'Classifiche — vector-box' : 'Leaderboards — vector-box';
@@ -24,8 +26,8 @@ $title = $it ? 'Classifiche — vector-box' : 'Leaderboards — vector-box';
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#16141c">
     <title><?= $h($title) ?></title>
-    <?= socialMeta($title, $it ? 'Le classifiche dei giochi: Tetris, 2048, Snake e Campo minato. Serve un account per entrarci.'
-                               : 'The game leaderboards: Tetris, 2048, Snake and Minesweeper. You need an account to enter.', '/pages/classifiche.php') ?>
+    <?= socialMeta($title, $it ? 'Le classifiche dei giochi: Tetris, 2048, Snake, Campo minato e Subnetting rush. Serve un account per entrarci.'
+                               : 'The game leaderboards: Tetris, 2048, Snake, Minesweeper and Subnetting rush. You need an account to enter.', '/pages/classifiche.php') ?>
     <link rel="stylesheet" href="../css/giochi.css?v=4">
     <link rel="stylesheet" href="../css/arcade-scores.css?v=<?= (int)@filemtime(__DIR__ . '/../css/arcade-scores.css') ?>">
     <script src="../js/i18n.js?v=<?= (int)@filemtime(__DIR__ . '/../js/i18n.js') ?>"></script>
