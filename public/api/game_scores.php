@@ -1,5 +1,5 @@
 <?php
-// public/api/game_scores.php — arcade leaderboards (Tetris, 2048, Snake, Minesweeper). Rules and limits: game_scores_lib.php.
+// public/api/game_scores.php — arcade leaderboards (Tetris, 2048, Snake, Minesweeper, Subnetting rush). Rules and limits: game_scores_lib.php.
 //
 // GET  ?game=tetris&variant=  -> {success, logged_in, lower, top:[{name, score, at}] (10), me:{score, rank}|null}   public
 // POST {game, variant, score, duration_ms}  login + CSRF; the server keeps only the account's best -> {success, improved, me}
@@ -46,6 +46,7 @@ try {
 
     requireLogin();
     requireCsrf();
+    if (!empty($rules['server'])) jsonFail('server_only', 'This game sends its own score', 400);
     if ($why = accountRestriction($db, $uid)) jsonFail('restricted', $why, 403);
     if (!checkRateLimit('game_scores', 30, 3600, 'u' . $uid, true, true)) jsonFail('rate_limited', 'Too many submissions, try again later', 429);
     $score = $in['score'] ?? null;

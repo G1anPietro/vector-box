@@ -36,6 +36,7 @@ $pages = [
     ['/pages/dueamila.html', 'monthly', '0.7'],
     ['/pages/memory.html', 'monthly', '0.7'],
     ['/pages/parola.html', 'monthly', '0.7'],
+    ['/pages/subnet.html', 'monthly', '0.7'],
     ['/pages/tris.html', 'monthly', '0.7'],
     ['/pages/blackjack.html', 'monthly', '0.7'],
     ['/pages/botola.html', 'monthly', '0.8'],

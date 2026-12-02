@@ -227,6 +227,14 @@ $GAMES = [
         'how'  => ['it' => 'funziona anche offline', 'en' => 'works offline too'],
     ],
     [
+        'group' => 'solo', 'look' => 'breach', 'href' => 'subnet.html', 'icon' => '../assets/subnet/icon.svg',
+        'name' => ['it' => 'Subnetting rush', 'en' => 'Subnetting rush'],
+        'line' => ['it' => '90 secondi di esercizi IPv4: rete, broadcast, host, maschere, VLSM. Ogni risposta con il calcolo spiegato.',
+                   'en' => '90 seconds of IPv4 drills: network, broadcast, hosts, masks, VLSM. Every answer with the working shown.'],
+        'who'  => ['it' => '1 giocatore', 'en' => '1 player'],
+        'how'  => ['it' => 'tastiera, classifica con account', 'en' => 'keyboard, leaderboard with an account'],
+    ],
+    [
         'group' => 'solo', 'look' => 'breach', 'href' => 'parola.html', 'icon' => '../assets/parola/icon.svg',
         'name' => ['it' => 'Parola del giorno', 'en' => 'Word of the day'],
         'line' => ['it' => 'Indovina la parola italiana di 5 lettere in 6 tentativi: una nuova ogni giorno, uguale per tutti.',
@@ -377,7 +385,7 @@ $KIND_OF = [
     'spia' => 'bluff', 'lupus' => 'bluff', 'undercover' => 'bluff', 'bugiardo' => 'bluff',
     'nonhomai' => 'talk', 'dieci' => 'talk', 'storia' => 'talk', 'probabile' => 'talk', 'preferiresti' => 'talk', 'obbligo' => 'talk', 'bingo' => 'talk', 'nomi' => 'quiz', 'quizlive' => 'quiz',
     'bomba' => 'action', 'codenames' => 'action', 'mimo' => 'action', 'proibita' => 'action', 'scommessa' => 'action',
-    'botola' => 'quiz', 'indovina' => 'quiz', 'bandiere' => 'quiz', 'inventato' => 'quiz', 'parola' => 'quiz', 'impiccato' => 'quiz', 'vuln' => 'quiz',
+    'botola' => 'quiz', 'indovina' => 'quiz', 'bandiere' => 'quiz', 'inventato' => 'quiz', 'parola' => 'quiz', 'impiccato' => 'quiz', 'vuln' => 'quiz', 'subnet' => 'quiz',
     'cucu' => 'cards', 'desktop' => 'cards', 'solitario' => 'cards', 'blackjack' => 'cards',
     'skillcheck' => 'arcade', 'simon' => 'arcade', 'snake' => 'arcade', 'tetris' => 'arcade', 'difesa' => 'arcade', 'dungeon' => 'arcade', 'hack' => 'arcade',
     'dueamila' => 'puzzle', 'minato' => 'puzzle', 'vita' => 'puzzle', 'memory' => 'puzzle', 'forza4' => 'puzzle', 'tris' => 'puzzle', 'vault' => 'puzzle',

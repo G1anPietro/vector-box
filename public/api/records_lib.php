@@ -60,6 +60,7 @@ function recordLabels(): array {
         'tetris'     => ['Tetris', 'Tetris', 'punti', 'points', ['' => ['Classifica', 'Leaderboard']]],
         'dueamila'   => ['2048', '2048', 'punti', 'points', ['' => ['Classifica', 'Leaderboard']]],
         'snake'      => ['Snake', 'Snake', 'punti', 'points', ['' => ['Classifica', 'Leaderboard']]],
+        'subnet'     => ['Subnetting rush', 'Subnetting rush', 'punti', 'points', ['easy' => ['Facile', 'Easy'], 'medium' => ['Medio', 'Medium'], 'hard' => ['Difficile', 'Hard']]],
         'minato'     => ['Campo minato', 'Minesweeper', 's', 's', ['easy' => ['Facile', 'Easy'], 'medium' => ['Medio', 'Medium'], 'hard' => ['Difficile', 'Hard']]],
     ];
 }
