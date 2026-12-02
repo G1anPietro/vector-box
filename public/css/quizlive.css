@@ -58,12 +58,13 @@ body {
 .ql-opt.o0 { --tile: #d6334f; } .ql-opt.o1 { --tile: #2f6fe0; } .ql-opt.o2 { --tile: #b57f00; } .ql-opt.o3 { --tile: #1f9a5e; }
 button.ql-opt:active { transform: translateY(3px); border-bottom-width: 2px; }
 .ql-shape { flex: none; width: 34px; text-align: center; font-size: 26px; line-height: 1; }
-.ql-opt-text { flex: 1; overflow-wrap: anywhere; }
+.ql-opt-text { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.ql-opts.reveal { flex: none; align-items: stretch; gap: 10px; }   /* undo spia.css .reveal (the role card): it stretched the tiles apart */
 .ql-opts.reveal .ql-opt { cursor: default; }
 .ql-opt.good { outline: 4px solid var(--archive); }
 .ql-opt.bad { outline: 4px solid var(--stamp); }
 .ql-opt.dim { opacity: 0.4; }
-.ql-opt-count { position: relative; flex: none; min-width: 3.2em; text-align: right; font: 800 20px/1 var(--type); }
+.ql-opt-count { position: relative; flex: none; min-width: 1.6em; text-align: right; font: 800 20px/1 var(--type); }
 .ql-wait { text-align: center; font-weight: 700; color: var(--faded); margin: 10px 0 4px; }
 .ql-verdict { text-align: center; font: 800 22px/1.2 var(--type); text-transform: uppercase; margin: 14px 0 4px; color: var(--archive); }
 .ql-verdict.hit { color: var(--stamp); }
