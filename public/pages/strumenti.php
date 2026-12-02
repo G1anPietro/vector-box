@@ -38,6 +38,44 @@ $KW = [
     'unita' => 'unità misure conversione km miglia mi celsius fahrenheit kg libbre temperature convert metrico imperial',
     'mailheader' => 'email mail posta intestazioni headers spf dkim dmarc spam received percorso',
 ];
+// id => [what it does (2-3 sentences), a usage example]: shown only on the page of one tool (?tool=<id>), where it is the h1 text.
+// Only "dominio" talks to the server (api/domain_check.php): the others never send what you type.
+$LOCAL = tt('It runs in your browser: what you type is not sent to the server.', 'Funziona nel browser: quello che scrivi non viene inviato al server.');
+$INFO = [
+    'encoder' => [tt('Encode and decode text in Base64, URL encoding, hexadecimal, ROT13, Caesar, Morse and binary, or compute its SHA-256 hash. It also draws a big ASCII banner from a word.', 'Codifica e decodifica un testo in Base64, URL encoding, esadecimale, ROT13, Cesare, Morse e binario, oppure calcolane l\'hash SHA-256. Disegna anche un grande banner ASCII partendo da una parola.') . ' ' . $LOCAL,
+        tt('Example: paste "aGVsbG8=" and decode it from Base64 to get "hello".', 'Esempio: incolla "aGVsbG8=" e decodificalo da Base64 per ottenere "hello".')],
+    'password' => [tt('Make random passwords, passphrases of common words or PINs, choosing length and character sets. The randomness comes from the browser\'s crypto API, and you also get an estimate of how hard the result is to guess.', 'Crea password casuali, frasi segrete fatte di parole comuni o PIN, scegliendo lunghezza e tipi di caratteri. La casualità viene dalla API crittografica del browser e ottieni anche una stima di quanto è difficile indovinarle.') . ' ' . $LOCAL,
+        tt('Example: ask for a 5-word passphrase to get something like "amber-crisp-otter-lunar-plank".', 'Esempio: chiedi una frase segreta di 5 parole per ottenere qualcosa come "ambra-lince-sasso-pioggia-ruota".')],
+    'jwt' => [tt('Paste a JSON Web Token to read its header and payload as formatted JSON, with the dates (exp, iat, nbf) in readable form. You can also check an HMAC signature with your secret or build a test token.', 'Incolla un JSON Web Token per leggerne header e payload come JSON formattato, con le date (exp, iat, nbf) in forma leggibile. Puoi anche verificare una firma HMAC con il tuo segreto o creare un token di prova.') . ' ' . $LOCAL,
+        tt('Example: paste the token from an "Authorization: Bearer …" header to see when it expires.', 'Esempio: incolla il token di un header "Authorization: Bearer …" per vedere quando scade.')],
+    'qr' => [tt('Make a QR code from a link, a plain text or the details of a Wi-Fi network, with your colours, and save it as an image. The code is drawn in the page.', 'Crea un codice QR da un link, da un testo o dai dati di una rete Wi-Fi, con i tuoi colori, e salvalo come immagine. Il codice viene disegnato nella pagina.') . ' ' . $LOCAL,
+        tt('Example: enter your Wi-Fi name and password and print the QR so guests can join by pointing the camera.', 'Esempio: inserisci nome e password della tua rete Wi-Fi e stampa il QR, così gli ospiti si collegano inquadrandolo.')],
+    'json' => [tt('Check whether a JSON text is valid and, if not, see the line and column of the error. You can pretty-print it, minify it, sort its keys, view it as a tree or convert simple YAML to JSON and back.', 'Controlla se un testo JSON è valido e, se non lo è, vedi riga e colonna dell\'errore. Puoi formattarlo, comprimerlo, ordinarne le chiavi, vederlo ad albero o convertire YAML semplice in JSON e viceversa.') . ' ' . $LOCAL,
+        tt('Example: paste {"a":1,} and it points at the extra comma before the brace.', 'Esempio: incolla {"a":1,} e ti indica la virgola di troppo prima della graffa.')],
+    'diff' => [tt('Paste two versions of a text to see which lines were added, removed or changed, with the changed words highlighted. You can copy the result as a unified diff.', 'Incolla due versioni di un testo per vedere quali righe sono state aggiunte, tolte o cambiate, con le parole modificate evidenziate. Puoi copiare il risultato come diff unificato.') . ' ' . $LOCAL,
+        tt('Example: compare two copies of a config file to find the one setting that differs.', 'Esempio: confronta due copie di un file di configurazione per trovare l\'unica impostazione diversa.')],
+    'regex' => [tt('Write a regular expression (JavaScript flavour) and see live what it matches in your text, with the captured groups and a preview of a replace. Each part of the pattern is explained.', 'Scrivi un\'espressione regolare (sintassi JavaScript) e guarda in tempo reale cosa trova nel tuo testo, con i gruppi catturati e un\'anteprima della sostituzione. Ogni parte del pattern viene spiegata.') . ' ' . $LOCAL,
+        tt('Example: \d{4}-\d{2}-\d{2} finds every date written as 2026-12-02.', 'Esempio: \d{4}-\d{2}-\d{2} trova ogni data scritta come 2026-12-02.')],
+    'basi' => [tt('Convert a number between binary, octal, decimal, hexadecimal and other bases up to 36, and toggle its bits one by one. It also shows two\'s complement and how a float is stored (IEEE 754).', 'Converti un numero tra binario, ottale, decimale, esadecimale e altre basi fino a 36, e cambia i suoi bit uno per uno. Mostra anche il complemento a due e come viene salvato un numero in virgola mobile (IEEE 754).') . ' ' . $LOCAL,
+        tt('Example: type 255 in decimal to read 11111111 in binary and FF in hexadecimal.', 'Esempio: scrivi 255 in decimale per leggere 11111111 in binario e FF in esadecimale.')],
+    'tempo' => [tt('Turn a Unix timestamp into a date and back, see the same moment in other time zones and count the time between two dates.', 'Trasforma un timestamp Unix in una data e viceversa, guarda lo stesso istante in altri fusi orari e conta il tempo tra due date.') . ' ' . $LOCAL,
+        tt('Example: 1700000000 is 14 November 2023, 22:13:20 UTC.', 'Esempio: 1700000000 corrisponde al 14 novembre 2023, 22:13:20 UTC.')],
+    'colori' => [tt('Write a colour in HEX, RGB, HSL or by name and get it in every other format. It also measures the contrast between two colours against the WCAG thresholds and suggests palettes.', 'Scrivi un colore in HEX, RGB, HSL o per nome e ottienilo in tutti gli altri formati. Misura anche il contrasto tra due colori rispetto alle soglie WCAG e propone delle palette.') . ' ' . $LOCAL,
+        tt('Example: #ff6347 is rgb(255, 99, 71), the CSS colour "tomato".', 'Esempio: #ff6347 è rgb(255, 99, 71), il colore CSS "tomato".')],
+    'unita' => [tt('Convert between units of length, weight, temperature, data size, speed and more, metric and imperial.', 'Converti tra unità di lunghezza, peso, temperatura, dimensione dei dati, velocità e altro, metriche e imperiali.') . ' ' . $LOCAL,
+        tt('Example: 100 °F is about 37.8 °C.', 'Esempio: 100 °F sono circa 37,8 °C.')],
+    'cron' => [tt('Paste a cron expression and read in plain words when it runs, field by field, with the list of the next run times.', 'Incolla un\'espressione cron e leggi in parole semplici quando viene eseguita, campo per campo, con l\'elenco delle prossime esecuzioni.') . ' ' . $LOCAL,
+        tt('Example: "30 2 * * 1-5" means at 02:30, Monday to Friday.', 'Esempio: "30 2 * * 1-5" significa alle 02:30, dal lunedì al venerdì.')],
+    'nginx' => [tt('Pick what your site needs (static files, PHP, reverse proxy, HTTPS redirect, headers) and get an Nginx server block to copy. Always test it with nginx -t before reloading.', 'Scegli quello che serve al tuo sito (file statici, PHP, reverse proxy, redirect a HTTPS, header) e ottieni un blocco server Nginx da copiare. Provalo sempre con nginx -t prima di ricaricare.') . ' ' . $LOCAL,
+        tt('Example: a reverse proxy from example.com to a Node app on port 3000.', 'Esempio: un reverse proxy da example.com verso un\'app Node sulla porta 3000.')],
+    'dominio' => [tt('Enter a public domain to see its DNS and mail records, when its certificate expires and which security headers the site sends, each with a short verdict. This tool needs the server: the domain name is sent to vector-box, which does the checks.', 'Inserisci un dominio pubblico per vedere i suoi record DNS e di posta, quando scade il certificato e quali header di sicurezza invia il sito, ognuno con un breve giudizio. Questo strumento usa il server: il nome del dominio viene inviato a vector-box, che fa i controlli.'),
+        tt('Example: check example.com before a launch to see whether SPF, DMARC and HSTS are in place.', 'Esempio: controlla example.com prima di un lancio per vedere se SPF, DMARC e HSTS sono a posto.')],
+    'mailheader' => [tt('Paste the full headers of an e-mail to see the servers it passed through, the delay at each hop and the SPF, DKIM and DMARC results.', 'Incolla le intestazioni complete di un\'e-mail per vedere i server da cui è passata, il ritardo a ogni passaggio e gli esiti di SPF, DKIM e DMARC.') . ' ' . $LOCAL,
+        tt('Example: in Gmail use "Show original" and paste the text to find out why a message ended up in spam.', 'Esempio: in Gmail usa "Mostra originale" e incolla il testo per capire perché un messaggio è finito nello spam.')],
+    'comandi' => [tt('Find the Linux command for a problem by describing the problem, not by knowing the command name. Each command comes with a short explanation, and risky ones are marked.', 'Trova il comando Linux per un problema descrivendo il problema, senza sapere il nome del comando. Ogni comando ha una breve spiegazione e quelli rischiosi sono segnalati.') . ' ' . $LOCAL,
+        tt('Example: search "disk full" to get du and df commands that show what is taking the space.', 'Esempio: cerca "disco pieno" per avere i comandi du e df che mostrano cosa occupa spazio.')],
+];
+$tool = is_string($_GET['tool'] ?? null) && isset($TOOLS[$_GET['tool']]) ? $_GET['tool'] : '';   // unknown id -> the generic page
 $asset = fn(string $rel) => $rel . '?v=' . filemtime(__DIR__ . '/../' . $rel);
 ?>
 <!DOCTYPE html>
@@ -46,11 +84,18 @@ $asset = fn(string $rel) => $rel . '?v=' . filemtime(__DIR__ . '/../' . $rel);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#16141c">
+    <?php if ($tool): $tn = strip_tags($TOOLS[$tool][0]); ?>
+    <title><?= htmlspecialchars($tn) ?> — <?= tt('free online tool', 'strumento online gratuito') ?> — vector-box</title>
+    <?= socialMeta($tn . ' — vector-box', strip_tags($TOOLS[$tool][1]) . ' ' . strip_tags($INFO[$tool][1]), '/pages/strumenti.php?tool=' . $tool, '/assets/og/vector-box.png', [
+        '@type' => 'WebApplication', 'name' => $tn, 'description' => strip_tags($INFO[$tool][0]), 'url' => siteUrl() . '/pages/strumenti.php?tool=' . $tool,
+        'applicationCategory' => 'DeveloperApplication', 'operatingSystem' => 'Any', 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR']]) ?>
+    <?php else: ?>
     <title><?= tt('Free online tools for developers: JSON, regex, JWT, QR, Cron, Nginx — vector-box', 'Strumenti online gratuiti per sviluppatori: JSON, regex, JWT, QR, Cron, Nginx — vector-box') ?></title>
     <?= socialMeta(tt('Free online tools for developers — vector-box', 'Strumenti online gratuiti per sviluppatori — vector-box'), tt('16 free tools that run in your browser: JSON formatter, regex tester, JWT decoder, QR code and password generators, cron explainer, Nginx config, domain check, e-mail header analyser and Linux commands by problem.', '16 strumenti gratuiti che funzionano nel browser: formattatore JSON, prova delle regex, decodifica JWT, generatori di QR e password, spiegatore di cron, configurazioni Nginx, controllo di dominio, analisi delle intestazioni e-mail e comandi Linux per problema.'), '/pages/strumenti.php', '/assets/og/vector-box.png', [
         '@graph' => array_merge([['@type' => 'WebSite', 'name' => 'vector-box', 'url' => siteUrl() . '/']],
             array_map(fn($id, $t) => ['@type' => 'WebApplication', 'name' => strip_tags($t[0]), 'description' => strip_tags($t[1]), 'url' => siteUrl() . '/pages/strumenti.php?tool=' . $id,
                 'applicationCategory' => 'DeveloperApplication', 'operatingSystem' => 'Any', 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR']], array_keys($TOOLS), $TOOLS))]) ?>
+    <?php endif; ?>
     <script src="../js/csrf.js?v=<?= APP_VERSION ?>"></script>
     <link rel="icon" href="../assets/solitario/icon.svg?v=1" type="image/svg+xml">
     <link rel="stylesheet" href="../css/giochi.css?v=4">
@@ -62,8 +107,14 @@ $asset = fn(string $rel) => $rel . '?v=' . filemtime(__DIR__ . '/../' . $rel);
 <body class="shelf-page account-page">
     <header class="top"><a class="home" href="../index.php">vector-box</a><a class="back" href="../index.php">&larr; <?= tt('Menu', 'Menu') ?></a></header>
     <main class="acc tools-wrap">
+        <?php if ($tool): ?>
+        <h1><?= $TOOLS[$tool][0] ?></h1>
+        <p><?= htmlspecialchars($INFO[$tool][0]) ?></p>
+        <p class="hint"><?= htmlspecialchars($INFO[$tool][1]) ?></p>
+        <?php else: ?>
         <h1><?= tt('Tools', 'Strumenti') ?></h1>
         <p class="hint"><?= tt('Small free tools for developers and sysadmins. They run in your browser: what you type is not sent to the server, no account needed.', 'Piccoli strumenti gratuiti per chi sviluppa e amministra server. Funzionano nel browser: quello che scrivi non viene inviato al server, senza account.') ?></p>
+        <?php endif; ?>
         <div class="tools-layout">
             <aside class="tools-side" aria-label="<?= tt('Tools', 'Strumenti') ?>">
                 <input type="search" id="tool-search" class="input" placeholder="<?= tt('Search tools…', 'Cerca uno strumento…') ?>" autocomplete="off" aria-label="<?= tt('Search tools', 'Cerca uno strumento') ?>">
@@ -84,6 +135,12 @@ $asset = fn(string $rel) => $rel . '?v=' . filemtime(__DIR__ . '/../' . $rel);
                 <?php endforeach; ?>
             </div>
         </div>
+        <?php if ($tool): ?>
+        <nav class="hint" aria-label="<?= tt('Other tools', 'Altri strumenti') ?>"><?= tt('Other tools', 'Altri strumenti') ?>:
+            <?= implode(' · ', array_map(fn($id) => '<a href="?tool=' . $id . '">' . $TOOLS[$id][0] . '</a>', array_diff(array_keys($TOOLS), [$tool]))) ?>
+            · <a href="strumenti.php"><?= tt('all tools', 'tutti gli strumenti') ?></a>
+        </nav>
+        <?php endif; ?>
     </main>
     <script src="../<?= $asset('js/strumenti.js') ?>" defer></script>
     <?php foreach ($TOOLS as $id => $_): ?><script src="../<?= $asset("js/strumenti/$id.js") ?>" defer></script>
