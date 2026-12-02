@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 71;
+const DB_SCHEMA_VERSION = 72;
 
 /**
  * Session bootstrap.
@@ -670,6 +670,15 @@ function migrateV56(PDO $db): void {
 function migrateV57(PDO $db): void {
     // "Bingo della lezione" (bingo, on the shared rooms): the whole match state as JSON (every card and its marks), like indovina_games
     $db->exec("CREATE TABLE IF NOT EXISTS bingo_games (
+        room_id INTEGER PRIMARY KEY,
+        state TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+    )");
+}
+
+function migrateV72(PDO $db): void {
+    // "Codenames" (codenames, on the shared rooms): the whole match state as JSON (the secret colour map included), like dieci_games
+    $db->exec("CREATE TABLE IF NOT EXISTS codenames_games (
         room_id INTEGER PRIMARY KEY,
         state TEXT NOT NULL,
         updated_at INTEGER NOT NULL
@@ -1574,6 +1583,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 71) {
             migrateV71($db);
+        }
+        if ($current < 72) {
+            migrateV72($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');
