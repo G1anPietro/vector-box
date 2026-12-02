@@ -48,6 +48,6 @@
 .pk-chips { color: #ffd54f; font-family: ui-monospace, monospace; }
 .pk-turn { min-height: 1.5em; color: #ffe9a8; font-weight: 700; margin-bottom: 8px; }
 .pk-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.pk-actions input { flex: 0 0 90px; width: 90px; }
+.pk-actions input[type=number] { flex: 0 0 90px; width: 90px; }   /* as specific as the .pk-page input rule above, so it wins */
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
