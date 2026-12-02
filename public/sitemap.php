@@ -55,6 +55,7 @@ $pages = [
     ['/pages/privacy.php', 'yearly', '0.2'],
     ['/pages/sicurezza.php', 'yearly', '0.2'],
     ['/pages/come-funziona.php', 'monthly', '0.6'],
+    ['/pages/cofano.php', 'monthly', '0.5'],
     ['/pages/contatti.php', 'monthly', '0.4'],
     ['/pages/chi-siamo.php', 'monthly', '0.4'],
     ['/pages/wikipedia.php', 'yearly', '0.3'],

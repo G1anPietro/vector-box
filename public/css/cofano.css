@@ -1,0 +1,8 @@
+/* public/css/cofano.css — "Under the hood" page. The frame is giochi.css (like come-funziona); the output blocks look like the .codes box of account.css. */
+.hood .term {
+    margin-top: 14px; padding: 12px; min-height: 3.2em; background: #14121a; border: 1px solid var(--plank); border-radius: 10px;
+    font: 13px/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; white-space: pre-wrap; overflow-x: auto; user-select: text; -webkit-user-select: text;
+}
+.hood button.cta { border: 0; font: inherit; font-weight: 800; cursor: pointer; min-height: 48px; }
+.hood button.cta:disabled { opacity: .6; cursor: progress; }
+.hood .msg:empty, .hood #colo:empty { display: none; }
