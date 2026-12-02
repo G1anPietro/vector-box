@@ -21,10 +21,10 @@
 .cn-clue.cn-r { border-color: var(--cn-red); }
 .cn-clue.cn-b { border-color: var(--cn-blue); }
 .cn-clue-word { text-transform: uppercase; letter-spacing: 0.04em; overflow-wrap: anywhere; }
-.cn-board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.cn-board { container-type: inline-size; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .cn-card {
-    position: relative; min-height: 64px; padding: 4px; border-radius: 6px; border: 2px solid var(--desk-line);
-    background: var(--sheet); color: var(--ink); font: inherit; font-weight: 700; font-size: clamp(10px, 3vw, 15px);
+    position: relative; min-width: 0; min-height: 64px; padding: 4px 2px; border-radius: 6px; border: 2px solid var(--desk-line);
+    background: var(--sheet); color: var(--ink); font: inherit; font-weight: 700; font-size: clamp(10px, 2.8cqi, 15px); letter-spacing: -0.04em;   /* sized to the board so a 10-letter word fits on one line */
     text-transform: uppercase; display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer;
 }
 .cn-card:disabled { cursor: default; opacity: 1; }
@@ -36,7 +36,7 @@
 .cn-card.key-r .cn-mark { color: #b0191f; } .cn-card.key-b .cn-mark { color: #0a4a99; }
 .cn-card.up-r { background: var(--cn-red); color: var(--cn-red-ink); border-color: var(--cn-red); }
 .cn-card.up-b { background: var(--cn-blue); color: var(--cn-blue-ink); border-color: var(--cn-blue); }
-.cn-card.up-n { background: var(--cn-neutral); color: var(--cn-neutral-ink); border-color: var(--cn-neutral); }
+.cn-card.up-n { background: var(--cn-neutral); color: var(--cn-neutral-ink); border-color: #a88d4f; }   /* visible on the beige result panel too */
 .cn-card.up-a { background: var(--cn-assassin); color: #fff; border-color: var(--chalk); }
 .cn-card.up .cn-word { opacity: 0.9; text-decoration: line-through; text-decoration-thickness: 1px; }
 .cn-form { display: grid; gap: 8px; }
