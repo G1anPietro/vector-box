@@ -13,6 +13,7 @@ const RECORD_RULES = [
     'memory'     => ['variants' => ['easy', 'medium', 'hard'], 'lower' => true, 'min' => 4, 'max' => 9999],
     'simon'      => ['variants' => [''], 'lower' => false, 'min' => 1, 'max' => 1000],
     'difesa'     => ['variants' => [''], 'lower' => false, 'min' => 1, 'max' => 30],
+    'vuln'       => ['variants' => ['easy', 'hard', 'mix'], 'lower' => false, 'min' => 1, 'max' => 10],
 ];
 
 /** null when the value is believable for that game and variant, else a short reason. */
@@ -55,6 +56,7 @@ function recordLabels(): array {
         'memory'     => ['Memory', 'Memory', 'mosse', 'moves', array_intersect_key($lv, array_flip(['easy', 'medium', 'hard']))],
         'simon'      => ['Simon', 'Simon', 'colori', 'colours', ['' => ['Sequenza più lunga', 'Longest sequence']]],
         'difesa'     => ['Difesa del server', 'Server defence', 'ondata', 'wave', ['' => ['Ondata raggiunta', 'Wave reached']]],
+        'vuln'       => ['Trova la vulnerabilità', 'Spot the bug', 'risposte giuste su 10', 'right answers out of 10', ['easy' => ['Facile', 'Easy'], 'hard' => ['Difficile', 'Hard'], 'mix' => ['Mix', 'Mix']]],
         'tetris'     => ['Tetris', 'Tetris', 'punti', 'points', ['' => ['Classifica', 'Leaderboard']]],
         'dueamila'   => ['2048', '2048', 'punti', 'points', ['' => ['Classifica', 'Leaderboard']]],
         'snake'      => ['Snake', 'Snake', 'punti', 'points', ['' => ['Classifica', 'Leaderboard']]],
