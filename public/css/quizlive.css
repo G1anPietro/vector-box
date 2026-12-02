@@ -1,0 +1,91 @@
+/* public/css/quizlive.css — Quiz live theme, loaded after spia.css on pages/quizlive.html only.
+ * Direction: a studio set after dark. Deep teal-black, one warm spotlight yellow, four loud answer tiles with a shape each
+ * (▲ ● ■ ◆). The "screen" view (a phone without players, meant for a TV) scales the type up. */
+:root {
+    --desk: #071a1f;
+    --desk-2: #0d2c34;
+    --desk-line: #1f5663;
+    --chalk: #eefafc;
+    --faded: #8fc0cb;
+    --paper: #0f3640;
+    --sheet: #0b2d35;
+    --paper-edge: #2a8da0;
+    --ink: #eefafc;
+    --ink-soft: rgba(238, 250, 252, 0.74);
+    --rule: rgba(238, 250, 252, 0.16);
+    --stamp: #ff5c70;
+    --archive: #46e0a0;
+    --spot: #ffd23f;
+    --type: "Arial Black", "Impact", system-ui, sans-serif;
+}
+body {
+    font-size: 17px;
+    background: radial-gradient(ellipse 70% 40% at 50% 0%, rgba(255, 210, 63, 0.14), transparent 70%), var(--desk);
+    background-attachment: fixed;
+}
+.brand, .hero h1, .panel h2, .sheet-head h2 { font-family: var(--type); letter-spacing: 0.02em; text-transform: uppercase; }
+.hero h1 { font-size: clamp(54px, 18vw, 86px); line-height: 0.95; color: var(--spot); text-shadow: 0 4px 0 #1f5663; }
+.btn.primary { background: var(--spot); color: #10252b; border-bottom-color: #b8901a; font-weight: 800; }
+.btn.primary:active:not(:disabled) { background: var(--spot); }
+.btn.primary:disabled { background: transparent; color: var(--faded); }
+:focus-visible { outline-color: var(--spot); }
+.hero::before, .card-front::before { display: none; }
+
+/* ---------- lobby: code + QR ---------- */
+.ql-join { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.ql-join-text { flex: 1 1 200px; min-width: 0; }
+.ql-code { font: 800 clamp(48px, 16vw, 84px)/1 var(--type); letter-spacing: 0.12em; color: var(--spot); }
+.ql-qr { flex: none; width: min(46vw, 190px); height: auto; border-radius: 8px; background: #fff; }
+.ql-text { width: 100%; box-sizing: border-box; min-height: 220px; padding: 10px 12px; border-radius: 8px; border: 2px solid var(--desk-line); background: var(--desk-2); color: var(--chalk); font: 15px/1.4 ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
+.ql-times { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+/* ---------- the match ---------- */
+.ql .ql-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--faded); font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; padding: 0 2px; }
+.ql-clock { display: flex; align-items: center; gap: 12px; margin: 2px 0 10px; }
+.ql-bar { flex: 1; height: 12px; border-radius: 6px; background: #03100f; overflow: hidden; border: 1px solid var(--desk-line); }
+.ql-bar-fill { height: 100%; background: linear-gradient(90deg, var(--archive), var(--spot) 60%, var(--stamp)); transform-origin: left; animation: ql-drain linear forwards; }
+@keyframes ql-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.ql-count { font: 800 26px/1 var(--type); min-width: 1.6em; text-align: right; color: var(--spot); font-variant-numeric: tabular-nums; }
+.ql-q { font-size: clamp(20px, 5.4vw, 26px); font-weight: 800; line-height: 1.25; margin: 4px 0 14px; overflow-wrap: anywhere; }
+.ql-q.small { font-size: 17px; margin-bottom: 10px; color: var(--ink-soft); }
+.ql-who { text-align: center; font-weight: 800; color: var(--spot); margin: 0 0 8px; }
+.ql-opts { display: grid; gap: 10px; }
+.ql-opt {
+    --tile: #5b3bb8; position: relative; overflow: hidden; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; text-align: left;
+    border: 0; border-bottom: 5px solid rgba(0, 0, 0, 0.35); border-radius: 10px; background: var(--tile); color: #fff;
+    font: 700 18px/1.2 system-ui, sans-serif; cursor: pointer; width: 100%; box-sizing: border-box;
+}
+.ql-opt.o0 { --tile: #d6334f; } .ql-opt.o1 { --tile: #2f6fe0; } .ql-opt.o2 { --tile: #b57f00; } .ql-opt.o3 { --tile: #1f9a5e; }
+button.ql-opt:active { transform: translateY(3px); border-bottom-width: 2px; }
+.ql-shape { flex: none; width: 34px; text-align: center; font-size: 26px; line-height: 1; }
+.ql-opt-text { flex: 1; overflow-wrap: anywhere; }
+.ql-opts.reveal .ql-opt { cursor: default; }
+.ql-opt.good { outline: 4px solid var(--archive); }
+.ql-opt.bad { outline: 4px solid var(--stamp); }
+.ql-opt.dim { opacity: 0.4; }
+.ql-opt-count { position: relative; flex: none; min-width: 3.2em; text-align: right; font: 800 20px/1 var(--type); }
+.ql-wait { text-align: center; font-weight: 700; color: var(--faded); margin: 10px 0 4px; }
+.ql-verdict { text-align: center; font: 800 22px/1.2 var(--type); text-transform: uppercase; margin: 14px 0 4px; color: var(--archive); }
+.ql-verdict.hit { color: var(--stamp); }
+.ql-rank, .ql-next { text-align: center; }
+.ql-h { margin: 14px 0 6px; }
+.ql-board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; counter-reset: ql; }
+.ql-board li { counter-increment: ql; display: flex; align-items: baseline; gap: 10px; padding: 8px 12px; border-radius: 8px; background: var(--desk-2); border: 2px solid var(--desk-line); }
+.ql-board li::before { content: counter(ql); font: 800 18px/1 var(--type); color: var(--spot); min-width: 1.4em; }
+.ql-board li.me { border-color: var(--spot); }
+.ql-board li.win { color: var(--spot); font-weight: 800; }
+.ql-board-name { flex: 1; overflow-wrap: anywhere; font-weight: 700; }
+.ql-gain { color: var(--archive); font-weight: 800; }
+.ql-host summary { cursor: pointer; font-weight: 800; }
+
+/* the screen view: bigger, two columns of answers on a wide display */
+@media (min-width: 900px) {
+    .ql.screen { max-width: 1100px; margin: 0 auto; }
+    .ql.screen .ql-q { font-size: clamp(30px, 4vw, 52px); text-align: center; }
+    .ql.screen .ql-opts { grid-template-columns: 1fr 1fr; }
+    .ql.screen .ql-opt { min-height: 110px; font-size: clamp(20px, 2.4vw, 32px); }
+    .ql.screen .ql-shape { font-size: 40px; width: 50px; }
+    .ql.screen .ql-count { font-size: 48px; }
+    .ql.screen .ql-board li { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .ql-bar-fill { animation-duration: 0.001s !important; } button.ql-opt:active { transform: none; } }

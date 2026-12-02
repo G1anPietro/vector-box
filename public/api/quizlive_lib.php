@@ -251,7 +251,7 @@ function quizliveView(PDO $db, array $room, array $device, bool $adminSession): 
         'rules' => $g['rules'], 'order' => $g['order'], 'board' => $board,
         'answered' => array_map('intval', array_keys($g['answers'])),
         'q' => $q,
-        'reveal' => $open ? null : $g['reveal'],
+        'reveal' => $open || !$g['reveal'] ? null : array_merge($g['reveal'], ['answers' => (object)$g['reveal']['answers'], 'gains' => (object)$g['reveal']['gains']]),   // {} not [] when empty
         'next_left' => $g['phase'] === 'reveal' ? max(0, round($g['next_at'] - $now, 1)) : null,
         'result' => $g['result'], 'me' => $me,
         'set' => $view['is_host'] && $g['status'] !== 'play' ? $g['qs'] : null,   // the host wrote it: only the host reads it back to edit
