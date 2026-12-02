@@ -94,7 +94,18 @@
         });
     }
 
-    const api = { DECKS, newShoe, value, isBlackjack, start, hit, stand, double, split, canHit, canDouble, canSplit, finish, worth };
+    /** A round saved mid-play (localStorage, JSON) back as a playable round, or null when it is not one: the page restores it after a reload,
+     *  so a phone that reloads the tab in the background does not lose the hand (its bet was already taken). */
+    function resume(o) {
+        const okCard = (c) => c && Number.isInteger(c.r) && c.r >= 1 && c.r <= 13 && SUITS.includes(c.s);
+        const okCards = (a) => Array.isArray(a) && a.every(okCard);
+        if (!o || o.phase !== 'player' || !okCards(o.shoe) || !okCards(o.dealer) || o.dealer.length !== 2 || !Array.isArray(o.hands)
+            || o.hands.length < 1 || o.hands.length > 2 || !o.hands.every((h) => h && okCards(h.cards) && h.cards.length >= 2 && Number.isFinite(h.bet) && h.bet > 0)
+            || !Number.isInteger(o.active) || !o.hands[o.active] || o.hands[o.active].done) return null;
+        return { shoe: o.shoe, dealer: o.dealer, hands: o.hands, active: o.active, phase: 'player', results: null, hidden: true };
+    }
+
+    const api = { DECKS, newShoe, value, isBlackjack, start, hit, stand, double, split, canHit, canDouble, canSplit, finish, worth, resume };
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     root.Blackjack = api;
 
@@ -124,8 +135,9 @@
         const KEY = 'vb_blackjack', START = 1000, BETS = [10, 20, 50, 100];
         const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
         let chips = Number.isFinite(saved.chips) ? saved.chips : START, best = Number.isFinite(saved.best) ? saved.best : START;
-        let stake = 0, shoe = newShoe(), r = null, last = null;
-        const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ chips, best })); } catch (e) { /* private mode */ } };
+        let r = resume(saved.round), stake = Number.isFinite(saved.stake) ? saved.stake : 0, shoe = r ? r.shoe : newShoe(), last = null;
+        // the round in play is saved too: its bet is already off the chips, and a reload (phones do it to background tabs) used to drop it with the moves
+        const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ chips, best, stake, round: r && r.phase === 'player' ? r : null })); } catch (e) { /* private mode */ } };
         const T = (k, v) => VBLang.t(k, v);
         const rankName = (n) => ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' }[n] || String(n));
         const SYM = { h: '♥', d: '♦', c: '♣', s: '♠' };
@@ -183,7 +195,7 @@
             stake = Math.min(stake, chips);
             if (chips < BETS[0]) { stake = 0; msg('m_broke'); }
         }
-        function after() { paint(); if (r.phase === 'done') settle(); else msg('m_play'); paint(); }
+        function after() { paint(); if (r.phase === 'done') settle(); else msg('m_play'); persist(); paint(); }
 
         function deal() {
             if (stake <= 0 || stake > chips) return;
@@ -202,6 +214,7 @@
         $('bj-split').addEventListener('click', () => { const extra = hand(r).bet; if (split(r, chips)) { chips -= extra; persist(); VBFx.play('click'); after(); } });
         $('bj-new').addEventListener('click', () => { chips = START; stake = 0; r = null; persist(); msg('m_bet'); paint(); });
         window.addEventListener('vb-lang', () => { paint(); if (last) msg(last[0], last[1]); });
+        if (r) { msg('m_play'); paint(); return; }
         if (chips < BETS[0]) { chips = START; persist(); }
         msg('m_bet'); paint();
     });

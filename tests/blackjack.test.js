@@ -108,6 +108,26 @@ test('random play: payouts stay in the allowed set and the round always ends', (
     }
 });
 
+test('a reload mid-hand: the round saved as JSON comes back playable (the moves stay), anything else is refused', () => {
+    // bug: only the chips were saved (with the bet already taken), so a reload during a hand showed the betting bar and the moves were gone
+    let r = B.start(shoeOf(8, 10, 8, 7, 3, 2, 10, 10), 10);
+    B.split(r, 10);
+    const back = B.resume(JSON.parse(JSON.stringify(r)));
+    assert.ok(back, 'a split round in play resumes');
+    assert.deepEqual([back.phase, back.active, back.hands.length, back.hidden, B.canHit(back)], ['player', 0, 2, true, true]);
+    B.stand(back); B.hit(back); B.stand(back);
+    assert.equal(back.phase, 'done'); assert.equal(back.results.length, 2);
+    r = B.start(shoeOf(10, 9, 6, 7, 5, 10), 20);
+    const one = B.resume(JSON.parse(JSON.stringify(r)));
+    assert.equal(B.double(one, 20), true); assert.equal(one.phase, 'done');
+    for (const bad of [null, {}, 'x', { ...r, phase: 'done' }, { ...r, active: 3 }, { ...r, shoe: [{ r: 99, s: 'h' }] }, { ...r, hands: [] }, { ...r, dealer: [r.dealer[0]] }, { ...r, hands: [{ ...r.hands[0], bet: 'x' }] }]) {
+        assert.equal(B.resume(bad), null);
+    }
+    const page = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'blackjack.js'), 'utf8');
+    assert.match(page, /round: r && r\.phase === 'player' \? r : null/, 'the page saves the round in play');
+    assert.match(page, /let r = resume\(saved\.round\)/, 'and restores it on load');
+});
+
 test('the page is wired like the other small games: English page, sound toggle, no inline script, listed and in the sitemap', () => {
     const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'pages', 'blackjack.html'), 'utf8');
     assert.match(html, /<html lang="en"/); assert.ok(html.includes('<span id="fx-toggle"></span>'));
