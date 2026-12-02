@@ -172,6 +172,7 @@ $title = $lang === 'it' ? 'vector-box — giochi, appunti e un desktop cyberpunk
         <a href="pages/chi-siamo.php"><?= $lang === 'it' ? 'Chi siamo' : 'About' ?></a>
         <a href="pages/contatti.php"><?= $lang === 'it' ? 'Contatti' : 'Contact' ?></a>
         <a href="pages/sicurezza.php"><?= $lang === 'it' ? 'Sicurezza' : 'Security' ?></a>
+        <a href="pages/cofano.php"><?= $lang === 'it' ? 'Sotto il cofano' : 'Under the hood' ?></a>
         <a href="https://github.com/G1anPietro/vector-box" rel="noopener"><?= $lang === 'it' ? 'Codice sorgente' : 'Source code' ?></a>
     </footer>
 </body>
