@@ -4,7 +4,7 @@
 require_once __DIR__ . '/../includes/head.php';
 require_once __DIR__ . '/../api/helpers.php';
 
-$GROUPS = ['code' => tt('Encoding and security', 'Codifica e sicurezza'), 'dev' => tt('Development', 'Sviluppo'), 'conv' => tt('Converters', 'Convertitori'), 'srv' => tt('Servers and network', 'Server e rete')];
+$GROUPS = ['code' => tt('Encoding and security', 'Codifica e sicurezza'), 'dev' => tt('Development', 'Sviluppo'), 'conv' => tt('Converters', 'Convertitori'), 'srv' => tt('Servers and network', 'Server e rete'), 'make' => tt('Make and print', 'Crea e stampa')];
 // id => [name, one-line help, group]
 $TOOLS = [
     'encoder' => [tt('Encoder and converter', 'Codifica e conversione'), tt('Base64, URL, hex, SHA-256, ROT13, Caesar, Morse, binary and an ASCII banner. Runs in your browser.', 'Base64, URL, esadecimale, SHA-256, ROT13, Cesare, Morse, binario e un banner ASCII. Funziona nel tuo browser.'), 'code'],
@@ -24,6 +24,7 @@ $TOOLS = [
     'mailheader' => [tt('E-mail header analyser', 'Analisi delle intestazioni e-mail'), tt('Paste the headers of a message: path, delays, SPF, DKIM and DMARC results.', 'Incolla le intestazioni di un messaggio: percorso, ritardi ed esiti di SPF, DKIM e DMARC.'), 'srv'],
     'viaggio' => [tt('Your packet\'s journey', 'Il viaggio del tuo pacchetto'), tt('Follow your own request from your device to Cloudflare and to a home server in Italy, with real timings.', 'Segui la tua richiesta dal tuo dispositivo a Cloudflare e a un server di casa in Italia, con i tempi veri.'), 'srv'],
     'comandi' => [tt('Linux commands by problem', 'Comandi Linux per problema'), tt('Search by what is wrong ("the disk is full"), not by the name of the command.', 'Cerca per problema ("il disco è pieno"), non per nome del comando.'), 'srv'],
+    'biglietto' => [tt('Business card maker', 'Biglietto da visita'), tt('A neon business card with a QR code on the back, to print at true size or save as PNG.', 'Un biglietto da visita neon con il codice QR sul retro, da stampare in misura reale o salvare in PNG.'), 'make'],
 ];
 // extra search words (both languages), only used by the search box
 $KW = [
@@ -38,6 +39,7 @@ $KW = [
     'colori' => 'colore color colour hex rgb hsl oklch contrasto contrast palette accessibilità daltonismo',
     'unita' => 'unità misure conversione km miglia mi celsius fahrenheit kg libbre temperature convert metrico imperial',
     'viaggio' => 'pacchetto packet viaggio journey percorso path ping latenza latency ttfb dns tls cloudflare rete network traceroute http3 quic',
+    'biglietto' => 'business card biglietto visita contatti contacts stampa print qr vcard cyberpunk neon a4',
     'mailheader' => 'email mail posta intestazioni headers spf dkim dmarc spam received percorso',
 ];
 // id => [what it does (2-3 sentences), a usage example]: shown only on the page of one tool (?tool=<id>), where it is the h1 text.
@@ -78,6 +80,8 @@ $INFO = [
         tt('Example: from Germany you will often pass through Cloudflare in Frankfurt, then reach Italy in a few dozen milliseconds.', 'Esempio: dalla Germania passerai spesso da Cloudflare a Francoforte, poi arriverai in Italia in qualche decina di millisecondi.')],
     'comandi' => [tt('Find the Linux command for a problem by describing the problem, not by knowing the command name. Each command comes with a short explanation, and risky ones are marked.', 'Trova il comando Linux per un problema descrivendo il problema, senza sapere il nome del comando. Ogni comando ha una breve spiegazione e quelli rischiosi sono segnalati.') . ' ' . $LOCAL,
         tt('Example: search "disk full" to get du and df commands that show what is taking the space.', 'Esempio: cerca "disco pieno" per avere i comandi du e df che mostrano cosa occupa spazio.')],
+    'biglietto' => [tt('Type your name, a role and up to four contact lines and see the card change as you type, in one of four styles: three neon ones and a black-and-white one that prints well. The back carries a big QR code with your link. Print one card at its true size (85 × 55 mm) or an A4 sheet of ten with crop marks, or save each side as a 600 dpi PNG.', 'Scrivi il nome, un ruolo e fino a quattro righe di contatti e guarda il biglietto cambiare mentre scrivi, in uno di quattro stili: tre neon e uno in bianco e nero che si stampa bene. Sul retro c\'è un grande codice QR con il tuo link. Stampa un biglietto in misura reale (85 × 55 mm) o un foglio A4 da dieci con i segni di taglio, oppure salva ogni lato come PNG a 600 dpi.') . ' ' . $LOCAL,
+        tt('Example: write "Computer science student" and your site, choose Black and white and print the A4 sheet on thick paper.', 'Esempio: scrivi "Studente di informatica" e il tuo sito, scegli Bianco e nero e stampa il foglio A4 su carta spessa.')],
 ];
 $tool = is_string($_GET['tool'] ?? null) && isset($TOOLS[$_GET['tool']]) ? $_GET['tool'] : '';   // unknown id -> the generic page
 $asset = fn(string $rel) => $rel . '?v=' . filemtime(__DIR__ . '/../' . $rel);
@@ -95,7 +99,7 @@ $asset = fn(string $rel) => $rel . '?v=' . filemtime(__DIR__ . '/../' . $rel);
         'applicationCategory' => 'DeveloperApplication', 'operatingSystem' => 'Any', 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR']]) ?>
     <?php else: ?>
     <title><?= tt('Free online tools for developers: JSON, regex, JWT, QR, Cron, Nginx — vector-box', 'Strumenti online gratuiti per sviluppatori: JSON, regex, JWT, QR, Cron, Nginx — vector-box') ?></title>
-    <?= socialMeta(tt('Free online tools for developers — vector-box', 'Strumenti online gratuiti per sviluppatori — vector-box'), tt('17 free tools that run in your browser: JSON formatter, regex tester, JWT decoder, QR code and password generators, cron explainer, Nginx config, domain check, e-mail header analyser, Linux commands by problem and your packet\'s journey.', '17 strumenti gratuiti che funzionano nel browser: formattatore JSON, prova delle regex, decodifica JWT, generatori di QR e password, spiegatore di cron, configurazioni Nginx, controllo di dominio, analisi delle intestazioni e-mail, comandi Linux per problema e il viaggio del tuo pacchetto.'), '/pages/strumenti.php', '/assets/og/vector-box.png', [
+    <?= socialMeta(tt('Free online tools for developers — vector-box', 'Strumenti online gratuiti per sviluppatori — vector-box'), tt('18 free tools that run in your browser: JSON formatter, regex tester, JWT decoder, QR code, business card and password generators, cron explainer, Nginx config, domain check, e-mail header analyser, Linux commands by problem and your packet\'s journey.', '18 strumenti gratuiti che funzionano nel browser: formattatore JSON, prova delle regex, decodifica JWT, generatori di QR, biglietti da visita e password, spiegatore di cron, configurazioni Nginx, controllo di dominio, analisi delle intestazioni e-mail, comandi Linux per problema e il viaggio del tuo pacchetto.'), '/pages/strumenti.php', '/assets/og/vector-box.png', [
         '@graph' => array_merge([['@type' => 'WebSite', 'name' => 'vector-box', 'url' => siteUrl() . '/']],
             array_map(fn($id, $t) => ['@type' => 'WebApplication', 'name' => strip_tags($t[0]), 'description' => strip_tags($t[1]), 'url' => siteUrl() . '/pages/strumenti.php?tool=' . $id,
                 'applicationCategory' => 'DeveloperApplication', 'operatingSystem' => 'Any', 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR']], array_keys($TOOLS), $TOOLS))]) ?>

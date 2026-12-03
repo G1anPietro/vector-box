@@ -1,0 +1,39 @@
+/* css/strumenti/biglietto.css — business card maker. Uses .input/.btn/.hint from account.css. The print part prints only #bc-print, on A4 at true size. */
+#tool-biglietto [hidden] { display: none !important; }   /* .btn sets display, which would beat the hidden attribute */
+#tool-biglietto .bc-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: 'form cards' 'form out'; gap: 0 20px; align-items: start; }
+#tool-biglietto .bc-form { grid-area: form; }
+#tool-biglietto .bc-preview { grid-area: cards; }
+#tool-biglietto .bc-out { grid-area: out; }
+#tool-biglietto .bc-field { margin: 10px 0; }
+#tool-biglietto .bc-field > label, #tool-biglietto legend { display: block; margin-bottom: 4px; padding: 0; color: var(--muted); font-weight: 700; }
+#tool-biglietto fieldset { margin: 10px 0; padding: 0; border: 0; min-width: 0; }
+#tool-biglietto .bc-contacts { display: grid; gap: 6px; }
+#tool-biglietto .bc-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+#tool-biglietto .bc-theme { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 10px; border: 1px solid var(--plank); border-radius: 10px; cursor: pointer; }
+#tool-biglietto .bc-theme:has(input:checked) { border-color: var(--link); color: var(--link); }
+#tool-biglietto .bc-theme input { accent-color: var(--link); margin: 0; }
+#tool-biglietto .bc-swatch { width: 22px; height: 14px; border: 2px solid; border-radius: 3px; flex: none; }
+#tool-biglietto .bc-preview figure { margin: 0 0 12px; }
+#tool-biglietto .bc-canvas { display: block; width: 100%; max-width: 480px; height: auto; aspect-ratio: 85 / 55; border-radius: 6px; box-shadow: 0 6px 22px rgba(0, 0, 0, .45); }
+#tool-biglietto figcaption { margin-top: 4px; color: var(--muted); font-size: .85rem; }
+#tool-biglietto .bc-qrinfo { margin: 4px 0; }
+#tool-biglietto .bc-qrtext { display: block; padding: 8px 10px; border: 1px solid var(--plank); border-radius: 10px; background: var(--dusk-2); color: var(--text); font: 13px/1.4 ui-monospace, monospace; overflow-wrap: anywhere; max-height: 120px; overflow: auto; }
+#tool-biglietto .bc-qrtext:empty { display: none; }
+#tool-biglietto .bc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+#tool-biglietto .bc-actions .btn { min-height: 44px; }
+#tool-biglietto .bc-print-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 12px; }
+/* narrow: the cards on top so they stay near the fields while typing, the buttons after the fields */
+@media (max-width: 900px) { #tool-biglietto .bc-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'cards' 'form' 'out'; } }
+
+#bc-print { display: none; }
+@page bcard { size: A4 portrait; margin: 0; }
+@media print {
+    body.bc-printing { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+    body.bc-printing > :not(#bc-print) { display: none !important; }
+    body.bc-printing #bc-print { display: block; }
+    #bc-print .bc-page { page: bcard; position: relative; width: 210mm; height: 297mm; overflow: hidden; break-after: page; }
+    #bc-print .bc-page:last-child { break-after: auto; }
+    #bc-print img { position: absolute; width: 85mm; height: 55mm; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    #bc-print .bc-marks { position: absolute; inset: 0; width: 210mm; height: 297mm; }
+    #bc-print .bc-marks line { stroke: #000; stroke-width: .2; }
+}
