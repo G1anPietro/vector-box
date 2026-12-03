@@ -296,6 +296,7 @@ vocale volante vortice zafferano zampogna zefiro zenit zigomo zodiaco zuppa
 
     const api = { randInt, shuffle, cryptoRng, charsets, generate, passphrase, pin, bitsCharacters, bitsPassphrase, bitsPin, label, crackSeconds, duration, check, WORDS_EN, WORDS_IT, COMMON, GUESSES_PER_SECOND, SETS };
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
+    window.VBPassword = api;   // crack.js ("How long to crack it?") reuses the word lists and the passphrase maker
 
     // ---- UI
     const root = document.getElementById('tool-password');
@@ -307,7 +308,7 @@ vocale volante vortice zafferano zampogna zefiro zenit zigomo zodiaco zuppa
         digitsN: 'Numero di cifre', count: 'Quante generarne (1-20)', gen: 'Genera', copy: 'Copia', copied: 'Copiato', entropy: (b) => 'Entropia: circa ' + b + ' bit', crack: (t, r) => 'Tempo medio per indovinarla: ' + t + ' (a ' + r + ' tentativi al secondo, attacco offline con hash veloce)',
         err: { 'no-sets': 'Scegli almeno un gruppo di caratteri.', length: 'Lunghezza troppo corta per i gruppi scelti.', words: 'Numero di parole non valido.' },
         lab: { veryWeak: 'Molto debole', weak: 'Debole', fair: 'Discreta', strong: 'Forte', veryStrong: 'Molto forte' },
-        checkT: 'Controlla la tua password', checkHint: 'La password che scrivi qui viene valutata solo nel tuo browser: non viene inviata, salvata o registrata da nessuna parte.', pwIn: 'La tua password', show: 'Mostra',
+        checkT: 'Controlla la tua password', checkHint: 'La password che scrivi qui viene valutata solo nel tuo browser: non viene inviata, salvata o registrata da nessuna parte.', more: 'Spiegazione completa, attacco per attacco, con la linea del tempo cosmica: ', moreLink: 'Quanto ci mettono a romperla?', pwIn: 'La tua password', show: 'Mostra',
         notes: { empty: 'Scrivi una password per valutarla.', common: 'È una password molto comune: viene provata per prima da chi attacca.', repeat: 'Contiene ripetizioni, che aggiungono poca sicurezza.', sequence: 'Contiene sequenze (abc, 1234) facili da indovinare.', walk: 'Contiene una sequenza di tasti vicini sulla tastiera (qwerty…).', short: 'Meno di 8 caratteri: troppo corta.', oneclass: 'Un solo tipo di carattere: meglio allungarla o mescolare i tipi.' },
         words2: (n) => 'Lista di ' + n + ' parole italiane', note: 'Le password generate non vengono inviate né salvate: nascono nel tuo browser con il generatore casuale del sistema (crypto.getRandomValues). Le stime sono indicative.', out: 'Password generate', mode2: 'Lunghezza'
     } : {
@@ -316,7 +317,7 @@ vocale volante vortice zafferano zampogna zefiro zenit zigomo zodiaco zuppa
         digitsN: 'Number of digits', count: 'How many to generate (1-20)', gen: 'Generate', copy: 'Copy', copied: 'Copied', entropy: (b) => 'Entropy: about ' + b + ' bits', crack: (t, r) => 'Average time to guess it: ' + t + ' (at ' + r + ' guesses per second, offline attack on a fast hash)',
         err: { 'no-sets': 'Choose at least one character group.', length: 'Length too short for the chosen groups.', words: 'Invalid number of words.' },
         lab: { veryWeak: 'Very weak', weak: 'Weak', fair: 'Fair', strong: 'Strong', veryStrong: 'Very strong' },
-        checkT: 'Check your own password', checkHint: 'The password you type here is judged only inside your browser: it is never sent, stored or logged anywhere.', pwIn: 'Your password', show: 'Show',
+        checkT: 'Check your own password', checkHint: 'The password you type here is judged only inside your browser: it is never sent, stored or logged anywhere.', more: 'The full explanation, attacker by attacker, with the cosmic timeline: ', moreLink: 'How long to crack it?', pwIn: 'Your password', show: 'Show',
         notes: { empty: 'Type a password to rate it.', common: 'This is a very common password: attackers try it first.', repeat: 'It has repetitions, which add little security.', sequence: 'It has sequences (abc, 1234) that are easy to guess.', walk: 'It has a run of neighbouring keys (qwerty…).', short: 'Fewer than 8 characters: too short.', oneclass: 'Only one kind of character: make it longer or mix kinds.' },
         words2: (n) => 'List of ' + n + ' English words', note: 'Generated passwords are never sent or stored: they are made in your browser with the system random generator (crypto.getRandomValues). Estimates are indicative.', out: 'Generated passwords', mode2: 'Length'
     };
@@ -390,6 +391,7 @@ vocale volante vortice zafferano zampogna zefiro zenit zigomo zodiaco zuppa
     }
     pwIn.addEventListener('input', runCheck); cShow.addEventListener('input', runCheck);
     root.append(field(T.mode, modeSel), pChars, pPhrase, pPin, field(T.count, countN), gBtn, msg, el('h3', { className: 'pw-h', textContent: T.out }), list, info, el('p', { className: 'hint', textContent: T.note }),
-        el('h3', { className: 'pw-h', textContent: T.checkT }), el('p', { className: 'hint', textContent: T.checkHint }), field(T.pwIn, pwIn), lShow, res);
+        el('h3', { className: 'pw-h', textContent: T.checkT }), el('p', { className: 'hint', textContent: T.checkHint }), field(T.pwIn, pwIn), lShow, res,
+        el('p', { className: 'hint' }, [document.createTextNode(T.more), el('a', { href: '?tool=crack', textContent: T.moreLink })]));
     run(); runCheck();
 })();

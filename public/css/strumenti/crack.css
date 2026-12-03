@@ -1,0 +1,67 @@
+/* css/strumenti/crack.css — "How long to crack it?": input, verdict, the pieces an attacker sees, the attackers table and the vertical cosmic timeline. Colours from giochi.css/account.css. */
+#tool-crack .ck-privacy { margin: 0 0 14px; padding: 10px 12px; border-left: 3px solid #7fd18b; background: var(--dusk); border-radius: 0 8px 8px 0; font-size: 15px; }
+#tool-crack .ck-label { display: block; margin-bottom: 4px; color: var(--muted); font-weight: 700; }
+#tool-crack .ck-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 8px; }
+#tool-crack .ck-in { flex: 1 1 260px; min-width: 0; font: 700 18px/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+#tool-crack .ck-show { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
+#tool-crack .ck-show input { width: 20px; height: 20px; accent-color: var(--link); }
+#tool-crack .ck-gen-note { margin: 0 0 8px; }
+#tool-crack .ck-h { margin: 24px 0 8px; font-size: 17px; }
+#tool-crack .ck-h[hidden], #tool-crack .ck-why[hidden], #tool-crack .ck-scen[hidden] { display: none; }
+
+#tool-crack .ck-sum { margin-top: 14px; }
+#tool-crack .ck-verdict { margin: 0; font-size: 26px; font-weight: 800; }
+#tool-crack .ck-guesses { margin: 2px 0 8px; font: 700 16px/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+#tool-crack .ck-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+#tool-crack .ck-veryWeak { color: #ff6b5b; }
+#tool-crack .ck-weak { color: #ff9a4d; }
+#tool-crack .ck-fair { color: #e6c84a; }
+#tool-crack .ck-strong, #tool-crack .ck-veryStrong { color: #5fd38d; }
+
+/* the password cut into the pieces the estimate found */
+#tool-crack .ck-strip { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 10px; }
+#tool-crack .ck-piece { padding: 3px 8px; border-radius: 6px; border: 1px solid var(--plank); border-bottom-width: 3px; font: 700 16px/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+#tool-crack .ck-p-dict { border-bottom-color: #ff6b5b; }
+#tool-crack .ck-p-spatial, #tool-crack .ck-p-sequence, #tool-crack .ck-p-repeat { border-bottom-color: #ff9a4d; }
+#tool-crack .ck-p-year, #tool-crack .ck-p-date { border-bottom-color: #e6c84a; }
+#tool-crack .ck-p-brute { border-bottom-color: #5fd38d; }
+#tool-crack .ck-list { margin: 0; padding-left: 20px; }
+#tool-crack .ck-list li, #tool-crack .ck-tips li { margin: 4px 0; overflow-wrap: anywhere; }
+#tool-crack .ck-list li::marker { color: var(--muted); }
+#tool-crack .ck-list li.ck-p-dict::marker { color: #ff6b5b; }
+#tool-crack .ck-list li.ck-p-brute::marker { color: #5fd38d; }
+
+/* attackers */
+#tool-crack .ck-table { display: grid; gap: 6px; }
+#tool-crack .ck-trow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; padding: 8px 12px; border: 1px solid var(--plank); border-left: 4px solid var(--ck-c); border-radius: 8px; background: var(--dusk); }
+#tool-crack .ck-trow strong { display: block; }
+#tool-crack .ck-trow .hint { display: block; margin: 0; font-size: 14px; }
+#tool-crack .ck-time { font: 700 16px/1.3 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; color: var(--text); text-align: right; }
+#tool-crack .ck-s-online { --ck-c: #8fd3ff; }
+#tool-crack .ck-s-bcrypt { --ck-c: #7fd18b; }
+#tool-crack .ck-s-fast { --ck-c: #f6a04d; }
+#tool-crack .ck-s-state { --ck-c: #ff6b5b; }
+#tool-crack .ck-quantum { margin-top: 10px; }
+
+/* the cosmic timeline: one vertical log line, milestones left, attackers right */
+#tool-crack .ck-line { position: relative; margin: 6px 0 4px; border-radius: 10px; background: var(--dusk); border: 1px solid var(--plank); overflow: hidden; }
+#tool-crack .ck-svg { position: absolute; inset: 0; }
+#tool-crack .ck-axis { stroke: var(--plank); stroke-width: 2; fill: none; }
+#tool-crack .ck-tick { stroke: var(--plank); stroke-width: 1; }
+#tool-crack .ck-mtick { stroke: var(--muted); stroke-width: 2; }
+#tool-crack .ck-mtick.ck-hyp { stroke-dasharray: 2 2; }
+#tool-crack .ck-lead { stroke: var(--muted); stroke-width: 1; fill: none; opacity: .5; }
+#tool-crack .ck-dot { fill: var(--ck-c); stroke: var(--dusk); stroke-width: 2; }
+#tool-crack .ck-lab { position: absolute; width: calc(50% - 22px); box-sizing: border-box; font-size: 13px; line-height: 1.3; }
+#tool-crack .ck-l { left: 6px; text-align: right; color: var(--muted); }
+#tool-crack .ck-r { right: 6px; padding-left: 6px; border-left: 3px solid var(--ck-c); font-weight: 700; color: var(--text); }
+#tool-crack .ck-hyp { font-style: italic; }
+#tool-crack .ck-edge { opacity: .7; }
+
+#tool-crack .ck-energy p { margin: 0 0 8px; }
+#tool-crack .ck-tips { margin: 0; padding-left: 20px; }
+@media (max-width: 480px) {
+    #tool-crack .ck-trow { grid-template-columns: minmax(0, 1fr); }
+    #tool-crack .ck-time { text-align: left; }
+    #tool-crack .ck-lab { font-size: 12px; }
+}
