@@ -139,3 +139,10 @@ a.wm-chip:hover { border-color: var(--link); }
 .wm-text a { color: var(--link); text-decoration: underline; overflow-wrap: anywhere; }
 .wm-all { width: 18px; height: 18px; margin: 0 8px 0 10px; accent-color: var(--link); cursor: pointer; }
 .wm-all[hidden] { display: none; }
+.wm-keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 18px; margin: 0; padding: 12px 16px; border-bottom: 1px solid var(--plank); }
+.wm-keys[hidden] { display: none; }
+.wm-keys div { display: flex; gap: 10px; align-items: baseline; }
+.wm-keys dt { min-width: 7ch; }
+.wm-keys dd { margin: 0; color: var(--muted); }
+.wm-keys kbd { font: inherit; font-size: 13px; border: 1px solid var(--plank); border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px; }
+@media (hover: none) { .wm-keys-btn { display: none; } }

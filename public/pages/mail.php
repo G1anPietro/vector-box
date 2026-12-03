@@ -78,8 +78,12 @@ $other = pageLang() === 'it' ? 'en' : 'it';
                 </select>
                 <button type="button" class="wm-ico" id="wm-bell" title="<?= tt('Desktop notifications for new mail', 'Notifiche sul desktop per le nuove mail') ?>" hidden>🔔</button>
                 <button type="button" class="wm-ico" id="wm-empty" title="<?= tt('Empty the trash', 'Svuota il cestino') ?>" hidden>🗑 <?= tt('Empty', 'Svuota') ?></button>
+                <button type="button" class="wm-ico wm-keys-btn" id="wm-keys-btn" title="<?= tt('Keyboard shortcuts (?)', 'Scorciatoie da tastiera (?)') ?>" aria-label="<?= tt('Keyboard shortcuts', 'Scorciatoie da tastiera') ?>" aria-expanded="false">⌨</button>
                 <span id="wm-note" class="muted" role="status"></span>
             </div>
+            <dl id="wm-keys" class="wm-keys" hidden>
+                <?php foreach ([['c', tt('write', 'scrivi')], ['/', tt('search', 'cerca')], ['r', tt('reply', 'rispondi')], ['a', tt('reply all', 'rispondi a tutti')], ['f', tt('forward', 'inoltra')], ['# / ' . tt('Del', 'Canc'), tt('to the trash', 'nel cestino')], ['u', tt('back to the list', 'torna all\'elenco')], ['Ctrl+' . tt('Enter', 'Invio'), tt('send (while writing)', 'invia (mentre scrivi)')], ['Esc', tt('save and close the message', 'salva e chiudi il messaggio')], ['?', tt('show or hide this list', 'mostra o nascondi questo elenco')]] as [$k, $d]): ?><div><dt><kbd><?= htmlspecialchars($k) ?></kbd></dt><dd><?= htmlspecialchars($d) ?></dd></div><?php endforeach; ?>
+            </dl>
             <div id="wm-list" class="wm-list" aria-live="polite"></div>
             <article id="wm-read" class="wm-read" hidden></article>
             <section id="wm-addr" class="wm-addr" hidden></section>

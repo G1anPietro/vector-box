@@ -383,7 +383,8 @@ if (typeof module !== 'undefined') module.exports = { linkParts };
         const tg = e.target;
         if (e.ctrlKey || e.metaKey || e.altKey || (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) || !$('wm-win').hidden) return;
         const k = e.key, ks = state.open && state.keys;
-        const act = k === 'c' ? () => $('wm-compose').click()
+        const act = k === '?' ? () => $('wm-keys-btn').click()
+            : k === 'c' ? () => $('wm-compose').click()
             : k === '/' ? () => $('wm-q').focus()
             : k === 'u' && state.open ? () => $('wm-back').click()
             : ks && ks[k] ? () => ks[k].click()
@@ -391,6 +392,7 @@ if (typeof module !== 'undefined') module.exports = { linkParts };
             : null;
         if (act) { e.preventDefault(); act(); }
     });
+    $('wm-keys-btn').addEventListener('click', () => { const k = $('wm-keys'); k.hidden = !k.hidden; $('wm-keys-btn').setAttribute('aria-expanded', String(!k.hidden)); });
     // select every message in the list
     $('wm-all').addEventListener('change', (e) => { $('wm-list').querySelectorAll('.wm-row').forEach((li) => li.pick && li.pick(e.target.checked)); });
 
