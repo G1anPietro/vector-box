@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const { visibleText, looksItalian } = require('./lang-helpers');
 
 const PUB = path.join(__dirname, '..', 'public');
-const ARCADE = ['minato', 'dueamila', 'memory', 'tris', 'snake', 'forza4', 'impiccato', 'simon', 'tetris', 'parola', 'vita', 'difesa', 'blackjack'];
+const ARCADE = ['minato', 'dueamila', 'memory', 'tris', 'snake', 'forza4', 'impiccato', 'simon', 'tetris', 'parola', 'vita', 'difesa', 'blackjack', 'phishing'];
 const PARTY = ['spia', 'lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'nonhomai', 'solitario', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive', 'codenames'];
 const read = (p) => fs.readFileSync(path.join(PUB, p), 'utf8');
 

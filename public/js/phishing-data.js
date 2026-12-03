@@ -1,0 +1,768 @@
+// js/phishing-data.js — the messages of "Phish or not?" (pages/phishing.html). Every brand, company, person, number and domain here
+// is INVENTED: domains end in the reserved .example / .test, phone numbers are in the +44 7700 900xxx range kept for fiction.
+// The answer (phish) is in here on purpose: a solo learning game, nothing is scored on the server.
+// Fields: id, level easy|hard, kind email|sms|chat, phish, tags (clue ids, see TAGS in phishing.js), from (string or {it,en}),
+// addr (e-mail address or number), app (chat app name), attach (file name, string or {it,en}), qr (the URL in the QR code),
+// it/en: {ctx (the situation, optional), subj (e-mail only), body: [paragraphs], why, clues: [..]}.
+// In body, [[text|https://target]] is a link whose real target is revealed on hover/long-press; [[https://x]] shows its own target.
+(function (root) {
+    'use strict';
+    const SCENARIOS = [
+        // ---------- easy, phishing ----------
+        {
+            id: 'e01', level: 'easy', kind: 'email', phish: true, tags: ['domain', 'link', 'payment', 'urgency'],
+            from: 'Pacchetto Express', addr: 'pacchetto.express@consegne-mail.test',
+            it: {
+                subj: 'Il tuo pacco è fermo in dogana!!', body: ['Gentile cliente,', 'il tuo pacco non può essere consegnato perchè mancano 1,99 € di spese doganali. Se non paghi entro 24 ore il pacco tornerà al mittente.', '[[Paga ora 1,99 €|http://pacchett0-express.delivery-fee.test/pay]]'],
+                why: 'Phishing: il mittente non è il dominio del corriere (pacchettoexpress.example) e il link porta a un sito con uno zero al posto della "o". La piccola tassa serve a rubare i dati della carta.',
+                clues: ['Mittente su un dominio che non c\'entra (consegne-mail.test).', 'Il link porta a pacchett0-express.delivery-fee.test, non al sito del corriere.', 'Fretta: "entro 24 ore".', 'Chiede un pagamento piccolo con la carta: è la carta che vogliono.'],
+            },
+            en: {
+                subj: 'Your parcel is stuck in customs!!', body: ['Dear customer,', 'your parcel cannot be delivered because €1.99 of customs fees are missing. If you do not pay within 24 hours the parcel will go back to the sender.', '[[Pay now €1.99|http://pacchett0-express.delivery-fee.test/pay]]'],
+                why: 'Phishing: the sender is not the courier\'s domain (pacchettoexpress.example) and the link goes to a site with a zero instead of an "o". The tiny fee is there to steal your card details.',
+                clues: ['Sender on an unrelated domain (consegne-mail.test).', 'The link goes to pacchett0-express.delivery-fee.test, not the courier\'s site.', 'Hurry: "within 24 hours".', 'Asks for a small card payment: they want the card.'],
+            },
+        },
+        {
+            id: 'e02', level: 'easy', kind: 'sms', phish: true, tags: ['domain', 'urgency', 'credentials'],
+            from: '+44 7700 900123', addr: '+44 7700 900123',
+            it: {
+                body: ['BancaVerde: il tuo conto è stato BLOCCATO per attività sospette. Sbloccalo entro oggi: [[https://bancaverde-sblocco.test/login]]'],
+                why: 'Phishing: una banca italiana non scrive da un numero estero sconosciuto, e il link non è bancaverde.example. "Conto bloccato" serve a farti agire senza pensare.',
+                clues: ['Numero estero sconosciuto al posto del nome della banca.', 'Dominio finto: bancaverde-sblocco.test.', 'Paura e fretta: "BLOCCATO", "entro oggi".', 'Ti porta a una pagina di login: vogliono la password.'],
+            },
+            en: {
+                body: ['BancaVerde: your account has been BLOCKED for suspicious activity. Unlock it today: [[https://bancaverde-sblocco.test/login]]'],
+                why: 'Phishing: an Italian bank does not text you from an unknown foreign number, and the link is not bancaverde.example. "Account blocked" is there to make you act without thinking.',
+                clues: ['Unknown foreign number instead of the bank\'s name.', 'Fake domain: bancaverde-sblocco.test.', 'Fear and hurry: "BLOCKED", "today".', 'It leads to a login page: they want the password.'],
+            },
+        },
+        {
+            id: 'e03', level: 'easy', kind: 'email', phish: true, tags: ['prize', 'payment', 'greeting'],
+            from: 'Premi Fortunati', addr: 'vincite@premi-fortunati.test',
+            it: {
+                subj: '🎉 CONGRATULAZIONI hai VINTO uno smartphone!!!', body: ['Caro utente,', 'sei il visitatore numero 1.000.000 e hai vinto un telefono nuovo di zecca! Devi solo pagare 2 € di spedizione.', '[[Ritira il premio|http://premi-fortunati.test/ritira?id=88213]]'],
+                why: 'Phishing: non hai partecipato a nessun concorso. Un premio a sorpresa che chiede "solo" la spedizione serve a prendere i dati della carta (spesso con un abbonamento nascosto).',
+                clues: ['Premio inatteso, troppo bello per essere vero.', 'Saluto generico: "Caro utente".', 'Chiede di pagare la spedizione con la carta.'],
+            },
+            en: {
+                subj: '🎉 CONGRATULATIONS you WON a smartphone!!!', body: ['Dear user,', 'you are visitor number 1,000,000 and you won a brand new phone! You only have to pay €2 for shipping.', '[[Claim your prize|http://premi-fortunati.test/ritira?id=88213]]'],
+                why: 'Phishing: you did not enter any contest. A surprise prize that asks "only" for shipping is there to grab your card details (often with a hidden subscription).',
+                clues: ['Unexpected prize, too good to be true.', 'Generic greeting: "Dear user".', 'Asks you to pay shipping by card.'],
+            },
+        },
+        {
+            id: 'e04', level: 'easy', kind: 'email', phish: true, tags: ['domain', 'payment', 'greeting', 'urgency'],
+            from: 'Cinestella', addr: 'cinestella-billing@mail-servizi.test',
+            it: {
+                subj: 'Abbonamento sospeso - aggiorna pagamento', body: ['Gentile Cliente,', 'non siamo riusciti ad adebitare il tuo abbonamento. Il tuo account verra sospeso tra 48 ore se non aggiorni i dati della carta.', '[[Aggiorna il pagamento|http://cinestella.billing-update.test/card]]'],
+                why: 'Phishing: Cinestella scrive da cinestella.example, non da mail-servizi.test. Errori ("adebitare", "verra") e minaccia di sospensione sono tipici.',
+                clues: ['Dominio del mittente sbagliato.', 'Il link va su billing-update.test.', 'Errori di ortografia e saluto generico.', 'Chiede i dati della carta con una scadenza.'],
+            },
+            en: {
+                subj: 'Subscription suspended - update payment', body: ['Dear Costumer,', 'we was unable to charge your subscription. Your account will be suspend in 48 hours if you dont update your card details.', '[[Update payment|http://cinestella.billing-update.test/card]]'],
+                why: 'Phishing: Cinestella writes from cinestella.example, not mail-servizi.test. Mistakes ("Costumer", "we was") and the suspension threat are typical.',
+                clues: ['Wrong sender domain.', 'The link goes to billing-update.test.', 'Spelling mistakes and a generic greeting.', 'Asks for card details with a deadline.'],
+            },
+        },
+        {
+            id: 'e05', level: 'easy', kind: 'chat', phish: true, tags: ['spoof', 'urgency', 'credentials', 'link'],
+            app: 'Pixlo', from: 'pixlo_supporto_ufficiale', addr: '@pixlo_supporto_ufficiale',
+            it: {
+                body: ['⚠️ Il tuo profilo ha violato il copyright e verrà ELIMINATO tra 12 ore.', 'Se pensi sia un errore compila il modulo di ricorso con nome utente e password: [[Modulo ricorso|http://pixlo-ricorso.test/form]]'],
+                why: 'Phishing: l\'assistenza di un social non ti scrive in un messaggio privato da un profilo qualsiasi, e non chiede mai la password in un modulo.',
+                clues: ['Un profilo qualunque che si chiama "supporto ufficiale".', 'Minaccia e conto alla rovescia.', 'Chiede la password.', 'Link a pixlo-ricorso.test, non a pixlo.example.'],
+            },
+            en: {
+                body: ['⚠️ Your profile broke copyright rules and will be DELETED in 12 hours.', 'If you think this is a mistake, fill in the appeal form with your username and password: [[Appeal form|http://pixlo-ricorso.test/form]]'],
+                why: 'Phishing: a social network\'s support team does not DM you from a random profile, and never asks for your password in a form.',
+                clues: ['A random profile calling itself "official support".', 'Threat and countdown.', 'Asks for the password.', 'Link to pixlo-ricorso.test, not pixlo.example.'],
+            },
+        },
+        {
+            id: 'e06', level: 'easy', kind: 'email', phish: true, tags: ['attachment', 'urgency', 'greeting'],
+            from: 'Ufficio Amministrazione', addr: 'amministrazione@fatture-online.test', attach: 'Fattura_2026.pdf.exe',
+            it: {
+                subj: 'Fattura non pagata - ultimo avviso', body: ['Salve,', 'in allegato la fattura non pagata. Apri subito il file per evitare costi legali.'],
+                why: 'Phishing: una fattura per qualcosa che non hai comprato, da un mittente sconosciuto, con un allegato che finisce in .exe: è un programma, non un PDF.',
+                clues: ['Allegato "pdf.exe": la doppia estensione nasconde un programma.', 'Non sai chi sia il mittente né cosa avresti comprato.', 'Minaccia di "costi legali".'],
+            },
+            en: {
+                subj: 'Unpaid invoice - final notice', body: ['Hello,', 'attached is the unpaid invoice. Open the file now to avoid legal costs.'],
+                why: 'Phishing: an invoice for something you never bought, from an unknown sender, with an attachment ending in .exe: it is a program, not a PDF.',
+                clues: ['Attachment "pdf.exe": the double extension hides a program.', 'You do not know the sender or what you supposedly bought.', 'Threat of "legal costs".'],
+            },
+        },
+        {
+            id: 'e07', level: 'easy', kind: 'email', phish: true, tags: ['credentials', 'domain'],
+            from: 'Wi-Fi Gratis', addr: 'noreply@wifi-free-login.test',
+            it: {
+                ctx: 'Sei in biblioteca e la connessione Wi-Fi si è appena interrotta.',
+                subj: 'Sessione Wi-Fi scaduta', body: ['La tua sessione Wi-Fi è scaduta.', 'Per continuare a navigare inserisci l\'indirizzo e la password della tua casella e-mail: [[Riconnettiti|http://wifi-free-login.test/mail-login]]'],
+                why: 'Phishing: nessun Wi-Fi ha bisogno della password della tua e-mail. Chi la chiede vuole entrare nella tua casella (e da lì resettare tutti gli altri account).',
+                clues: ['Chiede la password di un altro servizio (la tua e-mail).', 'Mittente generico su un dominio sconosciuto.'],
+            },
+            en: {
+                ctx: 'You are in the library and the Wi-Fi connection just dropped.',
+                subj: 'Wi-Fi session expired', body: ['Your Wi-Fi session has expired.', 'To keep browsing, enter your e-mail address and mailbox password: [[Reconnect|http://wifi-free-login.test/mail-login]]'],
+                why: 'Phishing: no Wi-Fi needs your e-mail password. Whoever asks wants into your mailbox (and from there they can reset all your other accounts).',
+                clues: ['Asks for the password of another service (your e-mail).', 'Generic sender on an unknown domain.'],
+            },
+        },
+        {
+            id: 'e08', level: 'easy', kind: 'sms', phish: true, tags: ['prize', 'urgency', 'domain', 'credentials'],
+            from: 'CoinBrio', addr: 'CoinBrio',
+            it: {
+                body: ['Hai ricevuto 0,5 BTC in regalo su CoinBrio! Riscattali prima che scadano (2 ore): [[https://coinbrio-bonus.test/claim]]'],
+                why: 'Phishing: nessuno regala mezzo bitcoin. Il link non è coinbrio.example: la pagina chiederà login o le parole segrete del wallet.',
+                clues: ['Regalo enorme e inatteso.', 'Scadenza strettissima.', 'Dominio finto: coinbrio-bonus.test.'],
+            },
+            en: {
+                body: ['You received 0.5 BTC as a gift on CoinBrio! Claim it before it expires (2 hours): [[https://coinbrio-bonus.test/claim]]'],
+                why: 'Phishing: nobody gives away half a bitcoin. The link is not coinbrio.example: the page will ask for your login or your wallet\'s secret words.',
+                clues: ['Huge, unexpected gift.', 'Very tight deadline.', 'Fake domain: coinbrio-bonus.test.'],
+            },
+        },
+        {
+            id: 'e09', level: 'easy', kind: 'chat', phish: true, tags: ['otp', 'friend'],
+            app: 'Ronza', from: 'Giulia R.', addr: 'Giulia R.',
+            it: {
+                body: ['Ciaoo! Scusa, mi è arrivato per sbaglio un codice di 6 cifre sul TUO numero 😅', 'Me lo puoi girare? È urgente 🙏'],
+                why: 'Phishing: l\'account dell\'amica è stato rubato. Il codice è quello per entrare nel TUO account: se lo giri, perdi il profilo e il truffatore scrive ai tuoi contatti.',
+                clues: ['Chiede un codice che è arrivato a te: i codici non si girano mai a nessuno.', 'Account di un\'amica che si comporta in modo strano.', 'Fretta: "è urgente".'],
+            },
+            en: {
+                body: ['Heyy! Sorry, a 6-digit code was sent to YOUR number by mistake 😅', 'Can you send it to me? It\'s urgent 🙏'],
+                why: 'Phishing: your friend\'s account was stolen. That code is the one to log into YOUR account: send it and you lose your profile, and the scammer writes to your contacts.',
+                clues: ['Asks for a code sent to you: codes are never passed on to anyone.', 'A friend\'s account acting strangely.', 'Hurry: "it\'s urgent".'],
+            },
+        },
+        {
+            id: 'e10', level: 'easy', kind: 'sms', phish: true, tags: ['domain', 'urgency', 'credentials'],
+            from: '+44 7700 900318', addr: '+44 7700 900318',
+            it: {
+                body: ['Postalino: la tua casella è piena al 100%. Le nuove e-mail verranno CANCELLATE. Verifica il tuo account: [[http://postalino-verifica.test/a]]'],
+                why: 'Phishing: numero estero, dominio finto (postalino-verifica.test) e la paura di perdere le e-mail. La "verifica" è una pagina di login falsa.',
+                clues: ['Numero sconosciuto.', 'Dominio che non è postalino.example.', 'Minaccia di cancellazione.'],
+            },
+            en: {
+                body: ['Postalino: your mailbox is 100% full. New e-mails will be DELETED. Verify your account: [[http://postalino-verifica.test/a]]'],
+                why: 'Phishing: foreign number, fake domain (postalino-verifica.test) and the fear of losing e-mails. The "verification" is a fake login page.',
+                clues: ['Unknown number.', 'A domain that is not postalino.example.', 'Deletion threat.'],
+            },
+        },
+        {
+            id: 'e11', level: 'easy', kind: 'email', phish: true, tags: ['prize', 'data', 'domain'],
+            from: 'JobFiore Selezione', addr: 'jobfiore.selezione2026@postalino.example',
+            it: {
+                subj: 'Lavoro da casa: 500 €/settimana, 1 ora al giorno', body: ['Ciao!', 'Abbiamo visto il tuo profilo e sei perfetto per noi. Nessuna esperienza richiesta, 500 € a settimana lavorando un\'ora al giorno dal telefono.', 'Per iniziare rispondi con foto della carta d\'identità (fronte e retro) e il tuo IBAN.'],
+                why: 'Phishing: un\'azienda vera non scrive da una casella gratuita, non promette soldi facili senza colloquio e non chiede il documento via e-mail. Con documento e IBAN aprono conti a tuo nome.',
+                clues: ['Stipendio troppo alto per poco lavoro.', 'Casella gratuita (postalino.example) invece del dominio dell\'azienda.', 'Chiede documento d\'identità e IBAN.'],
+            },
+            en: {
+                subj: 'Work from home: €500/week, 1 hour a day', body: ['Hi!', 'We saw your profile and you are perfect for us. No experience needed, €500 a week working one hour a day from your phone.', 'To start, reply with a photo of your ID card (front and back) and your IBAN.'],
+                why: 'Phishing: a real company does not write from a free mailbox, does not promise easy money without an interview and does not ask for your ID by e-mail. With ID and IBAN they open accounts in your name.',
+                clues: ['Pay far too high for little work.', 'Free mailbox (postalino.example) instead of the company\'s domain.', 'Asks for ID card and IBAN.'],
+            },
+        },
+        {
+            id: 'e12', level: 'easy', kind: 'email', phish: true, tags: ['qr', 'urgency', 'domain', 'credentials'],
+            from: 'Diario Lumen', addr: 'lumen-registro@notifiche-scuola.test', qr: 'http://lumen-registr0.test/login',
+            it: {
+                subj: 'OBBLIGATORIO: attiva la verifica in 2 passaggi entro oggi', body: ['Gentile studente,', 'dal ministero è obbligatorio attivare la nuova verifica. Scansiona il codice QR qui sotto con il telefono ed entra con le credenziali del registro, altrimenti il tuo account verrà disattivato stasera.'],
+                why: 'Phishing ("quishing"): il QR porta a lumen-registr0.test, con uno zero. Il QR serve a nascondere il link e a farti aprire la pagina sul telefono, dove l\'indirizzo si vede peggio.',
+                clues: ['Codice QR che porta a un dominio finto.', 'Mittente non è diariolumen.example.', 'Scadenza "entro oggi" e minaccia di disattivazione.'],
+            },
+            en: {
+                subj: 'MANDATORY: turn on two-step verification today', body: ['Dear student,', 'the ministry now requires the new verification. Scan the QR code below with your phone and log in with your school register credentials, or your account will be disabled tonight.'],
+                why: 'Phishing ("quishing"): the QR code goes to lumen-registr0.test, with a zero. The QR hides the link and makes you open the page on your phone, where the address is harder to see.',
+                clues: ['QR code leading to a fake domain.', 'The sender is not diariolumen.example.', '"Today" deadline and a disabling threat.'],
+            },
+        },
+        {
+            id: 'e13', level: 'easy', kind: 'sms', phish: true, tags: ['prize', 'payment', 'domain'],
+            from: 'RIMBORSI', addr: 'RIMBORSI',
+            it: {
+                body: ['Hai diritto a un rimborso di 248,50 €. Inserisci i dati della tua carta per riceverlo entro 3 giorni: [[https://rimborsi-online.test/carta]]'],
+                why: 'Phishing: un rimborso vero non ti chiede numero della carta e codice dietro. Mittente vago e dominio sconosciuto.',
+                clues: ['Soldi in arrivo a sorpresa.', 'Chiede i dati della carta per "ricevere" soldi.', 'Mittente generico e dominio sconosciuto.'],
+            },
+            en: {
+                body: ['You are entitled to a €248.50 refund. Enter your card details to receive it within 3 days: [[https://rimborsi-online.test/carta]]'],
+                why: 'Phishing: a real refund does not ask for your card number and the code on the back. Vague sender and unknown domain.',
+                clues: ['Surprise money coming your way.', 'Asks for card details to "receive" money.', 'Generic sender and unknown domain.'],
+            },
+        },
+        // ---------- easy, legit ----------
+        {
+            id: 'e14', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'Pacchetto Express', addr: 'notifiche@pacchettoexpress.example',
+            it: {
+                ctx: 'Tre giorni fa hai ordinato una felpa online.',
+                subj: 'Il tuo pacco PX48213 arriva oggi', body: ['Ciao,', 'il tuo pacco è in consegna oggi tra le 10 e le 13. Non devi fare nulla.', '[[Segui la spedizione|https://www.pacchettoexpress.example/traccia/PX48213]]'],
+                why: 'Legittimo: dominio giusto, aspettavi un pacco, il link va sul sito del corriere e non ti chiede nulla.',
+                clues: ['Mittente e link su pacchettoexpress.example.', 'Nessuna richiesta di soldi o password.', 'Coerente con quello che hai fatto (un ordine).'],
+            },
+            en: {
+                ctx: 'Three days ago you ordered a hoodie online.',
+                subj: 'Your parcel PX48213 arrives today', body: ['Hi,', 'your parcel is out for delivery today between 10 and 13. You do not need to do anything.', '[[Track your parcel|https://www.pacchettoexpress.example/traccia/PX48213]]'],
+                why: 'Legit: correct domain, you were expecting a parcel, the link goes to the courier\'s site and it asks for nothing.',
+                clues: ['Sender and link on pacchettoexpress.example.', 'No request for money or passwords.', 'Matches something you did (an order).'],
+            },
+        },
+        {
+            id: 'e15', level: 'easy', kind: 'sms', phish: false, tags: [],
+            from: 'BancaVerde', addr: 'BancaVerde',
+            it: {
+                ctx: 'Hai appena installato l\'app della banca sul telefono nuovo.',
+                body: ['BancaVerde: accesso all\'app da un nuovo dispositivo alle 14:02. Se non sei stato tu chiama il numero sul retro della tua carta. Non ti chiederemo mai codici o password.'],
+                why: 'Legittimo: conferma qualcosa che hai appena fatto, non contiene link e ti dice di usare il numero sulla carta, non uno nel messaggio.',
+                clues: ['Nessun link e nessuna richiesta.', 'Ti rimanda a un contatto che conosci già (il retro della carta).', 'Coerente con la situazione.'],
+            },
+            en: {
+                ctx: 'You just installed the bank\'s app on your new phone.',
+                body: ['BancaVerde: app login from a new device at 14:02. If this was not you, call the number on the back of your card. We will never ask for codes or passwords.'],
+                why: 'Legit: it confirms something you just did, has no link and tells you to use the number on your card, not one in the message.',
+                clues: ['No link and no request.', 'Sends you to a contact you already know (the back of the card).', 'Matches the situation.'],
+            },
+        },
+        {
+            id: 'e16', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'Diario Lumen', addr: 'avvisi@diariolumen.example',
+            it: {
+                subj: 'Nuovo compito: matematica', body: ['Ciao,', 'la prof.ssa Bianchi ha pubblicato un compito per giovedì: esercizi 4-12 pagina 88.', '[[Vedi sul registro|https://app.diariolumen.example/compiti]]'],
+                why: 'Legittimo: dominio giusto, link sul sito del registro, solo un avviso.',
+                clues: ['Mittente e link su diariolumen.example.', 'Nessuna richiesta, nessuna fretta.'],
+            },
+            en: {
+                subj: 'New homework: maths', body: ['Hi,', 'Ms Bianchi posted homework for Thursday: exercises 4-12 on page 88.', '[[See it in the register|https://app.diariolumen.example/compiti]]'],
+                why: 'Legit: correct domain, the link goes to the register\'s site, just a notice.',
+                clues: ['Sender and link on diariolumen.example.', 'No request, no hurry.'],
+            },
+        },
+        {
+            id: 'e17', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'Cinestella', addr: 'ricevute@cinestella.example',
+            it: {
+                subj: 'Ricevuta del tuo abbonamento', body: ['Ciao Alex,', 'abbiamo addebitato 7,99 € per il mese di dicembre. Non devi fare nulla.', 'Gestisci l\'abbonamento in qualsiasi momento da [[Account|https://www.cinestella.example/account]].'],
+                why: 'Legittimo: ti chiama per nome, dominio giusto, è una ricevuta e non chiede nulla.',
+                clues: ['Dominio cinestella.example.', 'Saluto con il tuo nome.', 'Nessuna azione richiesta.'],
+            },
+            en: {
+                subj: 'Your subscription receipt', body: ['Hi Alex,', 'we charged €7.99 for December. You do not need to do anything.', 'Manage your plan any time from [[Account|https://www.cinestella.example/account]].'],
+                why: 'Legit: it uses your name, correct domain, it is a receipt and asks for nothing.',
+                clues: ['Domain cinestella.example.', 'Greets you by name.', 'No action needed.'],
+            },
+        },
+        {
+            id: 'e18', level: 'easy', kind: 'chat', phish: false, tags: [],
+            app: 'Ronza', from: 'Marco', addr: 'Marco',
+            it: {
+                body: ['Stasera calcetto alle 21 al campo dietro scuola, ci sei? ⚽', 'Porta la maglia scura'],
+                why: 'Legittimo: un amico che scrive come sempre, senza link, codici o soldi.',
+                clues: ['Nessuna richiesta strana.', 'Tono normale per quella persona.'],
+            },
+            en: {
+                body: ['Five-a-side football tonight at 9pm at the pitch behind school, you in? ⚽', 'Bring the dark shirt'],
+                why: 'Legit: this is a friend writing to you as usual, with no links, codes or money.',
+                clues: ['No strange request.', 'Normal tone for that person.'],
+            },
+        },
+        {
+            id: 'e19', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'Postalino', addr: 'sicurezza@postalino.example',
+            it: {
+                ctx: 'Dieci minuti fa hai cambiato la password della tua e-mail.',
+                subj: 'La tua password è stata cambiata', body: ['Ciao,', 'la password del tuo account Postalino è stata cambiata oggi alle 17:40.', 'Se sei stato tu, ignora questo messaggio. Se no, controlla da [[Sicurezza dell\'account|https://account.postalino.example/sicurezza]].'],
+                why: 'Legittimo: conferma una cosa che hai appena fatto, dominio giusto, link sul sito vero.',
+                clues: ['Dominio postalino.example anche nel link.', 'Coerente con quello che hai fatto.', 'Non chiede la password.'],
+            },
+            en: {
+                ctx: 'Ten minutes ago you changed your e-mail password.',
+                subj: 'Your password was changed', body: ['Hi,', 'the password of your Postalino account was changed today at 17:40.', 'If it was you, ignore this message. If not, check [[Account security|https://account.postalino.example/sicurezza]].'],
+                why: 'Legit: it confirms something you just did, correct domain, the link goes to the real site.',
+                clues: ['Domain postalino.example in the link too.', 'Matches what you did.', 'Does not ask for the password.'],
+            },
+        },
+        {
+            id: 'e20', level: 'easy', kind: 'sms', phish: false, tags: [],
+            from: 'Pixlo', addr: 'Pixlo',
+            it: {
+                ctx: 'Stai entrando su Pixlo dal PC di casa.',
+                body: ['Il tuo codice Pixlo è 482913. Non condividerlo con nessuno, nemmeno con chi dice di essere Pixlo.'],
+                why: 'Legittimo: il codice lo hai chiesto tu entrando. Va scritto solo sul sito dove stai facendo l\'accesso, mai mandato a qualcuno.',
+                clues: ['Arriva mentre stai facendo l\'accesso.', 'Dice di non condividerlo.', 'Nessun link.'],
+            },
+            en: {
+                ctx: 'You are logging into Pixlo from your home computer.',
+                body: ['Your Pixlo code is 482913. Do not share it with anyone, not even someone who says they are Pixlo.'],
+                why: 'Legit: you asked for the code by logging in. It only goes into the site you are logging into, never to a person.',
+                clues: ['It arrives while you are logging in.', 'It tells you not to share it.', 'No link.'],
+            },
+        },
+        {
+            id: 'e21', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'Segreteria Istituto Ponte Alto', addr: 'segreteria@pontealto.edu.example',
+            it: {
+                subj: 'Uscita didattica al museo - autorizzazione', body: ['Gentili studenti e famiglie,', 'il 15 la classe 4B visiterà il museo della scienza. L\'autorizzazione si firma sul registro, sezione "Comunicazioni", entro venerdì.'],
+                why: 'Legittimo: dominio della scuola, ti manda al registro che usi già e non chiede soldi o password via e-mail.',
+                clues: ['Dominio pontealto.edu.example.', 'Ti rimanda a un servizio che conosci, senza link.'],
+            },
+            en: {
+                subj: 'School trip to the museum - permission', body: ['Dear students and families,', 'on the 15th class 4B will visit the science museum. Sign the permission form in the school register, "Notices" section, by Friday.'],
+                why: 'Legit: the school\'s domain, it sends you to the register you already use and asks for no money or passwords by e-mail.',
+                clues: ['Domain pontealto.edu.example.', 'Sends you to a service you know, with no link.'],
+            },
+        },
+        {
+            id: 'e22', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'Bazar Orbita', addr: 'ordini@orbita-shop.example',
+            it: {
+                ctx: 'Hai appena comprato delle cuffie su Bazar Orbita.',
+                subj: 'Ordine OR-55120 confermato', body: ['Ciao Alex, grazie per l\'ordine!', 'Cuffie wireless nere — 29,90 €. Consegna prevista: martedì.', '[[I miei ordini|https://www.orbita-shop.example/ordini/OR-55120]]'],
+                why: 'Legittimo: dettagli giusti di un ordine che hai appena fatto, dominio del negozio, nessuna richiesta.',
+                clues: ['Dominio orbita-shop.example anche nel link.', 'Dettagli che corrispondono al tuo acquisto.'],
+            },
+            en: {
+                ctx: 'You just bought headphones on Bazar Orbita.',
+                subj: 'Order OR-55120 confirmed', body: ['Hi Alex, thanks for your order!', 'Black wireless headphones — €29.90. Expected delivery: Tuesday.', '[[My orders|https://www.orbita-shop.example/ordini/OR-55120]]'],
+                why: 'Legit: correct details of an order you just placed, the shop\'s domain, no request.',
+                clues: ['Domain orbita-shop.example in the link too.', 'Details match your purchase.'],
+            },
+        },
+        {
+            id: 'e23', level: 'easy', kind: 'sms', phish: false, tags: [],
+            from: 'AuroraMob', addr: 'AuroraMob',
+            it: {
+                body: ['Telefonia Aurora: hai usato l\'80% dei giga del mese. Il traffico si rinnova il giorno 1. Dettagli nell\'app.'],
+                why: 'Legittimo: un avviso di consumo senza link e senza richieste. Per i dettagli ti manda all\'app che hai già.',
+                clues: ['Nessun link, nessuna richiesta.', 'Informazione normale del tuo operatore.'],
+            },
+            en: {
+                body: ['Telefonia Aurora: you have used 80% of this month\'s data. It renews on the 1st. Details in the app.'],
+                why: 'Legit: a usage notice with no link and no request. For details it sends you to the app you already have.',
+                clues: ['No link, no request.', 'Normal info from your mobile operator.'],
+            },
+        },
+        {
+            id: 'e24', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'JobFiore', addr: 'selezione@jobfiore.example',
+            it: {
+                ctx: 'La settimana scorsa ti sei candidato come cameriere nel weekend in un locale JobFiore.',
+                subj: 'Colloquio per cameriere weekend', body: ['Ciao Alex,', 'grazie per la candidatura. Ti aspettiamo giovedì alle 16 nel locale di via Roma per un colloquio di 15 minuti.', 'Rispondi a questa e-mail per confermare. Porta solo un curriculum stampato.'],
+                why: 'Legittimo: segue una tua candidatura, dominio dell\'azienda, colloquio di persona, non chiede documenti o soldi.',
+                clues: ['Dominio jobfiore.example.', 'Coerente con la tua candidatura.', 'Nessun dato sensibile richiesto.'],
+            },
+            en: {
+                ctx: 'Last week you applied for a weekend waiter job at a JobFiore restaurant.',
+                subj: 'Interview for weekend waiter', body: ['Hi Alex,', 'thanks for applying. Come on Thursday at 4pm to the restaurant on Via Roma for a 15-minute interview.', 'Reply to this e-mail to confirm. Just bring a printed CV.'],
+                why: 'Legit: it follows your application, the company\'s domain, an in-person interview, no request for documents or money.',
+                clues: ['Domain jobfiore.example.', 'Matches your application.', 'No sensitive data asked.'],
+            },
+        },
+        {
+            id: 'e25', level: 'easy', kind: 'chat', phish: false, tags: [],
+            app: 'Ronza', from: '4B ✏️', addr: '4B ✏️',
+            it: {
+                body: ['Sofia: raga la prof ha spostato la verifica di storia a lunedì', 'Sofia: c\'è scritto anche sul registro 👍'],
+                why: 'Legittimo: un messaggio normale nel gruppo classe, e ti dice dove controllare.',
+                clues: ['Nessun link, nessuna richiesta.', 'Si può verificare da un\'altra fonte (il registro).'],
+            },
+            en: {
+                body: ['Sofia: guys the teacher moved the history test to Monday', 'Sofia: it\'s in the register too 👍'],
+                why: 'Legit: a normal message in the class group, and it tells you where to check.',
+                clues: ['No link, no request.', 'You can check it somewhere else (the register).'],
+            },
+        },
+        // ---------- hard, phishing ----------
+        {
+            id: 'h01', level: 'hard', kind: 'email', phish: true, tags: ['domain', 'link', 'credentials'],
+            from: 'BancaVerde', addr: 'assistenza@bancaverde.example.sicurezza-clienti.test',
+            it: {
+                subj: 'Aggiornamento dei termini di servizio', body: ['Ciao Alex,', 'abbiamo aggiornato i termini del servizio di home banking. Per continuare a usare l\'app ti chiediamo di confermarli entro la fine del mese.', '[[https://www.bancaverde.example/conferma|https://bancaverde.example.sicurezza-clienti.test/login]]', 'Grazie, il team BancaVerde'],
+                why: 'Phishing ben scritto. Il dominio si legge da destra: "…sicurezza-clienti.test", e "bancaverde.example" è solo l\'inizio. Il testo del link mostra il sito vero, ma il link porta altrove.',
+                clues: ['Il dominio vero è sicurezza-clienti.test (si legge l\'ultima parte prima della "/").', 'Il testo del link è diverso dalla sua destinazione: passa sopra il link.', 'Ti fa fare il login da un link nella e-mail.'],
+            },
+            en: {
+                subj: 'Update to our terms of service', body: ['Hi Alex,', 'we have updated the terms of our online banking service. To keep using the app, please confirm them by the end of the month.', '[[https://www.bancaverde.example/conferma|https://bancaverde.example.sicurezza-clienti.test/login]]', 'Thanks, the BancaVerde team'],
+                why: 'Well-written phishing. Read the domain from the right: "…sicurezza-clienti.test", and "bancaverde.example" is just the start. The link text shows the real site, but the link goes somewhere else.',
+                clues: ['The real domain is sicurezza-clienti.test (read the last part before the "/").', 'The link text differs from where it goes: hover over the link.', 'It makes you log in from a link in an e-mail.'],
+            },
+        },
+        {
+            id: 'h02', level: 'hard', kind: 'email', phish: true, tags: ['domain', 'link', 'payment'],
+            from: 'Pacchetto Express', addr: 'notifiche@pacchettoеxpress.example',
+            it: {
+                ctx: 'Stai davvero aspettando un pacco.',
+                subj: 'Consegna non riuscita: scegli una nuova data', body: ['Ciao,', 'oggi il corriere non ti ha trovato a casa. Scegli una nuova data di consegna. Per sicurezza verifichiamo la tua carta con un addebito di 0,00 €.', '[[Scegli la data|https://xn--pacchettoxpress-9kc.example/riconsegna]]'],
+                why: 'Phishing difficile: la "е" di pacchettoеxpress è una lettera cirillica. Il link mostra la forma vera del nome, "xn--…" (punycode). E nessun corriere ti chiede la carta per riconsegnare.',
+                clues: ['Una lettera del dominio è di un altro alfabeto: il link rivela "xn--…".', 'Chiede la carta anche se "0,00 €".', 'Arriva proprio quando aspetti un pacco: i truffatori ci contano.'],
+            },
+            en: {
+                ctx: 'You really are waiting for a parcel.',
+                subj: 'Delivery failed: pick a new date', body: ['Hi,', 'the courier did not find you at home today. Pick a new delivery date. For security we verify your card with a €0.00 charge.', '[[Pick a date|https://xn--pacchettoxpress-9kc.example/riconsegna]]'],
+                why: 'Hard phishing: the "е" in pacchettoеxpress is a Cyrillic letter. The link shows the name\'s real form, "xn--…" (punycode). And no courier asks for your card to redeliver.',
+                clues: ['One letter of the domain is from another alphabet: the link reveals "xn--…".', 'Asks for your card even if "€0.00".', 'It arrives exactly when you expect a parcel: scammers count on that.'],
+            },
+        },
+        {
+            id: 'h03', level: 'hard', kind: 'email', phish: true, tags: ['ceo', 'payment', 'domain', 'urgency'],
+            from: 'Prof.ssa Lucia Ferretti', addr: 'l.ferretti.pontealto@postalino.example',
+            it: {
+                subj: 'Sei libero un attimo?', body: ['Ciao Alex,', 'mi serve un favore veloce e riservato. Puoi comprare 4 carte regalo da 25 € per i premi del torneo di classe? Te li rimborso domani.', 'Mandami una foto dei codici appena le hai, sono in riunione e non posso telefonare. Non dirlo agli altri, è una sorpresa.'],
+                why: 'Phishing ("CEO fraud"): qualcuno si fa passare per un\'autorità. La docente userebbe il dominio della scuola, non una casella gratuita. Carte regalo, segreto e "non posso telefonare" sono il copione classico.',
+                clues: ['Casella gratuita al posto di pontealto.edu.example.', 'Chiede carte regalo e foto dei codici.', 'Segreto e fretta, nessuna possibilità di verificare a voce.'],
+            },
+            en: {
+                subj: 'Are you free for a moment?', body: ['Hi Alex,', 'I need a quick, private favour. Could you buy 4 gift cards of €25 each for the class tournament prizes? I will pay you back tomorrow.', 'Send me a photo of the codes as soon as you have them, I am in a meeting and cannot call. Don\'t tell the others, it\'s a surprise.'],
+                why: 'Phishing ("CEO fraud"): someone pretends to be an authority. The teacher would use the school\'s domain, not a free mailbox. Gift cards, secrecy and "I cannot call" are the classic script.',
+                clues: ['Free mailbox instead of pontealto.edu.example.', 'Asks for gift cards and photos of the codes.', 'Secrecy and hurry, no way to check by voice.'],
+            },
+        },
+        {
+            id: 'h04', level: 'hard', kind: 'email', phish: true, tags: ['domain', 'link', 'credentials', 'urgency'],
+            from: 'Cinestella', addr: 'sicurezza@cinestela.example',
+            it: {
+                subj: 'Nuovo accesso da Parigi', body: ['Ciao Alex,', 'abbiamo rilevato un accesso al tuo account da un dispositivo a Parigi, Francia.', 'Non eri tu? Proteggi subito il tuo account.', '[[Proteggi l\'account|https://www.cinestela.example/secure-login]]'],
+                why: 'Phishing: "cinestela" ha una "l" sola. Usa il tuo nome e un avviso di sicurezza credibile, ma il dominio è sbagliato e ti porta a fare il login.',
+                clues: ['Dominio con una lettera in meno: cinestela.example.', 'Un avviso di sicurezza usato per farti entrare in fretta.', 'Login da un link in e-mail.'],
+            },
+            en: {
+                subj: 'New sign-in from Paris', body: ['Hi Alex,', 'we noticed a sign-in to your account from a device in Paris, France.', 'Wasn\'t you? Secure your account now.', '[[Secure account|https://www.cinestela.example/secure-login]]'],
+                why: 'Phishing: "cinestela" has only one "l". It uses your name and a believable security alert, but the domain is wrong and it takes you to a login.',
+                clues: ['Domain missing one letter: cinestela.example.', 'A security alert used to rush you into logging in.', 'Login from a link in an e-mail.'],
+            },
+        },
+        {
+            id: 'h05', level: 'hard', kind: 'sms', phish: true, tags: ['spoof', 'urgency'],
+            from: 'BancaVerde', addr: 'BancaVerde',
+            it: {
+                ctx: 'L\'SMS compare nella stessa conversazione dei messaggi veri della tua banca.',
+                body: ['BancaVerde: bonifico di 980,00 € in uscita verso IT60X…7721. Se NON lo hai autorizzato chiama SUBITO l\'ufficio antifrode al +44 7700 900456.'],
+                why: 'Phishing (truffa telefonica): il nome del mittente di un SMS si può falsificare, quindi finisce tra i messaggi veri. Il numero da chiamare è dei truffatori: al telefono ti chiederanno i codici. Chiama solo il numero sulla carta o nell\'app.',
+                clues: ['Il nome del mittente di un SMS si può falsificare.', 'Il numero da chiamare è nel messaggio (ed è estero).', 'Panico: un bonifico grosso "in uscita".'],
+            },
+            en: {
+                ctx: 'The text shows up in the same thread as your bank\'s real messages.',
+                body: ['BancaVerde: outgoing transfer of €980.00 to IT60X…7721. If you did NOT authorise it, call the fraud team NOW on +44 7700 900456.'],
+                why: 'Phishing (phone scam): an SMS sender name can be faked, so it lands among the real messages. The number to call belongs to the scammers: on the phone they will ask for your codes. Only call the number on your card or in the app.',
+                clues: ['An SMS sender name can be faked.', 'The number to call is in the message (and foreign).', 'Panic: a big "outgoing" transfer.'],
+            },
+        },
+        {
+            id: 'h06', level: 'hard', kind: 'chat', phish: true, tags: ['friend', 'link', 'domain', 'credentials'],
+            app: 'Pixlo', from: 'sara_dellavalle', addr: '@sara_dellavalle',
+            it: {
+                body: ['omg sei tu in questo video?? 😂😂', '[[pixlo.example/v/8812|https://pixlo.example.video-share.test/v/8812]]'],
+                why: 'Phishing: il profilo di un\'amica è stato rubato. Il link sembra di Pixlo ma il dominio vero è video-share.test, che ti chiederà di "rifare il login".',
+                clues: ['Il testo del link non coincide con la destinazione.', 'Dominio vero: video-share.test.', 'Curiosità e imbarazzo per farti cliccare.'],
+            },
+            en: {
+                body: ['omg is this you in this video?? 😂😂', '[[pixlo.example/v/8812|https://pixlo.example.video-share.test/v/8812]]'],
+                why: 'Phishing: a friend\'s profile was stolen. The link looks like Pixlo but the real domain is video-share.test, which will ask you to "log in again".',
+                clues: ['The link text does not match where it goes.', 'Real domain: video-share.test.', 'Curiosity and embarrassment to make you click.'],
+            },
+        },
+        {
+            id: 'h07', level: 'hard', kind: 'email', phish: true, tags: ['attachment', 'credentials', 'domain'],
+            from: 'Diario Lumen', addr: 'pagelle@diariolumen-documenti.test', attach: { it: 'Pagella_1periodo.html', en: 'Report_card_term1.html' },
+            it: {
+                subj: 'Pagella del primo periodo disponibile', body: ['Ciao,', 'la pagella del primo periodo è disponibile. Apri l\'allegato e accedi con le credenziali del registro per visualizzarla.'],
+                why: 'Phishing: un allegato .html che ti chiede di accedere è una pagina di login falsa portata dentro la e-mail. E il dominio non è diariolumen.example.',
+                clues: ['Allegato .html che chiede le credenziali.', 'Dominio diariolumen-documenti.test.', 'Le pagelle si leggono sul registro, non in un allegato.'],
+            },
+            en: {
+                subj: 'First term report card available', body: ['Hi,', 'your first term report card is available. Open the attachment and log in with your school register credentials to view it.'],
+                why: 'Phishing: an .html attachment asking you to log in is a fake login page carried inside the e-mail. And the domain is not diariolumen.example.',
+                clues: ['.html attachment asking for credentials.', 'Domain diariolumen-documenti.test.', 'Report cards are read in the register, not in an attachment.'],
+            },
+        },
+        {
+            id: 'h08', level: 'hard', kind: 'email', phish: true, tags: ['domain', 'link', 'credentials'],
+            from: 'Marco (tramite Postalino Drive)', addr: 'condivisione@postalino-drive.test',
+            it: {
+                subj: 'Marco ti ha condiviso "Appunti verifica storia.docx"', body: ['Marco ti ha invitato a vedere il documento:', '📄 Appunti verifica storia.docx', '[[Apri documento|https://postalino-drive.test/login?continue=docs]]'],
+                why: 'Phishing: le condivisioni vere arrivano da postalino.example. Il nome di un compagno e il titolo credibile servono a farti mettere la password su un sito falso.',
+                clues: ['Dominio postalino-drive.test invece di postalino.example.', 'Il link porta a una pagina di login.', 'Usa il nome di un amico per farti fidare.'],
+            },
+            en: {
+                subj: 'Marco shared "History test notes.docx" with you', body: ['Marco invited you to view the document:', '📄 History test notes.docx', '[[Open document|https://postalino-drive.test/login?continue=docs]]'],
+                why: 'Phishing: real shares come from postalino.example. A classmate\'s name and a believable title are there to get your password typed into a fake site.',
+                clues: ['Domain postalino-drive.test instead of postalino.example.', 'The link leads to a login page.', 'Uses a friend\'s name to win your trust.'],
+            },
+        },
+        {
+            id: 'h09', level: 'hard', kind: 'email', phish: true, tags: ['qr', 'credentials', 'urgency', 'domain'],
+            from: 'CoinBrio', addr: 'compliance@coinbrio-verifica.test', qr: 'https://coinbrio-verifica.test/wallet/restore',
+            it: {
+                subj: 'Verifica del wallet richiesta per legge', body: ['Gentile Alex,', 'a causa delle nuove norme europee devi riverificare il tuo wallet entro 72 ore. Scansiona il QR con il telefono (per sicurezza il link non funziona dal computer) e inserisci le 12 parole di recupero.'],
+                why: 'Phishing: le 12 parole di recupero sono il wallet stesso. Nessuno le chiede, mai. Il QR serve a spostarti sul telefono e a nascondere il dominio finto.',
+                clues: ['Chiede le parole di recupero (equivale a dare via i soldi).', 'QR che porta su coinbrio-verifica.test.', 'Legge e scadenza usate per mettere pressione.'],
+            },
+            en: {
+                subj: 'Wallet verification required by law', body: ['Dear Alex,', 'due to new European rules you must re-verify your wallet within 72 hours. Scan the QR code with your phone (for security the link does not work on a computer) and enter your 12 recovery words.'],
+                why: 'Phishing: the 12 recovery words ARE the wallet. Nobody ever asks for them. The QR code moves you to your phone and hides the fake domain.',
+                clues: ['Asks for the recovery words (the same as handing over the money).', 'QR code leading to coinbrio-verifica.test.', 'Law and deadline used as pressure.'],
+            },
+        },
+        {
+            id: 'h10', level: 'hard', kind: 'chat', phish: true, tags: ['prize', 'payment'],
+            app: 'Ronza', from: 'Elena - Talenti Digitali', addr: '+44 7700 900602',
+            it: {
+                body: ['Ciao! Cerchiamo persone per un lavoretto online: metti like a dei video e guadagni 5 € a like 💸', 'Oggi hai già guadagnato 15 €! Per sbloccare i "task premium" deposita 50 € e ne ricevi 150.'],
+                why: 'Phishing (truffa dei "task"): prima ti pagano pochi euro per farti fidare, poi ti chiedono di versare soldi che non rivedrai.',
+                clues: ['Soldi facili per un lavoro inutile.', 'Per guadagnare devi prima pagare.', 'Contatto sconosciuto da numero estero.'],
+            },
+            en: {
+                body: ['Hi! We are looking for people for an online side job: like some videos and earn €5 per like 💸', 'You already earned €15 today! To unlock the "premium tasks" deposit €50 and get €150 back.'],
+                why: 'Phishing (the "task" scam): first they pay you a few euros to win your trust, then they ask you to deposit money you will never see again.',
+                clues: ['Easy money for pointless work.', 'You have to pay to earn.', 'Unknown contact from a foreign number.'],
+            },
+        },
+        {
+            id: 'h11', level: 'hard', kind: 'email', phish: true, tags: ['domain', 'payment', 'prize'],
+            from: 'Telefonia Aurora', addr: 'rimborsi@aurora-mobile-rimborsi.test',
+            it: {
+                subj: 'Rimborso per doppio addebito', body: ['Ciao Alex,', 'per un errore ti abbiamo addebitato due volte la ricarica di ottobre. Ti spetta un rimborso di 12,50 €.', 'Inserisci i dati della carta su cui vuoi riceverlo: [[Ricevi il rimborso|https://aurora-mobile-rimborsi.test/refund]]'],
+                why: 'Phishing: il dominio di Telefonia Aurora è auroramobile.example. Un rimborso vero torna sul metodo di pagamento che hai già usato, senza chiederti la carta.',
+                clues: ['Dominio diverso da auroramobile.example.', 'Chiede i dati della carta per darti soldi.', 'Piccola cifra credibile per non insospettirti.'],
+            },
+            en: {
+                subj: 'Refund for a double charge', body: ['Hi Alex,', 'by mistake we charged your October top-up twice. You are owed a €12.50 refund.', 'Enter the card you want it on: [[Get your refund|https://aurora-mobile-rimborsi.test/refund]]'],
+                why: 'Phishing: Telefonia Aurora\'s domain is auroramobile.example. A real refund goes back to the payment method you already used, without asking for your card.',
+                clues: ['Domain different from auroramobile.example.', 'Asks for card details to give you money.', 'A small, believable amount so you do not suspect.'],
+            },
+        },
+        {
+            id: 'h12', level: 'hard', kind: 'chat', phish: true, tags: ['otp', 'spoof', 'urgency'],
+            app: 'Ronza', from: 'Assistenza BancaVerde ✔', addr: '+44 7700 900777',
+            it: {
+                ctx: 'Un minuto fa ti è arrivato un SMS con un codice BancaVerde che non hai chiesto.',
+                body: ['Buongiorno, sono Andrea dell\'antifrode BancaVerde. Abbiamo bloccato un pagamento sospetto sul suo conto.', 'Per annullarlo mi detti il codice che le è appena arrivato via SMS, è l\'unico modo per fermarlo.'],
+                why: 'Phishing: il codice serve ad AUTORIZZARE il pagamento, non ad annullarlo. Una banca non scrive in chat da un numero estero e non chiede mai codici. La spunta nel nome è solo un emoji.',
+                clues: ['Chiede il codice ricevuto via SMS.', 'La "✔" è scritta nel nome, non è una verifica.', 'Numero estero, urgenza e paura.'],
+            },
+            en: {
+                ctx: 'A minute ago you got an SMS with a BancaVerde code you did not ask for.',
+                body: ['Good morning, this is Andrea from BancaVerde fraud prevention. We blocked a suspicious payment on your account.', 'To cancel it, read me the code you just got by SMS, it is the only way to stop it.'],
+                why: 'Phishing: the code AUTHORISES the payment, it does not cancel it. A bank does not message you on a chat app from a foreign number and never asks for codes. The tick in the name is just an emoji.',
+                clues: ['Asks for the code you got by SMS.', 'The "✔" is typed into the name, it is not a verification.', 'Foreign number, urgency and fear.'],
+            },
+        },
+        {
+            id: 'h13', level: 'hard', kind: 'email', phish: true, tags: ['prize', 'credentials', 'domain', 'link'],
+            from: 'Gamerra', addr: 'eventi@gamerra-rewards.test',
+            it: {
+                subj: 'Una skin esclusiva per te 🎁', body: ['Ciao Alex,', 'per festeggiare i 10 anni di Gamerra regaliamo una skin leggendaria ai giocatori più fedeli. Collega il tuo account per riceverla.', '[[Collega account Gamerra|https://gamerra-rewards.test/oauth/login]]'],
+                why: 'Phishing: i regali veri compaiono dentro il gioco o sul sito ufficiale (gamerra.example). "Collega il tuo account" su un altro dominio vuol dire dare via la password.',
+                clues: ['Regalo inatteso.', 'Dominio gamerra-rewards.test, non gamerra.example.', 'Ti chiede di inserire le credenziali del gioco.'],
+            },
+            en: {
+                subj: 'An exclusive skin for you 🎁', body: ['Hi Alex,', 'to celebrate 10 years of Gamerra we are giving a legendary skin to our most loyal players. Link your account to get it.', '[[Link Gamerra account|https://gamerra-rewards.test/oauth/login]]'],
+                why: 'Phishing: real gifts show up inside the game or on the official site (gamerra.example). "Link your account" on another domain means giving away your password.',
+                clues: ['Unexpected gift.', 'Domain gamerra-rewards.test, not gamerra.example.', 'Asks for your game login.'],
+            },
+        },
+        {
+            id: 'h14', level: 'hard', kind: 'chat', phish: true, tags: ['friend', 'payment', 'urgency'],
+            app: 'Ronza', from: '+44 7700 900789', addr: '+44 7700 900789',
+            it: {
+                body: ['Ciao tesoro sono la mamma, ho rotto il telefono e questo è il numero nuovo, salvalo ❤️', 'Mi fai un favore? Devo pagare una bolletta oggi ma l\'app non va sul telefono nuovo. Puoi fare tu un bonifico di 390 €? Ti ridò tutto stasera'],
+                why: 'Phishing (truffa "ciao mamma"): un numero nuovo che dice di essere un familiare e chiede subito soldi. Prima di tutto chiama il numero vecchio o fai una domanda che solo lei sa.',
+                clues: ['Numero sconosciuto che dice di essere un familiare.', 'Chiede soldi subito.', 'Una scusa per non poter chiamare o usare l\'app.'],
+            },
+            en: {
+                body: ['Hi sweetie it\'s mum, I broke my phone and this is my new number, save it ❤️', 'Can you do me a favour? I have to pay a bill today but the app won\'t work on the new phone. Can you send a €390 bank transfer? I\'ll pay you back tonight'],
+                why: 'Phishing (the "hi mum" scam): a new number that claims to be family and asks for money right away. First call the old number or ask something only she would know.',
+                clues: ['Unknown number claiming to be family.', 'Asks for money right away.', 'An excuse for not calling or using the app.'],
+            },
+        },
+        // ---------- hard, legit (they look odd) ----------
+        {
+            id: 'h15', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'BancaVerde', addr: 'comunicazioni@bancaverde.example',
+            it: {
+                subj: 'AVVISO IMPORTANTE: modifica unilaterale delle condizioni', body: ['Gentile Cliente,', 'ai sensi della normativa vigente la informiamo che dal 1° marzo cambieranno alcune condizioni del suo conto. Il documento completo è nell\'app BancaVerde, sezione Documenti.', 'Questa e-mail non contiene link: acceda all\'app come fa di solito.'],
+                why: 'Legittimo anche se suona minaccioso e burocratico: dominio giusto, nessun link e nessuna richiesta. Ti dice di usare l\'app come al solito.',
+                clues: ['Dominio bancaverde.example.', 'Nessun link, nessuna richiesta di dati.', 'Il tono strano o formale non è un indizio decisivo.'],
+            },
+            en: {
+                subj: 'IMPORTANT NOTICE: changes to your account conditions', body: ['Dear Customer,', 'as required by law, we inform you that from 1 March some conditions of your account will change. The full document is in the BancaVerde app, Documents section.', 'This e-mail contains no links: open the app the way you usually do.'],
+                why: 'Legit even if it sounds threatening and bureaucratic: correct domain, no links and no request. It tells you to use the app as usual.',
+                clues: ['Domain bancaverde.example.', 'No link, no request for data.', 'An odd or formal tone is not a decisive clue.'],
+            },
+        },
+        {
+            id: 'h16', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Pacchetto Express', addr: 'notifiche@pacchettoexpress.example',
+            it: {
+                ctx: 'Aspetti un pacco da un negozio online.',
+                subj: 'Spedizione PX90377 affidata al corriere', body: ['Ciao,', 'il venditore ci ha affidato il tuo pacco. Consegna stimata: venerdì.', '[[Segui la spedizione|https://click.pacchettoexpress.example/t/PX90377]]'],
+                why: 'Legittimo: il link passa da "click.pacchettoexpress.example", un sottodominio del sito vero (servono a contare i clic). Leggendo da destra il dominio è pacchettoexpress.example.',
+                clues: ['Il dominio finale del link è pacchettoexpress.example.', 'Un indirizzo lungo o strano non è per forza falso: conta la parte prima della "/".', 'Nessuna richiesta.'],
+            },
+            en: {
+                ctx: 'You are expecting a parcel from an online shop.',
+                subj: 'Shipment PX90377 handed to the courier', body: ['Hi,', 'the seller has handed your parcel to us. Estimated delivery: Friday.', '[[Track shipment|https://click.pacchettoexpress.example/t/PX90377]]'],
+                why: 'Legit: the link goes through "click.pacchettoexpress.example", a subdomain of the real site (used to count clicks). Read from the right, the domain is pacchettoexpress.example.',
+                clues: ['The link\'s final domain is pacchettoexpress.example.', 'A long or odd address is not necessarily fake: what counts is the part before the "/".', 'No request.'],
+            },
+        },
+        {
+            id: 'h17', level: 'hard', kind: 'sms', phish: false, tags: [],
+            from: 'DiarioLum', addr: 'DiarioLum',
+            it: {
+                ctx: 'Stamattina sei entrato a scuola alla seconda ora.',
+                body: ['Assenza registrata 1a ora del 03/12. Giustificare dall\'app Diario Lumen.'],
+                why: 'Legittimo: il nome del mittente è tagliato (gli SMS hanno pochi caratteri), il testo è secco, ma è coerente con quello che è successo e non ha link.',
+                clues: ['Coerente con un fatto vero (sei entrato tardi).', 'Nessun link: ti manda all\'app.', 'Un nome tagliato o un testo brusco non bastano a dire phishing.'],
+            },
+            en: {
+                ctx: 'This morning you got to school for the second lesson.',
+                body: ['Absence recorded 1st lesson on 03/12. Justify it in the Diario Lumen app.'],
+                why: 'Legit: the sender name is cut short (SMS names are short), the text is blunt, but it matches what happened and has no link.',
+                clues: ['Matches a real event (you were late).', 'No link: it sends you to the app.', 'A truncated name or a blunt text is not enough to say phishing.'],
+            },
+        },
+        {
+            id: 'h18', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Segreteria Istituto Ponte Alto', addr: 'segreteria@pontealto.edu.example', attach: 'Circolare_112.pdf',
+            it: {
+                subj: 'circolare n 112 assemblea', body: ['Si comunica che il giorno 12 p.v. le lezioni termineranno alle ore 11,10 x assemblea d\'istituto, gli studenti potranno uscire previa autorizzazione gia firmata.', 'distinti saluti   La segreteria'],
+                why: 'Legittimo nonostante gli errori e la scrittura frettolosa: dominio della scuola, un PDF (non un programma) e nessuna richiesta.',
+                clues: ['Dominio pontealto.edu.example.', 'Allegato .pdf normale, senza doppia estensione.', 'Gli errori di scrittura da soli non dicono phishing.'],
+            },
+            en: {
+                subj: 'notice no 112 assembly', body: ['Please be informed that on the 12th lessons will end at 11.10 due to the student assembly, students may leave with the permission already signed.', 'kind regards   The office'],
+                why: 'Legit despite the mistakes and rushed writing: the school\'s domain, a PDF (not a program) and no request.',
+                clues: ['Domain pontealto.edu.example.', 'Normal .pdf attachment, no double extension.', 'Writing mistakes alone do not mean phishing.'],
+            },
+        },
+        {
+            id: 'h19', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Cinestella', addr: 'info@cinestella.example',
+            it: {
+                subj: 'Il prezzo del tuo piano cambia', body: ['Ciao Alex,', 'dal prossimo mese il tuo piano passa da 7,99 € a 8,99 €. Non devi fare nulla: il nuovo prezzo verrà applicato in automatico.', 'Se preferisci disdire puoi farlo quando vuoi da [[Account|https://www.cinestella.example/account]].'],
+                why: 'Legittimo: una notizia sgradita, ma dal dominio giusto, con il link al sito vero e senza richiesta di dati.',
+                clues: ['Dominio cinestella.example anche nel link.', 'Non chiede di pagare o inserire la carta.', 'Una brutta notizia non è un indizio di phishing.'],
+            },
+            en: {
+                subj: 'Your plan\'s price is changing', body: ['Hi Alex,', 'from next month your plan goes from €7.99 to €8.99. You do not need to do anything: the new price applies automatically.', 'If you prefer to cancel you can do it any time from [[Account|https://www.cinestella.example/account]].'],
+                why: 'Legit: unwelcome news, but from the right domain, with a link to the real site and no request for data.',
+                clues: ['Domain cinestella.example in the link too.', 'Does not ask you to pay or enter a card.', 'Bad news is not a sign of phishing.'],
+            },
+        },
+        {
+            id: 'h20', level: 'hard', kind: 'chat', phish: false, tags: [],
+            app: 'Ronza', from: 'Luca', addr: 'Luca',
+            it: {
+                body: ['raga ho perso il telefono ieri sul bus 😭', 'vi scrivo dal pc di mia sorella. se vedete il mio vecchio numero che vi chiede cose strane NON sono io, non dategli niente'],
+                why: 'Legittimo: un amico avvisa, scrive dal suo solito account e non chiede niente. È proprio il messaggio che ti protegge dalle truffe.',
+                clues: ['Account che conosci, nessuna richiesta.', 'Nessun link, nessun codice, nessun soldo.'],
+            },
+            en: {
+                body: ['guys I lost my phone yesterday on the bus 😭', 'writing from my sister\'s pc. if my old number asks you for weird stuff it\'s NOT me, don\'t give it anything'],
+                why: 'Legit: a friend warns you, from his usual account, and asks for nothing. It is exactly the message that protects you from scams.',
+                clues: ['An account you know, no request.', 'No link, no code, no money.'],
+            },
+        },
+        {
+            id: 'h21', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Pixlo', addr: 'security@pixlo.example',
+            it: {
+                ctx: 'Mezz\'ora fa sei entrato su Pixlo da un PC della biblioteca.',
+                subj: 'Nuovo accesso al tuo account', body: ['Ciao Alex,', 'nuovo accesso da un computer a Torino, oggi alle 15:12.', 'Se eri tu non devi fare nulla. Se non eri tu, cambia la password da [[Impostazioni di sicurezza|https://www.pixlo.example/settings/security]].'],
+                why: 'Legittimo: sembra uguale a un phishing ("nuovo accesso!"), ma il dominio è giusto, il link va su pixlo.example e corrisponde a una cosa che hai fatto.',
+                clues: ['Dominio pixlo.example, anche nel link.', 'Coerente con il tuo accesso in biblioteca.', 'Non chiede la password nella e-mail.'],
+            },
+            en: {
+                ctx: 'Half an hour ago you logged into Pixlo from a library computer.',
+                subj: 'New sign-in to your account', body: ['Hi Alex,', 'new sign-in from a computer in Turin, today at 15:12.', 'If it was you, you do not need to do anything. If not, change your password from [[Security settings|https://www.pixlo.example/settings/security]].'],
+                why: 'Legit: it looks just like a phishing one ("new sign-in!"), but the domain is right, the link goes to pixlo.example and it matches something you did.',
+                clues: ['Domain pixlo.example, in the link too.', 'Matches your library login.', 'Does not ask for the password in the e-mail.'],
+            },
+        },
+        {
+            id: 'h22', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Orientamento Università di Valfiorita', addr: 'orientamento@unvalfiorita.example', qr: 'https://www.unvalfiorita.example/openday/checkin',
+            it: {
+                ctx: 'Ti sei iscritto all\'open day dell\'università di sabato.',
+                subj: 'Il tuo biglietto per l\'open day', body: ['Ciao Alex,', 'grazie per l\'iscrizione all\'open day di sabato alle 9:30. All\'ingresso mostra questo QR code per registrare la presenza.'],
+                why: 'Legittimo: non tutti i QR sono trappole. Questo porta al sito dell\'università, che hai contattato tu, e non chiede password o soldi.',
+                clues: ['Il QR porta a unvalfiorita.example, lo stesso dominio del mittente.', 'Coerente con la tua iscrizione.', 'Nessuna richiesta.'],
+            },
+            en: {
+                ctx: 'You signed up for the university open day on Saturday.',
+                subj: 'Your open day ticket', body: ['Hi Alex,', 'thanks for signing up for the open day on Saturday at 9:30. Show this QR code at the entrance to check in.'],
+                why: 'Legit: not every QR code is a trap. This one goes to the university\'s site, which you contacted yourself, and asks for no password or money.',
+                clues: ['The QR code goes to unvalfiorita.example, the same domain as the sender.', 'Matches your sign-up.', 'No request.'],
+            },
+        },
+        {
+            id: 'h23', level: 'hard', kind: 'sms', phish: false, tags: [],
+            from: 'Orbita', addr: 'Orbita',
+            it: {
+                ctx: 'Settimana scorsa hai restituito delle scarpe comprate su Bazar Orbita.',
+                body: ['Bazar Orbita: reso accettato. Rimborso di 24,90 € sul metodo di pagamento originale entro 5 giorni lavorativi.'],
+                why: 'Legittimo: un rimborso vero torna da solo sul metodo che hai usato. Non chiede carta, dati o link.',
+                clues: ['Nessun link e nessuna richiesta di dati.', 'Coerente con il reso che hai fatto.'],
+            },
+            en: {
+                ctx: 'Last week you returned some shoes bought on Bazar Orbita.',
+                body: ['Bazar Orbita: return accepted. €24.90 refund to the original payment method within 5 working days.'],
+                why: 'Legit: a real refund goes back on its own to the method you used. It asks for no card, data or link.',
+                clues: ['No link and no request for data.', 'Matches the return you made.'],
+            },
+        },
+        {
+            id: 'h24', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'CoinBrio Security', addr: 'security@coinbrio.example',
+            it: {
+                ctx: 'Sei in gita a Lisbona con la classe e hai provato ad aprire CoinBrio.',
+                subj: 'Abbiamo bloccato un accesso dal Portogallo', body: ['Ciao Alex,', 'abbiamo bloccato un tentativo di accesso da Lisbona, Portogallo. Se eri tu, apri l\'app CoinBrio e conferma da lì.', 'Non ti chiederemo mai la password, i codici o le parole di recupero.'],
+                why: 'Legittimo: dominio giusto, nessun link, ti manda all\'app e corrisponde a quello che hai fatto (eri davvero a Lisbona).',
+                clues: ['Dominio coinbrio.example.', 'Nessun link: conferma dall\'app.', 'Coerente con la situazione.'],
+            },
+            en: {
+                ctx: 'You are on a school trip in Lisbon and you tried to open CoinBrio.',
+                subj: 'We blocked a sign-in from Portugal', body: ['Hi Alex,', 'we blocked a sign-in attempt from Lisbon, Portugal. If it was you, open the CoinBrio app and confirm there.', 'We will never ask for your password, codes or recovery words.'],
+                why: 'Legit: correct domain, no link, it sends you to the app and matches what you did (you really were in Lisbon).',
+                clues: ['Domain coinbrio.example.', 'No link: confirm in the app.', 'Matches the situation.'],
+            },
+        },
+        {
+            id: 'h25', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Telefonia Aurora', addr: 'fatture@auroramobile.example', attach: { it: 'Fattura_novembre.pdf', en: 'Invoice_November.pdf' },
+            it: {
+                ctx: 'Ogni mese ti arriva la bolletta del telefono via e-mail.',
+                subj: 'La tua fattura di novembre', body: ['Ciao Alex,', 'in allegato la fattura di novembre: 9,99 €, addebitata sul tuo conto il giorno 5 come sempre.'],
+                why: 'Legittimo: una fattura che ti aspetti, dal dominio giusto, con un PDF normale e nessuna richiesta di pagamento extra.',
+                clues: ['Dominio auroramobile.example.', 'Allegato .pdf atteso, nessuna doppia estensione.', 'Nessun pagamento da fare a mano.'],
+            },
+            en: {
+                ctx: 'Every month your phone bill arrives by e-mail.',
+                subj: 'Your November invoice', body: ['Hi Alex,', 'attached is your November invoice: €9.99, charged to your account on the 5th as always.'],
+                why: 'Legit: an invoice you expect, from the right domain, with a normal PDF and no request for an extra payment.',
+                clues: ['Domain auroramobile.example.', 'Expected .pdf attachment, no double extension.', 'Nothing to pay by hand.'],
+            },
+        },
+        {
+            id: 'h26', level: 'hard', kind: 'sms', phish: false, tags: [],
+            from: 'WiFi Bibl', addr: 'WiFi Bibl',
+            it: {
+                ctx: 'Nella pagina del Wi-Fi della biblioteca civica hai appena scritto il tuo numero di telefono.',
+                body: ['Wi-Fi Biblioteca Civica: il tuo codice di accesso è 5521, valido 24 ore.'],
+                why: 'Legittimo: il codice l\'hai chiesto tu e va scritto solo nella pagina del Wi-Fi. Mittente abbreviato e testo secco non sono un problema.',
+                clues: ['Arriva subito dopo la tua richiesta.', 'Nessun link, non chiede di girare il codice a qualcuno.'],
+            },
+            en: {
+                ctx: 'On the public library\'s Wi-Fi page you just typed your phone number.',
+                body: ['Public Library Wi-Fi: your access code is 5521, valid for 24 hours.'],
+                why: 'Legit: you asked for the code and it only goes into the Wi-Fi page. A short sender name and a blunt text are not a problem.',
+                clues: ['It arrives right after your request.', 'No link, does not ask you to pass the code to anyone.'],
+            },
+        },
+    ];
+    if (typeof module !== 'undefined' && module.exports) { module.exports = SCENARIOS; return; }
+    root.PhishData = SCENARIOS;
+})(typeof window !== 'undefined' ? window : globalThis);

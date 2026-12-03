@@ -323,6 +323,14 @@ $GAMES = [
         'how'  => ['it' => '10 round, per chi studia informatica', 'en' => '10 rounds, for computer science students'],
     ],
     [
+        'group' => 'solo', 'look' => 'breach', 'href' => 'phishing.html', 'icon' => '../assets/phishing/icon.svg',
+        'name' => ['it' => 'Phishing o no?', 'en' => 'Phish or not?'],
+        'line' => ['it' => 'E-mail, SMS e chat finte: phishing o legittimo? Guarda il dominio, il link vero e cosa ti chiedono.',
+                   'en' => 'Fake e-mails, texts and chats: phishing or legit? Check the domain, the real link and what they ask for.'],
+        'who'  => ['it' => '1 giocatore', 'en' => '1 player'],
+        'how'  => ['it' => '10 messaggi, ognuno spiegato', 'en' => '10 messages, each one explained'],
+    ],
+    [
         'group' => 'solo', 'look' => 'breach', 'href' => 'vita.html', 'icon' => '../assets/vita/icon.svg',
         'name' => ['it' => 'Gioco della vita', 'en' => 'Game of Life'],
         'line' => ['it' => 'Disegna le cellule e guardale nascere e morire secondo le regole di Conway. Con alianti, pulsar e un cannone.',
@@ -385,7 +393,7 @@ $KIND_OF = [
     'spia' => 'bluff', 'lupus' => 'bluff', 'undercover' => 'bluff', 'bugiardo' => 'bluff',
     'nonhomai' => 'talk', 'dieci' => 'talk', 'storia' => 'talk', 'probabile' => 'talk', 'preferiresti' => 'talk', 'obbligo' => 'talk', 'bingo' => 'talk', 'nomi' => 'quiz', 'quizlive' => 'quiz',
     'bomba' => 'action', 'codenames' => 'action', 'mimo' => 'action', 'proibita' => 'action', 'scommessa' => 'action',
-    'botola' => 'quiz', 'indovina' => 'quiz', 'bandiere' => 'quiz', 'inventato' => 'quiz', 'parola' => 'quiz', 'impiccato' => 'quiz', 'vuln' => 'quiz', 'subnet' => 'quiz',
+    'botola' => 'quiz', 'indovina' => 'quiz', 'bandiere' => 'quiz', 'inventato' => 'quiz', 'parola' => 'quiz', 'impiccato' => 'quiz', 'vuln' => 'quiz', 'phishing' => 'quiz', 'subnet' => 'quiz',
     'cucu' => 'cards', 'desktop' => 'cards', 'solitario' => 'cards', 'blackjack' => 'cards',
     'skillcheck' => 'arcade', 'simon' => 'arcade', 'snake' => 'arcade', 'tetris' => 'arcade', 'difesa' => 'arcade', 'dungeon' => 'arcade', 'hack' => 'arcade',
     'dueamila' => 'puzzle', 'minato' => 'puzzle', 'vita' => 'puzzle', 'memory' => 'puzzle', 'forza4' => 'puzzle', 'tris' => 'puzzle', 'vault' => 'puzzle',

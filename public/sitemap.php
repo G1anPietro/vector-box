@@ -42,6 +42,7 @@ $pages = [
     ['/pages/botola.html', 'monthly', '0.8'],
     ['/pages/skillcheck.html', 'monthly', '0.7'],
     ['/pages/vuln.html', 'monthly', '0.7'],
+    ['/pages/phishing.html', 'monthly', '0.7'],
     ['/pages/snake.html', 'monthly', '0.7'],
     ['/pages/vita.html', 'monthly', '0.7'],
     ['/pages/difesa.html', 'monthly', '0.7'],
