@@ -1,0 +1,50 @@
+/* Phish or not?: the mock screen (e-mail / SMS / chat), the answer panel and the summary; bar, buttons and boxes come from arcade.css.
+   The mock screen is deliberately a plain, generic light app: no real product's colours or layout. */
+#ph-ctx { width: min(100%, 560px); margin: 4px 0 8px; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--panel); border-radius: 6px; font-size: 0.88rem; line-height: 1.4; color: var(--ink); }
+.ph-device { width: min(100%, 560px); border: 6px solid #2b2738; border-radius: 14px; background: #2b2738; outline: none; }
+.ph-device.ph-sms, .ph-device.ph-chat { width: min(100%, 380px); border-radius: 26px; border-width: 10px; }
+.ph-screen { position: relative; background: #f4f3f7; color: #1d1b24; border-radius: 9px; overflow: hidden; padding-bottom: 6px; min-height: 220px; }
+.ph-sms .ph-screen, .ph-chat .ph-screen { border-radius: 16px; }
+.ph-appbar { background: #dcd9e6; color: #3d3950; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 6px 12px; }
+.ph-chat .ph-appbar { background: #cfe8d8; color: #1f4d33; }
+.ph-head { padding: 10px 12px 8px; border-bottom: 1px solid #dddae6; }
+.ph-subj { font-weight: 700; font-size: 1rem; margin-bottom: 8px; overflow-wrap: anywhere; }
+.ph-from, .ph-thread { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 0.88rem; }
+.ph-thread { padding: 10px 12px; border-bottom: 1px solid #dddae6; background: #fff; }
+.ph-av { flex: none; width: 30px; height: 30px; border-radius: 50%; display: inline-grid; place-items: center; background: #6b6585; color: #fff; font-weight: 700; font-size: 0.85rem; }
+.ph-addr { color: #5b566e; font: 0.78rem/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.ph-to { color: #6f6a82; font-size: 0.75rem; margin: 4px 0 0 38px; }
+.ph-body { padding: 4px 14px 8px; font-size: 0.92rem; line-height: 1.5; }
+.ph-body p { margin: 8px 0; overflow-wrap: anywhere; }
+.ph-bubbles { padding: 12px 10px 4px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.ph-bubble { margin: 0; max-width: 88%; background: #fff; border: 1px solid #e2dfea; border-radius: 4px 14px 14px 14px; padding: 8px 11px; font-size: 0.9rem; line-height: 1.4; overflow-wrap: anywhere; }
+.ph-time { font-size: 0.7rem; color: #77728a; margin-left: 4px; }
+/* links look like links, but are buttons: they only reveal where they go */
+.ph-link { display: inline; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: #1f5fd1; text-decoration: underline; font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.ph-link:hover, .ph-link:focus-visible { color: #0b3f9e; background: #e3ebfb; outline: 2px solid #1f5fd1; outline-offset: 1px; }
+.ph-file { display: inline-flex; gap: 6px; align-items: center; margin: 2px 12px 8px; background: #fff; color: #1d1b24; border: 1px solid #cfcbdc; border-radius: 8px; padding: 6px 10px; font: 0.82rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; min-height: 36px; }
+.ph-qr { display: flex; align-items: center; gap: 10px; margin: 4px 12px 8px; background: #fff; color: #3d3950; border: 1px dashed #b9b4cb; border-radius: 8px; padding: 8px; font-size: 0.8rem; text-align: left; }
+.ph-qr svg { width: 92px; height: 92px; flex: none; image-rendering: pixelated; }
+.ph-url { position: sticky; bottom: 0; margin: 6px 8px 0; padding: 6px 10px; background: #2b2738; color: #e8e6f0; border-radius: 6px; font: 0.78rem/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.ph-choice { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+.ph-choice button { min-width: 140px; font-weight: 700; }
+#ph-yes { border-color: #ff5e5e; color: #ff8a8a; }
+#ph-no { border-color: var(--accent); color: var(--accent); }
+#ph-info, #ph-end { width: min(100%, 560px); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-top: 12px; }
+#ph-info h2, #ph-end h2 { font-size: 1.05rem; margin: 0 0 4px; }
+#ph-info.right { border-color: var(--accent); }
+#ph-info.right h2 { color: var(--accent); }
+#ph-info.wrong { border-color: #ff5e5e; }
+#ph-info.wrong h2 { color: #ff8a8a; }
+#ph-info p, #ph-end p { margin: 6px 0; line-height: 1.45; overflow-wrap: anywhere; }
+#ph-info ul, #ph-end ul, #ph-end ol { margin: 4px 0 6px; padding-left: 20px; line-height: 1.45; }
+#ph-end h3 { font-size: 0.95rem; margin: 12px 0 2px; color: var(--accent); }
+.ph-label { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); }
+#ph-list { list-style: none; padding-left: 0 !important; }
+#ph-list li { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+#ph-list .ph-mark { flex: none; font-weight: 700; width: 1em; }
+#ph-list li.right .ph-mark { color: var(--accent); }
+#ph-list li.wrong .ph-mark { color: #ff5e5e; }
+.ph-kind { flex: none; font-size: 0.7rem; text-transform: uppercase; color: var(--muted); min-width: 3.6em; }
+.ph-rule { border-left: 3px solid var(--accent); padding-left: 10px; }
+#ph-next { margin-top: 12px; border-color: var(--accent); color: var(--accent); min-width: 140px; }
