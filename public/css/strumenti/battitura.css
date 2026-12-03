@@ -1,0 +1,42 @@
+/* css/strumenti/battitura.css — "I know you by how you type". Uses .input/.btn/.hint from account.css and its colour variables. */
+#tool-battitura .kb-privacy { margin: 0 0 14px; padding: 10px 14px; border-left: 3px solid var(--link); background: #14121a; border-radius: 0 10px 10px 0; }
+#tool-battitura .kb-warn { margin: 10px 0; padding: 10px 14px; border: 1px solid #8a6d1d; border-radius: 10px; color: #f5c84c; }
+#tool-battitura .kb-step { padding: 14px 0 4px; border-top: 1px solid var(--plank); }
+#tool-battitura .kb-step:first-of-type { border-top: 0; padding-top: 0; }
+#tool-battitura h3 { margin: 4px 0 10px; font-size: 18px; }
+#tool-battitura h4 { margin: 16px 0 4px; font-size: 16px; color: var(--link); }
+#tool-battitura .kb-about p { margin: 0 0 6px; line-height: 1.55; }
+#tool-battitura .kb-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+#tool-battitura .kb-row .input { flex: 1 1 200px; width: auto; }
+#tool-battitura .kb-row .btn { flex: none; }
+#tool-battitura .kb-phrase { margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: #14121a; font: 20px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); user-select: none; }
+#tool-battitura .kb-phrase .ok { color: var(--text); }
+#tool-battitura .kb-phrase .bad { color: #ff6b5b; text-decoration: underline wavy; }
+#tool-battitura .kb-phrase .next { box-shadow: inset 0 -3px 0 var(--link); }
+#tool-battitura .kb-input { font: 18px/1.4 ui-monospace, Consolas, monospace; }
+#tool-battitura .kb-dots { display: flex; gap: 8px; margin: 6px 0; }
+#tool-battitura .kb-dots span { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--plank); }
+#tool-battitura .kb-dots span.on { background: var(--link); border-color: var(--link); }
+#tool-battitura .kb-msg { margin: 8px 0; min-height: 1.4em; }
+#tool-battitura .kb-msg.bad { color: #ff9a8d; font-weight: 700; }
+#tool-battitura .kb-msg.good { color: #5fd38d; font-weight: 700; }
+#tool-battitura .kb-big { margin: 14px 0 4px; font: 800 26px/1.2 var(--serif); }
+#tool-battitura .kb-big.yes { color: #5fd38d; }
+#tool-battitura .kb-big.no { color: #ff6b5b; }
+#tool-battitura .kb-score { margin: 0 0 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
+#tool-battitura .kb-rank { margin: 6px 0 10px; padding-left: 22px; font-variant-numeric: tabular-nums; }
+#tool-battitura .kb-rank li { padding: 2px 0; }
+#tool-battitura .kb-scroll { overflow-x: auto; margin: 8px 0; }
+#tool-battitura .kb-chart { display: block; width: 100%; min-width: 560px; height: auto; }
+#tool-battitura .kb-chart text { fill: var(--muted); font: 12px ui-monospace, Consolas, monospace; }
+#tool-battitura .kb-chart .kb-key { fill: var(--text); font-size: 11px; }
+#tool-battitura .kb-a { fill: #8a83a0; }
+#tool-battitura .kb-b { fill: var(--link); }
+#tool-battitura .kb-d0 { fill: #5fd38d; }
+#tool-battitura .kb-d1 { fill: #e6c84a; }
+#tool-battitura .kb-d2 { fill: #ff6b5b; }
+#tool-battitura .kb-list { list-style: none; margin: 0 0 10px; padding: 0; }
+#tool-battitura .kb-list li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--plank); }
+#tool-battitura .kb-list .kb-name { font-weight: 700; overflow-wrap: anywhere; }
+#tool-battitura .kb-list .hint { flex: 1; margin: 0; }
+#tool-battitura [hidden] { display: none; }
