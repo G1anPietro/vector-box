@@ -21,6 +21,8 @@ $canViewResume = $access['resume'];
 <html lang="<?= pageLang() ?>">
 <head>
     <?php renderHead("Node // Vector-Box", false); ?>
+    <link rel="stylesheet" href="css/retro1999.css?v=<?= APP_VERSION ?>">
+    <script src="js/retro1999.js?v=<?= APP_VERSION ?>"></script>
     <?= socialMeta('vector-box', tt('A cyberpunk desktop in your browser: terminal, chat, party games for your phone and games to play alone.', 'Un desktop cyberpunk nel browser: terminale, chat, giochi da festa per il telefono e giochi da soli.'), '/desktop.php', '/assets/og/desktop.jpg') ?>
 </head>
 <body class="home">
@@ -80,6 +82,14 @@ $canViewResume = $access['resume'];
                         <span class="toggle-label"><?= tt('SCANLINES', 'LINEE DI SCANSIONE') ?></span>
                         <label class="cyber-switch">
                             <input type="checkbox" id="scanline-toggle">
+                            <span class="switch-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-row" style="margin-top: 8px;">
+                        <span class="toggle-label" id="retro-toggle-label"><?= tt('1999 MODE', 'MODALITÀ 1999') ?></span>
+                        <label class="cyber-switch">
+                            <input type="checkbox" id="retro-toggle" aria-labelledby="retro-toggle-label">
                             <span class="switch-slider"></span>
                         </label>
                     </div>

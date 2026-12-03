@@ -1,0 +1,177 @@
+/* public/css/retro1999.css — "1999 mode" of the desktop (js/retro1999.js). Everything is under html.retro1999 except the
+ * decorations' default (hidden). Grey bevels, serif, tiled background, blue underlined links. The terminal and the chat keep
+ * a black box (like a DOS window) so their coloured output stays readable. */
+
+.r99-title, .r99-strip { display: none; }
+
+html.retro1999 {
+    --accent-color: #000080 !important;
+    --border-color: #808080 !important;
+    --text-muted: #303030 !important;
+    --prompt-color: #000080 !important;
+    --panel-bg: #c0c0c0 !important;
+    --r99-face: #c0c0c0;
+    --r99-hi: #ffffff;
+    --r99-lo: #808080;
+    --r99-dark: #000000;
+    --r99-strip: 40px;
+}
+/* A tiled background: small teal and grey squares drawn in CSS */
+html.retro1999 body {
+    background-color: #008080 !important;
+    background-image:
+        linear-gradient(45deg, rgba(255,255,255,.08) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.08) 75%),
+        linear-gradient(45deg, rgba(255,255,255,.08) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.08) 75%);
+    background-size: 32px 32px;
+    background-position: 0 0, 16px 16px;
+    font-family: 'Times New Roman', Times, serif;
+    color: #000;
+}
+html.retro1999 #canvas { display: none; }
+html.retro1999 body.scanlines-active::before { display: none !important; }
+html.retro1999 .chat-tab-bar { background: var(--r99-face) !important; }
+html.retro1999 :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px dotted #000 !important; outline-offset: 1px; }
+html.retro1999 :is(.terminal-box, #guestbook-list) :focus-visible { outline-color: #fff !important; }
+
+/* bevels: raised (buttons, windows) and sunken (fields) */
+html.retro1999 :is(.cyber-panel, .nav-btn, .win-btn, .taskbar-btn, .r99-btn, .uplink-btn, .chat-tab, .r99-dial-win) {
+    background: var(--r99-face) !important;
+    color: #000 !important;
+    border: 2px solid !important;
+    border-color: var(--r99-hi) var(--r99-dark) var(--r99-dark) var(--r99-hi) !important;
+    box-shadow: inset -1px -1px 0 var(--r99-lo), inset 1px 1px 0 #dfdfdf !important;
+    border-radius: 0 !important;
+    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+    text-shadow: none !important;
+    font-family: 'Times New Roman', Times, serif !important;
+    transition: none !important;
+}
+html.retro1999 :is(.nav-btn, .win-btn, .taskbar-btn, .r99-btn, .uplink-btn, .chat-tab):active,
+html.retro1999 :is(.taskbar-btn.active, .chat-tab.active, .r99-btn[aria-pressed="true"]) {
+    border-color: var(--r99-dark) var(--r99-hi) var(--r99-hi) var(--r99-dark) !important;
+    box-shadow: inset 1px 1px 0 var(--r99-lo) !important;
+    background: #d4d4d4 !important;
+    color: #000 !important;
+}
+html.retro1999 :is(.nav-btn, .taskbar-btn, .win-btn):hover { color: #000 !important; }
+html.retro1999 input[type="text"], html.retro1999 input[type="password"], html.retro1999 textarea, html.retro1999 select {
+    background-color: #fff !important; color: #000 !important;
+    border: 2px solid !important; border-color: var(--r99-lo) var(--r99-hi) var(--r99-hi) var(--r99-lo) !important;
+    border-radius: 0 !important; font-family: 'Times New Roman', Times, serif;
+}
+html.retro1999 ::placeholder { color: #555 !important; }
+html.retro1999 .terminal-box ::placeholder { color: #a0a0a0 !important; }
+
+/* the browser window: a navy title bar, then a grey toolbar with the address field */
+html.retro1999 .cyber-header {
+    height: 40px; padding: 0 10px;
+    background: linear-gradient(90deg, #000080, #1084d0) !important;
+    border-bottom: 2px solid var(--r99-lo); gap: 10px;
+}
+html.retro1999 .r99-title { display: inline; color: #fff; font-weight: bold; font-size: 0.95rem; white-space: nowrap; }
+html.retro1999 .glitch {
+    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    background: #fff; color: #000; font: 0.85rem 'Times New Roman', Times, serif; letter-spacing: 0; text-shadow: none;
+    padding: 3px 6px; border: 2px solid; border-color: var(--r99-lo) var(--r99-hi) var(--r99-hi) var(--r99-lo);
+}
+html.retro1999 .menu-dropdown .menu-item {
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+    color: #0000ee !important; text-decoration: underline; text-align: left; font: 1rem 'Times New Roman', Times, serif;
+    padding: 2px 4px;
+}
+html.retro1999 .menu-dropdown .menu-item:visited { color: #551a8b !important; }
+html.retro1999 .settings-section { border-top: 2px groove #fff !important; }
+html.retro1999 :is(.settings-title, .toggle-label, .term-muted, .uplink-desc) { color: #000 !important; }
+
+/* windows */
+html.retro1999 .window-header {
+    background: linear-gradient(90deg, #000080, #1084d0) !important;
+    color: #fff !important; font: bold 0.9rem 'Times New Roman', Times, serif; letter-spacing: 0;
+    padding: 3px 4px 3px 8px; border-bottom: 2px groove #fff;
+}
+html.retro1999 .win-btn { width: 20px; height: 18px; font: bold 0.75rem Arial, sans-serif !important; }
+html.retro1999 .draggable-window { box-shadow: 2px 2px 0 rgba(0,0,0,.5) !important; }
+html.retro1999 :is(.terminal-box, #guestbook-list) {
+    --accent-color: #c0c0c0; --text-muted: #c0c0c0; --prompt-color: #ffff00; --border-color: #808080;
+    background: #000 !important; color: #c0c0c0;
+    border: 2px solid !important; border-color: var(--r99-lo) var(--r99-hi) var(--r99-hi) var(--r99-lo) !important;
+}
+html.retro1999 .terminal-box :is(input[type="text"]) { background: #000 !important; color: #fff !important; border: 0 !important; }
+html.retro1999 .terminal-box .term-muted { color: #c0c0c0 !important; }
+html.retro1999 a { color: #0000ee; text-decoration: underline; }
+html.retro1999 a:visited { color: #551a8b; }
+
+/* taskbar */
+html.retro1999 .cyber-taskbar {
+    background: var(--r99-face) !important; border-top: 2px solid var(--r99-hi) !important; box-shadow: none !important;
+}
+html.retro1999 .taskbar-info, html.retro1999 .taskbar-info .term-muted { color: #000 !important; font-family: 'Times New Roman', Times, serif; }
+html.retro1999 .credits-link { color: #0000ee; text-decoration: underline; font-family: 'Times New Roman', Times, serif; }
+
+/* ---------- the strip of 1999 things under the title bar ---------- */
+html.retro1999 .r99-strip {
+    display: flex; align-items: center; gap: 8px;
+    position: fixed; top: 40px; left: 0; right: 0; height: var(--r99-strip); z-index: 999;
+    padding: 0 8px; box-sizing: border-box;
+    background: var(--r99-face); border-bottom: 2px groove #fff; color: #000;
+    font: 0.85rem 'Times New Roman', Times, serif;
+}
+html.retro1999 .r99-btn { padding: 2px 10px; font-size: 0.9rem; cursor: pointer; white-space: nowrap; }
+html.retro1999 .r99-back { font-weight: bold; }
+.r99-sign { display: inline-flex; align-items: center; gap: 4px; font-weight: bold; white-space: nowrap; }
+.r99-sign svg { width: 26px; height: 26px; flex: none; }
+.r99-marquee {
+    flex: 1; min-width: 60px; overflow: hidden; white-space: nowrap; position: relative; height: 24px;
+    background: #000; color: #ffff00; border: 2px solid; border-color: var(--r99-lo) var(--r99-hi) var(--r99-hi) var(--r99-lo);
+    font: bold 0.9rem 'Times New Roman', Times, serif; padding: 0; cursor: pointer; text-align: left;
+}
+.r99-run { display: inline-block; padding-left: 4px; }
+.r99-link { background: none; border: 0; padding: 0; color: #0000ee; text-decoration: underline; cursor: pointer; font: inherit; white-space: nowrap; }
+.r99-counter { white-space: nowrap; }
+.r99-digits {
+    display: inline-block; background: #000; color: #33ff33; font: bold 0.9rem 'Courier New', monospace;
+    letter-spacing: 3px; padding: 1px 3px 1px 6px; border: 2px inset #808080;
+}
+.r99-best { white-space: nowrap; border: 1px solid #000; padding: 1px 6px; background: #ffffcc; font-size: 0.75rem; }
+@media (prefers-reduced-motion: no-preference) {
+    .r99-run { padding-left: 100%; animation: r99-scroll 22s linear infinite; }
+    .r99-marquee.paused .r99-run, .r99-marquee:hover .r99-run { animation-play-state: paused; }
+    .r99-sign svg { animation: r99-blink 1.2s steps(1) infinite; }
+}
+@keyframes r99-scroll { to { transform: translateX(-100%); } }
+@keyframes r99-blink { 50% { opacity: 0.35; } }
+
+@media (max-width: 1100px) { html.retro1999 .r99-best { display: none; } }
+@media (max-width: 900px) { html.retro1999 .r99-counter, html.retro1999 .r99-sign span { display: none; } }
+
+/* phone (js/mobile.js): one row, the app area starts below it */
+html.retro1999 body.m-app .r99-title { display: none; }
+html.retro1999 body.m-app .cyber-header { height: calc(var(--m-head) + var(--m-safe-top)); }
+html.retro1999 body.m-app .r99-strip { top: calc(var(--m-head) + var(--m-safe-top)); }
+html.retro1999 body.m-app .desktop-viewport { top: calc(var(--m-head) + var(--m-safe-top) + var(--r99-strip)); }
+html.retro1999 body.m-app .r99-link { display: none; }
+@media (max-width: 480px) { html.retro1999 .r99-sign { display: none; } }
+
+/* ---------- the dial-up screen ---------- */
+.r99-dial {
+    position: fixed; inset: 0; z-index: 5000; display: flex; align-items: center; justify-content: center;
+    background: #008080; padding: 16px; box-sizing: border-box; font-family: 'Times New Roman', Times, serif; color: #000;
+}
+.r99-dial-win { width: min(380px, 100%); padding: 0 0 12px; text-align: center; }
+.r99-dial-title {
+    background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font-weight: bold; text-align: left; padding: 3px 8px; margin-bottom: 10px;
+}
+.r99-dial-win svg { width: 160px; height: 48px; }
+.r99-dial-status { margin: 10px 12px; min-height: 1.3em; }
+.r99-dial-bar { height: 16px; margin: 0 16px 12px; background: #fff; border: 2px inset #808080; overflow: hidden; }
+.r99-dial-bar i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #000080 0 10px, transparent 10px 12px); transition: width 3.2s linear; }
+.r99-dial-row { display: flex; gap: 8px; justify-content: center; }
+.r99-dial .r99-btn { min-width: 80px; padding: 4px 10px; font-size: 0.95rem; }
+@media (prefers-reduced-motion: no-preference) { .r99-line { animation: r99-dash 0.6s linear infinite; } }
+@keyframes r99-dash { to { stroke-dashoffset: -18; } }
+
+/* windows and pictures arrive line by line for a moment after connecting */
+@media (prefers-reduced-motion: no-preference) {
+    html.r99-loading :is(.draggable-window:not(.hidden), img) { animation: r99-scan 1.6s steps(14) both; }
+}
+@keyframes r99-scan { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
