@@ -381,7 +381,7 @@ if (typeof module !== 'undefined') module.exports = { linkParts };
     // keys like Gmail (not while typing): c write, / search, u back, r reply, a reply all, f forward, # or Delete to the trash
     document.addEventListener('keydown', (e) => {
         const tg = e.target;
-        if (e.ctrlKey || e.metaKey || e.altKey || (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) || !$('wm-win').hidden) return;
+        if (e.ctrlKey || e.metaKey || e.altKey || (tg && (tg.isContentEditable || /^(TEXTAREA|SELECT)$/.test(tg.tagName) || (tg.tagName === 'INPUT' && !/^(checkbox|radio|button)$/.test(tg.type)))) || !$('wm-win').hidden) return;
         const k = e.key, ks = state.open && state.keys;
         const act = k === '?' ? () => $('wm-keys-btn').click()
             : k === 'c' ? () => $('wm-compose').click()
