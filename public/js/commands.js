@@ -5,7 +5,7 @@ const baseSystemCommands = [
     "find", "grep", "fortune", "quote", "whoami", "id", "uptime", "history", 
     "syslog", "sudo", "ip", "scan", "nmap", "ping", "traceroute", "status", 
     "decrypt", "ascii", "theme", "matrix", "cmatrix", "nuke", "glitch", "clear",
-    "rice", "fetch", "lang", "join", "rooms", "create", "poker", "vault", "tools", "/whois", "whois"
+    "rice", "fetch", "lang", "join", "rooms", "create", "poker", "vault", "tools", "/whois", "whois", "1999"
 ];
 
 const COLORS = {
@@ -64,6 +64,7 @@ const COMMAND_DESCRIPTIONS = {
     "tools": "Focus or launch the developer/security converter workbench.",
     "/whois": "Display user profile metrics and public biography. Usage: /whois <username>",
     "whois": "Display user profile metrics and public biography. Usage: whois <username>",
+    "1999": "Switch 1999 mode on or off: the site as a 1999 browser showed it. Usage: 1999 [on|off]",
     "/ban": "Permanently ban user from system (Admin only). Usage: /ban <username>",
     "/timeout": "Temporarily restrict user for specified minutes (Admin only). Usage: /timeout <username> [minutes]",
     "/unban": "Restore access for banned or timed-out user (Admin only). Usage: /unban <username>",
@@ -836,6 +837,14 @@ const commandHandlers = {
             window.matrixColor = colorArg;
             printGuestLog(`>> MATRIX COLOR UPDATED: ${colorArg.toUpperCase()}`, COLORS.PRIMARY);
         }
+    },
+    '1999'(args, printGuestLog) {
+        const R = window.VBRetro;
+        if (!R) return;
+        const next = R.nextState(R.on, args[0]);
+        if (next === null) { printGuestLog('>> ' + VBLang.t('r99_usage'), COLORS.ERROR, true); return; }
+        R.set(next, { gesture: true });   // Enter is a key press: the modem may play
+        printGuestLog('>> ' + VBLang.t(next ? 'r99_on' : 'r99_off'), COLORS.PRIMARY, true);   // plain text
     },
     traceroute(args, printGuestLog) { printGuestLog(">> TRACEROUTE COMPLETE: TARGET REACHED", COLORS.INFO); },
     async ip(args, printGuestLog) {
