@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 73;
+const DB_SCHEMA_VERSION = 74;
 
 /**
  * Session bootstrap.
@@ -692,6 +692,21 @@ function migrateV73(PDO $db): void {
         state TEXT NOT NULL,
         updated_at INTEGER NOT NULL
     )");
+}
+
+function migrateV74(PDO $db): void {
+    // "Self-destructing secret" (api/segreto.php): only what the browser encrypted (base64url ciphertext, iv, PBKDF2 salt when there is
+    // a passphrase); the key never reaches the server. burn_hash = sha256 of the creator's delete token. Rows go on first read or expiry.
+    $db->exec("CREATE TABLE IF NOT EXISTS secrets (
+        id TEXT PRIMARY KEY,
+        ct TEXT NOT NULL,
+        iv TEXT NOT NULL,
+        salt TEXT,
+        burn_hash TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        expires_at INTEGER NOT NULL
+    )");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_secrets_expires ON secrets(expires_at)');
 }
 
 function migrateV71(PDO $db): void {
@@ -1598,6 +1613,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 73) {
             migrateV73($db);
+        }
+        if ($current < 74) {
+            migrateV74($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');
