@@ -27,8 +27,8 @@ let site;
 test.before(async () => { site = await startSite(); });
 test.after(() => site.stop());
 
-test('messages: 40-60, unique ids, every field in it and en, about half phishing, both levels', () => {
-    assert.ok(BANK.length >= 40 && BANK.length <= 60, 'messages: ' + BANK.length);
+test('messages: 40-200, unique ids, every field in it and en, about half phishing, both levels', () => {
+    assert.ok(BANK.length >= 40 && BANK.length <= 200, 'messages: ' + BANK.length);
     assert.equal(new Set(BANK.map((s) => s.id)).size, BANK.length, 'unique ids');
     const ph = BANK.filter((s) => s.phish).length;
     assert.ok(ph / BANK.length > 0.4 && ph / BANK.length < 0.6, 'phishing share ' + ph);

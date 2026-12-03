@@ -762,6 +762,157 @@
                 clues: ['It arrives right after your request.', 'No link, does not ask you to pass the code to anyone.'],
             },
         },
+        // ---------- batch a2: university, scholarships, Erasmus, internships, tickets ----------
+        {
+            id: 'a2-01', level: 'easy', kind: 'email', phish: true, tags: ['domain', 'payment', 'urgency'],
+            from: 'Segreteria Valfiorita', addr: 'tasse@unvalfiorita-pagamenti.test',
+            it: {
+                subj: 'Tasse universitarie: pagamento in ritardo', body: ['Gentile studente,', 'risulta una rata delle tasse d\'iscrizione non pagata: 340,00 €. Se il pagamento non arriva entro 48 ore la tua iscrizione verrà sospesa e perderai gli esami di gennaio.', '[[Paga la rata ora|https://unvalfiorita-pagamenti.test/tasse]]'],
+                why: 'Phishing: l\'università incassa le tasse dal portale dello studente, non con un link in una e-mail. Il dominio è unvalfiorita-pagamenti.test, non unvalfiorita.example. La minaccia di perdere gli esami serve a farti pagare subito con la carta.',
+                clues: ['Dominio unvalfiorita-pagamenti.test invece di unvalfiorita.example.', 'Il link porta a una pagina di pagamento esterna.', 'Minaccia: iscrizione sospesa ed esami persi in 48 ore.'],
+            },
+            en: {
+                subj: 'University fees: late payment', body: ['Dear student,', 'a fee instalment of €340.00 is unpaid. If the payment does not arrive within 48 hours your enrolment will be suspended and you will lose the January exams.', '[[Pay the instalment now|https://unvalfiorita-pagamenti.test/tasse]]'],
+                why: 'Phishing: the university collects fees through the student portal, not through a link in an e-mail. The domain is unvalfiorita-pagamenti.test, not unvalfiorita.example. The threat of losing exams is there to make you pay by card straight away.',
+                clues: ['Domain unvalfiorita-pagamenti.test instead of unvalfiorita.example.', 'The link goes to an outside payment page.', 'Threat: enrolment suspended and exams lost within 48 hours.'],
+            },
+        },
+        {
+            id: 'a2-02', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'Segreteria Valfiorita', addr: 'segreteria@unvalfiorita.example',
+            it: {
+                ctx: 'Sei iscritto al secondo anno di Economia all\'Università di Valfiorita.',
+                subj: 'Promemoria: rata di dicembre', body: ['Ciao Alex,', 'ti ricordiamo che la seconda rata delle tasse scade il 15 dicembre. Puoi pagarla come ogni anno dall\'area studenti, dove trovi anche il bollettino.', '[[Area studenti|https://studenti.unvalfiorita.example/tasse]]'],
+                why: 'Legittimo: dominio dell\'università, ti rimanda all\'area studenti che usi già e non ti chiede di inserire la carta in una e-mail.',
+                clues: ['Dominio unvalfiorita.example, anche nel link.', 'Ti rimanda al portale che usi ogni anno.', 'Nessuna minaccia né richiesta di dati.'],
+            },
+            en: {
+                ctx: 'You are enrolled in the second year of Economics at Valfiorita University.',
+                subj: 'Reminder: December instalment', body: ['Hi Alex,', 'a reminder that the second instalment of fees is due on 15 December. You can pay it as every year from the student area, where you also find the payment slip.', '[[Student area|https://studenti.unvalfiorita.example/tasse]]'],
+                why: 'Legit: the university\'s domain, it sends you to the student area you already use and does not ask you to put your card into an e-mail.',
+                clues: ['Domain unvalfiorita.example, in the link too.', 'It sends you to the portal you use every year.', 'No threat and no card request in the e-mail.'],
+            },
+        },
+        {
+            id: 'a2-03', level: 'easy', kind: 'sms', phish: true, tags: ['prize', 'data', 'urgency'],
+            from: '+44 7700 900211', addr: '+44 7700 900211',
+            it: {
+                body: ['Borsa di studio: sei idoneo, accredito di 1.200 €. Conferma il tuo IBAN entro oggi: [[https://borse-studio-conferma.test/iban]]'],
+                why: 'Phishing: le borse di studio non si confermano via SMS e non arrivano da numeri esteri. Il link porta a un dominio finto e l\'IBAN serve a dirottare il pagamento o a rubare i dati del conto.',
+                clues: ['Numero estero per una borsa di studio.', 'Dominio finto: borse-studio-conferma.test.', 'Chiede l\'IBAN entro oggi.'],
+            },
+            en: {
+                body: ['Scholarship: you are eligible, credit of €1,200. Confirm your IBAN by today: [[https://borse-studio-conferma.test/iban]]'],
+                why: 'Phishing: scholarships are not confirmed by SMS and do not come from foreign numbers. The link goes to a fake domain, and the IBAN is there to redirect the payment or steal your account details.',
+                clues: ['Foreign number for a scholarship.', 'Fake domain: borse-studio-conferma.test.', 'Asks for your IBAN by today.'],
+            },
+        },
+        {
+            id: 'a2-04', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Ufficio Diritto allo Studio', addr: 'dsu.graduatorie@unvalfiorita.example',
+            it: {
+                subj: 'GRADUATORIA BORSE: PUBBLICATA!!! controlla lo stato', body: ['Gentili studenti,', 'SI COMUNICA che la graduatoria provvisoria delle borse è on line. non serve fare domanda di nuovo, non serve pagare niente, l\'esito lo vedi sul portale con le tue credenziali di sempre.', '[[Graduatoria|https://www.unvalfiorita.example/borse/graduatoria]]'],
+                why: 'Legittimo anche se il tono è urlato e disordinato: dominio dell\'università, il link va su unvalfiorita.example e il messaggio dice esplicitamente di non pagare nulla.',
+                clues: ['Dominio unvalfiorita.example, anche nel link.', 'Scrive che non c\'è nulla da pagare: l\'opposto di una truffa.', 'Un tono urlato o scorretto non basta a dire phishing.'],
+            },
+            en: {
+                subj: 'SCHOLARSHIP RANKING: PUBLISHED!!! check your status', body: ['Dear students,', 'PLEASE NOTE the provisional scholarship ranking is now online. you do not need to apply again, you do not need to pay anything, you see the result on the portal with your usual login.', '[[Ranking|https://www.unvalfiorita.example/borse/graduatoria]]'],
+                why: 'Legit even though the tone is shouty and messy: the university\'s domain, the link goes to unvalfiorita.example, and the message explicitly says you have nothing to pay.',
+                clues: ['Domain unvalfiorita.example, in the link too.', 'It says there is nothing to pay: the opposite of a scam.', 'A shouty or sloppy tone is not enough to call it phishing.'],
+            },
+        },
+        {
+            id: 'a2-05', level: 'hard', kind: 'email', phish: true, tags: ['domain', 'link', 'payment', 'urgency'],
+            from: 'Ufficio Mobilità Internazionale', addr: 'erasmus@unvalfiorita.example.mobilita-portale.test',
+            it: {
+                ctx: 'Hai fatto domanda per un Erasmus a Lisbona e stai aspettando l\'esito.',
+                subj: 'Erasmus Lisbona: conferma la sede entro 48 ore', body: ['Gentile studente,', 'la sua candidatura per la sede di Lisbona è stata accettata. Per confermare il posto è richiesto il deposito di una polizza assicurativa di 180 €, rimborsabile a fine mobilità.', 'Conferma e paga qui: [[www.unvalfiorita.example/erasmus|https://unvalfiorita.example.mobilita-portale.test/conferma]]'],
+                why: 'Phishing ben scritto: la destinazione finisce su "mobilita-portale.test", e "unvalfiorita.example" è solo l\'inizio del nome. Nessun ufficio serio chiede un pagamento con un link per confermare un posto.',
+                clues: ['Il dominio vero è mobilita-portale.test (si legge da destra).', 'Chiede 180 € con la carta per confermare il posto.', 'Scadenza di 48 ore per una decisione che di solito si prende con calma.'],
+            },
+            en: {
+                ctx: 'You applied for an Erasmus placement in Lisbon and you are waiting for the result.',
+                subj: 'Erasmus Lisbon: confirm your place within 48 hours', body: ['Dear student,', 'your application for the Lisbon placement has been accepted. To confirm your place you must pay a €180 insurance deposit, refunded at the end of the mobility.', 'Confirm and pay here: [[www.unvalfiorita.example/erasmus|https://unvalfiorita.example.mobilita-portale.test/conferma]]'],
+                why: 'Well-written phishing: the destination ends on "mobilita-portale.test", and "unvalfiorita.example" is only the start of the name. No serious office asks you to pay through a link to confirm a place.',
+                clues: ['The real domain is mobilita-portale.test (read it from the right).', 'Asks for €180 by card to confirm the place.', 'A 48-hour deadline for a decision that is usually made calmly.'],
+            },
+        },
+        {
+            id: 'a2-06', level: 'easy', kind: 'chat', phish: false, tags: [],
+            app: 'Ronza', from: 'Chiara', addr: 'Chiara',
+            it: {
+                body: ['Ehi! Hai visto che l\'ufficio mobilità ha pubblicato la lista dei posti Erasmus?', 'Io sono in lista per Valencia 🤞 ma dicono di controllare il sito della segreteria, non il gruppo.'],
+                why: 'Legittimo: un\'amica che ti aggiorna con parole sue, senza link, senza soldi, e ti rimanda al sito ufficiale invece di passarti un collegamento.',
+                clues: ['Nessun link e nessuna richiesta.', 'Ti rimanda al sito ufficiale.', 'Tono normale per quella persona.'],
+            },
+            en: {
+                body: ['Hey! Did you see the mobility office published the Erasmus placement list?', 'I\'m on the list for Valencia 🤞 but they say to check the secretary\'s site, not the group.'],
+                why: 'Legit: a friend updating you in her own words, with no link and no money, and sending you to the official site instead of passing on a link.',
+                clues: ['No link and no request.', 'It sends you to the official site.', 'A normal tone for that person.'],
+            },
+        },
+        {
+            id: 'a2-07', level: 'hard', kind: 'chat', phish: true, tags: ['data', 'payment', 'urgency'],
+            app: 'Ronza', from: 'lumina_hr', addr: '@lumina_hr',
+            it: {
+                ctx: 'Due settimane fa hai fatto un colloquio online con Stellaria Tech.',
+                body: ['Ciao Alex! Siamo felici di dirti che lo stage come sviluppatore junior è tuo 🎉', 'Per attivare il contratto ci servono copia del passaporto e il tuo IBAN entro domani, così il primo rimborso arriva a fine mese. Puoi mandarli qui in chat?'],
+                why: 'Phishing: l\'azienda può essere vera, ma il messaggio arriva da un profilo chat qualsiasi. Nessun contratto si attiva mandando passaporto e IBAN in chat: sono i dati che servono per aprire conti a tuo nome.',
+                clues: ['Un profilo chat non è un canale aziendale ufficiale.', 'Chiede passaporto e IBAN in chat.', 'Scadenza "entro domani" e un rimborso promesso a fine mese.'],
+            },
+            en: {
+                ctx: 'Two weeks ago you had an online interview with Stellaria Tech.',
+                body: ['Hi Alex! We are happy to tell you the junior developer internship is yours 🎉', 'To activate the contract we need a copy of your passport and your IBAN by tomorrow, so the first payment arrives at the end of the month. Can you send them here in chat?'],
+                why: 'Phishing: the company may be real, but the message comes from a random chat profile. No contract is activated by sending a passport and an IBAN in a chat: those are the details needed to open accounts in your name.',
+                clues: ['A chat profile is not an official company channel.', 'Asks for passport and IBAN in chat.', 'Deadline "by tomorrow" and a payment promised at the end of the month.'],
+            },
+        },
+        {
+            id: 'a2-08', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'Stellaria Tech', addr: 'risorse@stellariatech.example',
+            it: {
+                ctx: 'Hai fatto un colloquio online con Stellaria Tech la settimana scorsa.',
+                subj: 'Esito del colloquio: stage junior', body: ['Ciao Alex,', 'grazie per il colloquio di martedì. Ti proponiamo uno stage di sei mesi in sede a Valfiorita, con rimborso spese di 600 € al mese.', 'Il contratto si firma di persona in ufficio. Rispondi a questa e-mail per fissare la data.'],
+                why: 'Legittimo: segue un colloquio che hai fatto, dal dominio dell\'azienda, senza link, e la firma avviene di persona in ufficio.',
+                clues: ['Dominio stellariatech.example.', 'Coerente con il colloquio che hai fatto.', 'Il contratto si firma in ufficio, non in chat.'],
+            },
+            en: {
+                ctx: 'Last week you had an online interview with Stellaria Tech.',
+                subj: 'Interview result: junior internship', body: ['Hi Alex,', 'thanks for the interview on Tuesday. We offer you a six-month internship at our Valfiorita office, with a €600 monthly expense allowance.', 'The contract is signed in person at the office. Reply to this e-mail to set a date.'],
+                why: 'Legit: it follows an interview you really had, comes from the company\'s domain, has no link, and the signing happens in person at the office.',
+                clues: ['Domain stellariatech.example.', 'Matches the interview you had.', 'The contract is signed at the office, not in a chat.'],
+            },
+        },
+        {
+            id: 'a2-09', level: 'easy', kind: 'email', phish: true, tags: ['domain', 'data', 'payment', 'prize'],
+            from: 'Ufficio Stage Italia', addr: 'stage.lavoro@stellaria-jobs.test',
+            it: {
+                subj: 'Stage retribuito 900 € al mese: invia i documenti', body: ['Ciao!', 'abbiamo visto il tuo profilo: hai i requisiti per uno stage retribuito da 900 € al mese, anche da casa. Per partire invia la scansione della carta d\'identità e il codice fiscale rispondendo a questa e-mail.', 'Dopo la verifica ti chiederemo 35 € di spese di pratica: [[Paga le spese di pratica|https://stellaria-jobs.test/pratica]]'],
+                why: 'Phishing: uno stage molto pagato, a distanza e senza colloquio, che chiede documenti via e-mail e poi 35 € di "spese". I documenti servono per aprire conti e chiedere prestiti a tuo nome.',
+                clues: ['Stage molto pagato senza colloquio né contatto vero.', 'Chiede carta d\'identità e codice fiscale via e-mail.', 'Dominio stellaria-jobs.test, non stellariatech.example.', 'Chiede 35 € di "spese" da pagare con la carta.'],
+            },
+            en: {
+                subj: 'Paid internship €900 a month: send your documents', body: ['Hi!', 'we have seen your profile: you meet the requirements for a paid internship of €900 a month, from home. To start, send a scan of your ID card and your tax code by replying to this e-mail.', 'After the check we will ask for €35 of handling fees: [[Pay the handling fees|https://stellaria-jobs.test/pratica]]'],
+                why: 'Phishing: a very well-paid internship, at a distance and with no interview, that asks for documents by e-mail and then €35 of "fees". The documents are there to open accounts and take loans in your name.',
+                clues: ['Very well-paid internship with no interview or real contact.', 'Asks for ID card and tax code by e-mail.', 'Domain stellaria-jobs.test, not stellariatech.example.', 'Asks for €35 of "fees" to pay by card.'],
+            },
+        },
+        {
+            id: 'a2-10', level: 'hard', kind: 'sms', phish: false, tags: [],
+            from: 'TicketLuna', addr: 'TicketLuna',
+            it: {
+                ctx: 'Hai messo in vendita il tuo biglietto per il concerto di sabato sull\'app TicketLuna.',
+                body: ['TicketLuna: il tuo biglietto per il concerto di sabato è stato venduto. Il pagamento di 42,00 € arriverà sul conto entro 3 giorni. Dettagli nell\'app.'],
+                why: 'Legittimo: conferma una vendita che hai fatto tu sull\'app, non contiene link e ti manda all\'app per i dettagli. Un SMS secco non è phishing da solo.',
+                clues: ['Nessun link e nessuna richiesta.', 'Parla di una vendita che hai fatto tu.', 'Ti rimanda all\'app, non a un sito esterno.'],
+            },
+            en: {
+                ctx: 'You put your ticket for Saturday\'s concert up for sale on the TicketLuna app.',
+                body: ['TicketLuna: your ticket for Saturday\'s concert has sold. The €42.00 payout will reach your account within 3 days. Details in the app.'],
+                why: 'Legit: it confirms a sale you made yourself on the app, has no link and sends you to the app for details. A blunt SMS is not phishing on its own.',
+                clues: ['No link and no request.', 'Talks about a sale you made yourself.', 'It sends you to the app, not to an outside site.'],
+            },
+        },
     ];
     if (typeof module !== 'undefined' && module.exports) { module.exports = SCENARIOS; return; }
     root.PhishData = SCENARIOS;
