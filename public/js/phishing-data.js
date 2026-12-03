@@ -1223,6 +1223,157 @@
                 clues: ['Follows a ticket you opened.', 'No link and no request for a password.', 'A cold tone is not a decisive clue.'],
             },
         },
+        // ---------- batch a2: invoices, energy refunds, gaming, gym ----------
+        {
+            id: 'a2-31', level: 'easy', kind: 'email', phish: true, tags: ['payment', 'domain', 'urgency'],
+            from: 'Dominio Facile', addr: 'fatture@dominiofacile-pagamenti.test',
+            it: {
+                subj: 'Fattura n. 412: rinnovo dominio, pagamento entro 24 ore', body: ['Gentile cliente,', 'il dominio del tuo sito è stato rinnovato per 3 anni al costo di 149,00 €. Non hai ordinato questo servizio? Se non paghi entro 24 ore il dominio verrà messo in vendita.', '[[Paga la fattura 412|https://dominiofacile-pagamenti.test/fattura/412]]'],
+                why: 'Phishing: una fattura per un servizio che non hai ordinato, con la minaccia di vendere il dominio. Il mittente non è dominiofacile.example, e il pagamento porta a un sito esterno.',
+                clues: ['Fattura per un servizio che non hai chiesto.', 'Dominio dominiofacile-pagamenti.test, non il sito del fornitore.', 'Minaccia: "il dominio verrà messo in vendita" entro 24 ore.'],
+            },
+            en: {
+                subj: 'Invoice no. 412: domain renewal, payment within 24 hours', body: ['Dear customer,', 'the domain of your website has been renewed for 3 years at a cost of €149.00. Did you not order this service? If you do not pay within 24 hours the domain will be put up for sale.', '[[Pay invoice 412|https://dominiofacile-pagamenti.test/fattura/412]]'],
+                why: 'Phishing: an invoice for a service you never ordered, with a threat to sell your domain. The sender is not dominiofacile.example, and the payment leads to an outside site.',
+                clues: ['An invoice for a service you did not ask for.', 'Domain dominiofacile-pagamenti.test, not the provider\'s site.', 'Threat: "the domain will be put up for sale" within 24 hours.'],
+            },
+        },
+        {
+            id: 'a2-32', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'Cartoleria Pontealto', addr: 'contabilita@cartoleriapontealto.example', attach: 'Fattura_88.pdf',
+            it: {
+                ctx: 'Hai ordinato il materiale per il corso di disegno alla cartoleria del quartiere.',
+                subj: 'Fattura n. 88 - materiale corso di disegno', body: ['Buongiorno,', 'in allegato la fattura n. 88 per il materiale ordinato: 46,20 € IVA inclusa. Il pagamento si fa come sempre, alla consegna o con bonifico sull\'IBAN che già conosci.', 'Grazie, a presto in negozio.'],
+                why: 'Legittimo: una fattura per un acquisto che hai fatto, da un fornitore che conosci, con un normale PDF e senza coordinate bancarie nuove né fretta.',
+                clues: ['Fattura per un acquisto che hai fatto.', 'Allegato .pdf normale.', 'Nessuna coordinata bancaria nuova e nessuna fretta.'],
+            },
+            en: {
+                ctx: 'You ordered materials for the drawing course from your neighbourhood stationery shop.',
+                subj: 'Invoice no. 88 - drawing course materials', body: ['Hello,', 'attached is invoice no. 88 for the materials you ordered: €46.20 VAT included. Payment is made as always, on delivery or by bank transfer to the IBAN you already know.', 'Thanks, see you in the shop.'],
+                why: 'Legit: an invoice for a purchase you made, from a supplier you know, with a normal PDF and no new bank details or rush.',
+                clues: ['An invoice for a purchase you made.', 'Normal .pdf attachment.', 'No new bank details and no rush.'],
+            },
+        },
+        {
+            id: 'a2-33', level: 'hard', kind: 'email', phish: true, tags: ['domain', 'link', 'credentials'],
+            from: 'Voltaluce Rimborsi', addr: 'rimborsi@voltaluce-clienti.test',
+            it: {
+                subj: 'Bolletta ricalcolata: rimborso di 214,30 € pronto', body: ['Gentile Alex,', 'dopo il ricalcolo dei consumi di ottobre ti spetta un rimborso di 214,30 €. Il bonifico viene eseguito entro 5 giorni lavorativi, ma prima dobbiamo verificare il conto: accedi con le credenziali del tuo profilo cliente.', '[[www.voltaluce.example/rimborsi|https://voltaluce-clienti.test/rimborso/verifica]]'],
+                why: 'Phishing ben scritto: il testo del link dice "voltaluce.example" ma la destinazione è voltaluce-clienti.test. Un rimborso non si "verifica" con la password: l\'azienda ha già i dati che le servono per pagarti.',
+                clues: ['Il testo del link non corrisponde alla destinazione.', 'Dominio vero: voltaluce-clienti.test.', 'Chiede le credenziali del profilo per ricevere un rimborso.'],
+            },
+            en: {
+                subj: 'Recalculated bill: €214.30 refund ready', body: ['Dear Alex,', 'after recalculating your October usage you are owed a refund of €214.30. The transfer is made within 5 working days, but first we must verify the account: log in with your customer profile credentials.', '[[www.voltaluce.example/rimborsi|https://voltaluce-clienti.test/rimborso/verifica]]'],
+                why: 'Well-written phishing: the link text says "voltaluce.example" but the destination is voltaluce-clienti.test. A refund is not "verified" with your password: the company already has the details it needs to pay you.',
+                clues: ['The link text does not match its destination.', 'Real domain: voltaluce-clienti.test.', 'Asks for your profile credentials to receive a refund.'],
+            },
+        },
+        {
+            id: 'a2-34', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Voltaluce', addr: 'bollette@voltaluce.example',
+            it: {
+                ctx: 'Sei cliente di Voltaluce e ricevi la bolletta via e-mail.',
+                subj: 'Ricalcolo consumi: credito di 214,30 € sulla prossima fattura', body: ['Gentile cliente,', 'a seguito del ricalcolo dei consumi di ottobre risulta un credito di 214,30 €. Non deve fare nulla: sarà scalato dalla prossima fattura. Il dettaglio è nell\'app Voltaluce, sezione Bolletta.', 'Questa e-mail non contiene link né richieste di pagamento.'],
+                why: 'Legittimo anche se parla di crediti e ricalcoli, come in una truffa: il dominio è giusto, non ci sono link né richieste di dati, e ti manda all\'app come fai di solito.',
+                clues: ['Dominio voltaluce.example.', 'Nessun link e nessuna richiesta di dati.', 'Un credito in bolletta è normale: non è un premio da riscuotere.'],
+            },
+            en: {
+                ctx: 'You are a Voltaluce customer and you get your bills by e-mail.',
+                subj: 'Consumption recalculated: €214.30 credit on your next bill', body: ['Dear customer,', 'following the recalculation of your October usage, a credit of €214.30 is shown. You do not need to do anything: it will be deducted from your next bill. The details are in the Voltaluce app, Bill section.', 'This e-mail contains no links or payment requests.'],
+                why: 'Legit even though it talks about credits and recalculations, like a scam: the domain is right, there are no links and no requests for data, and it sends you to the app as you normally do.',
+                clues: ['Domain voltaluce.example.', 'No link and no request for data.', 'A credit on a bill is normal: it is not a prize to claim.'],
+            },
+        },
+        {
+            id: 'a2-35', level: 'easy', kind: 'sms', phish: true, tags: ['domain', 'data', 'urgency', 'prize'],
+            from: '+44 7700 900633', addr: '+44 7700 900633',
+            it: {
+                body: ['Voltaluce: hai diritto a un rimborso di 96,00 €. Inserisci l\'IBAN entro oggi per riceverlo: [[https://voltaluce-rimborso.test/iban]]'],
+                why: 'Phishing: un rimborso vero non si chiede con un SMS da un numero estero, e un IBAN dato a un sito finto serve a dirottare pagamenti o a fare addebiti. Il dominio è voltaluce-rimborso.test, non voltaluce.example.',
+                clues: ['Numero estero per un\'azienda dell\'energia.', 'Dominio finto: voltaluce-rimborso.test.', 'Chiede l\'IBAN entro oggi.'],
+            },
+            en: {
+                body: ['Voltaluce: you are entitled to a refund of €96.00. Enter your IBAN by today to receive it: [[https://voltaluce-rimborso.test/iban]]'],
+                why: 'Phishing: a real refund is not requested by SMS from a foreign number, and an IBAN given to a fake site is used to redirect payments or make debits. The domain is voltaluce-rimborso.test, not voltaluce.example.',
+                clues: ['Foreign number for an energy company.', 'Fake domain: voltaluce-rimborso.test.', 'Asks for your IBAN by today.'],
+            },
+        },
+        {
+            id: 'a2-36', level: 'hard', kind: 'email', phish: true, tags: ['domain', 'payment', 'urgency'],
+            from: 'Tipografia Brillante', addr: 'contabilita@tipografia-brillante.test', attach: 'Coordinate_nuove.pdf',
+            it: {
+                ctx: 'Stai facendo stampare i volantini per la festa di classe da una tipografia di zona.',
+                subj: 'Fattura 27: nuove coordinate bancarie', body: ['Gentile cliente,', 'come da accordi, la fattura n. 27 per i volantini (180,00 €) va pagata sulle nuove coordinate bancarie della nostra azienda, a causa di una migrazione dei conti.', 'Trovi le nuove coordinate nel PDF allegato. Ti chiediamo di pagare entro venerdì e di confermare il bonifico rispondendo a questa e-mail.'],
+                why: 'Phishing (frode del cambio IBAN): un fornitore che conosci cambia il conto e ti chiede di pagare in fretta. I soldi finiscono sul conto dei truffatori. Il dominio vero del fornitore è tipografiabrillante.example, non il "-test".',
+                clues: ['Cambio di IBAN improvviso e poco spiegato.', 'Dominio tipografia-brillante.test, non tipografiabrillante.example.', 'Pagamento urgente e conferma con una risposta, senza verifica a voce.'],
+            },
+            en: {
+                ctx: 'You are printing flyers for the class party with a local print shop.',
+                subj: 'Invoice 27: new bank details', body: ['Dear customer,', 'as agreed, invoice no. 27 for the flyers (€180.00) must now be paid to our new bank details, because of a change of accounts.', 'Find the new details in the attached PDF. Please pay by Friday and confirm the transfer by replying to this e-mail.'],
+                why: 'Phishing (bank-detail change fraud): a supplier you know changes its account and asks you to pay quickly. The money ends up in the scammers\' account. The supplier\'s real domain is tipografiabrillante.example, not the "-test" one.',
+                clues: ['A sudden, poorly explained change of bank details.', 'Domain tipografia-brillante.test, not tipografiabrillante.example.', 'Urgent payment and confirmation by reply, with no check by phone.'],
+            },
+        },
+        {
+            id: 'a2-37', level: 'easy', kind: 'chat', phish: false, tags: [],
+            app: 'Ronza', from: 'Davide', addr: 'Davide',
+            it: {
+                body: ['Stasera gioco a Cosmic Racers, ci sei? Ho preso la nuova mappa 🏎️', 'Ti aspetto nella stanza alle 21 come sempre.'],
+                why: 'Legittimo: un amico che ti invita a giocare come fa sempre. Nessun link, nessuna richiesta di password o di soldi.',
+                clues: ['Un invito normale tra amici.', 'Nessun link e nessuna richiesta.'],
+            },
+            en: {
+                body: ['Playing Cosmic Racers tonight, are you in? I got the new track 🏎️', 'I\'ll wait for you in the room at 9pm like always.'],
+                why: 'Legit: a friend inviting you to play, as he always does. No link, no request for a password or money.',
+                clues: ['A normal invitation between friends.', 'No link and no request.'],
+            },
+        },
+        {
+            id: 'a2-38', level: 'hard', kind: 'sms', phish: true, tags: ['link', 'domain', 'credentials', 'urgency'],
+            from: 'Ricaricami', addr: 'Ricaricami',
+            it: {
+                body: ['Ricaricami: hai 2.000 gemme in attesa, ma scadono stanotte. Per accreditarle conferma il tuo account di gioco qui: [[https://ricaricami.example.gemme-attesa.test/conferma]]'],
+                why: 'Phishing: il nome "Ricaricami" compare nel link, ma il dominio vero è gemme-attesa.test, un sito del truffatore con il nome del negozio davanti. Confermare l\'account vuol dire dare la password del gioco.',
+                clues: ['Dominio vero: gemme-attesa.test, con "ricaricami.example" solo come prefisso.', 'Chiede di confermare l\'account di gioco, cioè la password.', 'Scadenza "stanotte" per le gemme.'],
+            },
+            en: {
+                body: ['Ricaricami: you have 2,000 gems waiting, but they expire tonight. To credit them, confirm your game account here: [[https://ricaricami.example.gemme-attesa.test/conferma]]'],
+                why: 'Phishing: the name "Ricaricami" is in the link, but the real domain is gemme-attesa.test, a scammer\'s site with the shop\'s name in front. Confirming the account means handing over the game password.',
+                clues: ['Real domain: gemme-attesa.test, with "ricaricami.example" only as a prefix.', 'Asks you to confirm the game account, that is, the password.', 'Deadline "tonight" for the gems.'],
+            },
+        },
+        {
+            id: 'a2-39', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Dominio Facile', addr: 'fatture@dominiofacile.example', attach: 'Fattura_412.pdf',
+            it: {
+                ctx: 'Il dominio del tuo sito è gestito da Dominio Facile.',
+                subj: 'Fattura 412 di rinnovo - nessun pagamento da fare', body: ['Buongiorno,', 'in allegato la fattura 412 del rinnovo annuale del dominio: 14,90 €, già addebitato sulla carta salvata. Non serve fare nulla.', '[[Pannello clienti|https://www.dominiofacile.example/pannello]]'],
+                why: 'Legittimo anche se il titolo sembra una fattura da pagare: è già stata addebitata, il dominio è quello del fornitore, l\'allegato è un PDF e il link porta al pannello clienti.',
+                clues: ['Dominio dominiofacile.example, anche nel link.', 'Dice esplicitamente che non c\'è nulla da pagare.', 'Allegato .pdf normale.'],
+            },
+            en: {
+                ctx: 'Your website domain is managed by Dominio Facile.',
+                subj: 'Invoice 412 for renewal - nothing to pay', body: ['Hello,', 'attached is invoice 412 for the annual domain renewal: €14.90, already charged to your saved card. You do not need to do anything.', '[[Client panel|https://www.dominiofacile.example/pannello]]'],
+                why: 'Legit even though the title looks like an invoice to pay: it has already been charged, the domain is the provider\'s, the attachment is a normal PDF and the link goes to the client panel.',
+                clues: ['Domain dominiofacile.example, in the link too.', 'It says clearly that nothing has to be paid.', 'Normal .pdf attachment.'],
+            },
+        },
+        {
+            id: 'a2-40', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'Palestra Vetta', addr: 'segreteria@palestravetta.example',
+            it: {
+                ctx: 'Ti sei iscritto in palestra a dicembre.',
+                subj: 'Iscrizione confermata dal 1° gennaio', body: ['Ciao Alex,', 'la tua iscrizione è confermata dal 1° gennaio. Il badge si ritira in reception, con un documento. Gli orari sono sul sito.', '[[Orari|https://www.palestravetta.example/orari]]'],
+                why: 'Legittimo: conferma un\'iscrizione che hai fatto tu, dal dominio della palestra, e il badge si ritira di persona. Nessun pagamento online e nessun dato chiesto via e-mail.',
+                clues: ['Dominio palestravetta.example, anche nel link.', 'Coerente con l\'iscrizione che hai fatto.', 'Il ritiro del badge avviene di persona.'],
+            },
+            en: {
+                ctx: 'You signed up at the gym in December.',
+                subj: 'Membership confirmed from 1 January', body: ['Hi Alex,', 'your membership is confirmed from 1 January. The badge is collected at reception, with an ID document. Opening hours are on the website.', '[[Opening hours|https://www.palestravetta.example/orari]]'],
+                why: 'Legit: it confirms a membership you signed up for, from the gym\'s domain, and the badge is collected in person. No online payment and no data asked for by e-mail.',
+                clues: ['Domain palestravetta.example, in the link too.', 'Matches the sign-up you made.', 'The badge is collected in person.'],
+            },
+        },
     ];
     if (typeof module !== 'undefined' && module.exports) { module.exports = SCENARIOS; return; }
     root.PhishData = SCENARIOS;
