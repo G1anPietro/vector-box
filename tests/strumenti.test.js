@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { startSite, Client } = require('./helpers');
 
-const TOOLS = ['encoder', 'password', 'jwt', 'qr', 'json', 'diff', 'regex', 'basi', 'tempo', 'colori', 'unita', 'cron', 'nginx', 'dominio', 'mailheader', 'viaggio', 'comandi'];
+const TOOLS = ['encoder', 'password', 'crack', 'jwt', 'qr', 'json', 'diff', 'regex', 'basi', 'tempo', 'colori', 'unita', 'cron', 'nginx', 'dominio', 'mailheader', 'viaggio', 'comandi'];
 let site;
 test.before(async () => { site = await startSite(); });
 test.after(() => site.stop());
