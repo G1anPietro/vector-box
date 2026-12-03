@@ -1374,6 +1374,159 @@
                 clues: ['Domain palestravetta.example, in the link too.', 'Matches the sign-up you made.', 'The badge is collected in person.'],
             },
         },
+        // ---------- batch a2: concert tickets, account sales, fake subscriptions, remote-access scams, dating notices ----------
+        {
+            id: 'a2-41', level: 'easy', kind: 'sms', phish: true, tags: ['payment', 'domain', 'urgency'],
+            from: '+44 7700 900745', addr: '+44 7700 900745',
+            it: {
+                body: ['Ciao, ho il biglietto del concerto di sabato a 40 € invece di 90. Chi paga prima se lo prende. Acquisto sicuro solo qui: [[https://ticketluna-sicuro.test/acquisto]]'],
+                why: 'Phishing: i biglietti si comprano dal venditore ufficiale o nell\'app, non da un numero sconosciuto con un link. Il prezzo dimezzato è l\'esca, e il "acquisto sicuro" è una pagina finta che prende la carta.',
+                clues: ['Numero sconosciuto che vende biglietti.', 'Prezzo molto più basso e "chi paga prima se lo prende".', 'Dominio finto: ticketluna-sicuro.test.'],
+            },
+            en: {
+                body: ['Hey, I have the Saturday concert ticket for €40 instead of €90. First to pay gets it. Safe purchase only here: [[https://ticketluna-sicuro.test/acquisto]]'],
+                why: 'Phishing: tickets are bought from the official seller or in the app, not from an unknown number and a link. The halved price is the bait, and the "safe purchase" is a fake page that takes your card.',
+                clues: ['Unknown number selling tickets.', 'Much lower price and "first to pay gets it".', 'Fake domain: ticketluna-sicuro.test.'],
+            },
+        },
+        {
+            id: 'a2-42', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'TicketLuna', addr: 'biglietti@ticketluna.example',
+            it: {
+                ctx: 'Hai acquistato un biglietto per il concerto di sabato su TicketLuna.',
+                subj: 'Il tuo biglietto è pronto nell\'app', body: ['Ciao Alex,', 'il tuo biglietto per il concerto di sabato è disponibile nell\'app TicketLuna, sezione I miei biglietti. Ingresso dalle 19:30.', '[[I miei biglietti|https://www.ticketluna.example/biglietti]]'],
+                why: 'Legittimo: conferma un acquisto che hai fatto, dal dominio del servizio, con il link al sito vero e nessuna richiesta di pagamento o di dati.',
+                clues: ['Dominio ticketluna.example, anche nel link.', 'Coerente con un acquisto che hai fatto.', 'Nessuna richiesta di pagamento.'],
+            },
+            en: {
+                ctx: 'You bought a ticket for Saturday\'s concert on TicketLuna.',
+                subj: 'Your ticket is ready in the app', body: ['Hi Alex,', 'your ticket for Saturday\'s concert is available in the TicketLuna app, under My tickets. Entry from 7:30pm.', '[[My tickets|https://www.ticketluna.example/biglietti]]'],
+                why: 'Legit: it confirms a purchase you made, from the service\'s domain, with a link to the real site and no request for payment or data.',
+                clues: ['Domain ticketluna.example, in the link too.', 'Matches a purchase you made.', 'No payment request.'],
+            },
+        },
+        {
+            id: 'a2-43', level: 'hard', kind: 'chat', phish: true, tags: ['credentials', 'payment', 'link', 'domain'],
+            app: 'Ronza', from: 'MarcoSkins', addr: '@marco_skins_buy',
+            it: {
+                ctx: 'Hai messo in vendita il tuo account di gioco con le skin rare.',
+                body: ['Ciao! Ti compro l\'account con le skin a 200 €, mi interessa davvero 🙂', 'Per il passaggio mi serve la mail collegata e la password, così verifico che sia tuo. Pago tramite la garanzia del sito: [[https://skin-garanzia-pagamenti.test/account]]'],
+                why: 'Phishing (truffa dell\'account): chi compra un account non ha bisogno della tua password, né di un link esterno per pagare. Con mail e password ti rubano il profilo, e la vendita sparisce con loro.',
+                clues: ['Chiede mail e password "per verificare".', 'Pagamento su un sito esterno con la "garanzia".', 'Tono gentile e cordiale: serve a farti abbassare la guardia.'],
+            },
+            en: {
+                ctx: 'You put your gaming account with rare skins up for sale.',
+                body: ['Hi! I\'d like to buy the account with the skins for €200, I\'m really interested 🙂', 'For the transfer I need the linked e-mail and the password, so I can check it\'s yours. I\'ll pay through the site\'s guarantee: [[https://skin-garanzia-pagamenti.test/account]]'],
+                why: 'Phishing (account scam): a buyer does not need your password, or an outside link, to pay. With the e-mail and password they take over the profile, and the sale disappears with them.',
+                clues: ['Asks for the e-mail and password "to check".', 'Payment on an outside site with a "guarantee".', 'A friendly, polite tone: it is there to lower your guard.'],
+            },
+        },
+        {
+            id: 'a2-44', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'Palazzetto Valfiorita', addr: 'info@palazzettovalfiorita.example',
+            it: {
+                ctx: 'Hai un biglietto per il concerto di sabato al Palazzetto.',
+                subj: 'Concerto di sabato: orari di apertura', body: ['Ciao Alex,', 'le porte aprono alle 19:30 e il concerto inizia alle 21. Il biglietto è nel tuo account TicketLuna: mostra il codice sullo schermo all\'ingresso. Niente borse grandi.', 'Ci vediamo sabato!'],
+                why: 'Legittimo: informazioni pratiche per un evento a cui vai, dal palazzetto, senza link e senza richieste di dati.',
+                clues: ['Informazioni pratiche per un evento che ti interessa.', 'Nessun link e nessuna richiesta di dati.', 'Il codice si mostra all\'ingresso, non si manda a nessuno.'],
+            },
+            en: {
+                ctx: 'You have a ticket for Saturday\'s concert at the Palazzetto.',
+                subj: 'Saturday concert: opening times', body: ['Hi Alex,', 'doors open at 7:30pm and the concert starts at 9pm. Your ticket is in your TicketLuna account: show the code on the screen at the entrance. No large bags.', 'See you on Saturday!'],
+                why: 'Legit: practical information for an event you are going to, from the venue, with no link and no request for data.',
+                clues: ['Practical information for an event you care about.', 'No link and no request for data.', 'The code is shown at the entrance, never sent to anyone.'],
+            },
+        },
+        {
+            id: 'a2-45', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Ufficio Diritto allo Studio', addr: 'dsu.pagamenti@unvalfiorita.example',
+            it: {
+                ctx: 'Sei assegnatario di una borsa di studio dell\'Università di Valfiorita.',
+                subj: 'pagamento rata borsa: accredito entro fine gennaio', body: ['Salve,', 'si comunica che il primo acconto della borsa sarà accreditato entro il 31 gennaio sul conto indicato in domanda. nessuna azione richiesta. eventuali variazioni del conto vanno comunicate dall area studenti, non per email.', 'cordiali saluti, ufficio DSU'],
+                why: 'Legittimo anche se il testo è secco e con le maiuscole sbagliate: dominio dell\'università, nessun link, nessuna richiesta, e dice di non cambiare il conto via e-mail.',
+                clues: ['Dominio unvalfiorita.example.', 'Nessuna richiesta e nessun link.', 'Dice che le variazioni di conto non si fanno via e-mail.'],
+            },
+            en: {
+                ctx: 'You have been awarded a scholarship from Valfiorita University.',
+                subj: 'scholarship payment: credit by end of January', body: ['Hello,', 'the first scholarship instalment will be credited by 31 January to the account given in your application. no action required. any change to your account must be reported through the student area, not by e-mail.', 'kind regards, scholarship office'],
+                why: 'Legit even though the text is curt and has odd capitalisation: the university\'s domain, no link, no request, and it says not to change your account by e-mail.',
+                clues: ['Domain unvalfiorita.example.', 'No request and no link.', 'It says account changes are never made by e-mail.'],
+            },
+        },
+        {
+            id: 'a2-46', level: 'easy', kind: 'chat', phish: false, tags: [],
+            app: 'Riusalo', from: 'Matteo_cuffie', addr: '@matteo_cuffie',
+            it: {
+                ctx: 'Hai venduto delle cuffie su Riusalo e il compratore ti ha scritto in chat.',
+                body: ['Ok le compro! Preferisco la spedizione protetta dall\'app, quella col pulsante di Riusalo: pago prima e tu ricevi i soldi quando il pacco arriva.', 'Quando le spedisci mi mandi il numero di tracciamento qui?'],
+                why: 'Legittimo: il compratore sceglie la spedizione dal pulsante dell\'app, dove il pagamento è protetto, e non manda link né chiede dati. Usare la piattaforma è il caso normale.',
+                clues: ['Usa il pulsante dell\'app, non un link esterno.', 'Nessuna richiesta di carta o di dati.', 'Il tracciamento arriva in chat, come è normale.'],
+            },
+            en: {
+                ctx: 'You sold headphones on Riusalo and the buyer wrote to you in chat.',
+                body: ['Ok I\'ll buy them! I prefer the protected shipping from the app, the one with the Riusalo button: I pay first and you get the money when the parcel arrives.', 'When you ship them, can you send me the tracking number here?'],
+                why: 'Legit: the buyer uses the app\'s shipping button, where payment is protected, and sends no link and asks for no data. Using the platform is the normal case.',
+                clues: ['Uses the app\'s button, not an outside link.', 'No request for card or data.', 'Tracking arrives in chat, which is normal.'],
+            },
+        },
+        {
+            id: 'a2-47', level: 'hard', kind: 'email', phish: true, tags: ['prize', 'domain', 'data', 'payment'],
+            from: 'Noemi Lumen Premi', addr: 'premi@noemilumen-premi.test',
+            it: {
+                subj: 'Hai vinto il premio del giveaway: conferma i dati di spedizione', body: ['Ciao Alex,', 'il tuo nome è tra i vincitori del giveaway di domenica. Il premio (un buono da 500 €) viene spedito solo dopo la verifica dei dati: inserisci indirizzo, data di nascita e i dati della carta per coprire le spese.', '[[Conferma i dati|https://noemilumen-premi.test/vincita]]'],
+                why: 'Phishing: i vincitori si annunciano nel post pubblico della creator, non con un\'e-mail che chiede carta e data di nascita. Il dominio è noemilumen-premi.test, non noemilumen.example, e quei dati servono per furti d\'identità.',
+                clues: ['Vincita annunciata per e-mail invece che nel post pubblico.', 'Dominio noemilumen-premi.test, non noemilumen.example.', 'Chiede carta e data di nascita: dati da furto d\'identità.'],
+            },
+            en: {
+                subj: 'You won the giveaway prize: confirm your shipping details', body: ['Hi Alex,', 'your name is among the winners of Sunday\'s giveaway. The prize (a €500 voucher) is only shipped after your details are checked: enter your address, date of birth and card details to cover the costs.', '[[Confirm your details|https://noemilumen-premi.test/vincita]]'],
+                why: 'Phishing: winners are announced in the creator\'s public post, not in an e-mail asking for your card and date of birth. The domain is noemilumen-premi.test, not noemilumen.example, and that data is what identity thieves want.',
+                clues: ['Win announced by e-mail instead of the public post.', 'Domain noemilumen-premi.test, not noemilumen.example.', 'Asks for card and date of birth: identity-theft data.'],
+            },
+        },
+        {
+            id: 'a2-48', level: 'easy', kind: 'sms', phish: true, tags: ['payment', 'domain', 'urgency'],
+            from: 'ScudoPC', addr: 'ScudoPC',
+            it: {
+                body: ['ScudoPC: abbonamento Premium attivato, 299 € all\'anno. Non l\'hai richiesto? Annulla subito qui: [[https://scudopc-disdetta.test/annulla]]'],
+                why: 'Phishing: l\'annullamento vero si fa dall\'app o dal sito del fornitore, non da un link in un SMS. Il "non l\'hai richiesto" ti spinge ad agire in fretta, e la pagina ti chiede la carta per "verificare".',
+                clues: ['Un abbonamento da 299 € che non hai chiesto.', 'Link a scudopc-disdetta.test, non al sito del fornitore.', 'Ti spinge ad agire subito, senza pensare.'],
+            },
+            en: {
+                body: ['ScudoPC: Premium subscription activated, €299 a year. Didn\'t you request it? Cancel right away here: [[https://scudopc-disdetta.test/annulla]]'],
+                why: 'Phishing: a real cancellation is done in the app or on the provider\'s site, not through a link in an SMS. The "didn\'t you request it?" pushes you to act fast, and the cancellation page asks for your card to "verify" you.',
+                clues: ['A €299 subscription you never asked for.', 'Link to scudopc-disdetta.test, not the provider\'s site.', 'Pushes you to act at once, without thinking.'],
+            },
+        },
+        {
+            id: 'a2-49', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Cuoricino', addr: 'notifiche@cuoricino.example',
+            it: {
+                ctx: 'Hai un profilo attivo sull\'app di incontri Cuoricino.',
+                subj: 'Qualcuno ti ha messo like 👀', body: ['Ciao Alex,', 'una persona ha messo like al tuo profilo. Per vedere chi è e rispondere apri l\'app: il like resta visibile per 48 ore.', '[[Apri Cuoricino|https://www.cuoricino.example/like]]'],
+                why: 'Legittimo anche se punta sulla curiosità: il dominio è cuoricino.example, il link va al sito vero e non chiede soldi, codici o carte. Un\'app che ti fa voglia di aprirla non è per forza una truffa.',
+                clues: ['Dominio cuoricino.example, anche nel link.', 'Nessuna richiesta di soldi, codici o carte.', 'La curiosità è il modo in cui funzionano le app di incontri: non è un indizio di phishing da solo.'],
+            },
+            en: {
+                ctx: 'You have an active profile on the Cuoricino dating app.',
+                subj: 'Someone liked you 👀', body: ['Hi Alex,', 'someone has liked your profile. To see who it is and reply, open the app: the like stays visible for 48 hours.', '[[Open Cuoricino|https://www.cuoricino.example/like]]'],
+                why: 'Legit even though it plays on curiosity: the domain is cuoricino.example, the link goes to the real site and asks for no money, codes or card. An app that makes you want to open it is not necessarily a scam.',
+                clues: ['Domain cuoricino.example, in the link too.', 'No request for money, codes or card.', 'Curiosity is how dating apps work: not a sign of phishing on its own.'],
+            },
+        },
+        {
+            id: 'a2-50', level: 'hard', kind: 'email', phish: true, tags: ['spoof', 'link', 'domain'],
+            from: 'ScudoPC Ottimizza', addr: 'ottimizza@scudopc-assistenza.test',
+            it: {
+                subj: 'Il tuo PC è lento: ottimizzazione gratuita attivata per te', body: ['Ciao Alex,', 'il nostro sistema ha notato che il tuo PC rallenta e che ci sono 47 file danneggiati. Il servizio di ottimizzazione è gratuito per i clienti con abbonamento. Per attivarlo installa lo strumento di assistenza da remoto e comunica il codice che appare sullo schermo.', '[[Scarica lo strumento|https://scudopc-assistenza.test/strumento]]'],
+                why: 'Phishing (falso tecnico): il programma di "assistenza da remoto" darà il controllo del PC a un estraneo. Nessun antivirus controlla i file tramite e-mail e chiede di comunicare un codice: così entrano nel conto e nella posta.',
+                clues: ['Un estraneo vuole il controllo del tuo PC da remoto.', 'Dominio scudopc-assistenza.test, non il sito dell\'antivirus.', 'Un\'azienda vera non ti fa comunicare codici per "ottimizzare" il PC.'],
+            },
+            en: {
+                subj: 'Your PC is slow: free optimisation activated for you', body: ['Hi Alex,', 'our system noticed that your PC is slowing down and that there are 47 damaged files. The optimisation service is free for subscribers. To activate it, install the remote support tool and tell us the code shown on your screen.', '[[Download the tool|https://scudopc-assistenza.test/strumento]]'],
+                why: 'Phishing (fake tech support): the "remote support" program will give a stranger control of your PC. No antivirus checks your files through an e-mail and asks you to share a code: that is how they get into your bank and mail.',
+                clues: ['A stranger wants remote control of your PC.', 'Domain scudopc-assistenza.test, not the antivirus company\'s site.', 'A real company does not ask you to share a code to "optimise" your PC.'],
+            },
+        },
     ];
     if (typeof module !== 'undefined' && module.exports) { module.exports = SCENARIOS; return; }
     root.PhishData = SCENARIOS;
