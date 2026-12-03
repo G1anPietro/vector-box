@@ -1,0 +1,13 @@
+/* css/strumenti/segreto.css — "Self-destructing secret": the create form (#tool-segreto) and the one-time view (#segreto-view, pages/segreto.php). */
+.sg-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.sg-row .sg-link { flex: 1 1 220px; min-width: 0; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 14px; }
+.sg-text { min-height: 140px; font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+.sg-count { margin: 4px 0 0; text-align: right; }
+.sg-count.sg-over { color: #ff8a7a; }
+.sg-msg:empty { display: none; }
+.sg-how { margin-top: 14px; }
+.sg-how summary { cursor: pointer; color: var(--link); font-weight: 700; }
+.sg-how li { margin: 6px 0; }
+.sg-secret { white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; margin: 12px 0; padding: 12px 14px; background: var(--dusk); border: 1px solid var(--link); border-radius: 10px;
+    font: 15px/1.5 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; max-height: 60vh; overflow: auto; }
+.sg-page { max-width: 640px; }
