@@ -15,3 +15,12 @@
 .vu-fixlabel { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); }
 #vu-fix { margin: 0; padding: 8px 10px; background: #0e0c14; border-radius: 6px; overflow-x: auto; font: 0.82rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }
 #vu-next { margin-top: 12px; border-color: var(--accent); color: var(--accent); min-width: 140px; }
+/* syntax colours (js/vuln.js highlight()): all >= 5:1 on the code background, also on the dimmed and marked lines */
+#vu-code, #vu-fix { color: var(--ink); }
+.tk-kw { color: #ff79c6; }
+.tk-str { color: #f1fa8c; }
+.tk-com { color: var(--muted); font-style: italic; }
+.tk-num { color: #c9a6ff; }
+.tk-var { color: #8be9fd; }
+.tk-fn { color: #50fa7b; }
+.tk-op { color: #ffb86c; }

@@ -95,3 +95,32 @@ test('page: served, no inline script, code drawn with textContent only; in the g
     assert.equal((await sub('hard', 11)).status, 400, 'at most 10 out of 10');
     assert.equal((await sub('nope', 5)).status, 400);
 });
+
+test('highlight: every snippet and fix tokenizes and the tokens re-join exactly into the code', () => {
+    const TYPES = ['', 'kw', 'str', 'com', 'num', 'var', 'fn', 'op'];
+    for (const s of BANK) for (const code of [s.lines.join('\n'), s.fix]) {
+        const t = Vuln.highlight(code, s.lang);
+        assert.equal(t.map((x) => x.text).join(''), code, s.lang + ': ' + code.slice(0, 40));
+        assert.ok(t.every((x) => TYPES.includes(x.type) && x.text), 'known types, no empty token');
+        assert.ok(t.some((x) => x.type), s.lang + ': something is coloured');
+    }
+    assert.deepEqual(Vuln.highlight('', 'php'), []);
+    assert.deepEqual(Vuln.highlight('a b', 'cobol'), [{ type: '', text: 'a b' }]);
+});
+
+test('highlight: keywords, strings with escaped quotes, comments, numbers, variables, calls per language', () => {
+    const has = (code, lang, type, text) => assert.ok(Vuln.highlight(code, lang).some((x) => x.type === type && x.text === text), `${lang} ${type} ${text}`);
+    has("$a = 'it\\'s'; // note", 'php', 'str', "'it\\'s'"); has('$a = 1;', 'php', 'var', '$a'); has('if (x) foo(42);', 'php', 'kw', 'if');
+    has('$a = 1; // note', 'php', 'com', '// note'); has('foo(42);', 'php', 'num', '42'); has('foo(42);', 'php', 'fn', 'foo');
+    has('"id = $id!"', 'php', 'var', '$id');
+    has('const s = "say \\"hi\\""; // c', 'js', 'str', '"say \\"hi\\""'); has('const s = 1;', 'js', 'kw', 'const'); has('x = 3.5e2;', 'js', 'num', '3.5e2');
+    has('a(); // c', 'js', 'com', '// c'); has('Buffer.from(x)', 'js', 'fn', 'from'); has('r = /a\\/b/g;', 'js', 'str', '/a\\/b/g'); has('r = a / b / c;', 'js', 'op', '/');
+    has("x = 'it\\'s'  # c", 'python', 'str', "'it\\'s'"); has('x = 1  # c', 'python', 'com', '# c'); has('def f(): pass', 'python', 'kw', 'def');
+    has('n = 100_000', 'python', 'num', '100_000'); has("q = f'{a}'", 'python', 'str', "f'{a}'"); has('@app.route', 'python', 'fn', '@app.route');
+    has("SELECT 'it''s' -- c", 'sql', 'str', "'it''s'"); has('select 1 -- c', 'sql', 'kw', 'select'); has('select 1 -- c', 'sql', 'com', '-- c');
+    has('SET @q = 7;', 'sql', 'var', '@q'); has('SET @q = 7;', 'sql', 'num', '7');
+    has('echo "a \\"b\\" $x" # c', 'bash', 'str', '"a \\"b\\" '); has('echo "$x" # c', 'bash', 'var', '$x'); has('echo 1 # c', 'bash', 'com', '# c');
+    has('if [ -f x ]; then exit 1; fi', 'bash', 'kw', 'then'); has('exit 1', 'bash', 'num', '1'); has('a | sort', 'bash', 'fn', 'sort'); has('echo a#b', 'bash', '', ' a#b');
+    has('listen 443 ssl; # c', 'nginx', 'kw', 'listen'); has('listen 443 ssl; # c', 'nginx', 'num', '443'); has('listen 443 ssl; # c', 'nginx', 'com', '# c');
+    has('add_header X "a \\"b\\"";', 'nginx', 'str', '"a \\"b\\""'); has('try_files $uri =404;', 'nginx', 'var', '$uri');
+});
