@@ -762,6 +762,159 @@
                 clues: ['It arrives right after your request.', 'No link, does not ask you to pass the code to anyone.'],
             },
         },
+        // ---------- b2 (batch 1): fines, deposit, account closure, airdrop, password reset, invite, charity, gym, SIM ----------
+        {
+            id: 'b2-01', level: 'easy', kind: 'email', phish: true, tags: ['domain', 'payment', 'urgency'],
+            from: 'Comune di Valmora - Polizia locale', addr: 'verbali@valmora-multe.test',
+            it: {
+                subj: 'Verbale n. 77321: sosta vietata - pagamento ridotto', body: ['Gentile automobilista,', 'il veicolo targato AB123CD è stato sanzionato per sosta vietata in via del Lago. Importo: 85 €, ridotto a 42 € se paghi entro 5 giorni.', '[[Paga il verbale|https://valmora-multe.test/pay/77321]]', 'Polizia locale di Valmora'],
+                why: 'Phishing: il Comune non ti chiede di pagare una multa con un link in una e-mail. Il dominio è valmora-multe.test, non valmora.example, e lo sconto serve a farti avere fretta e pagare con la carta.',
+                clues: ['Dominio valmora-multe.test invece di valmora.example.', 'Sconto per pagare subito: la fretta ti fa cliccare.', 'Ti chiede di pagare con la carta dal link.'],
+            },
+            en: {
+                subj: 'Fine no. 77321: parking in a no-parking zone - reduced payment', body: ['Dear motorist,', 'the vehicle with plate AB123CD was fined for parking in a no-parking zone on Lake Street. Amount: €85, reduced to €42 if you pay within 5 days.', '[[Pay the fine|https://valmora-multe.test/pay/77321]]', 'Valmora Local Police'],
+                why: 'Phishing: the council does not ask you to pay a fine through a link in an e-mail. The domain is valmora-multe.test, not valmora.example, and the discount is there to make you hurry and pay by card.',
+                clues: ['Domain valmora-multe.test instead of valmora.example.', 'A discount for paying fast: the hurry makes you click.', 'Asks you to pay by card from the link.'],
+            },
+        },
+        {
+            id: 'b2-02', level: 'easy', kind: 'email', phish: true, tags: ['qr', 'payment', 'urgency', 'domain'],
+            from: 'ParcoFacile', addr: 'pagamenti@parcofacile-sosta.test', qr: 'https://parcofacile-sosta.test/pay/zona4',
+            it: {
+                subj: 'Sosta non pagata? Paga dal telefono', body: ['Ciao,', 'risulta una sosta non pagata in zona blu per la tua auto (AB123CD). Per evitare la sanzione paga ora: inquadra il QR code qui sotto con il telefono.'],
+                why: 'Phishing ("quishing"): i parchimetri hanno adesivi con QR veri, ma un\'e-mail che ti manda a pagare con un QR non viene dal gestore. Il QR porta a parcofacile-sosta.test.',
+                clues: ['QR code che porta a un dominio finto (parcofacile-sosta.test).', 'Ti scrive per una sosta che non ricordi: paura e fretta.', 'Chiede di pagare e inserire la carta dal link del QR.'],
+            },
+            en: {
+                subj: 'Unpaid parking? Pay from your phone', body: ['Hi,', 'we found an unpaid parking session in a blue zone for your car (AB123CD). To avoid the fine, pay now: scan the QR code below with your phone.'],
+                why: 'Phishing ("quishing"): parking meters do have real QR stickers, but an e-mail that sends you to pay by QR is not from the parking operator. The QR goes to parcofacile-sosta.test.',
+                clues: ['QR code leading to a fake domain (parcofacile-sosta.test).', 'It writes about a session you do not remember: fear and hurry.', 'Asks you to pay and enter your card from the QR link.'],
+            },
+        },
+        {
+            id: 'b2-03', level: 'easy', kind: 'sms', phish: true, tags: ['domain', 'urgency', 'credentials'],
+            from: 'VELLUTINA', addr: 'VELLUTINA',
+            it: {
+                body: ['Vellutina: il tuo account sarà CHIUSO oggi. Verifica i dati per non perderlo: [[https://vellutina-verifica.test/account]]'],
+                why: 'Phishing: un servizio vero non chiude un account in un giorno con un SMS, e il link non è vellutina.example. La pagina chiederà e-mail e password.',
+                clues: ['Il dominio è vellutina-verifica.test, non vellutina.example.', 'Chiude l\'account "oggi": fretta per non farti ragionare.', 'Ti porta a una pagina che chiede e-mail e password.'],
+            },
+            en: {
+                body: ['Vellutina: your account will be CLOSED today. Verify your details to keep it: [[https://vellutina-verifica.test/account]]'],
+                why: 'Phishing: a real service does not close an account in a day over an SMS, and the link is not vellutina.example. The page will ask for your e-mail and password.',
+                clues: ['The domain is vellutina-verifica.test, not vellutina.example.', 'Closes the account "today": hurry so you do not think.', 'It takes you to a page asking for your e-mail and password.'],
+            },
+        },
+        {
+            id: 'b2-04', level: 'hard', kind: 'chat', phish: true, tags: ['payment', 'urgency', 'spoof'],
+            app: 'Ronza', from: 'Davide Monti', addr: '+44 7700 900356',
+            it: {
+                ctx: 'Hai visto un appartamento in affitto su un annuncio online e hai scritto al proprietario.',
+                body: ['Ciao, sono Davide, il proprietario dell\'appartamento di via dei Cipressi. Ho già ricevuto la tua richiesta: per bloccare la casa serve una caparra di 600 €.', 'Il mio conto è cambiato, usa questo IBAN nuovo: IT00X0000000000000000000000 e mandami la ricevuta. Ti consegno le chiavi lunedì.'],
+                why: 'Phishing (truffa dell\'affitto): l\'annuncio è finto o copiato. Chiedere una caparra prima di aver visto la casa e cambiare il conto in chat sono i segnali. Prima di pagare visita l\'appartamento e firma un contratto registrato.',
+                clues: ['Chiede una caparra prima che tu abbia visto la casa.', 'Cambia il conto (IBAN) in chat: un trucco classico.', 'Fretta: "bloccare la casa" e chiavi lunedì.'],
+            },
+            en: {
+                ctx: 'You found a flat to rent in an online listing and messaged the owner.',
+                body: ['Hi, it\'s Davide, the owner of the flat on Cypress Street. I already got your request: to hold the flat I need a €600 deposit.', 'My bank account has changed, use this new IBAN: IT00X0000000000000000000000 and send me the receipt. I will give you the keys on Monday.'],
+                why: 'Phishing (rental deposit scam): the listing is fake or copied. Asking for a deposit before you have seen the flat and changing the account in a chat are the signals. Visit the flat and sign a registered contract before paying anything.',
+                clues: ['Asks for a deposit before you have seen the flat.', 'Changes the bank account (IBAN) in a chat: a classic trick.', 'Hurry: "hold the flat" and keys on Monday.'],
+            },
+        },
+        {
+            id: 'b2-05', level: 'hard', kind: 'email', phish: true, tags: ['prize', 'credentials', 'domain', 'link'],
+            from: 'Airdrop Nebbiaflo', addr: 'claim@nebbiaflo-airdrop.test',
+            it: {
+                subj: 'Sei tra gli indirizzi scelti per l\'airdrop NBF: 3.000 token', body: ['Ciao Alex,', 'il tuo wallet è tra quelli che hanno usato il nostro vecchio test net. Hai diritto a 3.000 token NBF gratuiti.', 'Per riceverli collega il wallet e conferma la tua identità sul sito: [[Ricevi i token|https://nebbiaflo-claim.test/connect]]', 'Il team Nebbiaflo'],
+                why: 'Phishing (airdrop falso): un progetto serio non regala token a chi "collega il wallet" da un link in e-mail. Il collegamento dà al sito il permesso di svuotare il wallet: il regalo è l\'esca.',
+                clues: ['Token gratuiti per un test net che non ricordi di aver usato.', 'Collegare il wallet dà al sito il permesso di svuotarlo.', 'Dominio nebbiaflo-claim.test, non nebbiaflo.example.'],
+            },
+            en: {
+                subj: 'You are among the addresses chosen for the NBF airdrop: 3,000 tokens', body: ['Hi Alex,', 'your wallet is among those that used our old test net. You are entitled to 3,000 free NBF tokens.', 'To receive them connect your wallet and confirm your identity on the site: [[Receive tokens|https://nebbiaflo-claim.test/connect]]', 'The Nebbiaflo team'],
+                why: 'Phishing (fake airdrop): a serious project does not give tokens to anyone who "connects the wallet" from a link in an e-mail. The connection lets the site drain the wallet: the gift is the bait.',
+                clues: ['Free tokens for a test net you do not remember using.', 'Connecting the wallet gives the site permission to empty it.', 'Domain nebbiaflo-claim.test, not nebbiaflo.example.'],
+            },
+        },
+        {
+            id: 'b2-06', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Postalino', addr: 'sicurezza@postalino.example',
+            it: {
+                ctx: 'Hai appena cliccato "Password dimenticata" sulla pagina di accesso di Postalino.',
+                subj: 'Reimposta la tua password', body: ['Ciao,', 'hai chiesto di reimpostare la password del tuo account. Il link è valido 30 minuti: [[Reimposta la password|https://account.postalino.example/reset?t=a81f]]', 'Se non sei stato tu, ignora questo messaggio: la password attuale resta invariata. Non inoltrare questa e-mail a nessuno.'],
+                why: 'Legittimo: l\'hai chiesto tu cliccando "Password dimenticata", il link va sul dominio vero e la mail non ti chiede di scrivere una password qui.',
+                clues: ['Dominio postalino.example anche nel link.', 'Arriva come risposta a una tua richiesta.', 'Il codice strano dopo il "?" è normale in un reset: non vuol dire falso.'],
+            },
+            en: {
+                ctx: 'You just clicked "Forgot password" on the Postalino sign-in page.',
+                subj: 'Reset your password', body: ['Hi,', 'you asked to reset the password of your account. The link is valid for 30 minutes: [[Reset your password|https://account.postalino.example/reset?t=a81f]]', 'If it was not you, ignore this message: your current password stays the same. Do not forward this e-mail to anyone.'],
+                why: 'Legit: you asked for it by clicking "Forgot password", the link goes to the real domain and the e-mail does not ask you to type a password here.',
+                clues: ['Domain postalino.example in the link too.', 'It answers a request you made.', 'The strange code after the "?" is normal for a reset: it does not mean fake.'],
+            },
+        },
+        {
+            id: 'b2-07', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Chiara Neri', addr: 'chiara.neri@studiogelso.example',
+            it: {
+                ctx: 'Lavori in uno studio di architettura: la settimana scorsa ne avete parlato a voce.',
+                subj: 'Invito: revisione planimetrie (giovedì 10:30)', body: ['Ciao Alex,', 'ti ho invitato alla riunione di giovedì alle 10:30 per rivedere le planimetrie del progetto Gelso Nord. Trovi l\'invito nel tuo calendario.', '[[Apri l\'evento|https://calendario.studiogelso.example/evento/4471]]', 'Chiara'],
+                why: 'Legittimo: un collega che hai già incontrato, il dominio dello studio, un invito che ti aspettavi. Il titolo è secco, ma non è un segnale di phishing.',
+                clues: ['Mittente e link sullo stesso dominio studiogelso.example.', 'Ti aspetti questa riunione: ne avete parlato.', 'Nessuna richiesta di password: solo un evento.'],
+            },
+            en: {
+                ctx: 'You work in an architecture studio: you talked about this meeting last week.',
+                subj: 'Invite: floor plan review (Thursday 10:30)', body: ['Hi Alex,', 'I invited you to Thursday\'s meeting at 10:30 to review the floor plans for the Gelso North project. You will find the invite in your calendar.', '[[Open the event|https://calendario.studiogelso.example/evento/4471]]', 'Chiara'],
+                why: 'Legit: a colleague you have already met, the studio\'s domain, an invite you were expecting. The subject is short and blunt, but that is not a sign of phishing.',
+                clues: ['Sender and link on the same domain, studiogelso.example.', 'You expect this meeting: you discussed it.', 'No password request: just an event.'],
+            },
+        },
+        {
+            id: 'b2-08', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Fondazione Arcobaleno', addr: 'aiuti@fondazionearcobaleno.example',
+            it: {
+                ctx: 'Anni fa hai donato alla Fondazione Arcobaleno.',
+                subj: 'Aggiornamento: dove sono arrivati i fondi', body: ['Gentile donatore,', 'in questi mesi abbiamo ricostruito la scuola di Valmora e distribuito 300 pacchi alimentari. Il bilancio dettagliato è pubblicato sul nostro sito.', 'Non ti chiederemo mai donazioni via e-mail o con la carta in un link: si dona solo dalle pagine ufficiali.', '[[Leggi il bilancio|https://www.fondazionearcobaleno.example/bilancio]]'],
+                why: 'Legittimo: un aggiornamento sui fondi, il dominio della fondazione, il link va al bilancio sul sito ufficiale e non c\'è nessuna richiesta di soldi. Parla di disastri e donazioni, ma non chiede nulla.',
+                clues: ['Dominio fondazionearcobaleno.example, anche nel link.', 'Nessuna richiesta di donare: solo un resoconto.', 'Dichiara che non chiederà donazioni via e-mail.'],
+            },
+            en: {
+                ctx: 'Years ago you donated to the Arcobaleno Foundation.',
+                subj: 'Update: where the rebuilding funds went', body: ['Dear donor,', 'over these months we rebuilt the school in Valmora and handed out 300 food parcels. The detailed report is published on our website.', 'We will never ask you to donate by e-mail or by card through a link: donations only happen on the official pages.', '[[Read the report|https://www.fondazionearcobaleno.example/bilancio]]'],
+                why: 'Legit: an update on the funds, the foundation\'s domain, a link to the report on the official site and no request for money. It talks about disasters and donations, but it asks for nothing.',
+                clues: ['Domain fondazionearcobaleno.example, in the link too.', 'No request to donate: just a report.', 'It says explicitly it will not ask for donations by e-mail.'],
+            },
+        },
+        {
+            id: 'b2-09', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'Palestra Corsaro', addr: 'ricevute@palestracorsaro.example',
+            it: {
+                ctx: 'Sei iscritto in palestra da settembre.',
+                subj: 'Ricevuta del rinnovo mensile', body: ['Ciao Alex,', 'abbiamo addebitato 39 € per il rinnovo di dicembre sulla carta che termina in 4417. Il tuo abbonamento resta attivo fino al 31 dicembre.', 'Ricevuta completa: [[Vedi in area clienti|https://www.palestracorsaro.example/area/ricevute]]'],
+                why: 'Legittimo: è la ricevuta di un abbonamento che hai davvero, dominio giusto, nessuna richiesta di dati e nessuna fretta.',
+                clues: ['Dominio palestracorsaro.example, anche nel link.', 'Ti chiama per nome e mostra solo le ultime 4 cifre della carta.', 'Non chiede niente da fare.'],
+            },
+            en: {
+                ctx: 'You have been a gym member since September.',
+                subj: 'Monthly renewal receipt', body: ['Hi Alex,', 'we charged €39 for your December renewal on the card ending in 4417. Your membership stays active until 31 December.', 'Full receipt: [[See it in the client area|https://www.palestracorsaro.example/area/ricevute]]'],
+                why: 'Legit: a receipt for a membership you really have, the right domain, no request for data and no hurry.',
+                clues: ['Domain palestracorsaro.example, in the link too.', 'Uses your name and shows only the last 4 digits of the card.', 'Asks you to do nothing.'],
+            },
+        },
+        {
+            id: 'b2-10', level: 'easy', kind: 'sms', phish: false, tags: [],
+            from: 'AuroraMob', addr: 'AuroraMob',
+            it: {
+                ctx: 'Hai chiesto tu al tuo operatore una nuova SIM.',
+                body: ['AuroraMob: la tua nuova SIM è attiva dalle 10:14 di oggi, come da tua richiesta. Se non sei stato tu, chiama il servizio clienti al numero scritto sulla bolletta. Non ti chiederemo codici.'],
+                why: 'Legittimo: conferma una richiesta che hai fatto, non ha link e ti rimanda al numero della bolletta invece di uno nel messaggio.',
+                clues: ['Nessun link e nessuna richiesta di codici.', 'Ti rimanda al numero della bolletta, che già conosci.', 'Conferma qualcosa che hai appena chiesto.'],
+            },
+            en: {
+                ctx: 'You asked your mobile operator for a new SIM card.',
+                body: ['AuroraMob: your new SIM has been active since 10:14 today, as you requested. If it was not you, call the customer service number on your bill. We will never ask for codes.'],
+                why: 'Legit: it confirms a request you made, has no link and sends you to the number on your bill instead of one in the message.',
+                clues: ['No link and no request for codes.', 'Sends you to the number on your bill, which you already know.', 'It confirms something you just asked for.'],
+            },
+        },
     ];
     if (typeof module !== 'undefined' && module.exports) { module.exports = SCENARIOS; return; }
     root.PhishData = SCENARIOS;
