@@ -1374,6 +1374,161 @@
                 clues: ['Domain sorrisovalmora.example, in the link too.', 'It reminds you of an appointment you booked.', 'It asks for no payment and no new data.'],
             },
         },
+        // ---------- b2 (batch 5): ZTL fine, NFT by SMS, friend's shared doc, swapped parking QR, fake voice note; real shared doc, parcel pick-up, booking, grant result, price change ----------
+        {
+            id: 'b2-41', level: 'easy', kind: 'email', phish: true, tags: ['domain', 'payment', 'urgency'],
+            from: 'Comune di Valmora - ZTL', addr: 'ztl@valmora-varchi.test',
+            it: {
+                subj: 'Accesso ZTL non autorizzato: sanzione 90 €', body: ['Gentile utente,', 'la targa AB123CD è stata rilevata da un varco ZTL senza permesso alle 08:14. Sanzione: 90 €, ridotta a 45 € se paghi entro 5 giorni.', '[[Paga la sanzione|https://valmora-varchi.test/ztl/pay]]'],
+                why: 'Phishing: le sanzioni ZTL non si pagano da un link in e-mail con lo sconto lampo. Il dominio valmora-varchi.test non è quello del Comune, e chiede la carta. Se hai dubbi, cerca il Comune da solo.',
+                clues: ['Dominio valmora-varchi.test, non quello del Comune.', 'Sconto per pagare in fretta: pressione.', 'Ti fa pagare con la carta da un link.'],
+            },
+            en: {
+                subj: 'Unauthorised ZTL entry: €90 penalty', body: ['Dear user,', 'plate AB123CD was detected by a ZTL gate without a permit at 08:14. Penalty: €90, reduced to €45 if you pay within 5 days.', '[[Pay the penalty|https://valmora-varchi.test/ztl/pay]]'],
+                why: 'Phishing: ZTL fines are not paid from a link in an e-mail with a flash discount. The domain valmora-varchi.test is not the council\'s, and it asks for your card. If in doubt, look up the council yourself.',
+                clues: ['Domain valmora-varchi.test, not the council\'s.', 'A discount for paying fast: pressure.', 'Makes you pay by card from a link.'],
+            },
+        },
+        {
+            id: 'b2-42', level: 'easy', kind: 'sms', phish: true, tags: ['prize', 'urgency', 'domain'],
+            from: 'LANTERNA', addr: 'LANTERNA',
+            it: {
+                body: ['Lanterna NFT: hai vinto il tuo NFT esclusivo! Accettalo entro stasera collegando il wallet: [[https://lanterna-nft.test/claim]]'],
+                why: 'Phishing: un NFT "vinto" che devi accettare collegando il wallet è un modo per svuotarlo. Nessun marketplace regala un NFT esclusivo via SMS, e il dominio è lanterna-nft.test.',
+                clues: ['Premio inatteso via SMS.', 'Collegare il wallet dà il permesso di svuotarlo.', 'Scadenza entro stasera.'],
+            },
+            en: {
+                body: ['Lanterna NFT: you won your exclusive NFT! Accept it by tonight by connecting your wallet: [[https://lanterna-nft.test/claim]]'],
+                why: 'Phishing: an NFT "won" that you must accept by connecting your wallet is a way to empty it. No marketplace gives away an exclusive NFT by SMS, and the domain is lanterna-nft.test.',
+                clues: ['Unexpected prize by SMS.', 'Connecting the wallet gives permission to empty it.', 'Deadline tonight.'],
+            },
+        },
+        {
+            id: 'b2-43', level: 'hard', kind: 'chat', phish: true, tags: ['friend', 'link', 'domain', 'credentials'],
+            app: 'Ronza', from: 'Tommaso', addr: 'Tommaso',
+            it: {
+                ctx: 'Il gruppo di classe sta preparando una ricerca comune.',
+                body: ['Ehi, ti ho condiviso la ricerca di scienze: dimmi se va bene prima di domani 📄', 'Apri il documento: [[Ricerca scienze - Documento|https://docs-classe.test/share/ricerca]]'],
+                why: 'Phishing: un amico che "condivide" un documento con un link ti porta a una pagina finta. Il link va a docs-classe.test, e l\'account del compagno potrebbe essere stato rubato: chiedi a voce prima di aprire.',
+                clues: ['L\'account di un compagno può essere stato rubato.', 'Il link porta a docs-classe.test, non a un servizio di documenti.', 'Il documento è un pretesto per farti fare il login.'],
+            },
+            en: {
+                ctx: 'Your class group is preparing a joint science project.',
+                body: ['Hey, I shared the science project with you: tell me if it is fine before tomorrow 📄', 'Open the document: [[Science project - Document|https://docs-classe.test/share/ricerca]]'],
+                why: 'Phishing: a friend "sharing" a document with a link takes you to a fake page. The link goes to docs-classe.test, and the classmate\'s account may have been stolen: check by voice before opening.',
+                clues: ['A classmate\'s account may have been stolen.', 'The link goes to docs-classe.test, not a document service.', 'The document is a pretext to make you log in.'],
+            },
+        },
+        {
+            id: 'b2-44', level: 'hard', kind: 'email', phish: true, tags: ['qr', 'payment', 'domain'],
+            from: 'ParcoFacile Assistenza', addr: 'assistenza@parcofacile-zone.test', qr: 'https://parcofacile-zone.test/pay/nuovo4',
+            it: {
+                subj: 'Adesivo QR sostituito: nuovo codice per pagare la sosta', body: ['Gentile cliente,', 'abbiamo sostituito l\'adesivo QR del parchimetro di via del Lago, perché quello vecchio era danneggiato. Per pagare la sosta usa il nuovo codice qui sotto: il vecchio non è più valido.'],
+                why: 'Phishing ("quishing"): un gestore raramente scrive per dirti di usare un altro QR. Il codice porta a parcofacile-zone.test, e la pagina chiederà la carta. Se il QR è diverso da quello sul parchimetro, non usarlo.',
+                clues: ['Ti dice di usare un QR "nuovo", diverso da quello sul parchimetro.', 'Il QR porta a parcofacile-zone.test, non al gestore.', 'Chiede di pagare la sosta con la carta dalla pagina del QR.'],
+            },
+            en: {
+                subj: 'QR sticker replaced: new code to pay for parking', body: ['Dear customer,', 'we replaced the QR sticker on the parking meter in Lake Street because the old one was damaged. To pay for parking use the new code below: the old one no longer works.'],
+                why: 'Phishing ("quishing"): an operator rarely e-mails you to say to use a different QR. The code leads to parcofacile-zone.test, and the page will ask for your card. If the QR is different from the one on your meter, do not use it.',
+                clues: ['It tells you to use a "new" QR, different from the one on the meter.', 'The QR leads to parcofacile-zone.test, not to the operator.', 'It asks you to pay for parking by card from the QR page.'],
+            },
+        },
+        {
+            id: 'b2-45', level: 'hard', kind: 'chat', phish: true, tags: ['spoof', 'link', 'domain', 'credentials'],
+            app: 'Ronza', from: '+44 7700 900968', addr: '+44 7700 900968',
+            it: {
+                ctx: 'Un numero che non hai in rubrica ti ha scritto.',
+                body: ['Ciao! Sono Nico, ho il telefono nuovo, questo è il mio numero 📱', 'Ti ho mandato un vocale importante nel gruppo ma non si sente bene. Ascoltalo qui: [[Ascolta il vocale|https://vocali-ronza.test/nico]]'],
+                why: 'Phishing: un "amico" con un numero nuovo manda un vocale da ascoltare su un link. Il link porta a vocali-ronza.test, non all\'app, e chiede di entrare: la pagina ruba l\'account Ronza.',
+                clues: ['Numero nuovo di un amico: verifica prima col vecchio numero.', 'Un vocale che non si sente: scusa per portarti su un link.', 'Il link porta a vocali-ronza.test e chiede di entrare.'],
+            },
+            en: {
+                ctx: 'A number you do not have saved has messaged you.',
+                body: ['Hi! It\'s Nico, I have a new phone, this is my new number 📱', 'I sent you an important voice note in the group but it does not play well. Listen to it here: [[Listen to the voice note|https://vocali-ronza.test/nico]]'],
+                why: 'Phishing: a "friend" with a new number sends a voice note to listen to through a link. The link goes to vocali-ronza.test, not to the app, and asks you to log in: the page steals the Ronza account.',
+                clues: ['A friend\'s new number: check with the old number first.', 'A voice note that does not play: an excuse to send you to a link.', 'The link goes to vocali-ronza.test and asks you to log in.'],
+            },
+        },
+        {
+            id: 'b2-46', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'Sofia (tramite Postalino Drive)', addr: 'condivisione@postalino.example',
+            it: {
+                ctx: 'Hai chiesto a Sofia gli esercizi di fisica.',
+                subj: 'Sofia ti ha condiviso "Esercizi di fisica" (sola lettura)', body: ['Ciao Alex,', 'Sofia ti ha condiviso il documento "Esercizi di fisica" in sola lettura, come le avevi chiesto.', '[[Apri il documento|https://drive.postalino.example/doc/fisica-22]]'],
+                why: 'Legittimo: un documento che hai chiesto tu, condiviso dal dominio vero (postalino.example), in sola lettura, senza chiedere password.',
+                clues: ['Dominio postalino.example, anche nel link.', 'Corrisponde a una richiesta che hai fatto.', 'Sola lettura: non ti chiede di inserire una password qui.'],
+            },
+            en: {
+                ctx: 'You asked Sofia for the physics exercises.',
+                subj: 'Sofia shared "Physics exercises" with you (view only)', body: ['Hi Alex,', 'Sofia shared the document "Physics exercises" with you in view-only mode, as you asked.', '[[Open the document|https://drive.postalino.example/doc/fisica-22]]'],
+                why: 'Legit: a document you asked for, shared from the real domain (postalino.example), view only, without asking for a password.',
+                clues: ['Domain postalino.example, in the link too.', 'It matches a request you made.', 'View only: it does not ask you to enter a password here.'],
+            },
+        },
+        {
+            id: 'b2-47', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'Pacchetto Express', addr: 'notifiche@pacchettoexpress.example',
+            it: {
+                ctx: 'Al momento dell\'ordine hai scelto il ritiro in un punto di ritiro.',
+                subj: 'Il tuo pacco è al punto di ritiro', body: ['Ciao,', 'il pacco è pronto al punto di ritiro Bar Centrale, via Roma 12. Porta un documento: hai 3 giorni per ritirarlo.'],
+                why: 'Legittimo: un avviso sul punto di ritiro che hai scelto tu, dominio giusto, nessun link e nessuna richiesta di soldi o dati.',
+                clues: ['Dominio pacchettoexpress.example.', 'Coerente con il punto di ritiro che hai scelto.', 'Nessun link e nessun pagamento.'],
+            },
+            en: {
+                ctx: 'When you ordered, you chose pick-up at a collection point.',
+                subj: 'Your parcel is at the collection point', body: ['Hi,', 'your parcel is ready at the Central Bar collection point, Via Roma 12. Bring an ID: you have 3 days to collect it.'],
+                why: 'Legit: a notice about the pick-up point you chose, correct domain, no link and no request for money or data.',
+                clues: ['Domain pacchettoexpress.example.', 'It matches the pick-up point you chose.', 'No link and no payment.'],
+            },
+        },
+        {
+            id: 'b2-48', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'Osteria Caprifoglio', addr: 'prenotazioni@caprifoglio.example',
+            it: {
+                ctx: 'Hai prenotato un tavolo per sabato sera.',
+                subj: 'Prenotazione confermata: sabato alle 20:30, 4 persone', body: ['Ciao Alex,', 'il tuo tavolo per 4 persone è confermato sabato alle 20:30. Se devi disdire, scrivi a questa e-mail entro venerdì.'],
+                why: 'Legittimo: conferma una prenotazione che hai fatto, dal dominio dell\'osteria, senza link e senza richieste di pagamento.',
+                clues: ['Dominio caprifoglio.example.', 'Corrisponde alla prenotazione che hai fatto.', 'Nessun link e nessun pagamento richiesto.'],
+            },
+            en: {
+                ctx: 'You booked a table for Saturday evening.',
+                subj: 'Booking confirmed: Saturday at 20:30, 4 people', body: ['Hi Alex,', 'your table for 4 people is confirmed for Saturday at 20:30. If you need to cancel, write to this e-mail by Friday.'],
+                why: 'Legit: it confirms a booking you made, from the restaurant\'s domain, with no link and no payment request.',
+                clues: ['Domain caprifoglio.example.', 'It matches the booking you made.', 'No link and no payment requested.'],
+            },
+        },
+        {
+            id: 'b2-49', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Segreteria Studenti Università di Valfiorita', addr: 'borse@unvalfiorita.example',
+            it: {
+                ctx: 'A settembre hai fatto domanda per una borsa di studio.',
+                subj: 'Esito della domanda di borsa di studio', body: ['Gentile studente,', 'l\'esito della domanda di borsa di studio è disponibile nell\'area riservata del portale universitario. Non devi inviare nulla: la comunicazione ufficiale resta lì.', 'Non ti chiederemo mai dati bancari o password via e-mail.'],
+                why: 'Legittimo: un esito che ti aspetti, dal dominio dell\'università, senza link né richieste. Ti rimanda al portale che usi già, come fanno gli enti seri.',
+                clues: ['Dominio unvalfiorita.example, quello dell\'università.', 'Nessun link: ti rimanda al portale che usi già.', 'Avvisa che non chiederà dati né password.'],
+            },
+            en: {
+                ctx: 'You applied for a study grant in September.',
+                subj: 'Result of your study grant application', body: ['Dear student,', 'the result of your study grant application is available in the private area of the university portal. You do not need to send anything: the official notice stays there.', 'We will never ask you for bank details or passwords by e-mail.'],
+                why: 'Legit: a result you were expecting, from the university\'s domain, with no link and no request. It sends you to the portal you already use, as serious bodies do.',
+                clues: ['Domain unvalfiorita.example, the university\'s.', 'No link: it sends you to the portal you already use.', 'It warns that it will not ask for data or passwords.'],
+            },
+        },
+        {
+            id: 'b2-50', level: 'hard', kind: 'sms', phish: false, tags: [],
+            from: 'AuroraMob', addr: 'AuroraMob',
+            it: {
+                ctx: 'Sei cliente AuroraMob da tre anni.',
+                body: ['AuroraMob: dal 1° febbraio il tuo piano passa da 12 € a 13 € al mese. Non devi fare nulla. Dettagli nell\'app.'],
+                why: 'Legittimo: una notizia sgradita, ma senza link né richieste. Ti manda all\'app che usi già. Parlare di soldi non fa di un messaggio una truffa.',
+                clues: ['Nessun link e nessuna richiesta.', 'Ti rimanda all\'app che usi già.', 'Un aumento di prezzo non è di per sé un segnale di truffa.'],
+            },
+            en: {
+                ctx: 'You have been an AuroraMob customer for three years.',
+                body: ['AuroraMob: from 1 February your plan changes from €12 to €13 a month. You do not need to do anything. Details in the app.'],
+                why: 'Legit: unwelcome news, but no link and no request. It sends you to the app you already use. Talking about money does not make a message a scam.',
+                clues: ['No link and no request.', 'It sends you to the app you already use.', 'A price rise is not a scam sign in itself.'],
+            },
+        },
     ];
     if (typeof module !== 'undefined' && module.exports) { module.exports = SCENARIOS; return; }
     root.PhishData = SCENARIOS;
