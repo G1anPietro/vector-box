@@ -136,3 +136,6 @@ a.wm-chip:hover { border-color: var(--link); }
     .wm-addr { padding: 12px; }
     .wm-undo { left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); justify-content: space-between; }
 }
+.wm-text a { color: var(--link); text-decoration: underline; overflow-wrap: anywhere; }
+.wm-all { width: 18px; height: 18px; margin: 0 8px 0 10px; accent-color: var(--link); cursor: pointer; }
+.wm-all[hidden] { display: none; }

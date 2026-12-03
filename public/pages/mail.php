@@ -64,6 +64,7 @@ $other = pageLang() === 'it' ? 'en' : 'it';
         </nav>
         <main class="wm-main">
             <div class="wm-bar" id="wm-bar">
+                <input type="checkbox" class="wm-all" id="wm-all" title="<?= tt('Select all', 'Seleziona tutto') ?>" aria-label="<?= tt('Select all', 'Seleziona tutto') ?>">
                 <button type="button" class="wm-ico" id="wm-back" hidden title="<?= tt('Back', 'Indietro') ?>">←</button>
                 <button type="button" class="wm-ico" id="wm-refresh" title="<?= tt('Refresh', 'Aggiorna') ?>">⟳</button>
                 <button type="button" class="wm-ico" data-bulk="read" title="<?= tt('Mark as read', 'Segna come letto') ?>">✉</button>

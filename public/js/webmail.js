@@ -1,6 +1,28 @@
 // js/webmail.js — personal mail, Gmail-like: folders, search, stars, read/unread, trash, reply/forward, a writing window, and (admin) addresses.
 // Everything that comes from outside (senders, subjects, bodies) goes in with textContent.
+
+// The text of a message cut into plain pieces, web links and e-mail addresses. Only http(s) links come out as links;
+// trailing punctuation (a full stop after a link, a closing bracket the link did not open) stays text.
+function linkParts(text) {
+    const out = [], re = /\b(?:https?:\/\/|www\.)[^\s<>"']+|\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/gi;
+    let last = 0, m;
+    while ((m = re.exec(text))) {
+        let v = m[0];
+        if (v.includes('@') && !/^(https?:\/\/|www\.)/i.test(v)) { if (m.index > last) out.push({ t: 'text', v: text.slice(last, m.index) }); out.push({ t: 'mail', v }); last = m.index + v.length; continue; }
+        while (/[.,;:!?'"»*_\]]$/.test(v) || (v.endsWith(')') && (v.match(/\(/g) || []).length < (v.match(/\)/g) || []).length)) v = v.slice(0, -1);
+        let href = null;
+        try { const u = new URL(/^www\./i.test(v) ? 'https://' + v : v); if (u.protocol === 'http:' || u.protocol === 'https:') href = u.href; } catch (e) { /* not a real address: stays text */ }
+        if (!href) continue;
+        if (m.index > last) out.push({ t: 'text', v: text.slice(last, m.index) });
+        out.push({ t: 'url', v, href }); last = m.index + v.length; re.lastIndex = last;
+    }
+    if (last < text.length) out.push({ t: 'text', v: text.slice(last) });
+    return out;
+}
+if (typeof module !== 'undefined') module.exports = { linkParts };
+
 (function () {
+    if (typeof document === 'undefined') return;   // loaded by the tests for linkParts only
     const $ = (id) => document.getElementById(id);
     let T = {};
     try { T = JSON.parse($('wm-i18n').textContent); } catch (e) { /* the page still works with empty texts */ }
@@ -60,6 +82,7 @@
         $('wm-label').hidden = f === 'system' || f === 'draft' || !(listing || reading);
         $('wm-label').value = '?';
         $('wm-refresh').hidden = !listing;
+        $('wm-all').hidden = !listing || f === 'system'; $('wm-all').checked = false;
         $('wm-empty').hidden = !(listing && f === 'trash');
         document.querySelectorAll('.wm-folder').forEach((b) => b.classList.toggle('active', b.dataset.folder === f));
     }
@@ -84,6 +107,7 @@
         const li = el('div', 'wm-row' + (r.is_read || r.folder === 'draft' || r.folder === 'sent' ? '' : ' unread'));
         const cb = el('input'); cb.type = 'checkbox'; cb.setAttribute('aria-label', 'select');
         const pick = (on) => { cb.checked = on; on ? state.sel.add(r.id) : state.sel.delete(r.id); li.classList.toggle('picked', on); };
+        li.pick = pick;
         cb.addEventListener('click', (e) => { e.stopPropagation(); pick(cb.checked); });
         // the round initial (phones, like Gmail): tapping it selects the message
         const av = el('span', 'wm-av', ((r.folder === 'sent' || r.folder === 'draft' ? r.to_addr : r.from_addr) || '?').replace(/^[^A-Za-z0-9]+/, '').charAt(0).toUpperCase() || '?');
@@ -103,7 +127,15 @@
     // one message: who, to whom, when, the text, the attachments (and a look at the pictures and PDFs)
     function renderMessage(box, m) {
         const meta = el('p', 'muted'); meta.textContent = t('from') + ': ' + (m.from_addr || '—') + '  ·  ' + t('to') + ': ' + (m.to_addr || '—') + (m.cc_addr ? '  ·  ' + t('cc') + ': ' + m.cc_addr : '') + (m.bcc_addr ? '  ·  ' + t('bcc') + ': ' + m.bcc_addr : '') + '  ·  ' + new Date(m.created_at * 1000).toLocaleString();
-        box.append(meta, el('pre', 'wm-text', m.body));
+        const pre = el('pre', 'wm-text');
+        for (const p of linkParts(m.body || '')) {
+            if (p.t === 'text') { pre.append(p.v); continue; }
+            const a = el('a', '', p.v);
+            if (p.t === 'url') { a.href = p.href; a.target = '_blank'; a.rel = 'noopener noreferrer nofollow'; a.title = p.href; }
+            else { a.href = 'mailto:' + p.v; a.addEventListener('click', (e) => { if (state.addresses.length) { e.preventDefault(); compose(null, { to: p.v, subject: '', body: '' }); } }); }   // an address opens my own writing window
+            pre.append(a);
+        }
+        box.append(meta, pre);
         if (m.files && m.files.length) {
             const fl = el('div', 'wm-files'); fl.append(el('b', '', t('attached') + ': '));
             const pv = el('div', 'wm-previews');
@@ -141,11 +173,12 @@
         const mineSet = new Set(state.addresses.map((a) => a.address.toLowerCase()));
         const others = [...new Set((m.to_addr + ',' + (m.cc_addr || '')).split(/[,;]+/).map(bare).filter((a) => a && !mineSet.has(a.toLowerCase()) && a.toLowerCase() !== bare(m.from_addr).toLowerCase()))];
         if (m.folder !== 'sent' && m.folder !== 'draft' && others.length) {
-            const all = el('button', 'wm-pill', '↩↩ ' + t('replyall')); all.type = 'button';
+            const all = el('button', 'wm-pill', '↩↩ ' + t('replyall')); all.type = 'button'; all.dataset.k = 'a';
             all.addEventListener('click', () => compose(null, { to: bare(m.from_addr), cc: others.join(', '), subject: /^re:/i.test(m.subject) ? m.subject : 'Re: ' + m.subject, body: '\n\n' + new Date(m.created_at * 1000).toLocaleString() + ', ' + m.from_addr + ' ' + t('wrote') + ':\n' + m.body.split('\n').map((l) => '> ' + l).join('\n') }));
             acts.append(rep, all, fwd);
         } else acts.append(rep, fwd);
-        if (state.addresses.length === 0 || sys) acts.hidden = true;
+        state.keys = state.addresses.length === 0 || sys ? null : { r: rep, f: fwd, a: acts.querySelector('[data-k="a"]') };
+        if (!state.keys) acts.hidden = true;
         box.append(acts);
         boot().catch(() => {});
     }
@@ -343,6 +376,23 @@
         job.timer = setTimeout(() => flushPending(false), UNDO_MS);
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('wm-win').hidden) closeWin(); });
+    // Ctrl/Cmd+Enter sends from the writing window
+    $('wm-win').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('wm-win').requestSubmit(); } });
+    // keys like Gmail (not while typing): c write, / search, u back, r reply, a reply all, f forward, # or Delete to the trash
+    document.addEventListener('keydown', (e) => {
+        const tg = e.target;
+        if (e.ctrlKey || e.metaKey || e.altKey || (tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName))) || !$('wm-win').hidden) return;
+        const k = e.key, ks = state.open && state.keys;
+        const act = k === 'c' ? () => $('wm-compose').click()
+            : k === '/' ? () => $('wm-q').focus()
+            : k === 'u' && state.open ? () => $('wm-back').click()
+            : ks && ks[k] ? () => ks[k].click()
+            : (k === '#' || k === 'Delete') && state.folder !== 'trash' && state.folder !== 'system' && (state.open || state.sel.size) ? () => bulk('trash')
+            : null;
+        if (act) { e.preventDefault(); act(); }
+    });
+    // select every message in the list
+    $('wm-all').addEventListener('change', (e) => { $('wm-list').querySelectorAll('.wm-row').forEach((li) => li.pick && li.pick(e.target.checked)); });
 
     const drawer = (on) => { $('wm-rail').classList.toggle('open', on); $('wm-scrim').hidden = !on; $('wm-burger').setAttribute('aria-expanded', String(on)); };
     $('wm-burger').addEventListener('click', () => drawer(!$('wm-rail').classList.contains('open')));
