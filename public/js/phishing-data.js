@@ -1070,6 +1070,153 @@
                 clues: ['No link and no login required.', 'You vote by writing in the chat, as usual.', 'A poll in the group is a normal thing.'],
             },
         },
+        // ---------- b2 (batch 3): tax refunds, poll link, gym renewal, SIM swap, disaster charity; real-looking refund, deposit contract, anti-scam notice, QR sticker, voice note ----------
+        {
+            id: 'b2-21', level: 'easy', kind: 'email', phish: true, tags: ['prize', 'data', 'domain', 'urgency'],
+            from: 'Ufficio Rimborsi Fiscali Valmora', addr: 'rimborso@fisco-rimborsi.test',
+            it: {
+                subj: 'Rimborso fiscale disponibile: 412,80 €', body: ['Gentile contribuente,', 'dalla dichiarazione risulta un rimborso di 412,80 € a tuo favore. Per riceverlo conferma le coordinate del conto e il codice fiscale entro 48 ore.', '[[Conferma il rimborso|https://fisco-rimborsi.test/conferma]]'],
+                why: 'Phishing: i rimborsi fiscali vengono accreditati sul conto già indicato nella dichiarazione, senza farti digitare dati da un link. Il dominio fisco-rimborsi.test non è quello ufficiale, e la scadenza di 48 ore ti spinge a non controllare.',
+                clues: ['Dominio fisco-rimborsi.test, non quello ufficiale.', 'Chiede coordinate del conto e codice fiscale da un link.', 'Scadenza di 48 ore per "ricevere" soldi.'],
+            },
+            en: {
+                subj: 'Tax refund available: €412.80', body: ['Dear taxpayer,', 'your tax return shows a refund of €412.80 in your favour. To receive it, confirm your account details and your tax code within 48 hours.', '[[Confirm the refund|https://fisco-rimborsi.test/conferma]]'],
+                why: 'Phishing: tax offices pay refunds into the account already listed in your return, without making you type details from a link. The domain fisco-rimborsi.test is not the official one, and the 48-hour deadline stops you checking.',
+                clues: ['Domain fisco-rimborsi.test, not the official one.', 'Asks for account details and your tax code from a link.', 'A 48-hour deadline to "receive" money.'],
+            },
+        },
+        {
+            id: 'b2-22', level: 'easy', kind: 'chat', phish: true, tags: ['link', 'credentials', 'domain', 'friend'],
+            app: 'Ronza', from: 'Elisa 3C', addr: 'Elisa 3C',
+            it: {
+                body: ['Elisa: sondaggio per la festa di classe! Vota qui e vediamo chi porta cosa 🎉', '[[Vota il sondaggio|https://sondaggi-classe.test/login]]'],
+                why: 'Phishing: un sondaggio di gruppo si vota scrivendo in chat. Un link "per votare" che chiede di accedere porta a una pagina falsa. Il dominio sondaggi-classe.test non appartiene a nessuna scuola né app.',
+                clues: ['Per votare chiede di accedere: un sondaggio non lo richiede.', 'Il link va a sondaggi-classe.test.', 'Il nome di una compagna si può usare o rubare: l\'account potrebbe non essere suo.'],
+            },
+            en: {
+                body: ['Elisa: poll for the class party! Vote here and we will see who brings what 🎉', '[[Vote in the poll|https://sondaggi-classe.test/login]]'],
+                why: 'Phishing: a group poll is voted on by writing in the chat. A link to "vote" that asks you to sign in leads to a fake page. The domain sondaggi-classe.test does not belong to any school or app.',
+                clues: ['To vote it asks you to sign in: a poll does not need that.', 'The link goes to sondaggi-classe.test.', 'A classmate\'s name can be used or stolen: the account may not be hers.'],
+            },
+        },
+        {
+            id: 'b2-23', level: 'easy', kind: 'sms', phish: true, tags: ['payment', 'urgency', 'domain'],
+            from: 'CORSARO', addr: 'CORSARO',
+            it: {
+                body: ['Palestra Corsaro: il tuo abbonamento scade OGGI e non può essere rinnovato. Aggiorna la carta per non perdere i tuoi 12 mesi: [[https://corsaro-rinnovo.test/carta]]'],
+                why: 'Phishing: un abbonamento non "scade oggi" per un SMS, e la palestra ha un suo dominio (palestracorsaro.example). La pagina chiederà i dati della carta con una scusa.',
+                clues: ['Dominio corsaro-rinnovo.test, non palestracorsaro.example.', 'Scadenza di oggi e minaccia di perdere i mesi.', 'Chiede di aggiornare i dati della carta.'],
+            },
+            en: {
+                body: ['Palestra Corsaro: your membership expires TODAY and cannot be renewed. Update your card to keep your 12 months: [[https://corsaro-rinnovo.test/carta]]'],
+                why: 'Phishing: a membership does not "expire today" because of an SMS, and the gym has its own domain (palestracorsaro.example). The page will ask for your card details with an excuse.',
+                clues: ['Domain corsaro-rinnovo.test, not palestracorsaro.example.', 'Deadline today and a threat of losing the months.', 'Asks you to update your card details.'],
+            },
+        },
+        {
+            id: 'b2-24', level: 'hard', kind: 'sms', phish: true, tags: ['spoof', 'otp', 'urgency', 'domain'],
+            from: 'AuroraMob', addr: 'AuroraMob',
+            it: {
+                body: ['AuroraMob: è in corso una richiesta di cambio SIM sulla tua linea. Se non l\'hai fatta tu, confermala subito con il codice che stai per ricevere: [[https://auroramob-sim.test/blocco]]'],
+                why: 'Phishing (SIM swap): i truffatori cercano il codice che serve a trasferire il tuo numero su un\'altra SIM. Il messaggio arriva con il nome del tuo operatore, ma il nome si può falsificare, e il link va a auroramob-sim.test.',
+                clues: ['Il nome del mittente si può falsificare, anche negli SMS.', 'Ti chiede di confermare con un codice: è quello che serve a rubare la SIM.', 'Il link porta a auroramob-sim.test, non al sito dell\'operatore.'],
+            },
+            en: {
+                body: ['AuroraMob: a SIM change request is in progress on your line. If you did not make it, confirm right away with the code you are about to receive: [[https://auroramob-sim.test/blocco]]'],
+                why: 'Phishing (SIM swap): scammers try to get the code that moves your number to another SIM. The message arrives under your operator\'s name, but a name can be faked, and the link goes to auroramob-sim.test.',
+                clues: ['A sender name can be faked, even in SMS.', 'It asks you to confirm with a code: that is what steals the SIM.', 'The link goes to auroramob-sim.test, not the operator\'s site.'],
+            },
+        },
+        {
+            id: 'b2-25', level: 'hard', kind: 'email', phish: true, tags: ['payment', 'urgency', 'domain', 'link'],
+            from: 'Comitato Solidarietà Valmora', addr: 'dona@solidarieta-valmora.test',
+            it: {
+                subj: 'Alluvione a Valmora: dona ora, abbiamo bisogno stanotte', body: ['Gentile amico,', 'l\'alluvione di questa notte ha lasciato 400 famiglie senza casa a Valmora. Ogni euro conta: dona adesso con la carta, i fondi arrivano subito alle squadre di soccorso.', '[[Dona ora|https://solidarieta-valmora.test/dona]]', 'Comitato Solidarietà Valmora'],
+                why: 'Phishing: le truffe seguono le catastrofi. Il dominio solidarieta-valmora.test non appartiene a nessun ente conosciuto e chiede la carta da un link con urgenza. Per donare, vai tu sul sito di un ente che conosci.',
+                clues: ['Dominio solidarieta-valmora.test, non un ente conosciuto.', 'Chiede di donare con la carta da un link, con urgenza.', 'Usa una tragedia per farti agire senza controllare.'],
+            },
+            en: {
+                subj: 'Flood in Valmora: donate now, we need help tonight', body: ['Dear friend,', 'last night\'s flood left 400 families without homes in Valmora. Every euro counts: donate now by card, the funds reach the rescue teams straight away.', '[[Donate now|https://solidarieta-valmora.test/dona]]', 'Valmora Solidarity Committee'],
+                why: 'Phishing: scams follow disasters. The domain solidarieta-valmora.test does not belong to any known charity, and it asks for your card from a link with urgency. To donate, go yourself to the site of an organisation you know.',
+                clues: ['Domain solidarieta-valmora.test, not a known organisation.', 'Asks you to donate by card from a link, with urgency.', 'Uses a tragedy to make you act without checking.'],
+            },
+        },
+        {
+            id: 'b2-26', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'CoinBrio', addr: 'news@coinbrio.example',
+            it: {
+                ctx: 'Hai un conto CoinBrio e in giro circolano annunci di regali.',
+                subj: 'Nessun airdrop da riscattare questo mese', body: ['Ciao Alex,', 'in questi giorni alcuni siti e gruppi promettono token gratuiti a nome nostro. Non è vero: CoinBrio non regala token e non ti chiederà mai di collegare il wallet.', 'Se vedi un messaggio così, segnalalo al centro assistenza: [[Centro assistenza|https://www.coinbrio.example/aiuto]]'],
+                why: 'Legittimo: è un avviso anti-truffa, il dominio è giusto, il link va al centro assistenza e non chiede nulla. Parla di truffe, ma non è una truffa.',
+                clues: ['Dominio coinbrio.example, anche nel link.', 'Ti avvisa di non collegare il wallet: il contrario di una truffa.', 'Nessuna richiesta di agire.'],
+            },
+            en: {
+                ctx: 'You have a CoinBrio account and you have seen posts about free tokens.',
+                subj: 'No airdrop to claim this month', body: ['Hi Alex,', 'lately some sites and groups have been promising free tokens in our name. That is not true: CoinBrio does not give away tokens and will never ask you to connect your wallet.', 'If you see a message like this, report it to the help centre: [[Help centre|https://www.coinbrio.example/aiuto]]'],
+                why: 'Legit: it is an anti-scam notice, the domain is right, the link goes to the help centre and it asks for nothing. It talks about scams, but it is not one.',
+                clues: ['Domain coinbrio.example, in the link too.', 'It warns you not to connect your wallet: the opposite of a scam.', 'No request to act.'],
+            },
+        },
+        {
+            id: 'b2-27', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Ufficio Rimborsi Fiscali Valmora', addr: 'rimborsi@fiscovalmora.example',
+            it: {
+                ctx: 'Hai presentato la dichiarazione a giugno e il rimborso è stato calcolato.',
+                subj: 'Rimborso in pagamento sul conto indicato', body: ['Gentile contribuente,', 'il rimborso di 412,80 € è stato disposto e sarà accreditato sul conto indicato nella dichiarazione entro 15 giorni. Non devi fare nulla.', 'Puoi vedere l\'esito nell\'area riservata del sito, come sempre.'],
+                why: 'Legittimo: nessun link, nessun dato da inserire, un rimborso che torna sul conto già indicato. Essere un rimborso non è un segnale: lo sono i link e le richieste.',
+                clues: ['Nessun link e nessuna richiesta di dati.', 'Il rimborso torna sul conto già indicato nella dichiarazione.', 'Ti rimanda al sito che usi già, senza link.'],
+            },
+            en: {
+                ctx: 'You filed your tax return in June and the refund has been calculated.',
+                subj: 'Refund being paid to the account on file', body: ['Dear taxpayer,', 'the refund of €412.80 has been ordered and will be credited to the account listed in your return within 15 days. You do not need to do anything.', 'You can see the result in the private area of the site, as usual.'],
+                why: 'Legit: no link, no data to enter, and a refund that goes back to the account already on file. Being a refund is not a sign: links and requests are.',
+                clues: ['No link and no request for data.', 'The refund goes back to the account already in your return.', 'It sends you to the site you already use, with no link.'],
+            },
+        },
+        {
+            id: 'b2-28', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Immobiliare Valmora Casa', addr: 'segreteria@valmoracasa.example',
+            it: {
+                ctx: 'La settimana scorsa hai visitato un appartamento con questa agenzia.',
+                subj: 'Contratto di locazione pronto per la firma', body: ['Gentile Alex,', 'il contratto per l\'appartamento di via dei Cipressi è pronto. Passa in agenzia lunedì alle 10 con il documento: firma e pagamento si fanno lì, di persona, non per e-mail.'],
+                why: 'Legittimo: l\'agenzia ti fa firmare di persona e non chiede soldi per e-mail. Segue una visita che hai fatto davvero.',
+                clues: ['Dominio valmoracasa.example, lo stesso dell\'agenzia che ti ha mostrato la casa.', 'Firma e pagamento si fanno di persona, in agenzia.', 'Segue una visita che hai fatto davvero.'],
+            },
+            en: {
+                ctx: 'Last week you visited a flat with this agency.',
+                subj: 'Lease contract ready for signing', body: ['Dear Alex,', 'the lease for the flat on Cypress Street is ready. Come to the agency on Monday at 10 with your ID: signing and payment are done there, in person, not by e-mail.'],
+                why: 'Legit: the agency has you sign in person and asks for no money by e-mail. It follows a visit you really made. The odd thing would be a payment request, and there is none.',
+                clues: ['Domain valmoracasa.example, the same as the agency that showed you the flat.', 'You sign and pay in person, at the agency.', 'It follows a visit you really made.'],
+            },
+        },
+        {
+            id: 'b2-29', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'Comune di Valmora - Parcheggi', addr: 'parcheggi@valmora.example', qr: 'https://parcheggi.valmora.example/zona/4',
+            it: {
+                subj: 'Pagare la sosta: come usare l\'adesivo QR', body: ['Gentile cliente,', 'sui parchimetri della zona 4 trovi un adesivo con un QR code. Inquadralo con il telefono per pagare la sosta: la pagina è quella del Comune, e il codice della tua zona è scritto accanto.', '[[Pagamenti del Comune|https://parcheggi.valmora.example/zona/4]]'],
+                why: 'Legittimo: il QR porta a parcheggi.valmora.example, il dominio del Comune, e il messaggio ti dice dove trovare l\'adesivo. Un QR non è una trappola da solo: conta dove porta.',
+                clues: ['Il QR porta a parcheggi.valmora.example, il dominio del Comune.', 'Ti spiega dove trovare l\'adesivo, senza chiedere altro.', 'Un QR non è per forza una trappola: conta dove porta.'],
+            },
+            en: {
+                subj: 'Paying for parking: how to use the QR sticker', body: ['Dear customer,', 'on the parking meters in zone 4 you will find a sticker with a QR code. Scan it with your phone to pay for parking: the page is the council\'s, and your zone code is written next to it.', '[[Council parking payments|https://parcheggi.valmora.example/zona/4]]'],
+                why: 'Legit: the QR points to parcheggi.valmora.example, the council\'s domain, and the message tells you where to find the sticker on the meter. A QR is not a trap by itself: what matters is where it leads.',
+                clues: ['The QR points to parcheggi.valmora.example, the council\'s domain.', 'It tells you where to find the sticker, and asks for nothing more.', 'A QR code is not a trap by itself: what matters is where it leads.'],
+            },
+        },
+        {
+            id: 'b2-30', level: 'easy', kind: 'chat', phish: false, tags: [],
+            app: 'Ronza', from: 'Nico', addr: 'Nico',
+            it: {
+                body: ['Nico: ti ho mandato un vocale di 40 secondi sul compito di matematica 🎤', 'Ascoltalo quando puoi, parla solo di un esercizio, niente di urgente.'],
+                why: 'Legittimo: un vocale di un amico, senza link né richieste. È la notifica normale dell\'app di messaggi, e arriva dall\'amico che conosci.',
+                clues: ['Un vocale di un amico che conosci, nessun link.', 'Niente urgenza: "quando puoi".', 'Nessuna richiesta di codici o soldi.'],
+            },
+            en: {
+                body: ['Nico: I sent you a 40-second voice note about the maths homework 🎤', 'Listen when you can, it is about one exercise, nothing urgent.'],
+                why: 'Legit: a voice note from a friend, with no link and no request. It is the normal notification of the messaging app, and it comes from the friend you know.',
+                clues: ['A voice note from a friend you know, no link.', 'No urgency: "when you can".', 'No request for codes or money.'],
+            },
+        },
     ];
     if (typeof module !== 'undefined' && module.exports) { module.exports = SCENARIOS; return; }
     root.PhishData = SCENARIOS;
