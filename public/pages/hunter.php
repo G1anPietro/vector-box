@@ -1,0 +1,75 @@
+<?php
+// public/pages/hunter.php — what hardware-hunter found (admin only). Reads a JSON file kept outside the web root.
+require_once __DIR__ . '/../includes/head.php';
+require_once __DIR__ . '/../api/database.php';
+
+initSession();
+if (!sessionIsAdmin()) {
+    http_response_code(403);
+    header('X-Robots-Tag: noindex');
+    exit('Admin only.');
+}
+header('X-Robots-Tag: noindex');
+$v = max(filemtime(__DIR__ . '/../js/hunter.js'), filemtime(__DIR__ . '/../css/admin_users.css'), filemtime(__DIR__ . '/../js/csrf.js'));
+
+// File: HUNTER_RESULTS, else data/hunter/results.json. A bare array or {"listings": [...]} are both fine.
+$file = envValue('HUNTER_RESULTS') ?: dirname(__DIR__, 2) . '/data/hunter/results.json';
+$rows = [];
+$mtime = 0;
+if (is_readable($file) && ($raw = @file_get_contents($file)) !== false) {
+    $j = json_decode($raw, true);
+    if (is_array($j) && isset($j['listings']) && is_array($j['listings'])) $j = $j['listings'];
+    if (is_array($j)) {
+        foreach ($j as $r) {
+            if (!is_array($r)) continue;
+            $o = [];
+            foreach (['source', 'title', 'currency', 'url', 'location', 'first_seen', 'ddr4_flag', 'query', 'category'] as $k) $o[$k] = isset($r[$k]) && is_scalar($r[$k]) ? (string)$r[$k] : '';
+            $o['price'] = isset($r['price']) && is_numeric($r['price']) ? (float)$r['price'] : null;
+            $rows[] = $o;
+        }
+        $mtime = (int)@filemtime($file);
+    }
+}
+$data = ['rows' => $rows, 'mtime' => $mtime, 'now' => time(), 'i18n' => [
+    'empty' => tt('No data yet', 'Nessun dato ancora'),
+    'updated' => tt('Updated', 'Aggiornato'),
+    'new' => tt('New', 'Nuovo'),
+    'tabs' => [tt('Boards / Mini PC / Laptops', 'Schede / Mini PC / Laptop'), tt('Components', 'Componenti')],
+    'open' => tt('Open', 'Apri'),
+    'all' => tt('All sources', 'Tutte le fonti'),
+    'cols' => [tt('Source', 'Fonte'), tt('Title', 'Titolo'), tt('Price', 'Prezzo'), tt('Place', 'Luogo'), tt('First seen', 'Visto il'), 'DDR4', ''],
+]];
+$json = json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE);
+?>
+<!DOCTYPE html>
+<html lang="<?= pageLang() ?>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#16141c">
+    <meta name="robots" content="noindex">
+    <title>Hunter — vector-box</title>
+    <script src="../js/csrf.js?v=<?= $v ?>"></script>
+    <link rel="stylesheet" href="../css/giochi.css?v=4">
+    <link rel="stylesheet" href="../css/admin_users.css?v=<?= $v ?>">
+    <script src="../js/hunter.js?v=<?= $v ?>" defer></script>
+</head>
+<body>
+    <header class="top">
+        <a class="home" href="../index.php">vector-box</a>
+        <nav class="au-nav"><a href="admin_users.php" class="lang au-wide"><?= tt('Users', 'Utenti') ?></a></nav>
+    </header>
+    <h1 class="au-title">Hunter</h1>
+    <main class="au">
+        <p id="hu-updated" class="term-muted"></p>
+        <div id="hu-tabs" class="au-search" role="tablist"></div>
+        <form id="hu-bar" class="au-search" onsubmit="return false">
+            <input id="hu-q" type="search" placeholder="<?= tt('Filter', 'Filtra') ?>" aria-label="<?= tt('Filter', 'Filtra') ?>" autocomplete="off">
+            <select id="hu-src" class="nav-btn" aria-label="<?= tt('Source', 'Fonte') ?>"></select>
+            <button type="button" id="hu-sort" class="nav-btn" aria-pressed="false"></button>
+        </form>
+        <div id="hu-list" class="au-list" aria-live="polite"></div>
+        <script id="hu-data" type="application/json"><?= $json ?></script>
+    </main>
+</body>
+</html>

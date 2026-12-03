@@ -33,6 +33,7 @@ $v = max(filemtime(__DIR__ . '/../js/admin_users.js'), filemtime(__DIR__ . '/../
         <nav class="au-nav">
             <a href="mail.php" class="lang au-wide"><?= tt('Mail', 'Posta') ?></a>
             <a href="newsletter.php" class="lang au-wide">Newsletter</a>
+            <a href="hunter.php" class="lang au-wide">Hunter</a>
             <a href="account.php" class="lang au-wide"><?= tt('Account', 'Account') ?></a>
         </nav>
     </header>
