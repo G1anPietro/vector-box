@@ -915,6 +915,161 @@
                 clues: ['No link and no request for codes.', 'Sends you to the number on your bill, which you already know.', 'It confirms something you just asked for.'],
             },
         },
+        // ---------- b2 (batch 2): voice notes, Wi-Fi portal, fake job fee, MFA fatigue, zip share, real agency, wrong number, approvals, polls ----------
+        {
+            id: 'b2-11', level: 'easy', kind: 'email', phish: true, tags: ['domain', 'credentials'],
+            from: 'Ronza Voce', addr: 'notifiche@ronza-voce.test',
+            it: {
+                subj: 'Hai un nuovo messaggio vocale da Marta', body: ['Ciao,', 'Marta ti ha mandato un messaggio vocale di 2 minuti. Il messaggio sarà eliminato dopo l\'ascolto.', '[[Ascolta il messaggio|https://ronza-voce.test/ascolta/9931]]', 'Ronza'],
+                why: 'Phishing: l\'app mostra gli avvisi dentro l\'app, non con un link a una pagina di accesso. Il dominio è ronza-voce.test e la pagina ti chiederà di entrare con il tuo account Ronza.',
+                clues: ['Dominio ronza-voce.test, non il sito dell\'app.', 'Un messaggio vocale che arriva per e-mail con un link: l\'app non funziona così.', 'La pagina chiede di accedere: vogliono la password.'],
+            },
+            en: {
+                subj: 'You have a new voice message from Marta', body: ['Hi,', 'Marta sent you a 2-minute voice message. It will be deleted after you listen to it.', '[[Listen to the message|https://ronza-voce.test/ascolta/9931]]', 'Ronza'],
+                why: 'Phishing: the app shows notices inside the app, not with a link to a sign-in page. The domain is ronza-voce.test and the page will ask you to sign in with your Ronza account.',
+                clues: ['Domain ronza-voce.test, not the app\'s site.', 'A voice message that arrives by e-mail with a link: the app does not work like that.', 'The page asks you to sign in: they want your password.'],
+            },
+        },
+        {
+            id: 'b2-12', level: 'easy', kind: 'sms', phish: true, tags: ['payment', 'domain'],
+            from: 'StazioneWiFi', addr: 'StazioneWiFi',
+            it: {
+                ctx: 'Sei in stazione e il Wi-Fi pubblico ti ha chiesto un numero di telefono.',
+                body: ['Wi-Fi Stazione: per restare connesso verifica la tua carta con un addebito di 1 €, rimborsato entro 24 ore: [[https://stazionewifi-accesso.test/verifica]]'],
+                why: 'Phishing: un Wi-Fi pubblico non chiede la carta per restare connesso, e il link non è di un gestore conosciuto (stazionewifi-accesso.test). Il "rimborso" è una promessa che non puoi controllare.',
+                clues: ['Chiede la carta per usare un Wi-Fi gratuito.', 'Dominio strano (stazionewifi-accesso.test): non è il nome di un gestore noto.', 'Rimborso promesso in 24 ore: difficile da verificare.'],
+            },
+            en: {
+                ctx: 'You are at the station and the public Wi-Fi asked for a phone number.',
+                body: ['Station Wi-Fi: to stay connected, verify your card with a €1 charge, refunded within 24 hours: [[https://stazionewifi-accesso.test/verifica]]'],
+                why: 'Phishing: a public Wi-Fi does not ask for your card to stay connected, and the link is not a known provider (stazionewifi-accesso.test). The "refund" is a promise you cannot check.',
+                clues: ['Asks for a card to use free Wi-Fi.', 'Strange domain (stazionewifi-accesso.test): not the name of a known provider.', 'Refund promised within 24 hours: hard to check.'],
+            },
+        },
+        {
+            id: 'b2-13', level: 'easy', kind: 'chat', phish: true, tags: ['prize', 'payment'],
+            app: 'Ronza', from: 'Stella Vendite', addr: '+44 7700 900418',
+            it: {
+                ctx: 'Hai pubblicato il tuo CV su un sito di annunci di lavoro.',
+                body: ['Buongiorno! Siamo Stella Vendite e cerchiamo 10 venditori da subito: 1.200 € al mese, orario libero.', 'Prima di iniziare serve il kit di formazione: 89 € da versare sull\'IBAN che ti mando. Il kit ti viene rimborsato con il primo stipendio.'],
+                why: 'Phishing (truffa del lavoro): un lavoro vero non chiede soldi per iniziare. Stipendio alto, orario libero e un "kit" da pagare sono il copione, e il rimborso non arriva mai.',
+                clues: ['Stipendio alto per un lavoro senza colloquio.', 'Chiede di pagare un kit prima di iniziare.', 'Contatto da numero estero, fuori dal sito di lavoro.'],
+            },
+            en: {
+                ctx: 'You posted your CV on a job listings site.',
+                body: ['Hello! We are Stella Vendite and we are hiring 10 salespeople straight away: €1,200 a month, flexible hours.', 'Before you start you need the training kit: €89 to pay to the IBAN I will send you. The kit is refunded with your first salary.'],
+                why: 'Phishing (job scam): a real job does not ask for money to start. A high salary, flexible hours and a "kit" to pay is the script, and the refund never comes.',
+                clues: ['High pay for a job with no interview.', 'Asks you to pay a kit before you start.', 'Contact from a foreign number, outside any job site.'],
+            },
+        },
+        {
+            id: 'b2-14', level: 'hard', kind: 'chat', phish: true, tags: ['otp', 'spoof', 'urgency'],
+            app: 'Pixlo', from: 'Pixlo Sicurezza', addr: '+44 7700 900529',
+            it: {
+                ctx: 'Negli ultimi minuti sul telefono sono arrivate 7 richieste di accesso a Pixlo che non hai fatto tu.',
+                body: ['Ciao, sono del team sicurezza Pixlo. Stai ricevendo richieste di accesso da un attaccante. Per bloccarle approva l\'ultima sul telefono: così il sistema capisce che sei tu.', 'Se l\'approvazione non appare, dimmi il codice a 6 cifre che ti arriva e lo blocco subito io.'],
+                why: 'Phishing (MFA fatigue): le richieste di approvazione ripetute servono a farti premere "sì" per stanchezza o paura. Approvare "per bloccare" dà l\'accesso all\'attaccante, e il codice è la chiave del tuo account.',
+                clues: ['Ti chiede di approvare una richiesta: la richiesta è proprio l\'attacco.', 'Chiede il codice a 6 cifre.', 'Numero sconosciuto che dice di essere la sicurezza.'],
+            },
+            en: {
+                ctx: 'In the last few minutes your phone got 7 Pixlo sign-in requests you did not make.',
+                body: ['Hi, this is the Pixlo security team. You are being hit by sign-in requests from an attacker. To stop them, approve the latest one on your phone: that way the system knows it is you.', 'If the approval does not show up, tell me the 6-digit code you receive and I will block it right away.'],
+                why: 'Phishing (MFA fatigue): repeated approval requests are there to make you press "yes" out of tiredness or fear. Approving "to block them" gives the attacker access, and the code is the key to your account.',
+                clues: ['It asks you to approve a request: the request is the attack itself.', 'Asks for the 6-digit code.', 'Unknown number claiming to be security.'],
+            },
+        },
+        {
+            id: 'b2-15', level: 'hard', kind: 'email', phish: true, tags: ['attachment', 'spoof', 'domain'],
+            from: 'Gruppo Storia 4B', addr: 'condivisioni@drive-classe.test', attach: { it: 'Lavoro_di_gruppo.zip', en: 'Group_work.zip' },
+            it: {
+                subj: 'Lavoro di gruppo di storia: manca la tua parte', body: ['Ciao! Ti ho mandato il lavoro di gruppo di storia, ci manca solo la tua parte.', 'Scarica l\'archivio e apri il file al suo interno. Se chiede di abilitare le macro o un programma, accetta: è lo stesso formato che usiamo sempre.'],
+                why: 'Phishing: un archivio zip da una e-mail che ti chiede di accettare "macro o programmi" fa partire un virus. Il dominio non è quello della scuola, e il lavoro di gruppo si condivide sul registro o in classe, non con zip misteriosi.',
+                clues: ['Archivio .zip con un "file dentro" da aprire.', 'Ti chiede di accettare macro o programmi.', 'Dominio drive-classe.test, non quello della scuola.'],
+            },
+            en: {
+                subj: 'History group work: your part is missing', body: ['Hi! I sent you the history group work, only your part is missing.', 'Download the archive and open the file inside. If it asks you to enable macros or a program, accept: it is the same format we always use.'],
+                why: 'Phishing: a zip archive in an e-mail that asks you to accept "macros or programs" starts a virus. The domain is not the school\'s, and group work is shared through the register or in class, not with mystery zips.',
+                clues: ['A .zip archive with a "file inside" to open.', 'Asks you to accept macros or programs.', 'Domain drive-classe.test, not the school\'s.'],
+            },
+        },
+        {
+            id: 'b2-16', level: 'hard', kind: 'chat', phish: false, tags: [],
+            app: 'Ronza', from: 'Irene - Agenzia Ponte Lavoro', addr: '+44 7700 900634',
+            it: {
+                ctx: 'La settimana scorsa hai mandato la candidatura all\'Agenzia Ponte Lavoro, e ti hanno detto che avrebbero chiamato.',
+                body: ['Ciao Alex, sono Irene dell\'Agenzia Ponte Lavoro. Ti scrivo dal mio numero di lavoro, come ti avevo detto al telefono: c\'è un turno di magazzino da lunedì, 8 ore, 9,50 € all\'ora.', 'In chat non ti chiedo soldi né documenti: il contratto lo firmi in agenzia, in via Mercato 4, portando il codice fiscale.'],
+                why: 'Legittimo anche se arriva da un numero sconosciuto: segue una tua candidatura, non chiede soldi e ti manda a firmare il contratto di persona. Il numero di lavoro è normale per le agenzie.',
+                clues: ['Segue la tua candidatura, di cui vi siete parlati al telefono.', 'Nessun pagamento e nessun link.', 'Ti manda in agenzia di persona: si può verificare.'],
+            },
+            en: {
+                ctx: 'Last week you applied to Agenzia Ponte Lavoro, and they told you they would call.',
+                body: ['Hi Alex, this is Irene from Agenzia Ponte Lavoro. I am writing from my work number, as I told you on the phone: there is a warehouse shift from Monday, 8 hours, €9.50 an hour.', 'In chat I am not asking you for money or documents: you sign the contract at the agency, on Market Street 4, bringing your tax code.'],
+                why: 'Legit even though it comes from an unknown number: it follows up your application, asks for no money and sends you to sign the contract in person. A work number is normal for agencies.',
+                clues: ['It follows up your application, which you discussed on the phone.', 'No payment and no link.', 'It sends you to the agency in person: you can check it.'],
+            },
+        },
+        {
+            id: 'b2-17', level: 'hard', kind: 'chat', phish: false, tags: [],
+            app: 'Ronza', from: '+44 7700 900705', addr: '+44 7700 900705',
+            it: {
+                ctx: 'Hai ricevuto un messaggio da un numero che non hai in rubrica.',
+                body: ['Scusi, credo di aver sbagliato numero: volevo scrivere a mio cugino Paolo per il pranzo di domenica.', 'Non si preoccupi, la prossima volta controllo. Buona giornata!'],
+                why: 'Legittimo: è un errore di numero vero. Il messaggio non chiede niente, non ha link e finisce da solo. La truffa fa l\'opposto: scrive di continuo e chiede soldi o di investire.',
+                clues: ['Si scusa e chiude: nessuna richiesta.', 'Nessun link, nessun soldo, nessun codice.', 'Il segnale da cercare è l\'insistenza, qui non c\'è.'],
+            },
+            en: {
+                ctx: 'You got a message from a number that is not in your contacts.',
+                body: ['Sorry, I think I got the wrong number: I meant to write to my cousin Paul about Sunday lunch.', 'No worries, I will check next time. Have a nice day!'],
+                why: 'Legit: it is a real wrong number. The message asks for nothing, has no link and ends by itself. The scammers\' trick is the opposite: they keep writing and ask for money or to invest.',
+                clues: ['Apologises and stops: no request.', 'No link, no money, no code.', 'The warning sign is persistence, and here there is none.'],
+            },
+        },
+        {
+            id: 'b2-18', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Pixlo', addr: 'security@pixlo.example',
+            it: {
+                ctx: 'Poco fa hai approvato una richiesta di accesso sul telefono.',
+                subj: 'Accesso approvato dall\'app Pixlo', body: ['Ciao Alex,', 'hai approvato dall\'app Pixlo un accesso dal tuo PC alle 09:41 di oggi. Non serve fare nulla.', 'Se non sei stato tu, cambia la password da [[Impostazioni di sicurezza|https://www.pixlo.example/settings/security]], non da questa e-mail.'],
+                why: 'Legittimo: conferma un\'approvazione che hai dato tu dall\'app. Il dominio è giusto e il link va al sito vero. Non chiede codici né nuove approvazioni.',
+                clues: ['Dominio pixlo.example, anche nel link.', 'Conferma un\'approvazione che hai dato tu.', 'Non ti chiede di approvare nulla o di dare codici.'],
+            },
+            en: {
+                ctx: 'You approved a sign-in request from the Pixlo app on your phone a moment ago.',
+                subj: 'Sign-in approved from the Pixlo app', body: ['Hi Alex,', 'you approved a sign-in from your PC in the Pixlo app at 09:41 today. You do not need to do anything.', 'If it was not you, change your password from [[Security settings|https://www.pixlo.example/settings/security]], not from this e-mail.'],
+                why: 'Legit: it confirms an approval you gave yourself in the app. The domain is right and the link goes to the real site. It asks for no codes and no new approvals.',
+                clues: ['Domain pixlo.example, in the link too.', 'It confirms an approval you gave yourself.', 'It does not ask you to approve anything or give codes.'],
+            },
+        },
+        {
+            id: 'b2-19', level: 'easy', kind: 'chat', phish: false, tags: [],
+            app: 'Ronza', from: 'Sofia rappresentante 4B', addr: 'Sofia rappresentante 4B',
+            it: {
+                ctx: 'Nel gruppo di classe su Ronza: la gita al museo è tra due settimane.',
+                body: ['Sofia: ragazzi, la quota della gita al museo (25 €) si paga sul registro, sezione Pagamenti, entro venerdì.', 'Sofia: NON mandate soldi a me o a nessuno in privato. Se qualcuno ve li chiede in chat, non è la scuola. 🙂'],
+                why: 'Legittimo: la rappresentante ti dice di pagare sul registro della scuola, non a lei. Nessun link, nessun IBAN nel messaggio, e l\'avviso contro i pagamenti privati è la cosa giusta da dire.',
+                clues: ['Ti manda al registro che conosci, non a un conto privato.', 'Nessun link e nessun IBAN nel messaggio.', 'Mette in guardia dai pagamenti privati.'],
+            },
+            en: {
+                ctx: 'In the class group on Ronza: the museum trip is in two weeks.',
+                body: ['Sofia: guys, the museum trip fee (€25) is paid on the register, Payments section, by Friday.', 'Sofia: do NOT send money to me or anyone privately. If someone asks you for it in a chat, it is not the school. 🙂'],
+                why: 'Legit: the class rep tells you to pay on the school register, not to her. No link, no IBAN in the message, and a warning against private payments is exactly the right thing to say.',
+                clues: ['It sends you to the register you know, not to a private account.', 'No link and no IBAN in the message.', 'It warns you against private payments.'],
+            },
+        },
+        {
+            id: 'b2-20', level: 'easy', kind: 'chat', phish: false, tags: [],
+            app: 'Ronza', from: 'Ilaria', addr: 'Ilaria',
+            it: {
+                body: ['Ilaria: sondaggio per venerdì! Pizza 🍕 o sushi 🍣?', 'Rispondete qui nella chat scrivendo solo "pizza" o "sushi". Niente link, niente da installare.'],
+                why: 'Legittimo: un sondaggio fatto con semplici messaggi in un gruppo che conosci. Non c\'è niente da cliccare, né accessi né soldi.',
+                clues: ['Nessun link e nessun accesso richiesto.', 'Si vota scrivendo nella chat, come sempre.', 'Un sondaggio nel gruppo è una cosa normale.'],
+            },
+            en: {
+                body: ['Ilaria: poll for Friday! Pizza 🍕 or sushi 🍣?', 'Answer here in the chat, just write "pizza" or "sushi". No links, nothing to install.'],
+                why: 'Legit: a simple poll made with plain messages in a group you know. There is nothing to click, no login and no money.',
+                clues: ['No link and no login required.', 'You vote by writing in the chat, as usual.', 'A poll in the group is a normal thing.'],
+            },
+        },
     ];
     if (typeof module !== 'undefined' && module.exports) { module.exports = SCENARIOS; return; }
     root.PhishData = SCENARIOS;
