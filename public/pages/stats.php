@@ -166,7 +166,7 @@ function barList(array $items, int $total, callable $h): void {
 <body class="stats-page">
     <header class="cyber-header">
         <div class="glitch">// <?= tt('STATISTICS', 'STATISTICHE') ?></div>
-        <a href="../desktop.php" class="nav-btn">// <?= tt('RETURN', 'INDIETRO') ?></a>
+        <a href="../index.php" class="nav-btn">// HOME</a>
     </header>
 
     <main class="stats">

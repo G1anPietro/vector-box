@@ -68,7 +68,7 @@ test('the sitemap lists one URL per tool, the same tools the page has', async ()
     const xml = await (await fetch(site.base + '/sitemap.php')).text();
     const page = (await new Client(site).get('/pages/strumenti.php?lang=en')).text;
     const ids = [...page.matchAll(/data-tool="([a-z]+)"/g)].map((m) => m[1]);
-    assert.deepEqual(ids, TOOLS);
+    assert.deepEqual([...ids].sort(), [...TOOLS].sort());   // the page lists them by group
     for (const t of ids) assert.ok(xml.includes(`/pages/strumenti.php?tool=${t}</loc>`), 'sitemap ' + t);
 });
 
