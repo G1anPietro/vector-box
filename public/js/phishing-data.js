@@ -1068,6 +1068,161 @@
                 clues: ['Domain pixelforge-verifica.test instead of the game\'s site.', 'Asks for your account password to "verify".', 'Accusation and a 24-hour deadline to make you act fast.'],
             },
         },
+        // ---------- batch a2: giveaways, romance, sextortion bluff, tech support, look-alike legit ----------
+        {
+            id: 'a2-21', level: 'easy', kind: 'chat', phish: true, tags: ['prize', 'payment', 'domain', 'link'],
+            app: 'Pixlo', from: 'Noemi Lumen', addr: '@noemi_lumen_official',
+            it: {
+                ctx: 'Qualche giorno fa hai commentato il giveaway di una creator su Pixlo.',
+                body: ['Ciaooo!! Sei il vincitore del mio giveaway da 500 € in buoni 🎉🎉', 'Per ritirare il premio paga solo 9,90 € di spese di spedizione: [[https://noemi-giveaway.test/ritiro]]'],
+                why: 'Phishing: i giveaway veri non chiedono soldi per il premio e non scrivono in privato a caso. Il link porta a un dominio che non è quello della creator, e le "spese" pagate con la carta sono il vero premio dei truffatori.',
+                clues: ['Premio enorme annunciato in un messaggio privato.', 'Chiede 9,90 € di spedizione con la carta.', 'Dominio noemi-giveaway.test, non il profilo ufficiale.'],
+            },
+            en: {
+                ctx: 'A few days ago you commented on a creator\'s giveaway on Pixlo.',
+                body: ['Heyyy!! You are the winner of my €500 voucher giveaway 🎉🎉', 'To claim the prize just pay €9.90 of shipping: [[https://noemi-giveaway.test/ritiro]]'],
+                why: 'Phishing: real giveaways do not ask for money to claim the prize, and winners are not messaged out of the blue. The link goes to a domain that is not the creator\'s, and the "shipping" paid by card is the scammers\' real prize.',
+                clues: ['Huge prize announced in a private message.', 'Asks for €9.90 shipping by card.', 'Domain noemi-giveaway.test, not the official profile.'],
+            },
+        },
+        {
+            id: 'a2-22', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'Noemi Lumen', addr: 'newsletter@noemilumen.example',
+            it: {
+                ctx: 'Ti sei iscritto alla newsletter della creator Noemi Lumen.',
+                subj: 'Giveaway di domenica: come funziona', body: ['Ciao a tutti,', 'domenica annunciamo i vincitori del giveaway direttamente nel post, non in privato. Non serve pagare nulla per il premio e non ti scriveremo in DM per chiederti soldi.', '[[Vedi il post|https://www.noemilumen.example/post/giveaway]]'],
+                why: 'Legittimo: il dominio è quello della creator, il link porta al post pubblico e il messaggio dice esplicitamente che non si paga nulla. Dice anche cosa NON farà, cosa che i truffatori non dicono.',
+                clues: ['Dominio noemilumen.example, anche nel link.', 'Annuncia i vincitori in pubblico, non in privato.', 'Nessuna richiesta di soldi.'],
+            },
+            en: {
+                ctx: 'You subscribed to creator Noemi Lumen\'s newsletter.',
+                subj: 'Sunday giveaway: how it works', body: ['Hi everyone,', 'on Sunday we will announce the winners directly in the post, not in private. You do not need to pay anything for the prize, and we will never message you in DMs asking for money.', '[[See the post|https://www.noemilumen.example/post/giveaway]]'],
+                why: 'Legit: the domain belongs to the creator, the link goes to the public post, and the message explicitly says nothing has to be paid. It even says what it will NOT do, which scammers never do.',
+                clues: ['Domain noemilumen.example, in the link too.', 'Winners are announced publicly, not in private.', 'No request for money.'],
+            },
+        },
+        {
+            id: 'a2-23', level: 'hard', kind: 'chat', phish: true, tags: ['friend', 'payment', 'link', 'domain'],
+            app: 'Cuoricino', from: 'Sofia', addr: '+44 7700 900412',
+            it: {
+                ctx: 'Vi scrivete da tre settimane sull\'app di incontri Cuoricino.',
+                body: ['Non ci credo, con te parlo di tutto 🥰 Ti devo confessare una cosa: mio zio lavora in un fondo e da mesi guadagno con il trading sulle criptovalute. Ti faccio vedere il mio saldo, è pazzesco.', 'Se vuoi provare registrati qui e fai un primo deposito da 300 €: con il mio amico broker raddoppi in fretta. [[https://cripto-fondo-privato.test/deposito]]'],
+                why: 'Phishing romantico: dopo settimane di chat, la persona "amica" ti porta a investire. I saldi mostrati sono finti e il deposito finisce nelle mani dei truffatori. Chi ti vuole bene non ti chiede di depositare soldi su un sito.',
+                clues: ['Un contatto mai incontrato propone soldi facili.', 'Il deposito è su un sito sconosciuto: cripto-fondo-privato.test.', 'Ti mostra saldi e guadagni per abbassare la guardia.'],
+            },
+            en: {
+                ctx: 'You have been chatting for three weeks on the Cuoricino dating app.',
+                body: ['I can\'t believe it, I tell you everything 🥰 I have to confess something: my uncle works at a fund and for months I\'ve been earning from crypto trading. I\'ll show you my balance, it\'s crazy.', 'If you want to try, sign up here and make a first deposit of €300: with my broker friend you double it fast. [[https://cripto-fondo-privato.test/deposito]]'],
+                why: 'Phishing (romance scam): after weeks of chat, the "friend" pushes you to invest. The balances shown are fake and the deposit ends in the scammers\' hands. Someone who cares about you does not ask you to deposit money on a website.',
+                clues: ['A contact you have never met offers easy money.', 'The deposit is on an unknown site: cripto-fondo-privato.test.', 'Shows you balances and gains to lower your guard.'],
+            },
+        },
+        {
+            id: 'a2-24', level: 'easy', kind: 'chat', phish: false, tags: [],
+            app: 'Cuoricino', from: 'Sofia', addr: 'Sofia',
+            it: {
+                ctx: 'Vi siete piaciuti sull\'app di incontri Cuoricino e vi scrivete da un paio di giorni.',
+                body: ['Ehi! Ti va un caffè venerdì pomeriggio? Ci vediamo in biblioteca, così chiacchieriamo 📚', 'Ti aspetto all\'ingresso alle 16. Se non ti va bene dimmi pure, nessun problema ☕'],
+                why: 'Legittimo: una persona che ti piace propone un incontro in un posto pubblico e accetta un no. Nessun link, nessun soldo e nessuna fretta.',
+                clues: ['Propone un incontro in un luogo pubblico.', 'Accetta un "no": nessuna pressione.', 'Nessun link, nessuna richiesta di soldi.'],
+            },
+            en: {
+                ctx: 'You matched on the Cuoricino dating app and have been chatting for a couple of days.',
+                body: ['Hey! Fancy a coffee on Friday afternoon? Let\'s meet at the library so we can chat 📚', 'I\'ll wait for you at the entrance at 4pm. If it doesn\'t suit you just say so, no problem ☕'],
+                why: 'Legit: someone you like suggests meeting in a public place and accepts a no. No link, no money and no pressure.',
+                clues: ['Suggests meeting in a public place.', 'Accepts a "no": no pressure.', 'No link, no request for money.'],
+            },
+        },
+        {
+            id: 'a2-25', level: 'hard', kind: 'email', phish: true, tags: ['payment', 'urgency', 'data', 'link'],
+            from: 'Un amico che ti vuole bene', addr: 'x7kq@mailbox.test',
+            it: {
+                subj: 'La tua password è in circolazione', body: ['Ciao,', 'la tua password compare in una lista di account rubati. Inoltre ho attivato la tua webcam mentre guardavi un video e ti ho registrato. Se non mi paghi 350 € in bitcoin entro 48 ore invio il video a tutti i tuoi contatti.', 'Non provare a contattarmi: il pagamento è l\'unica strada. Indirizzo di pagamento: [[https://pagamento-cripto-riservato.test/btc]]'],
+                why: 'Phishing (ricatto bluff): la password è vecchia e presa da una fuga di dati pubblica. Nessuna webcam è stata attivata: lo scopo è spaventarti e farti pagare in bitcoin, che non si recupera. Il link è un sito di pagamento finto.',
+                clues: ['Una password vecchia usata per sembrare credibile.', 'Minaccia di un video che non esiste.', 'Pagamento in bitcoin entro 48 ore, impossibile da annullare.', 'Vuole il pagamento su un sito esterno.'],
+            },
+            en: {
+                subj: 'Your password is out there', body: ['Hi,', 'your password appears in a list of stolen accounts. I also turned on your webcam while you were watching a video and recorded you. If you do not pay me €350 in bitcoin within 48 hours I will send the video to all your contacts.', 'Do not try to contact me: payment is the only way. Payment address: [[https://pagamento-cripto-riservato.test/btc]]'],
+                why: 'Phishing (sextortion bluff): the password is an old one, taken from a public data leak. No webcam was turned on: the goal is to scare you into paying in bitcoin, which cannot be recovered. The link is a fake payment site.',
+                clues: ['An old password used to sound credible.', 'Threat of a video that does not exist.', 'Payment in bitcoin within 48 hours, almost impossible to undo.', 'Wants payment on an outside site.'],
+            },
+        },
+        {
+            id: 'a2-26', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Cofanetto Digitale', addr: 'sicurezza@cofanetto.example',
+            it: {
+                subj: 'Avviso: una password è comparsa in una fuga di dati', body: ['Ciao Alex,', 'abbiamo rilevato che una password che usavi in passato compare in una fuga di dati pubblica. Nessun dato del tuo cofanetto è stato esposto: quella password è già stata sostituita.', 'Ti consigliamo di controllare gli altri siti dove la usavi. Nessun pagamento è richiesto: [[Controllo sicurezza|https://www.cofanetto.example/sicurezza]]'],
+                why: 'Legittimo anche se parla di password esposte e fughe di dati, come in una truffa: il dominio è giusto, il link va alla pagina di sicurezza, e non ci sono minacce, pagamenti o richieste di dati.',
+                clues: ['Dominio cofanetto.example, anche nel link.', 'Nessun pagamento né minaccia.', 'Il tema "password esposta" da solo non basta: conta cosa ti chiede.'],
+            },
+            en: {
+                subj: 'Alert: a password has appeared in a data leak', body: ['Hi Alex,', 'we noticed a password you used in the past appears in a public data leak. No data in your Cofanetto vault was exposed: that password has already been replaced.', 'We recommend checking the other sites where you used it. No payment is required: [[Security check|https://www.cofanetto.example/sicurezza]]'],
+                why: 'Legit even though it talks about exposed passwords and leaks, like a scam: the domain is right, the link goes to the security page, and there is no threat, no payment and no request for data.',
+                clues: ['Domain cofanetto.example, in the link too.', 'No payment and no threat.', 'The topic "exposed password" alone does not mean phishing: what matters is what it asks.'],
+            },
+        },
+        {
+            id: 'a2-27', level: 'easy', kind: 'sms', phish: true, tags: ['spoof', 'urgency', 'payment'],
+            from: 'ScudoPC', addr: '+44 7700 900520',
+            it: {
+                body: ['ScudoPC ALERT: il tuo PC ha 3 virus critici e i dati bancari sono a rischio. Chiama subito il tecnico al +44 7700 900520 per la pulizia (99 €).'],
+                why: 'Phishing (falso supporto tecnico): un antivirus non ti avvisa per SMS che il PC è infetto e non ti chiede di chiamare un numero estero. Il "tecnico" ti farà installare un programma che prende il controllo del PC, poi chiederà la carta.',
+                clues: ['Allarme virus arrivato per SMS, da un numero estero.', 'Paura: "dati bancari a rischio".', 'Chiede di chiamare un numero e pagare 99 €.'],
+            },
+            en: {
+                body: ['ScudoPC ALERT: your PC has 3 critical viruses and your banking data is at risk. Call the technician now on +44 7700 900520 for the cleanup (€99).'],
+                why: 'Phishing (fake tech support): an antivirus company does not warn you by SMS that your PC is infected and does not ask you to call a foreign number. The "technician" will have you install a program that takes control of your PC, then ask for your card.',
+                clues: ['A virus alarm arriving by SMS from a foreign number.', 'Fear: "banking data at risk".', 'Asks you to call a number and pay €99.'],
+            },
+        },
+        {
+            id: 'a2-28', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'ScudoPC', addr: 'rinnovi@scudopc.example',
+            it: {
+                ctx: 'Hai un abbonamento ScudoPC attivo sul tuo PC.',
+                subj: 'Il tuo abbonamento ScudoPC scade tra 30 giorni', body: ['Ciao Alex,', 'il tuo abbonamento alla protezione ScudoPC scade il 2 gennaio. Puoi rinnovarlo dall\'app quando vuoi: se non lo fai resterai senza aggiornamenti, ma nessuno ti chiede di pagare da questa e-mail.', '[[Gestisci abbonamento|https://www.scudopc.example/abbonamento]]'],
+                why: 'Legittimo: un promemoria dal dominio dell\'antivirus, con un link al sito vero, che ti lascia decidere e non ti chiede di pagare dall\'e-mail. "Scade" non è un\'emergenza.',
+                clues: ['Dominio scudopc.example, anche nel link.', 'Nessuna richiesta di pagamento nell\'e-mail.', 'Ti lascia decidere, senza allarmi.'],
+            },
+            en: {
+                ctx: 'You have an active ScudoPC subscription on your PC.',
+                subj: 'Your ScudoPC subscription expires in 30 days', body: ['Hi Alex,', 'your ScudoPC protection subscription expires on 2 January. You can renew it from the app whenever you like; if you don\'t, you will stop getting updates, but nobody is asking you to pay from this e-mail.', '[[Manage subscription|https://www.scudopc.example/abbonamento]]'],
+                why: 'Legit: a reminder from the antivirus company\'s domain, pointing to the real site, that lets you decide and does not ask you to pay from the e-mail. "Expires" is not an emergency.',
+                clues: ['Domain scudopc.example, in the link too.', 'No payment request in the e-mail.', 'It lets you decide, without alarms.'],
+            },
+        },
+        {
+            id: 'a2-29', level: 'hard', kind: 'sms', phish: false, tags: [],
+            from: 'ScudoPC', addr: 'ScudoPC',
+            it: {
+                ctx: 'Hai avviato una scansione completa del PC dall\'app ScudoPC.',
+                body: ['ScudoPC: scansione completata. 0 minacce trovate su 212.406 file. Nessuna azione richiesta, il report è nell\'app.'],
+                why: 'Legittimo: conferma una scansione che hai avviato tu, dice che non c\'è nulla da fare e ti rimanda all\'app. Un numero grande non è un\'esca: il vero segnale d\'allarme sarebbe un numero da chiamare.',
+                clues: ['Coerente con una scansione che hai avviato.', 'Dice che non serve fare nulla.', 'Nessun numero da chiamare e nessun link.'],
+            },
+            en: {
+                ctx: 'You started a full scan of your PC from the ScudoPC app.',
+                body: ['ScudoPC: scan complete. 0 threats found in 212,406 files. No action needed, the report is in the app.'],
+                why: 'Legit: it confirms a scan you started, says there is nothing to do, and sends you to the app. A big number is not a bait: the real warning sign would be a number to call.',
+                clues: ['Matches a scan you started.', 'Says no action is needed.', 'No number to call and no link.'],
+            },
+        },
+        {
+            id: 'a2-30', level: 'hard', kind: 'chat', phish: false, tags: [],
+            app: 'Ronza', from: 'Assistenza IT Valfiorita', addr: '@it_valfiorita',
+            it: {
+                ctx: 'Due giorni fa hai aperto una richiesta per il Wi-Fi dell\'aula studio.',
+                body: ['Ciao Alex, il ticket #4471 sul Wi-Fi dell\'aula studio è chiuso. Il problema era la rete, non il tuo account.', 'Se si ripresenta apri una nuova richiesta dal portale studenti. Noi non ti chiederemo mai la password.'],
+                why: 'Legittimo: chiude una richiesta che hai aperto tu, senza link, e ti rimanda al portale. Il tono è freddo e il mittente è solo un nome, ma nulla di quello che chiede è pericoloso.',
+                clues: ['Segue una richiesta che hai aperto.', 'Nessun link e nessuna richiesta di password.', 'Il tono freddo non è un indizio decisivo.'],
+            },
+            en: {
+                ctx: 'Two days ago you opened a ticket about the study room Wi-Fi.',
+                body: ['Hi Alex, ticket #4471 about the study room Wi-Fi is closed. The problem was the network, not your account.', 'If it comes back, open a new request from the student portal. We will never ask you for your password.'],
+                why: 'Legit: it closes a request you opened, with no link, and sends you back to the portal. The tone is cold and the sender is just a name, but nothing it asks is dangerous.',
+                clues: ['Follows a ticket you opened.', 'No link and no request for a password.', 'A cold tone is not a decisive clue.'],
+            },
+        },
     ];
     if (typeof module !== 'undefined' && module.exports) { module.exports = SCENARIOS; return; }
     root.PhishData = SCENARIOS;
