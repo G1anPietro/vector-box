@@ -913,6 +913,161 @@
                 clues: ['No link and no request.', 'Talks about a sale you made yourself.', 'It sends you to the app, not to an outside site.'],
             },
         },
+        // ---------- batch a2: marketplace, parcel lockers, gaming, top-ups ----------
+        {
+            id: 'a2-11', level: 'easy', kind: 'chat', phish: true, tags: ['payment', 'domain', 'link'],
+            app: 'Riusalo', from: 'bici_compra_77', addr: '@bici_compra_77',
+            it: {
+                ctx: 'Hai messo in vendita una bici su Riusalo. Il compratore ti scrive in chat.',
+                body: ['Ok la bici la prendo! Ti pago tramite corriere: il fattorino ti porta i soldi, ma prima devi attivare il ritiro. Ti mando il link che genera l\'etichetta:', '[[Attiva il ritiro sicuro|https://riusalo-corriere.test/ritiro]]', 'Inserisci i dati della carta per ricevere i soldi.'],
+                why: 'Phishing: chi compra davvero non ti chiede mai di inserire la carta per ricevere denaro. Il "pagamento col corriere" è la truffa classica: il link porta a una pagina che ruba i dati della carta.',
+                clues: ['Vuole pagare "col corriere": i soldi non passano da un link.', 'Ti chiede i dati della carta per ricevere denaro.', 'Link a riusalo-corriere.test, non al sito di Riusalo.'],
+            },
+            en: {
+                ctx: 'You put a bike up for sale on Riusalo. The buyer writes to you in chat.',
+                body: ['Ok I\'ll take the bike! I\'ll pay you by courier: the courier brings the money, but first you have to activate the pickup. I\'m sending you the link that creates the label:', '[[Activate secure pickup|https://riusalo-corriere.test/ritiro]]', 'Enter your card details to receive the money.'],
+                why: 'Phishing: a real buyer never asks you to enter your card details to receive money. "Paying by courier" is the classic scam: the link leads to a page that steals your card data.',
+                clues: ['They want to pay "by courier": money does not travel through a link.', 'Asks for your card details to receive money.', 'Link to riusalo-corriere.test, not Riusalo\'s site.'],
+            },
+        },
+        {
+            id: 'a2-12', level: 'easy', kind: 'chat', phish: false, tags: [],
+            app: 'Riusalo', from: 'giorgia_bici', addr: '@giorgia_bici',
+            it: {
+                ctx: 'Hai messo in vendita una bici su Riusalo. Una compratrice ti scrive in chat.',
+                body: ['Ciao, è ancora disponibile la bici? Il freno posteriore funziona? 🚲', 'Se ti va ci vediamo sabato alla stazione, pago in contanti e la provo sul posto.'],
+                why: 'Legittimo: una compratrice che fa domande concrete sulla bici e propone di vedersi in un posto pubblico, pagando in contanti. Niente link, niente dati, niente corriere.',
+                clues: ['Domande concrete sul prodotto.', 'Incontro di persona in un luogo pubblico.', 'Nessun link e nessuna richiesta di dati.'],
+            },
+            en: {
+                ctx: 'You put a bike up for sale on Riusalo. A buyer writes to you in chat.',
+                body: ['Hi, is the bike still available? Does the rear brake work? 🚲', 'If you like, we can meet on Saturday at the station, I\'ll pay cash and try it on the spot.'],
+                why: 'Legit: a buyer who asks concrete questions about the bike and suggests meeting in a public place, paying cash. No link, no data, no courier.',
+                clues: ['Concrete questions about the product.', 'Meeting in person in a public place.', 'No link and no request for data.'],
+            },
+        },
+        {
+            id: 'a2-13', level: 'hard', kind: 'email', phish: true, tags: ['domain', 'link', 'payment'],
+            from: 'Riusalo Pagamenti', addr: 'pagamenti@riusa1o.example',
+            it: {
+                ctx: 'Hai venduto un tavolo su Riusalo e il compratore ha scelto il pagamento tramite corriere.',
+                subj: 'Pagamento tramite corriere: conferma il ritiro', body: ['Ciao Alex,', 'il tuo acquirente ha scelto il pagamento tramite corriere. Il corriere ritirerà il tavolo domani mattina, ma prima devi confermare il ritiro e i dati di accredito.', '[[www.riusalo.example/ordini|https://riusa1o.example/pagamento/ordine]]'],
+                why: 'Phishing difficile: il dominio è riusa1o.example, con un "1" al posto della "l". Il testo del link mostra il sito vero, ma porta altrove. Il pagamento tramite corriere non si conferma con un link.',
+                clues: ['Dominio con "1" al posto della "l": riusa1o.example.', 'Il testo del link è diverso dalla destinazione.', 'Chiede i dati di accredito per "ricevere" i soldi.'],
+            },
+            en: {
+                ctx: 'You sold a table on Riusalo and the buyer chose courier payment.',
+                subj: 'Courier payment: confirm the pickup', body: ['Hi Alex,', 'your buyer chose payment by courier. The courier will collect the table tomorrow morning, but first you must confirm the pickup and your payout details.', '[[www.riusalo.example/ordini|https://riusa1o.example/pagamento/ordine]]'],
+                why: 'Hard phishing: the domain is riusa1o.example, with a "1" instead of the "l". The link text shows the real site, but it goes elsewhere. Payment by courier is not confirmed through a link.',
+                clues: ['Domain with a "1" instead of the "l": riusa1o.example.', 'The link text differs from where it goes.', 'Asks for payout details to "receive" the money.'],
+            },
+        },
+        {
+            id: 'a2-14', level: 'easy', kind: 'sms', phish: true, tags: ['payment', 'domain', 'link'],
+            from: 'PaccoBox', addr: 'PaccoBox',
+            it: {
+                body: ['PaccoBox: il tuo pacco è nell\'armadietto 14. Codice di ritiro 83-29-07. Per sbloccarlo paga 0,50 € di deposito: [[https://paccobox-sblocco.test/deposito]]'],
+                why: 'Phishing: il codice di ritiro è gratis e non si paga con un link. Il "deposito" da 0,50 € serve a prendere la carta, e il dominio paccobox-sblocco.test non è quello del servizio.',
+                clues: ['Un codice di ritiro non richiede un pagamento.', 'Dominio finto: paccobox-sblocco.test.', 'Una cifra piccola per non farti sospettare.'],
+            },
+            en: {
+                body: ['PaccoBox: your parcel is in locker 14. Pickup code 83-29-07. To unlock it, pay a €0.50 deposit: [[https://paccobox-sblocco.test/deposito]]'],
+                why: 'Phishing: a pickup code is free and is never paid for through a link. The €0.50 "deposit" is there to get your card, and the domain paccobox-sblocco.test is not the service\'s.',
+                clues: ['A pickup code never requires payment.', 'Fake domain: paccobox-sblocco.test.', 'A tiny amount so you do not get suspicious.'],
+            },
+        },
+        {
+            id: 'a2-15', level: 'easy', kind: 'sms', phish: false, tags: [],
+            from: 'PaccoBox', addr: 'PaccoBox',
+            it: {
+                ctx: 'Al momento dell\'ordine hai scelto il ritiro in armadietto.',
+                body: ['PaccoBox: il tuo pacco è pronto nell\'armadietto 9 della stazione. Codice di ritiro 40-16-52, valido 3 giorni. Nessun pagamento richiesto.'],
+                why: 'Legittimo: arriva dopo che hai scelto l\'armadietto, dà il codice e non chiede soldi né link. Il codice si usa solo sul display dell\'armadietto.',
+                clues: ['Coerente con l\'ordine che hai fatto.', 'Nessun link e nessun pagamento.', 'Il codice si usa solo davanti all\'armadietto.'],
+            },
+            en: {
+                ctx: 'When you placed the order you chose locker pickup.',
+                body: ['PaccoBox: your parcel is ready in locker 9 at the station. Pickup code 40-16-52, valid for 3 days. No payment required.'],
+                why: 'Legit: it arrives after you chose the locker, gives the code and asks for no money or link. The code is only used on the locker\'s screen.',
+                clues: ['Matches the order you placed.', 'No link and no payment.', 'The code is only used in front of the locker.'],
+            },
+        },
+        {
+            id: 'a2-16', level: 'hard', kind: 'email', phish: true, tags: ['link', 'domain', 'credentials'],
+            from: 'PaccoBox Ritiri', addr: 'ritiri@paccobox.example',
+            it: {
+                ctx: 'Hai un pacco da ritirare e hai scelto l\'armadietto online.',
+                subj: 'Il tuo armadietto è pronto: accedi per sbloccarlo', body: ['Ciao Alex,', 'il tuo pacco è pronto nell\'armadietto 22. Per sbloccare l\'apertura accedi con le credenziali del tuo account PaccoBox.', '[[paccobox.example/armadietto|https://paccobox-armadietti.test/login]]'],
+                why: 'Phishing: il mittente è giusto, ma il link mostra "paccobox.example" mentre porta a paccobox-armadietti.test. Un armadietto non si sblocca accedendo con la password da un\'e-mail: il codice si legge sul display.',
+                clues: ['Il testo del link non coincide con la destinazione.', 'Dominio vero: paccobox-armadietti.test.', 'Chiede le credenziali del tuo account.'],
+            },
+            en: {
+                ctx: 'You have a parcel to collect and you chose the online locker.',
+                subj: 'Your locker is ready: log in to unlock it', body: ['Hi Alex,', 'your parcel is ready in locker 22. To unlock it, log in with your PaccoBox account credentials.', '[[paccobox.example/armadietto|https://paccobox-armadietti.test/login]]'],
+                why: 'Phishing: the sender is right, but the link shows "paccobox.example" while it goes to paccobox-armadietti.test. A locker is not unlocked by logging in with your password from an e-mail: the code is read on the display.',
+                clues: ['The link text does not match its destination.', 'Real domain: paccobox-armadietti.test.', 'Asks for your account credentials.'],
+            },
+        },
+        {
+            id: 'a2-17', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Pixelforge', addr: 'ordini@pixelforge.example', attach: 'Ricevuta_PF8812.pdf',
+            it: {
+                ctx: 'Ieri sera hai comprato un gioco su Pixelforge.',
+                subj: 'Ricevuta ordine PF-8812: Cosmic Racers Deluxe', body: ['Ciao Alex,', 'grazie per l\'acquisto di Cosmic Racers Deluxe (19,99 €, carta che termina in 4417). La ricevuta è in allegato. Il gioco è già nella tua libreria: non devi fare nulla.', '[[Libreria giochi|https://www.pixelforge.example/libreria]]'],
+                why: 'Legittimo: la ricevuta di un acquisto che hai fatto tu, dal dominio del negozio. L\'allegato è un PDF normale, non un programma, e il gioco è già nel tuo account.',
+                clues: ['Dominio pixelforge.example, anche nel link.', 'Allegato .pdf normale, senza doppia estensione.', 'Il gioco è già nella libreria: nessuna azione richiesta.'],
+            },
+            en: {
+                ctx: 'Last night you bought a game on Pixelforge.',
+                subj: 'Receipt for order PF-8812: Cosmic Racers Deluxe', body: ['Hi Alex,', 'thanks for buying Cosmic Racers Deluxe (€19.99, card ending in 4417). The receipt is attached. The game is already in your library: you don\'t need to do anything.', '[[Game library|https://www.pixelforge.example/libreria]]'],
+                why: 'Legit: a receipt for a purchase you made, from the shop\'s domain. The attachment is a normal PDF, not a program, and the game is already in your account.',
+                clues: ['Domain pixelforge.example, in the link too.', 'Normal .pdf attachment, no double extension.', 'The game is already in the library: no action needed.'],
+            },
+        },
+        {
+            id: 'a2-18', level: 'easy', kind: 'chat', phish: true, tags: ['prize', 'credentials', 'domain', 'link'],
+            app: 'Ronza', from: 'SkinKing_IT', addr: '@skinking_it',
+            it: {
+                body: ['Ehi! Ho una skin dorata rarissima, te la regalo se vuoi 😎', 'Mi basta la password del tuo account per trasferirtela, poi te la rimando. Oppure riscattala qui: [[https://pixelforge-skin.test/riscatto]]'],
+                why: 'Phishing: nessuno regala skin rare e nessuno ha bisogno della tua password per "trasferire" un oggetto. Con la password ti rubano l\'account, e la skin è solo l\'esca.',
+                clues: ['Regalo troppo bello per essere vero.', 'Chiede la password del tuo account.', 'Link a pixelforge-skin.test, dominio finto.'],
+            },
+            en: {
+                body: ['Hey! I have a super rare gold skin, I\'ll give it to you if you want 😎', 'I just need your account password to transfer it, then I\'ll send your account back. Or claim it here: [[https://pixelforge-skin.test/riscatto]]'],
+                why: 'Phishing: nobody gives away rare skins, and nobody needs your password to "transfer" an item. With the password they take over the account, and the skin is just the bait.',
+                clues: ['A gift too good to be true.', 'Asks for your account password.', 'Link to pixelforge-skin.test, a fake domain.'],
+            },
+        },
+        {
+            id: 'a2-19', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Ricaricami', addr: 'ricevute@ricaricami.example',
+            it: {
+                ctx: 'Oggi hai ricaricato le gemme del tuo gioco su Ricaricami.',
+                subj: 'RICARICA OK!!! 1.000 gemme ✅', body: ['Ciao Alex,', 'la ricarica di 1.000 gemme per Cosmic Racers Deluxe è completata e le gemme sono già nel gioco. Hai pagato 9,99 € con il metodo di pagamento salvato. Non serve nessuna azione.', '[[Storico ordini|https://www.ricaricami.example/ordini]]'],
+                why: 'Legittimo anche se l\'oggetto è tutto maiuscole: è la ricevuta di una ricarica che hai fatto tu, dal dominio del negozio. Non chiede la password del gioco né la carta.',
+                clues: ['Dominio ricaricami.example anche nel link.', 'Coerente con una ricarica che hai fatto.', 'Non chiede la password del gioco.'],
+            },
+            en: {
+                ctx: 'Today you topped up your game gems on Ricaricami.',
+                subj: 'TOP-UP OK!!! 1,000 gems ✅', body: ['Hi Alex,', 'the top-up of 1,000 gems for Cosmic Racers Deluxe is complete and the gems are already in the game. You paid €9.99 with the payment method you saved. No action is needed.', '[[Order history|https://www.ricaricami.example/ordini]]'],
+                why: 'Legit even though the subject is all capitals: it is the receipt for a top-up you made, from the shop\'s domain. It does not ask for your game password or your card.',
+                clues: ['Domain ricaricami.example, in the link too.', 'Matches a top-up you made.', 'Does not ask for the game password.'],
+            },
+        },
+        {
+            id: 'a2-20', level: 'hard', kind: 'email', phish: true, tags: ['domain', 'credentials', 'urgency'],
+            from: 'Pixelforge Sicurezza', addr: 'sicurezza@pixelforge-verifica.test',
+            it: {
+                subj: 'Il tuo account è sotto revisione per scambi vietati', body: ['Ciao Alex,', 'il sistema antifrode ha segnalato scambi di skin non consentiti dal tuo account. Se non confermi la tua identità entro 24 ore l\'account verrà chiuso insieme a tutti gli acquisti.', 'Conferma ora con il codice che ti abbiamo inviato via e-mail e la password del tuo account: [[Verifica identità|https://pixelforge-verifica.test/identita]]'],
+                why: 'Phishing ben fatto: usa il nome del gioco, un\'accusa credibile e un termine preciso. Ma il dominio è pixelforge-verifica.test e la verifica chiede la password, cosa che nessun servizio antifrode fa.',
+                clues: ['Dominio pixelforge-verifica.test invece del sito del gioco.', 'Chiede la password del tuo account per "verificare".', 'Accusa e scadenza di 24 ore per farti agire in fretta.'],
+            },
+            en: {
+                subj: 'Your account is under review for banned trades', body: ['Hi Alex,', 'our anti-fraud system flagged trades of skins not allowed on your account. If you do not confirm your identity within 24 hours the account will be closed along with all your purchases.', 'Confirm now with the code we sent you by e-mail and your account password: [[Verify identity|https://pixelforge-verifica.test/identita]]'],
+                why: 'Well-made phishing: it uses the game\'s name, a believable accusation and a precise term. But the domain is pixelforge-verifica.test, and the check asks for your password, which no anti-fraud team does.',
+                clues: ['Domain pixelforge-verifica.test instead of the game\'s site.', 'Asks for your account password to "verify".', 'Accusation and a 24-hour deadline to make you act fast.'],
+            },
+        },
     ];
     if (typeof module !== 'undefined' && module.exports) { module.exports = SCENARIOS; return; }
     root.PhishData = SCENARIOS;
