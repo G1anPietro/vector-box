@@ -1217,6 +1217,163 @@
                 clues: ['A voice note from a friend you know, no link.', 'No urgency: "when you can".', 'No request for codes or money.'],
             },
         },
+        // ---------- b2 (batch 4): reset you did not ask for, fake invite, wrong-number investment, fake class payment, hotel Wi-Fi; real fine by post, verification done, library, hotel code, dentist ----------
+        {
+            id: 'b2-31', level: 'easy', kind: 'email', phish: true, tags: ['domain', 'urgency', 'credentials', 'link'],
+            from: 'Postalino Sicurezza', addr: 'sicurezza@postalino-accesso.test',
+            it: {
+                subj: 'Richiesta di reimpostazione password: confermala ora', body: ['Ciao,', 'abbiamo ricevuto una richiesta di cambio password per il tuo account. Se non l\'hai fatta tu, il tuo account verrà bloccato. Conferma la nuova password entro 15 minuti: [[Conferma la password|https://postalino-accesso.test/reset]]'],
+                why: 'Phishing: un reset che non hai chiesto è un tentativo di entrare nel tuo account. La pagina ti farà scrivere una password "nuova" e forse anche quella vecchia. Il dominio è postalino-accesso.test, non postalino.example.',
+                clues: ['Dominio postalino-accesso.test invece di postalino.example.', 'Un reset che non hai chiesto, con la minaccia del blocco.', 'Ti fa scrivere una password nella pagina che il link apre.'],
+            },
+            en: {
+                subj: 'Password reset request: confirm it now', body: ['Hi,', 'we received a request to change the password of your account. If you did not make it, your account will be locked. Confirm the new password within 15 minutes: [[Confirm the password|https://postalino-accesso.test/reset]]'],
+                why: 'Phishing: a reset you did not ask for is an attempt to get into your account. The page will ask you for a "new" password and maybe the old one too. The domain is postalino-accesso.test, not postalino.example.',
+                clues: ['Domain postalino-accesso.test instead of postalino.example.', 'A reset you did not ask for, with a lock threat.', 'It makes you type a password on the page the link opens.'],
+            },
+        },
+        {
+            id: 'b2-32', level: 'easy', kind: 'email', phish: true, tags: ['domain', 'credentials', 'urgency', 'spoof'],
+            from: 'Giorgio (invito calendario)', addr: 'inviti@meet-ponte-calendario.test',
+            it: {
+                subj: 'Invito: riunione di progetto oggi alle 15:00', body: ['Ciao Alex,', 'Giorgio ti ha invitato alla riunione di progetto di oggi alle 15:00. Per entrare accedi con il tuo account: [[Entra nella riunione|https://meet-ponte-calendario.test/entra]]'],
+                why: 'Phishing: un invito con un link di accesso non è un invito, è una pagina di login. Il dominio meet-ponte-calendario.test non è quello del calendario che usi, e "accedi con il tuo account" serve a rubare la password.',
+                clues: ['Dominio meet-ponte-calendario.test: non è quello del calendario che usi.', 'Ti chiede di accedere con il tuo account da un link.', 'Riunione "oggi": poco tempo per controllare.'],
+            },
+            en: {
+                subj: 'Invite: project meeting today at 15:00', body: ['Hi Alex,', 'Giorgio invited you to today\'s project meeting at 15:00. To join, sign in with your account: [[Join the meeting|https://meet-ponte-calendario.test/entra]]'],
+                why: 'Phishing: an invite with a sign-in link is not an invite, it is a login page. The domain meet-ponte-calendario.test is not the calendar you use, and "sign in with your account" is there to steal your password.',
+                clues: ['Domain meet-ponte-calendario.test: not the calendar you use.', 'It asks you to sign in with your account from a link.', 'Meeting "today": little time to check.'],
+            },
+        },
+        {
+            id: 'b2-33', level: 'hard', kind: 'chat', phish: true, tags: ['prize', 'payment'],
+            app: 'Ronza', from: '+44 7700 900877', addr: '+44 7700 900877',
+            it: {
+                ctx: 'Hai ricevuto un messaggio da un numero che non conosci.',
+                body: ['Ciao Alex? Scusa, forse ho sbagliato numero 😊', 'Ti scrivo perché sto guadagnando molto con un piccolo investimento in criptovalute: con 500 € ne ho ricavati 4.000 in due mesi. Se vuoi ti spiego: ti apro un conto con il mio codice invito e cominci da 300 €.'],
+                why: 'Phishing (truffa del "numero sbagliato" e degli investimenti): prima si finge un errore per aprire una chiacchierata, poi arrivano i guadagni facili e la piattaforma falsa. Chi ti guida ti fa versare soldi che non rivedrai.',
+                clues: ['Parte come un errore di numero per aprire la conversazione.', 'Guadagni enormi in poco tempo: la promessa è il trucco.', 'Ti invita a usare un "codice invito" e una piattaforma per investire.'],
+            },
+            en: {
+                ctx: 'You got a message from a number you do not know.',
+                body: ['Hi Alex? Sorry, I may have the wrong number 😊', 'I am writing because I am making a lot of money with a small crypto investment: from €500 I got €4,000 back in two months. If you like I can explain: I will open an account for you with my invite code and you can start from €300.'],
+                why: 'Phishing (the "wrong number" and investment scam): first they pretend a mistake to open a chat, then come the easy profits and the fake platform. Whoever guides you makes you pay money you will never see again.',
+                clues: ['Starts like a wrong number to open the conversation.', 'Huge gains in a short time: the promise is the trick.', 'Invites you to use an "invite code" and a platform to invest.'],
+            },
+        },
+        {
+            id: 'b2-34', level: 'hard', kind: 'chat', phish: true, tags: ['spoof', 'payment', 'link', 'domain'],
+            app: 'Ronza', from: 'Sofia 4B (nuovo numero)', addr: '+44 7700 900942',
+            it: {
+                ctx: 'Hai ricevuto un messaggio dal gruppo della classe, da un numero che non hai in rubrica.',
+                body: ['Ciao, sono Sofia, ho cambiato numero. Scusa il disturbo: la quota della gita al museo (25 €) va pagata oggi, il registro è in manutenzione.', 'Puoi pagare tu sul link e poi ti rimborso? Ti mando i soldi appena rientro: [[Paga la gita|https://gita-pagamenti.test/quota]]'],
+                why: 'Phishing: il "nuovo numero" di una compagna e la scusa del registro in manutenzione servono a farti pagare al suo posto. Il link va a gita-pagamenti.test, non al registro della scuola, e "paga tu, ti rimborso" è il trucco classico.',
+                clues: ['Numero nuovo: chi cambia numero non chiede soldi al primo messaggio.', 'Il link va a gita-pagamenti.test, non al registro.', 'Una scusa pronta: "il registro è in manutenzione".'],
+            },
+            en: {
+                ctx: 'You got a message in the class group from a number you do not have saved.',
+                body: ['Hi, it\'s Sofia, I changed my number. Sorry to bother you: the museum trip fee (€25) has to be paid today, the register is under maintenance.', 'Can you pay on the link and I will pay you back? I will send you the money as soon as I am back: [[Pay for the trip|https://gita-pagamenti.test/quota]]'],
+                why: 'Phishing: a classmate\'s "new" number and the excuse of a register under maintenance are there to make you pay in her place. The link goes to gita-pagamenti.test, not to the school register, and "pay, I will pay you back" is the classic trick.',
+                clues: ['A new number: someone changing number does not ask for money in the first message.', 'The link goes to gita-pagamenti.test, not to the register.', 'A ready excuse: "the register is under maintenance".'],
+            },
+        },
+        {
+            id: 'b2-35', level: 'hard', kind: 'email', phish: true, tags: ['payment', 'domain', 'link'],
+            from: 'Wi-Fi Hotel Belvedere', addr: 'accesso@belvedere-wifi.test',
+            it: {
+                ctx: 'Sei in hotel e hai appena collegato il telefono al Wi-Fi.',
+                subj: 'Completa l\'accesso al Wi-Fi dell\'hotel', body: ['Benvenuto! Per completare l\'accesso al Wi-Fi gratuito inserisci i dati della tua carta: serve solo a verificare che sei un ospite. Non ci sarà nessun addebito.', '[[Completa l\'accesso|https://belvedere-wifi.test/accesso]]'],
+                why: 'Phishing: un Wi-Fi gratuito non ti chiede la carta per "verificare" l\'ospite. "Nessun addebito" è la frase che rassicura e basta. Il dominio è belvedere-wifi.test, non quello dell\'albergo.',
+                clues: ['Il Wi-Fi gratuito non chiede la carta, nemmeno con "nessun addebito".', 'Dominio belvedere-wifi.test, non il sito dell\'albergo.', 'Il link arriva in una e-mail, non dalla pagina del Wi-Fi.'],
+            },
+            en: {
+                ctx: 'You are at a hotel and you just connected your phone to the Wi-Fi.',
+                subj: 'Finish signing in to the hotel Wi-Fi', body: ['Welcome! To finish signing in to the free Wi-Fi, enter your card details: it is only to check that you are a guest. There will be no charge.', '[[Finish signing in|https://belvedere-wifi.test/accesso]]'],
+                why: 'Phishing: free Wi-Fi does not ask for your card to "check" you are a guest. "No charge" is just the reassuring line. The domain is belvedere-wifi.test, not the hotel\'s.',
+                clues: ['Free Wi-Fi does not ask for a card, not even with "no charge".', 'Domain belvedere-wifi.test, not the hotel\'s site.', 'The link arrives in an e-mail, not on the Wi-Fi page itself.'],
+            },
+        },
+        {
+            id: 'b2-36', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'Comune di Valmora - Polizia locale', addr: 'verbali@valmora.example',
+            it: {
+                ctx: 'Sei il proprietario dell\'auto targata AB123CD.',
+                subj: 'Verbale 55102: notifica inviata per posta', body: ['Gentile automobilista,', 'il verbale n. 55102 ti è stato notificato per posta raccomandata alla residenza. Il pagamento si fa con il bollettino incluso nel plico, entro i termini indicati.', 'Per i dettagli: [[Consulta i verbali|https://www.valmora.example/verbali]]'],
+                why: 'Legittimo: il Comune usa valmora.example, il link va al sito ufficiale e il pagamento non si fa da questa e-mail. Il verbale arriva per posta, come sempre.',
+                clues: ['Dominio valmora.example, anche nel link.', 'Non chiede di pagare da questa e-mail.', 'Ti rimanda al bollettino che arriva con la posta.'],
+            },
+            en: {
+                ctx: 'You are the registered owner of the car with plate AB123CD.',
+                subj: 'Fine no. 55102: notified by post', body: ['Dear motorist,', 'fine no. 55102 was sent to your home address by registered post. Payment is made with the slip inside the envelope, by the deadline shown.', 'For details: [[Check the fines|https://www.valmora.example/verbali]]'],
+                why: 'Legit: the council uses valmora.example, the link goes to the official site and payment is not made from this e-mail. The fine arrives by post, as usual.',
+                clues: ['Domain valmora.example, in the link too.', 'It does not ask you to pay from this e-mail.', 'It sends you to the payment slip that comes by post.'],
+            },
+        },
+        {
+            id: 'b2-37', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'Postalino', addr: 'sicurezza@postalino.example',
+            it: {
+                ctx: 'Ieri sera hai confermato il tuo numero di telefono su Postalino.',
+                subj: 'Verifica completata: il tuo account è al sicuro', body: ['Ciao,', 'la verifica in due passaggi del tuo account Postalino è stata completata ieri sera. Non devi fare nulla e il tuo account non verrà chiuso.', 'Puoi controllare le impostazioni da [[Sicurezza|https://account.postalino.example/sicurezza]].'],
+                why: 'Legittimo: conferma una verifica che hai fatto tu, il dominio è giusto e il link va alla pagina della sicurezza. Anche se parla di account e chiusura, non ti chiede di fare nulla.',
+                clues: ['Dominio postalino.example, anche nel link.', 'Conferma qualcosa che hai appena fatto.', 'Non chiede dati né azioni.'],
+            },
+            en: {
+                ctx: 'Yesterday evening you confirmed your phone number on Postalino.',
+                subj: 'Verification complete: your account is safe', body: ['Hi,', 'the two-step verification of your Postalino account was completed last night. You do not need to do anything and your account will not be closed.', 'You can check the settings in [[Security|https://account.postalino.example/sicurezza]].'],
+                why: 'Legit: it confirms a verification you did yourself, the domain is right and the link goes to the security page. Even though it talks about accounts and closing, it asks you to do nothing.',
+                clues: ['Domain postalino.example, in the link too.', 'It confirms something you just did.', 'It asks you for no data and no action.'],
+            },
+        },
+        {
+            id: 'b2-38', level: 'easy', kind: 'email', phish: false, tags: [],
+            from: 'Biblioteca Civica di Valmora', addr: 'prestiti@bibliotecavalmora.example',
+            it: {
+                ctx: 'La settimana scorsa hai prenotato questo libro online.',
+                subj: 'Il tuo libro è pronto al ritiro', body: ['Ciao Alex,', 'il libro che hai prenotato è pronto al banco prestiti. Puoi ritirarlo fino a venerdì: in biblioteca ti chiederanno solo la tessera.', '[[Vedi la tua prenotazione|https://www.bibliotecavalmora.example/prenotazioni]]'],
+                why: 'Legittimo: un libro che hai prenotato tu, il dominio della biblioteca, nessun pagamento e nessun dato chiesto via e-mail.',
+                clues: ['Dominio bibliotecavalmora.example, anche nel link.', 'Corrisponde a una prenotazione che hai fatto.', 'Chiede solo la tessera, nessun pagamento.'],
+            },
+            en: {
+                ctx: 'Last week you reserved this book online.',
+                subj: 'Your book is ready for pick-up', body: ['Hi Alex,', 'the book you reserved is ready at the lending desk. You can collect it until Friday: at the library they will only ask for your library card.', '[[See your reservation|https://www.bibliotecavalmora.example/prenotazioni]]'],
+                why: 'Legit: a book you reserved yourself, the library\'s domain, no payment and no data asked for by e-mail.',
+                clues: ['Domain bibliotecavalmora.example, in the link too.', 'It matches a reservation you made.', 'It only asks for your library card, no payment.'],
+            },
+        },
+        {
+            id: 'b2-39', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Albergo Belvedere', addr: 'reception@albergobelvedere.example',
+            it: {
+                ctx: 'Sei in hotel da due notti.',
+                subj: 'Benvenuto all\'Albergo Belvedere: il Wi-Fi è già attivo', body: ['Buongiorno Alex,', 'il Wi-Fi è già attivo: scegli la rete "Belvedere Ospiti" e usa il codice scritto sul biglietto in camera. Non ti chiediamo nessun dato né la carta.', 'Per qualsiasi problema chiama la reception dal telefono della camera.'],
+                why: 'Legittimo anche se sembra una pagina di accesso: il codice è sul biglietto in camera, non ti chiede la carta né di inserire dati su un sito. Il dominio è quello dell\'albergo.',
+                clues: ['Dominio albergobelvedere.example, quello dell\'albergo.', 'Il codice sta sul biglietto in camera: non ti viene chiesto altro.', 'Nessun link e nessuna carta richiesta.'],
+            },
+            en: {
+                ctx: 'You have been staying at the hotel for two nights.',
+                subj: 'Welcome to Albergo Belvedere: the Wi-Fi is already on', body: ['Good morning Alex,', 'the Wi-Fi is already on: choose the "Belvedere Guests" network and use the code on the card in your room. We do not ask you for any data or card.', 'For any problem call reception from your room phone.'],
+                why: 'Legit, even though it sounds like a sign-in page: the code is on the card in your room, and it does not ask for your card or for data on a website. The domain is the hotel\'s.',
+                clues: ['Domain albergobelvedere.example, the hotel\'s own.', 'The code is on the card in your room: nothing else is asked.', 'No link and no card requested.'],
+            },
+        },
+        {
+            id: 'b2-40', level: 'hard', kind: 'email', phish: false, tags: [],
+            from: 'Studio Sorriso Valmora', addr: 'appuntamenti@sorrisovalmora.example',
+            it: {
+                ctx: 'Il mese scorso hai prenotato una visita di controllo dal dentista.',
+                subj: 'Promemoria: visita di controllo giovedì alle 17:30', body: ['Gentile Alex,', 'ti ricordiamo la visita di controllo di giovedì alle 17:30. Se non puoi venire, disdici almeno 24 ore prima chiamando lo studio o dal tuo profilo.', '[[Gestisci l\'appuntamento|https://www.sorrisovalmora.example/appuntamenti]]'],
+                why: 'Legittimo: un promemoria di un appuntamento che hai davvero preso. Dominio dello studio, nessun pagamento e nessun dato nuovo chiesto. Anche la disdetta con 24 ore di anticipo è normale.',
+                clues: ['Dominio sorrisovalmora.example, anche nel link.', 'Ricorda un appuntamento che hai preso.', 'Non chiede pagamenti né dati nuovi.'],
+            },
+            en: {
+                ctx: 'Last month you booked a check-up at the dentist.',
+                subj: 'Reminder: check-up on Thursday at 17:30', body: ['Dear Alex,', 'this is a reminder of your check-up on Thursday at 17:30. If you cannot come, cancel at least 24 hours before by calling the clinic or from your profile.', '[[Manage the appointment|https://www.sorrisovalmora.example/appuntamenti]]'],
+                why: 'Legit: a reminder for an appointment you really booked. The clinic\'s domain, no payment and no new personal data asked. A 24-hour cancellation rule is normal too.',
+                clues: ['Domain sorrisovalmora.example, in the link too.', 'It reminds you of an appointment you booked.', 'It asks for no payment and no new data.'],
+            },
+        },
     ];
     if (typeof module !== 'undefined' && module.exports) { module.exports = SCENARIOS; return; }
     root.PhishData = SCENARIOS;
