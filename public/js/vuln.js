@@ -19,7 +19,63 @@
         return g;
     }
 
-    const api = { ROUNDS, LEVELS, newGame, answer };
+    // ---- Syntax highlighting: a small tokenizer per language, good enough for the snippets in lib/vuln-snippets.json.
+    // highlight(code, lang) -> [{type, text}], type: kw str com num var fn op or '' (plain); the texts re-join into code.
+    const words = (s) => new Set(s.split(' '));
+    const KW = {
+        php: words('abstract and array as break case catch class clone const continue declare default do echo else elseif empty enddeclare endfor endforeach endif endswitch endwhile exit extends false final finally fn for foreach function global goto if implements include include_once instanceof int float bool string insteadof interface isset list match namespace new null or print private protected public readonly require require_once return static switch throw trait true try unset use var while xor yield __DIR__ __FILE__ __LINE__ __CLASS__ __FUNCTION__ __METHOD__ __NAMESPACE__'),
+        js: words('async await break case catch class const continue debugger default delete do else export extends false finally for from function if import in instanceof let new null of return static super switch this throw true try typeof undefined var void while with yield'),
+        python: words('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'),
+        sql: words('ADD ALL ALTER AND AS ASC AUTO_INCREMENT BEGIN BY CASE CHARACTER CHECK CONSTRAINT CREATE DATABASE DATETIME DEALLOCATE DEFAULT DELETE DELIMITER DESC DISTINCT DROP ELSE ENABLE END EXECUTE EXISTS FLUSH FOR FORCE FOREIGN FROM GRANT GROUP HAVING IDENTIFIED IF IN INDEX INNER INSERT INT INTEGER INTO IS JOIN KEY LEFT LEVEL LIKE LIMIT NOT NULL ON OPTION OR ORDER POLICY PREPARE PRIMARY PRIVILEGES PROCEDURE REAL REFERENCES REVOKE ROW SECURITY SELECT SERIAL SET SIGNAL SQLSTATE TABLE TEXT THEN TIMESTAMPTZ TO TRUE FALSE UNIQUE UPDATE USER USING VALUES VARCHAR WHERE WITH IN OUT CURRENT_TIMESTAMP'),
+        bash: words('if then else elif fi for while until do done case esac in function select time return exit export local readonly set trap source'),
+        nginx: words('on off'),
+    };
+    // [type, sticky regex]; type 'id' = a word, sorted into kw / fn / var / plain below. Earlier rules win.
+    const NUM = [/0x[\da-f]+|\d[\d_]*(?:\.\d+)?(?:e[+-]?\d+)?[a-z]*/iy, 'num'];
+    const RULES = {
+        php: [[/\/\/.*|#.*|\/\*[\s\S]*?(?:\*\/|$)/y, 'com'], [/<\?php|\?>/y, 'kw'], [/"(?:[^"\\]|\\[\s\S])*"?|'(?:[^'\\]|\\[\s\S])*'?/y, 'str'],
+            [/\$\w+/y, 'var'], NUM, [/[A-Za-z_]\w*/y, 'id'], [/[-+*\/%=<>!&|^~?:.]+/y, 'op']],
+        js: [[/\/\/.*|\/\*[\s\S]*?(?:\*\/|$)/y, 'com'], [/"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|`(?:[^`\\]|\\[\s\S])*`?/y, 'str'],
+            [/\/(?![*\/])(?:[^\/\\\n\[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/[a-z]*/y, 're'], NUM, [/[A-Za-z_$][\w$]*/y, 'id'], [/[-+*\/%=<>!&|^~?:]+/y, 'op']],
+        python: [[/#.*/y, 'com'], [/[rbfu]{0,2}("""|''')[\s\S]*?(?:\1|$)|[rbfu]{0,2}(?:"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?)/iy, 'str'],
+            [/@[A-Za-z_][\w.]*/y, 'fn'], NUM, [/[A-Za-z_]\w*/y, 'id'], [/[-+*\/%=<>!&|^~:@]+/y, 'op']],
+        sql: [[/--.*|#.*|\/\*[\s\S]*?(?:\*\/|$)/y, 'com'], [/'(?:[^']|'')*'?|"[^"]*"?/y, 'str'], [/@@?\w+/y, 'var'], NUM,
+            [/[A-Za-z_]\w*/y, 'id'], [/[-+*\/%=<>!|:]+/y, 'op']],
+        bash: [[/(?<![^\s;|&(])#.*/y, 'com'], [/"(?:[^"\\]|\\[\s\S])*"?|'[^']*'?/y, 'str'], [/\$(?:\{[^}\n]*\}|\w+|[@#?$!*-])/y, 'var'],
+            [/[A-Za-z_]\w*(?==)/y, 'var'], [/[A-Za-z_][\w.-]*/y, 'id'], [/\d[\w.]*/y, 'num'], [/[|&<>!=$]+/y, 'op']],
+        nginx: [[/#.*/y, 'com'], [/"(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?/y, 'str'], [/\$\w+/y, 'var'], NUM, [/[A-Za-z_][\w.-]*/y, 'id'], [/[=~^*]+/y, 'op']],
+    };
+    const DQ_VARS = { php: /(\$\w+)/, bash: /(\$(?:\{[^}]*\}|\w+|[@#?$!*-]))/ };   // variables inside "double quoted" strings
+    function highlight(code, lang) {
+        const rules = RULES[lang], kw = KW[lang] || new Set(), out = [];
+        const push = (type, text) => { const last = out[out.length - 1]; if (last && last.type === type) last.text += text; else out.push({ type, text }); };
+        if (!rules) return code ? [{ type: '', text: code }] : [];
+        let i = 0, prev = null, cmd = true;   // prev: last significant token (JS regex vs divide); cmd: at a bash command / nginx directive
+        while (i < code.length) {
+            let text = null, type = '';
+            for (const [re, t] of rules) { re.lastIndex = i; const m = re.exec(code); if (m && m[0]) { text = m[0]; type = t; break; } }
+            if (text === null) text = code[i];   // whitespace or punctuation: one plain character
+            else if (type === 're') {   // a slash after a value is a division, not a regex
+                if (prev && (/^(num|str|var)$/.test(prev.type) || (prev.type === '' && /[\w$)\]]$/.test(prev.text)))) { text = '/'; type = 'op'; } else type = 'str';
+            } else if (type === 'id') {
+                const up = lang === 'sql' ? text.toUpperCase() : text;
+                if (kw.has(up) && code[i - 1] !== '.') type = 'kw';   // obj.from / obj.delete are names, not keywords
+                else if (lang === 'nginx') type = cmd ? 'kw' : '';
+                else if (lang === 'bash') type = cmd ? 'fn' : '';
+                else type = /^\s*\(/.test(code.slice(i + text.length, i + text.length + 20)) ? 'fn' : '';
+            }
+            if (/^[\n;{}(]$/.test(text) || (type === 'op' && /[|&]$/.test(text))) cmd = true;
+            else if (lang === 'bash' && type === 'kw') cmd = !/^(in|for|export|local|readonly|set|trap)$/.test(text);
+            else if (text.trim() && type !== 'com' && !(lang === 'bash' && type === 'var' && code[i + text.length] === '=')) cmd = false;
+            if (type === 'str' && DQ_VARS[lang] && text[0] === '"') text.split(DQ_VARS[lang]).forEach((p, k) => p && push(k % 2 ? 'var' : 'str', p));
+            else push(type, text);
+            if (text.trim() && type !== 'com') prev = { type, text };
+            i += text.length;
+        }
+        return out;
+    }
+
+    const api = { ROUNDS, LEVELS, newGame, answer, highlight };
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     root.Vuln = api;
     VBI18N.add('it', {
@@ -56,16 +112,33 @@
             document.querySelectorAll('[data-level]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === level)));
         }
 
+        // the code as coloured spans, one array of nodes per line (textContent only: the code holds HTML on purpose)
+        function colourLines(code, lang) {
+            const lines = [[]];
+            for (const t of highlight(code, lang)) {
+                t.text.split('\n').forEach((part, k) => {
+                    if (k) lines.push([]);
+                    if (!part) return;
+                    if (!t.type) { lines[lines.length - 1].push(document.createTextNode(part)); return; }
+                    const s = document.createElement('span'); s.className = 'tk-' + t.type; s.textContent = part;
+                    lines[lines.length - 1].push(s);
+                });
+            }
+            return lines;
+        }
+
         function drawCode() {
             codeBox.replaceChildren();
             if (!snippet) return;
             codeBox.dataset.lang = snippet.lang;
+            const coloured = colourLines(snippet.lines.join('\n'), snippet.lang);
             snippet.lines.forEach((text, i) => {
                 const b = document.createElement('button');
                 b.type = 'button'; b.className = 'vu-line'; b.dataset.i = String(i); b.tabIndex = i === 0 ? 0 : -1;   // one Tab stop for the whole code, arrows move inside
                 b.setAttribute('aria-label', VBLang.t('line', { n: i + 1 }) + ': ' + text.trim());
                 const n = document.createElement('span'); n.className = 'vu-n'; n.textContent = String(i + 1);
-                const c = document.createElement('code'); c.textContent = text || ' ';
+                const c = document.createElement('code');
+                if (text) c.append(...coloured[i]); else c.textContent = ' ';
                 b.append(n, c);
                 if (result) {
                     b.disabled = true;
@@ -83,7 +156,7 @@
             $('vu-name').textContent = T(result.name);
             $('vu-owasp').textContent = result.owasp;
             $('vu-why').textContent = T(result.why);
-            $('vu-fix').textContent = result.fix;
+            $('vu-fix').replaceChildren(...colourLines(result.fix, snippet.lang).flatMap((l, k) => (k ? [document.createTextNode('\n'), ...l] : l)));
         }
 
         async function load() {
