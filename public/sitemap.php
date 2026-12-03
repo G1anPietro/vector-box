@@ -67,7 +67,7 @@ $pages = [
     ['/pages/novita.php', 'weekly', '0.3'],
 ];
 // one page per tool (pages/strumenti.php?tool=<id>); keep in step with $TOOLS there (tests/strumenti.test.js checks it)
-foreach (['encoder', 'password', 'jwt', 'qr', 'json', 'diff', 'regex', 'basi', 'tempo', 'colori', 'unita', 'cron', 'nginx', 'dominio', 'mailheader', 'comandi'] as $t) $pages[] = ['/pages/strumenti.php?tool=' . $t, 'monthly', '0.5'];
+foreach (['encoder', 'password', 'jwt', 'qr', 'json', 'diff', 'regex', 'basi', 'tempo', 'colori', 'unita', 'cron', 'nginx', 'dominio', 'mailheader', 'viaggio', 'comandi'] as $t) $pages[] = ['/pages/strumenti.php?tool=' . $t, 'monthly', '0.5'];
 $root = __DIR__;
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";

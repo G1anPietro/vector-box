@@ -1,0 +1,28 @@
+/* css/strumenti/viaggio.css — "Your packet's journey": map on top, then the stops on a rail with the packet sliding down. Colours from giochi.css/account.css. */
+#tool-viaggio .vj-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 12px; }
+#tool-viaggio .vj-msg { margin: 0; }
+#tool-viaggio .vj-map { display: block; width: 100%; height: auto; aspect-ratio: 1.8; background: var(--dusk); border: 1px solid var(--plank); border-radius: 10px; }
+#tool-viaggio .vj-land path { fill: #2b2633; stroke: #3d3647; stroke-width: 1; vector-effect: non-scaling-stroke; }
+#tool-viaggio .vj-route { fill: none; stroke: var(--link); stroke-dasharray: 1.5 1; opacity: .7; stroke-linejoin: round; }
+#tool-viaggio .vj-pt { stroke: var(--dusk); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+#tool-viaggio .vj-you { fill: #8fd3ff; }
+#tool-viaggio .vj-cf { fill: #f6a04d; }
+#tool-viaggio .vj-home { fill: #7fd18b; }
+#tool-viaggio .vj-dot { fill: var(--text); }
+#tool-viaggio .vj-label { fill: var(--text); font-family: system-ui, sans-serif; font-weight: 700; paint-order: stroke; stroke: var(--dusk); stroke-width: 3; vector-effect: non-scaling-stroke; }
+
+#tool-viaggio .vj-road { position: relative; margin-top: 16px; }
+#tool-viaggio .vj-steps { list-style: none; margin: 0; padding: 0 0 0 30px; position: relative; }
+#tool-viaggio .vj-steps::before { content: ""; position: absolute; left: 9px; top: 10px; bottom: 10px; width: 2px; background: var(--plank); }
+#tool-viaggio .vj-step { position: relative; padding: 4px 0 14px; opacity: .45; transition: opacity .3s; }
+#tool-viaggio .vj-step.on { opacity: 1; }
+#tool-viaggio .vj-mark { position: absolute; left: -27px; top: 8px; width: 14px; height: 14px; border-radius: 50%; background: var(--dusk-2); border: 2px solid var(--plank); box-sizing: border-box; }
+#tool-viaggio .vj-step.on .vj-mark { border-color: var(--link); }
+#tool-viaggio .vj-packet { position: absolute; left: 4px; top: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--link); box-shadow: 0 0 0 4px rgba(242, 198, 109, .25); z-index: 1; transition: transform .35s ease-in-out; }
+#tool-viaggio .vj-step h3 { margin: 0 0 2px; }
+#tool-viaggio .vj-val { margin: 0 0 4px; font: 700 18px/1.3 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; color: var(--link); overflow-wrap: anywhere; }
+#tool-viaggio .vj-step .hint { margin: 0 0 4px; }
+#tool-viaggio .vj-line { margin: 2px 0; font-size: 15px; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) {
+    #tool-viaggio .vj-packet, #tool-viaggio .vj-step { transition: none; }
+}
