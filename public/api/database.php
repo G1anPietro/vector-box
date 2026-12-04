@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 75;
+const DB_SCHEMA_VERSION = 76;
 
 /**
  * Session bootstrap.
@@ -692,6 +692,11 @@ function migrateV73(PDO $db): void {
         state TEXT NOT NULL,
         updated_at INTEGER NOT NULL
     )");
+}
+
+function migrateV76(PDO $db): void {
+    // webmail: writing to addresses outside the site is the admin's, plus the people the admin allows (accounts.can_mail_out)
+    addColumnIfMissing($db, 'accounts', 'can_mail_out', 'INTEGER NOT NULL DEFAULT 0');
 }
 
 function migrateV75(PDO $db): void {
@@ -1624,6 +1629,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 75) {
             migrateV75($db);
+        }
+        if ($current < 76) {
+            migrateV76($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

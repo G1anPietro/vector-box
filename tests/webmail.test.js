@@ -67,11 +67,17 @@ test.describe('webmail', () => {
         assert.equal((await bob.get('/api/webmail.php?action=list&folder=trash')).json.rows.length, 0);
     });
 
-    test('only the admin writes to outside addresses (from the own address, through the queue); bad addresses and missing address are refused', async () => {
+    test('only the admin (and who the admin allows) writes to outside addresses (from the own address, through the queue); bad addresses and missing address are refused', async () => {
         const fromId = (await ada.get('/api/webmail.php?action=boot')).json.addresses[0].id;
         const refused = await wm(ada, { action: 'send', from_id: fromId, to: 'someone@gmail.com', subject: 'x', body: 'y' });
         assert.deepEqual([refused.status, refused.json.error.length > 0], [403, true], 'a normal account cannot write outside');
         assert.equal(site.db("SELECT COUNT(*) AS n FROM mail_queue WHERE kind = 'user'")[0].n, 0);
+        site.db("UPDATE accounts SET can_mail_out = 1 WHERE username = 'wm_ada'");   // the admin allows her: now she can
+        const allowed = await wm(ada, { action: 'send', from_id: fromId, to: 'friend@gmail.com', subject: 'out', body: 'allowed' });
+        assert.deepEqual([allowed.json.success, allowed.json.external], [true, 1], JSON.stringify(allowed.json));
+        site.db("UPDATE accounts SET can_mail_out = 0 WHERE username = 'wm_ada'");
+        assert.equal((await wm(ada, { action: 'send', from_id: fromId, to: 'friend@gmail.com', subject: 'x', body: 'y' })).status, 403, 'taken back');
+        site.db("DELETE FROM mail_queue WHERE kind = 'user'");
         await wm(admin, { action: 'create_address', local: 'capo', username: 'wm_admin' });
         const adminFrom = (await admin.get('/api/webmail.php?action=boot')).json.addresses[0].id;
         const r = await wm(admin, { action: 'send', from_id: adminFrom, to: 'someone@gmail.com', subject: 'Hi\r\nBcc: x@y.z', body: 'hello out there' });
