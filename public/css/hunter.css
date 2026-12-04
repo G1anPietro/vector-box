@@ -1,0 +1,31 @@
+/* hunter.css: admin page listing hardware-hunter finds as cards */
+.hu { max-width: 1100px; margin: 0 auto; padding: 0 16px 48px; }
+.hu-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 14px; }
+.hu-head h1 { margin: 0; }
+.hu-updated { color: #9a94a8; font-size: .95rem; }
+.hu-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.hu-tab { background: #221f2b; color: #d8d3e4; border: 1px solid #3a3546; border-radius: 999px; padding: 7px 14px; font: inherit; cursor: pointer; }
+.hu-tab[aria-selected="true"] { background: #f0c24b; color: #16141c; border-color: #f0c24b; font-weight: 700; }
+.hu-tab .n { opacity: .75; margin-left: 6px; font-size: .85em; }
+.hu-bar { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; margin-bottom: 16px; }
+.hu-bar input, .hu-bar select { background: #1d1a25; color: #e9e5f2; border: 1px solid #3a3546; border-radius: 10px; padding: 9px 12px; font: inherit; min-width: 0; }
+.hu-seg { display: inline-flex; border: 1px solid #3a3546; border-radius: 10px; overflow: hidden; }
+.hu-seg button { background: #1d1a25; color: #bdb6cc; border: 0; padding: 9px 12px; font: inherit; cursor: pointer; }
+.hu-seg button[aria-pressed="true"] { background: #3a3546; color: #fff; }
+.hu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.hu-card { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: start; padding: 14px; background: #1d1a25; border: 1px solid #2e2a38; border-radius: 14px; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
+.hu-card:hover, .hu-card:focus-visible { border-color: #f0c24b; transform: translateY(-1px); outline: none; }
+.hu-card.is-new { border-color: #3e7d5a; }
+.hu-price { grid-row: span 2; min-width: 64px; text-align: center; padding: 8px 6px; border-radius: 10px; background: #26222f; font-weight: 800; font-size: 1.25rem; color: #f0c24b; line-height: 1.1; }
+.hu-price small { display: block; font-size: .7rem; font-weight: 400; color: #9a94a8; }
+.hu-title { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.hu-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: #9a94a8; font-size: .85rem; }
+.hu-badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .75rem; line-height: 1.6; border: 1px solid #3a3546; color: #d8d3e4; white-space: nowrap; }
+.hu-badge.new { border-color: #3e7d5a; color: #7fe0a6; }
+.hu-badge.src { text-transform: capitalize; }
+.hu-empty { color: #9a94a8; padding: 30px 0; text-align: center; }
+@media (max-width: 560px) {
+  .hu-bar { grid-template-columns: 1fr 1fr; }
+  .hu-bar input { grid-column: 1 / -1; }
+  .hu-grid { grid-template-columns: 1fr; }
+}

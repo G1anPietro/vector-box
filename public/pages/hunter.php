@@ -10,7 +10,7 @@ if (!sessionIsAdmin()) {
     exit('Admin only.');
 }
 header('X-Robots-Tag: noindex');
-$v = max(filemtime(__DIR__ . '/../js/hunter.js'), filemtime(__DIR__ . '/../css/admin_users.css'), filemtime(__DIR__ . '/../js/csrf.js'));
+$v = max(filemtime(__DIR__ . '/../js/hunter.js'), filemtime(__DIR__ . '/../css/admin_users.css'), filemtime(__DIR__ . '/../css/hunter.css'), filemtime(__DIR__ . '/../js/csrf.js'));
 
 // File: HUNTER_RESULTS, else data/hunter/results.json. A bare array or {"listings": [...]} are both fine.
 $file = envValue('HUNTER_RESULTS') ?: dirname(__DIR__, 2) . '/data/hunter/results.json';
@@ -37,7 +37,7 @@ $data = ['rows' => $rows, 'mtime' => $mtime, 'now' => time(), 'i18n' => [
     'tabs' => [tt('Boards / Mini PC / Laptops', 'Schede / Mini PC / Laptop'), tt('Components', 'Componenti')],
     'open' => tt('Open', 'Apri'),
     'all' => tt('All sources', 'Tutte le fonti'),
-    'cols' => [tt('Source', 'Fonte'), tt('Title', 'Titolo'), tt('Price', 'Prezzo'), tt('Place', 'Luogo'), tt('First seen', 'Visto il'), 'DDR4', ''],
+    'sort' => [tt('Newest', 'Più recenti'), tt('Cheapest', 'Prezzo')],
 ]];
 $json = json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE);
 ?>
@@ -52,6 +52,7 @@ $json = json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HE
     <script src="../js/csrf.js?v=<?= $v ?>"></script>
     <link rel="stylesheet" href="../css/giochi.css?v=4">
     <link rel="stylesheet" href="../css/admin_users.css?v=<?= $v ?>">
+    <link rel="stylesheet" href="../css/hunter.css?v=<?= $v ?>">
     <script src="../js/hunter.js?v=<?= $v ?>" defer></script>
 </head>
 <body>
@@ -59,16 +60,15 @@ $json = json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HE
         <a class="home" href="../index.php">vector-box</a>
         <nav class="au-nav"><a href="admin_users.php" class="lang au-wide"><?= tt('Users', 'Utenti') ?></a></nav>
     </header>
-    <h1 class="au-title">Hunter</h1>
-    <main class="au">
-        <p id="hu-updated" class="term-muted"></p>
-        <div id="hu-tabs" class="au-search" role="tablist"></div>
-        <form id="hu-bar" class="au-search" onsubmit="return false">
-            <input id="hu-q" type="search" placeholder="<?= tt('Filter', 'Filtra') ?>" aria-label="<?= tt('Filter', 'Filtra') ?>" autocomplete="off">
-            <select id="hu-src" class="nav-btn" aria-label="<?= tt('Source', 'Fonte') ?>"></select>
-            <button type="button" id="hu-sort" class="nav-btn" aria-pressed="false"></button>
+    <main class="hu">
+        <div class="hu-head"><h1>Hunter</h1><span id="hu-updated" class="hu-updated"></span></div>
+        <div id="hu-tabs" class="hu-tabs" role="tablist"></div>
+        <form id="hu-bar" class="hu-bar" onsubmit="return false">
+            <input id="hu-q" type="search" placeholder="<?= tt('Filter: ryzen, 16gb, Milano…', 'Filtra: ryzen, 16gb, Milano…') ?>" aria-label="<?= tt('Filter', 'Filtra') ?>" autocomplete="off">
+            <select id="hu-src" aria-label="<?= tt('Source', 'Fonte') ?>"></select>
+            <div id="hu-sort" class="hu-seg" role="group" aria-label="<?= tt('Sort', 'Ordina') ?>"></div>
         </form>
-        <div id="hu-list" class="au-list" aria-live="polite"></div>
+        <div id="hu-list" class="hu-grid" aria-live="polite"></div>
         <script id="hu-data" type="application/json"><?= $json ?></script>
     </main>
 </body>
