@@ -10,8 +10,13 @@
 .hu-bar { display: grid; grid-template-columns: 1fr auto auto auto; gap: 8px; margin-bottom: 16px; }
 .hu-item { position: relative; }
 .hu-item .hu-card { height: 100%; box-sizing: border-box; padding-right: 40px; }
-.hu-hide { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid #3a3546; background: #221f2b; color: #9a94a8; cursor: pointer; font-size: .8rem; line-height: 1; }
-.hu-hide:hover, .hu-hide:focus-visible { color: #ff8a8a; border-color: #ff8a8a; outline: none; }
+.hu-acts { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 6px; }
+.hu-act { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #3a3546; background: #221f2b; color: #9a94a8; cursor: pointer; font-size: .85rem; line-height: 1; padding: 0; }
+.hu-act.hide:hover, .hu-act.hide:focus-visible { color: #ff8a8a; border-color: #ff8a8a; outline: none; }
+.hu-act.save:hover, .hu-act.save:focus-visible, .hu-act.save.on { color: #f0c24b; border-color: #f0c24b; outline: none; }
+.hu-act.restore:hover, .hu-act.restore:focus-visible { color: #7fe0a6; border-color: #7fe0a6; outline: none; }
+.hu-card.is-gone { opacity: .6; }
+.hu-badge.gone { border-color: #8a4a4a; color: #ff9a9a; }
 .hu-undo { display: flex; align-items: center; justify-content: center; gap: 10px; color: #9a94a8; border-style: dashed; }
 .hu-undo button { background: none; border: 1px solid #3a3546; color: #f0c24b; border-radius: 8px; padding: 4px 10px; font: inherit; cursor: pointer; }
 .hu-card.is-auction { border-color: #7a5bd1; }

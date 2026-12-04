@@ -25,22 +25,30 @@ if (is_readable($file) && ($raw = @file_get_contents($file)) !== false) {
             $o = [];
             foreach (['source', 'title', 'currency', 'url', 'location', 'first_seen', 'ddr4_flag', 'query', 'category', 'sale', 'ends'] as $k) $o[$k] = isset($r[$k]) && is_scalar($r[$k]) ? (string)$r[$k] : '';
             $o['price'] = isset($r['price']) && is_numeric($r['price']) ? (float)$r['price'] : null;
+            $o['gone'] = !empty($r['gone']);
             $rows[] = $o;
         }
         $mtime = (int)@filemtime($file);
     }
 }
-// Listings the admin threw away (api/hunter_hide.php) stay out.
-$hidden = json_decode((string)@file_get_contents(dirname($file) . '/hidden.json'), true);
-if (is_array($hidden) && $hidden) {
-    $hidden = array_flip(array_filter($hidden, 'is_string'));
-    $rows = array_values(array_filter($rows, fn($r) => !isset($hidden[$r['url']])));
-}
+// The admin's lists (api/hunter_hide.php): thrown away and saved. Each listing gets both flags.
+$urlList = function (string $name) use ($file): array {
+    $l = json_decode((string)@file_get_contents(dirname($file) . "/$name.json"), true);
+    return is_array($l) ? array_flip(array_filter($l, 'is_string')) : [];
+};
+$hiddenSet = $urlList('hidden');
+$savedSet = $urlList('saved');
+foreach ($rows as &$r) { $r['hidden'] = isset($hiddenSet[$r['url']]); $r['saved'] = isset($savedSet[$r['url']]); }
+unset($r);
 $data = ['rows' => $rows, 'mtime' => $mtime, 'now' => time(), 'i18n' => [
     'empty' => tt('No data yet', 'Nessun dato ancora'),
     'updated' => tt('Updated', 'Aggiornato'),
     'new' => tt('New', 'Nuovo'),
-    'tabs' => [tt('Boards / Mini PC / Laptops', 'Schede / Mini PC / Laptop'), tt('Components', 'Componenti')],
+    'tabs' => [tt('Boards / Mini PC / Laptops', 'Schede / Mini PC / Laptop'), tt('Components', 'Componenti'), '★ ' . tt('Saved', 'Salvati'), tt('Removed', 'Eliminati')],
+    'save' => tt('Save', 'Salva'),
+    'unsave' => tt('Remove from saved', 'Togli dai salvati'),
+    'restore' => tt('Put back', 'Ripristina'),
+    'sold' => tt('No longer available', 'Non più disponibile'),
     'open' => tt('Open', 'Apri'),
     'all' => tt('All sources', 'Tutte le fonti'),
     'sort' => [tt('Newest', 'Più recenti'), tt('Cheapest', 'Prezzo')],

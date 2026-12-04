@@ -54,8 +54,16 @@ test.describe('admin: hunter page', () => {
         assert.equal((await admin.post('/api/hunter_hide.php', { url: 'javascript:alert(1)' })).status, 400);
         assert.equal((await admin.post('/api/hunter_hide.php', { url })).status, 200);
         assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'hidden.json'), 'utf8')), [url]);
-        assert.ok(!(await (await page(admin)).text()).includes('keep-out'), 'hidden listing not on the page');
+        const flags = async () => {
+            const html = await (await page(admin)).text();
+            const json = html.match(/<script id="hu-data" type="application\/json">(.*?)<\/script>/s)[1];
+            return JSON.parse(json).rows.find((r) => r.url === url);
+        };
+        assert.equal((await flags()).hidden, true, 'removed listing is flagged for the Removed tab');
         assert.equal((await admin.post('/api/hunter_hide.php', { url, hide: false })).status, 200);
-        assert.ok((await (await page(admin)).text()).includes('keep-out'), 'undo shows it again');
+        assert.equal((await flags()).hidden, false, 'undo puts it back');
+        assert.equal((await admin.post('/api/hunter_hide.php', { url, list: 'saved', on: true })).status, 200);
+        assert.equal((await flags()).saved, true, 'saved flag');
+        assert.equal((await admin.post('/api/hunter_hide.php', { url, list: 'nope' })).status, 400);
     });
 });
