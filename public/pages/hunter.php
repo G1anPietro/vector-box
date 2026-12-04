@@ -23,12 +23,18 @@ if (is_readable($file) && ($raw = @file_get_contents($file)) !== false) {
         foreach ($j as $r) {
             if (!is_array($r)) continue;
             $o = [];
-            foreach (['source', 'title', 'currency', 'url', 'location', 'first_seen', 'ddr4_flag', 'query', 'category'] as $k) $o[$k] = isset($r[$k]) && is_scalar($r[$k]) ? (string)$r[$k] : '';
+            foreach (['source', 'title', 'currency', 'url', 'location', 'first_seen', 'ddr4_flag', 'query', 'category', 'sale', 'ends'] as $k) $o[$k] = isset($r[$k]) && is_scalar($r[$k]) ? (string)$r[$k] : '';
             $o['price'] = isset($r['price']) && is_numeric($r['price']) ? (float)$r['price'] : null;
             $rows[] = $o;
         }
         $mtime = (int)@filemtime($file);
     }
+}
+// Listings the admin threw away (api/hunter_hide.php) stay out.
+$hidden = json_decode((string)@file_get_contents(dirname($file) . '/hidden.json'), true);
+if (is_array($hidden) && $hidden) {
+    $hidden = array_flip(array_filter($hidden, 'is_string'));
+    $rows = array_values(array_filter($rows, fn($r) => !isset($hidden[$r['url']])));
 }
 $data = ['rows' => $rows, 'mtime' => $mtime, 'now' => time(), 'i18n' => [
     'empty' => tt('No data yet', 'Nessun dato ancora'),
@@ -38,6 +44,12 @@ $data = ['rows' => $rows, 'mtime' => $mtime, 'now' => time(), 'i18n' => [
     'open' => tt('Open', 'Apri'),
     'all' => tt('All sources', 'Tutte le fonti'),
     'sort' => [tt('Newest', 'Più recenti'), tt('Cheapest', 'Prezzo')],
+    'sale' => [tt('Sales and auctions', 'Vendite e aste'), tt('Sales only', 'Solo vendite'), tt('Auctions only', 'Solo aste')],
+    'auction' => tt('Auction', 'Asta'),
+    'ends' => tt('ends', 'finisce'),
+    'hide' => tt('Hide for good', 'Nascondi per sempre'),
+    'hidden' => tt('Hidden.', 'Nascosto.'),
+    'undo' => tt('Undo', 'Annulla'),
 ]];
 $json = json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE);
 ?>
@@ -66,6 +78,7 @@ $json = json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HE
         <form id="hu-bar" class="hu-bar" onsubmit="return false">
             <input id="hu-q" type="search" placeholder="<?= tt('Filter: ryzen, 16gb, Milano…', 'Filtra: ryzen, 16gb, Milano…') ?>" aria-label="<?= tt('Filter', 'Filtra') ?>" autocomplete="off">
             <select id="hu-src" aria-label="<?= tt('Source', 'Fonte') ?>"></select>
+            <select id="hu-sale" aria-label="<?= tt('Sale type', 'Tipo di vendita') ?>"></select>
             <div id="hu-sort" class="hu-seg" role="group" aria-label="<?= tt('Sort', 'Ordina') ?>"></div>
         </form>
         <div id="hu-list" class="hu-grid" aria-live="polite"></div>

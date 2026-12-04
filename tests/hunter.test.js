@@ -40,4 +40,22 @@ test.describe('admin: hunter page', () => {
         fs.writeFileSync(path.join(dir, 'results.json'), '{broken');
         assert.match(await (await page(admin)).text(), /"rows":\[\]/, 'invalid file = empty state');
     });
+
+    test('hide: admin + CSRF only, hidden listing leaves the page, undo brings it back', async () => {
+        const dir = path.join(site.root, 'data', 'hunter');
+        fs.mkdirSync(dir, { recursive: true });
+        const url = 'https://example.org/keep-out';
+        fs.writeFileSync(path.join(dir, 'results.json'), JSON.stringify([
+            { source: 'subito', title: 'Mini PC test', price: 50, currency: 'EUR', url, first_seen: new Date().toISOString(), category: 'minipc', sale: 'fixed' },
+        ]));
+        assert.equal((await ada.post('/api/hunter_hide.php', { url })).status, 403, 'non-admin refused');
+        const noCsrf = await fetch(`${site.base}/api/hunter_hide.php`, { method: 'POST', headers: { Cookie: admin.cookieHeader(), 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+        assert.equal(noCsrf.status, 403, 'CSRF required');
+        assert.equal((await admin.post('/api/hunter_hide.php', { url: 'javascript:alert(1)' })).status, 400);
+        assert.equal((await admin.post('/api/hunter_hide.php', { url })).status, 200);
+        assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'hidden.json'), 'utf8')), [url]);
+        assert.ok(!(await (await page(admin)).text()).includes('keep-out'), 'hidden listing not on the page');
+        assert.equal((await admin.post('/api/hunter_hide.php', { url, hide: false })).status, 200);
+        assert.ok((await (await page(admin)).text()).includes('keep-out'), 'undo shows it again');
+    });
 });

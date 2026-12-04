@@ -3,7 +3,8 @@
     const D = JSON.parse(document.getElementById('hu-data').textContent);
     const T = D.i18n;
     const $ = (id) => document.getElementById(id);
-    const list = $('hu-list'), q = $('hu-q'), src = $('hu-src'), tabs = $('hu-tabs'), seg = $('hu-sort');
+    const list = $('hu-list'), q = $('hu-q'), src = $('hu-src'), sale = $('hu-sale'), tabs = $('hu-tabs'), seg = $('hu-sort');
+    const isAuction = (r) => r.sale === 'auction';
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
     // Older files have no category: fall back to a title guess.
     const COMP = /\b(ram|sodimm|so-dimm|ssd|nvme|hdd|caricatore|alimentatore|batteria|tastiera|display|schermo|ventola|dissipatore)\b/i;
@@ -23,6 +24,7 @@
     const opt = (v, t) => { const o = el('option', '', t); o.value = v; src.appendChild(o); };
     opt('', T.all);
     [...new Set(D.rows.map((r) => r.source).filter(Boolean))].sort().forEach((s) => opt(s, s));
+    ['', 'fixed', 'auction'].forEach((v, i) => { const o = el('option', '', T.sale[i]); o.value = v; sale.appendChild(o); });
 
     const counts = [D.rows.filter((r) => !isComp(r)).length, D.rows.filter(isComp).length];
     T.tabs.forEach((t, i) => {
@@ -41,10 +43,29 @@
         [...seg.children].forEach((b, i) => b.setAttribute('aria-pressed', (i === 1) === byPrice));
     };
 
+    const hidden = new Set();
+    const setHidden = (url, hide) => fetch('../api/hunter_hide.php', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url, hide }),
+    }).then((r) => { if (!r.ok) throw new Error(r.status); });
+
+    function hideCard(r, box) {
+        hidden.add(r.url);
+        setHidden(r.url, true).catch(() => { hidden.delete(r.url); render(); });
+        const note = el('div', 'hu-card hu-undo', T.hidden + ' ');
+        const undo = el('button', '', T.undo); undo.type = 'button';
+        undo.addEventListener('click', () => { hidden.delete(r.url); setHidden(r.url, false).finally(render); });
+        note.appendChild(undo);
+        box.replaceWith(note);
+    }
+
     function card(r) {
         const href = safeHref(r.url);
+        const box = el('div', 'hu-item');
         const c = el(href ? 'a' : 'div', 'hu-card');
         if (href) { c.href = href; c.target = '_blank'; c.rel = 'noopener noreferrer nofollow'; }
+        const x = el('button', 'hu-hide', '✕'); x.type = 'button'; x.title = T.hide; x.setAttribute('aria-label', T.hide);
+        x.addEventListener('click', () => hideCard(r, box));
+        box.append(c, x);
         const fresh = ts(r) && Date.now() - ts(r) < 7200e3;
         if (fresh) c.classList.add('is-new');
         const p = el('div', 'hu-price', r.price === null ? '?' : (Number.isInteger(r.price) ? r.price : r.price.toFixed(2)) + (r.currency === 'EUR' || !r.currency ? ' €' : ''));
@@ -53,22 +74,29 @@
         c.appendChild(el('div', 'hu-title', r.title));
         const m = el('div', 'hu-meta');
         if (fresh) m.appendChild(el('span', 'hu-badge new', T.new));
+        if (isAuction(r)) {
+            c.classList.add('is-auction');
+            const end = Date.parse(r.ends);
+            m.appendChild(el('span', 'hu-badge auction', T.auction + (end ? ' · ' + T.ends + ' ' + rtf.format(Math.round((end - Date.now()) / 3600e3), 'hour') : '')));
+        }
         if (r.source) m.appendChild(el('span', 'hu-badge src', r.source));
         if (r.ddr4_flag && r.ddr4_flag !== 'yes') m.appendChild(el('span', 'hu-badge', 'DDR4 ' + r.ddr4_flag));
         const bits = [r.location, ts(r) ? ago(ts(r)) : ''].filter(Boolean).join(' · ');
         if (bits) m.appendChild(el('span', '', bits));
         c.appendChild(m);
-        return c;
+        return box;
     }
 
     function render() {
         const needle = q.value.trim().toLowerCase();
-        const rows = D.rows.filter((r) => isComp(r) === (tab === 1) && (!src.value || r.source === src.value)
+        const rows = D.rows.filter((r) => !hidden.has(r.url) && isComp(r) === (tab === 1) && (!src.value || r.source === src.value)
+            && (!sale.value || (sale.value === 'auction') === isAuction(r))
             && (!needle || (r.title + ' ' + r.location + ' ' + r.query).toLowerCase().includes(needle)));
         rows.sort(byPrice ? (a, b) => (a.price ?? Infinity) - (b.price ?? Infinity) : (a, b) => ts(b) - ts(a));
         list.replaceChildren(...(rows.length ? rows.map(card) : [el('p', 'hu-empty', T.empty)]));
     }
     q.addEventListener('input', render);
     src.addEventListener('change', render);
+    sale.addEventListener('change', render);
     paint(); render();
 })();
