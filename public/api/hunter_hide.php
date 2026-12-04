@@ -1,16 +1,18 @@
 <?php
-// public/api/hunter_hide.php — admin: hide or save a hardware-hunter listing.
-//   POST {url, list: "hidden"|"saved", on: true|false}  admin + CSRF  -> {ok, count}
+// public/api/hunter_hide.php — hide or save a hardware-hunter listing, in the caller's own lists (helpers: hunterListFile).
+//   POST {url, list: "hidden"|"saved", on: true|false}  CSRF + hunter permission (admin or can_use_hunter)  -> {ok, count}
 //   (old form {url, hide: bool} still works and means list "hidden")
-// The lists live in hidden.json / saved.json next to results.json; hunter.py reads them too
-// (no notifications for hidden ones, saved ones stay on the page even when sold).
+// The admin's lists live next to results.json (hunter.py skips alerts for hidden ones); others in users/<id>/.
+// hunter.py keeps anyone's saved listings in results.json even when sold.
 require_once __DIR__ . '/database.php';
 
 initSession();
 header('Content-Type: application/json');
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') jsonResponse(['error' => 'POST only'], 405);
 requireCsrf();
-requireAdmin();
+$isAdmin = sessionIsAdmin();
+$uid = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
+if (!userCanUseHunter(getDbConnection(), $uid, $isAdmin)) jsonResponse(['error' => 'forbidden'], 403);
 
 try {
     $in = readJsonBody() ?: [];
@@ -19,8 +21,7 @@ try {
     $list = $in['list'] ?? 'hidden';
     if (!in_array($list, ['hidden', 'saved'], true)) jsonResponse(['error' => 'bad list'], 400);
     $on = array_key_exists('on', $in) ? $in['on'] !== false : ($in['hide'] ?? true) !== false;
-    $results = envValue('HUNTER_RESULTS') ?: dirname(__DIR__, 2) . '/data/hunter/results.json';
-    $file = dirname($results) . '/' . $list . '.json';
+    $file = hunterListFile($list, $uid, $isAdmin);
     if (!is_dir(dirname($file))) @mkdir(dirname($file), 0770, true);
     $fh = fopen($file, 'c+');
     if (!$fh) throw new RuntimeException("cannot open $list.json");

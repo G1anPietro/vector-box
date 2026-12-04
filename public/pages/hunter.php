@@ -5,8 +5,9 @@ require_once __DIR__ . '/../api/database.php';
 
 initSession();
 $isAdmin = sessionIsAdmin();
-// admin, or accounts allowed in the users panel (can_use_hunter); only the admin hides and saves (the lists are shared)
-if (!userCanUseHunter(getDbConnection(), isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null, $isAdmin)) {
+// admin, or accounts allowed in the users panel (can_use_hunter); each one hides and saves in their own lists
+$uid = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
+if (!userCanUseHunter(getDbConnection(), $uid, $isAdmin)) {
     http_response_code(403);
     header('X-Robots-Tag: noindex');
     exit('Not allowed.');
@@ -33,21 +34,20 @@ if (is_readable($file) && ($raw = @file_get_contents($file)) !== false) {
         $mtime = (int)@filemtime($file);
     }
 }
-// The admin's lists (api/hunter_hide.php): thrown away and saved. Each listing gets both flags.
-$urlList = function (string $name) use ($file): array {
-    $l = json_decode((string)@file_get_contents(dirname($file) . "/$name.json"), true);
+// This person's lists (api/hunter_hide.php): thrown away and saved. Each listing gets both flags.
+$urlList = function (string $name) use ($uid, $isAdmin): array {
+    $l = json_decode((string)@file_get_contents(hunterListFile($name, $uid, $isAdmin)), true);
     return is_array($l) ? array_flip(array_filter($l, 'is_string')) : [];
 };
 $hiddenSet = $urlList('hidden');
 $savedSet = $urlList('saved');
 foreach ($rows as &$r) { $r['hidden'] = isset($hiddenSet[$r['url']]); $r['saved'] = isset($savedSet[$r['url']]); }
 unset($r);
-if (!$isAdmin) $rows = array_values(array_filter($rows, fn($r) => !$r['hidden']));
-$data = ['rows' => $rows, 'canEdit' => $isAdmin, 'mtime' => $mtime, 'now' => time(), 'i18n' => [
+$data = ['rows' => $rows, 'mtime' => $mtime, 'now' => time(), 'i18n' => [
     'empty' => tt('No data yet', 'Nessun dato ancora'),
     'updated' => tt('Updated', 'Aggiornato'),
     'new' => tt('New', 'Nuovo'),
-    'tabs' => [tt('Boards / Mini PC / Laptops', 'Schede / Mini PC / Laptop'), tt('Components', 'Componenti'), '★ ' . tt('Saved', 'Salvati'), ...($isAdmin ? [tt('Removed', 'Eliminati')] : [])],
+    'tabs' => [tt('Boards / Mini PC / Laptops', 'Schede / Mini PC / Laptop'), tt('Components', 'Componenti'), '★ ' . tt('Saved', 'Salvati'), tt('Removed', 'Eliminati')],
     'save' => tt('Save', 'Salva'),
     'unsave' => tt('Remove from saved', 'Togli dai salvati'),
     'restore' => tt('Put back', 'Ripristina'),

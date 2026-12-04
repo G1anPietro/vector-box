@@ -70,8 +70,7 @@
             acts.appendChild(iconBtn('save' + (r.saved ? ' on' : ''), r.saved ? '★' : '☆', r.saved ? T.unsave : T.save, () => toggle(r, 'saved', !r.saved)));
             acts.appendChild(iconBtn('hide', '✕', T.hide, () => toggle(r, 'hidden', true)));
         }
-        box.appendChild(c);
-        if (D.canEdit) box.appendChild(acts);
+        box.append(c, acts);
         if (r.gone) c.classList.add('is-gone');
         const fresh = ts(r) && Date.now() - ts(r) < 7200e3;
         if (fresh) c.classList.add('is-new');

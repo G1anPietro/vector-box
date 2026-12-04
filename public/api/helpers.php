@@ -650,6 +650,15 @@ function userCanUseHunter(PDO $db, ?int $userId, bool $isAdmin): bool {
     return (int)$stmt->fetchColumn() === 1;
 }
 
+/**
+ * A hunter list (hidden|saved) of one person. The admin's lists sit next to results.json (hunter.py reads them for the
+ * ntfy alerts); everyone else gets their own users/<id>/ folder, so what one person hides or saves never touches another.
+ */
+function hunterListFile(string $list, ?int $userId, bool $isAdmin): string {
+    $dir = dirname(envValue('HUNTER_RESULTS') ?: dirname(__DIR__, 2) . '/data/hunter/results.json');
+    return ($isAdmin ? $dir : $dir . '/users/' . (int)$userId) . '/' . $list . '.json';
+}
+
 /** mbstring is optional on some hosts: fall back to byte functions. */
 function textLength(string $s): int {
     return function_exists('mb_strlen') ? mb_strlen($s) : strlen($s);
