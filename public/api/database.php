@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 74;
+const DB_SCHEMA_VERSION = 75;
 
 /**
  * Session bootstrap.
@@ -692,6 +692,11 @@ function migrateV73(PDO $db): void {
         state TEXT NOT NULL,
         updated_at INTEGER NOT NULL
     )");
+}
+
+function migrateV75(PDO $db): void {
+    // the hardware-hunter page (pages/hunter.php): admin, plus the people the admin allows (accounts.can_use_hunter)
+    addColumnIfMissing($db, 'accounts', 'can_use_hunter', 'INTEGER NOT NULL DEFAULT 0');
 }
 
 function migrateV74(PDO $db): void {
@@ -1616,6 +1621,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 74) {
             migrateV74($db);
+        }
+        if ($current < 75) {
+            migrateV75($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

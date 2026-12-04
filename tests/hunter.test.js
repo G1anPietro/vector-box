@@ -66,4 +66,28 @@ test.describe('admin: hunter page', () => {
         assert.equal((await flags()).saved, true, 'saved flag');
         assert.equal((await admin.post('/api/hunter_hide.php', { url, list: 'nope' })).status, 400);
     });
+
+    test('allowed user: sees page + home card, read-only, no hidden listings; revoke closes it', async () => {
+        const dir = path.join(site.root, 'data', 'hunter');
+        fs.writeFileSync(path.join(dir, 'results.json'), JSON.stringify([
+            { source: 'subito', title: 'Visible', price: 10, url: 'https://example.org/vis', category: 'minipc' },
+            { source: 'subito', title: 'Gone for good', price: 11, url: 'https://example.org/hid', category: 'minipc' },
+        ]));
+        fs.writeFileSync(path.join(dir, 'hidden.json'), JSON.stringify(['https://example.org/hid']));
+        const home = async () => (await fetch(`${site.base}/index.php`, { headers: { Cookie: ada.cookieHeader() } })).text();
+        assert.ok(!(await home()).includes('pages/hunter.php'), 'no card before the grant');
+        site.db("UPDATE accounts SET can_use_hunter = 1 WHERE username = 'hu_ada'");
+        assert.ok((await home()).includes('pages/hunter.php'), 'card after the grant');
+        const r = await page(ada);
+        assert.equal(r.status, 200);
+        const html = await r.text();
+        const data = JSON.parse(html.match(/<script id="hu-data" type="application\/json">(.*?)<\/script>/s)[1]);
+        assert.equal(data.canEdit, false);
+        assert.deepEqual(data.rows.map((x) => x.title), ['Visible']);
+        assert.equal(data.i18n.tabs.length, 3, 'no Removed tab');
+        assert.ok(!html.includes('admin_users.php'));
+        assert.equal((await ada.post('/api/hunter_hide.php', { url: 'https://example.org/vis' })).status, 403, 'still cannot hide');
+        site.db("UPDATE accounts SET can_use_hunter = 0 WHERE username = 'hu_ada'");
+        assert.equal((await page(ada)).status, 403);
+    });
 });

@@ -24,13 +24,13 @@ test('the home page is the menu: ten cards for everyone, the OS card goes to des
     assert.match(it.text, /<html lang="it"/); assert.match(it.text, /Sistema operativo/); assert.match(it.text, /Appunti di classe/);
 });
 
-test('the cards come in this order: games, book reader*, class notes, Wikipedia, tools, dialect dictionary, desktop, account, news, project, temporary mail, mail*, statistics*  (* only for who may see them)', async () => {
+test('the cards come in this order: games, book reader*, class notes, Wikipedia, tools, dialect dictionary, desktop, account, news, project, temporary mail, mail*, hunter*, statistics*  (* only for who may see them)', async () => {
     const order = (html) => [...html.matchAll(/class="mcard [a-z]+" href="([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(order((await new Client(site).get('/?lang=en')).text),
         ['pages/giochi.php', 'pages/appunti.php', 'pages/wikipedia.php', 'pages/strumenti.php', 'pages/dialetti.php', 'desktop.php', 'pages/login.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php']);
     const admin = await makeAdmin(site, 'order_admin');
     assert.deepEqual(order((await admin.get('/?lang=en')).text),
-        ['pages/giochi.php', 'pages/reader.php', 'pages/appunti.php', 'pages/wikipedia.php', 'pages/strumenti.php', 'pages/dialetti.php', 'desktop.php', 'pages/account.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php', 'pages/mail.php', 'pages/stats.php']);
+        ['pages/giochi.php', 'pages/reader.php', 'pages/appunti.php', 'pages/wikipedia.php', 'pages/strumenti.php', 'pages/dialetti.php', 'desktop.php', 'pages/account.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php', 'pages/mail.php', 'pages/hunter.php', 'pages/stats.php']);
 });
 
 test('"Support vector-box" is a banner under the cards, not a footer link, in both languages', async () => {

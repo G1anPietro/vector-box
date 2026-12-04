@@ -30,6 +30,7 @@
 .mcard.tempmail { border-color: #6b5a2e; } .mcard.tempmail .glyph { color: #f2c66d; }
 .mcard.mail { border-color: #2e5d6b; } .mcard.mail .glyph { color: #6fd6f2; }
 .mcard.books { border-color: #6b5a2e; } .mcard.books .glyph { color: #f2c66d; }
+.mcard.hunter { border-color: #6b5a2e; } .mcard.hunter .glyph { color: #f0c24b; }
 .mcard.stats { border-color: #2e6b6b; } .mcard.stats .glyph { color: #6be0e0; }
 .mcard.toolbox { border-color: #4a5a7a; } .mcard.toolbox .glyph { color: #8fb4ff; }
 .mcard.dialect { border-color: #6b3e2e; } .mcard.dialect .glyph { color: #ffae7a; }

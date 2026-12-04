@@ -1,13 +1,15 @@
 <?php
-// public/pages/hunter.php — what hardware-hunter found (admin only). Reads a JSON file kept outside the web root.
+// public/pages/hunter.php — what hardware-hunter found (admin, and accounts allowed with can_use_hunter). Reads a JSON file kept outside the web root.
 require_once __DIR__ . '/../includes/head.php';
 require_once __DIR__ . '/../api/database.php';
 
 initSession();
-if (!sessionIsAdmin()) {
+$isAdmin = sessionIsAdmin();
+// admin, or accounts allowed in the users panel (can_use_hunter); only the admin hides and saves (the lists are shared)
+if (!userCanUseHunter(getDbConnection(), isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null, $isAdmin)) {
     http_response_code(403);
     header('X-Robots-Tag: noindex');
-    exit('Admin only.');
+    exit('Not allowed.');
 }
 header('X-Robots-Tag: noindex');
 $v = max(filemtime(__DIR__ . '/../js/hunter.js'), filemtime(__DIR__ . '/../css/admin_users.css'), filemtime(__DIR__ . '/../css/hunter.css'), filemtime(__DIR__ . '/../js/csrf.js'));
@@ -40,11 +42,12 @@ $hiddenSet = $urlList('hidden');
 $savedSet = $urlList('saved');
 foreach ($rows as &$r) { $r['hidden'] = isset($hiddenSet[$r['url']]); $r['saved'] = isset($savedSet[$r['url']]); }
 unset($r);
-$data = ['rows' => $rows, 'mtime' => $mtime, 'now' => time(), 'i18n' => [
+if (!$isAdmin) $rows = array_values(array_filter($rows, fn($r) => !$r['hidden']));
+$data = ['rows' => $rows, 'canEdit' => $isAdmin, 'mtime' => $mtime, 'now' => time(), 'i18n' => [
     'empty' => tt('No data yet', 'Nessun dato ancora'),
     'updated' => tt('Updated', 'Aggiornato'),
     'new' => tt('New', 'Nuovo'),
-    'tabs' => [tt('Boards / Mini PC / Laptops', 'Schede / Mini PC / Laptop'), tt('Components', 'Componenti'), '★ ' . tt('Saved', 'Salvati'), tt('Removed', 'Eliminati')],
+    'tabs' => [tt('Boards / Mini PC / Laptops', 'Schede / Mini PC / Laptop'), tt('Components', 'Componenti'), '★ ' . tt('Saved', 'Salvati'), ...($isAdmin ? [tt('Removed', 'Eliminati')] : [])],
     'save' => tt('Save', 'Salva'),
     'unsave' => tt('Remove from saved', 'Togli dai salvati'),
     'restore' => tt('Put back', 'Ripristina'),
@@ -78,7 +81,7 @@ $json = json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HE
 <body>
     <header class="top">
         <a class="home" href="../index.php">vector-box</a>
-        <nav class="au-nav"><a href="admin_users.php" class="lang au-wide"><?= tt('Users', 'Utenti') ?></a></nav>
+        <?php if ($isAdmin): ?><nav class="au-nav"><a href="admin_users.php" class="lang au-wide"><?= tt('Users', 'Utenti') ?></a></nav><?php endif; ?>
     </header>
     <main class="hu">
         <div class="hu-head"><h1>Hunter</h1><span id="hu-updated" class="hu-updated"></span></div>

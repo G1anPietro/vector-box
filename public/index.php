@@ -113,6 +113,12 @@ $CARDS = [
                    'en' => 'Your @talvera.site mailbox: read, write and reply. Only for people who were allowed in.'],
     ],
     [
+        'look' => 'hunter', 'href' => 'pages/hunter.php', 'glyph' => '⌖', 'private' => true, 'show' => $access['hunter'],
+        'name' => ['it' => 'Hunter', 'en' => 'Hunter'],
+        'line' => ['it' => 'Schede, mini PC, laptop e componenti usati a buon prezzo, trovati in automatico.',
+                   'en' => 'Cheap used boards, mini PCs, laptops and parts, found automatically.'],
+    ],
+    [
         'look' => 'stats', 'href' => 'pages/stats.php', 'glyph' => '▥', 'private' => true, 'show' => $access['admin'],
         'name' => ['it' => 'Statistiche', 'en' => 'Statistics'],
         'line' => ['it' => 'Visite al sito e pagine più viste.', 'en' => 'Site visits and most viewed pages.'],
