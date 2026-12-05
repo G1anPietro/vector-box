@@ -6,7 +6,7 @@
 // A wrong or missing answer costs a life (one life by default: you fall through the trapdoor). If everybody is right the
 // SLOWEST right answer falls; if everybody is wrong nobody falls. The last one standing wins.
 // The server judges: the right answer is never sent to a phone before the round is over. Questions come from
-// lib/botola-q.json (Open Trivia DB, CC BY-SA 4.0): [difficulty 0|1|2, [en question, right, 3 wrong], [it ...]].
+// lib/botola-q.json (everyday-knowledge questions written for this site): [difficulty 0|1|2, [en question, right, 3 wrong], [it ...]].
 
 const BOTOLA_MIN_PLAYERS = 2;
 const BOTOLA_REVEAL_SECONDS = 7;

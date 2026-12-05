@@ -95,5 +95,3 @@ button.bo-opt:active { transform: translateY(3px); border-bottom-width: 2px; }
 .bo-row input { flex: 1; min-height: 46px; padding: 0 12px; border-radius: 8px; border: 2px solid var(--desk-line); background: var(--desk-2); color: var(--chalk); font: inherit; }
 .bo-pass { margin: 6px 0 0; text-align: center; color: var(--faded); }
 .bo-pass-name { margin: 0 0 14px; text-align: center; font: 800 clamp(32px, 10vw, 44px)/1.05 var(--type); color: var(--hazard); overflow-wrap: anywhere; text-transform: uppercase; }
-.bo-credit { max-width: 560px; margin: 26px auto calc(30px + env(safe-area-inset-bottom)); padding: 0 16px; text-align: center; font-size: 13px; line-height: 1.5; color: var(--faded); }
-.bo-credit a { color: var(--hazard); }

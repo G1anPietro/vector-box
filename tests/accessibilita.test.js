@@ -49,8 +49,7 @@ test('pages that had no level-one heading now have one (desktop, statistics, lib
     for (const lib of ['jszip.min.js', 'pdf.min.js', 'epub.min.js']) assert.match(reader, new RegExp(`<script defer src="[^"]*${lib.replace('.', '\\.')}`), lib + ' does not block the page');
 });
 
-test('the Botola credit is a footer landmark; the leaderboard and language bar are placed inside main', () => {
-    assert.match(fs.readFileSync(path.join(PUB, 'pages', 'botola.html'), 'utf8'), /<footer class="bo-credit">[\s\S]*<\/footer>/);
+test('the leaderboard and language bar are placed inside main', () => {
     assert.match(fs.readFileSync(path.join(PUB, 'js', 'arcade-scores.js'), 'utf8'), /document\.querySelector\('\.ar-main'\)/);
     assert.match(fs.readFileSync(path.join(PUB, 'js', 'i18n.js'), 'utf8'), /\(doc\.querySelector\('main'\) \|\| doc\.body\)\.appendChild\(host\)/);
 });

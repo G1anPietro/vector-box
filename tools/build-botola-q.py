@@ -2,7 +2,7 @@
 """Builds lib/botola-q.json (the Botola question bank) from two JSON files with the same questions in the same order:
    python3 tools/build-botola-q.py en.json it.json
 Each item of the inputs: [difficulty 0|1|2, question, right answer, 3 wrong answers].
-Output item: [difficulty, [en...], [it...]]. Source of the questions: Open Trivia DB (opentdb.com), CC BY-SA 4.0."""
+Output item: [difficulty, [en...], [it...]]. The questions are written for this site (the old Open Trivia DB bank was replaced)."""
 import json, sys
 en, it = (json.load(open(f)) for f in sys.argv[1:3])
 assert len(en) == len(it), 'the two files must have the same length'
