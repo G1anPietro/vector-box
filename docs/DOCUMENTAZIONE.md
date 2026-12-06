@@ -1,11 +1,12 @@
 # vector-box — documentazione
 
-> Aggiornata al 2026-11-17 (schema del database **v35**, circa 340 test). Mappa del codice: [`ARCHITETTURA.md`](ARCHITETTURA.md). Codice: <https://github.com/G1anPietro/vector-box>
+> Aggiornata al 2026-12-06 (schema del database **v76**, circa 1.200 test in 165 file). Mappa del codice: [`ARCHITETTURA.md`](ARCHITETTURA.md). Codice: <https://github.com/G1anPietro/vector-box>
 
-vector-box è un sito personale in stile desktop cyberpunk: finestre, terminale e barra delle applicazioni nel browser.
-Dentro ci sono una chat con stanze e messaggi privati, un lettore di libri privato, giochi da festa per telefono e giochi
-da soli, e gli **Appunti di classe** (appunti condivisi per classe, riassunti e dispense scritti da un'AI, calendario
-delle verifiche con promemoria). Gira su un piccolo server di casa (Ubuntu, nginx, PHP-FPM, Node.js).
+vector-box è un sito personale: una home a schede e un desktop cyberpunk nel browser (finestre, terminale e barra delle
+applicazioni). Dentro ci sono una chat con stanze e messaggi privati, un lettore di libri privato, giochi da festa per
+telefono e giochi da soli, gli **Appunti di classe** (appunti condivisi per classe, riassunti e dispense scritti da un'AI,
+calendario delle verifiche con promemoria), una pagina di **strumenti**, un dizionario dei dialetti, la mail temporanea,
+la posta personale e una copia offline di Wikipedia. Gira su un piccolo server di casa (Ubuntu, nginx, PHP-FPM, Node.js).
 
 ![Il desktop di vector-box](img/desktop.png)
 
@@ -18,9 +19,16 @@ delle verifiche con promemoria). Gira su un piccolo server di casa (Ubuntu, ngin
 
 # Parte 1 — Guida per chi usa il sito
 
+## La home
+
+La prima pagina (`index.php`) è un menu a schede: Giochi, Appunti di classe, Wikipedia offline, Strumenti, Dizionario dei
+dialetti, Sistema operativo (il desktop), Account, Novità, Il progetto, Mail temporanea. Chi ha il permesso vede anche
+Lettore di libri, Posta, Hunter e (solo l'admin) Statistiche. In fondo: privacy, come funziona, chi siamo, contatti,
+sicurezza e **Sotto il cofano** (`pages/cofano.php`: la strada di una richiesta con i tempi veri).
+
 ## Il desktop
 
-La home è un desktop: ogni funzione è una **finestra** che si apre dalla barra in basso, si trascina, si riduce, si
+Il desktop (`desktop.php`, scheda "Sistema operativo" della home): ogni funzione è una **finestra** che si apre dalla barra in basso, si trascina, si riduce, si
 ingrandisce e si chiude. Il **MENU** in alto a destra porta alle altre pagine (Giochi, Supporta, accesso, impostazioni
 dell'account) e ai temi grafici. Nel menu: **interruttore del Matrix** (sfondo a pioggia; si può spegnere, anche con `matrix off` dal terminale), scanlines
 (effetto CRT, solo qui, sopra tutto lo schermo) e il **tema**. Niente più modalità "night" né "high contrast". Il tema predefinito è il **monocromatico**.
@@ -42,6 +50,9 @@ nero) restano nel browser; le etichette sono in inglese come l'index. Nel menu c
 | **DM** | Messaggi privati con gli altri utenti registrati. |
 | **READER** | La biblioteca (solo per gli account autorizzati). |
 
+**Modalità 1999**: dall'interruttore nel menu o con il comando `1999` il desktop si mostra come in un browser del 1999
+(finestre grigie, contatore di visite, schermata di connessione con il suono del modem); la scelta resta nel browser.
+
 **Sul telefono** si vede un'app alla volta, e si cambia con la barra di schede in basso (scorre di lato). Mentre la tastiera
 è aperta la barra si nasconde, poi torna.
 
@@ -52,8 +63,12 @@ nero) restano nel browser; le etichette sono in inglese come l'index. Nel menu c
 - **Senza account** puoi leggere la chat, scrivere come ospite (`guest_` più 8 caratteri), usare il terminale e giocare
   ai giochi da festa.
 - **Con un account** (MENU → LOGIN / REGISTER; password di almeno 8 caratteri) hai il tuo nome in chat, i messaggi
-  privati, il poker con la classifica e il tema grafico che resta.
-- La **biblioteca** e il **curriculum** si vedono solo se l'admin ti dà il permesso (`/grantbook`, `/grantcv`).
+  privati, il poker con la classifica, i record dei giochi da soli e le classifiche, e il tema grafico che resta.
+- **Accesso:** con la password o con una **passkey** (impronta, volto, PIN o chiave di sicurezza, da aggiungere nella pagina
+  Account). L'admin ha anche l'accesso in due passaggi (TOTP). Password dimenticata: link via e-mail se l'indirizzo è
+  confermato (`pages/password_reset.php`). Nella pagina Account c'è anche **dove hai fatto l'accesso** (i browser aperti).
+- La **biblioteca**, il **curriculum**, la **posta personale** (e la posta verso indirizzi esterni) e **Hunter** si vedono
+  solo se l'admin ti dà il permesso (`/grantbook`, `/grantcv` dal terminale; gli altri dal pannello delle persone).
 - Per registrarti confermi di aver letto la pagina privacy e di avere almeno 14 anni (o il consenso di un genitore).
   I nomi sono unici anche cambiando maiuscole e minuscole; i nomi che sembrano dello staff sono riservati.
 - Nella pagina **Account**: biografia, tema, cambio password, **indirizzo e-mail facoltativo** (vale dopo il clic sul
@@ -120,7 +135,37 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano e ing
 - **Poker**: pagina `pages/poker.php` (nella pagina Giochi): Texas Hold'em a fiches finte, fino a 4 al tavolo; stanze pubbliche o private con codice, bot che riempiono i posti e si ritirano quando entrano persone, classifica (solo account).
   La mano migliore è scelta davvero (le cinque carte migliori su sette, kicker, scala minima A-2-3-4-5, piatto diviso
   in caso di parità); chi esce a metà mano passa il turno senza bloccare il tavolo.
-- In arrivo (non ancora in questo ramo): **Tetris** e il roguelike **Il Dungeon del Server**.
+- **Altri giochi da festa** (stanze con codice, un telefono a testa o uno da passare, vista LIVE dell'admin): Chi è più
+  probabile che…, Obbligo o verità, Scommessa tra amici, Storia a catena, Undercover, Mimo, La bomba, Parola proibita,
+  Preferiresti…?, **Codenames**, 10 su 10 ma…, Chi è il bugiardo, **Nomi, cose, città**, **Quiz live** (domande scritte da
+  chi ospita, su uno schermo), Indovina cosa, Bingo della lezione, **Botola** (quiz a eliminazione, 961 domande scritte per
+  il sito, facili/medie/difficili, in italiano e inglese; anche da soli), Vero o inventato, Bandiere. Elenco completo e
+  testi in `$GAMES` di `pages/giochi.php`.
+- **Altri giochi da soli:** **Blackjack**, **Tetris**, **Parola del giorno** (serie salvata sull'account), **Il Dungeon del
+  Server** (roguelike, vedi `docs/ROGUELIKE.md`), **Skill check**, **Subnetting rush** (domande IPv4 in 90 secondi, giudicate
+  dal server), **Trova la vulnerabilità** (una riga vulnerabile in un pezzo di codice), **Phishing o no?** (messaggi
+  inventati: veri o truffa?), **Difendi il server**, **Gioco della vita**. Tetris, 2048, Snake, Campo minato e Subnetting
+  rush hanno una classifica Top 10 (`pages/classifiche.php`); i record personali stanno nella sezione Record dell'Account.
+
+## Strumenti
+
+`pages/strumenti.php`: 21 piccoli strumenti, ognuno anche su una pagina sua (`?tool=<id>`): codifica, generatore di
+password, segreto che si autodistrugge (cifrato nel browser, si apre una volta: `pages/segreto.php`), "quanto ci mettono a
+romperla?", JWT, QR, riconoscimento dal ritmo di battitura, JSON, confronto di testi, regex, basi numeriche, date, colori,
+unità, cron, generatore di configurazioni nginx, controllo di dominio, intestazioni e-mail, il viaggio del tuo pacchetto,
+comandi Linux per problema, biglietto da visita. Funzionano nel browser, tranne il controllo di dominio, il segreto e il
+viaggio del pacchetto, che parlano con il server. Per aggiungerne uno: una voce in `$TOOLS`, un file in `js/strumenti/` e
+uno in `css/strumenti/`.
+
+## Altre pagine
+
+- **Dizionario dei dialetti** (`pages/dialetti.php`): parole e modi di dire mandati dagli utenti, con l'audio facoltativo.
+- **Mail temporanea** (`pages/tempmail.php`): indirizzi usa e getta sul dominio del sito, per tutti, senza account.
+- **Posta** (`pages/mail.php`): caselle personali sul dominio del sito per l'admin e chi ha il permesso (guida in `docs/POSTA.md`).
+- **Hunter** (`pages/hunter.php`): gli annunci di hardware trovati dallo script hardware-hunter del proprietario (letti da un
+  file JSON fuori dalla cartella pubblica), con liste salvati/nascosti per persona; admin e chi ha `can_use_hunter`.
+- **Wikipedia offline** (`pages/wikipedia.php`): la copia italiana servita da Kiwix su `/wiki/` (vedi il README).
+- **Novità** (`pages/novita.php`): cosa si sta costruendo, cosa arriva, cosa è nuovo; chi ha un account può proporre idee.
 
 <img src="img/spia-telefono.png" alt="Chi è la spia? sul telefono" width="300"> <img src="img/solitario.png" alt="Il solitario" width="480">
 
@@ -241,12 +286,12 @@ Si scrivono nella finestra TERMINAL. `help <comando>` spiega un comando.
 | Gruppo | Comandi |
 |---|---|
 | **File (finti, solo nel browser)** | `ls`/`dir`, `cd`, `pwd`, `cat`, `nano`, `mkdir`, `touch`, `echo … > file`, `rm`, `find`, `grep` |
-| **Sistema e rete** | `whoami`/`id`, `uptime`, `history`, `ip` (il tuo IP pubblico), `ping`, `traceroute`, `scan`, `nmap`, `status`, `fetch` |
-| **Aspetto** | `theme` (elenco) e `theme <nome>` (monochrome, cyan, matrix, amber, cyberpunk, dracula, synthwave, nord, blood, catppuccin, gruvbox, solarized, tokyonight, rosepine, ocean, forest, sunset, ice), `rice`, `matrix <on|off|colore>`, `cmatrix`, `glitch`, `nuke`, `clear` |
+| **Sistema e rete** | `whoami`/`id`, `uptime`, `history`, `ip` (il tuo IP pubblico), `ping`, `traceroute`, `scan`, `nmap`, `status`, `fetch`, `lang [it\|en]` |
+| **Aspetto** | `theme` (elenco) e `theme <nome>` (monochrome, cyan, matrix, amber, cyberpunk, dracula, synthwave, nord, blood, catppuccin, gruvbox, solarized, tokyonight, rosepine, ocean, forest, sunset, ice), `rice`, `matrix <on|off|colore>`, `cmatrix`, `glitch`, `nuke`, `1999 [on|off]`, `clear` |
 | **Chat** | `rooms`, `join <stanza>`, `create <id> [nome]`, `whois <utente>` |
 | **Finestre e giochi** | `poker …`, `vault`, `tools`, `hack` |
 | **Varie** | `fortune`/`quote`, `ascii <testo>`, `decrypt`, `sudo` |
-| **Solo admin** | `/ban <utente>`, `/timeout <utente> [minuti]`, `/unban <utente>`, `/grantbook`/`/revokebook <utente>` (biblioteca), `/grantcv`/`/revokecv <utente>` (curriculum), `syslog` (log degli errori) |
+| **Solo admin** | `/ban <utente>`, `/timeout <utente> [minuti]`, `/unban <utente>`, `/grantbook`/`/revokebook <utente>` (biblioteca), `/grantcv`/`/revokecv <utente>` (curriculum), `/badge`, `/donor`, `/adsfree` (sostenitori), `syslog` (log degli errori) |
 
 ---
 
@@ -256,16 +301,19 @@ Si scrivono nella finestra TERMINAL. `help <comando>` spiega un comando.
 
 | Parte | Cosa fa |
 |---|---|
-| **Desktop** (`public/index.php`) | Finestre trascinabili; su telefono un'app alla volta (`js/mobile.js`, `css/mobile.css`). |
+| **Home** (`public/index.php`) | Menu a schede; le voci private le decide `includes/home-access.php`. |
+| **Desktop** (`public/desktop.php`) | Finestre trascinabili; su telefono un'app alla volta (`js/mobile.js`, `css/mobile.css`). |
 | **Terminale** | `js/terminal.js`, `js/commands.js`, `js/admin_commands.js`. |
 | **Chat** | Stanze pubbliche, private (solo l'admin scrive) e nascoste (solo l'admin legge). |
 | **Messaggi privati** | `api/dm.php`, `js/dm.js`. Nessuna via di accesso per l'admin nelle API. |
 | **Lettore di libri** | `pages/reader.php`, `js/reader.js` (epub.js e pdf.js da CDN), `api/books.php`. |
-| **Giochi** | Pagine statiche: da festa (`pages/spia.html`, `lupus.html`, `cucu.html`, `nonhomai.html`) con motori lato server per le stanze (`api/spia_lib.php`, `api/lupus_lib.php`, `api/cucu_lib.php`); da soli (`solitario.html`, `minato.html`, `dueamila.html`, `memory.html`, `tris.html`, `snake.html`, `forza4.html`, `impiccato.html`, `simon.html`), ognuno con il suo `js/` e `css/`, senza server. Poker: `api/poker.php`, `js/poker.js`. |
+| **Giochi** | Pagine statiche `pages/<gioco>.html`. Da festa: tutti sulle stanze di `api/spia.php`, con un motore `api/<gioco>_lib.php` per gioco e domande/parole in `lib/<gioco>-q.json`. Da soli: regole nel `js/` del gioco (provate in Node), record nel browser e sull'account (`api/records.php`), classifiche in `api/game_scores.php`; alcuni hanno un endpoint che giudica (`subnet.php`, `vuln.php`, `parola.php`). Poker: `pages/poker.php`, `api/poker.php`, `js/poker.js`. |
 | **Pagine pubbliche** | Giochi, Supporta (`ads.php`), Dona (`dona.php`), Dove vanno i soldi (`soldi.php`), Privacy, Sicurezza (`sicurezza.php`, con `/.well-known/security.txt`), Il progetto, Credits. Curriculum (`resume.php`) privato. |
 | **Account e dati** | `pages/account.php`, `api/account_data.php` (esporta/cancella), `api/retention.php` (cancellazione automatica dei dati vecchi), `js/cookie_consent.js` (annunci di Google solo dopo il consenso). |
 | **Amministrazione** | Persone (`pages/admin_users.php`, `api/admin_users.php`), posta personale @dominio (`pages/mail.php`, `api/webmail.php`, `api/mail_inbound.php`, `js/webmail.js`; guida in `docs/POSTA.md`), newsletter (`pages/newsletter.php`, `api/mail.php`), coda di invio (`api/mailer.php`, `bin/mail-worker.php`), donatori (`api/donors.php`), statistiche di visite e bot (`pages/stats.php`, `api/bots.php`). |
 | **Appunti di classe** | `pages/appunti.php`, `js/appunti.js`; API `api/classi.php`, `api/appunti.php`, `api/notifiche.php`; lavoratore AI `bin/appunti-ai.php` (Gemini, promemoria). |
+| **Strumenti** | `pages/strumenti.php`, `js/strumenti/`, `css/strumenti/`; lato server solo `api/domain_check.php`, `api/segreto.php`, `api/viaggio.php`. |
+| **Altre pagine** | Dialetti (`api/dialetti.php`), mail temporanea (`api/tempmail.php`), Hunter (`pages/hunter.php`, `api/hunter_hide.php`), Novità (`api/news.php`), Sotto il cofano (`api/cofano.php`), classifiche (`pages/classifiche.php`). |
 | **Hub Node** (`server.js`) | Facoltativo: chat in tempo reale con una sola connessione SSE per browser. |
 
 ## 2. Architettura
@@ -302,7 +350,8 @@ Si scrivono nella finestra TERMINAL. `help <comando>` spiega un comando.
 
 ```
 public/            radice del sito (l'unica cartella servita da nginx)
-  index.php        il desktop
+  index.php        il menu della home (e la pagina 404)
+  desktop.php      il desktop
   pages/           pagine: giochi, lettore, appunti, account, privacy, sicurezza, supporta, pannelli admin, giochi statici
   api/             endpoint JSON e librerie condivise (helpers, database, rate limiter, motori dei giochi, visite, posta)
   includes/        head.php (intestazioni di sicurezza, versione, registro visite), ads.php, appunti-top.php
@@ -310,18 +359,20 @@ public/            radice del sito (l'unica cartella servita da nginx)
   errors/          pagine di errore statiche (generate da tools/make-error-pages.py)
   .well-known/     security.txt (come segnalare una vulnerabilità)
 bin/               lavoratori da riga di comando: appunti-ai.php (promemoria, trascrizioni, documenti AI; ogni 5 minuti),
-                   appunti-whisper.php (audio), appunti-demo.php (classe di esempio), mail-worker.php (coda delle e-mail)
-lib/               codice condiviso con i test e con Node
+                   appunti-whisper.php (audio), appunti-demo.php (classe di esempio), mail-worker.php (coda delle e-mail),
+                   attacks-collect.php (riassunto degli attacchi dai log, ogni 10 minuti), seed-test-schema.php (test)
+lib/               codice condiviso con i test e con Node; domande e parole dei giochi (`*-q.json`)
 server.js          hub Node / pannello
 tests/             test automatici (node:test)
-tools/             backup.sh (backup notturno), make-error-pages.py, make-lefty-css.py, whisper-transcribe.py
+tools/             backup.sh (backup notturno), check.sh, make-error-pages.py, make-lefty-css.py, build-botola-q.py,
+                   stamp-assets.php, news.php, password-reset.php, totp-reset.php, geoip-update.php, whisper-transcribe.py, …
 updatesite.sh      aggiornamento del sito sul server
 data/              (non in git) database, sessioni, libri, copertine, log, appunti/ (file delle classi), vapid.json
 ```
 
 ## 4. Database
 
-SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi **35**): le modifiche sono funzioni
+SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi **76**): le modifiche sono funzioni
 `migrateVN()` in `public/api/database.php`, eseguite una sola volta sotto lock.
 
 | Versione | Cosa aggiunge |
@@ -361,9 +412,31 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V33 | `school_classes.ai_allowed`, `ai_adults_at`, `ai_adults_by` (AI solo per le classi dichiarate di maggiorenni) |
 | V34 | indice unico `idx_accounts_username_nocase` (nomi unici senza distinguere maiuscole) |
 | V35 | e-mail: `accounts.email`, `email_verified`, `email_optin`, `email_optin_at`; `mail_messages` (bozze e inviati), `mail_queue` (coda) |
-| V36–V62 | (tabelle dei giochi di gruppo e altre aggiunte: vedi `database.php`; V56–V62 = Storia a catena, Bingo, Bandiere, Chi è il bugiardo, Inventato, 10 su 10, Scommessa tra amici, ognuna con la sua `<gioco>_games`) |
-| V63 | `accounts.can_use_mail` (chi può aprire la posta personale) |
-| V64 | `mail_addresses` (indirizzi @dominio fatti dall'admin), `mail_inbox` (cartelle in arrivo/inviata/bozze/cestino di ogni account), `mail_queue.from_email` |
+| V36 | indice `idx_items_day` (elenco del materiale per giorno) |
+| V37 | `accounts.lang` (lingua delle notifiche) |
+| V38–V40 | pagina Novità (`news_items`, `news_updates`, `news_ideas`, `news_idea_votes`), registro delle azioni dell'admin (`admin_log`) |
+| V41 | accesso in due passaggi dell'admin (`accounts.totp_secret`, `totp_enabled`, `totp_last_step`, `totp_backup`) |
+| V42 | `account_sessions` (dove hai fatto l'accesso; niente IP) |
+| V43 | `parola_stats` (Parola del giorno) |
+| V44 | `game_scores` (classifiche) |
+| V45 | `botola_games` |
+| V46 | biblioteca: `book_highlights`, `book_tags`, `reading_log`, `books.file_sha1` |
+| V47 | `personal_records` (record dei giochi da soli) |
+| V48–V62 | una tabella `<gioco>_games` (stato in JSON) per ogni gioco da festa: probabile, preferiresti, bomba, undercover, obbligo, mimo, proibita, indovina, storia, bingo, bandiere, bugiardo, inventato, dieci, scommessa |
+| V63 | `accounts.can_use_mail` (chi può aprire la posta personale), `mail_queue.from_email` |
+| V64 | `mail_addresses` (indirizzi @dominio fatti dall'admin), `mail_inbox` (cartelle in arrivo/inviata/bozze/cestino di ogni account) |
+| V65 | mail temporanea: `temp_boxes`, `temp_messages` |
+| V66 | `mail_contacts` (suggerimenti del campo "A") |
+| V67 | `mail_files` (allegati, i byte in `data/mail_files/`) |
+| V68 | posta: `mail_addresses.signature`, `mail_inbox.cc_addr`, `bcc_addr`, `label` |
+| V69 | `nomi_games` |
+| V70 | `passkeys` (solo la chiave pubblica) |
+| V71 | dizionario dei dialetti: `dialect_words`, `dialect_reports` |
+| V72 | `quizlive_games` |
+| V73 | `codenames_games` |
+| V74 | `secrets` (segreto che si autodistrugge: solo il testo cifrato) |
+| V75 | `accounts.can_use_hunter` |
+| V76 | `accounts.can_mail_out` (chi può scrivere a indirizzi fuori dal sito) |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente
@@ -478,6 +551,28 @@ Tipi di materiale (`kind`): `appunti`, `slide`, `libro`, `domande`, `prova`, `al
 | `status.php` | tutti | uptime, carico, memoria, servizi di `STATUS_CHECKS` (solo i nomi) |
 | `telemetry.php` | tutti | percentuali di CPU e RAM |
 
+### Altri endpoint (riassunto: azioni e limiti nel commento in cima a ogni file)
+
+| Endpoint | Chi | Cosa fa |
+|---|---|---|
+| `sessions.php` | registrati | dove hai fatto l'accesso: elenco dei propri browser, uscita da uno o da tutti gli altri |
+| `passkeys.php` | tutti / registrati | accesso con passkey (WebAuthn); aggiungere e togliere le proprie (aggiungere chiede la password) |
+| `totp.php` | admin | impostazioni dell'accesso in due passaggi dell'admin |
+| `lang.php` | tutti | quale lingua vede il visitatore |
+| `records.php` | registrati | record personali dei giochi da soli (`submit`, `sync`) |
+| `game_scores.php` | tutti / registrati | classifiche Top 10 (Tetris, 2048, Snake, Campo minato, Subnetting rush) |
+| `parola.php` | registrati | serie, statistiche e partita di oggi della Parola del giorno |
+| `subnet.php`, `vuln.php` | tutti | Subnetting rush e Trova la vulnerabilità: il server sceglie e giudica (la risposta non parte prima) |
+| `botola_solo.php`, `bandiere_solo.php`, `inventato_solo.php` | tutti | domande per le modalità senza stanza |
+| `dialetti.php` | tutti / registrati / admin | dizionario dei dialetti: lettura, invio con audio, segnalazioni, approvazione dell'admin |
+| `segreto.php` | tutti | segreto che si autodistrugge: salva e restituisce una volta sola il testo cifrato nel browser |
+| `domain_check.php` | tutti | controllo di dominio a passi (DNS, certificato, posta, intestazioni) |
+| `viaggio.php`, `cofano.php` | tutti | tempi veri per "Il viaggio del tuo pacchetto" e "Sotto il cofano" (solo GET, niente sessione) |
+| `news.php`, `news_ideas.php` | tutti / admin | pagina Novità e idee proposte (voti per chi ha un account) |
+| `hunter_hide.php` | admin o `can_use_hunter` | salva o nasconde un annuncio nelle proprie liste di Hunter |
+| `health.php` | tutti | "il sito è su?" per un monitor esterno (200/503, nessun dettaglio) |
+| `attacks.php`, `geoip.php`, `traceroute.php` | admin | attacchi degli ultimi 7 giorni, paese degli IP e mappa dei pacchetti per le statistiche |
+
 Le librerie (`helpers.php`, `database.php`, `rate_limiter.php`, `epub_meta.php`, `spia_lib.php`, `lupus_lib.php`,
 `visits.php`, `debug_logger.php`, `classi_lib.php`, `classi_ai.php`, `appunti_lib.php`, `appunti_ai.php`, `gemini.php`,
 `webpush.php`, `notifiche_lib.php`, `cucu_lib.php`, `classifica_lib.php`, `account_data_lib.php`, `mailer.php`,
@@ -493,7 +588,8 @@ non sono endpoint: se richieste direttamente definiscono solo funzioni.
   torna ospite, un admin declassato perde subito i diritti (`sessionIsAdmin()`, `requireAdmin()`, `requireLogin()`
   guardano il database, non il valore in sessione).
 - **Password:** solo l'hash (`password_hash(…, PASSWORD_DEFAULT)`, oggi bcrypt), da 8 a 72 byte; `verifyPasswordSafe()`
-  costa lo stesso per un utente che non esiste. Non c'è recupero della password né accesso in due passaggi.
+  costa lo stesso per un utente che non esiste. Recupero della password via e-mail confermata (vedi "17–26/11" in fondo);
+  accesso con passkey (WebAuthn, solo la chiave pubblica sul server) e, per l'admin, in due passaggi (TOTP).
 - **Accesso:** `login_ip` 10/5 min per indirizzo e `login_user` 5/5 min per coppia nome + indirizzo (un estraneo non
   blocca il vero proprietario); `register` 5/ora. Per questi il limitatore **rifiuta se si guasta** (`$failClosed`);
   per tutti gli altri lascia passare. Le stesse regole valgono per il modulo di `pages/login.php`.
@@ -580,6 +676,11 @@ Si parte da `.env.example`, che spiega ogni voce.
 | `RETENTION_VISITS_DAYS`, `RETENTION_BOTS_DAYS`, `RETENTION_IP_DAYS`, `RETENTION_CHAT_DAYS`, `RETENTION_DM_DAYS`, `RETENTION_NOTIF_DAYS`, `RETENTION_SHARE_DAYS` | giorni di conservazione (predefiniti 90, 30, 90, 365, 365, 180, 30); la pagina privacy stampa gli stessi numeri |
 | `PIHOLE_URL`, `PIHOLE_PASSWORD`, `PIHOLE_API_TOKEN` | numeri di Pi-hole nella finestra STATUS (solo admin) |
 | `WHISPER_CMD`, `WHISPER_MODEL`, `WHISPER_MODELS_DIR`, `WHISPER_TIMEOUT` | trascrizione degli audio sul server |
+| `TEMPMAIL` | `false` = mail temporanea spenta |
+| `SUPPORT_EMAIL` | indirizzo della pagina Contatti (predefinito `support@MAIL_DOMAIN`) |
+| `NEWS_TOKEN` | permette a `tools/news.php --remote` di scrivere nella pagina Novità (vuoto = solo l'admin dal browser) |
+| `GEOIP_AUTO` | `false` = non scarica ogni mese il database dei paesi per la mappa delle statistiche |
+| `EBOOK_CONVERT` | percorso di `ebook-convert` (Calibre) per convertire MOBI, AZW3, FB2 e LIT in EPUB |
 | `GEMINI_SMART2_RPM`, `GEMINI_SMART2_RPD`, `GEMINI_SMART3_RPM`, `GEMINI_SMART3_RPD` | limiti dei modelli di riserva |
 | `AI_CLASSIFY` | `false` = l'AI non controlla i caricamenti (non è in `.env.example`; predefinito acceso) |
 | `BOT_BLOCK_AI` | `true` = rifiuta anche i crawler di AI (non è in `.env.example`; predefinito spento) |
@@ -592,7 +693,7 @@ cp .env.example .env              # e riempirlo
 npm install
 php -S 127.0.0.1:8080 -t public   # PHP_CLI_SERVER_WORKERS=4 per provare SSE e concorrenza
 npm start                         # hub Node (facoltativo)
-npm test                          # circa 340 test: account, CSRF, stanze, chat, hub, giochi, DM, visite, permessi, appunti…
+npm test                          # circa 1.200 test: account, CSRF, stanze, chat, hub, giochi, DM, visite, permessi, appunti, posta, strumenti…
 php bin/appunti-ai.php            # un giro del lavoratore degli Appunti (serve GEMINI_API_KEY per la parte AI)
 ```
 
@@ -635,10 +736,8 @@ di Gemini, così l'avviso ntfy lo segnala), `client_max_body_size 100M` e `fastc
 ## 11. Limiti noti
 
 - Il pannello Node (Minecraft, Wake-on-LAN) è vecchio e non va esposto.
-- La pagina Doom non funziona.
-- Il poker è ancora una finestra del desktop: va rifatto come pagina della sezione Giochi.
-- Account: niente accesso in due passaggi e niente recupero della password dimenticata.
-- E-mail: spenta finché non c'è `MAIL_DRIVER`; il driver `http` parla solo il formato di Resend. Posta in arrivo: i messaggi HTML/allegati compaiono grezzi (serve un parser nel Worker); niente allegati né etichette.
+- Account: il recupero della password vale solo con un'e-mail confermata (e mai per gli admin); le sessioni già aperte restano valide.
+- E-mail: spenta finché non c'è `MAIL_DRIVER`; il driver `http` parla solo il formato di Resend.
 - Database e copie di backup non cifrati (vedi `pages/sicurezza.php`, "I limiti").
 - Le cancellazioni dei messaggi arrivano in tempo reale solo con l'hub Node attivo.
 - Appunti: con il livello gratuito di Gemini le richieste al giorno sono poche (circa 450 veloci e 18 del modello migliore):
@@ -709,3 +808,13 @@ di Gemini, così l'avviso ntfy lo segnala), `client_max_body_size 100M` e `fastc
 - **Giochi di gruppo** nello stile dell'app Splash, ognuno con il suo aspetto, stanze, cinque lingue, vista LIVE dell'admin (pressione lunga sul titolo), modalità da soli o con un telefono solo: Storia a catena, Bingo della lezione, Bandiere, Chi è il bugiardo, Inventato, 10 su 10, Scommessa tra amici e altri. Lupus ha vampiri e altri ruoli; Chi è la spia? ha i luoghi "mostri" e la scheda di tutti i luoghi e ruoli. La pagina dei giochi ha filtri, preferiti, recenti e "sorprendimi".
 - **Libreria:** oltre a EPUB e PDF si caricano MOBI, AZW3, FB2 e LIT; vengono verificati dal contenuto e convertiti in EPUB con Calibre (`api/book_convert.php`, `EBOOK_CONVERT`; tempo massimo 150 s, nginx aspetta 180). Test: `tests/book-formati.test.js`.
 - **Privacy:** esportazione e cancellazione dell'account includono casella e indirizzi.
+
+## 27/11–6/12 — strumenti, passkey, giochi nuovi, Hunter (schema v76)
+- **Strumenti** (`pages/strumenti.php`, `js/strumenti/`, `css/strumenti/`): 21 strumenti, ognuno con la sua pagina `?tool=<id>` (titolo, descrizione, esempio, sitemap). Il controllo di dominio lavora a passi con un biglietto firmato; il **segreto che si autodistrugge** (v74, `api/segreto.php`, `pages/segreto.php`) cifra con AES-256-GCM nel browser, la chiave resta dopo il `#`, il server tiene solo il testo cifrato e lo cancella alla prima lettura. Test: un file `tests/strumenti-<id>.test.js` per strumento.
+- **Passkey** (v70, `api/passkeys.php`, `api/webauthn_lib.php`, `js/passkey.js`): ES256 e RS256 senza librerie; valgono come i due fattori.
+- **Giochi da festa nuovi:** Nomi, cose, città (v69), Quiz live (v72), Codenames (v73). **Botola** ha una banca nuova di 961 domande scritte per il sito (`lib/botola-q.json`, generata da `tools/build-botola-q.py`), al posto di quelle di Open Trivia DB.
+- **Giochi da soli nuovi:** Blackjack, Subnetting rush (`api/subnet.php`), Trova la vulnerabilità (`api/vuln.php`, `lib/vuln-snippets.json`), Phishing o no? (`js/phishing-data.js`: solo marchi inventati e domini riservati). Il poker è una pagina della sezione Giochi (lobby, stanze private, bot).
+- **Dizionario dei dialetti** (v71, `pages/dialetti.php`, `api/dialetti.php`; audio in `data/dialect_audio/`, approvazione dell'admin).
+- **Posta:** firma, Cc/Ccn, etichette colorate (v68), allegati (v67, `data/mail_files/`), contatti (v66), scorciatoie da tastiera; il permesso `can_mail_out` (v76) dice chi può scrivere fuori dal sito.
+- **Hunter** (v75, `pages/hunter.php`, `api/hunter_hide.php`): pagina degli annunci trovati da hardware-hunter; liste salvati/nascosti per persona (l'admin tiene i file che legge `hunter.py`, gli altri in `users/<id>/`).
+- **Desktop:** modalità 1999 (`js/retro1999.js`, `css/retro1999.css`). **Sotto il cofano** (`pages/cofano.php`, `api/cofano.php`) e **Il viaggio del tuo pacchetto** (`api/viaggio.php`) mostrano tempi veri senza salvare niente. Statistiche: mappa dei pacchetti (`api/traceroute.php`) e attacchi (`api/attacks.php`, `bin/attacks-collect.php`).

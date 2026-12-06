@@ -13,20 +13,24 @@ Con `--fast` controlla solo la sintassi, in pochi secondi.
 
 ```
 public/                 l'unica cartella servita da nginx
-  index.php             il menu della home (giochi, appunti, account, progetto, desktop) e la pagina 404
+  index.php             il menu della home (giochi, appunti, Wikipedia, strumenti, dialetti, desktop, account, novità, progetto,
+                        mail temporanea; lettore, posta, Hunter e statistiche solo per chi può) e la pagina 404
   desktop.php           il desktop (finestre, terminale, chat)
   sitemap.php           elenco delle pagine pubbliche per i motori di ricerca
   pages/                una pagina per file: *.php passano da PHP, *.html sono giochi statici
   api/                  endpoint JSON (un file = un indirizzo) e librerie (*_lib.php, helpers.php, database.php)
-  includes/             pezzi di pagina: head.php (ogni pagina PHP), appunti-top.php (barra degli Appunti), ads.php
-  js/                   uno script per pagina/finestra; sottocartelle spia/ lupus/ cucu/ nonhomai/ per i giochi da festa
+  includes/             pezzi di pagina: head.php (ogni pagina PHP), appunti-top.php (barra degli Appunti), ads.php,
+                        home-access.php (chi vede le voci private della home e del desktop)
+  js/                   uno script per pagina/finestra; una sottocartella per ogni gioco da festa (spia/ lupus/ botola/ codenames/ ...),
+                        rogue/ per il Dungeon, strumenti/ per gli strumenti, i18n/ per le traduzioni, vendor/ per le librerie esterne
   css/                  uno stile per pagina; base/layout/components/widgets/mobile sono del desktop
   assets/ errors/       icone, font, immagini; pagine di errore statiche (generate da tools/make-error-pages.py)
 bin/                    programmi da riga di comando (cron/systemd), mai chiamati dal web
-lib/                    codice Node usato da server.js
+lib/                    codice Node usato da server.js e i JSON delle domande/parole dei giochi (letti dai *_lib.php)
 server.js               hub Node della chat (SSE) e vecchio pannello: NON esegue PHP
 tests/                  test automatici (node:test); tests/helpers.js avvia una copia pulita del sito
-tools/                  check.sh, backup.sh, generatori (make-lefty-css.py, make-error-pages.py), Whisper
+tools/                  check.sh, backup.sh, generatori (make-lefty-css.py, make-error-pages.py, build-botola-q.py, make-world-map.py),
+                        stamp-assets.php, news.php, reset di password/TOTP, bot e bilanciamento del Dungeon, Whisper
 docs/                   questa documentazione
 data/                   (non in git, FUORI da public/) database SQLite, sessioni, libri, file delle classi, log
 ```
@@ -37,14 +41,16 @@ data/                   (non in git, FUORI da public/) database SQLite, sessioni
 |---|---|---|
 | Fondamenta | `helpers.php`, `database.php`, `rate_limiter.php`, `debug_logger.php` | incluse da quasi tutto |
 | Controllo e attacchi | `health.php`, `attacks.php` (+ `bin/attacks-collect.php`) | `health.php`: pubblico, per il monitor esterno (200/503, nessun dettaglio). `attacks.php`: riepilogo attacchi, velocità (`speed`), digest giornaliero (`data/digest.state`) |
-| Sessione e account | `login.php`, `logout.php`, `check_session.php`, `save_theme.php`, `account_data.php` (+ `account_data_lib.php`), `get_user_profile.php` | |
+| Sessione e account | `login.php`, `logout.php`, `check_session.php`, `save_theme.php`, `account_data.php` (+ `account_data_lib.php`), `get_user_profile.php`, `sessions.php` (+ `sessions_lib.php`), `passkeys.php` (+ `webauthn_lib.php`), `totp.php` (+ `totp_lib.php`), `password_reset_lib.php`, `lang.php` | `totp.php` solo per l'admin |
 | Chat | `get_feed.php`, `uplink_send.php`, `uplink_stream.php`, `rooms.php`, `delete_message.php`, `chat_typing.php`, `dm.php`, `guestbook.php`, `command.php` | stanze nascoste: vedi sezione 3 |
-| Biblioteca | `books.php`, `bookmarks.php`, `progress.php`, `epub_meta.php`, `moderate_book_access.php` | |
-| Giochi con server | `poker.php` (+ `poker_stats.php`, `poker_leaderboard.php`), `spia.php` + `spia_lib.php`, `lupus_lib.php`, `cucu_lib.php` | Lupus e Cucù usano le stanze di `spia.php` |
+| Biblioteca | `books.php` (+ `books_lib.php`), `bookmarks.php`, `highlights.php`, `progress.php`, `reading_stats.php`, `book_tags.php`, `book_convert.php`, `cover_lib.php`, `epub_meta.php`, `moderate_book_access.php` | |
+| Giochi con server | `poker.php` (+ `poker_stats.php`, `poker_leaderboard.php`), `spia.php` + `spia_lib.php` e un `<gioco>_lib.php` per ogni gioco da festa (`lupus_lib.php`, `botola_lib.php`, `codenames_lib.php`, ...), `botola_solo.php`, `bandiere_solo.php`, `inventato_solo.php` | tutti i giochi da festa usano le stanze di `spia.php`; i `_solo` servono le modalità senza stanza |
+| Giochi da soli e record | `records.php` (+ `records_lib.php`), `game_scores.php` (+ `game_scores_lib.php`), `parola.php`, `subnet.php` (+ `subnet_lib.php`), `vuln.php` | record sull'account, classifiche Top 10, serie della Parola del giorno |
+| Strumenti e pagine pubbliche | `domain_check.php` (+ `domain_check_lib.php`), `segreto.php`, `viaggio.php`, `cofano.php`, `dialetti.php` (+ `dialetti_lib.php`), `tempmail.php` (+ `tempmail_lib.php`), `news.php` (+ `news_lib.php`, `news_ideas.php`) | |
 | Appunti di classe | `classi.php`, `appunti.php`, `calendario.php`, `bacheca.php`, `classifica.php`, `notifiche.php`, `condividi.php` | librerie: `classi_lib.php`, `appunti_lib.php`, `classifica_lib.php`, `notifiche_lib.php` |
 | AI degli Appunti | `appunti_ai.php`, `classi_ai.php`, `gemini.php`, `appunti_zip.php`, `appunti_pptx.php`, `pdf_lib.php`, `appunti_demo.php` | l'AI gira dal lavoratore `bin/appunti-ai.php` |
-| E-mail | `mailer.php` (coda e invio), `mail.php` (casella dell'admin), `mail_link.php` (link nelle e-mail) | spenta finché manca `MAIL_DRIVER` |
-| Admin e stato | `admin_users.php`, `moderate_user.php`, `donors.php`, `get_log.php`, `status.php`, `pihole.php`, `telemetry.php` | |
+| E-mail | `mailer.php` (coda e invio), `mail.php` (newsletter dell'admin), `webmail.php` (caselle personali, + `mail_files_lib.php` per gli allegati), `mail_inbound.php` (posta in arrivo dal Cloudflare Email Worker), `mail_link.php` (link nelle e-mail) | invio spento finché manca `MAIL_DRIVER` |
+| Admin e stato | `admin_users.php`, `moderate_user.php`, `donors.php`, `get_log.php`, `status.php`, `pihole.php`, `telemetry.php`, `geoip.php`, `traceroute.php` (+ `traceroute_lib.php`), `hunter_hide.php` | `hunter_hide.php`: anche per chi ha `can_use_hunter` |
 | Visite e pulizia | `visits.php`, `visit.php`, `bots.php`, `retention.php`, `webpush.php` | chiamate da `includes/head.php` |
 
 ---
@@ -102,9 +108,10 @@ try {
 ### Una pagina statica di gioco (`public/pages/*.html`)
 
 Non passa da PHP: nessuna sessione, nessuno script scritto dentro la pagina (la CSP lo vieta), solo file con `?v=N`
-scritto a mano. I giochi da festa (Spia, Lupus, Cucù, Non ho mai) parlano con `api/spia.php` e registrano la visita
-con `js/visit.js`; i giochi da soli (Campo minato, 2048, Memory, Tris, Snake, Forza 4, Impiccato, Simon) non parlano
-con il server e tengono i record nel `localStorage` del browser.
+scritto a mano. I giochi da festa parlano con `api/spia.php` e registrano la visita
+con `js/visit.js`; i giochi da soli girano nel browser e tengono i record nel `localStorage`; con un account li
+sincronizzano anche con `api/records.php` (`js/records.js`), e Tetris, 2048, Snake, Campo minato e Subnetting rush
+mandano il punteggio alle classifiche di `api/game_scores.php` (`js/arcade-scores.js`).
 
 ---
 
@@ -128,7 +135,7 @@ Lato browser: `js/appunti-common.js` (funzioni comuni a tutte le pagine degli Ap
 (`appunti.js`, `appunti-archivio.js`, `appunti-carica.js`, `appunti-impostazioni.js`...).
 
 **Giochi.** L'elenco è `$GAMES` in `pages/giochi.php`. Giochi da festa: stato in JSON per stanza, cambiato dentro
-transazioni in `spia_lib.php`, `lupus_lib.php`, `cucu_lib.php`, tutti dietro `api/spia.php`. Poker: `api/poker.php`,
+transazioni in `spia_lib.php` e nel `<gioco>_lib.php` di ciascuno, tutti dietro `api/spia.php`; domande e parole stanno in `lib/<gioco>-q.json`. Poker: `api/poker.php`,
 ogni mossa in una sola transazione `BEGIN IMMEDIATE`. Giochi da soli: tutto nel browser, le regole in un file JS che
 funziona anche in Node (così i test le provano senza browser).
 
@@ -139,7 +146,9 @@ sono firmati con `mailToken()` e arrivano a `api/mail_link.php`.
 
 **Admin.** Tre posti: i comandi del terminale (`js/admin_commands.js` → `api/moderate_user.php`,
 `api/moderate_book_access.php`, `api/delete_message.php`...), il pannello delle persone (`pages/admin_users.php` +
-`js/admin_users.js` → `api/admin_users.php`) e la casella e-mail (`pages/mail.php` + `js/mail.js` → `api/mail.php`).
+`js/admin_users.js` → `api/admin_users.php`, dove si danno anche i permessi libri, posta, posta verso l'esterno, Hunter e CV)
+e la newsletter (`pages/newsletter.php` + `js/newsletter.js` → `api/mail.php`). La posta personale (`pages/mail.php` + `js/webmail.js` → `api/webmail.php`) è dell'admin
+e degli account con il permesso.
 Ogni endpoint admin chiama `requireAdmin()` (che rilegge dal database se l'account è ancora admin) e `requireCsrf()`.
 
 ---
@@ -181,7 +190,7 @@ Per un'azione nuova degli Appunti non serve un file: aggiungi un blocco `if ($ac
 
 Tutto in `public/api/database.php`:
 
-1. Scrivi `function migrateVN(PDO $db): void { ... }` (N = il numero dopo l'ultimo, oggi 36 se `DB_SCHEMA_VERSION` è 35). Per una colonna usa
+1. Scrivi `function migrateVN(PDO $db): void { ... }` (N = il numero dopo l'ultimo: se `DB_SCHEMA_VERSION` è 76, N è 77). Per una colonna usa
    `addColumnIfMissing($db, 'tabella', 'colonna', 'TIPO DEFAULT ...')`; per una tabella `CREATE TABLE IF NOT EXISTS`.
 2. Porta `DB_SCHEMA_VERSION` a N. Basta così: `runMigrations()` chiama da sola ogni `migrateVN` mancante, in ordine.
 3. Mai `CREATE`/`ALTER` in una richiesta normale, e mai modificare una migrazione già pubblicata: se ne aggiunge una nuova.
@@ -268,7 +277,7 @@ test('cosa deve succedere', async () => {
 
 ## 5. Regole che non si rompono
 
-Sono quelle di `CLAUDE.md`; qui solo il promemoria con il perché.
+Sono le stesse del `CLAUDE.md` del proprietario (fuori dal repo); qui solo il promemoria con il perché.
 
 | Regola | Perché |
 |---|---|
