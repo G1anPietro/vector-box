@@ -22,7 +22,7 @@ Resoconto storico della notte del 14–15/11 (schema v26); lo stato di oggi è i
 17. **Altre cose del piano**: promemoria del **ripasso** a un'ora scelta (spento di base); promemoria delle verifiche anche **una settimana** e **3 giorni** prima (a scelta, di base restano 2gg/1gg/sera); **avanzamento di lettura sul server** (stesso punto su telefono e computer); **"Gli Appunti si aprono su…"** (ultima scheda / Bacheca / Classe / …) in Impostazioni; **modalità mancini** (header, menu e pulsanti specchiati); nel quiz "la stai sbagliando da un po'".
 
 ## Non fatto (e perché)
-- **Cache lunga di /js e /css** (ho preparato le righe in `docs/DA-FARE.md`): è una modifica a nginx, serve il tuo sì. Oggi il browser tiene già i file e chiede solo "è cambiato?" (304).
+- **Cache lunga di /js e /css** (righe preparate in una lista `DA-FARE.md` fuori dal repo; poi fatta la mattina dopo, vedi sotto): è una modifica a nginx, serve il tuo sì. Oggi il browser tiene già i file e chiede solo "è cambiato?" (304).
 - **Materiale diviso per data + argomento, con l'AI che lavora "per pezzo"**: cambierebbe tutta la pipeline dell'AI (documenti per lezione → per argomento); troppo rischioso da fare di notte senza che tu lo veda. Oggi gli argomenti guidano *quali* lezioni riassumere, non come si dividono i documenti.
 - **Coda dei caricamenti per i libri della Biblioteca**, e coda **in background a pagina chiusa** (service worker con Background Sync, solo Chrome/Android).
 - Ho letto "installare il materiale" come "scaricare".

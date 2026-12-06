@@ -12,7 +12,7 @@ banda (il server è in una casa) e a tenere pulito il sistema. Parti dalle voci 
 
 ## 1. nginx (serve il tuo ok, tranne dove indicato)
 
-- [ok?] ★★★ **Cache lunga di `/js` e `/css`** (1 anno con `?v=`): righe già pronte in `docs/DA-FARE.md` (~riga 178). Meno richieste "è cambiato?" a ogni apertura.
+- [fatto] ★★★ **Cache lunga di `/js` e `/css`** (1 anno, `immutable`, per i file con la versione automatica nell'indirizzo; il 15/11, vedi `REPORT-NOTTE.md`). Meno richieste "è cambiato?" a ogni apertura.
 - [fatto] Compressione gzip di css/js/json/html (funziona; verificare `gzip_types` con json e svg).
 - [ok?] ★★ **Brotli** (`ngx_brotli`): file di testo ~15–20% più piccoli di gzip. Serve il modulo; vale la pena solo se la banda di casa è lenta.
 - [ok?] ★★ **`gzip_static` / file `.gz` precompressi** per JS e CSS (li genera `updatesite.sh`): niente CPU a ogni richiesta e livello di compressione massimo.
@@ -31,7 +31,7 @@ banda (il server è in una casa) e a tenere pulito il sistema. Parti dalle voci 
 - [ok?] ★★ **Nextcloud: spegnere il vhost o mettere il computer in rete**: il 79% delle richieste di ieri erano 502 verso un server spento.
 - [ok?] ★ **`proxy_buffering off` solo per gli SSE**, `proxy_cache` mai per le API.
 - [ok?] ★ **OCSP stapling, `ssl_session_cache shared:SSL:10m`, `ssl_session_tickets off`, TLS 1.3**: handshake più veloci.
-- [ok?] ★ **`server_tokens off`** (già in DA-FARE).
+- [ok?] ★ **`server_tokens off`** (nella lista `DA-FARE.md` fuori dal repo).
 
 ## 2. PHP-FPM e OPcache
 
@@ -140,13 +140,13 @@ banda (il server è in una casa) e a tenere pulito il sistema. Parti dalle voci 
 
 ## 10. Sistema operativo e hardware
 
-- [ok?] ★★★ **NVMe**: pulire i contatti o sostituirlo (in `DA-FARE.md`): la stabilità del disco conta più di qualsiasi cache.
+- [ok?] ★★★ **NVMe**: pulire i contatti o sostituirlo (nella lista `DA-FARE.md` fuori dal repo): la stabilità del disco conta più di qualsiasi cache.
 - [ok?] ★★ **Swap e `vm.swappiness=10`**: 76 MB di swap con RAM libera indicano valore alto; `zram` come alternativa leggera.
 - [ok?] ★ **`journald`: `SystemMaxUse=200M`**, `logrotate` per i log del sito, limite dimensione di `system_errors.log`.
 - [ok?] ★ **`fstrim.timer`** attivo per l'SSD; `noatime` sul filesystem.
 - [ok?] ★ **`sysctl`**: `net.core.somaxconn=1024`, `net.ipv4.tcp_fastopen=3`, `fs.file-max` e `nofile` per nginx/PHP/Node alti.
 - [ok?] ★ **Governor CPU**: `schedutil` o `ondemand`; temperatura 62–65 °C è nella norma, controllare la polvere.
-- [ok?] ★★ **Collegamento di riserva Wi-Fi** (in `DA-FARE.md`): affidabilità, non velocità.
+- [ok?] ★★ **Collegamento di riserva Wi-Fi** (nella lista `DA-FARE.md` fuori dal repo): affidabilità, non velocità.
 - [ok?] ★ **UPS o almeno spegnimento pulito** se manca la corrente: SQLite in WAL regge, ma il filesystem no sempre.
 - [ok?] ★ **`unattended-upgrades` solo per sicurezza** e riavvio programmato.
 

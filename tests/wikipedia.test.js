@@ -1,5 +1,5 @@
 // tests/wikipedia.test.js — the front page of the offline Wikipedia: search box that goes to /wiki/ (nginx sends that path to Kiwix on
-// localhost, see docs/DA-FARE.md), the credit the licence asks for, both languages, no cookie, in the sitemap, kept out of crawlers.
+// localhost, configured on the server, outside the repo), the credit the licence asks for, both languages, no cookie, in the sitemap, kept out of crawlers.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
