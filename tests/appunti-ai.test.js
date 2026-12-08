@@ -448,8 +448,9 @@ test('tests: complete handout, summary, targeted prep and quiz from the material
     assert.deepEqual(status, { completo: 'ok', riassunto: 'ok', scheda: 'ok', preparazione: 'ok', quiz: 'error', schema: 'ok' });
     site.db('DELETE FROM ai_usage');
 
-    // deleting the test deletes its documents
-    await ap(luigi, { action: 'delete_event', id });
+    // deleting the test deletes its documents: so the author alone may not (they are the class's), the manager may
+    assert.equal((await ap(luigi, { action: 'delete_event', id })).json.code, 'has_docs');
+    await ap(mario, { action: 'delete_event', id });
     assert.equal(site.db('SELECT COUNT(*) AS n FROM class_docs WHERE event_id = ?', [id])[0].n, 0);
 });
 
@@ -491,7 +492,7 @@ test('a test can say which lessons to study (a topic started before the previous
     await ap(luigi, { action: 'edit_event', id, subject_id: storia, kind: 'verifica', date: day(10), title: 'Vienna', period_from: '', period_to: '' });
     const ev2 = (await luigi.get(`/api/appunti.php?action=events&class_id=${classId}&from=${day(-1)}&to=${day(30)}`)).json.events.find((e) => e.id === id);
     assert.equal(ev2.period_from, null);
-    await ap(luigi, { action: 'delete_event', id });
+    await ap(mario, { action: 'delete_event', id });   // it has AI documents: the manager deletes it
 });
 
 test('the worker cannot be run from the web', async () => {

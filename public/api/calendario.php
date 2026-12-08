@@ -102,6 +102,7 @@ try {
 
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') jsonFail('method', 'Method not allowed', 405);
     requireCsrf();
+    if ($restriction = accountRestriction($db, $me)) jsonFail('restricted', $restriction, 403);   // banned or timed out: read only
     $in = readJsonBody();
     $action = (string)($in['action'] ?? '');
     if (!checkRateLimit('class_calendar', 200, 3600, 'user:' . $me)) jsonFail('slow_down', 'Too many changes, try later', 429);

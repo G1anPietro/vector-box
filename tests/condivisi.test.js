@@ -124,3 +124,11 @@ test('a link can be limited to a number of openings; the class can switch all it
     await mario.post('/api/classi.php', { action: 'settings', id: classId, summary_time: '18:00', timezone: 'Europe/Rome', links_on: true });
     assert.equal((await pub(t2)).status, 200, 'switched on again: the old link opens again');
 });
+
+test('a link stops working when whoever made it is removed from the class', async () => {
+    const t = tokenOf((await ap(luigi, { action: 'share_create', kind: 'item', id: itemId, days: 7 })).json.path);
+    assert.equal((await pub(t)).status, 200);
+    const luigiId = site.db("SELECT id FROM accounts WHERE username = 'sh_luigi'")[0].id;
+    assert.equal((await mario.post('/api/classi.php', { action: 'remove_member', id: classId, user_id: luigiId })).json.success, true);
+    assert.equal((await pub(t)).status, 404);
+});

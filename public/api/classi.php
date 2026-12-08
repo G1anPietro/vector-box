@@ -167,10 +167,10 @@ try {
     $in = str_starts_with((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'multipart/') ? $_POST : readJsonBody();
     $action = (string)($in['action'] ?? '');
     $id = (int)($in['id'] ?? 0);
+    // banned or timed out: read only (leaving a class is still allowed)
+    if ($action !== 'leave' && ($restriction = accountRestriction($db, $me))) jsonFail('restricted', $restriction, 403);
 
     if ($action === 'request') {
-        $restriction = accountRestriction($db, $me);
-        if ($restriction) jsonFail('restricted', $restriction, 403);
         if (!$isAdmin && !classRequestsOpen($db)) jsonFail('requests_closed', 'New class requests are closed right now', 403);
         // Spam brakes (a bot, or someone with a lot of patience): per person and per address, per hour and per day;
         // the same class already waiting; too many refused lately; and a ceiling on the requests waiting for the admin at once

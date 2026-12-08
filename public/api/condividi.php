@@ -21,7 +21,10 @@ try {
     $db = getDbConnection();
     $token = (string)($_GET['t'] ?? '');
     if (!preg_match('/^[0-9a-f]{32}$/', $token)) cvGone();
-    $st = $db->prepare('SELECT * FROM share_links WHERE token_hash = :h AND revoked = 0 AND expires_at > :t');
+    // the link dies when whoever made it leaves the class (or is removed); admins' links stay
+    $st = $db->prepare('SELECT * FROM share_links WHERE token_hash = :h AND revoked = 0 AND expires_at > :t
+                        AND (EXISTS (SELECT 1 FROM class_members m WHERE m.class_id = share_links.class_id AND m.user_id = share_links.user_id)
+                             OR EXISTS (SELECT 1 FROM accounts a WHERE a.id = share_links.user_id AND a.is_admin = 1))');
     $st->execute([':h' => hash('sha256', $token), ':t' => time()]);
     $link = $st->fetch();
     if (!$link) cvGone();
@@ -35,6 +38,12 @@ try {
     $action0 = (string)($_GET['action'] ?? 'info');
     if ($maxViews > 0 && $action0 === 'info' && (int)$link['views'] >= $maxViews) cvGone();
     $action = (string)($_GET['action'] ?? 'info');
+    // one statement checks the limit and counts the opening, so parallel requests can't go over it
+    $countView = function () use ($db, $link, $maxViews) {
+        $u = $db->prepare('UPDATE share_links SET views = views + 1 WHERE id = :id' . ($maxViews > 0 ? ' AND views < ' . $maxViews : ''));
+        $u->execute([':id' => $link['id']]);
+        if ($u->rowCount() === 0) cvGone();
+    };
     $base = ['success' => true, 'kind' => $link['kind'], 'title' => $link['title'], 'expires_at' => (int)$link['expires_at']];
 
     if ($link['kind'] === 'file') {
@@ -58,7 +67,7 @@ try {
             readfile($path);
             exit();
         }
-        $db->prepare('UPDATE share_links SET views = views + 1 WHERE id = :id')->execute([':id' => $link['id']]);
+        $countView();
         jsonResponse($base + ['name' => $file['original_name'], 'mime' => $file['mime'], 'size' => (int)$file['size'],
             'text' => $file['text_status'] === 'done' ? $file['text'] : null]);
     }
@@ -68,7 +77,7 @@ try {
         $d->execute([':id' => $link['ref_id'], ':c' => $link['class_id']]);
         $doc = $d->fetch();
         if (!$doc) cvGone();
-        $db->prepare('UPDATE share_links SET views = views + 1 WHERE id = :id')->execute([':id' => $link['id']]);
+        $countView();
         jsonResponse($base + ['doc_kind' => $doc['kind'], 'content' => $doc['content'], 'updated_at' => (int)$doc['updated_at'], 'lesson_date' => $doc['lesson_date']]);
     }
 
@@ -76,7 +85,7 @@ try {
     $i->execute([':id' => $link['ref_id'], ':c' => $link['class_id']]);
     $item = $i->fetch();
     if (!$item) cvGone();
-    $db->prepare('UPDATE share_links SET views = views + 1 WHERE id = :id')->execute([':id' => $link['id']]);
+    $countView();
     jsonResponse($base + ['body' => $item['body'], 'lesson_date' => $item['lesson_date']]);
 } catch (Throwable $e) {
     failInternal('CONDIVIDI', $e);
