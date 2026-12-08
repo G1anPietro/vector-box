@@ -92,6 +92,10 @@ test('a test closes the open topics of its subject; unticked topics are left out
 });
 
 test('homework: anyone adds, the author or who has the permission changes', async () => {
+    site.db("UPDATE accounts SET banned_until = datetime('now', '+3 hours') WHERE username = 'ca_luigi'");
+    const timedOut = await ca(luigi, { action: 'save_homework', class_id: classId, subject_id: mate, due: '2026-11-16', body: 'x' });
+    site.db('UPDATE accounts SET banned_until = NULL');
+    assert.equal(timedOut.json.code, 'restricted', 'a timed-out member cannot write');
     assert.equal((await ca(luigi, { action: 'save_homework', class_id: classId, subject_id: mate, due: '2026-11-16', body: '' })).json.code, 'empty');
     const h = await ca(luigi, { action: 'save_homework', class_id: classId, subject_id: mate, due: '2026-11-16', body: 'Es. 12-18 pag. 240' });
     assert.equal(h.status, 200, h.text);
