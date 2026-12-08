@@ -16,7 +16,7 @@ header('Content-Type: application/json');
 requireLogin();
 $db = getDbConnection();
 $me = (int)$_SESSION['user_id'];
-$isAdmin = !empty($_SESSION['is_admin']);
+$isAdmin = sessionIsAdmin();   // the database, not the cached session flag (a demoted admin)
 const IDEA_STATUS = ['new', 'considering', 'planned', 'done', 'declined'];
 
 // board item of an idea: planned/considering -> planned, done -> done; anything else leaves the board (hidden)

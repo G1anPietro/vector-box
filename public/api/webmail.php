@@ -367,7 +367,8 @@ try {
             if (!$canOut) jsonFail('admin_only', 'Only the admin and the people the admin allows can write to addresses outside the site', 403);
         }
         if ($external) {
-            if (!checkRateLimit('webmail_out', 40, 86400, 'user:' . $me)) jsonFail('daily_limit', 'You reached today\'s limit of messages to other addresses', 429);
+            // one hit per outside recipient: 10 per message would otherwise eat the site-wide MAIL_DAILY_LIMIT that verification mails share
+            foreach ($external as $_) if (!checkRateLimit('webmail_out', 40, 86400, 'user:' . $me)) jsonFail('daily_limit', 'You reached today\'s limit of messages to other addresses', 429);
             if (!mailEnabled()) jsonFail('mail_off', 'Sending to other addresses is not switched on yet', 503);
         }
         $db->exec('BEGIN IMMEDIATE');
