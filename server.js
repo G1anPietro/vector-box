@@ -134,6 +134,8 @@ function makeLimiter(max, windowMs) {
     };
 }
 const loginLimiter = makeLimiter(8, 5 * 60 * 1000);
+// per account too, so many addresses can't share the guessing (only two accounts exist: admin and guest)
+const loginAccountLimiter = makeLimiter(30, 5 * 60 * 1000);
 
 // ==========================================
 // NATIVE OS TELEMETRY CALCULATOR
@@ -199,7 +201,8 @@ setInterval(() => {
 // AUTHENTICATION ROUTES
 // ==========================================
 app.post('/api/login', requireSameOrigin, (req, res) => {
-    if (!loginLimiter(getClientIp(req))) {
+    const who = typeof req.body?.username === 'string' ? req.body.username.slice(0, 32) : '';
+    if (!loginLimiter(getClientIp(req)) || !loginAccountLimiter('user:' + who)) {
         return res.status(429).json({ success: false, error: 'Too many attempts. Try again later.' });
     }
 
@@ -343,6 +346,7 @@ app.post('/api/message', requireSameOrigin, async (req, res) => {
     const maxMessages = 3;
 
     if (!ipTracker.has(clientIp)) {
+        if (ipTracker.size >= 50000) return res.status(503).json({ success: false, error: 'Busy, try again later.' });   // a flood of addresses can't grow memory without end
         ipTracker.set(clientIp, { count: 0, windowStart: now, strikes: 0, bannedUntil: 0, permabanned: false });
     }
     const tracker = ipTracker.get(clientIp);
@@ -406,7 +410,9 @@ app.post('/api/message', requireSameOrigin, async (req, res) => {
 setInterval(() => {
     const now = Date.now();
     for (const [ip, t] of ipTracker) {
-        if (!t.permabanned && t.bannedUntil < now && now - t.windowStart > 60 * 60 * 1000 && t.strikes === 0) {
+        // quiet for an hour with no strikes, or for a day after a temporary ban: forgotten (permanent bans stay until a restart)
+        const idle = now - t.windowStart;
+        if (!t.permabanned && t.bannedUntil < now && (idle > 24 * 60 * 60 * 1000 || (t.strikes === 0 && idle > 60 * 60 * 1000))) {
             ipTracker.delete(ip);
         }
     }

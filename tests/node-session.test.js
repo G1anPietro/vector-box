@@ -52,3 +52,26 @@ test('node panel login survives a restart', { skip: (!hasDeps && 'node_modules m
         fs.rmSync(dir, { recursive: true, force: true });
     }
 });
+
+test('node panel login: guesses spread over many addresses still hit the per-account limit', { skip: (!hasDeps && 'node_modules missing') || (!hasSqlite && 'node:sqlite missing') }, async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vb-node-'));
+    const port = await freePort();
+    const env = {
+        ...process.env, PORT: String(port), NODE_SESSION_DB: path.join(dir, 'sessions.sqlite'),
+        SESSION_SECRET: 'test-secret', ADMIN_PASSWORD: 'admin-pass', GUEST_PASSWORD: 'guest-pass',
+        NODE_ENV: 'development', MC_DIR: '/nonexistent', WAKE_SCRIPT: '/nonexistent',
+    };
+    const proc = spawn('node', [path.join(REPO, 'server.js')], { cwd: dir, env, stdio: ['pipe', 'ignore', 'ignore'] });
+    try {
+        await waitForPort(port);
+        const login = (password, i) => fetch(`http://127.0.0.1:${port}/api/login`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': `203.0.113.${i}` },   // loopback proxy is trusted: each try from a new address
+            body: JSON.stringify({ username: 'admin', password }),
+        });
+        for (let i = 1; i <= 30; i++) assert.equal((await login('wrong', i)).status, 401);
+        assert.equal((await login('admin-pass', 99)).status, 429);
+    } finally {
+        proc.kill();
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+});
