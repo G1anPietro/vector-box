@@ -377,13 +377,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // PDFs have no cover until someone who can upload opens the library: page 1 is drawn here with pdf.js
     // and sent to the server, one book at a time, in the background.
+
+    // A worker can't carry integrity="": fetch it, check its SHA-384 like the <script> tag does, and run it from a blob: URL.
+    let workerUrl = null;
+    function verifiedPdfWorker() {
+        workerUrl = workerUrl || fetch('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js', { credentials: 'omit' })
+            .then((r) => { if (!r.ok) throw new Error('pdf worker ' + r.status); return r.arrayBuffer(); })
+            .then(async (buf) => {
+                const got = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-384', buf))));
+                if (got !== 'SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2') throw new Error('pdf worker: integrity check failed');
+                return URL.createObjectURL(new Blob([buf], { type: 'text/javascript' }));
+            })
+            .catch((e) => { workerUrl = null; throw e; });
+        return workerUrl;
+    }
     let coversRunning = false;
     async function makeMissingPdfCovers(books) {
         if (coversRunning || typeof pdfjsLib === 'undefined') return;
         const missing = books.filter((b) => b.format === 'pdf' && !b.cover_path);
         if (!missing.length) return;
         coversRunning = true;
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        try { pdfjsLib.GlobalWorkerOptions.workerSrc = await verifiedPdfWorker(); } catch (e) { coversRunning = false; return; }
         let made = 0;
         for (const book of missing) {
             try {
@@ -950,9 +964,8 @@ document.addEventListener('DOMContentLoaded', () => {
         pdfStage.style.display = 'block';
         if (typeof pdfjsLib === 'undefined') return;
 
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
         try {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = await verifiedPdfWorker();
             pdfDoc = await pdfjsLib.getDocument({ url, isEvalSupported: false }).promise;
             pdfTotalPages = pdfDoc.numPages;
             pdfCurrentPage = parseInt(savedPage, 10) || 1;

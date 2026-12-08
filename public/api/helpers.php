@@ -577,7 +577,7 @@ function accountLang(PDO $db, int $userId): string {
 function sendPageSecurityHeaders(): void {
     if (PHP_SAPI === 'cli' || headers_sent()) return;
 
-    $connect = ["'self'"];
+    $connect = ["'self'", 'https://cdnjs.cloudflare.com'];   // the pdf.js worker is fetched, hash-checked, then run from blob:
     $streamUrl = (string)envValue('CHAT_STREAM_URL', '');
     if (preg_match('#^(https?://[^/]+)#i', $streamUrl, $m)) {
         $connect[] = $m[1]; // chat hub on another origin
@@ -601,7 +601,7 @@ function sendPageSecurityHeaders(): void {
         // fonts embedded in EPUBs are loaded as blob: too
         "font-src 'self' data: blob:",
         'connect-src ' . implode(' ', $connect),
-        "worker-src 'self' blob: https://cdnjs.cloudflare.com",
+        "worker-src 'self' blob:",
         // epub.js renders chapters in blob:/srcdoc iframes
         "frame-src 'self' blob: data:" . ($ads ? " $google" : ''),
         "frame-ancestors 'self'",

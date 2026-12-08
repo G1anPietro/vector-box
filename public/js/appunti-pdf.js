@@ -9,12 +9,26 @@
     const ZOOMS = [0.6, 0.8, 1, 1.25, 1.5, 2, 2.5, 3];
     let loading = null;
 
+    // A worker can't carry integrity="": fetch it, check its SHA-384 like the <script> tag does, and run it from a blob: URL.
+    let workerUrl = null;
+    function verifiedPdfWorker() {
+        workerUrl = workerUrl || fetch('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js', { credentials: 'omit' })
+            .then((r) => { if (!r.ok) throw new Error('pdf worker ' + r.status); return r.arrayBuffer(); })
+            .then(async (buf) => {
+                const got = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-384', buf))));
+                if (got !== 'SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2') throw new Error('pdf worker: integrity check failed');
+                return URL.createObjectURL(new Blob([buf], { type: 'text/javascript' }));
+            })
+            .catch((e) => { workerUrl = null; throw e; });
+        return workerUrl;
+    }
+
     function loadLib() {
         if (window.pdfjsLib) return Promise.resolve();
         if (!loading) {
             loading = new Promise((resolve, reject) => {
                 const s = el('script', { src: PDFJS + 'pdf.min.js', integrity: 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e', crossorigin: 'anonymous' });
-                s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; resolve(); };
+                s.onload = () => verifiedPdfWorker().then((u) => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = u; resolve(); }, (e) => { loading = null; reject(e); });
                 s.onerror = () => { loading = null; reject(new Error(VBLang.t('cannot_load_the_pdf_reader'))); };
                 document.head.append(s);
             });
