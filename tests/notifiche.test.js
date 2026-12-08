@@ -140,6 +140,7 @@ test('reminders: 2 days before, the day before, once each; late runs send only t
     assert.equal(count(), 2, 'one for each member');
     const notes = (await mario.get('/api/notifiche.php?action=list')).json;
     assert.equal(notes.unread, 2, 'the test push of before + this reminder');
+    assert.deepEqual((await mario.get('/api/notifiche.php?action=count')).json, { success: true, unread: 2 }, 'the badge poll: the count only');
     assert.equal(notes.notifications[0].title, 'Verifica di Storia tra 2 giorni');
     assert.match(notes.notifications[0].body, /^20\/03 · Napoleone\. Argomenti: Dalla Rivoluzione a Waterloo\.$/);
     assert.equal(notes.notifications[0].url, `/pages/appunti.php?class=${classId}&tab=study`);

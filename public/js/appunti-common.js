@@ -1000,7 +1000,7 @@
             const needs = document.querySelectorAll('.needs-class');
             if (!badge && !needs.length) return;
             const count = async () => {
-                try { const r = await getJson('../api/notifiche.php?action=list'); badge.hidden = r.unread === 0; badge.textContent = r.unread > 9 ? '9+' : String(r.unread); } catch (e) { /* offline */ }
+                try { const r = await getJson('../api/notifiche.php?action=count'); badge.hidden = r.unread === 0; badge.textContent = r.unread > 9 ? '9+' : String(r.unread); } catch (e) { /* offline */ }
             };
             if (badge) { count(); setInterval(() => { if (document.visibilityState === 'visible') count(); }, 60000); }
             if (needs.length) {

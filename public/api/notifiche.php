@@ -3,6 +3,7 @@
 // The user's notifications (bell) and Web Push subscriptions. Logged-in users only.
 //
 // GET  ?action=list           -> latest notifications + unread count
+// GET  ?action=count          -> {unread} only (the badge)
 // GET  ?action=vapid          -> the public key the browser needs to subscribe
 // POST {action:"read", ids:[...]} | {action:"read_all"}
 //      {action:"subscribe", endpoint, keys:{p256dh, auth}} | {action:"unsubscribe", endpoint}
@@ -31,6 +32,11 @@ try {
             if (!$m) jsonFail('not_member', 'You are not in this class', 404);
             jsonResponse(['success' => true, 'prefs' => notifyPrefs((string)$m['settings']), 'bell' => (int)$m['bell_notify'] === 1,
                           'slots' => array_map(fn($k) => ['key' => $k, 'days' => REMINDER_SLOTS[$k][0], 'from' => REMINDER_SLOTS[$k][1]], array_keys(REMINDER_SLOTS))]);
+        }
+        if ($action === 'count') {   // the badge polls every minute: one COUNT, not the whole list
+            $unread = $db->prepare('SELECT COUNT(*) FROM notifications WHERE user_id = :u AND read_at IS NULL');
+            $unread->execute([':u' => $me]);
+            jsonResponse(['success' => true, 'unread' => (int)$unread->fetchColumn()]);
         }
         if ($action === 'list') {
             $st = $db->prepare('SELECT id, class_id, kind, title, body, url, created_at, read_at FROM notifications WHERE user_id = :u ORDER BY id DESC LIMIT 100');
