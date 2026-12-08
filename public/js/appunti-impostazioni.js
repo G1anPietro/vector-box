@@ -195,7 +195,7 @@
         openTab.value = C.stored('vb_open_tab') || 'last';
         return section(VBLang.t('how_i_see_it'), VBLang.t('on_this_device'),
             el('label', { text: VBLang.t('notes_open_on') }, openTab),
-            sw(VBLang.t('i_use_the_phone_with_my'), C.stored('vb_lefty') === '1', (on) => { C.store('vb_lefty', on ? '1' : '0'); document.documentElement.classList.toggle('lefty', on); saved(); }),
+            sw(VBLang.t('i_use_the_phone_with_my'), C.stored('vb_lefty') === '1', (on) => { C.store('vb_lefty', on ? '1' : '0'); C.setLefty(on); saved(); }),
             el('label', { text: VBLang.t('the_week_starts_on_2') }, week),
             el('label', { text: VBLang.t('pdfs_of_the_archive_open_with') }, pdf));
     }

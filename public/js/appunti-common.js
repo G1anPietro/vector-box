@@ -769,7 +769,12 @@
         .observe(document.documentElement, { childList: true, subtree: true });
 
     // Left-handed mode (Impostazioni): header, menus and button rows are mirrored so the thumb does not cross the screen
-    try { if (localStorage.getItem('vb_lefty') === '1') document.documentElement.classList.add('lefty'); } catch (e) { /* private mode */ }
+    // The choice lives in localStorage; a copy in a cookie lets the server print class="lefty" at once (no flash of the right-handed layout).
+    function setLefty(on) {
+        document.documentElement.classList.toggle('lefty', on);
+        document.cookie = 'vb_lefty=' + (on ? '1' : '0') + '; path=/; max-age=31536000; SameSite=Lax';
+    }
+    try { setLefty(localStorage.getItem('vb_lefty') === '1'); } catch (e) { /* private mode */ }
 
     /* ---------- "⋯" menu: the actions of an element without a row of big buttons ---------- */
     function closeMenus() { document.querySelectorAll('.kebab-list:not([hidden])').forEach((l) => { l.hidden = true; }); }
@@ -1005,7 +1010,7 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
     })();
 
-    window.AppuntiCommon = { shareDialog, schemaChoices, textChoices, makeShareLink, pinchZoom, enableZoom, saveBlob, schemaText, shareOut, markdownFile, schemaBlob, toggleFull, fullButton, weekStart, el, addIndex, mediaTime, canSpeak, speak, handOff, takeHandOff, menu, dialogForm, getJson, post, rawPost, toast, busy, md, renderSchema, renderQuestions, inline, looksLikeMarkdown, dayFmt, parseDate, sizeText, store, stored,
+    window.AppuntiCommon = { shareDialog, schemaChoices, textChoices, makeShareLink, pinchZoom, enableZoom, saveBlob, schemaText, shareOut, markdownFile, schemaBlob, toggleFull, fullButton, weekStart, el, addIndex, mediaTime, canSpeak, speak, handOff, takeHandOff, menu, dialogForm, getJson, post, rawPost, toast, busy, md, renderSchema, renderQuestions, inline, looksLikeMarkdown, dayFmt, parseDate, sizeText, store, stored, setLefty,
         CLASS_KEY: 'vb_appunti_class',
         KINDS: { appunti: VBLang.t('notes'), slide: VBLang.t('slides_teacher'), libro: VBLang.t('book'), domande: VBLang.t('teacher_s_questions_2'), prova: VBLang.t('practice_test'), altro: VBLang.t('other') },
         DOC_KINDS: { completo: VBLang.t('full'), riassunto: VBLang.t('summary'), scheda: VBLang.t('sheet'), preparazione: VBLang.t('preparation'), quiz: VBLang.t('quiz'), lezione: VBLang.t('lesson'), schema: VBLang.t('diagram'), domande: VBLang.t('questions_2') } };

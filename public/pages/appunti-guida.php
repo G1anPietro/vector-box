@@ -15,7 +15,7 @@ $v .= '-' . filemtime(__DIR__ . '/../js/i18n.js') . '-' . filemtime(__DIR__ . '/
 $login = 'login.php?next=appunti.php';
 ?>
 <!DOCTYPE html>
-<html lang="<?= pageLang() ?>" data-lang-server>
+<html lang="<?= pageLang() ?>" data-lang-server<?= ($_COOKIE['vb_lefty'] ?? '') === '1' ? ' class="lefty"' : '' ?>>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
