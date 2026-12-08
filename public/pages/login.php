@@ -141,7 +141,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$step2) {
     <script src="../js/csrf.js?v=<?= APP_VERSION ?>"></script>
     <script src="../js/i18n.js?v=<?= APP_VERSION ?>"></script>
     <link rel="icon" href="../assets/solitario/icon.svg?v=1" type="image/svg+xml">
-    <link rel="stylesheet" href="../css/giochi.css?v=4">
+    <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="../css/account.css?v=<?= filemtime(__DIR__ . '/../css/account.css') ?>">
     <script src="../js/passkey.js?v=<?= filemtime(__DIR__ . '/../js/passkey.js') ?>" defer></script>
 </head>

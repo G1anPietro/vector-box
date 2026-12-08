@@ -18,7 +18,7 @@ $v = filemtime(__DIR__ . '/../js/novita.js') . '-' . filemtime(__DIR__ . '/../cs
     <?= socialMeta($it ? 'Novità — vector-box' : 'News — vector-box',
         $it ? 'Cosa c\'è di nuovo su vector-box e a cosa stiamo lavorando in questo momento.' : 'What is new on vector-box and what we are working on right now.',
         '/pages/novita.php', '/assets/og/desktop.jpg') ?>
-    <link rel="stylesheet" href="../css/giochi.css?v=4">
+    <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="../css/novita.css?v=<?= $v ?>">
 </head>
 <body>

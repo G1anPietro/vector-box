@@ -35,7 +35,7 @@ $S = [   // the texts the script needs
     <title><?= $h($title) ?></title>
     <?= socialMeta($title, $it ? 'Texas Hold’em a fiches finte: stanze con codice, bot per riempire il tavolo e classifica.'
                                : 'Texas Hold’em with play chips: rooms with a code, bots to fill the table and a leaderboard.', '/pages/poker.php') ?>
-    <link rel="stylesheet" href="../css/giochi.css?v=4">
+    <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="../css/poker.css?v=<?= $v('css/poker.css') ?>">
     <script src="../js/csrf.js?v=<?= $v('js/csrf.js') ?>"></script>
     <script src="../js/poker.js?v=<?= $v('js/poker.js') ?>" defer></script>

@@ -161,7 +161,7 @@ session_write_close();
     <script src="../js/i18n.js?v=<?= APP_VERSION ?>"></script>
     <script src="../js/i18n-ui.js?v=<?= APP_VERSION ?>"></script>
     <link rel="icon" href="../assets/solitario/icon.svg?v=1" type="image/svg+xml">
-    <link rel="stylesheet" href="../css/giochi.css?v=4">
+    <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="../css/account.css?v=<?= filemtime(__DIR__ . '/../css/account.css') ?>">
     <script src="../js/account_data.js?v=<?php echo APP_VERSION; ?>" defer></script>
     <script src="../js/sessions.js?v=<?= filemtime(__DIR__ . '/../js/sessions.js') ?>" defer></script>

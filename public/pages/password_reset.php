@@ -63,7 +63,7 @@ $h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES);
     <meta name="theme-color" content="#16141c">
     <meta name="robots" content="noindex">
     <title><?= tt('Password recovery — vector-box', 'Recupero password — vector-box') ?></title>
-    <link rel="stylesheet" href="../css/giochi.css?v=4">
+    <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="../css/account.css?v=<?= filemtime(__DIR__ . '/../css/account.css') ?>">
 </head>
 <body class="shelf-page account-page">

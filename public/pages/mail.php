@@ -23,7 +23,7 @@ $other = pageLang() === 'it' ? 'en' : 'it';
     <meta name="robots" content="noindex">
     <title><?= tt('Mail', 'Posta') ?> — vector-box</title>
     <script src="../js/csrf.js?v=<?= $v ?>"></script>
-    <link rel="stylesheet" href="../css/giochi.css?v=4">
+    <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="../css/mail.css?v=<?= $v ?>">
     <script src="../js/window_manager.js?v=<?= $v ?>" defer></script>
     <script src="../js/webmail.js?v=<?= $v ?>" defer></script>

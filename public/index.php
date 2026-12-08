@@ -135,7 +135,7 @@ $title = $lang === 'it' ? 'vector-box — giochi, appunti e un desktop cyberpunk
     <title><?= htmlspecialchars($title) ?></title>
     <?= socialMeta('vector-box', tt('Games, shared class notes and a cyberpunk desktop in your browser: terminal, chat, party games for your phone and games to play alone.', 'Giochi, appunti di classe condivisi e un desktop cyberpunk nel browser: terminale, chat, giochi da festa per il telefono e giochi da soli.'), '/', '/assets/og/vector-box.png', ['@type' => 'WebSite', 'name' => 'vector-box', 'url' => siteUrl() . '/', 'inLanguage' => $lang]) ?>
     <link rel="icon" href="assets/solitario/icon.svg?v=1" type="image/svg+xml">
-    <link rel="stylesheet" href="css/giochi.css?v=4">
+    <link rel="stylesheet" href="css/giochi.css?v=5">
     <link rel="stylesheet" href="css/menu.css?v=<?= filemtime(__DIR__ . '/css/menu.css') ?>">
 </head>
 <body class="shelf-page menu-page">

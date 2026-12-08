@@ -20,7 +20,7 @@ $asset = fn(string $rel) => $rel . '?v=' . filemtime(__DIR__ . '/../' . $rel);
     <title><?= tt('A secret for you', 'Un segreto per te') ?> — vector-box</title>
     <script src="../js/csrf.js?v=<?= APP_VERSION ?>"></script>
     <link rel="icon" href="../assets/solitario/icon.svg?v=1" type="image/svg+xml">
-    <link rel="stylesheet" href="../css/giochi.css?v=4">
+    <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="../css/account.css?v=<?= filemtime(__DIR__ . '/../css/account.css') ?>">
     <link rel="stylesheet" href="../<?= $asset('css/strumenti/segreto.css') ?>">
 </head>

@@ -73,7 +73,7 @@ $json = json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HE
     <meta name="robots" content="noindex">
     <title>Hunter — vector-box</title>
     <script src="../js/csrf.js?v=<?= $v ?>"></script>
-    <link rel="stylesheet" href="../css/giochi.css?v=4">
+    <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="../css/admin_users.css?v=<?= $v ?>">
     <link rel="stylesheet" href="../css/hunter.css?v=<?= $v ?>">
     <script src="../js/hunter.js?v=<?= $v ?>" defer></script>

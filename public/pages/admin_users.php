@@ -23,7 +23,7 @@ $v = max(filemtime(__DIR__ . '/../js/admin_users.js'), filemtime(__DIR__ . '/../
     <script src="../js/csrf.js?v=<?= $v ?>"></script>
     <script src="../js/i18n.js?v=<?= $v ?>"></script>
     <script src="../js/i18n-ui.js?v=<?= $v ?>"></script>
-    <link rel="stylesheet" href="../css/giochi.css?v=4">
+    <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="../css/admin_users.css?v=<?= $v ?>">
     <script src="../js/admin_users.js?v=<?= $v ?>" defer></script>
 </head>

@@ -23,7 +23,7 @@ $v = (string)@filemtime(__DIR__ . '/../css/wikipedia.css');
         $it ? 'Una copia della Wikipedia in italiano ospitata su vector-box: si legge anche senza internet fuori casa e senza pubblicità.'
             : 'A copy of the Italian Wikipedia hosted on vector-box: no ads, no tracking.',
         '/pages/wikipedia.php', '/assets/og/desktop.jpg') ?>
-    <link rel="stylesheet" href="../css/giochi.css?v=4">
+    <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="../css/wikipedia.css?v=<?= $v ?>">
 </head>
 <body>

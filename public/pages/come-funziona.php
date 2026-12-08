@@ -20,7 +20,7 @@ $desc = $it
     <meta name="theme-color" content="#16141c">
     <title><?= htmlspecialchars($title) ?> — vector-box</title>
     <?= socialMeta($title . ' — vector-box', $desc, '/pages/come-funziona.php', '/assets/og/giochi.jpg') ?>
-    <link rel="stylesheet" href="../css/giochi.css?v=4">
+    <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="../css/come-funziona.css?v=<?= $v ?>">
 </head>
 <body>

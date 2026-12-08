@@ -24,7 +24,7 @@ $other = pageLang() === 'it' ? 'en' : 'it';
     <script src="../js/csrf.js?v=<?= $v ?>"></script>
     <script src="../js/i18n.js?v=<?= $v ?>"></script>
     <script src="../js/i18n-ui.js?v=<?= $v ?>"></script>
-    <link rel="stylesheet" href="../css/giochi.css?v=4">
+    <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="../css/newsletter.css?v=<?= $v ?>">
     <script src="../js/newsletter.js?v=<?= $v ?>" defer></script>
 </head>

@@ -35,7 +35,7 @@ $T = [
     <meta name="theme-color" content="#16141c">
     <title><?= htmlspecialchars($title) ?> — vector-box</title>
     <?= socialMeta($title . ' — vector-box', $desc, '/pages/cofano.php', '/assets/og/vector-box.png') ?>
-    <link rel="stylesheet" href="../css/giochi.css?v=4">
+    <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="<?= $asset('css/cofano.css') ?>">
     <script src="<?= $asset('js/cofano.js') ?>" defer></script>
 </head>

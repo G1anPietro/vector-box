@@ -17,7 +17,7 @@ $other = pageLang() === 'it' ? 'en' : 'it';
     <meta name="referrer" content="no-referrer">
     <title><?= tt('Temporary mail', 'Mail temporanea') ?> — vector-box</title>
     <script src="../js/csrf.js?v=<?= $v ?>"></script>
-    <link rel="stylesheet" href="../css/giochi.css?v=4">
+    <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="../css/tempmail.css?v=<?= $v ?>">
     <script src="../js/tempmail.js?v=<?= $v ?>" defer></script>
 </head>
