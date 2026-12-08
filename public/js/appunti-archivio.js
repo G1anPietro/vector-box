@@ -164,7 +164,7 @@
     let subjectItems = { id: null, items: [] };
     async function itemsOfSubject() {
         if (subjectItems.id !== sel.subject) {
-            const q = new URLSearchParams({ action: 'items', class_id: classId, subject_id: sel.subject });
+            const q = new URLSearchParams({ action: 'items', class_id: classId, subject_id: sel.subject, limit: 2000 });
             subjectItems = { id: sel.subject, items: (await getJson('../api/appunti.php?' + q)).items };
         }
         return subjectItems.items;
@@ -189,7 +189,7 @@
                 const mine = subjDocs.filter((d) => d.topic_id === tid && !d.event_id);
                 const kinds = [['lezione', VBLang.t('lesson_notes')], ['schema', VBLang.t('lesson_diagram')], ['domande', VBLang.t('lesson_questions')]];
                 for (const [k, label] of kinds) for (const d of mine.filter((x) => x.kind === k)) entries.push(docEntry(d, `${label}${d.lesson_date ? ' · ' + shortDay.format(C.parseDate(d.lesson_date)) : ''}`));
-                const q = new URLSearchParams({ action: 'items', class_id: classId, subject_id: sel.subject, topic_id: tid });
+                const q = new URLSearchParams({ action: 'items', class_id: classId, subject_id: sel.subject, topic_id: tid, limit: 2000 });
                 const { items } = await getJson('../api/appunti.php?' + q);
                 if (entries.length && items.length) entries.push({ group: VBLang.t('uploaded_material') });
                 for (const it of items) entries.push(...itemEntries(it, true));
@@ -269,13 +269,22 @@
         sel.folder = null; sel.entry = null; saveState();
         setTimeout(() => location.reload(), 600);
     }
+    /** The server takes at most 500 ids at a time: a whole subject goes in batches, the counts added up. */
+    async function bulk(body, ids) {
+        const out = { done: 0, skipped: 0 };
+        for (let i = 0; i < ids.length; i += 500) {
+            const r = await C.post('../api/appunti.php', { ...body, ids: ids.slice(i, i + 500) });
+            out.done += r.done || 0; out.skipped += r.skipped || 0;
+        }
+        return out;
+    }
     function moveToDay(ids, what) {
         if (!ids.length) { C.toast(VBLang.t('nothing_to_move_here_you_can'), 'err'); return; }
         const first = (sel.folder && /^\d{4}-/.test(sel.folder)) ? sel.folder : '';
         const input = el('input', { type: 'date', value: first, required: true });
         ask(VBLang.t('move_to_day', { what }), input, VBLang.t('move'), async () => {
             if (!input.value) throw new Error(VBLang.t('choose_the_day'));
-            const r = await C.post('../api/appunti.php', { action: 'move_items', ids, lesson_date: input.value });
+            const r = await bulk({ action: 'move_items', lesson_date: input.value }, ids);
             done(VBLang.t('moved_n_to_date', { n: plural(r.done, VBLang.t('submission'), VBLang.t('submissions')), date: input.value }) + (r.skipped ? VBLang.t('n_not_moved_perm', { n: r.skipped }) : ''));
         });
     }
@@ -286,7 +295,7 @@
         const pick = el('select', {}, el('option', { value: '0', text: VBLang.t('the_site_decides_based_on_the') }),
             ...subject.topics.map((t) => el('option', { value: t.id, text: t.name })));
         ask(VBLang.t('move_to_the_topic', { what }), pick, VBLang.t('move'), async () => {
-            const r = await C.post('../api/appunti.php', { action: 'move_items', ids, topic_id: Number(pick.value) });
+            const r = await bulk({ action: 'move_items', topic_id: Number(pick.value) }, ids);
             done(VBLang.t('moved_n', { n: plural(r.done, VBLang.t('submission'), VBLang.t('submissions')) }) + (r.skipped ? VBLang.t('n_not_moved', { n: r.skipped }) : ''));
         });
     }
@@ -295,7 +304,7 @@
         const ok = el('input', { type: 'text', placeholder: VBLang.t('type_delete'), required: true, autocomplete: 'off' });
         ask(VBLang.t('confirm_delete_what', { what }), ok, VBLang.t('delete'), async () => {
             if (ok.value.trim().toUpperCase() !== VBLang.t('delete_word')) throw new Error(VBLang.t('to_confirm_type_delete'));
-            const r = await C.post('../api/appunti.php', { action: 'delete_items', ids });
+            const r = await bulk({ action: 'delete_items' }, ids);
             done(VBLang.t('deleted_n', { n: plural(r.done, VBLang.t('submission'), VBLang.t('submissions')) }));
         });
     }

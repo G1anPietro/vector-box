@@ -471,7 +471,7 @@ try {
             }
             $st = $db->prepare('SELECT i.*, s.name AS subject, CASE WHEN LENGTH(cm.display_name) > 0 THEN cm.display_name ELSE a.username END AS author FROM class_items i
                                 LEFT JOIN class_subjects s ON s.id = i.subject_id LEFT JOIN accounts a ON a.id = i.author_id LEFT JOIN class_members cm ON cm.class_id = i.class_id AND cm.user_id = i.author_id
-                                WHERE ' . implode(' AND ', $where) . ' ORDER BY i.lesson_date DESC, i.id DESC LIMIT 300');
+                                WHERE ' . implode(' AND ', $where) . ' ORDER BY i.lesson_date DESC, i.id DESC LIMIT ' . max(1, min(2000, (int)($_GET['limit'] ?? 300))));   // the archive asks for a whole subject
             $st->execute($params);
             $items = $st->fetchAll();
 
