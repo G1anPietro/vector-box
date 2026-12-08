@@ -335,7 +335,7 @@ function renderHelpOutput(printGuestLog) {
     });
     gridHTML += '</div>';
 
-    printGuestLog(gridHTML, COLORS.PRIMARY);
+    printGuestLog(gridHTML, COLORS.PRIMARY, 'html');
 
     printGuestLog("=".repeat(divider.length), COLORS.INFO);
     printGuestLog("Type 'help <command>' to view specific command usage.", COLORS.INFO);
@@ -393,11 +393,11 @@ const commandHandlers = {
                 const res = await fetch(`api/get_user_profile.php?username=${encodeURIComponent(targetUser)}`);
                 const data = await res.json();
                 if (data.success) {
-                    printGuestLog(`================ USER PROFILE: ${escapeHTML(data.username)} ================`, COLORS.INFO);
-                    if (window.asciiAvatar) printGuestLog(`<pre style="font-family: monospace; margin: 0; line-height: 1.1;">${asciiAvatar(data.username).text}</pre>`, COLORS.CYAN);   // characters from [ .:-=+*#%@] only: nothing to escape
+                    printGuestLog(`================ USER PROFILE: ${data.username} ================`, COLORS.INFO);
+                    if (window.asciiAvatar) printGuestLog(`<pre style="font-family: monospace; margin: 0; line-height: 1.1;">${asciiAvatar(data.username).text}</pre>`, COLORS.CYAN, 'html');   // characters from [ .:-=+*#%@] only: nothing to escape
                     printGuestLog(`ROLE: ${data.is_admin ? 'ADMINISTRATOR' : 'STANDARD USER'}`, COLORS.PRIMARY);
                     printGuestLog(`JOINED: ${data.created_at || 'RECORDED'}`, COLORS.PRIMARY);
-                    printGuestLog(`BIO: ${escapeHTML(data.bio || 'No public bio set.')}`, COLORS.CYAN);
+                    printGuestLog(`BIO: ${data.bio || 'No public bio set.'}`, COLORS.CYAN);
                     printGuestLog("==========================================================", COLORS.INFO);
                 } else {
                     printGuestLog(`>> /whois error: ${data.error}`, COLORS.ERROR);
@@ -538,7 +538,7 @@ const commandHandlers = {
                 ? `<span style="color: ${COLORS.INFO}; font-weight: bold;">${escapeHTML(name)}/</span>` 
                 : `<span style="color: ${COLORS.PRIMARY};">${escapeHTML(name)}</span>`;
         });
-        printGuestLog(items.length ? items.join('  ') : '>> (empty directory)', COLORS.WHITE);
+        printGuestLog(items.length ? items.join('  ') : '>> (empty directory)', COLORS.WHITE, items.length ? 'html' : false);
     },
 
     cat(args, printGuestLog) {
@@ -557,7 +557,7 @@ const commandHandlers = {
 
         const { dir, name } = resolved;
         if (dir[name]?.type === 'file') {
-            printGuestLog(escapeHTML(dir[name].content), COLORS.PRIMARY);
+            printGuestLog(dir[name].content, COLORS.PRIMARY);
         } else if (dir[name]?.type === 'dir') {
             printGuestLog(`>> cat: ${rawTarget}: Is a directory`, COLORS.ERROR);
         } else {
@@ -677,7 +677,7 @@ const commandHandlers = {
                 printGuestLog(">> echo: syntax error near unexpected token 'newline'", COLORS.ERROR);
             }
         } else {
-            printGuestLog(escapeHTML(echoRaw.replace(/^["']|["']$/g, '')), COLORS.WHITE);
+            printGuestLog(echoRaw.replace(/^["']|["']$/g, ''), COLORS.WHITE);
         }
     },
 
@@ -733,7 +733,7 @@ const commandHandlers = {
             <span style="background:#000; color:#ff3333;">  </span><span style="background:#000; color:#00ff66;">  </span><span style="background:#000; color:#00f3ff;">  </span><span style="background:#000; color:#ffaa00;">  </span><span style="background:#000; color:#bd93f9;">  </span><span style="background:#000; color:#ffffff;">  </span>
         `;
 
-        printGuestLog(fetchBanner, COLORS.PRIMARY);
+        printGuestLog(fetchBanner, COLORS.PRIMARY, 'html');
     },
 
     pwd(args, printGuestLog) { printGuestLog(currentPath.join('/'), COLORS.CYAN); },
@@ -769,7 +769,7 @@ const commandHandlers = {
             const lines = resolved.dir[resolved.name].content.split('\n');
             const matches = lines.filter(line => line.toLowerCase().includes(pattern.toLowerCase()));
             if (matches.length > 0) {
-                matches.forEach(match => printGuestLog(escapeHTML(match), COLORS.PRIMARY));
+                matches.forEach(match => printGuestLog(match, COLORS.PRIMARY));
             } else {
                 printGuestLog(`>> No matches found for pattern '${pattern}'`, COLORS.WARNING);
             }
@@ -809,7 +809,7 @@ const commandHandlers = {
             return;
         }
         if (!names.includes(themeArg)) {
-            printGuestLog(`>> theme: unknown theme '${escapeHTML(themeArg)}'. Available: ${names.join(' | ')}`, COLORS.ERROR);
+            printGuestLog(`>> theme: unknown theme '${themeArg}'. Available: ${names.join(' | ')}`, COLORS.ERROR);
             return;
         }
         applyRiceTheme(themeArg);
@@ -825,7 +825,7 @@ const commandHandlers = {
         const targetText = args.join(' ') || "VECTOR-BOX";
         const asciiBanner = renderNativeAscii ? renderNativeAscii(targetText) : null;
         if (asciiBanner) {
-            printGuestLog(`<pre style="font-family: monospace; margin: 0; line-height: 1.1; white-space: pre-wrap; word-break: break-all;">${escapeHTML(asciiBanner)}</pre>`, COLORS.PRIMARY);
+            printGuestLog(`<pre style="font-family: monospace; margin: 0; line-height: 1.1; white-space: pre-wrap; word-break: break-all;">${escapeHTML(asciiBanner)}</pre>`, COLORS.PRIMARY, 'html');
         }
     },
     matrix(args, printGuestLog) {
@@ -851,7 +851,7 @@ const commandHandlers = {
         try {
             const res = await fetch('api/get_ip.php');
             const data = await res.json();
-            printGuestLog(`>> CLIENT_IPV4: ${escapeHTML(data.ip)}`, COLORS.PRIMARY);
+            printGuestLog(`>> CLIENT_IPV4: ${data.ip}`, COLORS.PRIMARY);
         } catch (err) {
             printGuestLog(">> ERROR: Failed to resolve address.", COLORS.ERROR);
         }
@@ -893,6 +893,6 @@ async function handleCommand(rawVal, printGuestLog, renderNativeAscii) {
     if (commandHandlers[commandName]) {
         await commandHandlers[commandName](args, printGuestLog, rawVal, renderNativeAscii);
     } else {
-        printGuestLog(`>> command not found: ${escapeHTML(rawVal)}. Type 'help'.`, COLORS.ERROR);
+        printGuestLog(`>> command not found: ${rawVal}. Type 'help'.`, COLORS.ERROR);
     }
 }

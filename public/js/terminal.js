@@ -94,14 +94,15 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // High-performance DOM logger
-    const printGuestLog = (text, color = "#00ff66", forceText = false) => {
+    // Text by default; HTML only when the caller passes 'html' (its own markup, never typed or server text). A third argument of true still means text.
+    const printGuestLog = (text, color = "#00ff66", mode = false) => {
         if (!guestTermLog) return;
 
         const p = document.createElement('p');
         p.className = 'term-white';
         p.style.cssText = `margin: 2px 0; color: ${color}; white-space: pre-wrap;`;
         
-        if (!forceText && typeof text === 'string' && text.includes('<') && text.includes('>')) {
+        if (mode === 'html') {
             p.innerHTML = text;
         } else {
             p.textContent = text;
@@ -388,7 +389,7 @@ window.openNanoEditor = function(fileName, initialContent, onSaveCallback) {
         justify-content: space-between;
         font-size: 0.85rem;
     `;
-    header.innerHTML = `<span> GNU nano 2.9.8</span><span>File: ${fileName}</span><span>Modified</span>`;
+    for (const t of [' GNU nano 2.9.8', 'File: ' + fileName, 'Modified']) { const sp = document.createElement('span'); sp.textContent = t; header.appendChild(sp); }
 
     const textarea = document.createElement('textarea');
     textarea.value = initialContent;

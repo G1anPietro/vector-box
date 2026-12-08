@@ -22,7 +22,8 @@ try {
 
     // Newest id overall (read BEFORE the rows): the live stream resumes from here,
     // so nothing posted between this request and the stream connecting is lost.
-    $latestId = (int)$db->query("SELECT COALESCE(MAX(id), 0) FROM transmissions")->fetchColumn();
+    $latestId = (int)$db->query("SELECT COALESCE(MAX(id), 0) FROM transmissions"
+        . (empty($_SESSION['is_admin']) ? " WHERE room_id NOT IN (SELECT id FROM rooms WHERE is_hidden = 1)" : ''))->fetchColumn();   // hidden rooms: not even their activity
 
     if ($beforeId > 0) {
         $stmt = $db->prepare("SELECT id, room_id, username, message, created_at 

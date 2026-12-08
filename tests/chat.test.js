@@ -63,6 +63,11 @@ test('rooms: hidden rooms are admin-read and admin-post only', async () => {
     assert.equal((await guest.get('/api/get_feed.php?room_id=admin')).status, 403);
     const feed = await admin.get('/api/get_feed.php?room_id=admin');
     assert.ok(feed.json.messages.some((m) => m.message === 'secret'));
+    // the newest id a non-admin sees does not move with hidden-room messages (no activity leak)
+    const seen = (await user.get('/api/get_feed.php?room_id=general&limit=1')).json.latest_id;
+    await admin.send('admin', 'secret2');
+    assert.equal((await user.get('/api/get_feed.php?room_id=general&limit=1')).json.latest_id, seen);
+    assert.ok((await admin.get('/api/get_feed.php?room_id=general&limit=1')).json.latest_id > seen);
 });
 
 test('stream: resumes from Last-Event-ID and hides hidden rooms from non-admins', async () => {

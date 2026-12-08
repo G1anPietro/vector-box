@@ -384,7 +384,7 @@ try {
             }
             $err = bookConvertToEpub($file['tmp_name'], $convertFrom, $targetPath);
             if ($err !== '') {
-                if ($err === 'CONVERTER_MISSING') logSystemError('BOOK_CONVERT', 'ebook-convert (Calibre) is not installed: ' . strtoupper($convertFrom) . ' uploads are refused');
+                if ($err === 'CONVERTER_MISSING') { require_once __DIR__ . '/debug_logger.php'; logSystemError('BOOK_CONVERT', 'ebook-convert (Calibre) is not installed: ' . strtoupper($convertFrom) . ' uploads are refused'); }
                 http_response_code($err === 'CONVERTER_MISSING' ? 503 : 422);
                 echo json_encode(['success' => false, 'error' => $err]);
                 exit();
@@ -459,6 +459,6 @@ try {
         exit();
     }
 
-} catch (Exception $e) {
+} catch (Throwable $e) {
     failInternal('BOOKS', $e);
 }
