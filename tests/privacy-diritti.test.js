@@ -126,8 +126,11 @@ test.describe('your data: export, erasure, retention', () => {
         const day = (d) => old(d).slice(0, 10);
         fs.writeFileSync(path.join(site.root, 'data/visits.log'), `${day(200)} 10:00:00\t1.1.1.1\t-\t/\tFirefox\tfirst\t-\n${day(2)} 10:00:00\t2.2.2.2\t-\t/\tFirefox\tfirst\t-\n`);
         fs.writeFileSync(path.join(site.root, 'data/bots.log'), `${day(60)} 10:00:00\t1.1.1.1\ttool\tcurl\t/\t200\n${day(2)} 10:00:00\t2.2.2.2\ttool\tcurl\t/\t200\n`);
+        const q = (status, days) => site.db("INSERT INTO mail_queue (to_email, subject, body, kind, status, created_at) VALUES ('a@example.org', 's', 'b', 'verify', ?, ?)", [status, now() - days * 86400]);
+        q('sent', 100); q('failed', 100); q('pending', 100); q('sent', 10);
         const out = JSON.parse(execFileSync('php', [path.join(site.root, 'public/api/retention.php')]).toString());
         assert.equal(out.chat, 1);
+        assert.equal(out.mail_queue, 2, 'old sent/failed copies go; pending and recent ones stay');
         const msgs = Object.fromEntries(site.db("SELECT message, sender_ip FROM transmissions WHERE username = 'x'").map((r) => [r.message, r.sender_ip]));
         assert.deepEqual(Object.keys(msgs).sort(), ['medio', 'nuovo']);
         assert.equal(msgs.medio, '');            // older than 90 days: the message stays, the address goes

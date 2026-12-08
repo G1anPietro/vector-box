@@ -11,10 +11,11 @@
 //   RETENTION_NOTIF_DAYS   notifications                                   180
 //   RETENTION_SESSIONS_DAYS signed-in device rows idle for this long        90
 //   RETENTION_SHARE_DAYS   temporary links, after they expired             30
+//   RETENTION_MAILQ_DAYS   outgoing mail queue: copies already sent/failed 90   (and data/mail.log is cut at 5 MB)
 require_once __DIR__ . '/helpers.php';
 
 function retentionDays(string $key): int {
-    static $defaults = ['VISITS' => 90, 'BOTS' => 30, 'IP' => 90, 'CHAT' => 365, 'DM' => 365, 'NOTIF' => 180, 'SHARE' => 30, 'ADMINLOG' => 365, 'SESSIONS' => 90];
+    static $defaults = ['VISITS' => 90, 'BOTS' => 30, 'IP' => 90, 'CHAT' => 365, 'DM' => 365, 'NOTIF' => 180, 'SHARE' => 30, 'ADMINLOG' => 365, 'SESSIONS' => 90, 'MAILQ' => 90];
     $n = (int)envValue('RETENTION_' . $key . '_DAYS', (string)$defaults[$key]);
     return $n >= 1 ? $n : $defaults[$key];
 }
@@ -49,12 +50,16 @@ function runRetention(PDO $db): array {
     $run('dm', 'DELETE FROM dm_messages WHERE created_at < :d', [':d' => $date(retentionDays('DM'))]);
     $run('notifications', 'DELETE FROM notifications WHERE created_at < :t', [':t' => $day(retentionDays('NOTIF'))]);
     $run('share_links', 'DELETE FROM share_links WHERE expires_at < :t', [':t' => $day(retentionDays('SHARE'))]);
+    // a row still pointing at attachments keeps them (their files are cleaned with the message they belong to)
+    $run('mail_queue', "DELETE FROM mail_queue WHERE status IN ('sent', 'failed') AND created_at < :t AND id NOT IN (SELECT queue_id FROM mail_files WHERE queue_id IS NOT NULL)", [':t' => $day(retentionDays('MAILQ'))]);
     $run('bot_stats', 'DELETE FROM bot_stats WHERE day < :d', [':d' => date('Y-m-d', $day(400))]);
 
     $visitsCutoff = date('Y-m-d', $day(retentionDays('VISITS')));
     $done['visits_log'] = retentionTrimLog("$dataDir/visits.log", $visitsCutoff) + retentionTrimLog("$dataDir/visits.log.1", $visitsCutoff);
     $botsCutoff = date('Y-m-d', $day(retentionDays('BOTS')));
     $done['bots_log'] = retentionTrimLog("$dataDir/bots.log", $botsCutoff) + retentionTrimLog("$dataDir/bots.log.1", $botsCutoff);
+    $mailLog = "$dataDir/mail.log";   // MAIL_DRIVER=log only: keep one older copy
+    if (is_file($mailLog) && filesize($mailLog) > 5 * 1048576) { @rename($mailLog, "$mailLog.1"); $done['mail_log'] = 1; }
     // daily upkeep after the clean-up: fresh query-planner statistics and a compact full-text index (both cheap; never fatal)
     try { $db->exec('PRAGMA optimize'); } catch (Throwable $e) { /* busy: tomorrow */ }
     try { $db->exec("INSERT INTO notes_fts(notes_fts) VALUES('optimize')"); } catch (Throwable $e) { /* no FTS table */ }
