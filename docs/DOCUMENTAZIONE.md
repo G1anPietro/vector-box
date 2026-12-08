@@ -570,6 +570,7 @@ Tipi di materiale (`kind`): `appunti`, `slide`, `libro`, `domande`, `prova`, `al
 | `viaggio.php`, `cofano.php` | tutti | tempi veri per "Il viaggio del tuo pacchetto" e "Sotto il cofano" (solo GET, niente sessione) |
 | `news.php`, `news_ideas.php` | tutti / admin | pagina Novità e idee proposte (voti per chi ha un account) |
 | `hunter_hide.php` | admin o `can_use_hunter` | salva o nasconde un annuncio nelle proprie liste di Hunter |
+| `hunter_mail.php` | token `HUNTER_MAIL_TOKEN` | GET: e-mail non ancora lette da hunter.py nella casella `HUNTER_MAIL_ADDRESS` (predefinito `hunter@` + dominio); POST `{done, skip}`: segna lette/etichettate |
 | `health.php` | tutti | "il sito è su?" per un monitor esterno (200/503, nessun dettaglio) |
 | `attacks.php`, `geoip.php`, `traceroute.php` | admin | attacchi degli ultimi 7 giorni, paese degli IP e mappa dei pacchetti per le statistiche |
 
@@ -816,5 +817,5 @@ di Gemini, così l'avviso ntfy lo segnala), `client_max_body_size 100M` e `fastc
 - **Giochi da soli nuovi:** Blackjack, Subnetting rush (`api/subnet.php`), Trova la vulnerabilità (`api/vuln.php`, `lib/vuln-snippets.json`), Phishing o no? (`js/phishing-data.js`: solo marchi inventati e domini riservati). Il poker è una pagina della sezione Giochi (lobby, stanze private, bot).
 - **Dizionario dei dialetti** (v71, `pages/dialetti.php`, `api/dialetti.php`; audio in `data/dialect_audio/`, approvazione dell'admin).
 - **Posta:** firma, Cc/Ccn, etichette colorate (v68), allegati (v67, `data/mail_files/`), contatti (v66), scorciatoie da tastiera; il permesso `can_mail_out` (v76) dice chi può scrivere fuori dal sito.
-- **Hunter** (v75, `pages/hunter.php`, `api/hunter_hide.php`): pagina degli annunci trovati da hardware-hunter; liste salvati/nascosti per persona (l'admin tiene i file che legge `hunter.py`, gli altri in `users/<id>/`).
+- **Hunter** (v75, `pages/hunter.php`, `api/hunter_hide.php`): pagina degli annunci trovati da hardware-hunter; liste salvati/nascosti per persona (l'admin tiene i file che legge `hunter.py`, gli altri in `users/<id>/`). Gli avvisi e-mail di Subito e Vinted arrivano nella casella `hunter@` (creata con `tools/mail-address.php`): `hunter.py` li legge da `api/hunter_mail.php` (token `HUNTER_MAIL_TOKEN`) e li aggiunge agli annunci.
 - **Desktop:** modalità 1999 (`js/retro1999.js`, `css/retro1999.css`). **Sotto il cofano** (`pages/cofano.php`, `api/cofano.php`) e **Il viaggio del tuo pacchetto** (`api/viaggio.php`) mostrano tempi veri senza salvare niente. Statistiche: mappa dei pacchetti (`api/traceroute.php`) e attacchi (`api/attacks.php`, `bin/attacks-collect.php`).

@@ -50,7 +50,7 @@ data/                   (non in git, FUORI da public/) database SQLite, sessioni
 | Appunti di classe | `classi.php`, `appunti.php`, `calendario.php`, `bacheca.php`, `classifica.php`, `notifiche.php`, `condividi.php` | librerie: `classi_lib.php`, `appunti_lib.php`, `classifica_lib.php`, `notifiche_lib.php` |
 | AI degli Appunti | `appunti_ai.php`, `classi_ai.php`, `gemini.php`, `appunti_zip.php`, `appunti_pptx.php`, `pdf_lib.php`, `appunti_demo.php` | l'AI gira dal lavoratore `bin/appunti-ai.php` |
 | E-mail | `mailer.php` (coda e invio), `mail.php` (newsletter dell'admin), `webmail.php` (caselle personali, + `mail_files_lib.php` per gli allegati), `mail_inbound.php` (posta in arrivo dal Cloudflare Email Worker), `mail_link.php` (link nelle e-mail) | invio spento finché manca `MAIL_DRIVER` |
-| Admin e stato | `admin_users.php`, `moderate_user.php`, `donors.php`, `get_log.php`, `status.php`, `pihole.php`, `telemetry.php`, `geoip.php`, `traceroute.php` (+ `traceroute_lib.php`), `hunter_hide.php` | `hunter_hide.php`: anche per chi ha `can_use_hunter` |
+| Admin e stato | `admin_users.php`, `moderate_user.php`, `donors.php`, `get_log.php`, `status.php`, `pihole.php`, `telemetry.php`, `geoip.php`, `traceroute.php` (+ `traceroute_lib.php`), `hunter_hide.php`, `hunter_mail.php` | `hunter_hide.php`: anche per chi ha `can_use_hunter`; `hunter_mail.php`: solo con il token `HUNTER_MAIL_TOKEN` (per hunter.py) |
 | Visite e pulizia | `visits.php`, `visit.php`, `bots.php`, `retention.php`, `webpush.php` | chiamate da `includes/head.php` |
 
 ---
