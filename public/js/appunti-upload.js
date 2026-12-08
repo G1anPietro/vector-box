@@ -216,7 +216,11 @@
         running = true;
         try {
             for (;;) {
-                const job = jobs.find((j) => j.status !== 'failed');
+                let job = jobs.find((j) => j.status !== 'failed');
+                if (!job) {   // another tab may have queued files while this one held the lock: they are only in IndexedDB
+                    try { jobs = (await loadJobs()).sort((a, b) => a.created - b.created); } catch (e) { /* keep what we have */ }
+                    job = jobs.find((j) => j.status !== 'failed');
+                }
                 if (!job) break;
                 setState('running');
                 try { await runJob(job); }
