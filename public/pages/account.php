@@ -51,8 +51,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $msg = tt('Profile bio updated successfully.', 'Bio aggiornata.');
         }
     } elseif ($action === 'change_password') {
-        $oldPass = $_POST['old_password'] ?? '';
-        $newPass = $_POST['new_password'] ?? '';
+        $oldPass = trim((string)($_POST['old_password'] ?? ''));   // login trims passwords: so do these
+        $newPass = trim((string)($_POST['new_password'] ?? ''));
 
         if (!empty($oldPass) && !empty($newPass)) {
             if ($pwErr = validateNewPassword($newPass)) {
@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } elseif ($action === 'change_username') {
         $new = trim((string)($_POST['new_username'] ?? ''));
-        if ($new === '' || !password_verify((string)($_POST['password'] ?? ''), (string)$account['password_hash'])) {
+        if ($new === '' || !password_verify(trim((string)($_POST['password'] ?? '')), (string)$account['password_hash'])) {
             $error = tt('Incorrect current password.', 'La password attuale non è corretta.');
         } elseif ($nameErr = validateNewUsername($new)) {
             $error = trMsg($nameErr);

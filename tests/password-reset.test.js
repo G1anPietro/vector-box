@@ -42,6 +42,7 @@ test.describe('password reset', () => {
     });
 
     test('the link sets a new password once; the old one stops working; bad links and CSRF are refused', async () => {
+        const stolen = new Client(site); assert.equal((await stolen.login('pr_ann', 'password123')).json.success, true);   // a session someone else holds
         await ask('pr_ann'); const t = await lastLink();
         const c = new Client(site); await c.init();
         const page = await c.get('/pages/password_reset.php?t=' + t); assert.match(page.text, /name="password2"/);
@@ -50,8 +51,9 @@ test.describe('password reset', () => {
         assert.equal((await form(c, url, { csrf: 'bad', t, password: 'newpassword1', password2: 'newpassword1' })).status, 403);
         assert.match((await form(c, url, { csrf, t, password: 'newpassword1', password2: 'different11' })).text, /different|diverse/);
         assert.match((await form(c, url, { csrf, t, password: 'short', password2: 'short' })).text, /8 char|8 caratteri/);
-        assert.match((await form(c, url, { csrf, t, password: 'newpassword1', password2: 'newpassword1' })).text, /changed|cambiata/);
-        assert.equal((await new Client(site).login('pr_ann', 'newpassword1')).json.success, true);
+        assert.match((await form(c, url, { csrf, t, password: ' newpassword1 ', password2: ' newpassword1 ' })).text, /changed|cambiata/);
+        assert.equal((await new Client(site).login('pr_ann', 'newpassword1')).json.success, true, 'stored trimmed, like login reads it');
+        assert.notEqual((await stolen.get('/api/check_session.php')).json.username, 'pr_ann', 'the reset signs out every other session');
         assert.notEqual((await new Client(site).login('pr_ann', 'password123')).json.success, true);
         assert.match((await c.get('/pages/password_reset.php?t=' + t)).text, /not valid|non è valido/, 'the link works once');
         for (const bad of ['1.2.3', t.replace(/.$/, (d) => (d === '0' ? '1' : '0')), '1.9999999999.' + '0'.repeat(40)]) assert.match((await c.get('/pages/password_reset.php?t=' + bad)).text, /not valid|non è valido/);

@@ -29,6 +29,16 @@ test.describe('cross-site guards', () => {
         assert.notEqual((await c.get('/api/check_session.php')).json.username, 'guard_user');
     });
 
+    test('a login or register sent by another website is refused (login CSRF)', async () => {
+        const c = new Client(site);
+        await c.init();
+        const cross = await c.post('/api/login.php', { action: 'register', username: 'guard_x', password: 'password123' }, { headers: { 'Sec-Fetch-Site': 'cross-site' } });
+        assert.equal(cross.status, 403);
+        const page = await fetch(site.base + '/pages/login.php', { method: 'POST', headers: { 'Sec-Fetch-Site': 'cross-site', 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'username=a&password=b', redirect: 'manual' });
+        assert.equal(page.status, 403);
+        assert.notEqual((await c.get('/api/check_session.php')).json.username, 'guard_x');
+    });
+
     test('a session id invented by someone else is not accepted', async () => {
         const res = await fetch(`${site.base}/api/check_session.php`, { headers: { Cookie: 'PHPSESSID=attackerchosenid1234567890' } });
         const set = res.headers.get('set-cookie') || '';

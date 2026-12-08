@@ -6,21 +6,8 @@ initSession();
 
 header('Content-Type: application/json');
 
-// Verify CSRF
-$csrfHeader = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
-$sessionToken = $_SESSION['csrf_token'] ?? '';
-if (empty($sessionToken) || !hash_equals($sessionToken, $csrfHeader)) {
-    http_response_code(403);
-    echo json_encode(['success' => false, 'error' => 'CSRF verification failed']);
-    exit();
-}
-
-// Verify Admin Status
-if (!sessionIsAdmin()) {
-    http_response_code(403);
-    echo json_encode(['success' => false, 'error' => 'UNAUTHORIZED: Admin privileges required']);
-    exit();
-}
+requireCsrf();
+requireAdmin();   // checks the database and writes the admin log
 
 $input = json_decode(file_get_contents('php://input'), true) ?? [];
 $targetUsername = trim($input['username'] ?? '');

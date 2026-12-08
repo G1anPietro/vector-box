@@ -222,10 +222,18 @@ function validateNewPassword(string $password): ?string {
 
 /** Constant-ish time verify so unknown users cost the same as wrong passwords. */
 function verifyPasswordSafe(?array $account, string $password): bool {
-    static $dummy = '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
+    static $dummy = '$2y$12$dWm5.KlPiOxdMF07PG0SdOk2ntcswGaKzrxpQ2tBh/l6ztOX7.pMm';   // same cost as PASSWORD_DEFAULT on PHP 8.4+, so an unknown user takes as long as a wrong password
     $hash = $account['password_hash'] ?? $dummy;
     $ok = password_verify($password, $hash);
     return $account !== null && $ok;
+}
+
+/** Forms that can't carry a CSRF token yet (login, register, logout): refuse them when another website sends them (login CSRF). */
+function refuseCrossSite(): void {
+    if (strtolower($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'none') === 'cross-site') {
+        http_response_code(403);
+        exit('This request must start from vector-box.');
+    }
 }
 
 /** Writable session start (does not close it). Uses the same cookie/save-path config as initSession(). */

@@ -31,7 +31,7 @@ try {
     $st = $db->prepare('SELECT password_hash FROM accounts WHERE id = :i');
     $st->execute([':i' => $userId]);
     $hash = (string)$st->fetchColumn();
-    if ($hash === '' || !password_verify((string)($in['password'] ?? ''), $hash)) {
+    if ($hash === '' || !password_verify(trim((string)($in['password'] ?? '')), $hash)) {
         jsonResponse(['success' => false, 'error' => 'Wrong password.'], 403);
     }
     $blocker = accountEraseBlocker($db, $userId);

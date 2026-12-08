@@ -26,12 +26,13 @@ try {
         $acc = prCheck($db, $token);
         $state = $acc ? 'new' : 'bad';
         if ($acc && $post) {
-            $pw = (string)($_POST['password'] ?? '');
+            $pw = trim((string)($_POST['password'] ?? ''));   // login trims, so a stored password must be trimmed too
             if (!checkRateLimit('pw_reset', 10, 3600, null, true, true)) { http_response_code(429); $err = tt('Too many tries, wait a little.', 'Troppi tentativi, aspetta un po\'.'); }
-            elseif ($pw !== (string)($_POST['password2'] ?? '')) $err = tt('The two passwords are different.', 'Le due password sono diverse.');
+            elseif ($pw !== trim((string)($_POST['password2'] ?? ''))) $err = tt('The two passwords are different.', 'Le due password sono diverse.');
             elseif ($e = validateNewPassword($pw)) $err = $e === 'Password must be at least 8 characters' ? tt($e, 'La password deve avere almeno 8 caratteri') : tt($e, 'La password è troppo lunga (massimo 72 byte)');
             else {
                 $db->prepare('UPDATE accounts SET password_hash = :h WHERE id = :i')->execute([':h' => password_hash($pw, PASSWORD_DEFAULT), ':i' => $acc['id']]);
+                $db->prepare('DELETE FROM account_sessions WHERE user_id = :u')->execute([':u' => $acc['id']]);   // a stolen session dies with the old password
                 $state = 'done';
             }
         }

@@ -6,6 +6,7 @@ require_once __DIR__ . '/debug_logger.php';
 require_once __DIR__ . '/totp_lib.php';
 
 header('Content-Type: application/json');
+refuseCrossSite();   // another site must not sign you into its own account (login CSRF)
 
 $input = readJsonBody();
 $action = $input['action'] ?? 'login';

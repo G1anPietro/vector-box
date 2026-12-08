@@ -59,6 +59,7 @@ if ($step2) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$step2) {
+    refuseCrossSite();   // login CSRF
     require_once __DIR__ . '/../api/rate_limiter.php';
 
     // Passwords are trimmed to stay compatible with hashes created by earlier versions
