@@ -116,12 +116,17 @@ function notesSuggest(PDO $db, array $class, int $ts): array {
  * The study period of a test or oral exam: from the day after the previous test of the same subject
  * (or AI_PERIOD_MAX_DAYS before) to the test day. Returns [from, to] as YYYY-MM-DD.
  */
-function notesEventPeriod(PDO $db, array $ev): array {
+function notesEventPeriod(PDO $db, array $ev, ?array $pre = null): array {
     if (!empty($ev['period_from'])) return [$ev['period_from'], $ev['period_to'] ?: $ev['event_date']];   // chosen by hand
-    $prev = $db->prepare("SELECT MAX(event_date) FROM class_events WHERE class_id = :c AND subject_id = :s
-                          AND kind IN ('verifica', 'interrogazione') AND event_date < :d");
-    $prev->execute([':c' => $ev['class_id'], ':s' => $ev['subject_id'], ':d' => $ev['event_date']]);
-    $prevDate = $prev->fetchColumn() ?: null;
+    if ($pre !== null) {   // a whole list at once: test dates and topics read once (notesEventPeriodPrefetch), not twice per event
+        $prevDate = null;
+        foreach ($pre['tests'][(int)$ev['subject_id']] ?? [] as $d) { if ($d < $ev['event_date']) $prevDate = $d; else break; }
+    } else {
+        $prev = $db->prepare("SELECT MAX(event_date) FROM class_events WHERE class_id = :c AND subject_id = :s
+                              AND kind IN ('verifica', 'interrogazione') AND event_date < :d");
+        $prev->execute([':c' => $ev['class_id'], ':s' => $ev['subject_id'], ':d' => $ev['event_date']]);
+        $prevDate = $prev->fetchColumn() ?: null;
+    }
     $from = $prevDate
         ? (new DateTimeImmutable($prevDate))->modify('+1 day')->format('Y-m-d')
         : (new DateTimeImmutable($ev['event_date']))->modify('-' . AI_PERIOD_MAX_DAYS . ' days')->format('Y-m-d');
@@ -129,13 +134,23 @@ function notesEventPeriod(PDO $db, array $ev): array {
     // previous test), not from a guess
     $off = array_flip(array_map('intval', json_decode($ev['topics_off'] ?? '[]', true) ?: []));
     $starts = [];
-    foreach (notesTopics($db, (int)$ev['class_id'], (int)$ev['subject_id']) as $t) {
+    foreach ($pre !== null ? ($pre['topics'][(int)$ev['subject_id']] ?? []) : notesTopics($db, (int)$ev['class_id'], (int)$ev['subject_id']) as $t) {
         if (isset($off[(int)$t['id']]) || $t['start_date'] > $ev['event_date']) continue;
         if ($t['end_date'] !== null && $t['end_date'] < $from) continue;   // finished before this period
         $starts[] = $t['start_date'];
     }
     if ($starts) $from = min($starts);
     return [$from, $ev['event_date']];
+}
+
+/** What notesEventPeriod() needs for every event of a class, in two queries: test dates per subject (sorted) and topics per subject. */
+function notesEventPeriodPrefetch(PDO $db, int $classId): array {
+    $pre = ['tests' => [], 'topics' => []];
+    $st = $db->prepare("SELECT subject_id, event_date FROM class_events WHERE class_id = :c AND kind IN ('verifica', 'interrogazione') ORDER BY event_date");
+    $st->execute([':c' => $classId]);
+    foreach ($st->fetchAll() as $r) $pre['tests'][(int)$r['subject_id']][] = $r['event_date'];
+    foreach (notesTopics($db, $classId) as $t) $pre['topics'][(int)$t['subject_id']][] = $t;   // keeps the start_date, id order
+    return $pre;
 }
 
 /** Confirmed topics of a subject (or of the whole class), oldest first. */

@@ -81,6 +81,13 @@ test('a test closes the open topics of its subject; unticked topics are left out
         $ok = notesEventDayFilter($db, $ev); echo json_encode([$ok('2026-10-07'), $ok('2026-11-04'), $ok('2026-09-20')]);`;
     const { stdout } = await run('php', ['-r', php]);
     assert.deepEqual(JSON.parse(stdout), [true, false, true], 'Napoleone in, Restaurazione-only out, a day in no topic stays in');
+    // the list (one prefetch for all events) gives the same period as one event at a time
+    await ap(mario, { action: 'add_event', class_id: classId, subject_id: storia, kind: 'verifica', date: '2026-10-20', title: 'Prima' });
+    const same = `require '${path.join(site.root, 'public/api/appunti_lib.php')}'; require_once '${path.join(site.root, 'public/api/database.php')}';
+        $db = getDbConnection(); $pre = notesEventPeriodPrefetch($db, ${classId}); $all = $db->query('SELECT * FROM class_events WHERE class_id = ${classId}')->fetchAll();
+        echo json_encode([count($all), array_map(fn($e) => notesEventPeriod($db, $e), $all) === array_map(fn($e) => notesEventPeriod($db, $e, $pre), $all)]);`;
+    const [n, equal] = JSON.parse((await run('php', ['-r', same])).stdout);
+    assert.ok(n >= 2 && equal, 'prefetched periods match');
     await ap(luigi, { action: 'delete_event', id: ev.json.id });
 });
 

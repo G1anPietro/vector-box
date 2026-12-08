@@ -514,8 +514,9 @@ try {
                                 LEFT JOIN class_subjects s ON s.id = e.subject_id LEFT JOIN accounts a ON a.id = e.author_id LEFT JOIN class_members cm ON cm.class_id = e.class_id AND cm.user_id = e.author_id
                                 WHERE e.class_id = :c AND e.event_date BETWEEN :f AND :t ORDER BY e.event_date, e.id LIMIT 500');
             $st->execute([':c' => $classId, ':f' => $from, ':t' => $to]);
+            $pre = notesEventPeriodPrefetch($db, $classId);
             jsonResponse(['success' => true, 'today' => $today, 'events' => array_map(
-                fn($e) => notesFormatEvent($e, $me, in_array('calendar', $perms, true)) + ['period' => notesEventPeriod($db, $e)], $st->fetchAll())]);
+                fn($e) => notesFormatEvent($e, $me, in_array('calendar', $perms, true)) + ['period' => notesEventPeriod($db, $e, $pre)], $st->fetchAll())]);
         }
 
         if ($action === 'docs') {
