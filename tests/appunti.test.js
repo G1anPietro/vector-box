@@ -465,7 +465,7 @@ test('security: a custom quiz that showed an answer closes that question for poi
              VALUES (?, 'quiz:pool', ?, 'quiz', 'Pool', ?, '[]', 'h', 'test', 'ok', ?, ?)`, [classId, subj_Storia(), JSON.stringify(quiz), now, now]);
     const docId = site.db("SELECT id FROM class_docs WHERE doc_key = 'quiz:pool'")[0].id;
     const real = (c, q) => ap(c, { action: 'quiz_answer', doc_id: docId, q, choice: 2 });
-    const made = await ap(luigi, { action: 'custom_quiz_create', class_id: classId, subject_id: subj_Storia(), n: 4, type: 'mc', from: 'all' });
+    const made = await ap(luigi, { action: 'custom_quiz_create', class_id: classId, subject_id: subj_Storia(), n: 50, type: 'mc', from: 'all' });   // the largest draw: the pool doc is always in it (was flaky with a small draw)
     assert.equal(made.status, 200, made.text);
     const qs = made.json.questions;
     let src = null;
