@@ -45,7 +45,7 @@
 .dg-pocket { margin-top: 14px; padding: 10px; border: 1px dashed var(--line); border-radius: 8px; }
 .dg-pocket h2, .dg-card h2 { margin: 0 0 8px; font: 700 0.8rem var(--digits); letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
 .dg-docs { display: flex; flex-wrap: wrap; gap: 6px; }
-.dg-docbtn { font-size: 0.9rem; padding: 6px 10px; min-height: 40px; border-color: var(--gold); }
+.dg-docbtn { font-size: 0.9rem; padding: 6px 10px; border-color: var(--gold); }
 
 /* the travel card: a ticket on the desk */
 .dg-card { margin: 0 0 14px; padding: 12px 14px; background: #f4f1e8; color: #16141c; border-radius: 8px; border-left: 6px solid var(--gold); }
@@ -76,4 +76,67 @@
     .dg-bubble { font-size: 0.9rem; }
     .dg-card dl { grid-template-columns: 1fr; gap: 0; }
     .dg-card dd { margin-bottom: 6px; }
+}
+
+/* ---- officers: the uniform colour and the face (glasses, cheeks, sleepy eyes, a cap too big) change with who is at the desk;
+ * brows and mouth follow the meter (data-mood ok | mid | bad) */
+.dg-passport, .dg-xray, .dg-dailyline { width: 100%; max-width: 560px; }
+.dg-passport, .dg-xray, .dg-dailyline { order: 1; }
+.dg-face { --uni: #243049; --cap: #1a2238; }
+.dg-face[data-officer="chatty"] { --uni: #6b2f5f; --cap: #4a1f42; }
+.dg-face[data-officer="tired"] { --uni: #3f4f43; --cap: #2b362e; }
+.dg-face[data-officer="rookie"] { --uni: #23615a; --cap: #18443f; }
+.dg-face .uni { fill: var(--uni); }
+.dg-face .cap { fill: var(--cap); }
+.dg-face .cap2 { fill: #0f1424; }
+.dg-face .o-strict, .dg-face .o-chatty, .dg-face .o-tired, .dg-face .o-rookie,
+.dg-face .m-ok, .dg-face .m-mid, .dg-face .m-bad, .dg-face .b-ok, .dg-face .b-bad { display: none; }
+.dg-face[data-officer="strict"] .o-strict, .dg-face[data-officer="chatty"] .o-chatty, .dg-face[data-officer="tired"] .o-tired, .dg-face[data-officer="rookie"] .o-rookie,
+.dg-face[data-mood="ok"] .m-ok, .dg-face[data-mood="ok"] .b-ok, .dg-face[data-mood="mid"] .m-mid, .dg-face[data-mood="bad"] .m-bad, .dg-face[data-mood="bad"] .b-bad { display: inline; }
+#dg-offname { text-align: center; }
+
+/* 44px touch targets; the 1-4 key hint only where there is a keyboard */
+.dg-ans, .dg-docbtn, .ar-bar button, #dg-go, #dg-again, .ar-hbtns button { min-height: 44px; }
+.dg-ans { display: flex; gap: 10px; align-items: flex-start; }
+.dg-ans > .dg-main, .dg-ans > .dg-sub { flex: 1 1 auto; }
+.dg-ans { flex-wrap: wrap; }
+.dg-ans > .dg-sub { flex-basis: 100%; padding-left: 30px; margin-top: 0; }
+.dg-key { flex: none; display: none; min-width: 20px; padding: 0 4px; border: 1px solid var(--line); border-radius: 4px; font: 700 0.8rem var(--digits); color: var(--muted); text-align: center; }
+@media (hover: hover) and (pointer: fine) { .dg-key { display: inline-block; } }
+
+/* the problem line on the card */
+.dg-card dt.warn { color: #a3261c; }
+.dg-card dd.warn { color: #7a1c14; font-weight: 700; }
+
+/* the X-ray screen */
+.dg-xray { margin-top: 10px; padding: 8px 12px; border-radius: 8px; background: #0b1f3a; color: #9fe3ff; border: 1px solid #2f6aa8;
+    display: flex; gap: 10px; align-items: baseline; font-family: var(--digits); }
+.dg-xray[hidden] { display: none; }
+.dg-xray span { font-size: 0.72rem; letter-spacing: 0.12em; opacity: 0.8; }
+.dg-xray strong { font-weight: 400; }
+
+/* the meter shakes on a contradiction or a caught bluff */
+.dg-track.shake { animation: dg-shake 0.45s ease; }
+@keyframes dg-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+
+/* the passport page and its stamps (colour = city, shape = officer) */
+.dg-passport { margin-top: 14px; padding: 12px 14px; border-radius: 8px; background: #20304a; border: 1px solid #3a5a86;
+    background-image: repeating-linear-gradient(0deg, transparent 0 22px, rgba(255, 255, 255, 0.04) 22px 23px); }
+.dg-passport h2 { margin: 0; font: 700 0.8rem var(--digits); letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+.dg-pp-name { margin: 2px 0 8px; font-family: var(--digits); color: var(--ink); }
+.dg-stamps { display: flex; flex-wrap: wrap; gap: 6px; min-height: 92px; }
+.dg-stampimg { width: 88px; height: 88px; transform: rotate(var(--tilt, -6deg)); font-family: var(--digits); }
+.dg-stampimg.fresh { animation: dg-slam 0.4s ease-out; }
+@keyframes dg-slam { from { transform: rotate(var(--tilt)) scale(2); opacity: 0; } 70% { transform: rotate(var(--tilt)) scale(0.92); opacity: 1; } to { transform: rotate(var(--tilt)) scale(1); } }
+.dg-small { min-height: 0; gap: 2px; }
+.dg-small .dg-stampimg { width: 48px; height: 48px; }
+.dg-coll { margin: 10px 0 4px; font-size: 0.85rem; color: var(--muted); }
+
+/* the officer's line is typed out for the eyes; screen readers get it whole */
+.dg-vis { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+    .dg-mark { transition: none; }
+    .dg-track.shake, .dg-stamp, .dg-stampimg.fresh { animation: none; }
+    .dg-doc { transition: none; }
 }

@@ -17,13 +17,18 @@
     <script src="../js/i18n.js?v=1550120119"></script>
     <link rel="icon" href="../assets/dogana/icon.svg?v=1" type="image/svg+xml">
     <link rel="stylesheet" href="../css/arcade.css?v=1226999570">
-    <link rel="stylesheet" href="../css/dogana.css?v=1770819155">
-    <script src="../js/dogana-data.js?v=1370246600" defer></script>
-    <script src="../js/dogana.js?v=1151356697" defer></script>
+    <link rel="stylesheet" href="../css/dogana.css?v=1632006647">
+    <script src="../js/dogana-data.js?v=1734578718" defer></script>
+    <script src="../js/dogana.js?v=1346164968" defer></script>
 </head>
 <body>
     <header class="ar-top"><a href="giochi.php" data-i18n="back">← Games</a><h1 data-i18n="h1">Passport Control</h1><span class="ar-hbtns"><button type="button" id="dg-new" data-i18n="new">New traveller</button></span></header>
     <main class="ar-main">
+    <div class="ar-bar" role="group" aria-label="Mode" data-i18n-attr="aria-label:mode">
+        <button type="button" data-mode="single" aria-pressed="true" data-i18n="single">One trip</button>
+        <button type="button" data-mode="career" aria-pressed="false" data-i18n="career">Frequent flyer</button>
+        <button type="button" data-mode="daily" aria-pressed="false" data-i18n="daily">Trip of the day</button>
+    </div>
     <div class="ar-bar" role="group" aria-label="Level" data-i18n-attr="aria-label:level">
         <button type="button" data-level="easy" aria-pressed="false" data-i18n="easy">Easy</button>
         <button type="button" data-level="normal" aria-pressed="true" data-i18n="normal">Normal</button>
@@ -34,7 +39,9 @@
         <div class="ar-box"><small data-i18n="question">Question</small><strong id="dg-step">—</strong></div>
         <div class="ar-box"><small data-i18n="score">Score</small><strong id="dg-score">—</strong></div>
         <div class="ar-box"><small data-i18n="best">Best</small><strong id="dg-best">—</strong></div>
+        <div class="ar-box" id="dg-tripbox" hidden><small data-i18n="trip">Trip</small><strong id="dg-trip">—</strong></div>
     </div>
+    <p id="dg-daily" class="ar-help dg-dailyline" hidden></p>
 
     <div class="dg-meter">
         <div class="dg-ends"><span class="dg-no" data-i18n="denied">DENIED</span><span class="dg-yes" data-i18n="admitted">ADMITTED</span></div>
@@ -43,18 +50,26 @@
 
     <section class="dg-desk" aria-label="Passport desk">
         <div class="dg-side dg-officer">
-            <p class="dg-who" data-i18n="officer">Officer</p>
+            <p class="dg-who" id="dg-offname">Officer</p>
             <p id="dg-say" class="dg-bubble" aria-live="polite"></p>
-            <svg class="dg-fig" viewBox="0 0 120 120" aria-hidden="true">
+            <svg id="dg-face" class="dg-fig dg-face" viewBox="0 0 120 120" aria-hidden="true" data-officer="strict" data-mood="mid">
                 <rect x="20" y="84" width="80" height="36" rx="4" fill="#2b2633" stroke="#3a3550"/>
-                <path d="M30 84c0-18 13-26 30-26s30 8 30 26z" fill="#243049"/>
+                <path class="uni" d="M30 84c0-18 13-26 30-26s30 8 30 26z"/>
                 <rect x="54" y="62" width="12" height="18" fill="#3a4a6b"/>
                 <circle cx="60" cy="42" r="17" fill="#c9a27e"/>
-                <path d="M40 30c2-10 38-10 40 0l-2 6H42z" fill="#1a2238"/>
-                <rect x="38" y="34" width="44" height="5" rx="2" fill="#0f1424"/>
+                <path class="cap" d="M40 30c2-10 38-10 40 0l-2 6H42z"/>
+                <rect class="cap2" x="38" y="34" width="44" height="5" rx="2"/>
                 <circle cx="60" cy="29" r="3" fill="#f2c66d"/>
-                <circle cx="54" cy="44" r="1.8" fill="#16141c"/><circle cx="66" cy="44" r="1.8" fill="#16141c"/>
-                <path d="M55 51h10" stroke="#16141c" stroke-width="2" stroke-linecap="round"/>
+                <g class="o-rookie"><path class="cap" d="M36 32c2-14 46-14 48 0l-2 5H38z"/><circle cx="51" cy="49" r="0.9" fill="#a5714d"/><circle cx="53.5" cy="50.5" r="0.9" fill="#a5714d"/><circle cx="67" cy="49" r="0.9" fill="#a5714d"/><circle cx="69.5" cy="50.5" r="0.9" fill="#a5714d"/></g>
+                <g fill="#16141c"><circle cx="54" cy="44" r="1.8"/><circle cx="66" cy="44" r="1.8"/></g>
+                <g class="o-tired"><path d="M50.5 43.2h7M62.5 43.2h7" stroke="#c9a27e" stroke-width="2.6"/><path d="M51 47.5q3 1.5 6 0M63 47.5q3 1.5 6 0" stroke="#8a6a55" stroke-width="1" fill="none"/></g>
+                <g class="o-chatty"><circle cx="49" cy="49" r="3" fill="#e88a8a" opacity=".6"/><circle cx="71" cy="49" r="3" fill="#e88a8a" opacity=".6"/></g>
+                <g class="o-strict"><rect x="49" y="41" width="10" height="6" rx="2" fill="none" stroke="#16141c" stroke-width="1.2"/><rect x="61" y="41" width="10" height="6" rx="2" fill="none" stroke="#16141c" stroke-width="1.2"/><path d="M59 43.5h2" stroke="#16141c" stroke-width="1.2"/></g>
+                <g class="b-ok" stroke="#16141c" stroke-width="1.6" stroke-linecap="round"><path d="M50 38.5q4-2.5 7 0M63 38.5q3-2.5 7 0" fill="none"/></g>
+                <g class="b-bad" stroke="#16141c" stroke-width="1.8" stroke-linecap="round"><path d="M50 37.5l7 2.5M70 37.5l-7 2.5"/></g>
+                <path class="m-ok" d="M54 50q6 5 12 0" stroke="#16141c" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <path class="m-mid" d="M55 51.5h10" stroke="#16141c" stroke-width="2" stroke-linecap="round"/>
+                <path class="m-bad" d="M54 54q6-5 12 0" stroke="#16141c" stroke-width="2" fill="none" stroke-linecap="round"/>
                 <rect x="70" y="68" width="9" height="6" rx="1" fill="#f2c66d"/>
                 <path d="M28 96h64" stroke="#00ff66" stroke-width="1.5" opacity=".6"/>
             </svg>
@@ -76,10 +91,18 @@
     </section>
 
     <div id="dg-timer" class="dg-timer" role="img" aria-label="Time" hidden><span></span></div>
+    <div id="dg-xray" class="dg-xray" aria-hidden="true" hidden><span data-i18n="xray">X-RAY</span><strong id="dg-xray-t"></strong></div>
     <div id="dg-answers" class="dg-answers"></div>
-    <div id="dg-pocket" class="dg-pocket" hidden><h2 data-i18n="pocket">In your pocket: show a document</h2><div id="dg-docs" class="dg-docs"></div></div>
+    <div id="dg-pocket" class="dg-pocket" hidden><h2 data-i18n="pocket">In your pocket: show a document (key D)</h2><div id="dg-docs" class="dg-docs"></div></div>
 
     <div id="dg-end" class="dg-end" role="status" hidden><p id="dg-stamp" class="dg-stamp"></p><p id="dg-endline"></p><button type="button" id="dg-again" data-i18n="again">Next traveller</button></div>
+    <section id="dg-passport" class="dg-passport" aria-labelledby="dg-pp-h" hidden>
+        <h2 id="dg-pp-h" data-i18n="passport">Passport</h2>
+        <p id="dg-pp-name" class="dg-pp-name"></p>
+        <div id="dg-stamps" class="dg-stamps"></div>
+        <p id="dg-coll" class="dg-coll"></p>
+        <div id="dg-collection" class="dg-stamps dg-small"></div>
+    </section>
     <p id="dg-hidden" class="ar-help" data-i18n="hidden" hidden>The card is hidden (hard level).</p>
     <section id="dg-card" class="dg-card" aria-labelledby="dg-card-h">
         <h2 id="dg-card-h" data-i18n="card">Your travel card</h2>
@@ -88,7 +111,7 @@
     </section>
     <div id="dg-doc" class="dg-doc" aria-hidden="true"><strong id="dg-doc-name"></strong><p id="dg-doc-body"></p></div>
 
-    <p class="ar-help" data-i18n="help">Read your card, then answer the officer. Precise answers that match the card (and what you already said) push the meter towards ADMITTED; vague, suspicious or contradictory ones push it towards DENIED. Showing the right document at the right moment counts most. Easy: no timer. Hard: the card disappears when you reach the desk.</p>
+    <p class="ar-help" data-i18n="help">Read your card, then answer the officer (keys 1-4; D for documents). Precise answers that match the card (and what you already said) push the meter towards ADMITTED; vague, suspicious or contradictory ones push it towards DENIED. Showing the right document at the right moment counts most, but a document that contradicts what you said gives you away. Every officer has a personality: Vey is strict with vague answers and sees through bluffs; Pim likes small talk (answer kindly); Oddo is at the end of a long shift and wants short, quick answers; Nell is on the first day and a bit too trusting. Sometimes your card has a problem (a ticket, a booking, something to declare): the truth and the right document save you. Frequent flyer: up to 5 trips with one passport, each admission adds a stamp, a denial ends the run. Trip of the day: the same traveller and officer for everyone today. Easy: no timer. Hard: the card disappears when you reach the desk.</p>
     <div id="vb-lang" style="text-align:center;margin:10px 0"></div>
     </main>
 </body>
