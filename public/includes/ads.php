@@ -61,3 +61,6 @@ function adsCookieLink(string $lang): string {
     if (adsenseClient() === '' || adsHiddenForViewer()) return '';
     return '<a href="#" data-vb-cookie>' . ($lang === 'it' ? 'Cookie' : 'Cookies') . '</a>';
 }
+
+// Decide now, while headers can still be sent: the first call starts the session, which fails once the page has printed HTML.
+if (adsenseClient() !== '' && !headers_sent()) adsHiddenForViewer();
