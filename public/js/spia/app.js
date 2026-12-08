@@ -460,6 +460,7 @@
             chips.push(h('span', { class: 'chip' }, t('one_phone')));
         }
         if (mode === 'online' && !netOk) chips.push(h('span', { class: 'chip warn' }, t('offline')));
+        document.title = gameTitle();   // the tab title follows the chosen language too
         return h('header', { class: 'topbar' },
             h('div', { class: 'brand', id: 'spia-title' },
                 h('img', { src: `../assets/${GAME}/icon.svg?v=4`, alt: '', class: 'brand-icon', draggable: 'false' }),
