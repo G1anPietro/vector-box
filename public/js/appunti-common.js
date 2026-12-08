@@ -32,10 +32,10 @@
     let toastBox = null;
     function toast(msg, kind = '', ms) {
         if (!msg) return;
-        if (!toastBox) {
-            toastBox = el('div', { class: 'toasts', role: 'status', 'aria-live': 'polite' });
-            document.body.append(toastBox);
-        }
+        if (!toastBox) toastBox = el('div', { class: 'toasts', role: 'status', 'aria-live': 'polite' });
+        // an open modal dialog sits in the top layer: a message outside it would show under its backdrop
+        const host = [...document.querySelectorAll('dialog[open]')].pop() || document.body;
+        if (toastBox.parentNode !== host) host.append(toastBox);
         const t = el('div', { class: 'toast' + (kind ? ' ' + kind : '') }, el('span', { text: msg }),
             el('button', { type: 'button', class: 'toast-x', 'aria-label': VBLang.t('close'), text: '×', onclick: () => t.remove() }));
         toastBox.append(t);
