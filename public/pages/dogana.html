@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" data-lang-switch>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#16141c">
+    <title data-i18n="title">Passport Control — vector-box</title>
+    <!-- link previews; the domain is written out here (static page): change it with the domain -->
+    <meta name="description" content="You are the traveller at the passport desk of a fictional airport: answer the officer, stay consistent with your travel card and show the right document. In English and Italian, free." data-i18n-attr="content:desc">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="vector-box">
+    <meta property="og:title" content="Passport Control — vector-box">
+    <meta property="og:description" content="You are the traveller at the passport desk of a fictional airport: answer the officer, stay consistent with your travel card and show the right document.">
+    <meta property="og:url" content="https://talvera.site/pages/dogana.html">
+    <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
+    <meta name="twitter:card" content="summary">
+    <script src="../js/i18n.js?v=1550120119"></script>
+    <link rel="icon" href="../assets/dogana/icon.svg?v=1" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/arcade.css?v=1226999570">
+    <link rel="stylesheet" href="../css/dogana.css?v=1770819155">
+    <script src="../js/dogana-data.js?v=1370246600" defer></script>
+    <script src="../js/dogana.js?v=1151356697" defer></script>
+</head>
+<body>
+    <header class="ar-top"><a href="giochi.php" data-i18n="back">← Games</a><h1 data-i18n="h1">Passport Control</h1><span class="ar-hbtns"><button type="button" id="dg-new" data-i18n="new">New traveller</button></span></header>
+    <main class="ar-main">
+    <div class="ar-bar" role="group" aria-label="Level" data-i18n-attr="aria-label:level">
+        <button type="button" data-level="easy" aria-pressed="false" data-i18n="easy">Easy</button>
+        <button type="button" data-level="normal" aria-pressed="true" data-i18n="normal">Normal</button>
+        <button type="button" data-level="hard" aria-pressed="false" data-i18n="hard">Hard</button>
+        <button type="button" id="dg-subs" aria-pressed="false" data-i18n="subs">Subtitles</button>
+    </div>
+    <div class="ar-bar">
+        <div class="ar-box"><small data-i18n="question">Question</small><strong id="dg-step">—</strong></div>
+        <div class="ar-box"><small data-i18n="score">Score</small><strong id="dg-score">—</strong></div>
+        <div class="ar-box"><small data-i18n="best">Best</small><strong id="dg-best">—</strong></div>
+    </div>
+
+    <div class="dg-meter">
+        <div class="dg-ends"><span class="dg-no" data-i18n="denied">DENIED</span><span class="dg-yes" data-i18n="admitted">ADMITTED</span></div>
+        <div id="dg-track" class="dg-track" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-label="Entry meter" data-i18n-attr="aria-label:meter"><span class="dg-pass"></span><span id="dg-mark" class="dg-mark"></span></div>
+    </div>
+
+    <section class="dg-desk" aria-label="Passport desk">
+        <div class="dg-side dg-officer">
+            <p class="dg-who" data-i18n="officer">Officer</p>
+            <p id="dg-say" class="dg-bubble" aria-live="polite"></p>
+            <svg class="dg-fig" viewBox="0 0 120 120" aria-hidden="true">
+                <rect x="20" y="84" width="80" height="36" rx="4" fill="#2b2633" stroke="#3a3550"/>
+                <path d="M30 84c0-18 13-26 30-26s30 8 30 26z" fill="#243049"/>
+                <rect x="54" y="62" width="12" height="18" fill="#3a4a6b"/>
+                <circle cx="60" cy="42" r="17" fill="#c9a27e"/>
+                <path d="M40 30c2-10 38-10 40 0l-2 6H42z" fill="#1a2238"/>
+                <rect x="38" y="34" width="44" height="5" rx="2" fill="#0f1424"/>
+                <circle cx="60" cy="29" r="3" fill="#f2c66d"/>
+                <circle cx="54" cy="44" r="1.8" fill="#16141c"/><circle cx="66" cy="44" r="1.8" fill="#16141c"/>
+                <path d="M55 51h10" stroke="#16141c" stroke-width="2" stroke-linecap="round"/>
+                <rect x="70" y="68" width="9" height="6" rx="1" fill="#f2c66d"/>
+                <path d="M28 96h64" stroke="#00ff66" stroke-width="1.5" opacity=".6"/>
+            </svg>
+        </div>
+        <div class="dg-side dg-traveller">
+            <p class="dg-who" data-i18n="you">You</p>
+            <p id="dg-you" class="dg-bubble you"></p>
+            <svg class="dg-fig" viewBox="0 0 120 120" aria-hidden="true">
+                <path d="M30 120c0-26 13-38 30-38s30 12 30 38z" fill="#5b3a6e"/>
+                <path d="M44 86l-6 34M76 86l6 34" stroke="#f2c66d" stroke-width="4"/>
+                <circle cx="60" cy="58" r="17" fill="#d8b08c"/>
+                <path d="M43 56c0-16 34-20 34 0-6-6-26-8-34 0z" fill="#2a1f2f"/>
+                <circle cx="54" cy="60" r="1.8" fill="#16141c"/><circle cx="66" cy="60" r="1.8" fill="#16141c"/>
+                <path d="M54 67q6 4 12 0" stroke="#16141c" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <rect x="88" y="92" width="22" height="26" rx="3" fill="#2b2633" stroke="#00ff66" stroke-width="1.5"/>
+                <path d="M94 92v-6h10v6" stroke="#00ff66" stroke-width="1.5" fill="none"/>
+            </svg>
+        </div>
+    </section>
+
+    <div id="dg-timer" class="dg-timer" role="img" aria-label="Time" hidden><span></span></div>
+    <div id="dg-answers" class="dg-answers"></div>
+    <div id="dg-pocket" class="dg-pocket" hidden><h2 data-i18n="pocket">In your pocket: show a document</h2><div id="dg-docs" class="dg-docs"></div></div>
+
+    <div id="dg-end" class="dg-end" role="status" hidden><p id="dg-stamp" class="dg-stamp"></p><p id="dg-endline"></p><button type="button" id="dg-again" data-i18n="again">Next traveller</button></div>
+    <p id="dg-hidden" class="ar-help" data-i18n="hidden" hidden>The card is hidden (hard level).</p>
+    <section id="dg-card" class="dg-card" aria-labelledby="dg-card-h">
+        <h2 id="dg-card-h" data-i18n="card">Your travel card</h2>
+        <dl id="dg-facts"></dl>
+        <button type="button" id="dg-go" data-i18n="go">Go to the desk</button>
+    </section>
+    <div id="dg-doc" class="dg-doc" aria-hidden="true"><strong id="dg-doc-name"></strong><p id="dg-doc-body"></p></div>
+
+    <p class="ar-help" data-i18n="help">Read your card, then answer the officer. Precise answers that match the card (and what you already said) push the meter towards ADMITTED; vague, suspicious or contradictory ones push it towards DENIED. Showing the right document at the right moment counts most. Easy: no timer. Hard: the card disappears when you reach the desk.</p>
+    <div id="vb-lang" style="text-align:center;margin:10px 0"></div>
+    </main>
+</body>
+</html>
