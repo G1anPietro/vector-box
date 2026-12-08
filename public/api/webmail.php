@@ -57,6 +57,25 @@ function wmStore(PDO $db, int $account, string $folder, string $from, string $to
     return (int)$db->lastInsertId();
 }
 
+/** Gives an account a new address (also tools/mail-address.php) -> the full address, or 'bad_local' | 'no_user' | 'taken'. */
+function wmCreateAddress(PDO $db, string $local, string $username): string {
+    $local = strtolower(trim($local));
+    if (!preg_match('/^[a-z0-9](?:[a-z0-9._-]{0,30}[a-z0-9])?$/', $local) || str_contains($local, '..') || str_starts_with($local, 'tmp-')) return 'bad_local';
+    $st = $db->prepare('SELECT id FROM accounts WHERE username = :u COLLATE NOCASE');
+    $st->execute([':u' => trim($username)]);
+    $acc = $st->fetchColumn();
+    if (!$acc) return 'no_user';
+    try {
+        $db->prepare('INSERT INTO mail_addresses (local_part, account_id, created_at) VALUES (:l, :a, :t)')->execute([':l' => $local, ':a' => (int)$acc, ':t' => time()]);
+    } catch (PDOException $e) {
+        if (str_contains($e->getMessage(), 'UNIQUE')) return 'taken';
+        throw $e;
+    }
+    // the owner needs the permission to open the box: an address without it would be useless
+    $db->prepare('UPDATE accounts SET can_use_mail = 1 WHERE id = :a')->execute([':a' => (int)$acc]);
+    return $local . '@' . wmDomain();
+}
+
 if (basename($_SERVER['SCRIPT_NAME'] ?? '') !== 'webmail.php') return;   // included by the tests/inbound endpoint: only the helpers
 
 initSession();
@@ -231,21 +250,11 @@ try {
             $db->prepare('DELETE FROM mail_addresses WHERE id = :id')->execute([':id' => (int)($in['id'] ?? 0)]);   // the messages stay in the mailbox
             jsonResponse(['success' => true]);
         }
-        $local = strtolower(trim((string)($in['local'] ?? '')));
-        if (!preg_match('/^[a-z0-9](?:[a-z0-9._-]{0,30}[a-z0-9])?$/', $local) || str_contains($local, '..') || str_starts_with($local, 'tmp-')) jsonFail('bad_local', 'Use letters, numbers, dots, dashes and underscores (1-32 characters); tmp- is reserved');
-        $st = $db->prepare('SELECT id FROM accounts WHERE username = :u COLLATE NOCASE');
-        $st->execute([':u' => trim((string)($in['username'] ?? ''))]);
-        $acc = $st->fetchColumn();
-        if (!$acc) jsonFail('no_user', 'No account with that name', 404);
-        try {
-            $db->prepare('INSERT INTO mail_addresses (local_part, account_id, created_at) VALUES (:l, :a, :t)')->execute([':l' => $local, ':a' => (int)$acc, ':t' => time()]);
-        } catch (PDOException $e) {
-            if (str_contains($e->getMessage(), 'UNIQUE')) jsonFail('taken', 'That address already exists', 409);
-            throw $e;
-        }
-        // the owner needs the permission to open the box: an address without it would be useless
-        $db->prepare('UPDATE accounts SET can_use_mail = 1 WHERE id = :a')->execute([':a' => (int)$acc]);
-        jsonResponse(['success' => true, 'address' => $local . '@' . wmDomain()]);
+        $r = wmCreateAddress($db, (string)($in['local'] ?? ''), (string)($in['username'] ?? ''));
+        if ($r === 'bad_local') jsonFail('bad_local', 'Use letters, numbers, dots, dashes and underscores (1-32 characters); tmp- is reserved');
+        if ($r === 'no_user') jsonFail('no_user', 'No account with that name', 404);
+        if ($r === 'taken') jsonFail('taken', 'That address already exists', 409);
+        jsonResponse(['success' => true, 'address' => $r]);
     }
 
     // ---- attachments: upload one file (kept as pending until the message is sent), or take it back
