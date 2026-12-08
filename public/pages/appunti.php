@@ -89,14 +89,14 @@ $v .= '-' . filemtime(__DIR__ . '/../js/i18n.js') . '-' . filemtime(__DIR__ . '/
             </div>
         </section>
 
-        <nav id="tabs" class="tabs" hidden>
-            <button data-tab="class"><?= tr(['en' => 'Class', 'it' => 'Classe']) ?></button>
-            <button data-tab="board" aria-selected="true"><?= tr(['en' => 'Board', 'it' => 'Bacheca']) ?></button>
-            <button data-tab="calendar"><?= tr(['en' => 'Calendar', 'it' => 'Calendario']) ?></button>
-            <button data-tab="study"><?= tr(['en' => 'Study', 'it' => 'Studio']) ?></button>
-            <button data-tab="score"><?= tr(['en' => 'Leaderboard', 'it' => 'Classifica']) ?></button>
-            <button data-tab="material"><?= tr(['en' => 'Material', 'it' => 'Materiale']) ?></button>
-            <button data-tab="admin" hidden>Admin</button>
+        <nav id="tabs" class="tabs" role="tablist" hidden>
+            <button type="button" role="tab" data-tab="class"><?= tr(['en' => 'Class', 'it' => 'Classe']) ?></button>
+            <button type="button" role="tab" data-tab="board" aria-selected="true"><?= tr(['en' => 'Board', 'it' => 'Bacheca']) ?></button>
+            <button type="button" role="tab" data-tab="calendar"><?= tr(['en' => 'Calendar', 'it' => 'Calendario']) ?></button>
+            <button type="button" role="tab" data-tab="study"><?= tr(['en' => 'Study', 'it' => 'Studio']) ?></button>
+            <button type="button" role="tab" data-tab="score"><?= tr(['en' => 'Leaderboard', 'it' => 'Classifica']) ?></button>
+            <button type="button" role="tab" data-tab="material"><?= tr(['en' => 'Material', 'it' => 'Materiale']) ?></button>
+            <button type="button" role="tab" data-tab="admin" hidden>Admin</button>
         </nav>
 
         <!-- Material -->

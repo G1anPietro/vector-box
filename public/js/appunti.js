@@ -1314,6 +1314,17 @@
     /* ---------- start ---------- */
 
     $$('#tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+    // tabs pattern: left/right arrows move between the visible tabs (Home/End to the ends)
+    $('#tabs').addEventListener('keydown', (ev) => {
+        const tabs = $$('#tabs button').filter((b) => !b.hidden);
+        const i = tabs.indexOf(document.activeElement);
+        if (i < 0) return;
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[ev.key];
+        if (to === undefined) return;
+        ev.preventDefault();
+        const b = tabs[(to + tabs.length) % tabs.length];
+        b.focus(); showTab(b.dataset.tab);
+    });
     $('#class-select').addEventListener('change', (ev) => { openClass(Number(ev.target.value)).catch((e) => status(e.message, 'err')); });
     const startParams = new URLSearchParams(location.search);
     // For the calendar module (js/appunti-calendario.js)
