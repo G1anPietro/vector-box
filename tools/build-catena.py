@@ -34,6 +34,34 @@ PATHS = [
     ['Pinguino', 'Antartide', "Storia_dell'Antartide", 'Robert_Falcon_Scott'],
     ['Jurassic_Park_(film)', 'Dinosauri', 'Estinzione_di_massa_del_Cretaceo-Paleocene'],
     ['Mongolfiera', 'Dirigibile', 'LZ_129_Hindenburg'],
+    ['Pokémon', 'Giappone', 'Bombardamenti_atomici_di_Hiroshima_e_Nagasaki'],
+    ['Croissant', 'Francia', 'Rivoluzione_francese', 'Presa_della_Bastiglia'],
+    ['Leonardo_da_Vinci', 'Firenze', 'Alluvione_di_Firenze_del_4_novembre_1966'],
+    ['Elefante', 'Annibale', 'Seconda_guerra_punica', 'Battaglia_di_Canne'],
+    ['Computer', 'Alan_Turing', 'Enigma_(crittografia)'],
+    ['Golden_Gate_Bridge', 'San_Francisco', 'Terremoto_di_San_Francisco_del_1906'],
+    ['Cioccolato', 'Aztechi', 'Hernán_Cortés', 'Tenochtitlán'],
+    ['Venezia', 'Repubblica_di_Venezia', 'Battaglia_di_Lepanto'],
+    ['Aeroplano', 'Fratelli_Wright', 'Wright_Flyer'],
+    ['Mummia', 'Antico_Egitto', 'Tutankhamon'],
+    ['Sushi', 'Giappone', 'Attacco_di_Pearl_Harbor'],
+    ['Birra', 'Germania', 'Muro_di_Berlino'],
+    ['Banana', 'Honduras', 'Uragano_Mitch'],
+    ['Surf', 'Hawaii', 'Attacco_di_Pearl_Harbor'],
+    ['Geyser', 'Islanda', "Eruzione_dell'Eyjafjöll_del_2010"],
+    ['Tulipano', 'Paesi_Bassi', 'Inondazione_causata_dal_Mare_del_Nord_nel_1953'],
+    ['Pallacanestro', "Stati_Uniti_d'America", 'Guerra_civile_americana'],
+    ['Hamburger', 'Amburgo', 'Grande_incendio_di_Amburgo'],
+    ['Wolfgang_Amadeus_Mozart', 'Vienna', 'Impero_ottomano', 'Battaglia_di_Vienna'],
+    ['Caffè', 'Etiopia', 'Lucy_(australopiteco)'],
+    ['Pizza', 'Napoli', 'Vesuvio', 'Pompei_(città_antica)'],
+    ['Big_Ben', 'Londra', 'London_Blitz'],
+    ['Smartphone', 'IPhone', 'Steve_Jobs'],
+    ['Torta_di_mele', 'Mela', 'Isaac_Newton'],
+    ['Pastel_de_nata', 'Lisbona', 'Terremoto_di_Lisbona_del_1755'],
+    ['Netflix', "Stati_Uniti_d'America", 'Grande_depressione'],
+    ['Vichinghi', 'Islanda', 'Laki'],
+    ['Canguro', 'Australia', 'Grande_barriera_corallina'],
 ]
 
 SKIP_TAGS = {'table', 'sup', 'style', 'script', 'figure', 'img', 'math', 'svg'}
@@ -152,6 +180,10 @@ def build(base, cache):
             via = steps[j]['via'] if steps[j]['via'] in pages[i] else steps[j]['t']
             short.append({'t': steps[j]['t'], 'via': via})
             i = j
+        if len(short) < 3:
+            print(f'  too short (one click): {raw[0]} > {raw[-1]}', file=sys.stderr)
+            bad += 1
+            continue
         if len(short) < len(steps):
             print(f'  shorter: {" > ".join(s["t"] for s in short)}', file=sys.stderr)
         print(f'ok {len(short) - 1} click: {" > ".join(s["t"] for s in short)}')

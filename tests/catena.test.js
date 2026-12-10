@@ -43,7 +43,7 @@ test('catena: points, rainbow link and rounds', () => {
 });
 
 test('catena: the generated challenges are well formed', () => {
-    assert.ok(SFIDE.length >= C.ROUNDS);
+    assert.ok(SFIDE.length >= 40, 'enough challenges for the modes not to repeat too fast');
     const pairs = new Set();
     for (const c of SFIDE) {
         assert.ok(c.length >= 3, 'at least two clicks: ' + c[0][0]);
