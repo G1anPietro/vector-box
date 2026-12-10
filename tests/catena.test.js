@@ -34,6 +34,7 @@ test('catena: points, rainbow link and rounds', () => {
     assert.equal(C.nextOnPath(c, 'Germania'), 'Prima_guerra_mondiale');
     assert.equal(C.nextOnPath(c, 'Francia'), null);
     assert.equal(C.nextOnPath(c, 'Attentato_di_Sarajevo'), null);
+    assert.deepEqual(C.shortest(c), { p: 'Nutella → Germania → Prima guerra mondiale → Attentato di Sarajevo', n: 3 });
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const r = C.pickRounds(SFIDE, C.ROUNDS, rnd);
     assert.equal(r.length, C.ROUNDS);

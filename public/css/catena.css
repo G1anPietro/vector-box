@@ -69,3 +69,4 @@
     .cv-article { max-height: none; overflow: visible; padding: 20px 32px; font-size: 1.06rem; }
     .cv-article h2 { font-size: 2rem; }
 }
+#cv-end-best { color: var(--muted); font-size: .92rem; }

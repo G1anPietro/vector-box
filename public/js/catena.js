@@ -43,6 +43,8 @@
         const i = challenge.findIndex((s) => s[0] === title);
         return i >= 0 && i < challenge.length - 1 ? challenge[i + 1][1] : null;
     }
+    /** The known (shortest) path of a challenge as readable text, and its clicks. */
+    const shortest = (challenge) => ({ p: challenge.map((x) => show(x[0])).join(' → '), n: challenge.length - 1 });
     /** n different challenges in random order. */
     function pickRounds(list, n, rnd) {
         const r = rnd || Math.random, a = list.slice();
@@ -78,7 +80,7 @@
     }
 
     const api = { ZIM, BASE, TIME, ROUNDS, SPRINT, DEFAULTS, TIMES, ROUND_OPTS, SPEEDS, SKIP_TAGS, SKIP_CLASSES, NAMESPACES,
-        titleFromHref, articleUrl, show, points, nextOnPath, pickRounds, rivalStep, scramble, cleanCfg, dayKey, dailyIndex, rulesFor };
+        titleFromHref, articleUrl, show, points, nextOnPath, shortest, pickRounds, rivalStep, scramble, cleanCfg, dayKey, dailyIndex, rulesFor };
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     root.Catena = api;
 
@@ -105,7 +107,7 @@
         sab_babel: 'Il rivale ha usato la TORRE DI BABELE su di te: lettere mescolate!', sab_censor: 'Il rivale ha usato la CENSURA su di te: link oscurati, scegline uno a caso…',
         sab_babel_by: '{p} ha usato la TORRE DI BABELE su di te: lettere mescolate!', sab_censor_by: '{p} ha usato la CENSURA su di te: link oscurati!',
         win: 'Arrivato!', perfect: 'Strada perfetta!', lost_rival: 'Il rivale è arrivato prima', lost_time: 'Tempo scaduto', skipped: 'Sfida saltata',
-        win_text: '{p} ({c} clic, strada nota: {b})', lost_text: 'Una strada: {p}', next: 'Prossima sfida', results: 'Risultato',
+        win_text: 'Il tuo percorso: {p} ({c} clic)', best_text: 'Strada più corta: {p} ({n} clic)', next: 'Prossima sfida', results: 'Risultato',
         end: 'Fine partita', end_text: 'Punteggio finale. {r}', record_new: 'Nuovo record!', record_old: 'Record: {n}', again: 'Gioca ancora', to_menu: 'Torna al menu',
         rec_line: 'Record: classica {c}, sprint {s}.', daily_done: 'Sfida di oggi fatta: {n} punti. Torna domani!', daily_title: 'Sfida del giorno', daily_end: 'Fatta! La prossima domani.',
         sprint_end: 'Tempo! {n} sfide in 3 minuti.', zen_end: 'Fine. Nessun record in modalità libera.',
@@ -124,7 +126,7 @@
         sab_babel: 'The rival used the TOWER OF BABEL on you: scrambled letters!', sab_censor: 'The rival used CENSORSHIP on you: links blacked out, pick one at random…',
         sab_babel_by: '{p} used the TOWER OF BABEL on you: scrambled letters!', sab_censor_by: '{p} used CENSORSHIP on you: links blacked out!',
         win: 'You made it!', perfect: 'Perfect path!', lost_rival: 'The rival got there first', lost_time: 'Time is up', skipped: 'Challenge skipped',
-        win_text: '{p} ({c} clicks, known path: {b})', lost_text: 'One path: {p}', next: 'Next challenge', results: 'Results',
+        win_text: 'Your path: {p} ({c} clicks)', best_text: 'Shortest path: {p} ({n} clicks)', next: 'Next challenge', results: 'Results',
         end: 'Game over', end_text: 'Final score. {r}', record_new: 'New record!', record_old: 'Record: {n}', again: 'Play again', to_menu: 'Back to the menu',
         rec_line: 'Records: classic {c}, sprint {s}.', daily_done: 'Today\'s challenge done: {n} points. Come back tomorrow!', daily_title: 'Daily challenge', daily_end: 'Done! The next one tomorrow.',
         sprint_end: 'Time! {n} challenges in 3 minutes.', zen_end: 'The end. No records in free mode.',
@@ -321,7 +323,7 @@
             const p = won ? points(s.clicks, s.best, s.rules.time ? s.left : 0) : 0;
             run.total += p;
             if (won) run.solved++;
-            lastEnd = { won, why, p, perfect: won && s.clicks <= s.best, path: (won ? s.history : s.c.map((x) => x[0])).map(show).join(' → '), clicks: s.clicks, best: s.best };
+            lastEnd = { won, why, p, perfect: won && s.clicks <= s.best, path: s.history.map(show).join(' → '), clicks: s.clicks, c: s.c };
             fx(won ? 'win' : 'lose');
             if (run.rules.total && (run.left <= 0)) return finish();
             if (run.rules.total && run.idx + 1 >= run.list.length) run.list = run.list.concat(pickRounds(SFIDE, SFIDE.length));   // sprint: never runs out
@@ -331,6 +333,7 @@
         }
         function paintEnd() {
             $('cv-standings').hidden = true;
+            $('cv-end-best').textContent = '';
             if (mp) return mpPaintEnd();
             if (!lastEnd) return;
             const e = lastEnd;
@@ -344,7 +347,8 @@
                 return;
             }
             $('cv-end-title').textContent = t(e.won ? (e.perfect ? 'perfect' : 'win') : e.why);
-            $('cv-end-text').textContent = t(e.won ? 'win_text' : 'lost_text', { p: e.path, c: e.clicks, b: e.best });
+            $('cv-end-text').textContent = e.clicks ? t('win_text', { p: e.path, c: e.clicks }) : '';
+            $('cv-end-best').textContent = t('best_text', shortest(e.c));
             $('cv-end-points').textContent = '+' + e.p;
             $('cv-next').textContent = t(run.idx + 1 < run.list.length ? 'next' : 'results');
         }
@@ -505,6 +509,7 @@
             const g = mpG(), me = mpMe();
             const sorted = g.order.slice().sort((a, b) => (g.points[b] || 0) - (g.points[a] || 0));
             const ol = $('cv-standings');
+            $('cv-end-best').textContent = '';
             ol.replaceChildren();
             for (const id of sorted) { const li = document.createElement('li'); li.textContent = t('mp_pts', { p: pname(id) + (id === me ? ' ' + t('mp_you') : ''), n: g.points[id] || 0 }); ol.append(li); }
             ol.hidden = false;
@@ -517,9 +522,11 @@
                 return;
             }
             const c = SFIDE[g.challenge.ci];
+            const known = c && c[0][0] === g.challenge.start && c[c.length - 1][0] === g.challenge.target;
             $('cv-end-title').textContent = g.winner === null ? t('mp_nobody') : g.winner === me ? t('mp_you_won') : t('mp_won', { p: pname(g.winner) });
             const wp = g.winner !== null ? g.prog[g.winner] : null;
-            $('cv-end-text').textContent = (wp ? t('mp_done_v', { c: wp.clicks }) + '. ' : '') + (c ? t('lost_text', { p: c.map((x) => show(x[0])).join(' → ') }) : '');
+            $('cv-end-text').textContent = wp ? t('mp_done_v', { c: wp.clicks }) : '';
+            $('cv-end-best').textContent = known ? t('best_text', shortest(c)) : '';
             $('cv-end-points').textContent = String(g.points[me] || 0);
             $('cv-next').textContent = mp.st.is_host ? t('mp_next') : t('mp_next_in', { n: Math.ceil(g.next_left || 0) });
             $('cv-next').disabled = !mp.st.is_host;
