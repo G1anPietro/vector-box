@@ -29,7 +29,7 @@ bin/                    programmi da riga di comando (cron/systemd), mai chiamat
 lib/                    codice Node usato da server.js e i JSON delle domande/parole dei giochi (letti dai *_lib.php)
 server.js               hub Node della chat (SSE) e vecchio pannello: NON esegue PHP
 tests/                  test automatici (node:test); tests/helpers.js avvia una copia pulita del sito
-tools/                  check.sh, backup.sh, generatori (make-lefty-css.py, make-error-pages.py, build-botola-q.py, make-world-map.py),
+tools/                  check.sh, backup.sh, generatori (make-lefty-css.py, make-error-pages.py, build-botola-q.py, make-world-map.py, build-catena.py),
                         stamp-assets.php, news.php, reset di password/TOTP, bot e bilanciamento del Dungeon, Whisper
 docs/                   questa documentazione
 data/                   (non in git, FUORI da public/) database SQLite, sessioni, libri, file delle classi, log
