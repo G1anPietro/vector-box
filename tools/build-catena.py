@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/build-catena.py — builds public/js/catena-sfide.js, the challenges of "Catena di voci" (pages/catena.html).
+"""tools/build-catena.py — builds public/js/catena-sfide.js, the challenges of "Wikisprint" (pages/catena.html).
 
 Each challenge is a path of real articles of the offline Wikipedia (kiwix, /wiki/content/<ZIM>/): the script downloads
 only the pages on the paths below (one request per second, cached on disk), checks that every step is a link the game

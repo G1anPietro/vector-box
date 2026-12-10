@@ -1,4 +1,4 @@
-// js/catena.js — Catena di voci (Link Chain): race through the real articles of the offline Wikipedia (kiwix, same origin /wiki/)
+// js/catena.js — Wikisprint: race through the real articles of the offline Wikipedia (kiwix, same origin /wiki/)
 // from a harmless article to a historic disaster, only by clicking links, before the rival. The challenges and the rival's
 // path come from js/catena-sfide.js (built by tools/build-catena.py). The rules (no DOM) are at the top and can be tested from Node.
 // The article HTML is never inserted as HTML: it is parsed with DOMParser (which runs nothing) and rebuilt element by element
@@ -52,8 +52,8 @@
     root.Catena = api;
 
     VBI18N.add('it', {
-        title: 'Catena di voci — vector-box', desc: 'Corri tra gli articoli veri della Wikipedia offline: da una voce innocua a un disastro storico, solo cliccando i link, prima del rivale.',
-        back: '← Giochi', h1: 'Catena di voci', new: 'Nuova',
+        title: 'Wikisprint — vector-box', desc: 'Corri tra gli articoli veri della Wikipedia offline: da una voce innocua a un disastro storico, solo cliccando i link, prima del rivale.',
+        back: '← Giochi', h1: 'Wikisprint', new: 'Nuova',
         intro1: '5 sfide sugli articoli veri della Wikipedia in italiano offline. Parti da una voce innocua e arriva a quella in rosso cliccando solo i link nel testo.',
         intro2: 'Il rivale conosce una strada corta e avanza di una voce alla volta: arriva prima tu. Meno clic e più tempo rimasto valgono più punti. Un link arcobaleno per sfida illumina un link buono, se la pagina ce l\'ha; il rivale ti sabota una volta (link mescolati o censurati).',
         start: 'Inizia', round: 'Sfida', time: 'Tempo', clicks: 'Clic / strada nota', score: 'Punti', goal: 'Arriva a:', backbtn: '← Indietro', skip: 'Salta',

@@ -1,4 +1,4 @@
-// tests/catena.test.js — Catena di voci: the rules (no browser), the generated challenges, the same link rules as the
+// tests/catena.test.js — Wikisprint: the rules (no browser), the generated challenges, the same link rules as the
 // builder script, safe rendering of the article, and the page wired into the game list and the sitemap
 'use strict';
 const test = require('node:test');
