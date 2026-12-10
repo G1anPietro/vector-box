@@ -608,6 +608,14 @@ function spiaRemovePlayer(PDO $db, array $room, ?array $round, int $playerId): v
         }
         return;
     }
+    if (($room['game'] ?? 'spia') === 'catena') {
+        $g = catenaLoad($db, (int)$room['id']);
+        if ($g) {
+            catenaPlayerLeft($g, $playerId);
+            catenaSave($db, (int)$room['id'], $g);
+        }
+        return;
+    }
     if (($room['game'] ?? 'spia') === 'bandiere') {
         $g = bandiereLoad($db, (int)$room['id']);
         if ($g) {
@@ -724,6 +732,7 @@ function spiaDeleteRooms(PDO $db, array $roomIds): void {
     $db->exec("DELETE FROM bugiardo_games WHERE room_id IN ($in)");
     $db->exec("DELETE FROM bingo_games WHERE room_id IN ($in)");
     $db->exec("DELETE FROM bandiere_games WHERE room_id IN ($in)");
+    $db->exec("DELETE FROM catena_games WHERE room_id IN ($in)");
     $db->exec("DELETE FROM inventato_games WHERE room_id IN ($in)");
     $db->exec("DELETE FROM nomi_games WHERE room_id IN ($in)");
     $db->exec("DELETE FROM storia_games WHERE room_id IN ($in)");
@@ -927,6 +936,7 @@ function spiaRoomView(PDO $db, array $room, array $device, bool $adminSession): 
     if (($room['game'] ?? 'spia') === 'storia') return storiaView($db, $room, $device, $adminSession);
     if (($room['game'] ?? 'spia') === 'bingo') return bingoView($db, $room, $device, $adminSession);
     if (($room['game'] ?? 'spia') === 'indovina') return indovinaView($db, $room, $device, $adminSession);
+    if (($room['game'] ?? 'spia') === 'catena') return catenaView($db, $room, $device, $adminSession);
     if (($room['game'] ?? 'spia') === 'bandiere') return bandiereView($db, $room, $device, $adminSession);
     if (($room['game'] ?? 'spia') === 'inventato') return inventatoView($db, $room, $device, $adminSession);
     if (($room['game'] ?? 'spia') === 'nomi') return nomiView($db, $room, $device, $adminSession);

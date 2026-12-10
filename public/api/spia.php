@@ -3,7 +3,7 @@
 // "Who's the Spy" rooms. A phone is identified by the device token it got on create/join
 // (header X-Spia-Device); no account is needed to play.
 //
-// Rooms host one of the games: "spia" (Who's the Spy), "lupus" (werewolf, lupus_lib.php), "cucu" (cucu_lib.php) "botola" (quiz, botola_lib.php) "probabile" (most likely to, probabile_lib.php) "preferiresti" (would you rather, preferiresti_lib.php) "bomba" (hot potato bomb, bomba_lib.php) or "obbligo" (truth or dare, obbligo_lib.php).
+// Rooms host one of the games: "spia" (Who's the Spy), "catena" (Wikisprint, catena_lib.php), "lupus" (werewolf, lupus_lib.php), "cucu" (cucu_lib.php) "botola" (quiz, botola_lib.php) "probabile" (most likely to, probabile_lib.php) "preferiresti" (would you rather, preferiresti_lib.php) "bomba" (hot potato bomb, bomba_lib.php) or "obbligo" (truth or dare, obbligo_lib.php).
 // GET  ?action=state                  -> this phone's view of the room (polled every ~2s)
 // POST {action: create|join|leave|kick|host|take|player_add|player_remove|settings|
 //               start|seen|vote_call|vote|vote_close|guess|end|reset_scores, ...}
@@ -31,6 +31,7 @@ require_once __DIR__ . '/dieci_lib.php';
 require_once __DIR__ . '/scommessa_lib.php';
 require_once __DIR__ . '/quizlive_lib.php';
 require_once __DIR__ . '/codenames_lib.php';
+require_once __DIR__ . '/catena_lib.php';
 
 initSession();
 header('Cache-Control: no-store');
@@ -232,6 +233,14 @@ try {
                 $room = spiaRoom($db, (int)$room['id']);
             }
         }
+        if ($room['game'] === 'catena') {
+            $g = catenaLoad($db, (int)$room['id']);
+            if ($g && catenaTick($g)) {
+                catenaSave($db, (int)$room['id'], $g);
+                spiaBump($db, (int)$room['id']);
+                $room = spiaRoom($db, (int)$room['id']);
+            }
+        }
         if ($room['game'] === 'bandiere') {
             $g = bandiereLoad($db, (int)$room['id']);
             if ($g && bandiereTick($g)) {
@@ -303,7 +312,7 @@ try {
         if (!checkRateLimit('spia_create', 10, 600)) spiaFail('slow_down', 429);
         $db->exec('BEGIN IMMEDIATE');
         spiaPruneRooms($db);
-        $game = in_array($in['game'] ?? 'spia', ['lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive', 'codenames'], true) ? $in['game'] : 'spia';
+        $game = in_array($in['game'] ?? 'spia', ['lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive', 'codenames', 'catena'], true) ? $in['game'] : 'spia';
         $rawSettings = is_array($in['settings'] ?? null) ? $in['settings'] : [];
         $settings = match ($game) {
             'lupus' => lupusSanitizeSettings($rawSettings, []),
@@ -327,6 +336,7 @@ try {
             'scommessa' => scommessaSanitizeSettings($rawSettings, []),
             'quizlive' => quizliveSanitizeSettings($rawSettings, []),
             'codenames' => codenamesSanitizeSettings($rawSettings, []),
+            'catena' => catenaSanitizeSettings($rawSettings, []),
             default => spiaSanitizeSettings($rawSettings, []),
         };
         $db->prepare('INSERT INTO spia_rooms (code, game, settings, created_at, updated_at) VALUES (:c, :g, :s, :t, :t)')
@@ -362,7 +372,9 @@ try {
     // --- Everything else acts as a phone already in a room ---
     // the limiter has its own connection: it must run before our write transaction opens
     if (in_array($action, ['set_questions', 'load_sample'], true) && !checkRateLimit('quizlive_set', 60, 600)) spiaFail('slow_down', 429);
-        if (in_array($action, ['clue', 'guess', 'pass'], true) && !checkRateLimit('party_act', 90, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
+    // Wikisprint: one request per article opened, so its own, larger bucket
+    if (in_array($action, ['move', 'sabotage'], true) && !checkRateLimit('catena_move', 120, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
+    if (in_array($action, ['clue', 'guess', 'pass'], true) && !checkRateLimit('party_act', 90, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
     $db->exec('BEGIN IMMEDIATE');
     $device = spiaDevice($db);
     $room = spiaRoom($db, (int)$device['room_id']);
@@ -531,6 +543,14 @@ try {
     if ($room['game'] === 'codenames') {
         $r = codenamesHandle($db, $room, $device, $isHost, $in, $action);
         if (is_string($r)) $fail($r, in_array($r, ['host_only', 'not_your_player', 'you_are_out', 'not_captain', 'not_your_team', 'captain_cant_guess'], true) ? 403 : 409);
+        $handled = $r === true;
+        if (!$handled && !in_array($action, ['leave', 'kick', 'host', 'take', 'player_add', 'player_remove', 'reset_scores', 'me'], true)) {
+            $fail('unknown_action');
+        }
+    }
+    if ($room['game'] === 'catena') {
+        $r = catenaHandle($db, $room, $device, $isHost, $in, $action);
+        if (is_string($r)) $fail($r, in_array($r, ['host_only', 'not_your_player', 'you_are_out'], true) ? 403 : 409);
         $handled = $r === true;
         if (!$handled && !in_array($action, ['leave', 'kick', 'host', 'take', 'player_add', 'player_remove', 'reset_scores', 'me'], true)) {
             $fail('unknown_action');
