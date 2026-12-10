@@ -303,7 +303,7 @@ $GAMES = [
         'name' => ['it' => 'Wikisprint', 'en' => 'Wikisprint'],
         'line' => ['it' => 'Da una voce innocua a un disastro storico cliccando solo i link degli articoli veri della Wikipedia offline, prima del rivale.',
                    'en' => 'From a harmless article to a historic disaster by clicking only the links of the real offline Wikipedia articles, before the rival.'],
-        'who'  => ['it' => '1 giocatore', 'en' => '1 player'],
+        'who'  => ['it' => '1-8 giocatori', 'en' => '1-8 players'],
         'how'  => ['it' => 'senza account', 'en' => 'no account'],
     ],
     [
