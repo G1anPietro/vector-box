@@ -422,7 +422,7 @@ function socialMeta(string $title, string $description, string $path, string $im
     $base = siteUrl();
     return '<meta name="description" content="' . $e($description) . '">' . "\n"
         . '    <meta property="og:type" content="website">' . "\n"
-        . '    <meta property="og:site_name" content="vector-box">' . "\n"
+        . '    <meta property="og:site_name" content="Talvera · vector-box">' . "\n"
         . '    <meta property="og:title" content="' . $e($title) . '">' . "\n"
         . '    <meta property="og:description" content="' . $e($description) . '">' . "\n"
         . '    <meta property="og:url" content="' . $e($base . $path) . '">' . "\n"

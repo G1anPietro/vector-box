@@ -36,6 +36,12 @@ test.describe('search engines and link previews', () => {
             JSON.parse(m[1]);
             assert.equal((html.match(/<title>/g) || []).length, 1, path);
         }
+        const home = await (await fetch(`${site.base}/?lang=en`)).text();
+        assert.match(home, /<title>Talvera \(vector-box\) — games, class notes and a cyberpunk desktop<\/title>/);
+        assert.match(home, /<h1>Talvera · vector-box<\/h1>/);
+        const ld = JSON.parse(home.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+        assert.equal(ld.name, 'Talvera');
+        assert.deepEqual(ld.alternateName, ['vector-box', 'talvera.site']);
         const tools = await (await fetch(`${site.base}/pages/strumenti.php?lang=en`)).text();
         assert.match(tools, /Small free tools for developers and sysadmins/);
         assert.equal((await fetch(site.base + '/assets/og/vector-box.png')).status, 200);

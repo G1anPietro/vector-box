@@ -124,7 +124,7 @@ $CARDS = [
         'line' => ['it' => 'Visite al sito e pagine più viste.', 'en' => 'Site visits and most viewed pages.'],
     ],
 ];
-$title = $lang === 'it' ? 'vector-box — giochi, appunti e un desktop cyberpunk' : 'vector-box — games, class notes and a cyberpunk desktop';
+$title = $lang === 'it' ? 'Talvera (vector-box) — giochi, appunti di classe e un desktop cyberpunk' : 'Talvera (vector-box) — games, class notes and a cyberpunk desktop';
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">
@@ -133,19 +133,19 @@ $title = $lang === 'it' ? 'vector-box — giochi, appunti e un desktop cyberpunk
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#16141c">
     <title><?= htmlspecialchars($title) ?></title>
-    <?= socialMeta('vector-box', tt('Games, shared class notes and a cyberpunk desktop in your browser: terminal, chat, party games for your phone and games to play alone.', 'Giochi, appunti di classe condivisi e un desktop cyberpunk nel browser: terminale, chat, giochi da festa per il telefono e giochi da soli.'), '/', '/assets/og/vector-box.png', ['@type' => 'WebSite', 'name' => 'vector-box', 'url' => siteUrl() . '/', 'inLanguage' => $lang]) ?>
+    <?= socialMeta('Talvera (vector-box)', tt('Talvera (vector-box): games, shared class notes and a cyberpunk desktop in your browser: terminal, chat, party games for your phone and games to play alone.', 'Talvera (vector-box): giochi, appunti di classe condivisi e un desktop cyberpunk nel browser: terminale, chat, giochi da festa per il telefono e giochi da soli.'), '/', '/assets/og/vector-box.png', ['@type' => 'WebSite', 'name' => 'Talvera', 'alternateName' => ['vector-box', 'talvera.site'], 'url' => siteUrl() . '/', 'inLanguage' => $lang]) ?>
     <link rel="icon" href="assets/solitario/icon.svg?v=1" type="image/svg+xml">
     <link rel="stylesheet" href="css/giochi.css?v=5">
     <link rel="stylesheet" href="css/menu.css?v=<?= filemtime(__DIR__ . '/css/menu.css') ?>">
 </head>
 <body class="shelf-page menu-page">
     <header class="top">
-        <a class="home" href="index.php">vector-box</a>
+        <a class="home" href="index.php">Talvera · vector-box</a>
         <a class="lang" href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a>
     </header>
 
     <main class="wrap">
-        <h1>vector-box</h1>
+        <h1>Talvera · vector-box</h1>
         <p class="lead"><?= $lang === 'it'
             ? 'Giochi, appunti di classe e un desktop cyberpunk nel browser. Scegli dove andare.'
             : 'Games, class notes and a cyberpunk desktop in your browser. Pick where to go.' ?></p>
