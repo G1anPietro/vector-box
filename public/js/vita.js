@@ -68,7 +68,7 @@
         const DELAYS = [800, 500, 300, 200, 120, 80, 50, 30];
         let cells = empty(), gen = 0, timer = null, paint = null;
 
-        const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#00ff66';
+        const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#ff8a3d';
         function size() {
             const px = Math.min(window.innerWidth - 24, 480);
             const dpr = window.devicePixelRatio || 1;

@@ -4,7 +4,7 @@
 .vu-line { display: flex; gap: 10px; min-width: 100%; width: max-content; min-height: 30px; padding: 3px 10px 3px 0; border: 0; border-left: 3px solid transparent; border-radius: 0; background: none; text-align: left; align-items: center; font: 0.82rem/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .vu-line:hover:not(:disabled), .vu-line:focus-visible { background: #241f33; border-left-color: var(--accent); outline: none; }
 .vu-line:disabled { cursor: default; color: var(--ink); opacity: 0.75; }
-.vu-line.bad { opacity: 1; background: rgba(0, 255, 102, 0.14); border-left-color: var(--accent); }
+.vu-line.bad { opacity: 1; background: rgba(255, 138, 61, 0.14); border-left-color: var(--accent); }
 .vu-line.wrong { opacity: 1; background: rgba(255, 94, 94, 0.18); border-left-color: #ff5e5e; }
 .vu-n { flex: none; width: 2.4em; text-align: right; color: var(--muted); user-select: none; }
 .vu-line code { white-space: pre; font: inherit; }

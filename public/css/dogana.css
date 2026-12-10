@@ -28,7 +28,7 @@
     font-size: 0.98rem; line-height: 1.35; }
 .dg-bubble:empty { visibility: hidden; }
 .dg-bubble::after { content: ""; position: absolute; bottom: -8px; left: 50%; border: 8px solid transparent; border-bottom: 0; border-top-color: #f4f1e8; transform: translateX(-50%); }
-.dg-bubble.you { background: #1c3326; color: var(--ink); border: 1px solid var(--accent); }
+.dg-bubble.you { background: var(--accent-bg); color: var(--ink); border: 1px solid var(--accent); }
 .dg-bubble.you::after { border-top-color: var(--accent); }
 .dg-main { display: block; }
 .dg-sub { display: block; margin-top: 4px; font-size: 0.85em; font-style: italic; opacity: 0.75; }

@@ -164,7 +164,7 @@
         const canvas = $('df-canvas');
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
-        const KEY = 'vb_difesa_best', COLORS = { firewall: '#4cc9f0', antivirus: '#00ff66', ids: '#f2c66d' };
+        const KEY = 'vb_difesa_best', COLORS = { firewall: '#4cc9f0', antivirus: '#ff8a3d', ids: '#f2c66d' };
         const ECOLORS = { packet: '#ffd166', worm: '#c77dff', trojan: '#ff5e5e', boss: '#ff2e63' };
         let g = newGame(), build = 'antivirus', sel = -1, hover = null, paused = false, fast = false, best = 0, raf = 0, last = 0, acc = 0, msgKey = null;
         try { best = +localStorage.getItem(KEY) || 0; } catch (e) { /* private mode */ }

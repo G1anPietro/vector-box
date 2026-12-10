@@ -8,6 +8,6 @@
 .im-cat { margin-top: 16px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem; font-weight: 700; }
 #im-keys { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; width: min(96vw, 480px); margin-top: 12px; }
 .key { padding: 0; min-height: 46px; font: 700 1.05rem var(--digits); }
-.key.hit { background: #1d6b3f; border-color: var(--accent); color: #e8ffe8; }
+.key.hit { background: #1d6b3f; border-color: var(--ok); color: #e8ffe8; }
 .key.miss { background: #4a1c1c; border-color: #6e2a2a; color: #ff9b9b; }
 .key:disabled { opacity: 0.75; box-shadow: none; transform: translateY(2px); }

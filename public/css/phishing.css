@@ -29,11 +29,11 @@
 .ph-choice { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
 .ph-choice button { min-width: 140px; font-weight: 700; }
 #ph-yes { border-color: #ff5e5e; color: #ff8a8a; }
-#ph-no { border-color: var(--accent); color: var(--accent); }
+#ph-no { border-color: var(--ok); color: var(--ok); }
 #ph-info, #ph-end { width: min(100%, 560px); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-top: 12px; }
 #ph-info h2, #ph-end h2 { font-size: 1.05rem; margin: 0 0 4px; }
-#ph-info.right { border-color: var(--accent); }
-#ph-info.right h2 { color: var(--accent); }
+#ph-info.right { border-color: var(--ok); }
+#ph-info.right h2 { color: var(--ok); }
 #ph-info.wrong { border-color: #ff5e5e; }
 #ph-info.wrong h2 { color: #ff8a8a; }
 #ph-info p, #ph-end p { margin: 6px 0; line-height: 1.45; overflow-wrap: anywhere; }
@@ -43,7 +43,7 @@
 #ph-list { list-style: none; padding-left: 0 !important; }
 #ph-list li { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 #ph-list .ph-mark { flex: none; font-weight: 700; width: 1em; }
-#ph-list li.right .ph-mark { color: var(--accent); }
+#ph-list li.right .ph-mark { color: var(--ok); }
 #ph-list li.wrong .ph-mark { color: #ff5e5e; }
 .ph-kind { flex: none; font-size: 0.7rem; text-transform: uppercase; color: var(--muted); min-width: 3.6em; }
 .ph-rule { border-left: 3px solid var(--accent); padding-left: 10px; }

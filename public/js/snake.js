@@ -66,7 +66,7 @@
         const KEY = 'vb_snake_best';
         let g, timer = null, best = 0, started = false, pz;
         try { best = +localStorage.getItem(KEY) || 0; } catch (e) { /* private mode */ }
-        const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#00ff66';
+        const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#ff8a3d';
 
         let msgKey = null;   // the message is kept as a key so it can be redrawn when the language changes
         const say = (k) => { msgKey = k; $('sn-msg').textContent = k ? VBLang.t(k) : ''; };
@@ -83,7 +83,7 @@
             ctx.fillStyle = '#14121a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.fillStyle = '#ff5e5e';
             if (g.food) { ctx.beginPath(); ctx.arc((g.food[0] + 0.5) * c, (g.food[1] + 0.5) * c, c * 0.35, 0, Math.PI * 2); ctx.fill(); }
-            g.body.forEach(([x, y], i) => { ctx.fillStyle = i === 0 ? '#9dffc4' : css('--accent'); ctx.fillRect(x * c + 1, y * c + 1, c - 2, c - 2); });
+            g.body.forEach(([x, y], i) => { ctx.fillStyle = i === 0 ? '#ffc59a' : css('--accent'); ctx.fillRect(x * c + 1, y * c + 1, c - 2, c - 2); });
             $('sn-score').textContent = String(g.score);
             $('sn-best').textContent = String(best);
         }

@@ -1,11 +1,13 @@
 /* shared by the small solo games (Memory, Tris, Snake, Hangman, Parola, Tetris...).
  * Same clothes as the games shelf (giochi.css): dusk background, the Alegreya book serif for words,
  * a plank under the header, and buttons that are little boxes with a side (they sink when pressed).
- * Numbers are typewriter digits on a dark scoreboard; the green accent is the game's own colour. */
+ * Numbers are typewriter digits on a dark scoreboard; the orange accent is the games' own colour
+ * (#ff8a3d: 7.8:1 on --bg, 7.1:1 on --panel; clearly apart from the gold of the links). */
 @font-face { font-family: "Alegreya"; src: url("../assets/lupus/fonts/alegreya.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
 @font-face { font-family: "Courier Prime"; src: url("../assets/spia/fonts/courier-prime-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 :root {
-    --bg: #16141c; --panel: #1f1c29; --line: #3a3550; --ink: #e8e6f0; --accent: #00ff66; --muted: #a9a5ba;
+    --bg: #16141c; --panel: #1f1c29; --line: #3a3550; --ink: #e8e6f0; --accent: #ff8a3d; --accent-bg: #3a2216; --muted: #a9a5ba;
+    --ok: #3ddc84;   /* green only where it means right / correct / safe */
     --plank: #2b2633; --edge: #0c0b10; --well: #0f0e14; --gold: #f2c66d;
     --serif: "Alegreya", Georgia, "Times New Roman", serif;
     --digits: "Courier Prime", ui-monospace, monospace;
@@ -28,7 +30,8 @@ button { background: var(--plank); color: var(--ink); border: 1px solid var(--li
 button:hover:not(:disabled) { border-color: var(--muted); }
 button:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
 button:disabled { cursor: default; }
-button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: #17261d; }
+button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+body .vb-lang button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }   /* beats the green of js/i18n.js */
 button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .vb-lang button { box-shadow: none; font-family: inherit; }
 

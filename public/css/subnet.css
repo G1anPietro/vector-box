@@ -11,6 +11,6 @@
 .sn-yesno button { flex: 1; min-height: 48px; font-weight: 700; }
 .sn-hint { margin: 8px 0 0; color: var(--muted); font-size: 0.8rem; min-height: 1.2em; }
 .sn-last { margin-top: 10px; border-left: 4px solid #ff5e5e; }
-.sn-last.ok { border-left-color: var(--accent); }
+.sn-last.ok { border-left-color: var(--ok); }
 .sn-last p { margin: 0 0 6px; color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
 .sn-last pre { margin: 0; font: 0.8rem/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
