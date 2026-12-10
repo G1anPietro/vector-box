@@ -1,12 +1,41 @@
-/* css/catena.css — Catena di voci (pages/catena.html); bars, buttons and messages come from arcade.css */
+/* css/catena.css — Wikisprint (pages/catena.html); bars, buttons and messages come from arcade.css */
 #cv-intro, #cv-play, #cv-end, .cv-screen { width: 100%; max-width: 560px; }
 .cv-screen { text-align: center; }
 .cv-screen p { line-height: 1.5; }
 .cv-big { font-size: 1.15rem; padding: 12px 28px; }
 .cv-points { font: 700 2.6rem var(--digits); color: var(--accent); margin: 8px 0 16px; }
+
+/* the menu: one big button per mode */
+.cv-modes { display: grid; gap: 10px; margin: 14px 0; }
+.cv-mode { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 12px 16px; }
+.cv-mode b { font-size: 1.15rem; }
+.cv-mode small { font-weight: 400; color: var(--muted); font-size: .9rem; line-height: 1.35; }
+.cv-mode-mp { border-color: var(--gold); }
+.cv-records { color: var(--muted); font-size: .9rem; }
+
+/* settings and the room: label above its control */
+.cv-form { text-align: left; display: flex; flex-direction: column; gap: 6px; }
+.cv-screen[hidden], #cv-play[hidden] { display: none; }
+.cv-form h2, .cv-form h3 { margin: 10px 0 4px; }
+.cv-form label { font-weight: 700; margin-top: 6px; }
+.cv-form input:not([type]), .cv-form input[type="text"] { background: var(--well); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; min-height: 40px; font: 700 1rem var(--serif); }
+.cv-form input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.cv-form .cv-check { display: flex; gap: 8px; align-items: center; }
+.cv-form .cv-check input { width: 22px; height: 22px; }
+.cv-form .ar-bar { justify-content: flex-start; margin-top: 12px; }
+#cv-mp-out, #cv-mp-in, #cv-mp-noname { display: flex; flex-direction: column; gap: 6px; }
+#cv-mp-out[hidden], #cv-mp-in[hidden], #cv-mp-noname[hidden] { display: none; }
+#cv-code { font: 700 1.6rem var(--digits) !important; letter-spacing: .3em; text-transform: uppercase; max-width: 9em; }
+.cv-or { text-align: center; color: var(--muted); margin: 8px 0 0; }
+.cv-note { color: var(--muted); font-size: .9rem; }
+.cv-roomcode { font-size: 1.1rem; }
+.cv-roomcode strong { font: 700 2rem var(--digits); color: var(--gold); letter-spacing: .2em; }
+.cv-list { margin: 0; padding-left: 1.4em; line-height: 1.6; }
+
 .cv-goal { margin: 4px 0 8px; padding: 8px 12px; border: 2px solid #ff5a5a; border-radius: 10px; background: var(--panel); }
 .cv-goal strong { color: #ff7a7a; }
 .cv-race { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.cv-race[hidden] { display: none; }
 .cv-track { flex: 1; height: 12px; border-radius: 6px; background: var(--well); border: 1px solid var(--line); overflow: hidden; }
 #cv-rival { display: block; height: 100%; width: 0; background: #ff5a5a; transition: width .4s; }
 .cv-flag { width: 18px; height: 18px; background: repeating-conic-gradient(var(--ink) 0 25%, var(--bg) 0 50%) 0 0 / 9px 9px; border: 1px solid var(--ink); }
@@ -14,6 +43,13 @@
 .cv-rb, a.cv-link.cv-lit { background: linear-gradient(90deg, #e53935, #fb8c00, #fdd835, #43a047, #1e88e5, #8e24aa); color: #fff; text-shadow: 0 1px 2px #000a; }
 .cv-rb:disabled { background: var(--panel); text-shadow: none; }
 .cv-path { font-size: .85rem; color: var(--muted); margin: 6px 0; overflow-wrap: anywhere; }
+
+/* the others in a room: where they are, and the two sabotage buttons */
+.cv-others { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 0 0 10px; }
+.cv-others h2 { font-size: 1rem; margin: 0 0 4px; }
+.cv-others li { margin: 4px 0; overflow-wrap: anywhere; }
+.cv-sab { min-height: 32px; padding: 3px 8px; font-size: .85rem; margin-left: 6px; }
+
 .cv-article { background: #f7f5ee; color: #202122; border-radius: 10px; padding: 12px 16px; font: 1rem/1.55 Georgia, "Times New Roman", serif; max-height: 60vh; overflow-y: auto; scroll-margin-top: 8px; }
 .cv-article h2 { margin: 0 0 8px; font-weight: 400; font-size: 1.6rem; border-bottom: 1px solid #a2a9b1; }
 .cv-article h3, .cv-article h4 { margin: 16px 0 6px; font-weight: 400; border-bottom: 1px solid #c8ccd1; }
@@ -22,3 +58,14 @@
 .cv-article a.cv-link.cv-lit { padding: 1px 4px; }
 .cv-credit { font-size: .78rem; color: var(--muted); margin: 8px 0 0; }
 .cv-credit a { color: var(--muted); }
+
+/* desktop: like the Wikipedia site, a wide article column and the game in a sticky side column */
+@media (min-width: 900px) {
+    body.cv-playing .ar-top { max-width: 1400px; }
+    #cv-play:not([hidden]) { max-width: 1400px; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
+    .cv-hud { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    .cv-hud .ar-bar { justify-content: flex-start; }
+    .cv-hud .ar-box { flex: 1 1 40%; min-width: 0; }
+    .cv-article { max-height: none; overflow: visible; padding: 20px 32px; font-size: 1.06rem; }
+    .cv-article h2 { font-size: 2rem; }
+}

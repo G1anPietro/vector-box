@@ -42,6 +42,26 @@ test('catena: points, rainbow link and rounds', () => {
     assert.equal([...C.scramble('Roma', rnd)].sort().join(''), 'amor');
 });
 
+test('catena: settings, modes and the daily challenge', () => {
+    assert.deepEqual(C.cleanCfg(null), C.DEFAULTS, 'the defaults are the original game');
+    assert.deepEqual(C.DEFAULTS, { time: 120, rounds: 5, rival: true, speed: 'normal', sabotage: true, rainbow: 1 });
+    assert.deepEqual(C.cleanCfg({ time: 7, rounds: 99, rival: 'x', speed: 'warp', sabotage: false, rainbow: 3 }), { ...C.DEFAULTS, sabotage: false, rainbow: 3 });
+    assert.ok(C.rivalStep(3, 120, 'fast') < C.rivalStep(3, 120, 'normal') && C.rivalStep(3, 120, 'normal') < C.rivalStep(3, 120, 'slow'));
+    assert.ok(C.rivalStep(3, 120, 'slow') * 3 < 120, 'even the slow rival arrives before the clock');
+    const cfg = { ...C.DEFAULTS, time: 60, rival: false, rainbow: 0 };
+    assert.deepEqual(C.rulesFor('daily', cfg), { ...C.DEFAULTS, rounds: 1, total: 0 }, 'the daily challenge ignores the settings: same for everybody');
+    const sp = C.rulesFor('sprint', C.DEFAULTS);
+    assert.equal(sp.total, 180); assert.equal(sp.time, 0); assert.equal(sp.rival, false); assert.equal(sp.sabotage, false);
+    const zen = C.rulesFor('zen', C.DEFAULTS);
+    assert.deepEqual([zen.time, zen.total, zen.rival, zen.sabotage], [0, 0, false, false]);
+    assert.equal(C.rulesFor('classic', cfg).time, 60);
+    assert.equal(C.dayKey(new Date(2026, 0, 5)), '2026-01-05');
+    const a = C.dailyIndex('2026-12-10', SFIDE.length), b = C.dailyIndex('2026-12-11', SFIDE.length);
+    assert.equal(a, C.dailyIndex('2026-12-10', SFIDE.length), 'the same day, the same challenge');
+    assert.notEqual(a, b, 'another day, another challenge');
+    assert.ok(a >= 0 && a < SFIDE.length);
+});
+
 test('catena: the generated challenges are well formed', () => {
     assert.ok(SFIDE.length >= 40, 'enough challenges for the modes not to repeat too fast');
     const pairs = new Set();
@@ -72,6 +92,8 @@ test('catena: the article is rebuilt from text, never inserted as HTML', () => {
     assert.match(js, /new DOMParser\(\)\.parseFromString\(html, 'text\/html'\)/);
     assert.ok(!/setAttribute\(\s*n\./.test(js) && !/\.attributes/.test(js), 'no attribute of the article is copied');
     assert.match(js, /fetch\(articleUrl\(title\)/, 'articles come from the same-origin copy');
+    assert.match(js, /\$\('cv-others-list'\)/);
+    assert.ok(!/onclick=/.test(js), 'no inline handlers');
 });
 
 test('catena: the page is served, has no inline script, and the lists know it', async () => {
@@ -81,6 +103,8 @@ test('catena: the page is served, has no inline script, and the lists know it', 
         assert.match(html, /<meta name="description" content="[^"]{40,}"[^>]*>/);
         assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(html), 'no inline scripts');
         assert.match(html, /creativecommons\.org\/licenses\/by-sa\/4\.0/, 'licence credit');
+        assert.match(html, /<script src="\.\.\/js\/csrf\.js\?v=\d+"><\/script>/, 'csrf.js for the room calls');
+        for (const id of ['cv-settings', 'cv-mp', 'cv-others', 'cv-s-time', 'cv-r-rounds']) assert.ok(html.includes(`id="${id}"`), id);
         for (const f of ['/js/catena.js', '/js/catena-sfide.js', '/css/catena.css', '/assets/catena/icon.svg', '/css/arcade.css']) assert.equal((await fetch(site.base + f)).status, 200, f);
         assert.ok((await (await fetch(`${site.base}/pages/giochi.php`)).text()).includes('catena.html'), 'in the game list');
         assert.ok((await (await fetch(`${site.base}/sitemap.php`)).text()).includes('pages/catena.html'), 'in the sitemap');
