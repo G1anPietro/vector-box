@@ -15,7 +15,7 @@ $other = pageLang() === 'it' ? 'en' : 'it';
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#16141c">
     <meta name="referrer" content="no-referrer">
-    <title><?= tt('Temporary mail', 'Mail temporanea') ?> — vector-box</title>
+    <title><?= tt('Temporary mail', 'Mail temporanea') ?> — Talvera · vector-box</title>
     <script src="../js/csrf.js?v=<?= $v ?>"></script>
     <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="../css/tempmail.css?v=<?= $v ?>">

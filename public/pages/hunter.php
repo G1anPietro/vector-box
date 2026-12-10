@@ -71,7 +71,7 @@ $json = json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HE
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#16141c">
     <meta name="robots" content="noindex">
-    <title>Hunter — vector-box</title>
+    <title>Hunter — Talvera · vector-box</title>
     <script src="../js/csrf.js?v=<?= $v ?>"></script>
     <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="../css/admin_users.css?v=<?= $v ?>">

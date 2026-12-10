@@ -78,7 +78,7 @@
     root.Minato = api;
 
     VBI18N.add('it', {
-        title: 'Campo minato — vector-box', desc: 'Campo minato gratis nel browser: tre livelli, bandierine, tocco lungo sul telefono, tastiera e record personali. Nessun account.',
+        title: 'Campo minato — Talvera · vector-box', desc: 'Campo minato gratis nel browser: tre livelli, bandierine, tocco lungo sul telefono, tastiera e record personali. Nessun account.',
         back: '← Giochi', h1: 'Campo minato', best: 'Record', level: 'Livello', easy: 'Facile', medium: 'Medio', hard: 'Difficile',
         mines_left: 'Mine rimaste', new_game: 'Nuova partita', seconds: 'Secondi', flag: '⚑ Bandierina', field: 'Campo',
         help: 'Clic per aprire, clic destro o tocco lungo per la bandierina (o il tasto qui sopra). Su un numero con le bandierine giuste, un clic apre tutti i vicini. Tastiera: frecce, Spazio, F, P per la pausa. Il primo clic è sempre sicuro.',

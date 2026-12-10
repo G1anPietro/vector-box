@@ -4,7 +4,7 @@
     'use strict';
     const API = '/api/subnet.php';
     VBI18N.add('it', {
-        title: 'Subnetting rush — vector-box', desc: 'Subnetting rush: 90 secondi di esercizi IPv4 per studenti di informatica. Indirizzo di rete e broadcast, host utilizzabili, maschere e CIDR, stessa subnet, VLSM. Ogni risposta con il calcolo in binario.',
+        title: 'Subnetting rush — Talvera · vector-box', desc: 'Subnetting rush: 90 secondi di esercizi IPv4 per studenti di informatica. Indirizzo di rete e broadcast, host utilizzabili, maschere e CIDR, stessa subnet, VLSM. Ogni risposta con il calcolo in binario.',
         back: '← Giochi', new: 'Nuova partita', level: 'Livello', easy: 'Facile', medium: 'Medio', hard: 'Difficile',
         time: 'Tempo', score: 'Punti', streak: 'Serie', best: 'Record', answer: 'La tua risposta', send: 'OK', skip: 'Salta', yes: 'Sì', no: 'No',
         intro: 'Scegli il livello e premi Nuova partita: 90 secondi, più risposte giuste che puoi.',

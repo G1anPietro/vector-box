@@ -141,7 +141,7 @@
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     root.Defense = api;
     VBI18N.add('it', {
-        title: 'Difendi il server — vector-box', title_h: 'Difendi il server', desc: 'Tower defense gratis nel browser: costruisci firewall, antivirus e IDS per fermare i virus prima che arrivino al nucleo. Nessun account.',
+        title: 'Difendi il server — Talvera · vector-box', title_h: 'Difendi il server', desc: 'Tower defense gratis nel browser: costruisci firewall, antivirus e IDS per fermare i virus prima che arrivino al nucleo. Nessun account.',
         back: '← Giochi', bytes: 'Byte', integrity: 'Integrità', wave: 'Ondata', best: 'Record', field: 'Campo di gioco',
         firewall: 'Firewall', antivirus: 'Antivirus', ids: 'IDS', upgrade: 'Potenzia', sell: 'Vendi', pause: 'Pausa', new: 'Nuova',
         help: 'Scegli una torre e tocca una casella libera per costruirla. Il firewall rallenta, l\'antivirus colpisce forte un bersaglio, l\'IDS colpisce più virus vicini. Tocca una torre per potenziarla o venderla. Premi Ondata per lanciare i virus: se arrivano al nucleo perdi integrità. Spazio fa partire l\'ondata, P mette in pausa.',

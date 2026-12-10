@@ -17,7 +17,7 @@ $BOARDS = [
         ['easy' => ['Facile', 'Easy'], 'medium' => ['Medio', 'Medium'], 'hard' => ['Difficile', 'Hard']]],
 ];
 $h = fn(string $s) => htmlspecialchars($s);
-$title = $it ? 'Classifiche — vector-box' : 'Leaderboards — vector-box';
+$title = $it ? 'Classifiche — Talvera · vector-box' : 'Leaderboards — Talvera · vector-box';
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>" data-lang-server>

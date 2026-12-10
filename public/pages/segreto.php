@@ -17,7 +17,7 @@ $asset = fn(string $rel) => $rel . '?v=' . filemtime(__DIR__ . '/../' . $rel);
     <meta name="theme-color" content="#16141c">
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
-    <title><?= tt('A secret for you', 'Un segreto per te') ?> — vector-box</title>
+    <title><?= tt('A secret for you', 'Un segreto per te') ?> — Talvera · vector-box</title>
     <script src="../js/csrf.js?v=<?= APP_VERSION ?>"></script>
     <link rel="icon" href="../assets/solitario/icon.svg?v=1" type="image/svg+xml">
     <link rel="stylesheet" href="../css/giochi.css?v=5">

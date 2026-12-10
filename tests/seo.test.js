@@ -20,7 +20,7 @@ test.describe('search engines and link previews', () => {
 
     test('PHP pages build their previews from SITE_URL', async () => {
         const html = await (await fetch(`${site.base}/pages/giochi.php?lang=it`)).text();
-        assert.match(html, /<meta property="og:title" content="Giochi — vector-box">/);
+        assert.match(html, /<meta property="og:title" content="Giochi — Talvera · vector-box">/);
         assert.match(html, /<meta property="og:image" content="https:\/\/example\.test\/assets\/og\/giochi\.jpg">/);
         assert.match(html, /<meta name="description" content="Giochi da festa/);
     });

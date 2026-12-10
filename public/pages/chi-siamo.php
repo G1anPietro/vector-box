@@ -9,7 +9,7 @@ require_once __DIR__ . '/../api/helpers.php';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#16141c">
-    <title><?= tt('About — vector-box', 'Chi siamo — vector-box') ?></title>
+    <title><?= tt('About — Talvera · vector-box', 'Chi siamo — Talvera · vector-box') ?></title>
     <meta name="description" content="<?= tt('vector-box is a free personal project: games to play with friends, a private library and more. Who makes it and how it is kept running.', 'vector-box è un progetto personale gratuito: giochi da fare con gli amici, una biblioteca privata e altro. Chi lo fa e come si sostiene.') ?>">
     <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="../css/account.css?v=<?= filemtime(__DIR__ . '/../css/account.css') ?>">

@@ -48,7 +48,7 @@
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     root.Snake = api;
     VBI18N.add('it', {
-        title: 'Snake — vector-box', desc: 'Snake gratis nel browser: mangia, cresci, non toccare i muri né te stesso. Frecce, scorrimento o tasti sullo schermo. Nessun account.',
+        title: 'Snake — Talvera · vector-box', desc: 'Snake gratis nel browser: mangia, cresci, non toccare i muri né te stesso. Frecce, scorrimento o tasti sullo schermo. Nessun account.',
         back: '← Giochi', new: 'Nuova', score: 'Punti', best: 'Record', field: 'Campo di gioco', arrows: 'Frecce', up: 'Su', left: 'Sinistra', down: 'Giù', right: 'Destra',
         help: 'Frecce, W A S D, scorri sul campo o usa i tasti, P per la pausa. Ogni cibo ti fa crescere e andare più veloce. In pausa se cambi scheda.',
         m_won: 'Hai riempito tutto il campo!', m_over: 'Fine. Premi Nuova per riprovare.', m_start: 'Premi una freccia o scorri per cominciare.', m_pause: 'In pausa: premi P o Riprendi per continuare.',

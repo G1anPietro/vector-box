@@ -45,7 +45,7 @@
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     root.DueAmila = api;
     VBI18N.add('it', {
-        title: '2048 — vector-box', desc: '2048 gratis nel browser: scorri o usa le frecce per unire i numeri uguali. Record personale, nessun account.',
+        title: '2048 — Talvera · vector-box', desc: '2048 gratis nel browser: scorri o usa le frecce per unire i numeri uguali. Record personale, nessun account.',
         back: '← Giochi', new: 'Nuova', score: 'Punti', best: 'Record', grid: 'Griglia 4 per 4', arrows: 'Frecce', up: 'Su', left: 'Sinistra', down: 'Giù', right: 'Destra',
         help: 'Scorri sulla griglia o usa le frecce (o W A S D). Due numeri uguali che si toccano diventano la loro somma: arriva a 2048.',
         empty: 'vuota', over: 'Nessuna mossa possibile. Nuova partita?', won: 'Hai fatto 2048! Puoi continuare.',

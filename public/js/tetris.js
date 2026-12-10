@@ -122,7 +122,7 @@
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     root.Tetris = api;
     VBI18N.add('it', {
-        title: 'Tetris — vector-box', desc: 'Tetris gratis nel browser: pezzi che cadono, righe da completare, livelli sempre più veloci. Tastiera o tasti sullo schermo, record personale, nessun account.',
+        title: 'Tetris — Talvera · vector-box', desc: 'Tetris gratis nel browser: pezzi che cadono, righe da completare, livelli sempre più veloci. Tastiera o tasti sullo schermo, record personale, nessun account.',
         back: '← Giochi', new: 'Nuova', field: 'Campo di gioco', score: 'Punti', lines: 'Righe', level: 'Livello', best: 'Record', next: 'Pezzo successivo', hold: 'Riserva', holdtip: 'Riserva (C o Maiusc)', controls: 'Comandi',
         left: 'Sinistra', rotate: 'Ruota', right: 'Destra', down: 'Giù', drop: 'Caduta veloce',
         help: 'Frecce o W A S D: muovi e ruota (Z e X girano nei due sensi), Spazio per far cadere subito il pezzo, C o Maiusc per mettere il pezzo in riserva (una volta per pezzo), P per la pausa. Completa le righe per fare punti: ogni 10 righe si sale di livello. In pausa se cambi scheda.',

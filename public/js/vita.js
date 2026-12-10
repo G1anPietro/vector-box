@@ -53,7 +53,7 @@
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     root.Life = api;
     VBI18N.add('it', {
-        title: 'Gioco della vita — vector-box', title_h: 'Gioco della vita', desc: 'Il Gioco della vita di Conway gratis nel browser: disegna le cellule, guardale nascere e morire. Nessun account.',
+        title: 'Gioco della vita — Talvera · vector-box', title_h: 'Gioco della vita', desc: 'Il Gioco della vita di Conway gratis nel browser: disegna le cellule, guardale nascere e morire. Nessun account.',
         back: '← Giochi', run: 'Avvia', stop: 'Ferma', step: 'Passo', random: 'Casuale', clear: 'Svuota', speed: 'Velocità', gen: 'Generazione', pop: 'Vive',
         pattern: 'Schema', p_draw: 'Disegna tu', p_glider: 'Aliante', p_blinker: 'Lampeggiante', p_pulsar: 'Pulsar', p_gun: 'Cannone di Gosper', field: 'Campo di gioco',
         help: 'Tocca o trascina sul campo per disegnare o cancellare le cellule. Una cellula viva con 2 o 3 vicine sopravvive, una morta con esattamente 3 vicine nasce. I bordi si collegano tra loro. Spazio avvia e ferma, S fa un passo.',

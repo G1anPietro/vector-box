@@ -75,7 +75,7 @@
     root.Phish = api;
 
     VBI18N.add('it', {
-        title: 'Phishing o no? — vector-box', desc: 'E-mail, SMS e chat finte ma realistiche: è phishing o è legittimo? Guarda il dominio, il link vero dietro il testo e cosa ti chiedono. 10 messaggi, ognuno spiegato.',
+        title: 'Phishing o no? — Talvera · vector-box', desc: 'E-mail, SMS e chat finte ma realistiche: è phishing o è legittimo? Guarda il dominio, il link vero dietro il testo e cosa ti chiedono. 10 messaggi, ognuno spiegato.',
         back: '← Giochi', h1: 'Phishing o no?', new: 'Nuova partita', level: 'Livello', easy: 'Facile', hard: 'Difficile', mix: 'Mix',
         round: 'Messaggio', score: 'Punti', best: 'Record', yes: 'Phishing', no: 'Legittimo', next: 'Avanti', clues: 'Indizi',
         help: 'Ogni messaggio è inventato (marchi, persone e domini non esistono). Passa sopra un link, o tienilo premuto sul telefono, per vedere dove porta davvero; tocca un QR per "inquadrarlo". Poi scegli: phishing o legittimo? I segnali che contano davvero sono due: il dominio del mittente e del link, e cosa ti chiedono di fare.',

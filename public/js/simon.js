@@ -28,7 +28,7 @@
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     root.Simon = api;
     VBI18N.add('it', {
-        title: 'Simon — vector-box', desc: 'Simon gratis nel browser: guarda la sequenza di luci e suoni e ripetila, ogni turno una più lunga. Record personale, nessun account.',
+        title: 'Simon — Talvera · vector-box', desc: 'Simon gratis nel browser: guarda la sequenza di luci e suoni e ripetila, ogni turno una più lunga. Record personale, nessun account.',
         back: '← Giochi', go: 'Via', sequence: 'Sequenza', best: 'Record', sound: 'Suono', board: 'Quattro pulsanti colorati',
         pad_green: 'Verde (tasto 1)', pad_red: 'Rosso (tasto 2)', pad_yellow: 'Giallo (tasto 3)', pad_blue: 'Blu (tasto 4)',
         help: 'Guarda la sequenza di luci e ripetila. Ogni turno se ne aggiunge una. Sul computer puoi usare i tasti 1, 2, 3 e 4, e P per la pausa.',

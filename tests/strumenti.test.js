@@ -39,8 +39,8 @@ test('?tool=<id> is a page of its own: title, description, canonical, h1, exampl
     const page = async (q) => (await new Client(site).get('/pages/strumenti.php' + q)).text;
     const tag = (html, re) => (html.match(re) || [])[1];
     const json = await page('?tool=json&lang=it'), cron = await page('?tool=cron&lang=en');
-    assert.equal(tag(json, /<title>([^<]*)<\/title>/), 'Formattatore JSON — strumento online gratuito — vector-box');
-    assert.equal(tag(cron, /<title>([^<]*)<\/title>/), 'Cron explainer — free online tool — vector-box');
+    assert.equal(tag(json, /<title>([^<]*)<\/title>/), 'Formattatore JSON — strumento online gratuito — Talvera · vector-box');
+    assert.equal(tag(cron, /<title>([^<]*)<\/title>/), 'Cron explainer — free online tool — Talvera · vector-box');
     assert.match(json, /<link rel="canonical" href="[^"]*\/pages\/strumenti\.php\?tool=json">/);
     assert.match(cron, /<link rel="canonical" href="[^"]*\/pages\/strumenti\.php\?tool=cron">/);
     assert.match(cron, /<meta property="og:url" content="[^"]*\?tool=cron">/);

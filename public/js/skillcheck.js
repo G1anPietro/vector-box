@@ -25,7 +25,7 @@
     root.SkillCheck = api;
 
     VBI18N.add('it', {
-        title: 'Skill check — vector-box', desc: 'Skill check: la lancetta gira, tocca quando è nella zona verde. Ogni colpo giusto rimpicciolisce la zona e accelera la lancetta. Gratis, senza account.',
+        title: 'Skill check — Talvera · vector-box', desc: 'Skill check: la lancetta gira, tocca quando è nella zona verde. Ogni colpo giusto rimpicciolisce la zona e accelera la lancetta. Gratis, senza account.',
         back: '← Giochi', h1: 'Skill check', new: 'Nuova', help: 'Tocca (o premi spazio) quando la lancetta è nella zona verde. Se tocchi fuori zona o la lasci passare perdi una vita; con tre errori finisce. Ogni colpo giusto rende la zona più piccola e la lancetta più veloce. Nella modalità infinita la lancetta gira per sempre e non finisce mai: un errore azzera solo la serie.',
         score: 'Punti', best: 'Record', streak: 'Serie', easy: 'Facile', normal: 'Normale', hard: 'Difficile', lifemode: 'Tre vite', endless: 'Infinita', difficulty: 'Difficoltà', mode: 'Modalità', lives: 'Vite', tap: 'TOCCA', start: 'Inizia', over: 'Finita! Punti: {n}', record: 'Nuovo record!', hit: 'Perfetto', miss: 'Mancato',
     });

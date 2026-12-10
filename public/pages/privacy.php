@@ -19,7 +19,7 @@ $updated = '2026-11-16';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#16141c">
-    <title>Privacy — vector-box</title>
+    <title>Privacy — Talvera · vector-box</title>
     <?php if ($adsOn && !adsHiddenForViewer()): ?><meta name="vb-ads" content="<?= adsConsentMode() ?>"><script src="../js/cookie_consent.js?v=<?= htmlspecialchars(defined('APP_VERSION') ? APP_VERSION : '1') ?>"></script><?php endif; ?>
     <link rel="stylesheet" href="../css/giochi.css?v=5">
 </head>

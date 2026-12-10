@@ -2,7 +2,7 @@
 (function () {
     'use strict';
     VBI18N.add('it', {
-        title: 'Parola del giorno — vector-box', desc: 'Indovina la parola italiana di 5 lettere in 6 tentativi: una nuova ogni giorno, oppure gioca libero. Serie di vittorie e statistiche, nessun account.',
+        title: 'Parola del giorno — Talvera · vector-box', desc: 'Indovina la parola italiana di 5 lettere in 6 tentativi: una nuova ogni giorno, oppure gioca libero. Serie di vittorie e statistiche, nessun account.',
         back: '← Giochi', new: 'Nuova', daily: 'Del giorno', free: 'Libera', mode: 'Modalità', board: 'Tabellone', keyboard: 'Tastiera', enter: 'Invio', del: 'Cancella',
         streak: 'Serie', played: 'Partite', wins: 'Vinte', share: 'Condividi', stats: 'Statistiche', copy_res: 'Copia risultato', copied_ok: 'Copiato!',
         six: '6 lettere', guest_hint: 'Accedi per tenere la serie su tutti i dispositivi.',

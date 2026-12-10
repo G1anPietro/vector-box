@@ -40,7 +40,7 @@
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     root.Memory = api;
     VBI18N.add('it', {
-        title: 'Memory — vector-box', desc: 'Memory gratis nel browser: trova tutte le coppie con meno mosse possibile, tre livelli e record personali. Nessun account.',
+        title: 'Memory — Talvera · vector-box', desc: 'Memory gratis nel browser: trova tutte le coppie con meno mosse possibile, tre livelli e record personali. Nessun account.',
         back: '← Giochi', new: 'Nuova', level: 'Livello', easy: 'Facile', medium: 'Medio', hard: 'Difficile', moves: 'Mosse', time: 'Tempo', best: 'Record', cards: 'Carte',
         help: 'Gira due carte alla volta: se sono uguali restano scoperte. Vince chi trova tutte le coppie con meno mosse. P per la pausa.',
         card: 'carta {s}', card_down: 'carta coperta', best_moves: '{n} mosse', won: 'Trovate tutte le coppie in {m} mosse e {s} secondi!',

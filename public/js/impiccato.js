@@ -57,7 +57,7 @@
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     root.Impiccato = api;
     VBI18N.add('it', {
-        title: 'Impiccato — vector-box', desc: 'Impiccato gratis nel browser con parole italiane: animali, cibo, città, scuola e oggetti. Indovina la parola prima di finire le vite. Nessun account.',
+        title: 'Impiccato — Talvera · vector-box', desc: 'Impiccato gratis nel browser con parole italiane: animali, cibo, città, scuola e oggetti. Indovina la parola prima di finire le vite. Nessun account.',
         back: '← Giochi', h1: 'Impiccato', new: 'Nuova', topic: 'Argomento', cat_tutte: 'Tutti', cat_animali: 'Animali', cat_cibo: 'Cibo', cat_citta: 'Città', cat_scuola: 'Scuola', cat_oggetti: 'Oggetti',
         lives: 'Vite', drawing: "Il disegno dell'impiccato", keyboard: 'Tastiera', help: 'Tocca le lettere (o usa la tastiera del computer). Ogni errore aggiunge un pezzo al disegno: hai 7 vite.',
         stat: '{w} vinte · {l} perse · serie {s} (record {b})', m_won: 'Bravo, hai indovinato!', m_was: 'Era: {w}',

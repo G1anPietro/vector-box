@@ -25,8 +25,8 @@ $weekLine = $atk && time() - (int)$atk['generated_at'] < 2 * 86400
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#16141c">
-    <title><?= $it ? 'Sicurezza' : 'Security' ?> — vector-box</title>
-    <?= socialMeta($it ? 'Sicurezza — vector-box' : 'Security — vector-box',
+    <title><?= $it ? 'Sicurezza' : 'Security' ?> — Talvera · vector-box</title>
+    <?= socialMeta($it ? 'Sicurezza — Talvera · vector-box' : 'Security — Talvera · vector-box',
         $it ? 'Come vector-box protegge account, password e dati, quali sono i suoi limiti e come segnalare una vulnerabilità.'
             : 'How vector-box protects accounts, passwords and data, what its limits are and how to report a vulnerability.',
         '/pages/sicurezza.php', '/assets/og/desktop.jpg') ?>

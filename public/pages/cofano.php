@@ -33,8 +33,8 @@ $T = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#16141c">
-    <title><?= htmlspecialchars($title) ?> — vector-box</title>
-    <?= socialMeta($title . ' — vector-box', $desc, '/pages/cofano.php', '/assets/og/vector-box.png') ?>
+    <title><?= htmlspecialchars($title) ?> — Talvera · vector-box</title>
+    <?= socialMeta($title . ' — Talvera · vector-box', $desc, '/pages/cofano.php', '/assets/og/vector-box.png') ?>
     <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="<?= $asset('css/cofano.css') ?>">
     <script src="<?= $asset('js/cofano.js') ?>" defer></script>

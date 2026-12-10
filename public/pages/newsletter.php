@@ -20,7 +20,7 @@ $other = pageLang() === 'it' ? 'en' : 'it';
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#16141c">
     <meta name="robots" content="noindex">
-    <title><?= tt('Newsletter', 'Newsletter') ?> — vector-box</title>
+    <title><?= tt('Newsletter', 'Newsletter') ?> — Talvera · vector-box</title>
     <script src="../js/csrf.js?v=<?= $v ?>"></script>
     <script src="../js/i18n.js?v=<?= $v ?>"></script>
     <script src="../js/i18n-ui.js?v=<?= $v ?>"></script>

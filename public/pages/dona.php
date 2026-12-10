@@ -20,8 +20,8 @@ $service = $main ? (preg_match('#ko-fi\.com#', $main) ? 'Ko-fi' : (preg_match('#
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#16141c">
-    <title><?= $it ? 'Offrimi un caffè — vector-box' : 'Buy me a coffee — vector-box' ?></title>
-    <?= socialMeta($it ? 'Offrimi un caffè — vector-box' : 'Buy me a coffee — vector-box',
+    <title><?= $it ? 'Offrimi un caffè — Talvera · vector-box' : 'Buy me a coffee — Talvera · vector-box' ?></title>
+    <?= socialMeta($it ? 'Offrimi un caffè — Talvera · vector-box' : 'Buy me a coffee — Talvera · vector-box',
         $it ? 'vector-box è gratis e senza account per i giochi: se ti va, aiuta a tenerlo acceso.' : 'vector-box is free, games need no account: if you like, help keep it running.',
         '/pages/dona.php') ?>
     <link rel="stylesheet" href="../css/giochi.css?v=5">

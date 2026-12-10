@@ -18,8 +18,8 @@ $v = (string)@filemtime(__DIR__ . '/../css/wikipedia.css');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#16141c">
-    <title><?= $it ? 'Wikipedia offline' : 'Offline Wikipedia' ?> — vector-box</title>
-    <?= socialMeta($it ? 'Wikipedia offline — vector-box' : 'Offline Wikipedia — vector-box',
+    <title><?= $it ? 'Wikipedia offline' : 'Offline Wikipedia' ?> — Talvera · vector-box</title>
+    <?= socialMeta($it ? 'Wikipedia offline — Talvera · vector-box' : 'Offline Wikipedia — Talvera · vector-box',
         $it ? 'Una copia della Wikipedia in italiano ospitata su vector-box: si legge anche senza internet fuori casa e senza pubblicità.'
             : 'A copy of the Italian Wikipedia hosted on vector-box: no ads, no tracking.',
         '/pages/wikipedia.php', '/assets/og/desktop.jpg') ?>

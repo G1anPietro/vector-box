@@ -8,7 +8,7 @@ $it = $lang === 'it';
 $other = $it ? 'en' : 'it';
 $h = fn(string $s) => htmlspecialchars($s);
 $v = fn(string $f) => (int)@filemtime(__DIR__ . '/../' . $f);   // every file the page loads is in its own ?v=, csrf.js too
-$title = $it ? 'Poker — vector-box' : 'Poker — vector-box';
+$title = $it ? 'Poker — Talvera · vector-box' : 'Poker — Talvera · vector-box';
 $S = [   // the texts the script needs
     'room' => tt('Room', 'Stanza'), 'code' => tt('Code', 'Codice'), 'pot' => tt('Pot', 'Piatto'),
     'WAITING' => tt('Waiting', 'In attesa'), 'FLOP' => tt('Flop', 'Flop'), 'TURN' => tt('Turn', 'Turn'),

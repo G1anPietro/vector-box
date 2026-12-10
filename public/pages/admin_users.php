@@ -19,7 +19,7 @@ $v = max(filemtime(__DIR__ . '/../js/admin_users.js'), filemtime(__DIR__ . '/../
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#16141c">
     <meta name="robots" content="noindex">
-    <title><?= tt('Users', 'Utenti') ?> — vector-box</title>
+    <title><?= tt('Users', 'Utenti') ?> — Talvera · vector-box</title>
     <script src="../js/csrf.js?v=<?= $v ?>"></script>
     <script src="../js/i18n.js?v=<?= $v ?>"></script>
     <script src="../js/i18n-ui.js?v=<?= $v ?>"></script>

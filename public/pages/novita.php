@@ -14,8 +14,8 @@ $v = filemtime(__DIR__ . '/../js/novita.js') . '-' . filemtime(__DIR__ . '/../cs
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#16141c">
-    <title><?= $it ? 'Novità' : 'News' ?> — vector-box</title>
-    <?= socialMeta($it ? 'Novità — vector-box' : 'News — vector-box',
+    <title><?= $it ? 'Novità' : 'News' ?> — Talvera · vector-box</title>
+    <?= socialMeta($it ? 'Novità — Talvera · vector-box' : 'News — Talvera · vector-box',
         $it ? 'Cosa c\'è di nuovo su vector-box e a cosa stiamo lavorando in questo momento.' : 'What is new on vector-box and what we are working on right now.',
         '/pages/novita.php', '/assets/og/desktop.jpg') ?>
     <link rel="stylesheet" href="../css/giochi.css?v=5">

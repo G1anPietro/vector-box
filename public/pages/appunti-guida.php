@@ -21,7 +21,7 @@ $login = 'login.php?next=appunti.php';
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#14161b">
     <title><?= tr(['en' => 'Class notes — how it works', 'it' => 'Appunti di classe — come funziona']) ?></title>
-    <?= socialMeta(tr(['en' => 'Class notes — vector-box', 'it' => 'Appunti di classe — vector-box']),
+    <?= socialMeta(tr(['en' => 'Class notes — Talvera · vector-box', 'it' => 'Appunti di classe — Talvera · vector-box']),
         tr(['en' => 'The notes of the whole class in one place: an AI puts them in order, prepares handouts, summaries and quizzes for every written test and reminds you of the dates.',
             'it' => 'Gli appunti di tutta la classe in un posto solo: un\'AI li mette in ordine, prepara dispense, riassunti e quiz per ogni verifica e ti ricorda le date.']),
         '/pages/appunti-guida.php') ?>

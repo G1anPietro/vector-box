@@ -46,7 +46,7 @@
 
     if (root.VBI18N) {
         root.VBI18N.add('en', {
-            r99_back: '◄ Back to 2026', r99_title: 'Navigatore 4.0 — vector-box', r99_build: 'Under construction',
+            r99_back: '◄ Back to 2026', r99_title: 'Navigatore 4.0 — Talvera · vector-box', r99_build: 'Under construction',
             r99_marquee: '*** Welcome to my homepage! *** You are online at 56k *** Sign the guestbook before you go *** New: the terminal! *** Updated every week (maybe) ***',
             r99_pause: 'Pause or resume the scrolling text', r99_guest: 'Sign my guestbook!',
             r99_hits: 'Visits from this browser:', r99_hits_note: 'Counted only in your browser, nothing is sent anywhere',

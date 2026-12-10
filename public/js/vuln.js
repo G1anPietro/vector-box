@@ -79,7 +79,7 @@
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     root.Vuln = api;
     VBI18N.add('it', {
-        title: 'Trova la vulnerabilità — vector-box', desc: 'Trova la riga vulnerabile in un pezzo di codice PHP, JavaScript, Python, SQL, nginx o bash: SQL injection, XSS, path traversal e altro. 10 round, spiegazione e correzione.',
+        title: 'Trova la vulnerabilità — Talvera · vector-box', desc: 'Trova la riga vulnerabile in un pezzo di codice PHP, JavaScript, Python, SQL, nginx o bash: SQL injection, XSS, path traversal e altro. 10 round, spiegazione e correzione.',
         back: '← Giochi', h1: 'Trova la vulnerabilità', new: 'Nuova partita', level: 'Livello', easy: 'Facile', hard: 'Difficile', mix: 'Mix',
         round: 'Round', score: 'Punti', streak: 'Serie', best: 'Record', code: 'Codice: scegli la riga vulnerabile', next: 'Avanti', fixed: 'Riga corretta',
         help: 'In ogni pezzo di codice c\'è UNA riga vulnerabile: cliccala. Da tastiera: Tab fino al codice, frecce su e giù per muoversi, Invio per scegliere. Dopo la risposta trovi il nome della vulnerabilità, la categoria OWASP e la riga corretta.',

@@ -246,7 +246,7 @@
     root.Dogana = api;
 
     VBI18N.add('it', {
-        title: 'Controllo passaporti — vector-box', desc: 'Sei il viaggiatore al controllo passaporti di un aeroporto immaginario: rispondi alle domande, resta coerente con la tua scheda e mostra il documento giusto. In inglese e in italiano, gratis.',
+        title: 'Controllo passaporti — Talvera · vector-box', desc: 'Sei il viaggiatore al controllo passaporti di un aeroporto immaginario: rispondi alle domande, resta coerente con la tua scheda e mostra il documento giusto. In inglese e in italiano, gratis.',
         back: '← Giochi', h1: 'Controllo passaporti', new: 'Nuovo viaggiatore', level: 'Livello', easy: 'Facile', normal: 'Normale', hard: 'Difficile', subs: 'Sottotitoli',
         mode: 'Modalità', single: 'Un viaggio', career: 'Viaggiatore frequente', daily: 'Viaggio del giorno', trip: 'Viaggio', passport: 'Passaporto',
         score: 'Punti', best: 'Record', question: 'Domanda', denied: 'RESPINTO', admitted: 'AMMESSO', meter: 'Indicatore di ingresso',

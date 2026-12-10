@@ -171,7 +171,7 @@
         item_armor: { en: 'Defense {d}. {desc}', it: 'Difesa {d}. {desc}' },
         credits_n: { en: '{n} credits', it: '{n} crediti' },
         // ── the page: title screen, HUD, buttons (the HTML carries the English text and a data-i18n key too)
-        title: { en: 'The Server Dungeon — vector-box', it: 'Il Dungeon del Server — vector-box' },
+        title: { en: 'The Server Dungeon — Talvera · vector-box', it: 'Il Dungeon del Server — Talvera · vector-box' },
         desc: { en: 'The Server Dungeon: a turn-based roguelike in your browser. Go down into the forgotten data center under the school, among bugs, scripts and USB sticks. Played with your thumb, saves itself every turn, no account.', it: 'Il Dungeon del Server: un roguelike a turni nel browser. Scendi nel datacentre dimenticato sotto la scuola, tra bug, script e chiavette USB. Si gioca col pollice, salva da solo a ogni turno, nessun account.' },
         h1: { en: 'The Server Dungeon', it: 'Il Dungeon del Server' },
         back_games: { en: 'Back to the games', it: 'Torna ai giochi' },

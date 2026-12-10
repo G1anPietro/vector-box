@@ -110,7 +110,7 @@
     root.Blackjack = api;
 
     VBI18N.add('it', {
-        title: 'Blackjack — vector-box', desc: 'Blackjack gratis nel browser contro il banco, con fiches finte: carta, stai, raddoppia e dividi. Nessun account, nessun denaro vero.',
+        title: 'Blackjack — Talvera · vector-box', desc: 'Blackjack gratis nel browser contro il banco, con fiches finte: carta, stai, raddoppia e dividi. Nessun account, nessun denaro vero.',
         back: '← Giochi', h1: 'Blackjack', table: 'Tavolo', moves: 'Mosse', new: 'Azzera fiches', chips: 'Fiches', best: 'Record', bet: 'Puntata',
         help: 'Arriva a 21 senza sballare e batti il banco. Blackjack paga 3 a 2; il banco sta su ogni 17. Puoi raddoppiare sulle prime due carte e dividere una coppia una volta. Le fiches sono finte: non c\'è denaro vero.',
         deal: 'Dai le carte', clear: 'Azzera puntata', hit: 'Carta', stand: 'Stai', double: 'Raddoppia', split: 'Dividi',

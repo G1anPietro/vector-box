@@ -14,8 +14,8 @@ $v = fn(string $f) => filemtime(__DIR__ . '/../' . $f);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#16141c">
-    <title><?= tt('Dialect dictionary — vector-box', 'Dizionario dei dialetti — vector-box') ?></title>
-    <?= socialMeta(tt('Dialect dictionary — vector-box', 'Dizionario dei dialetti — vector-box'), tt('Words and sayings of Italian dialects, sent by the users and read aloud: Pavese, Venetan, Bergamasque, Neapolitan, Roman.', 'Parole e modi di dire dei dialetti italiani, mandati dagli utenti e letti ad alta voce: pavese, veneto, bergamasco, napoletano, romano.'), '/pages/dialetti.php', '/assets/og/vector-box.png', ['@type' => 'WebPage', 'name' => tt('Dialect dictionary', 'Dizionario dei dialetti'), 'inLanguage' => $lang, 'isPartOf' => ['@type' => 'WebSite', 'name' => 'vector-box', 'url' => siteUrl() . '/']]) ?>
+    <title><?= tt('Dialect dictionary — Talvera · vector-box', 'Dizionario dei dialetti — Talvera · vector-box') ?></title>
+    <?= socialMeta(tt('Dialect dictionary — Talvera · vector-box', 'Dizionario dei dialetti — Talvera · vector-box'), tt('Words and sayings of Italian dialects, sent by the users and read aloud: Pavese, Venetan, Bergamasque, Neapolitan, Roman.', 'Parole e modi di dire dei dialetti italiani, mandati dagli utenti e letti ad alta voce: pavese, veneto, bergamasco, napoletano, romano.'), '/pages/dialetti.php', '/assets/og/vector-box.png', ['@type' => 'WebPage', 'name' => tt('Dialect dictionary', 'Dizionario dei dialetti'), 'inLanguage' => $lang, 'isPartOf' => ['@type' => 'WebSite', 'name' => 'vector-box', 'url' => siteUrl() . '/']]) ?>
     <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="../css/account.css?v=<?= $v('css/account.css') ?>">
     <link rel="stylesheet" href="../css/dialetti.css?v=<?= $v('css/dialetti.css') ?>">

@@ -448,8 +448,8 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#16141c">
-    <title><?= $lang === 'it' ? 'Giochi — vector-box' : 'Games — vector-box' ?></title>
-    <?= socialMeta($lang === 'it' ? 'Giochi — vector-box' : 'Games — vector-box', $lang === 'it'
+    <title><?= $lang === 'it' ? 'Giochi — Talvera · vector-box' : 'Games — Talvera · vector-box' ?></title>
+    <?= socialMeta($lang === 'it' ? 'Giochi — Talvera · vector-box' : 'Games — Talvera · vector-box', $lang === 'it'
         ? 'Giochi da festa da fare con il telefono (Chi è la spia?, Lupus, Non ho mai…) e giochi da soli, gratis nel browser.'
         : 'Party games to play with your phone (Who’s the spy?, Lupus, Never have I ever…) and solo games, free in the browser.',
         '/pages/giochi.php') ?>

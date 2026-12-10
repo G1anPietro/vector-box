@@ -156,7 +156,7 @@ session_write_close();
     <meta name="theme-color" content="#16141c">
     <meta name="robots" content="noindex">
     <meta name="vb-lang" content="<?= pageLang() ?>">
-    <title><?= tt('Account — vector-box', 'Account — vector-box') ?></title>
+    <title><?= tt('Account — Talvera · vector-box', 'Account — Talvera · vector-box') ?></title>
     <script src="../js/csrf.js?v=<?= APP_VERSION ?>"></script>
     <script src="../js/i18n.js?v=<?= APP_VERSION ?>"></script>
     <script src="../js/i18n-ui.js?v=<?= APP_VERSION ?>"></script>

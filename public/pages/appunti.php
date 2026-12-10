@@ -27,7 +27,7 @@ $v .= '-' . filemtime(__DIR__ . '/../js/i18n.js') . '-' . filemtime(__DIR__ . '/
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#14161b">
     <meta name="robots" content="noindex">
-    <title><?= tr(['en' => 'Class notes — vector-box', 'it' => 'Appunti di classe — vector-box']) ?></title>
+    <title><?= tr(['en' => 'Class notes — Talvera · vector-box', 'it' => 'Appunti di classe — Talvera · vector-box']) ?></title>
     <link rel="stylesheet" href="../css/appunti.css?v=<?= $e($v) ?>">
     <link rel="stylesheet" href="../css/dropzone.css?v=<?= $e($v) ?>">
     <link rel="manifest" href="../assets/appunti/manifest.json?v=1">

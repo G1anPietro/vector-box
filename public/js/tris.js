@@ -48,7 +48,7 @@
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     root.Tris = api;
     VBI18N.add('it', {
-        title: 'Tris — vector-box', desc: 'Tris gratis nel browser: contro il computer (facile, medio o imbattibile) oppure in due sullo stesso schermo. Nessun account.',
+        title: 'Tris — Talvera · vector-box', desc: 'Tris gratis nel browser: contro il computer (facile, medio o imbattibile) oppure in due sullo stesso schermo. Nessun account.',
         back: '← Giochi', h1: 'Tris', new: 'Nuova', opponent: 'Avversario', easy: 'PC facile', medium: 'PC medio', hard: 'PC imbattibile', two: 'Due giocatori', score: 'Punteggio',
         grid: 'Griglia del tris', help: 'Tre in fila (orizzontale, verticale o diagonale) vincono. Contro il computer, dopo ogni partita ci si scambia chi comincia. Il livello imbattibile al massimo pareggia.',
         cell: 'casella {n}: {v}', cell_empty: 'casella {n}: vuota', score_two: 'X {w} · pari {d} · O {l}', score_cpu: 'Tu {w} · pari {d} · PC {l}',

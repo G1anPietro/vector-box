@@ -138,7 +138,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$step2) {
     <meta name="theme-color" content="#16141c">
     <meta name="robots" content="noindex">
     <meta name="vb-lang" content="<?= pageLang() ?>">
-    <title><?= $mode === 'register' ? tt('Create an account — vector-box', 'Crea un account — vector-box') : tt('Sign in — vector-box', 'Accedi — vector-box') ?></title>
+    <title><?= $mode === 'register' ? tt('Create an account — Talvera · vector-box', 'Crea un account — Talvera · vector-box') : tt('Sign in — Talvera · vector-box', 'Accedi — Talvera · vector-box') ?></title>
     <script src="../js/csrf.js?v=<?= APP_VERSION ?>"></script>
     <script src="../js/i18n.js?v=<?= APP_VERSION ?>"></script>
     <link rel="icon" href="../assets/solitario/icon.svg?v=1" type="image/svg+xml">

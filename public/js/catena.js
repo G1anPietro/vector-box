@@ -85,7 +85,7 @@
     root.Catena = api;
 
     VBI18N.add('it', {
-        title: 'Wikisprint — vector-box', desc: 'Corri tra gli articoli veri della Wikipedia offline: da una voce innocua a un disastro storico, solo cliccando i link, prima del rivale o dei tuoi amici.',
+        title: 'Wikisprint — Talvera · vector-box', desc: 'Corri tra gli articoli veri della Wikipedia offline: da una voce innocua a un disastro storico, solo cliccando i link, prima del rivale o dei tuoi amici.',
         back: '← Giochi', h1: 'Wikisprint', menu: 'Menu', modes: 'Modalità',
         intro1: 'Articoli veri della Wikipedia in italiano offline. Parti da una voce innocua e arriva a quella in rosso cliccando solo i link nel testo.',
         m_classic: 'Classica', m_classic_d: '5 sfide contro il rivale, con sabotaggi e link arcobaleno.',

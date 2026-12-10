@@ -83,7 +83,7 @@
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     root.Forza4 = api;
     VBI18N.add('it', {
-        title: 'Forza 4 — vector-box', desc: 'Forza 4 gratis nel browser: contro il computer (facile, medio o difficile) oppure in due sullo stesso schermo. Nessun account.',
+        title: 'Forza 4 — Talvera · vector-box', desc: 'Forza 4 gratis nel browser: contro il computer (facile, medio o difficile) oppure in due sullo stesso schermo. Nessun account.',
         back: '← Giochi', h1: 'Forza 4', new: 'Nuova', opponent: 'Avversario', easy: 'PC facile', medium: 'PC medio', hard: 'PC difficile', two: 'Due giocatori', score: 'Punteggio',
         board: 'Campo di Forza 4', help: 'Tocca una colonna: il disco cade in fondo. Quattro dischi in fila (in orizzontale, verticale o in diagonale) vincono. Contro il computer, dopo ogni partita ci si scambia chi comincia.',
         red: 'rossa', yellow: 'gialla', empty: 'vuota', slot: 'colonna {c}, riga {r}: {v}', score_two: 'Rosso {w} · pari {d} · Giallo {l}', score_cpu: 'Tu {w} · pari {d} · PC {l}',
