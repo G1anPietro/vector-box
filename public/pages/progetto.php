@@ -9,7 +9,7 @@ require_once __DIR__ . '/../includes/head.php';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#16141c">
-    <title>Il progetto vector-box</title>
+    <title>Il progetto — Talvera · vector-box</title>
     <?= socialMeta('Il progetto vector-box', 'Un sito e un server costruiti da zero da uno studente di informatica: architettura, sicurezza, giochi multigiocatore e i problemi veri risolti lungo la strada.', '/pages/progetto.php', '/assets/og/desktop.jpg') ?>
     <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="../css/progetto.css?v=1">
@@ -36,8 +36,8 @@ require_once __DIR__ . '/../includes/head.php';
         <p>vector-box si apre con un menu: da lì si va ai giochi, agli appunti di classe, a una copia di Wikipedia, al proprio account,
         alle novità e a questa pagina. Una delle sezioni è un "desktop cyberpunk" che sembra un sistema operativo, con finestre da
         trascinare, un terminale con i suoi comandi e una barra delle applicazioni. Dentro ci sono una chat con stanze e messaggi
-        privati, una biblioteca di libri da leggere online per gli amici, gli appunti condivisi di una classe di scuola e una serie di giochi: giochi da festa da fare con il
-        telefono (Chi è la spia?, Lupus, Cucù, Non ho mai…), il poker e sedici giochi da soli, dal Solitario al Campo minato. Lo usa ogni giorno un gruppo di amici.</p>
+        privati, una biblioteca di libri da leggere online per gli amici, gli appunti condivisi di una classe di scuola e 47 giochi: 24 da fare con gli amici, ognuno con il suo telefono (Chi è la spia?, Lupus, Cucù, il poker, la gara su Wikipedia…), e 23 da soli,
+        dal Solitario al Campo minato. Lo usa ogni giorno un gruppo di amici.</p>
 
         <h2 id="come">Come funziona</h2>
         <div class="flow" role="img" aria-label="Schema: il browser parla con nginx; nginx passa le pagine a PHP, che usa il database SQLite, e la chat in tempo reale a Node.js">
@@ -50,7 +50,7 @@ require_once __DIR__ . '/../includes/head.php';
             </div>
         </div>
         <p><strong>PHP</strong> è la "fonte di verità": salva ogni messaggio, controlla chi può fare cosa e fa girare i giochi.
-        Il database è <strong>SQLite</strong>, un unico file, con le modifiche alla struttura numerate (oggi siamo alla versione 44)
+        Il database è <strong>SQLite</strong>, un unico file, con le modifiche alla struttura numerate (oggi siamo alla versione 77)
         e applicate da sole a ogni aggiornamento. Per la chat in tempo reale c'è un piccolo server <strong>Node.js</strong>: invece di
         far chiedere a ogni browser "ci sono messaggi nuovi?" ogni pochi secondi, tiene aperta una sola connessione
         (<abbr title="Server-Sent Events">SSE</abbr>) e spinge i messaggi appena arrivano. Se Node si ferma, il sito torna da solo al
@@ -66,18 +66,22 @@ require_once __DIR__ . '/../includes/head.php';
             sbirciare dal codice della pagina. Tutte le mosse avvengono dentro una transazione del database, per evitare che due
             telefoni che votano insieme si "pestino i piedi".</li>
             <li><strong>Cinque lingue</strong> nei giochi da festa (italiano, inglese, spagnolo, francese, tedesco).</li>
-            <li><strong>Ventuno giochi:</strong> quattro da festa (Chi è la spia?, Lupus, Cucù, Non ho mai…), il poker Texas Hold'em
-            con la vera classifica delle mani (le cinque carte migliori su sette, piatti divisi), e sedici da soli: Solitario, Campo
-            minato, 2048, Memory, Tris (con un computer imbattibile), Snake, Forza 4, Impiccato, Simon, Tetris, Parola (indovina la parola di 5 lettere), il Gioco della vita di Conway, la Difesa del server (un tower defense), Il Dungeon del Server (un roguelike), Node Breach e la caccia al
-            tesoro dell'ARG Vault. Quasi tutti i giochi da soli sono pagine che non hanno bisogno del server; le regole dei più recenti sono provate dai test senza aprire un browser.</li>
+            <li><strong>Quarantasette giochi:</strong> 24 da fare insieme, dai giochi da festa (Chi è la spia?, Lupus, Cucù, Non ho mai…) al poker Texas Hold'em
+            con la vera classifica delle mani (le cinque carte migliori su sette, piatti divisi), e 23 da soli: Solitario, Campo
+            minato, 2048, Memory, Tris (con un computer imbattibile), Snake, Tetris, Parola, il Gioco della vita di Conway, la Difesa del server (un tower defense),
+            Il Dungeon del Server (un roguelike) e altri. I giochi piccoli hanno uno stile comune, con l'arancione come colore principale. Quasi tutti i giochi da soli sono pagine che non hanno bisogno del server; le regole dei più recenti sono provate dai test senza aprire un browser.</li>
             <li><strong>Pensato prima per il telefono:</strong> su schermo piccolo il desktop diventa un'app alla volta con una barra di
             schede; i giochi si installano come app e il Solitario funziona anche offline.</li>
             <li><strong>Messaggi privati</strong> con blocco degli utenti, e i messaggi vecchi che si caricano da soli scorrendo.</li>
             <li><strong>Biblioteca</strong> con lettore EPUB e PDF, copertine, segnalibri, avanzamento salvato e, a scelta, la pagina
             che gira "come un libro". I file MOBI, AZW3, FB2 e LIT si caricano lo stesso: vengono controllati e convertiti in EPUB con Calibre.</li>
+            <li><strong>Wikisprint:</strong> una gara dentro la Wikipedia del sito. Si parte da una voce qualsiasi e si arriva a un evento storico
+            cliccando solo i link degli articoli veri, prima del rivale e del tempo. Ci sono la sfida del giorno, lo sprint, la modalità libera,
+            le impostazioni e le stanze fino a 8 amici che si sabotano a vicenda; a fine sfida mostra anche la strada più corta.
+            Gli articoli vengono ricostruiti come testo semplice, così la pagina non esegue niente che arrivi da fuori.</li>
             <li><strong>Wikipedia offline:</strong> una copia di Wikipedia in italiano che vive sul server, senza pubblicità né tracciamento: la serve il
             programma libero <a href="https://www.kiwix.org" rel="noopener">Kiwix</a> e nginx la inoltra sotto <code>/wiki/</code>. Il contenuto è di Wikipedia
-            (licenza Creative Commons CC BY-SA) e la pagina <a href="wikipedia.php">dedicata</a> riporta i crediti. Per ora è una versione piccola; quella completa, con le immagini, è in scaricamento.</li>
+            (licenza Creative Commons CC BY-SA) e la pagina <a href="wikipedia.php">dedicata</a> riporta i crediti. È l'edizione completa in italiano di agosto 2026, con le immagini.</li>
             <li><strong>Privacy presa sul serio:</strong> una <a href="privacy.php">pagina privacy</a> completa, il pulsante per scaricare
             tutti i propri dati e quello per cancellare l'account, i dati vecchi che si cancellano da soli, e un avviso sui cookie
             che non carica niente da Google prima del consenso.</li>
@@ -86,7 +90,7 @@ require_once __DIR__ . '/../includes/head.php';
             <li><strong>Posta personale:</strong> chi ha il permesso ha un indirizzo <code>@talvera.site</code> creato da chi gestisce, con una
             casella in stile Gmail (in arrivo, speciali, inviata, bozze, cestino, ricerca, risposta). Tra indirizzi del sito i messaggi arrivano subito;
             l'invio verso altri indirizzi (riservato a chi gestisce) e la ricezione da fuori si accendono solo dopo la configurazione del servizio di posta.</li>
-            <li><strong>Un dominio tutto suo:</strong> il sito vive su <code>talvera.site</code> (DNS Cloudflare con DNSSEC, certificato Let's Encrypt
+            <li><strong>Un dominio tutto suo:</strong> il sito ora si chiama anche Talvera e vive su <code>talvera.site</code> (DNS Cloudflare con DNSSEC, certificato Let's Encrypt
             e connessione cifrata verificata fino al server); il vecchio indirizzo DuckDNS rimanda al nuovo.</li>
             <li><strong>Pannelli per chi gestisce:</strong> le persone (permessi, sospensioni, distintivo di sostenitore), le novità
             per e-mail, gli indirizzi della posta, le donazioni con la pagina <a href="soldi.php">Dove vanno i soldi</a>, le statistiche di visite e bot.</li>
@@ -95,7 +99,7 @@ require_once __DIR__ . '/../includes/head.php';
             argomento. C'è una ricerca nel materiale, un calendario, i turni delle interrogazioni, una classifica in cui i punti li conta il
             server (la pagina non conosce la risposta giusta prima che tu risponda) e promemoria sul telefono scelti da ciascuno.
             L'AI lavora solo nelle classi dichiarate di soli maggiorenni; una classe di esempio è aperta a tutti, in sola lettura.</li>
-            <li><strong>Test automatici:</strong> circa 620 test che avviano ogni volta una copia del sito con un database vuoto e controllano
+            <li><strong>Test automatici:</strong> circa 1.300 test che avviano ogni volta una copia del sito con un database vuoto e controllano
             account, permessi, chat, giochi, sicurezza. Prima di ogni modifica pubblicata devono passare tutti.</li>
         </ul>
 
@@ -164,11 +168,11 @@ require_once __DIR__ . '/../includes/head.php';
 
         <h2 id="numeri">In numeri</h2>
         <div class="numbers">
-            <div><b>~78.000</b><span>righe di codice e testo</span></div>
-            <div><b>400+</b><span>modifiche registrate (commit)</span></div>
-            <div><b>620</b><span>test automatici</span></div>
-            <div><b>44</b><span>versioni della struttura del database</span></div>
-            <div><b>21</b><span>giochi</span></div>
+            <div><b>~144.000</b><span>righe di codice e testo</span></div>
+            <div><b>640+</b><span>modifiche registrate (commit)</span></div>
+            <div><b>1.300</b><span>test automatici</span></div>
+            <div><b>77</b><span>versioni della struttura del database</span></div>
+            <div><b>47</b><span>giochi</span></div>
             <div><b>5</b><span>lingue nei giochi da festa</span></div>
         </div>
 
@@ -181,7 +185,7 @@ require_once __DIR__ . '/../includes/head.php';
             <li>A usare gli strumenti giusti, compreso un assistente AI per scrivere e rivedere il codice, controllando sempre il risultato
             con test e prove vere.</li>
         </ul>
-        <p class="muted">Da poco: una home a menu, la pagina Account ridisegnata, il Gioco della vita, la Difesa del server e una copia offline di Wikipedia. Poi: un dominio proprio e un secondo computer per backup e servizi di casa.</p>
+        <p class="muted">Da poco: Wikisprint con il multigiocatore, la Wikipedia offline completa, il nome Talvera e i giochi in arancione. Poi: più testi originali per ogni gioco e un secondo computer dedicato a test e controlli automatici.</p>
         <p><a class="cta" href="giochi.php">Prova i giochi</a></p>
     </main>
 
