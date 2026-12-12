@@ -263,4 +263,28 @@ test.describe('webmail', () => {
         await wm(ada, { action: 'send', from_id: me.id, to: 'bob@talvera.site', subject: '', body: 'no subject B' });
         assert.equal((await bob.get('/api/webmail.php?action=list&folder=inbox')).json.rows.filter((r) => r.subject === '').length, 2);
     });
+    test('source: the raw mail as plain text for the owner only; a fallback for messages without it', async () => {
+        const S = 's3cret-s3cret';
+        const raw = 'Received: from x\r\nFrom: Zed <zed@gmail.com>\r\nSubject: src test\r\n\r\n<script>alert(1)</script>';
+        assert.equal((await inbound({ to: 'bob@talvera.site', from: 'zed@gmail.com', subject: 'src test', text: 'hello', raw }, S)).status, 200);
+        assert.equal((await inbound({ to: 'bob@talvera.site', from: 'zed@gmail.com', subject: 'src big', text: 'hello', raw: 'x'.repeat(1048576 + 50) }, S)).status, 200);
+        const rows = (await bob.get('/api/webmail.php?action=list&folder=inbox')).json.rows;
+        const id = rows.find((r) => r.subject === 'src test').id, big = rows.find((r) => r.subject === 'src big').id;
+        const r = await bob.get(`/api/webmail.php?action=source&id=${id}`);
+        assert.equal(r.status, 200); assert.equal(r.text, raw);
+        assert.match(r.headers.get('content-type'), /^text\/plain; charset=utf-8/);
+        assert.equal(r.headers.get('x-content-type-options'), 'nosniff'); assert.equal(r.headers.get('content-security-policy'), 'sandbox');
+        assert.match(r.headers.get('content-disposition'), new RegExp(`inline; filename="mail-${id}.eml"`));
+        assert.equal((await bob.get(`/api/webmail.php?action=get&id=${id}`)).json.message.raw, undefined, 'get does not carry the source');
+        assert.equal((await ada.get(`/api/webmail.php?action=source&id=${id}`)).status, 404, 'not mine: 404');
+        assert.equal((await bob.get('/api/webmail.php?action=source&id=999999')).status, 404);
+        const b = (await bob.get(`/api/webmail.php?action=source&id=${big}`)).text;
+        assert.ok(b.endsWith('\n[... truncated]') && b.length === 1048576 + 16);
+        // a message written on the site has no source: reconstructed
+        const fromId = (await ada.get('/api/webmail.php?action=boot')).json.addresses[0].id;
+        await wm(ada, { action: 'send', from_id: fromId, to: 'bob@talvera.site', subject: 'no raw', body: 'plain body' });
+        const nid = (await bob.get('/api/webmail.php?action=list&folder=inbox')).json.rows.find((x) => x.subject === 'no raw').id;
+        const f = (await bob.get(`/api/webmail.php?action=source&id=${nid}`)).text;
+        assert.match(f, /^X-Note: original source not saved/); assert.match(f, /\r\nSubject: no raw\r\n/); assert.match(f, /\r\n\r\nplain body$/);
+    });
 });

@@ -179,6 +179,7 @@ if (typeof module !== 'undefined') module.exports = { linkParts };
         } else acts.append(rep, fwd);
         state.keys = state.addresses.length === 0 || sys ? null : { r: rep, f: fwd, a: acts.querySelector('[data-k="a"]') };
         if (!state.keys) acts.hidden = true;
+        if (!sys) { const src = el('a', 'wm-pill', '</> ' + t('source')); src.href = '../api/webmail.php?action=source&id=' + m.id; src.target = '_blank'; src.rel = 'noopener'; acts.append(src); }
         box.append(acts);
         boot().catch(() => {});
     }
