@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 77;
+const DB_SCHEMA_VERSION = 78;
 
 /**
  * Session bootstrap.
@@ -692,6 +692,11 @@ function migrateV73(PDO $db): void {
         state TEXT NOT NULL,
         updated_at INTEGER NOT NULL
     )");
+}
+
+function migrateV78(PDO $db): void {
+    // webmail: the original source (raw MIME, up to 1 MB) of a received message, for the "Source" button
+    addColumnIfMissing($db, 'mail_inbox', 'raw', "TEXT NOT NULL DEFAULT ''");
 }
 
 function migrateV77(PDO $db): void {
@@ -1644,6 +1649,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 77) {
             migrateV77($db);
+        }
+        if ($current < 78) {
+            migrateV78($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

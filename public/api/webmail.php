@@ -51,9 +51,9 @@ function wmOwnerOf(PDO $db, string $addr): ?int {
 }
 
 /** Puts one message in an account's mailbox. */
-function wmStore(PDO $db, int $account, string $folder, string $from, string $to, string $subject, string $body, int $read, string $cc = '', string $bcc = ''): int {
-    $db->prepare('INSERT INTO mail_inbox (account_id, folder, from_addr, to_addr, cc_addr, bcc_addr, subject, body, is_read, created_at) VALUES (:a, :f, :fr, :t, :cc, :bcc, :s, :b, :r, :c)')
-       ->execute([':a' => $account, ':f' => $folder, ':fr' => $from, ':t' => $to, ':cc' => mailLine($cc, 600), ':bcc' => mailLine($bcc, 600), ':s' => mailLine($subject, 150), ':b' => textCut(str_replace("\r", '', $body), 50000), ':r' => $read, ':c' => time()]);
+function wmStore(PDO $db, int $account, string $folder, string $from, string $to, string $subject, string $body, int $read, string $cc = '', string $bcc = '', string $raw = ''): int {
+    $db->prepare('INSERT INTO mail_inbox (account_id, folder, from_addr, to_addr, cc_addr, bcc_addr, subject, body, is_read, created_at, raw) VALUES (:a, :f, :fr, :t, :cc, :bcc, :s, :b, :r, :c, :raw)')
+       ->execute([':a' => $account, ':f' => $folder, ':fr' => $from, ':t' => $to, ':cc' => mailLine($cc, 600), ':bcc' => mailLine($bcc, 600), ':s' => mailLine($subject, 150), ':b' => textCut(str_replace("\r", '', $body), 50000), ':r' => $read, ':c' => time(), ':raw' => $raw]);
     return (int)$db->lastInsertId();
 }
 
@@ -198,6 +198,7 @@ try {
                 $msgs = array_values(array_filter($q->fetchAll(), fn($r) => wmThreadKey((string)$r['subject']) === $key));
                 $msgs = array_slice($msgs, -50);
             }
+            unset($m['raw']);   // up to 1 MB: only the "source" action sends it
             $fs = $db->prepare('SELECT id, name, size, mime FROM mail_files WHERE message_id = :m AND account_id = :a ORDER BY id');
             foreach ($msgs as &$x) {
                 if ((int)$x['is_read'] === 0 && $x['folder'] === 'inbox') { $db->prepare('UPDATE mail_inbox SET is_read = 1 WHERE id = :id')->execute([':id' => $x['id']]); $x['is_read'] = 1; }
@@ -216,10 +217,26 @@ try {
                 $db->prepare('UPDATE mail_inbox SET is_read = 1 WHERE id = :id')->execute([':id' => $m['id']]);
                 $m['is_read'] = 1;
             }
+            unset($m['raw']);   // up to 1 MB: only the "source" action sends it
             $fs = $db->prepare('SELECT id, name, size, mime FROM mail_files WHERE message_id = :m AND account_id = :a ORDER BY id');
             $fs->execute([':m' => $m['id'], ':a' => $me]);
             $m['files'] = array_map(fn($f) => ['id' => (int)$f['id'], 'name' => $f['name'], 'size' => (int)$f['size'], 'mime' => (string)$f['mime']], $fs->fetchAll());
             jsonResponse(['success' => true, 'message' => $m]);
+        }
+        if ($action === 'source') {   // the original mail as plain text (read-only; nothing is marked read)
+            $st = $db->prepare('SELECT folder, from_addr, to_addr, cc_addr, subject, body, raw, created_at FROM mail_inbox WHERE id = :id AND account_id = :a');
+            $st->execute([':id' => (int)($_GET['id'] ?? 0), ':a' => $me]);
+            $m = $st->fetch();
+            if (!$m) jsonFail('not_found', 'Message not found', 404);
+            $out = (string)$m['raw'];
+            if ($out === '') {
+                $out = "X-Note: original source not saved (message received before this feature or written on the site)\r\nFrom: " . mailLine((string)$m['from_addr'], 254) . "\r\nTo: " . mailLine((string)$m['to_addr'], 600) . "\r\n"
+                     . ($m['cc_addr'] !== '' ? 'Cc: ' . mailLine((string)$m['cc_addr'], 600) . "\r\n" : '') . 'Subject: ' . mailLine((string)$m['subject'], 150) . "\r\nDate: " . date('r', (int)$m['created_at']) . "\r\n\r\n" . $m['body'];
+            }
+            $mid = (int)($_GET['id'] ?? 0);
+            header('Content-Type: text/plain; charset=utf-8'); header('X-Content-Type-Options: nosniff'); header('Content-Security-Policy: sandbox');
+            header('Content-Disposition: inline; filename="mail-' . $mid . '.eml"'); header('Cache-Control: private, no-store');
+            echo $out; exit;
         }
         if ($action === 'contacts') {   // who I wrote to before, from one of my addresses (from_id) or from all of them (0)
             $fid = (int)($_GET['from_id'] ?? 0);
