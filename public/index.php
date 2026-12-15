@@ -170,6 +170,33 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — giochi, appunti di classe e 
             </span>
             <span class="go" aria-hidden="true">&rarr;</span>
         </a>
+
+        <section class="about-home" aria-labelledby="about-h">
+            <h2 id="about-h"><?= $lang === 'it' ? 'Cos\'è Talvera' : 'What is Talvera' ?></h2>
+            <p><?= $lang === 'it'
+                ? 'Talvera (vector-box) è un sito fatto in casa da uno studente di informatica: gira su un vecchio portatile in Italia, è gratis e per giocare non serve un account. Dentro trovi:'
+                : 'Talvera (vector-box) is a home-made site by a computer science student: it runs on an old laptop in Italy, it is free and you need no account to play. Inside you will find:' ?></p>
+            <ul>
+                <li><?= $lang === 'it'
+                    ? '<strong>Giochi</strong>: giochi da festa per il telefono (Chi è la spia?, Lupus, Non ho mai…, Codenames e altri) e giochi da soli (Tetris, 2048, Snake, un dungeon), con regole spiegate e consigli.'
+                    : '<strong>Games</strong>: party games for your phone (Who is the spy?, Werewolf, Never Have I Ever, Codenames and more) and games to play alone (Tetris, 2048, Snake, a dungeon), with rules and tips.' ?></li>
+                <li><?= $lang === 'it'
+                    ? '<strong>Wikisprint</strong>: una gara dentro la Wikipedia del sito, da una voce qualsiasi fino a un evento storico seguendo solo i link, anche in multigiocatore.'
+                    : '<strong>Wikisprint</strong>: a race inside the site\'s Wikipedia, from any article to a historical event following links only, with a multiplayer mode.' ?></li>
+                <li><?= $lang === 'it'
+                    ? '<strong>Wikipedia offline</strong>: una copia completa della Wikipedia in italiano ospitata qui, senza pubblicità e senza tracciamento.'
+                    : '<strong>Offline Wikipedia</strong>: a full copy of the Italian Wikipedia hosted here, with no ads and no tracking.' ?></li>
+                <li><?= $lang === 'it'
+                    ? '<strong>Strumenti</strong>: utilità per chi studia o lavora con i computer: codifiche, JWT, regex, cron, subnetting, controllo di dominio, generatore di password e altro.'
+                    : '<strong>Tools</strong>: utilities for people who study or work with computers: encoders, JWT, regex, cron, subnetting, domain check, a password generator and more.' ?></li>
+                <li><?= $lang === 'it'
+                    ? '<strong>Appunti di classe</strong>: gli appunti della classe, condivisi e ricercabili, con ripasso e quiz generati dal materiale.'
+                    : '<strong>Class notes</strong>: the class notes, shared and searchable, with review and quizzes built from the material.' ?></li>
+                <li><?= $lang === 'it'
+                    ? '<strong>Desktop cyberpunk</strong>: un finto sistema operativo nel browser con terminale, chat e finestre da spostare, più il dizionario dei dialetti e la mail temporanea.'
+                    : '<strong>Cyberpunk desktop</strong>: a pretend operating system in your browser with a terminal, chat and movable windows, plus the dialect dictionary and temporary mail.' ?></li>
+            </ul>
+        </section>
     </main>
 
     <footer class="foot">
