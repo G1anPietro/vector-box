@@ -1,13 +1,12 @@
 <?php
 // public/sitemap.php — list of the public pages for search engines (robots.txt points here).
-// Private pages (library, CV, account) are left out on purpose.
+// Private pages (library, CV, account) and thin ones (donation pages, leaderboards and news board drawn by JS) are left out on purpose.
 require_once __DIR__ . '/api/helpers.php';
 header('Content-Type: application/xml; charset=utf-8');
 $base = siteUrl();
 $pages = [
     ['/', 'weekly', '1.0'],
     ['/pages/giochi.php', 'weekly', '0.9'],
-    ['/pages/classifiche.php', 'weekly', '0.5'],
     ['/pages/poker.php', 'monthly', '0.6'],
     ['/pages/spia.html', 'monthly', '0.8'],
     ['/pages/lupus.html', 'monthly', '0.8'],
@@ -57,9 +56,6 @@ $pages = [
     ['/pages/dialetti.php', 'weekly', '0.6'],
     ['/pages/progetto.php', 'monthly', '0.6'],
     ['/pages/appunti-guida.php', 'monthly', '0.6'],
-    ['/pages/ads.php', 'monthly', '0.4'],
-    ['/pages/dona.php', 'monthly', '0.3'],
-    ['/pages/soldi.php', 'monthly', '0.3'],
     ['/pages/privacy.php', 'yearly', '0.2'],
     ['/pages/sicurezza.php', 'yearly', '0.2'],
     ['/pages/come-funziona.php', 'monthly', '0.6'],
@@ -67,7 +63,6 @@ $pages = [
     ['/pages/contatti.php', 'monthly', '0.4'],
     ['/pages/chi-siamo.php', 'monthly', '0.4'],
     ['/pages/wikipedia.php', 'yearly', '0.3'],
-    ['/pages/novita.php', 'weekly', '0.3'],
 ];
 // one page per tool (pages/strumenti.php?tool=<id>); keep in step with $TOOLS there (tests/strumenti.test.js checks it)
 foreach (['encoder', 'password', 'crack', 'jwt', 'qr', 'json', 'diff', 'regex', 'basi', 'tempo', 'colori', 'unita', 'cron', 'nginx', 'dominio', 'mailheader', 'viaggio', 'comandi', 'biglietto', 'battitura', 'segreto'] as $t) $pages[] = ['/pages/strumenti.php?tool=' . $t, 'monthly', '0.5'];

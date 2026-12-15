@@ -24,6 +24,7 @@ $title = $it ? 'Classifiche — Talvera · vector-box' : 'Leaderboards — Talve
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex">
     <meta name="theme-color" content="#16141c">
     <title><?= $h($title) ?></title>
     <?= socialMeta($title, $it ? 'Le classifiche dei giochi: Tetris, 2048, Snake, Campo minato e Subnetting rush. Serve un account per entrarci.'
