@@ -12,11 +12,14 @@
     <meta property="og:title" content="Tic-tac-toe — Talvera · vector-box">
     <meta property="og:description" content="Free tic-tac-toe in your browser: against the computer (easy, medium or unbeatable) or two players on the same screen. No account.">
     <meta property="og:url" content="https://talvera.site/pages/tris.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/tris.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/tris.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/tris.html">
     <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
     <meta name="twitter:card" content="summary">
     <script src="../js/i18n.js?v=1550120119"></script>
     <link rel="icon" href="../assets/tris/icon.svg?v=1" type="image/svg+xml">
-    <link rel="stylesheet" href="../css/arcade.css?v=1667956988">
+    <link rel="stylesheet" href="../css/arcade.css?v=1904423380">
     <link rel="stylesheet" href="../css/tris.css?v=1630192844">
     <script src="../js/arcade-fx.js?v=1058792597" defer></script>
     <script src="../js/tris.js?v=1445980858" defer></script>
@@ -36,5 +39,57 @@
     <p class="ar-help" data-i18n="help">Three in a row (horizontal, vertical or diagonal) wins. Against the computer, the starting player swaps after every game. The unbeatable level can at best draw.</p>
     <div id="vb-lang" style="text-align:center;margin:10px 0"></div>
     </main>
+<section class="vb-guide" aria-labelledby="vbg-h">
+  <div class="g-en" lang="en">
+    <h2 id="vbg-h">How to play Tic-tac-toe</h2>
+    <p>Tic-tac-toe is one of the simplest strategy games, and one of the oldest you can play with a pencil. Two players, X and O, take turns marking squares on a grid of three by three. The first to get three of their own marks in a row wins. Here you can play against the computer at three levels, or against a friend on the same screen. No account is needed.</p>
+    <h3>Rules</h3>
+    <ul>
+      <li>The board has nine squares. X always moves first. Tap or click an empty square to place your mark.</li>
+      <li>A line is three marks that are horizontal, vertical or diagonal. There are eight possible lines in total: three rows, three columns and two diagonals.</li>
+      <li>The first player to complete a line wins, and the winning line is highlighted. If all nine squares are full and nobody has a line, the game is a draw.</li>
+      <li>Choose your opponent with the buttons at the top. "Easy CPU" plays random moves. "Medium CPU" plays the best move about six times out of ten and a random one otherwise, so it can make mistakes. "Unbeatable CPU" always plays perfectly: the best you can get against it is a draw.</li>
+      <li>"Two players" lets two people share the screen, with the message always saying whose turn it is.</li>
+      <li>Against the computer the starting player swaps after every game, so sometimes the computer opens and sometimes you do. The "New" button starts a fresh game.</li>
+      <li>The score counts your wins, draws and losses. Games against the computer and games between two players are counted separately, and the totals are kept on your device.</li>
+    </ul>
+    <h3>Strategy tips</h3>
+    <ul>
+      <li>The centre is the strongest square, because it belongs to four of the eight lines. The corners come next, with three lines each, and the edges are the weakest with only two.</li>
+      <li>If you start, take the centre or a corner. If you start in a corner and your opponent does not answer in the centre, you can usually build a win.</li>
+      <li>If your opponent starts in the centre, reply in a corner. If they start in a corner, reply in the centre. An edge reply often loses.</li>
+      <li>Always check before each move. First, can you complete your own line? If not, must you block your opponent's line of two? Only then think about your plan.</li>
+      <li>Look for a "fork", which is a move that creates two threats at once. The opponent can only block one of them, so you win with the other.</li>
+      <li>Against the unbeatable level, aim for a draw. If you notice you are in trouble, the best defence is to take away its forks before they appear.</li>
+    </ul>
+    <h3>Did you know?</h3>
+    <p>Tic-tac-toe is a "solved" game: with perfect play from both sides it always ends in a draw. That is why the unbeatable computer cannot lose, and why the game is often used to teach how computers search through the possible moves, an idea called minimax. In Britain the game is known as noughts and crosses, and in Italy it is called Tris. Versions of three-in-a-row games have been found in many ancient cultures, which says how natural and appealing the idea is.</p>
+  </div>
+  <div class="g-it" lang="it">
+    <h2>Come si gioca a Tris</h2>
+    <p>Il Tris è uno dei giochi di strategia più semplici, e uno dei più antichi che si possano giocare con una matita. Due giocatori, X e O, si alternano segnando le caselle di una griglia tre per tre. Vince chi per primo mette tre dei propri segni in fila. Qui puoi giocare contro il computer a tre livelli, oppure contro un amico sullo stesso schermo. Non serve nessun account.</p>
+    <h3>Regole</h3>
+    <ul>
+      <li>La griglia ha nove caselle. Comincia sempre X. Tocca o clicca una casella vuota per mettere il tuo segno.</li>
+      <li>Una fila è fatta da tre segni in orizzontale, in verticale o in diagonale. In tutto ci sono otto file possibili: tre righe, tre colonne e due diagonali.</li>
+      <li>Vince chi per primo completa una fila, che viene evidenziata. Se tutte e nove le caselle sono piene e nessuno ha una fila, la partita finisce in pareggio.</li>
+      <li>Scegli l'avversario con i pulsanti in alto. "PC facile" gioca mosse a caso. "PC medio" gioca la mossa migliore circa sei volte su dieci e una a caso le altre volte, quindi può sbagliare. "PC imbattibile" gioca sempre alla perfezione: contro di lui il massimo che puoi ottenere è un pareggio.</li>
+      <li>"Due giocatori" permette a due persone di condividere lo schermo, con il messaggio che dice sempre di chi è il turno.</li>
+      <li>Contro il computer, dopo ogni partita ci si scambia chi comincia, quindi a volte apre il computer e a volte apri tu. Il pulsante "Nuova" avvia una nuova partita.</li>
+      <li>Il punteggio conta vittorie, pareggi e sconfitte. Le partite contro il computer e quelle tra due giocatori sono contate a parte, e i totali restano sul tuo dispositivo.</li>
+    </ul>
+    <h3>Consigli di strategia</h3>
+    <ul>
+      <li>Il centro è la casella più forte, perché appartiene a quattro delle otto file. Seguono gli angoli, con tre file ciascuno, e infine i lati, i più deboli con sole due.</li>
+      <li>Se cominci tu, prendi il centro o un angolo. Se parti da un angolo e l'avversario non risponde al centro, di solito puoi costruire una vittoria.</li>
+      <li>Se l'avversario comincia dal centro, rispondi in un angolo. Se comincia da un angolo, rispondi al centro. Rispondere su un lato spesso fa perdere.</li>
+      <li>Prima di ogni mossa fai sempre un controllo. Puoi completare una tua fila? Se no, devi bloccare una fila di due dell'avversario? Solo dopo pensa al tuo piano.</li>
+      <li>Cerca una "forchetta", cioè una mossa che crea due minacce insieme. L'avversario può bloccarne solo una e tu vinci con l'altra.</li>
+      <li>Contro il livello imbattibile punta al pareggio. Se ti accorgi di essere in difficoltà, la difesa migliore è togliergli le forchette prima che compaiano.</li>
+    </ul>
+    <h3>Lo sapevi?</h3>
+    <p>Il Tris è un gioco "risolto": se entrambi giocano alla perfezione, finisce sempre in pareggio. Per questo il computer imbattibile non può perdere, ed è anche il motivo per cui il gioco è spesso usato per spiegare come i computer esplorano le mosse possibili, un'idea chiamata minimax. In Gran Bretagna si chiama "noughts and crosses". Giochi con tre segni in fila sono stati trovati in molte culture antiche, e questo dice quanto l'idea sia naturale e attraente.</p>
+  </div>
+</section>
 </body>
 </html>

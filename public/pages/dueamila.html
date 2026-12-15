@@ -12,6 +12,9 @@
     <meta property="og:title" content="2048 — Talvera · vector-box">
     <meta property="og:description" content="Free 2048 in your browser: swipe or use the arrow keys to merge equal numbers. Personal best, no account.">
     <meta property="og:url" content="https://talvera.site/pages/dueamila.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/dueamila.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/dueamila.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/dueamila.html">
     <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
     <meta name="twitter:card" content="summary">
     <script src="../js/i18n.js?v=1550120119"></script>
@@ -19,7 +22,7 @@
     <script src="../js/csrf.js?v=1507642355" defer></script>
     <script src="../js/arcade-scores.js?v=1111238841" defer></script>
     <link rel="icon" href="../assets/dueamila/icon.svg?v=1" type="image/svg+xml">
-    <link rel="stylesheet" href="../css/arcade.css?v=1667956988">
+    <link rel="stylesheet" href="../css/arcade.css?v=1904423380">
     <link rel="stylesheet" href="../css/dueamila.css?v=1247744168">
     <script src="../js/arcade-fx.js?v=1058792597" defer></script>
     <script src="../js/dueamila.js?v=1080525350" defer></script>
@@ -44,5 +47,57 @@
     <p class="ar-help" data-i18n="help">Swipe on the grid or use the arrow keys (or W A S D). Two equal numbers that touch merge into their sum: reach 2048.</p>
     <div id="vb-lang" style="text-align:center;margin:10px 0"></div>
     </main>
+<section class="vb-guide" aria-labelledby="vbg-h">
+  <div class="g-en" lang="en">
+    <h2 id="vbg-h">How to play 2048</h2>
+    <p>2048 is a sliding-number puzzle played on a grid of four by four squares. You slide all the tiles in one direction, and tiles with the same number merge into one tile with their sum. Your goal is to create a tile with the number 2048, but you can keep playing afterwards to get a higher score. It is a single-player game with no account, and it works with the keyboard, with swipes or with the on-screen arrows.</p>
+    <h3>Rules</h3>
+    <ul>
+      <li>The game starts with two tiles on the grid, each showing a 2 or, less often, a 4.</li>
+      <li>Move with the arrow keys or with W, A, S and D, swipe on the grid, or use the arrow buttons. Every tile slides as far as it can in that direction, until it meets the edge or another tile.</li>
+      <li>When two tiles with the same number touch as they slide, they merge into one tile with double the value, for example 2 and 2 become 4. A tile can merge only once in a single move, so a row of four 2s becomes two 4s, not one 8.</li>
+      <li>The value of every new tile you create is added to your score, so merging big numbers earns more.</li>
+      <li>After each move that changes the board, a new tile appears in a random empty square: a 2 most of the time (nine times out of ten), and a 4 otherwise. A move that changes nothing does not add a tile.</li>
+      <li>When you create a 2048 tile, the game tells you that you made it. You can keep going to reach 4096 and beyond.</li>
+      <li>The game ends when the grid is full and no two neighbouring tiles can merge. Then you see the message that there are no moves left. Press "New" to start again. Your best score is kept on your device.</li>
+    </ul>
+    <h3>Strategy tips</h3>
+    <ul>
+      <li>Choose a corner and keep your biggest tile there. Never move in the direction that would take it out of the corner, unless you are forced to.</li>
+      <li>Keep the numbers in order. Build a line along one edge where the values go from big to small, so that they can merge one after the other like a chain.</li>
+      <li>Use only three directions most of the time, for example left, down and right, and keep the fourth for emergencies. This keeps the big tiles in place.</li>
+      <li>Do not hurry to merge everything. Look for a move that keeps the grid tidy and the empty squares together, rather than the one that gives the most points right now.</li>
+      <li>Think about which numbers are next to each other. Two equal tiles in different corners are useless, but two equal tiles side by side are a free merge.</li>
+      <li>When the grid gets crowded, slow down and check each move. One careless swipe can scatter your best tile and end the game.</li>
+    </ul>
+    <h3>Did you know?</h3>
+    <p>Every number on the grid is a power of two, and 2048 is two multiplied by itself eleven times. That is why the game is also a quiet lesson in how quickly doubling grows: starting from 2, you reach 2048 after only ten doublings. The game became very popular as a free browser and mobile game, and many people have made their own versions with different rules and themes. Skilled players often reach 2048 using the corner strategy, while the highest tiles need a lot of patience and a little luck.</p>
+  </div>
+  <div class="g-it" lang="it">
+    <h2>Come si gioca a 2048</h2>
+    <p>2048 è un rompicapo con numeri scorrevoli su una griglia di quattro per quattro caselle. Fai scorrere tutte le tessere in una direzione e le tessere con lo stesso numero si fondono in una sola con la loro somma. L'obiettivo è creare una tessera con il numero 2048, ma puoi continuare a giocare anche dopo per ottenere un punteggio più alto. È un gioco per una sola persona, senza account, e funziona con la tastiera, con lo scorrimento del dito o con le frecce a video.</p>
+    <h3>Regole</h3>
+    <ul>
+      <li>La partita comincia con due tessere sulla griglia, ciascuna con un 2 o, più raramente, un 4.</li>
+      <li>Muoviti con le frecce o con W, A, S e D, scorri il dito sulla griglia oppure usa i pulsanti freccia. Ogni tessera scivola più lontano che può nella direzione scelta, finché incontra il bordo o un'altra tessera.</li>
+      <li>Quando due tessere con lo stesso numero si toccano mentre scivolano, si fondono in una sola con il valore doppio, per esempio 2 e 2 diventano 4. Una tessera può fondersi una sola volta in una mossa, quindi una riga di quattro 2 diventa due 4, non un 8.</li>
+      <li>Il valore di ogni nuova tessera che crei si somma al tuo punteggio, quindi fondere numeri grandi fa guadagnare di più.</li>
+      <li>Dopo ogni mossa che cambia la griglia compare una nuova tessera in una casella vuota a caso: un 2 nella maggior parte dei casi (nove volte su dieci), altrimenti un 4. Una mossa che non cambia nulla non aggiunge tessere.</li>
+      <li>Quando crei una tessera 2048, il gioco ti avvisa che ce l'hai fatta. Puoi continuare per arrivare a 4096 e oltre.</li>
+      <li>La partita finisce quando la griglia è piena e nessuna coppia di tessere vicine può fondersi. Allora compare il messaggio che non ci sono più mosse. Premi "Nuova" per ricominciare. Il tuo record viene salvato sul dispositivo.</li>
+    </ul>
+    <h3>Consigli di strategia</h3>
+    <ul>
+      <li>Scegli un angolo e tieni lì la tessera più grande. Non muoverti mai nella direzione che la porterebbe fuori dall'angolo, a meno che tu non sia costretto.</li>
+      <li>Tieni i numeri in ordine. Costruisci una fila lungo un bordo in cui i valori vanno da grande a piccolo, così si fondono uno dopo l'altro come una catena.</li>
+      <li>Usa quasi sempre solo tre direzioni, per esempio sinistra, giù e destra, e tieni la quarta per le emergenze. Così le tessere grandi restano ferme al loro posto.</li>
+      <li>Non avere fretta di fondere tutto. Cerca la mossa che mantiene la griglia ordinata e le caselle vuote vicine, piuttosto che quella che dà più punti subito.</li>
+      <li>Pensa a quali numeri sono vicini. Due tessere uguali in angoli diversi sono inutili, mentre due tessere uguali affiancate sono una fusione gratuita.</li>
+      <li>Quando la griglia si affolla, rallenta e controlla ogni mossa. Uno scorrimento distratto può disperdere la tessera migliore e far finire la partita.</li>
+    </ul>
+    <h3>Lo sapevi?</h3>
+    <p>Ogni numero sulla griglia è una potenza di due, e 2048 è due moltiplicato per se stesso undici volte. Per questo il gioco è anche una lezione silenziosa su quanto in fretta cresce un raddoppio: partendo da 2 si arriva a 2048 con soli dieci raddoppi. Il gioco è diventato molto popolare come gioco gratuito per browser e telefono, e molte persone ne hanno creato versioni proprie con regole e temi diversi. I giocatori esperti arrivano spesso a 2048 con la strategia dell'angolo, mentre le tessere più alte richiedono molta pazienza e un po' di fortuna.</p>
+  </div>
+</section>
 </body>
 </html>

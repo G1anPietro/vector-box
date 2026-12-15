@@ -12,11 +12,14 @@
     <meta property="og:title" content="Blackjack — Talvera · vector-box">
     <meta property="og:description" content="Free blackjack in your browser against the dealer, with play chips: hit, stand, double down and split. No account, no real money.">
     <meta property="og:url" content="https://talvera.site/pages/blackjack.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/blackjack.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/blackjack.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/blackjack.html">
     <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
     <meta name="twitter:card" content="summary">
     <script src="../js/i18n.js?v=1550120119"></script>
     <link rel="icon" href="../assets/blackjack/icon.svg?v=1" type="image/svg+xml">
-    <link rel="stylesheet" href="../css/arcade.css?v=1667956988">
+    <link rel="stylesheet" href="../css/arcade.css?v=1904423380">
     <link rel="stylesheet" href="../css/blackjack.css?v=1611193974">
     <script src="../js/arcade-fx.js?v=1058792597" defer></script>
     <script src="../js/blackjack.js?v=1998763084" defer></script>
@@ -35,5 +38,57 @@
     <p class="ar-help" data-i18n="help">Get to 21 without going over and beat the dealer. Blackjack pays 3 to 2; the dealer stands on every 17. You can double on your first two cards and split a pair once. The chips are play chips: there is no real money.</p>
     <div id="vb-lang" style="text-align:center;margin:10px 0"></div>
     </main>
+    <section class="vb-guide" aria-labelledby="vbg-h">
+      <div class="g-en" lang="en">
+        <h2 id="vbg-h">How to play Blackjack</h2>
+        <p>Blackjack is a card game between you and the dealer. The goal is simple: finish with a hand worth more than the dealer's without going over 21. You play with play chips only: you start with 1000, there is no real money, and you can reset the chips at any time.</p>
+        <h3>Rules</h3>
+        <ul>
+          <li>Number cards are worth their number, J, Q and K are worth 10, and an ace is worth 11 or 1, whichever suits the hand better. A hand with an ace counted as 11 is called "soft".</li>
+          <li>Pick your bet with the chip buttons (10, 20, 50 or 100, as many times as you like), then press Deal. You get two cards, the dealer gets two, and one dealer card stays hidden.</li>
+          <li>Hit takes another card. Stand keeps your hand. Go over 21 and you bust: the bet is lost.</li>
+          <li>Double doubles your bet, gives you exactly one more card and ends your turn. You can do it on your first two cards if you have enough chips left.</li>
+          <li>Split is available once per round, when your two cards have the same value. The pair becomes two hands, each with its own bet. Split aces get just one extra card each.</li>
+          <li>The dealer reveals the hidden card and keeps drawing until reaching 17 or more. The dealer stands on every 17, soft ones included.</li>
+          <li>A two-card 21 is a blackjack and pays 3 to 2. A normal win pays 1 to 1. If you and the dealer tie, it is a push and your bet comes back. A 21 made after a split counts as a normal 21, not as a blackjack.</li>
+          <li>The game uses six decks shuffled together. There is no insurance and no surrender. The dealer checks for blackjack right away, so you never play a hand that is already lost.</li>
+        </ul>
+        <h3>Strategy tips</h3>
+        <ul>
+          <li>The dealer must keep drawing below 17, so a dealer showing a 5 or a 6 is the most likely to bust. Standing on a modest hand against those cards is often right.</li>
+          <li>Always split aces and eights. Never split tens: twenty is already a great hand.</li>
+          <li>Double on 11, and usually on 10, when the dealer shows a weak card.</li>
+          <li>With 12 to 16 against a dealer 7 or higher you are the underdog, so hitting is usually better than hoping the dealer busts.</li>
+          <li>Keep your bets steady and treat your chips as a score, not as something to chase. The "Best" box remembers your highest total.</li>
+        </ul>
+        <h3>Did you know?</h3>
+        <p>Blackjack is also known as twenty-one, and it belongs to a family of card games that were played in Europe for centuries. The name "blackjack" is said to come from a bonus once paid for the ace of spades with a black jack. Today the extra payout is for any ace plus a ten-value card. Because the dealer's rules are fixed, careful players have worked out "basic strategy" tables that tell you the best move for every situation.</p>
+      </div>
+      <div class="g-it" lang="it">
+        <h2>Come si gioca a Blackjack</h2>
+        <p>Il Blackjack è un gioco di carte tra te e il banco. L'obiettivo è semplice: chiudere con una mano che vale più di quella del banco senza superare 21. Si gioca solo con fiches finte: parti con 1000, non c'è denaro vero e puoi azzerare le fiches quando vuoi.</p>
+        <h3>Regole</h3>
+        <ul>
+          <li>Le carte numeriche valgono il loro numero, J, Q e K valgono 10, e l'asso vale 11 oppure 1, come conviene di più alla mano. Una mano con un asso contato 11 si dice "morbida".</li>
+          <li>Scegli la puntata con i pulsanti delle fiches (10, 20, 50 o 100, quante volte vuoi), poi premi "Dai le carte". Tu ricevi due carte, il banco due, e una carta del banco resta coperta.</li>
+          <li>Carta ne pesca un'altra. Stai tiene la mano. Se superi 21 sballi e perdi la puntata.</li>
+          <li>Raddoppia raddoppia la puntata, ti dà esattamente una carta in più e chiude il tuo turno. Si può fare sulle prime due carte, se hai ancora abbastanza fiches.</li>
+          <li>Dividi si può usare una volta per mano, quando le due carte hanno lo stesso valore. La coppia diventa due mani, ognuna con la sua puntata. Gli assi divisi ricevono una sola carta ciascuno.</li>
+          <li>Il banco scopre la carta coperta e pesca finché arriva a 17 o più. Il banco sta su ogni 17, anche quelli morbidi.</li>
+          <li>Un 21 con due carte è un blackjack e paga 3 a 2. Una vittoria normale paga 1 a 1. Se tu e il banco pareggiate, la puntata ti torna indietro. Un 21 fatto dopo una divisione conta come un 21 normale, non come blackjack.</li>
+          <li>Si gioca con sei mazzi mescolati insieme. Non ci sono assicurazione né resa. Il banco controlla subito se ha il blackjack, quindi non giochi mai una mano già persa.</li>
+        </ul>
+        <h3>Consigli di strategia</h3>
+        <ul>
+          <li>Il banco deve pescare sotto il 17, quindi con un 5 o un 6 scoperto è quello che sballa più spesso. Contro quelle carte fermarsi con una mano modesta è spesso giusto.</li>
+          <li>Dividi sempre assi e otto. Non dividere mai i dieci: venti è già una mano ottima.</li>
+          <li>Raddoppia con 11, e di solito con 10, quando il banco mostra una carta debole.</li>
+          <li>Con 12-16 contro un 7 o più del banco sei sfavorito: di solito conviene pescare invece di sperare che il banco sballi.</li>
+          <li>Tieni puntate regolari e considera le fiches un punteggio, non qualcosa da rincorrere. La casella "Record" ricorda il tuo totale più alto.</li>
+        </ul>
+        <h3>Lo sapevi?</h3>
+        <p>Il Blackjack è conosciuto anche come ventuno e appartiene a una famiglia di giochi di carte giocati in Europa da secoli. Si dice che il nome "blackjack" venga da un bonus pagato un tempo per l'asso di picche con un fante nero. Oggi il pagamento maggiorato spetta a qualsiasi asso con una carta da dieci. Siccome le regole del banco sono fisse, i giocatori più attenti hanno costruito tabelle di "strategia di base" che indicano la mossa migliore in ogni situazione.</p>
+      </div>
+    </section>
 </body>
 </html>

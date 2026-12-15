@@ -12,11 +12,14 @@
     <meta property="og:title" content="Subnetting rush — Talvera · vector-box">
     <meta property="og:description" content="90 seconds of IPv4 subnetting drills: network, broadcast, hosts, masks, VLSM. Every answer with the working shown.">
     <meta property="og:url" content="https://talvera.site/pages/subnet.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/subnet.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/subnet.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/subnet.html">
     <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
     <meta name="twitter:card" content="summary">
     <script src="../js/i18n.js?v=1550120119"></script>
     <link rel="icon" href="../assets/subnet/icon.svg?v=1" type="image/svg+xml">
-    <link rel="stylesheet" href="../css/arcade.css?v=1667956988">
+    <link rel="stylesheet" href="../css/arcade.css?v=1904423380">
     <link rel="stylesheet" href="../css/subnet.css?v=1516408545">
     <link rel="stylesheet" href="../css/arcade-scores.css?v=1300964767">
     <script src="../js/csrf.js?v=1507642355" defer></script>
@@ -59,5 +62,71 @@
     <div id="vb-top"></div>
     <div id="vb-lang" style="text-align:center;margin:10px 0"></div>
     </main>
+    <section class="vb-guide" aria-labelledby="vbg-h">
+      <div class="g-en" lang="en">
+        <h2 id="vbg-h">How to play Subnetting rush</h2>
+        <p>Subnetting rush is a timed quiz about IPv4 networks, made for computer science students and anyone who wants to get faster at subnet maths. You get 90 seconds to answer as many questions as you can. After each answer the game shows the working, in binary where it helps, so you learn while you play.</p>
+        <h3>Rules</h3>
+        <ul>
+          <li>Choose a level, press New game, and the clock starts. The questions come from the server, which also checks your answers.</li>
+          <li>Type your answer and press Enter or OK. Skip shows the solution and moves on, but breaks your streak.</li>
+          <li>Each right answer is worth 10 points, plus 2 more for every right answer in a row before it, up to a bonus of 10. A wrong answer or a skip resets the streak.</li>
+          <li>Write addresses like 192.168.1.0. For a network you can write the prefix after it, such as 10.1.2.64/26, or a mask such as 255.255.255.192. Numbers can be written with or without spaces.</li>
+          <li>For yes or no questions, use the buttons or the Y and N keys.</li>
+        </ul>
+        <h3>Kinds of question</h3>
+        <ul>
+          <li>The network address, the broadcast address, and the first and last usable host of an address with a given prefix.</li>
+          <li>How many usable hosts a network of a given size has.</li>
+          <li>Converting a prefix such as /24 to a dotted mask, and the other way round.</li>
+          <li>Whether two addresses are in the same subnet with a given mask.</li>
+          <li>How many smaller subnets fit inside a bigger one.</li>
+          <li>On the Hard level, VLSM questions: split a network into LANs of different sizes, biggest first, and name the subnet of one of them.</li>
+        </ul>
+        <h3>Levels</h3>
+        <p>Easy uses only /8, /16 and /24, where the mask cuts at a whole byte. Medium uses any prefix. Hard uses less friendly prefixes and adds the VLSM questions. Each level keeps its own best score on your device, and a leaderboard is shown for the level you chose.</p>
+        <h3>Strategy tips</h3>
+        <ul>
+          <li>Learn the powers of two up to 256 by heart. Block sizes such as 64, 128 and 192 appear all the time.</li>
+          <li>The usable hosts of a network are 2 to the power of the host bits, minus 2: one for the network address and one for the broadcast.</li>
+          <li>To find the network address, look at the one octet where the mask is not 0 or 255 and round the address down to a multiple of the block size.</li>
+          <li>Read the working after a mistake. It is the fastest way to find the habit that is slowing you down.</li>
+        </ul>
+        <h3>Did you know?</h3>
+        <p>An IPv4 address has 32 bits, usually written as four numbers from 0 to 255. Subnetting lets a network be divided into smaller ones, and the prefix after the slash says how many bits belong to the network. Classless addressing, known as CIDR, replaced the old fixed classes so address space could be shared out more efficiently. Variable-length subnet masks, or VLSM, apply the same idea inside an organisation.</p>
+      </div>
+      <div class="g-it" lang="it">
+        <h2>Come si gioca a Subnetting rush</h2>
+        <p>Subnetting rush è un quiz a tempo sulle reti IPv4, pensato per gli studenti di informatica e per chiunque voglia diventare più veloce con il calcolo delle subnet. Hai 90 secondi per rispondere a più domande possibile. Dopo ogni risposta il gioco mostra i passaggi, in binario quando serve, così impari mentre giochi.</p>
+        <h3>Regole</h3>
+        <ul>
+          <li>Scegli un livello, premi Nuova partita e parte il tempo. Le domande arrivano dal server, che controlla anche le tue risposte.</li>
+          <li>Scrivi la risposta e premi Invio oppure OK. Salta mostra la soluzione e passa oltre, ma interrompe la tua serie.</li>
+          <li>Ogni risposta giusta vale 10 punti, più 2 per ogni risposta giusta di fila prima di lei, fino a un bonus di 10. Una risposta sbagliata o un salto azzera la serie.</li>
+          <li>Scrivi gli indirizzi come 192.168.1.0. Per una rete puoi scrivere il prefisso dopo l’indirizzo, ad esempio 10.1.2.64/26, oppure una maschera come 255.255.255.192. I numeri vanno bene con o senza spazi.</li>
+          <li>Per le domande sì o no usa i pulsanti oppure i tasti S e N.</li>
+        </ul>
+        <h3>Tipi di domanda</h3>
+        <ul>
+          <li>L'indirizzo di rete, il broadcast, il primo e l'ultimo host utilizzabile di un indirizzo con un certo prefisso.</li>
+          <li>Quanti host utilizzabili ha una rete di una certa dimensione.</li>
+          <li>Convertire un prefisso come /24 in una maschera puntata, e viceversa.</li>
+          <li>Se due indirizzi sono nella stessa subnet con una data maschera.</li>
+          <li>Quante subnet più piccole entrano in una più grande.</li>
+          <li>Nel livello Difficile, le domande VLSM: dividere una rete in LAN di dimensioni diverse, dalla più grande, e indicare la subnet di una di esse.</li>
+        </ul>
+        <h3>Livelli</h3>
+        <p>Facile usa solo /8, /16 e /24, dove la maschera taglia a un byte intero. Medio usa qualsiasi prefisso. Difficile usa prefissi meno comodi e aggiunge le domande VLSM. Ogni livello conserva il proprio record sul tuo dispositivo, e per il livello scelto viene mostrata una classifica.</p>
+        <h3>Consigli di strategia</h3>
+        <ul>
+          <li>Impara a memoria le potenze di due fino a 256. Le dimensioni dei blocchi come 64, 128 e 192 tornano continuamente.</li>
+          <li>Gli host utilizzabili di una rete sono 2 elevato ai bit di host, meno 2: uno per l'indirizzo di rete e uno per il broadcast.</li>
+          <li>Per trovare l'indirizzo di rete, guarda l'unico ottetto in cui la maschera non è 0 né 255 e arrotonda l'indirizzo per difetto a un multiplo della dimensione del blocco.</li>
+          <li>Leggi i passaggi dopo un errore. È il modo più rapido per scoprire l'abitudine che ti rallenta.</li>
+        </ul>
+        <h3>Lo sapevi?</h3>
+        <p>Un indirizzo IPv4 ha 32 bit, di solito scritti come quattro numeri da 0 a 255. Il subnetting permette di dividere una rete in reti più piccole, e il prefisso dopo la barra indica quanti bit appartengono alla rete. L'indirizzamento senza classi, detto CIDR, ha sostituito le vecchie classi fisse per distribuire meglio lo spazio degli indirizzi. Le maschere di lunghezza variabile, o VLSM, applicano la stessa idea all'interno di un'organizzazione.</p>
+      </div>
+    </section>
 </body>
 </html>

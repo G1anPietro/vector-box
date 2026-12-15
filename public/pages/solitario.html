@@ -16,12 +16,15 @@
     <meta property="og:title" content="Solitaire — Talvera · vector-box">
     <meta property="og:description" content="Free Klondike Solitaire in your browser: drag the cards, hints, undo, four tables. Works offline too.">
     <meta property="og:url" content="https://talvera.site/pages/solitario.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/solitario.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/solitario.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/solitario.html">
     <meta property="og:image" content="https://talvera.site/assets/solitario/icon-512.png">
     <meta name="twitter:card" content="summary">
     <link rel="icon" href="../assets/solitario/icon.svg?v=1" type="image/svg+xml">
     <link rel="apple-touch-icon" href="../assets/solitario/apple-touch-icon.png?v=1">
     <link rel="manifest" href="../assets/solitario/manifest.json?v=1">
-    <link rel="stylesheet" href="../css/solitario.css?v=1338644628">
+    <link rel="stylesheet" href="../css/solitario.css?v=1521990134">
 </head>
 <body class="touch">
     <!-- desktop: window-style menu bar and toolbar (built by js) -->
@@ -58,5 +61,69 @@
     <script src="../js/spia/i18n.js?v=1290490891"></script>
     <script src="../js/solitario.js?v=1359021046"></script>
     <script src="../js/visit.js?v=1068147432" defer></script>
+    <section class="vb-guide" aria-labelledby="vbg-h">
+      <div class="g-en" lang="en">
+        <h2 id="vbg-h">How to play Solitaire</h2>
+        <p>This is Klondike, the classic solitaire you may know from older computers. You play alone with a single deck of 52 cards. To win, you move every card onto the four foundation piles, sorted by suit from ace up to king.</p>
+        <h3>Rules</h3>
+        <ul>
+          <li>Seven columns are dealt: the first has one card, the second two, and so on up to seven. Only the last card of each column is face up.</li>
+          <li>On the columns you build sequences going down in rank and alternating in colour: a red 6 goes on a black 7, a black 5 goes on that red 6. You can move a whole face-up run at once.</li>
+          <li>When you uncover a face-down card, it turns over. Only a king, or a run that starts with a king, can go into an empty column.</li>
+          <li>The four foundations are built by suit, starting with the ace and going up one card at a time, up to the king.</li>
+          <li>The stock pile in the top corner gives you new cards. In "draw 1" mode you turn one card at a time, in "draw 3" mode three at a time, and only the top card of the three can be played. When the stock runs out, tapping it turns the waste pile back over.</li>
+          <li>When every card is face up and the stock is empty, a Finish button appears and sends everything to the foundations for you.</li>
+        </ul>
+        <h3>Controls</h3>
+        <ul>
+          <li>Drag a card or a run with a finger or the mouse and drop it on its target.</li>
+          <li>Tap or click a card to make the best available move. Double-click sends it to a foundation.</li>
+          <li>On a phone, you can also hold a card to pick it up, then tap the pile where it should go.</li>
+          <li>Undo and redo are always there, Hint shows a possible move, and the menu lets you restart the same deal, start a new one, switch draw mode and choose one of four tables: classic green, neon, wood or night.</li>
+        </ul>
+        <h3>Scoring</h3>
+        <p>Moving a card from the waste to a column gives 5 points, sending a card to a foundation gives 10, and turning a face-down card gives 5. Taking a card back from a foundation costs 15. In draw 1 mode, every time you turn the waste back into the stock you lose 100. The score never goes below zero. The game also tracks your games played, wins, best time and winning streak.</p>
+        <h3>Strategy tips</h3>
+        <ul>
+          <li>Uncover face-down cards first: they hide the cards you need.</li>
+          <li>Keep an empty column for a king rather than filling it with the first one you see.</li>
+          <li>Do not rush aces and twos to the foundations if a column still needs them to hold a run.</li>
+          <li>Before drawing from the stock, check every move that is already on the table.</li>
+        </ul>
+        <h3>Did you know?</h3>
+        <p>Solitaire games are also called patience in many countries, and Klondike is the best known of them. It became a familiar sight when it shipped with personal computers, where many people first learnt to drag a card with a mouse. Not every deal can be won, so a lost game is not always your fault.</p>
+      </div>
+      <div class="g-it" lang="it">
+        <h2>Come si gioca a Solitario</h2>
+        <p>È il Klondike, il solitario classico che forse conosci dai vecchi computer. Si gioca da soli con un solo mazzo di 52 carte. Per vincere devi portare tutte le carte sulle quattro pile di fondazione, ordinate per seme dall'asso fino al re.</p>
+        <h3>Regole</h3>
+        <ul>
+          <li>Vengono distribuite sette colonne: la prima ha una carta, la seconda due, e così via fino a sette. Solo l'ultima carta di ogni colonna è scoperta.</li>
+          <li>Sulle colonne si costruiscono sequenze in ordine decrescente e a colori alternati: un 6 rosso va su un 7 nero, un 5 nero va su quel 6 rosso. Puoi spostare in una volta un'intera sequenza scoperta.</li>
+          <li>Quando liberi una carta coperta, questa si gira. In una colonna vuota può andare solo un re, o una sequenza che inizia con un re.</li>
+          <li>Le quattro fondazioni si costruiscono per seme, partendo dall'asso e salendo una carta alla volta fino al re.</li>
+          <li>Il mazzo nell'angolo in alto ti dà carte nuove. Nella modalità "pesca 1" giri una carta alla volta, in "pesca 3" tre alla volta, e delle tre si può giocare solo quella in cima. Quando il mazzo finisce, toccandolo si rigira lo scarto.</li>
+          <li>Quando tutte le carte sono scoperte e il mazzo è vuoto, compare il pulsante di completamento che manda tutto alle fondazioni al posto tuo.</li>
+        </ul>
+        <h3>Comandi</h3>
+        <ul>
+          <li>Trascina una carta o una sequenza con il dito o il mouse e rilasciala sulla destinazione.</li>
+          <li>Tocca o clicca una carta per fare la mossa migliore disponibile. Il doppio clic la manda su una fondazione.</li>
+          <li>Sul telefono puoi anche tenere premuta una carta per prenderla e poi toccare la pila dove metterla.</li>
+          <li>Annulla e ripeti sono sempre disponibili, il suggerimento mostra una mossa possibile, e dal menu puoi ricominciare la stessa mano, iniziarne una nuova, cambiare la modalità di pesca e scegliere uno dei quattro tavoli: verde classico, neon, legno o notte.</li>
+        </ul>
+        <h3>Punteggio</h3>
+        <p>Spostare una carta dallo scarto a una colonna vale 5 punti, mandarne una su una fondazione 10, girare una carta coperta 5. Riprendere una carta da una fondazione costa 15. Nella modalità pesca 1, ogni volta che rigiri lo scarto nel mazzo perdi 100. Il punteggio non scende mai sotto zero. Il gioco tiene anche il conto di partite giocate, vittorie, miglior tempo e serie di vittorie.</p>
+        <h3>Consigli di strategia</h3>
+        <ul>
+          <li>Scopri per prime le carte coperte: nascondono quelle che ti servono.</li>
+          <li>Tieni una colonna vuota per un re invece di riempirla con il primo che trovi.</li>
+          <li>Non mandare in fretta assi e due alle fondazioni se una colonna ne ha ancora bisogno per reggere una sequenza.</li>
+          <li>Prima di pescare dal mazzo, controlla tutte le mosse già possibili sul tavolo.</li>
+        </ul>
+        <h3>Lo sapevi?</h3>
+        <p>I giochi di solitario in molti paesi si chiamano "pazienza", e il Klondike è il più famoso. È diventato familiare perché è stato incluso nei personal computer, dove molte persone hanno imparato a trascinare una carta con il mouse. Non tutte le mani si possono vincere, quindi una partita persa non è sempre colpa tua.</p>
+      </div>
+    </section>
 </body>
 </html>

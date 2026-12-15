@@ -12,11 +12,14 @@
     <meta property="og:title" content="Game of Life — Talvera · vector-box">
     <meta property="og:description" content="Free Conway's Game of Life in your browser: draw cells, watch them be born and die. No account.">
     <meta property="og:url" content="https://talvera.site/pages/vita.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/vita.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/vita.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/vita.html">
     <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
     <meta name="twitter:card" content="summary">
     <script src="../js/i18n.js?v=1550120119"></script>
     <link rel="icon" href="../assets/vita/icon.svg?v=1" type="image/svg+xml">
-    <link rel="stylesheet" href="../css/arcade.css?v=1667956988">
+    <link rel="stylesheet" href="../css/arcade.css?v=1904423380">
     <link rel="stylesheet" href="../css/vita.css?v=1272020555">
     <script src="../js/vita.js?v=1493259704" defer></script>
 </head>
@@ -49,5 +52,57 @@
     <p class="ar-help" data-i18n="help">Tap or drag on the field to draw or erase cells. A live cell with 2 or 3 live neighbours survives; a dead cell with exactly 3 is born. The edges wrap around. Space starts and stops, S takes one step.</p>
     <div id="vb-lang" style="text-align:center;margin:10px 0"></div>
     </main>
+<section class="vb-guide" aria-labelledby="vbg-h">
+  <div class="g-en" lang="en">
+    <h2 id="vbg-h">How to play Game of Life</h2>
+    <p>The Game of Life is not a game with winners and losers. It is a "zero-player" game: you draw a starting pattern of living cells on a grid, press Start, and then watch the pattern evolve by itself, following a few very simple rules. Surprisingly, from those rules come shapes that move, repeat, grow and even build other shapes. It is more like a small experiment or a toy to play with than a contest. No account is needed.</p>
+    <h3>Rules</h3>
+    <ul>
+      <li>The board is a grid of 40 by 40 cells. Each cell is either alive or dead. The edges wrap around: a cell on the right edge is a neighbour of the cell on the left edge, and the same for the top and bottom.</li>
+      <li>Every cell has eight neighbours: the squares around it, including the diagonals. Each step of the game is a "generation", and all cells change at the same time.</li>
+      <li>A living cell with two or three living neighbours stays alive. With fewer, it dies of loneliness, and with more, it dies of overcrowding.</li>
+      <li>A dead cell with exactly three living neighbours comes to life.</li>
+      <li>Tap or drag on the field to draw cells or erase them. The counters show the generation number and how many cells are alive.</li>
+      <li>"Start" runs the game and turns into "Stop". "Step" advances a single generation, "Random" fills the board with a random scatter of cells, and "Clear" empties it.</li>
+      <li>The "Pattern" menu places a ready-made shape: a Glider, a Blinker, a Pulsar or a Gosper glider gun. The slider changes the speed. On a computer, the space bar starts and stops the game, and S takes one step.</li>
+    </ul>
+    <h3>Strategy tips</h3>
+    <ul>
+      <li>Begin with the ready-made patterns and watch what each does. The Blinker flips between two shapes, the Pulsar repeats a larger cycle, and the Glider walks across the board.</li>
+      <li>Use "Step" to study how a pattern changes one generation at a time. Slow motion is the best way to understand the rules.</li>
+      <li>Try small drawings first. A few cells are enough to see whether a pattern dies out, settles into a stable shape or keeps moving.</li>
+      <li>Experiment with collisions. Draw two gliders heading towards each other and see what happens: they may destroy each other, or make something new.</li>
+      <li>Remember that the edges wrap around. A glider that leaves the board on one side comes back from the opposite side, and may hit what you built.</li>
+      <li>Use "Random" and let it run for a while. Most random starts settle down into small, quiet groups of stable shapes with a few travelling ones.</li>
+    </ul>
+    <h3>Did you know?</h3>
+    <p>The Game of Life was invented by a British mathematician in the early 1970s and quickly became famous among people who love mathematics and computers. It is an example of a "cellular automaton", a system where simple local rules produce complex global behaviour. The gun that you can place here produces an endless stream of gliders, which proved that the game can grow without limit. It has even been shown that it is possible to build a computer inside the Game of Life, so in theory it can calculate anything that any computer can.</p>
+  </div>
+  <div class="g-it" lang="it">
+    <h2>Come si gioca a Gioco della vita</h2>
+    <p>Il Gioco della vita non è un gioco con vincitori e vinti. È un gioco "a zero giocatori": disegni su una griglia uno schema iniziale di cellule vive, premi Avvia e poi guardi lo schema evolversi da solo, seguendo poche regole semplicissime. Sorprendentemente, da quelle regole nascono forme che si muovono, si ripetono, crescono e perfino ne costruiscono altre. È più simile a un piccolo esperimento, o a un giocattolo con cui divertirsi, che a una gara. Non serve nessun account.</p>
+    <h3>Regole</h3>
+    <ul>
+      <li>La griglia è di 40 per 40 cellule. Ogni cellula è viva o morta. I bordi si "chiudono ad anello": una cellula sul bordo destro è vicina a quella sul bordo sinistro, e lo stesso vale per l'alto e il basso.</li>
+      <li>Ogni cellula ha otto vicine: le caselle intorno, diagonali comprese. Ogni passo del gioco è una "generazione" e tutte le cellule cambiano nello stesso momento.</li>
+      <li>Una cellula viva con due o tre vicine vive resta viva. Con meno vicine muore di solitudine, con più vicine muore di sovraffollamento.</li>
+      <li>Una cellula morta con esattamente tre vicine vive nasce.</li>
+      <li>Tocca o trascina sul campo per disegnare cellule o cancellarle. I contatori mostrano il numero della generazione e quante cellule sono vive.</li>
+      <li>"Avvia" fa partire il gioco e diventa "Ferma". "Passo" avanza di una sola generazione, "Casuale" riempie la griglia con cellule sparse a caso e "Svuota" la ripulisce.</li>
+      <li>Il menu "Schema" inserisce una forma già pronta: un Aliante, un Lampeggiante, un Pulsar o un Cannone di Gosper. Il cursore cambia la velocità. Sul computer la barra spaziatrice avvia e ferma il gioco e S fa un passo.</li>
+    </ul>
+    <h3>Consigli di strategia</h3>
+    <ul>
+      <li>Comincia dagli schemi pronti e osserva che cosa fa ciascuno. Il Lampeggiante passa da una forma all'altra, il Pulsar ripete un ciclo più grande e l'Aliante cammina sulla griglia.</li>
+      <li>Usa "Passo" per studiare come cambia uno schema una generazione alla volta. La moviola è il modo migliore per capire le regole.</li>
+      <li>Prova prima con disegni piccoli. Bastano poche cellule per vedere se uno schema si estingue, si stabilizza o continua a muoversi.</li>
+      <li>Sperimenta con le collisioni. Disegna due alianti uno contro l'altro e guarda cosa succede: possono distruggersi a vicenda o creare qualcosa di nuovo.</li>
+      <li>Ricorda che i bordi sono chiusi ad anello. Un aliante che esce da un lato rientra dal lato opposto e può colpire ciò che hai costruito.</li>
+      <li>Usa "Casuale" e lascia andare per un po'. La maggior parte delle partenze casuali si calma in piccoli gruppi tranquilli di forme stabili, con qualche forma viaggiatrice.</li>
+    </ul>
+    <h3>Lo sapevi?</h3>
+    <p>Il Gioco della vita è stato inventato da un matematico britannico all'inizio degli anni Settanta ed è diventato presto famoso tra chi ama la matematica e i computer. È un esempio di "automa cellulare", un sistema in cui semplici regole locali producono comportamenti globali complessi. Il cannone che puoi inserire qui produce un flusso infinito di alianti, e questo ha dimostrato che il gioco può crescere senza limiti. È stato perfino dimostrato che si può costruire un computer dentro il Gioco della vita, quindi in teoria può calcolare tutto ciò che può calcolare qualsiasi computer.</p>
+  </div>
+</section>
 </body>
 </html>

@@ -12,6 +12,9 @@
     <meta property="og:title" content="Snake — Talvera · vector-box">
     <meta property="og:description" content="Free Snake in your browser: eat, grow, do not touch the walls or yourself. Arrow keys, swipes or on-screen buttons. No account.">
     <meta property="og:url" content="https://talvera.site/pages/snake.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/snake.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/snake.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/snake.html">
     <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
     <meta name="twitter:card" content="summary">
     <script src="../js/i18n.js?v=1550120119"></script>
@@ -19,7 +22,7 @@
     <script src="../js/csrf.js?v=1507642355" defer></script>
     <script src="../js/arcade-scores.js?v=1111238841" defer></script>
     <link rel="icon" href="../assets/snake/icon.svg?v=1" type="image/svg+xml">
-    <link rel="stylesheet" href="../css/arcade.css?v=1667956988">
+    <link rel="stylesheet" href="../css/arcade.css?v=1904423380">
     <link rel="stylesheet" href="../css/snake.css?v=1514522393">
     <script src="../js/arcade-fx.js?v=1058792597" defer></script>
     <script src="../js/snake.js?v=1627395098" defer></script>
@@ -40,5 +43,59 @@
     <p class="ar-help" data-i18n="help">Arrow keys, W A S D, swipe on the field or use the buttons, P pauses. Every bit of food makes you grow and go faster. The game pauses if you switch tab.</p>
     <div id="vb-lang" style="text-align:center;margin:10px 0"></div>
     </main>
+<section class="vb-guide" aria-labelledby="vbg-h">
+  <div class="g-en" lang="en">
+    <h2 id="vbg-h">How to play Snake</h2>
+    <p>Snake is a classic arcade game. You steer a snake around a square field, eating the red food to grow longer. The longer you get, the less space you have to move, and the faster the snake travels. The game ends when you hit a wall or crash into your own body. It is a single-player game with no account, and it works with a keyboard, a swipe on the screen or the on-screen arrow buttons.</p>
+    <h3>Rules</h3>
+    <ul>
+      <li>The field is a grid of 16 by 16 squares. The snake starts in the middle, three squares long, moving to the right.</li>
+      <li>Press an arrow key, or W, A, S and D, to start and to steer. On a phone, swipe on the field, or use the four arrow buttons under it.</li>
+      <li>The snake moves on its own, one square at a time. You can only turn left or right relative to its direction: turning straight back into its neck is not allowed and is ignored.</li>
+      <li>Each piece of food you eat gives you one point and makes the snake one square longer. A new piece of food then appears on a free square.</li>
+      <li>The game gets faster with every point. It begins at a step every 150 milliseconds and speeds up a little each time, down to a step of 60 milliseconds after about two dozen pieces of food.</li>
+      <li>The game is over if the head touches a wall or any part of the body. The square where the tail is at that moment is free, because the tail moves away as the head arrives.</li>
+      <li>If the snake fills every square of the field, you win the game.</li>
+      <li>Press P, or the Pause button, to stop. The game also pauses by itself if you switch to another tab. "New" starts again, and your best score is saved on your device.</li>
+    </ul>
+    <h3>Strategy tips</h3>
+    <ul>
+      <li>Plan two moves ahead. Press the next turn a moment before you need it: the game remembers up to two quick turns, which makes tight corners much easier.</li>
+      <li>Stay away from the walls when you can. The centre of the field gives you more choices than an edge.</li>
+      <li>Move in long, regular patterns, such as sweeping rows like a lawn mower, when the snake is long. A tidy path leaves no gaps in which you can trap yourself.</li>
+      <li>Follow your own tail. The tail square is always safe, so circling close to it is a good way to survive when the field is almost full.</li>
+      <li>Do not chase food at any price. If grabbing it would leave you in a dead end, take a longer way and come back for it.</li>
+      <li>Once the snake gets fast, use the keyboard. A quick tap is more precise than a swipe, and the arrow keys and W, A, S, D both work.</li>
+    </ul>
+    <h3>Did you know?</h3>
+    <p>Snake is among the best-known video games ever made. Its idea of a growing line that must avoid itself goes back to early arcade games of the 1970s, and it became a worldwide habit when a version came pre-installed on mobile phones many years later. The rules are so simple that it is a favourite exercise for people who are learning to program, because it teaches the basics of a game loop, a grid and collision checks all at once.</p>
+  </div>
+  <div class="g-it" lang="it">
+    <h2>Come si gioca a Snake</h2>
+    <p>Snake è un classico gioco da sala giochi. Guidi un serpente in un campo quadrato, mangiando il cibo rosso per diventare più lungo. Più cresci, meno spazio hai per muoverti e più il serpente diventa veloce. La partita finisce quando urti un muro o il tuo stesso corpo. È un gioco per una sola persona, senza account, e si controlla con la tastiera, con uno scorrimento sullo schermo o con i tasti freccia a video.</p>
+    <h3>Regole</h3>
+    <ul>
+      <li>Il campo è una griglia di 16 per 16 caselle. Il serpente parte al centro, lungo tre caselle, e va verso destra.</li>
+      <li>Premi una freccia, oppure W, A, S e D, per partire e per sterzare. Sul telefono scorri il dito sul campo, oppure usa i quattro tasti freccia sotto di esso.</li>
+      <li>Il serpente avanza da solo, una casella alla volta. Puoi solo girare a sinistra o a destra rispetto alla sua direzione: tornare indietro sul collo non è permesso e viene ignorato.</li>
+      <li>Ogni pezzo di cibo che mangi vale un punto e allunga il serpente di una casella. Poi un nuovo cibo compare su una casella libera.</li>
+      <li>Il gioco accelera a ogni punto. Parte con un passo ogni 150 millisecondi e diventa un po' più veloce a ogni cibo, fino a un passo di 60 millisecondi dopo circa due dozzine di cibi.</li>
+      <li>La partita finisce se la testa tocca un muro o una qualsiasi parte del corpo. La casella dove si trova la coda in quel momento è libera, perché la coda si sposta mentre arriva la testa.</li>
+      <li>Se il serpente riempie tutte le caselle del campo, vinci la partita.</li>
+      <li>Premi P, o il pulsante Pausa, per fermarti. Il gioco va in pausa da solo anche se cambi scheda. "Nuova" ricomincia e il tuo record viene salvato sul dispositivo.</li>
+    </ul>
+    <h3>Consigli di strategia</h3>
+    <ul>
+      <li>Pianifica due mosse in anticipo. Premi la svolta successiva un attimo prima del momento giusto: il gioco ricorda fino a due svolte veloci, e così le curve strette diventano molto più facili.</li>
+      <li>Resta lontano dai muri quando puoi. Il centro del campo ti dà più scelte di un bordo.</li>
+      <li>Quando il serpente è lungo, muoviti con schemi lunghi e regolari, come righe parallele da tagliaerba. Un percorso ordinato non lascia buchi in cui puoi intrappolarti.</li>
+      <li>Segui la tua coda. La casella della coda è sempre sicura, quindi girarle vicino è un buon modo per sopravvivere quando il campo è quasi pieno.</li>
+      <li>Non inseguire il cibo a ogni costo. Se prenderlo ti lascerebbe in un vicolo cieco, fai un giro più lungo e torna dopo.</li>
+      <li>Quando il serpente diventa veloce, usa la tastiera. Un tocco rapido è più preciso di uno scorrimento, e funzionano sia le frecce sia W, A, S, D.</li>
+    </ul>
+    <h3>Lo sapevi?</h3>
+    <p>Snake è tra i videogiochi più famosi di sempre. L'idea di una linea che cresce e deve evitare se stessa risale ai primi giochi da sala degli anni Settanta, ed è diventata un'abitudine mondiale quando una versione è arrivata già installata sui telefoni cellulari, molti anni dopo. Le regole sono così semplici che è un esercizio preferito da chi impara a programmare, perché insegna insieme le basi di un ciclo di gioco, di una griglia e dei controlli di collisione.</p>
+  </div>
+</section>
 </body>
 </html>

@@ -12,12 +12,15 @@
     <meta property="og:title" content="Spot the bug — Talvera · vector-box">
     <meta property="og:description" content="Find the vulnerable line in a short piece of code: SQL injection, XSS, path traversal and more. 10 rounds, explanation and fix.">
     <meta property="og:url" content="https://talvera.site/pages/vuln.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/vuln.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/vuln.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/vuln.html">
     <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
     <link rel="canonical" href="https://talvera.site/pages/vuln.html">
     <meta name="twitter:card" content="summary">
     <script src="../js/i18n.js?v=1550120119"></script>
     <link rel="icon" href="../assets/vuln/icon.svg?v=1" type="image/svg+xml">
-    <link rel="stylesheet" href="../css/arcade.css?v=1667956988">
+    <link rel="stylesheet" href="../css/arcade.css?v=1904423380">
     <link rel="stylesheet" href="../css/vuln.css?v=1404622961">
     <script src="../js/arcade-fx.js?v=1058792597" defer></script>
     <script src="../js/csrf.js?v=1507642355" defer></script>
@@ -51,5 +54,55 @@
     <p class="ar-help" data-i18n="help">Each piece of code has ONE vulnerable line: click it. With the keyboard: Tab to the code, arrow keys up and down to move, Enter to choose. After the answer you get the name of the vulnerability, its OWASP category and the fixed line.</p>
     <div id="vb-lang" style="text-align:center;margin:10px 0"></div>
     </main>
+<section class="vb-guide" aria-labelledby="vbg-h">
+  <div class="g-en" lang="en">
+    <h2 id="vbg-h">How to play Spot the bug</h2>
+    <p>Spot the bug is a quiz for people who like code and security. In each round the game shows you a short piece of code, and exactly one of its lines contains a security vulnerability. Your job is to click that line. After you answer, the game explains what the problem was, how it is classified, and how the line should be written instead. It is a good way to train your eye for common mistakes. No account is needed, and nothing in the game runs your clicks as code: the code is only shown as text.</p>
+    <h3>Rules</h3>
+    <ul>
+      <li>A game has 10 rounds. In each one you get a snippet in a language such as PHP, JavaScript, Python, SQL, bash or an nginx configuration.</li>
+      <li>Read the code and click the line you think is vulnerable. Without a mouse, press Tab to reach the code, use the up and down arrow keys to move between the lines, and press Enter to choose.</li>
+      <li>A right answer gives you one point and adds one to your streak of correct answers. A wrong answer shows you the correct line and resets the streak to zero.</li>
+      <li>After each answer you see the name of the vulnerability, its OWASP category, a short explanation of why the line is dangerous, and the fixed line. Press "Next" when you have read it.</li>
+      <li>Choose a level with the buttons at the top. "Easy" uses the more common, more obvious mistakes. "Hard" uses subtler ones. "Mix" takes snippets from both. You can change level with "New game".</li>
+      <li>At the end you see your score out of 10 and your best streak. The best score of each level is saved on your device, and the same snippet does not come up twice in one game.</li>
+      <li>The server chooses the snippet and checks your answer, so the solution is not sent to the page before you click.</li>
+    </ul>
+    <h3>Strategy tips</h3>
+    <ul>
+      <li>Follow the data. Ask where each value comes from. If it comes from the user, such as a form field, a URL or a header, the dangerous line is usually the one where it is used without being checked.</li>
+      <li>Look at where the data goes. Building a database query by joining strings, placing text into a web page, building a file path or running a system command are the classic danger spots.</li>
+      <li>Learn the safe pattern for each danger. Prepared statements for databases, output escaping for pages, allow-lists for file names and arguments for commands are the usual remedies.</li>
+      <li>Do not trust a line just because it looks serious. Sometimes a line that reads like a safety check is the right one, and the real problem is a quiet line nearby.</li>
+      <li>Read the explanation even when you are right. The OWASP category helps you recognise the same weakness in a different language next time.</li>
+    </ul>
+    <h3>Did you know?</h3>
+    <p>OWASP is a well-known community that publishes free material about the security of web applications, including a list of the most common kinds of risk. Many of those risks, such as injection and broken access control, are caused by one small line of code written in a hurry. Code reviews, where a second person reads the changes, are one of the best ways to catch them, and this game is a short exercise in doing exactly that. The skills it trains apply to every language, because the same ideas appear again and again.</p>
+  </div>
+  <div class="g-it" lang="it">
+    <h2>Come si gioca a Trova la vulnerabilità</h2>
+    <p>Trova la vulnerabilità è un quiz per chi ama il codice e la sicurezza. In ogni round il gioco ti mostra un breve pezzo di codice, e una sola delle sue righe contiene una vulnerabilità. Il tuo compito è cliccare quella riga. Dopo la risposta il gioco spiega qual era il problema, come viene classificato e come andrebbe scritta la riga. È un buon modo per allenare l'occhio agli errori più comuni. Non serve nessun account e nulla nel gioco esegue il codice: viene solo mostrato come testo.</p>
+    <h3>Regole</h3>
+    <ul>
+      <li>Una partita ha 10 round. In ognuno ricevi un frammento in un linguaggio come PHP, JavaScript, Python, SQL, bash o una configurazione nginx.</li>
+      <li>Leggi il codice e clicca la riga che pensi sia vulnerabile. Senza mouse, premi Tab per arrivare al codice, usa le frecce su e giù per spostarti tra le righe e premi Invio per scegliere.</li>
+      <li>Una risposta giusta dà un punto e aumenta di uno la tua serie di risposte corrette. Una risposta sbagliata mostra la riga giusta e azzera la serie.</li>
+      <li>Dopo ogni risposta vedi il nome della vulnerabilità, la sua categoria OWASP, una breve spiegazione del perché la riga è pericolosa e la riga corretta. Premi "Avanti" quando hai letto.</li>
+      <li>Scegli un livello con i pulsanti in alto. "Facile" usa gli errori più comuni e più evidenti. "Difficile" usa quelli più sottili. "Mix" prende frammenti da entrambi. Puoi cambiare livello con "Nuova partita".</li>
+      <li>Alla fine vedi il punteggio su 10 e la serie migliore. Il record di ogni livello viene salvato sul tuo dispositivo e lo stesso frammento non compare due volte nella stessa partita.</li>
+      <li>È il server a scegliere il frammento e a controllare la risposta, quindi la soluzione non viene mandata alla pagina prima del tuo clic.</li>
+    </ul>
+    <h3>Consigli di strategia</h3>
+    <ul>
+      <li>Segui i dati. Chiediti da dove viene ogni valore. Se arriva dall'utente, per esempio da un campo di modulo, da un indirizzo o da un'intestazione, la riga pericolosa è di solito quella in cui viene usato senza essere controllato.</li>
+      <li>Guarda dove vanno i dati. Costruire una query unendo stringhe, inserire testo in una pagina web, comporre un percorso di file o eseguire un comando di sistema sono i punti pericolosi classici.</li>
+      <li>Impara il rimedio sicuro per ogni pericolo. Query preparate per i database, escape dell'output per le pagine, elenchi di valori ammessi per i nomi di file e argomenti separati per i comandi sono le soluzioni più comuni.</li>
+      <li>Non fidarti di una riga solo perché sembra seria. A volte una riga che pare un controllo di sicurezza è quella giusta e il vero problema è una riga discreta lì vicino.</li>
+      <li>Leggi la spiegazione anche quando hai indovinato. La categoria OWASP ti aiuta a riconoscere la stessa debolezza in un altro linguaggio la prossima volta.</li>
+    </ul>
+    <h3>Lo sapevi?</h3>
+    <p>OWASP è una nota comunità che pubblica materiale gratuito sulla sicurezza delle applicazioni web, compreso un elenco dei tipi di rischio più comuni. Molti di questi rischi, come le iniezioni e il controllo degli accessi fatto male, nascono da una piccola riga di codice scritta di fretta. Le revisioni del codice, in cui una seconda persona legge le modifiche, sono uno dei modi migliori per scoprirli, e questo gioco è un breve esercizio proprio di questo. Le abilità che allena valgono per ogni linguaggio, perché le stesse idee tornano continuamente.</p>
+  </div>
+</section>
 </body>
 </html>
