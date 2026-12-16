@@ -25,6 +25,7 @@ if (!in_array($reqPath, ['/', '/index.php', null, false, ''], true)) {
     exit;
 }
 require_once __DIR__ . '/includes/head.php';
+require_once __DIR__ . '/includes/articoli.php';
 require_once __DIR__ . '/api/database.php';
 require_once __DIR__ . '/includes/home-access.php';
 
@@ -195,7 +196,12 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — giochi, appunti di classe e 
                 <li><?= $lang === 'it'
                     ? '<strong>Desktop cyberpunk</strong>: un finto sistema operativo nel browser con terminale, chat e finestre da spostare, più il dizionario dei dialetti e la mail temporanea.'
                     : '<strong>Cyberpunk desktop</strong>: a pretend operating system in your browser with a terminal, chat and movable windows, plus the dialect dictionary and temporary mail.' ?></li>
-            </ul>
+            <?php if (!ARTICLES_DRAFT): ?>
+                <li><?= $lang === 'it'
+                    ? '<strong>Articoli</strong>: guide scritte da me su come gira il sito, la Wikipedia offline, i giochi da festa, gli strumenti e gli appunti di classe.'
+                    : '<strong>Articles</strong>: guides I wrote on how the site runs, the offline Wikipedia, party games, the tools and class notes.' ?> <a href="pages/articoli.php"><?= $lang === 'it' ? 'Leggi' : 'Read' ?></a></li>
+<?php endif; ?>
+</ul>
         </section>
     </main>
 
@@ -206,6 +212,7 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — giochi, appunti di classe e 
         <a href="pages/contatti.php"><?= $lang === 'it' ? 'Contatti' : 'Contact' ?></a>
         <a href="pages/sicurezza.php"><?= $lang === 'it' ? 'Sicurezza' : 'Security' ?></a>
         <a href="pages/cofano.php"><?= $lang === 'it' ? 'Sotto il cofano' : 'Under the hood' ?></a>
+        <?= articlesLinks('pages/', $lang) ?>
         <a href="https://github.com/G1anPietro/vector-box" rel="noopener"><?= $lang === 'it' ? 'Codice sorgente' : 'Source code' ?></a>
     </footer>
 </body>

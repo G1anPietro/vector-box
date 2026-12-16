@@ -1,0 +1,9 @@
+/* public/css/articoli.css — the articles section (pages/articoli.php, pages/articolo.php). Base look comes from giochi.css. */
+.doc .draft-note { padding: 10px 14px; border: 1px solid #6b5a2e; border-radius: 10px; background: #231d10; color: var(--text); }
+.doc .art-list { list-style: none; padding: 0; }
+.doc .art-list li { margin-top: 18px; padding: 14px 16px; border: 1px solid var(--plank); border-radius: 10px; background: #14121a; }
+.doc .art-list a { font-weight: 700; font-size: 19px; }
+.doc .art-list p { margin: 6px 0 0; }
+.doc pre { overflow-x: auto; padding: 12px 14px; border-radius: 8px; background: #14121a; border: 1px solid var(--plank); font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.doc code { font-size: 0.95em; }
+.doc .art-nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 34px; }

@@ -66,6 +66,12 @@ $pages = [
 ];
 // one page per tool (pages/strumenti.php?tool=<id>); keep in step with $TOOLS there (tests/strumenti.test.js checks it)
 foreach (['encoder', 'password', 'crack', 'jwt', 'qr', 'json', 'diff', 'regex', 'basi', 'tempo', 'colori', 'unita', 'cron', 'nginx', 'dominio', 'mailheader', 'viaggio', 'comandi', 'biglietto', 'battitura', 'segreto'] as $t) $pages[] = ['/pages/strumenti.php?tool=' . $t, 'monthly', '0.5'];
+// articles: only once ARTICLES_DRAFT is false (includes/articoli.php)
+require_once __DIR__ . '/includes/articoli.php';
+if (!ARTICLES_DRAFT) {
+    $pages[] = ['/pages/articoli.php', 'monthly', '0.6'];
+    foreach (array_keys(articlesList()) as $slug) $pages[] = ['/pages/articolo.php?slug=' . $slug, 'monthly', '0.6'];
+}
 $root = __DIR__;
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";

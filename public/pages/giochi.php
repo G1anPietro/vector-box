@@ -4,6 +4,7 @@
 define('VB_ADS_PAGE', true);
 require_once __DIR__ . '/../includes/head.php';
 require_once __DIR__ . '/../includes/ads.php';
+require_once __DIR__ . '/../includes/articoli.php';
 
 $lang = pageLang();
 $T = fn(array $s) => htmlspecialchars($s[$lang] ?? $s['it']);
@@ -505,6 +506,7 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
         <?php if (donationsOn()): ?><a href="dona.php">☕ <?= $lang === 'it' ? 'Offrimi un caffè' : 'Buy me a coffee' ?></a><?php endif; ?>
         <a href="ads.php"><?= $lang === 'it' ? 'Supporta vector-box' : 'Support vector-box' ?></a>
         <a href="progetto.php"><?= $lang === 'it' ? 'Il progetto' : 'About the project' ?></a>
+        <?= articlesLinks('', $lang) ?>
         <a href="privacy.php">Privacy</a>
         <a href="sicurezza.php"><?= $lang === 'it' ? 'Sicurezza' : 'Security' ?></a>
         <?= adsCookieLink($lang) ?>
