@@ -45,12 +45,12 @@ test('running it again the same day changes nothing; --force rewrites without du
     const before = site.db('SELECT COUNT(*) AS n FROM class_items WHERE class_id = ?', [demoId])[0].n;
     run('--force');
     assert.equal(site.db('SELECT COUNT(*) AS n FROM class_items WHERE class_id = ?', [demoId])[0].n, before);
-    assert.equal(site.db('SELECT COUNT(*) AS n FROM school_classes WHERE is_demo = 1')[0].n, 1);
+    assert.equal(site.db('SELECT COUNT(*) AS n FROM school_classes WHERE is_demo = 1')[0].n, 2);
     assert.equal(site.db("SELECT COUNT(*) AS n FROM accounts WHERE username LIKE 'demo_%'")[0].n, 5);
 });
 
 test('a new user is offered the example class and can read all of it', async () => {
-    const mine = (await anna.get('/api/classi.php?action=mine')).json;
+    const mine = (await anna.get('/api/classi.php?action=mine&lang=it')).json;
     assert.deepEqual(mine.classes, [], 'it is not in the list of her own classes');
     assert.equal(mine.demo.id, demoId);
     const cls = (await anna.get(`/api/classi.php?action=class&id=${demoId}`)).json.class;
@@ -100,7 +100,7 @@ test('a quiz of the example class is judged by the server but nothing is saved',
 test('a visitor with no account sees the example class (read-only) and nothing else', async () => {
     const guest = new Client(site);
     await guest.init();
-    const mine = (await guest.get('/api/classi.php?action=mine')).json;
+    const mine = (await guest.get('/api/classi.php?action=mine&lang=it')).json;
     assert.equal(mine.guest, true);
     assert.deepEqual(mine.classes, []);
     assert.equal(mine.demo.id, demoId);
@@ -131,11 +131,23 @@ test('the worker writes the example class by itself (DEMO_CLASS, on by default) 
     const on = await startSite({ DEMO_CLASS: 'true' });
     try {
         execFileSync('php', [path.join(on.root, 'bin/appunti-ai.php'), '--bells-only'], { encoding: 'utf8' });
-        assert.equal(on.db('SELECT COUNT(*) AS n FROM school_classes WHERE is_demo = 1')[0].n, 1);
+        assert.equal(on.db('SELECT COUNT(*) AS n FROM school_classes WHERE is_demo = 1')[0].n, 2);
     } finally { await on.stop(); }
     const off = await startSite();      // the test helper turns it off
     try {
         execFileSync('php', [path.join(off.root, 'bin/appunti-ai.php'), '--bells-only'], { encoding: 'utf8' });
         assert.equal(off.db('SELECT COUNT(*) AS n FROM school_classes WHERE is_demo = 1')[0].n, 0);
     } finally { await off.stop(); }
+});
+
+test('the example class also exists in English, with English texts and the visitor language picks it', async () => {
+    const rows = site.db('SELECT id, name, settings FROM school_classes WHERE is_demo = 1 ORDER BY id');
+    assert.equal(rows.length, 2);
+    const en = rows.find((r) => r.settings.includes('"demo_lang":"en"'));
+    assert.equal(en.name, '5th A');
+    assert.ok(site.db('SELECT COUNT(*) AS n FROM class_docs WHERE class_id = ?', [en.id])[0].n >= 15);
+    assert.ok(site.db('SELECT name FROM class_subjects WHERE class_id = ?', [en.id]).some((s) => s.name === 'History'));
+    const pick = async (lang) => (await anna.get('/api/classi.php?action=mine&lang=' + lang)).json.demo.name;
+    assert.equal(await pick('en'), '5th A');
+    assert.equal(await pick('it'), '5ª A');
 });

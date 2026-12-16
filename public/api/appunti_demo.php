@@ -6,6 +6,7 @@
 // dates every day, so the "coming tests" are always in the future. Nothing here talks to the AI: the documents are written by hand.
 require_once __DIR__ . '/appunti_lib.php';
 require_once __DIR__ . '/classifica_lib.php';
+require_once __DIR__ . '/appunti_demo_en.php';
 
 const DEMO_CLASS_NAME = '5ª A';
 const DEMO_SCHOOL = 'Istituto di esempio (dati finti)';
@@ -33,8 +34,55 @@ function demoTimetable(): array {
     return [array_map(fn($b) => ['start' => $b[0], 'end' => $b[1]], $bells), $slots];
 }
 
+/** The small texts of the example class in one language ('it' or 'en'); the subjects stay keyed by their Italian name in the code. */
+function demoStrings(string $lang): array {
+    if ($lang !== 'en') return [
+        'name' => DEMO_CLASS_NAME, 'school' => DEMO_SCHOOL, 'note' => 'Classe di esempio', 'role' => 'Segretario', 'subjects' => [],
+        'lesson' => '%s — lezione del %s', 'questions' => '%s — domande del %s', 'schema' => '%s — schema del %s', 'ev' => '%s — %s (verifica del %s)',
+        'docs' => ['completo' => 'Dispensa completa', 'riassunto' => 'Riassunto', 'scheda' => 'Scheda lampo', 'preparazione' => 'Come prepararsi', 'quiz' => 'Quiz', 'schema' => 'Schema'],
+        'events' => [
+            ['Matematica', 'verifica', -3, 'Verifica sugli integrali', 'Integrali indefiniti, primitive, integrazione per scomposizione'],
+            ['Informatica', 'verifica', 5, 'Verifica di SQL', 'Modello relazionale, SELECT, JOIN, GROUP BY, normalizzazione'],
+            ['Storia', 'verifica', 9, 'Verifica: la Grande Guerra', 'Cause, alleanze, guerra di trincea, intervento italiano, Versailles'],
+            ['Italiano', 'interrogazione', 12, 'Interrogazione su Pirandello', 'Umorismo, Il fu Mattia Pascal'],
+            ['Inglese', 'verifica', 16, 'Test di grammatica', 'Present perfect, past simple'],
+        ],
+        'homework' => [['Informatica', 2, 'Esercizi 12-15 di pag. 187 (JOIN tra tre tabelle)'], ['Storia', 3, 'Leggere il capitolo 14 e fare lo schema delle cause della guerra'], ['Inglese', 1, 'Workbook p. 63, esercizi 1-4 (present perfect)'], ['Matematica', 4, 'Esercizi sugli integrali, foglio 7']],
+        'off' => 'Assemblea di istituto',
+        'board' => [['Benvenuto nella classe di esempio', "Questa classe è inventata: serve a far vedere cosa fanno gli Appunti. Puoi guardare l'orario, il calendario, il materiale, i documenti di studio, i quiz e la classifica, ma non modificare nulla.\nPer usarli con la tua classe, entra con il codice d'invito del rappresentante."], ['Gita a Milano: autorizzazione', "Consegnare l'autorizzazione firmata entro venerdì al rappresentante."]],
+        'log' => [['Orario salvato', ''], ['Ruolo assegnato', 'Segretario a Marco B.'], ['Argomento creato', 'Database relazionali e SQL']],
+        'gym' => 'Palestra',
+    ];
+    return [
+        'name' => '5th A', 'school' => 'Example school (made-up data)', 'note' => 'Example class', 'role' => 'Secretary',
+        'subjects' => ['Italiano' => 'Italian', 'Storia' => 'History', 'Inglese' => 'English', 'Matematica' => 'Maths', 'Informatica' => 'Computer science',
+                       'Fisica' => 'Physics', 'Filosofia' => 'Philosophy', 'Scienze motorie' => 'PE'],
+        'lesson' => '%s — lesson of %s', 'questions' => '%s — questions of %s', 'schema' => '%s — diagram of %s', 'ev' => '%s — %s (test of %s)',
+        'docs' => ['completo' => 'Full handout', 'riassunto' => 'Summary', 'scheda' => 'Flash card', 'preparazione' => 'How to prepare', 'quiz' => 'Quiz', 'schema' => 'Diagram'],
+        'events' => [
+            ['Matematica', 'verifica', -3, 'Integrals test', 'Indefinite integrals, antiderivatives, integration by decomposition'],
+            ['Informatica', 'verifica', 5, 'SQL test', 'Relational model, SELECT, JOIN, GROUP BY, normalisation'],
+            ['Storia', 'verifica', 9, 'Test: the Great War', 'Causes, alliances, trench warfare, Italy joins the war, Versailles'],
+            ['Italiano', 'interrogazione', 12, 'Oral exam on Pirandello', 'Humour, The Late Mattia Pascal'],
+            ['Inglese', 'verifica', 16, 'Grammar test', 'Present perfect, past simple'],
+        ],
+        'homework' => [['Informatica', 2, 'Exercises 12-15 on p. 187 (JOIN of three tables)'], ['Storia', 3, 'Read chapter 14 and draw a diagram of the causes of the war'], ['Inglese', 1, 'Workbook p. 63, exercises 1-4 (present perfect)'], ['Matematica', 4, 'Integrals exercises, worksheet 7']],
+        'off' => 'School assembly',
+        'board' => [['Welcome to the example class', "This class is made up: it shows what Class notes does. You can look at the timetable, the calendar, the material, the study documents, the quizzes and the scoreboard, but not change anything.\nTo use them with your own class, join with the invite code from your class representative."], ['Trip to Milan: permission slip', 'Hand in the signed permission slip to the class representative by Friday.']],
+        'log' => [['Timetable saved', ''], ['Role assigned', 'Secretary to Marco B.'], ['Topic created', 'Relational databases and SQL']],
+        'gym' => 'Gym',
+    ];
+}
+
+/** The example class of a language (null if not written yet). The English one is marked in its settings; the Italian one is the other. */
+function demoClassRow(PDO $db, string $lang): ?array {
+    $r = $db->query("SELECT * FROM school_classes WHERE is_demo = 1 AND settings " . ($lang === 'en' ? '' : 'NOT ') . "LIKE '%\"demo_lang\":\"en\"%' ORDER BY id LIMIT 1")->fetch();
+    return $r ?: null;
+}
+
 /** The invented material: topics, notes, documents. Dates are offsets from today, resolved by demoEnsure(). */
-function demoContent(): array {
+function demoContent(string $lang = 'it'): array {
+    if ($lang === 'en') return demoContentEn();
     $quizSql = ['questions' => [
         ['topic' => 'Modello relazionale', 'question' => 'Che cosa identifica in modo univoco una riga di una tabella?', 'options' => ['La chiave esterna', 'La chiave primaria', 'Il nome della tabella', 'L\'indice di colonna'], 'answer' => 1, 'explanation' => 'La chiave primaria è un attributo (o un insieme) che non si ripete e non può essere NULL.', 'prof' => true],
         ['topic' => 'Modello relazionale', 'question' => 'A che cosa serve una chiave esterna?', 'options' => ['A ordinare i risultati', 'A collegare una tabella a un\'altra', 'A cifrare i dati', 'A eliminare i duplicati'], 'answer' => 1, 'explanation' => 'Una chiave esterna fa riferimento alla chiave primaria di un\'altra tabella e garantisce l\'integrità referenziale.'],
@@ -174,9 +222,19 @@ function demoContent(): array {
 
 /** Writes the example class when missing, and rewrites its dates once a day. Returns true when it wrote something. */
 function demoEnsure(PDO $db, bool $force = false): bool {
-    $class = $db->query('SELECT * FROM school_classes WHERE is_demo = 1 LIMIT 1')->fetch();
+    $a = demoEnsureLang($db, $force, 'it');
+    $b = demoEnsureLang($db, $force, 'en');
+    return $a || $b;
+}
+
+function demoEnsureLang(PDO $db, bool $force, string $lang): bool {
+    $L = demoStrings($lang);
+    $M = fn(string $it) => $L['subjects'][$it] ?? $it;   // subject name in this language
+    $settings = $lang === 'en' ? '{"demo_lang":"en"}' : '{}';
+    $class = demoClassRow($db, $lang);
+    $seedKey = $lang === 'en' ? 'demo_seed_day_en' : 'demo_seed_day';
     $today = $class ? classToday($class) : (new DateTimeImmutable('now', new DateTimeZone('Europe/Rome')))->format('Y-m-d');
-    if ($class && !$force && appSetting($db, 'demo_seed_day', '') === $today) return false;
+    if ($class && !$force && appSetting($db, $seedKey, '') === $today) return false;
 
     $now = time();
     $db->exec('BEGIN IMMEDIATE');
@@ -189,9 +247,9 @@ function demoEnsure(PDO $db, bool $force = false): bool {
 
         if (!$class) {
             $db->prepare("INSERT INTO school_classes (name, school, status, manager_id, invite_code, request_note, timezone, created_at, decided_at, is_demo)
-                          VALUES (:n, :s, 'active', :m, NULL, 'Classe di esempio', 'Europe/Rome', :t, :t, 1)")
-               ->execute([':n' => DEMO_CLASS_NAME, ':s' => DEMO_SCHOOL, ':m' => $ids[0], ':t' => $now]);
-            $class = $db->query('SELECT * FROM school_classes WHERE is_demo = 1 LIMIT 1')->fetch();
+                          VALUES (:n, :s, 'active', :m, NULL, :note, 'Europe/Rome', :t, :t, 1)")
+               ->execute([':n' => $L['name'], ':s' => $L['school'], ':m' => $ids[0], ':note' => $L['note'], ':t' => $now]);
+            $class = demoClassRow($db, $lang) ?? $db->query('SELECT * FROM school_classes WHERE is_demo = 1 ORDER BY id DESC LIMIT 1')->fetch();
         }
         $cid = (int)$class['id'];
         $today = classToday($class);
@@ -199,16 +257,16 @@ function demoEnsure(PDO $db, bool $force = false): bool {
                   'class_roles', 'class_topics', 'class_homework', 'class_days_off', 'class_turns', 'class_board', 'quiz_answers', 'score_events', 'class_log'] as $table) {
             $db->prepare("DELETE FROM $table WHERE class_id = :c")->execute([':c' => $cid]);
         }
-        $db->prepare('UPDATE school_classes SET manager_id = :m, name = :n, school = :s, status = \'active\', invite_code = NULL, settings = \'{}\' WHERE id = :c')
-           ->execute([':m' => $ids[0], ':n' => DEMO_CLASS_NAME, ':s' => DEMO_SCHOOL, ':c' => $cid]);
+        $db->prepare('UPDATE school_classes SET manager_id = :m, name = :n, school = :s, status = \'active\', invite_code = NULL, settings = :set WHERE id = :c')
+           ->execute([':m' => $ids[0], ':n' => $L['name'], ':s' => $L['school'], ':set' => $settings, ':c' => $cid]);
         $db->prepare("DELETE FROM notifications WHERE user_id IN (" . implode(',', $ids) . ')')->execute();
 
         $day = fn(int $off) => (new DateTimeImmutable($today))->modify(($off >= 0 ? '+' : '') . $off . ' days')->format('Y-m-d');
-        $content = demoContent();
+        $content = demoContent($lang);
 
         // members (the first one is the representative) and a role
         $role = $db->prepare('INSERT INTO class_roles (class_id, name, color, perms, created_at) VALUES (:c, :n, :col, :p, :t)');
-        $role->execute([':c' => $cid, ':n' => 'Segretario', ':col' => '#5b8def', ':p' => json_encode(['material', 'calendar', 'homework', 'board']), ':t' => $now]);
+        $role->execute([':c' => $cid, ':n' => $L['role'], ':col' => '#5b8def', ':p' => json_encode(['material', 'calendar', 'homework', 'board']), ':t' => $now]);
         $roleId = (int)$db->lastInsertId();
         $mem = $db->prepare('INSERT INTO class_members (class_id, user_id, joined_at, display_name, role_id) VALUES (:c, :u, :t, :d, :r)');
         $names = array_values(DEMO_USERS);
@@ -216,10 +274,14 @@ function demoEnsure(PDO $db, bool $force = false): bool {
 
         // timetable
         [$bells, $slots] = demoTimetable();
+        foreach ($slots as &$sl) if (($sl['room'] ?? '') === 'Palestra') $sl['room'] = $L['gym'];
+        unset($sl);
         $periods = classParsePeriods($bells);
         $parsed = classParseSlots($slots, $periods);
         if (is_string($periods) || is_string($parsed)) throw new RuntimeException('demo timetable: ' . (is_string($periods) ? $periods : $parsed));
-        $subj = classEnsureSubjects($db, $cid, array_column($parsed, 'subject'));
+        $ensured = classEnsureSubjects($db, $cid, array_map($M, array_column($parsed, 'subject')));
+        $subj = [];
+        foreach (array_column($parsed, 'subject') as $it) $subj[$it] = $ensured[$M($it)];
         $stored = array_map(fn($s) => ['day' => $s['day'], 'period' => $s['period'], 'subject_id' => $subj[$s['subject']], 'label' => $s['label'], 'room' => $s['room']], $parsed);
         $db->prepare('UPDATE school_classes SET periods = :p WHERE id = :id')->execute([':p' => json_encode($periods), ':id' => $cid]);
         $db->prepare('INSERT INTO class_timetables (class_id, valid_from, slots, created_at) VALUES (:c, :f, :s, :t)')
@@ -271,45 +333,40 @@ function demoEnsure(PDO $db, bool $force = false): bool {
                 if (!$date) continue;
                 $fmt = (new DateTimeImmutable($date))->format('d/m/Y');
                 $sid = $subj[$subject];
-                $addDoc("lezione:$sid:$date", $subject, 'lezione', $date, null, "$subject — lezione del $fmt", $md);
-                if ($domande) $addDoc("domande:$sid:$date", $subject, 'domande', $date, null, "$subject — domande del $fmt", json_encode($domande, JSON_UNESCAPED_UNICODE));
-                if ($schema) $addDoc("schema:$sid:$date", $subject, 'schema', $date, null, "$subject — schema del $fmt", json_encode($schema, JSON_UNESCAPED_UNICODE));
+                $addDoc("lezione:$sid:$date", $subject, 'lezione', $date, null, sprintf($L['lesson'], $M($subject), $fmt), $md);
+                if ($domande) $addDoc("domande:$sid:$date", $subject, 'domande', $date, null, sprintf($L['questions'], $M($subject), $fmt), json_encode($domande, JSON_UNESCAPED_UNICODE));
+                if ($schema) $addDoc("schema:$sid:$date", $subject, 'schema', $date, null, sprintf($L['schema'], $M($subject), $fmt), json_encode($schema, JSON_UNESCAPED_UNICODE));
             }
         }
 
         // the calendar: a test already done, and coming ones with their study documents
         $evIns = $db->prepare('INSERT INTO class_events (class_id, subject_id, kind, event_date, title, topics, author_id, created_at, updated_at) VALUES (:c, :s, :k, :d, :ti, :tp, :a, :t, :t)');
-        $events = [
-            ['Matematica', 'verifica', -3, 'Verifica sugli integrali', 'Integrali indefiniti, primitive, integrazione per scomposizione'],
-            ['Informatica', 'verifica', 5, 'Verifica di SQL', 'Modello relazionale, SELECT, JOIN, GROUP BY, normalizzazione'],
-            ['Storia', 'verifica', 9, 'Verifica: la Grande Guerra', 'Cause, alleanze, guerra di trincea, intervento italiano, Versailles'],
-            ['Italiano', 'interrogazione', 12, 'Interrogazione su Pirandello', 'Umorismo, Il fu Mattia Pascal'],
-            ['Inglese', 'verifica', 16, 'Test di grammatica', 'Present perfect, past simple'],
-        ];
+        $events = $L['events'];
         $eventId = [];
         foreach ($events as [$subject, $kind, $off, $title, $topics]) {
             $evIns->execute([':c' => $cid, ':s' => $subj[$subject], ':k' => $kind, ':d' => $day($off), ':ti' => $title, ':tp' => $topics, ':a' => $ids[1], ':t' => $now]);
             $eventId[$subject] = (int)$db->lastInsertId();
         }
-        $docTitles = ['completo' => 'Dispensa completa', 'riassunto' => 'Riassunto', 'scheda' => 'Scheda lampo', 'preparazione' => 'Come prepararsi', 'quiz' => 'Quiz', 'schema' => 'Schema'];
+        $docTitles = $L['docs'];
         foreach (['Informatica', 'Storia'] as $subject) {
             $eid = $eventId[$subject];
             $when = (new DateTimeImmutable($day($subject === 'Informatica' ? 5 : 9)))->format('d/m');
-            foreach ($content['event_docs'][$subject] ?? [] as $kind => $text) $addDoc("evento:$eid:$kind", $subject, $kind, null, $eid, "$subject — {$docTitles[$kind]} (verifica del $when)", $text);
-            if (isset($content['event_quiz'][$subject])) $addDoc("evento:$eid:quiz", $subject, 'quiz', null, $eid, "$subject — {$docTitles['quiz']} (verifica del $when)", json_encode($content['event_quiz'][$subject], JSON_UNESCAPED_UNICODE));
-            if (isset($content['event_schema'][$subject])) $addDoc("evento:$eid:schema", $subject, 'schema', null, $eid, "$subject — {$docTitles['schema']} (verifica del $when)", json_encode($content['event_schema'][$subject], JSON_UNESCAPED_UNICODE));
+            foreach ($content['event_docs'][$subject] ?? [] as $kind => $text) $addDoc("evento:$eid:$kind", $subject, $kind, null, $eid, sprintf($L['ev'], $M($subject), $docTitles[$kind], $when), $text);
+            if (isset($content['event_quiz'][$subject])) $addDoc("evento:$eid:quiz", $subject, 'quiz', null, $eid, sprintf($L['ev'], $M($subject), $docTitles['quiz'], $when), json_encode($content['event_quiz'][$subject], JSON_UNESCAPED_UNICODE));
+            if (isset($content['event_schema'][$subject])) $addDoc("evento:$eid:schema", $subject, 'schema', null, $eid, sprintf($L['ev'], $M($subject), $docTitles['schema'], $when), json_encode($content['event_schema'][$subject], JSON_UNESCAPED_UNICODE));
         }
 
         // homework, a day without lessons, announcements
         $hw = $db->prepare('INSERT INTO class_homework (class_id, subject_id, due_date, body, author_id, created_at, updated_at) VALUES (:c, :s, :d, :b, :a, :t, :t)');
-        foreach ([['Informatica', 2, 'Esercizi 12-15 di pag. 187 (JOIN tra tre tabelle)'], ['Storia', 3, 'Leggere il capitolo 14 e fare lo schema delle cause della guerra'], ['Inglese', 1, 'Workbook p. 63, esercizi 1-4 (present perfect)'], ['Matematica', 4, 'Esercizi sugli integrali, foglio 7']] as [$subject, $off, $body]) {
+        foreach ($L['homework'] as [$subject, $off, $body]) {
             $hw->execute([':c' => $cid, ':s' => $subj[$subject], ':d' => $day($off), ':b' => $body, ':a' => $ids[1], ':t' => $now]);
         }
         $db->prepare('INSERT INTO class_days_off (class_id, date_from, date_to, period, reason, author_id, created_at) VALUES (:c, :f, :f, NULL, :r, :a, :t)')
-           ->execute([':c' => $cid, ':f' => $day(6), ':r' => 'Assemblea di istituto', ':a' => $ids[1], ':t' => $now]);
+           ->execute([':c' => $cid, ':f' => $day(6), ':r' => $L['off'], ':a' => $ids[1], ':t' => $now]);
         $bb = $db->prepare("INSERT INTO class_board (class_id, kind, title, body, status, pinned, author_id, created_at) VALUES (:c, 'annuncio', :ti, :b, 'open', :p, :a, :t)");
-        $bb->execute([':c' => $cid, ':ti' => 'Benvenuto nella classe di esempio', ':b' => "Questa classe è inventata: serve a far vedere cosa fanno gli Appunti. Puoi guardare l'orario, il calendario, il materiale, i documenti di studio, i quiz e la classifica, ma non modificare nulla.\nPer usarli con la tua classe, entra con il codice d'invito del rappresentante.", ':p' => 1, ':a' => $ids[0], ':t' => $now]);
-        $bb->execute([':c' => $cid, ':ti' => 'Gita a Milano: autorizzazione', ':b' => 'Consegnare l\'autorizzazione firmata entro venerdì al rappresentante.', ':p' => 0, ':a' => $ids[1], ':t' => $now - 3600 * 5]);
+        foreach ($L['board'] as $n => [$ti, $body]) {
+            $bb->execute([':c' => $cid, ':ti' => $ti, ':b' => $body, ':p' => $n === 0 ? 1 : 0, ':a' => $ids[$n === 0 ? 0 : 1], ':t' => $n === 0 ? $now : $now - 3600 * 5]);
+        }
 
         // scores of the last weeks (the scoreboard)
         $sc = $db->prepare("INSERT INTO score_events (class_id, user_id, kind, points, ref, created_at) VALUES (:c, :u, :k, :p, :r, :t)");
@@ -319,10 +376,10 @@ function demoEnsure(PDO $db, bool $force = false): bool {
             for ($n = 0; $n < $rev; $n++) $sc->execute([':c' => $cid, ':u' => $ids[$i], ':k' => 'review', ':p' => SCORE_REVIEW, ':r' => "demo:r:$n", ':t' => $now - 86400 * (1 + $n % 9)]);
         }
         $log = $db->prepare('INSERT INTO class_log (class_id, user_id, action, detail, created_at) VALUES (:c, :u, :a, :d, :t)');
-        foreach ([['Orario salvato', '', 40], ['Ruolo assegnato', 'Segretario a Marco B.', 39], ['Argomento creato', 'Database relazionali e SQL', 22]] as [$a, $d, $daysAgo]) {
+        foreach (array_map(null, $L['log'], [40, 39, 22]) as [[$a, $d], $daysAgo]) {
             $log->execute([':c' => $cid, ':u' => $ids[0], ':a' => $a, ':d' => $d, ':t' => $now - 86400 * $daysAgo]);
         }
-        appSettingSet($db, 'demo_seed_day', $today);
+        appSettingSet($db, $seedKey, $today);
         $db->exec('COMMIT');
         return true;
     } catch (Throwable $e) {

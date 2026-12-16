@@ -100,7 +100,9 @@ try {
             $classes = array_map(fn($c) => classSummaryRow($c, $me), array_filter($st->fetchAll(), fn($c) => (int)$c['is_demo'] === 0));
             $classes = array_values($classes);
             // The example class is offered to everybody apart from the real ones (see the page: a button, or the last option of the list)
-            $demo = $db->query("SELECT * FROM school_classes WHERE is_demo = 1 AND status = 'active' LIMIT 1")->fetch();
+            // the example class comes in Italian and English: the one of the visitor's language, else any
+            $demo = $db->query("SELECT * FROM school_classes WHERE is_demo = 1 AND status = 'active'
+                                ORDER BY (settings LIKE '%\"demo_lang\":\"en\"%') = " . (pageLang() === 'en' ? '1' : '0') . " DESC, id LIMIT 1")->fetch();
 
             $st = $db->prepare("SELECT * FROM school_classes WHERE manager_id = :me AND status IN ('pending','rejected')
                                 ORDER BY created_at DESC LIMIT 10");

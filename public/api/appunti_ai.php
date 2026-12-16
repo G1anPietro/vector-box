@@ -248,6 +248,9 @@ function aiMaterial(PDO $db, array $items): array {
 
 function aiSaveDoc(PDO $db, array $doc): void {
     $now = time();
+    $tx = !$db->inTransaction();
+    if ($tx) $db->beginTransaction();   // old answers and points go together with the new quiz
+    try {
     // a regenerated quiz keeps its id: answers given to the OLD questions must not apply to the new ones
     if ($doc['kind'] === 'quiz' && $doc['status'] === 'ok') {
         $old = $db->prepare('SELECT id, content FROM class_docs WHERE class_id = :c AND doc_key = :k');
@@ -255,6 +258,9 @@ function aiSaveDoc(PDO $db, array $doc): void {
         $o = $old->fetch();
         if ($o && $o['content'] !== $doc['content']) {
             foreach (['quiz_answers', 'review_cards', 'quiz_seen'] as $t) $db->prepare("DELETE FROM $t WHERE doc_id = :d")->execute([':d' => $o['id']]);
+            // points earned from the old questions (refs "quiz:<doc>:<q>" and "review:<doc>:<q>:<box>")
+            $db->prepare("DELETE FROM score_events WHERE class_id = :c AND (ref LIKE :a OR ref LIKE :b)")
+               ->execute([':c' => $doc['class_id'], ':a' => 'quiz:' . $o['id'] . ':%', ':b' => 'review:' . $o['id'] . ':%']);
         }
     }
     $db->prepare('INSERT INTO class_docs (class_id, doc_key, subject_id, kind, lesson_date, event_id, title, content, sources, input_hash, model, status, error, created_at, updated_at)
@@ -265,6 +271,8 @@ function aiSaveDoc(PDO $db, array $doc): void {
                   ':d' => $doc['lesson_date'] ?? null, ':e' => $doc['event_id'] ?? null, ':t' => $doc['title'], ':content' => $doc['content'],
                   ':src' => json_encode($doc['sources']), ':h' => $doc['input_hash'], ':m' => $doc['model'], ':st' => $doc['status'],
                   ':err' => $doc['error'] ?? null, ':now' => $now]);
+    if ($tx) $db->commit();
+    } catch (Throwable $e) { if ($tx && $db->inTransaction()) $db->rollBack(); throw $e; }
 }
 
 /**
