@@ -39,6 +39,20 @@ function parolaCleanDaily($d, int $len, int $today): ?array {
     return ['day' => $day, 'guesses' => $g, 'over' => !empty($d['over'])];
 }
 
+/**
+ * The streak the SERVER has seen (key "v" of a stats object; never taken from the client, parolaCleanStats drops it).
+ * A finished day D (today or yesterday, newer than the last one seen) moves it by one: a win extends it, a loss resets it.
+ */
+function parolaAdvance(?array $v, array $submitted, int $today): array {
+    $v = ['streak' => (int)($v['streak'] ?? 0), 'best' => (int)($v['best'] ?? 0), 'day' => (int)($v['day'] ?? -1)];
+    $d = $submitted['last'];
+    if ($d === null || $d > $today || $d < $today - 1 || $d <= $v['day']) return $v;
+    if (!empty($submitted['lastWin'])) { $v['streak'] = $v['day'] === $d - 1 ? $v['streak'] + 1 : 1; $v['best'] = max($v['best'], $v['streak']); }
+    else $v['streak'] = 0;
+    $v['day'] = $d;
+    return $v;
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $st = $db->prepare('SELECT stats, daily, updated_at FROM parola_stats WHERE user_id = :u');
     $st->execute([':u' => $me]);
@@ -65,6 +79,12 @@ try {
         $stats['s6'] = $s6;
         $daily['d6'] = $d6;
     }
+    $old = $db->prepare('SELECT stats FROM parola_stats WHERE user_id = :u');
+    $old->execute([':u' => $me]);
+    $oldStats = json_decode((string)$old->fetchColumn(), true);
+    $oldStats = is_array($oldStats) ? $oldStats : [];
+    $stats['v'] = parolaAdvance($oldStats['v'] ?? null, $stats, $today);
+    if (isset($stats['s6'])) $stats['s6']['v'] = parolaAdvance($oldStats['s6']['v'] ?? null, $stats['s6'], $today);
     $db->prepare('INSERT INTO parola_stats (user_id, stats, daily, updated_at) VALUES (:u, :s, :d, :n)
                   ON CONFLICT(user_id) DO UPDATE SET stats = :s, daily = :d, updated_at = :n')
        ->execute([':u' => $me, ':s' => json_encode($stats), ':d' => json_encode($daily), ':n' => time()]);

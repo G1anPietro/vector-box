@@ -4,7 +4,7 @@
     VBI18N.add('it', {
         title: 'Parola del giorno — Talvera · vector-box', desc: 'Indovina la parola italiana di 5 lettere in 6 tentativi: una nuova ogni giorno, oppure gioca libero. Serie di vittorie e statistiche, nessun account.',
         back: '← Giochi', new: 'Nuova', daily: 'Del giorno', free: 'Libera', mode: 'Modalità', board: 'Tabellone', keyboard: 'Tastiera', enter: 'Invio', del: 'Cancella',
-        streak: 'Serie', played: 'Partite', wins: 'Vinte', share: 'Condividi', stats: 'Statistiche', copy_res: 'Copia risultato', copied_ok: 'Copiato!',
+        streak: 'Serie', played: 'Partite', wins: 'Vinte', share: 'Condividi', stats: 'Statistiche', copy_res: 'Copia risultato', copied_ok: 'Copiato!', top_h: 'Classifica delle serie', top_cur: 'Serie in corso', top_best: 'Serie migliore', top_none: 'Nessuno ancora.',
         six: '6 lettere', guest_hint: 'Accedi per tenere la serie su tutti i dispositivi.',
         help: 'Indovina la parola (5 lettere, o 6 nella modalità 6 lettere) in 6 tentativi. Dopo ogni tentativo: ● lettera giusta al posto giusto, ◆ lettera nella parola ma altrove, × lettera assente. Vale solo una parola italiana (senza accenti).',
         t_c: 'giusta', t_p: 'altrove', t_a: 'assente', t_empty: 'vuota', k_state: '{l}: {s}',
@@ -12,7 +12,7 @@
         copied: 'Risultato copiato negli appunti.', nocopy: 'Non riesco a copiare: seleziona il testo a mano.', share_title: 'Parola del giorno', free_title: 'Parola libera', six_title: 'Parola 6 lettere', dist: 'Tentativi: {d}',
     });
     VBI18N.add('en', {
-        copy_res: 'Copy result', copied_ok: 'Copied!',
+        copy_res: 'Copy result', copied_ok: 'Copied!', top_h: 'Streak leaderboard', top_cur: 'Current streak', top_best: 'Best streak', top_none: 'Nobody yet.',
         t_c: 'right place', t_p: 'elsewhere', t_a: 'absent', t_empty: 'empty', k_state: '{l}: {s}',
         six: '6 letters', guest_hint: 'Log in to keep your streak on every device.',
         short: '{n} letters are needed.', unknown: 'Not in the word list.', won: 'Well done! Solved in {n} tries.', lost: 'Too bad! The word was: {w}', done_today: 'You already played today. Come back tomorrow for the next one.',
@@ -208,6 +208,22 @@
             } catch (e) { /* offline: stay on localStorage */ }
         }
 
+        // public streak leaderboard (accounts only; the server works the streaks out)
+        let top = null;
+        function drawTop() {
+            if (!top) return;
+            const body = $('pa-top-body'); body.textContent = '';
+            [['top_cur', top.current, 'streak'], ['top_best', top.best, 'best']].forEach(([k, list, f]) => {
+                const h = document.createElement('h3'); h.textContent = T(k); body.append(h);
+                if (!list.length) { const p = document.createElement('p'); p.textContent = T('top_none'); body.append(p); return; }
+                const ol = document.createElement('ol');
+                list.forEach((r) => { const li = document.createElement('li'); li.textContent = r.name + ' — ' + r[f]; ol.append(li); });
+                body.append(ol);
+            });
+            $('pa-top').hidden = false;
+        }
+        fetch('/api/parola_top.php', { credentials: 'same-origin' }).then((r) => r.json()).then((j) => { if (j && j.success) { top = j; drawTop(); } }).catch(() => {});
+
         $('pa-keys').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) press(b.dataset.k); });
         document.addEventListener('keydown', (e) => {
             if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -220,7 +236,7 @@
         $('pa-new').addEventListener('click', (e) => { start('free'); e.currentTarget.blur(); });
         $('pa-copy').addEventListener('click', copyResult);
         $('pa-share').addEventListener('click', (e) => { share(); e.currentTarget.blur(); });
-        window.addEventListener('vb-lang', () => { keys.enter.textContent = T('enter'); paint(); });
+        window.addEventListener('vb-lang', () => { keys.enter.textContent = T('enter'); paint(); drawTop(); });
         start('daily');
         pull();
     });

@@ -16,3 +16,7 @@
 #pa-guest[hidden] { display: none; }
 #pa-board { padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 0 var(--edge); width: min(94vw, 340px); }
 .pa-key.a { background: var(--well); box-shadow: none; }
+#pa-top[hidden] { display: none; }
+#pa-top h2 { font-size: 1rem; margin: 0 0 6px; }
+#pa-top h3 { font-size: .9rem; margin: 8px 0 2px; }
+#pa-top ol { margin: 0; padding-left: 1.4em; text-align: left; }
