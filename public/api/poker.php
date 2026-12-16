@@ -100,6 +100,108 @@ function compareHands(array $x, array $y): int {
     return 0;
 }
 
+/**
+ * How good the bot's own hand looks, 0..1. It is given ONLY its own two cards and the board: it never sees anybody else's.
+ * shortcut: a rough scale (pair with a hole card, flush draw), not equity simulation; upgrade if the bots get too easy.
+ */
+function botStrength(array $hole, array $community): float {
+    $valMap = ['2'=>2,'3'=>3,'4'=>4,'5'=>5,'6'=>6,'7'=>7,'8'=>8,'9'=>9,'10'=>10,'J'=>11,'Q'=>12,'K'=>13,'A'=>14];
+    $hr = array_map(fn($c) => $valMap[strtoupper(substr($c, 0, -1))] ?? 0, $hole);
+    $res = evaluateHand($hole, $community);
+    $k = $res['key'];
+    $mine = fn($r) => in_array($r, $hr, true);
+    $s = match ($res['score']) {
+        8, 7 => 0.99, 6 => 0.95, 5 => 0.9, 4 => 0.86,
+        3 => $mine($k[1]) ? 0.8 : 0.4,
+        2 => ($mine($k[1]) || $mine($k[2])) ? 0.65 : 0.4,
+        1 => $mine($k[1]) ? 0.35 + $k[1] / 14 * 0.2 : 0.22,
+        default => 0.1 + max($hr ?: [0]) / 14 * 0.12,
+    };
+    if ($res['score'] < 5 && count($community) < 5) {   // four to a flush, one of them in hand
+        $bySuit = [];
+        foreach (array_merge($hole, $community) as $c) $bySuit[substr($c, -1)][] = $c;
+        foreach ($bySuit as $suit => $cs) {
+            if (count($cs) === 4 && count(array_filter($hole, fn($c) => substr($c, -1) === $suit)) >= 1) $s += 0.12;
+        }
+    }
+    return min(1.0, $s);
+}
+
+/** What a bot does: ['fold'|'call'|'raise', raise amount]. $room = how much a raise may still add (0 = cannot raise). */
+function botDecide(array $hole, array $community, int $toCall, int $pot, int $room): array {
+    $s = botStrength($hole, $community) + random_int(-8, 8) / 100;
+    if ($toCall <= 0) {   // nothing to pay: bet a good hand (and now and then bluff), otherwise check
+        $size = max(20, (int)(round($pot / 2 / 10) * 10));
+        if ($room > 0 && ($s > 0.7 || ($s < 0.25 && random_int(1, 100) <= 8))) return ['raise', $size];
+        return ['call', 0];
+    }
+    $odds = $toCall / ($pot + $toCall);   // pot odds: what the call costs against what it can win
+    if ($s < $odds * 0.9 + 0.1) return ['fold', 0];
+    if ($room > 0 && $s > 0.8 && random_int(1, 100) <= 60) return ['raise', max(20, (int)(round($pot / 2 / 10) * 10))];
+    return ['call', 0];
+}
+
+/** Most a player can raise to this round: the smallest stack still in the hand, so every raise can be matched (no side pots). */
+function pokerCap(PDO $db, string $tid): int {
+    $q = $db->prepare("SELECT MIN(chips + current_bet) FROM poker_players WHERE table_id = :t AND is_folded = 0");
+    $q->execute([':t' => $tid]);
+    return (int)$q->fetchColumn();
+}
+
+/** One action (fold / raise / call-check) by a seated player, then the hand moves on. Call inside the poker transaction. */
+function pokerAct(PDO $db, string $tid, array $player, string $act, int $raise): void {
+    $q = $db->prepare("SELECT current_bet FROM poker_tables WHERE id = :t");
+    $q->execute([':t' => $tid]);
+    $cb = (int)$q->fetchColumn();
+    if ($act === 'fold') {
+        $db->prepare("UPDATE poker_players SET is_folded = 1, has_acted = 1 WHERE id = :id")->execute([':id' => $player['id']]);
+    } else {
+        $target = $act === 'raise' ? min(pokerCap($db, $tid), $cb + max(10, $raise)) : $cb;
+        $target = max($target, $cb);
+        $put = max(0, min((int)$player['chips'], $target - (int)$player['current_bet']));
+        $db->prepare("UPDATE poker_players SET chips = chips - :p, current_bet = current_bet + :p, has_acted = 1 WHERE id = :id")
+           ->execute([':p' => $put, ':id' => $player['id']]);
+        $db->prepare("UPDATE poker_tables SET pot = pot + :p, current_bet = :cb WHERE id = :t")
+           ->execute([':p' => $put, ':cb' => max($cb, (int)$player['current_bet'] + $put), ':t' => $tid]);
+        if ($target > $cb) {   // a raise: everybody else has to answer it
+            $db->prepare("UPDATE poker_players SET has_acted = 0 WHERE table_id = :t AND id != :id")->execute([':t' => $tid, ':id' => $player['id']]);
+        }
+    }
+    pokerProgress($db, $tid, (int)$player['seat']);
+}
+
+/**
+ * After an action or a departure: end the hand if one player is left, give the turn to the next player who still has
+ * to act, or - when the betting round is over (everybody acted, bets level) - deal the next street.
+ */
+function pokerProgress(PDO $db, string $tid, int $fromSeat): void {
+    for ($guard = 0; $guard < 6; $guard++) {
+        $q = $db->prepare("SELECT * FROM poker_tables WHERE id = :t");
+        $q->execute([':t' => $tid]);
+        $t = $q->fetch();
+        if (!$t || in_array($t['game_stage'], ['waiting', 'showdown'], true)) return;
+        $q = $db->prepare("SELECT seat, chips, current_bet, has_acted FROM poker_players WHERE table_id = :t AND is_folded = 0 ORDER BY seat");
+        $q->execute([':t' => $tid]);
+        $live = $q->fetchAll();
+        if (count($live) <= 1) {
+            $db->prepare("UPDATE poker_tables SET game_stage = 'showdown' WHERE id = :t")->execute([':t' => $tid]);
+            resolveWinner($db, $tid, json_decode($t['community_cards'], true) ?: []);
+            return;
+        }
+        $canBet = count(array_filter($live, fn($p) => (int)$p['chips'] > 0)) >= 2;   // all-in against one stack: nothing left to bet
+        $todo = array_values(array_filter($live, fn($p) => (int)$p['chips'] > 0
+            && ((int)$p['current_bet'] < (int)$t['current_bet'] || ($canBet && !(int)$p['has_acted']))));
+        if ($todo) {
+            $next = $todo[0]['seat'];
+            foreach ($todo as $p) { if ((int)$p['seat'] > $fromSeat) { $next = $p['seat']; break; } }
+            $db->prepare("UPDATE poker_tables SET current_turn_seat = :s WHERE id = :t")->execute([':s' => (int)$next, ':t' => $tid]);
+            return;
+        }
+        advanceStage($db, $tid, $t);
+        $fromSeat = -1;   // a new street starts from the first seat
+    }
+}
+
 function advanceStage($db, $tableId, &$table) {
     $community = json_decode($table['community_cards'], true) ?: [];
 
@@ -134,7 +236,7 @@ function advanceStage($db, $tableId, &$table) {
     $upd = $db->prepare("UPDATE poker_tables SET community_cards = :c, game_stage = :s, current_bet = 0 WHERE id = :tid");
     $upd->execute([':c' => json_encode($community), ':s' => $stage, ':tid' => $tableId]);
 
-    $db->prepare("UPDATE poker_players SET current_bet = 0 WHERE table_id = :tid")->execute([':tid' => $tableId]);
+    $db->prepare("UPDATE poker_players SET current_bet = 0, has_acted = 0 WHERE table_id = :tid")->execute([':tid' => $tableId]);
 
     if ($stage === 'showdown') {
         resolveWinner($db, $tableId, $community);
@@ -153,7 +255,10 @@ function resolveWinner($db, $tableId, $community) {
     // Everyone dealt into the hand (folded too) counts as having played it
     $stmtAll = $db->prepare("SELECT id, user_id, username, is_bot FROM poker_players WHERE table_id = :tid");
     $stmtAll->execute([':tid' => $tableId]);
-    $handPlayers = $stmtAll->fetchAll();
+    // (someone who sat down during the hand has no cards and played nothing)
+    $stmtAll = $db->prepare("SELECT id, user_id, username, is_bot, hole_cards FROM poker_players WHERE table_id = :tid");
+    $stmtAll->execute([':tid' => $tableId]);
+    $handPlayers = array_values(array_filter($stmtAll->fetchAll(), fn($p) => count(json_decode($p['hole_cards'], true) ?: []) >= 2));
 
     if (count($activePlayers) === 1) {
         $winner = $activePlayers[0];
@@ -241,46 +346,21 @@ function rebalanceBots(PDO $db, array $table): void {
 }
 
 function processBotTurn($db, $tableId) {
-    $maxIterations = 5;
-    while ($maxIterations-- > 0) {
+    for ($i = 0; $i < 12; $i++) {
         $stmt = $db->prepare("SELECT * FROM poker_tables WHERE id = :id");
         $stmt->execute([':id' => $tableId]);
         $table = $stmt->fetch();
+        if (!$table || in_array($table['game_stage'], ['waiting', 'showdown'], true)) break;
 
-        if (!$table || in_array($table['game_stage'], ['waiting', 'showdown'])) break;
-
-        $stmt = $db->prepare("SELECT * FROM poker_players WHERE table_id = :tid AND seat = :s");
+        $stmt = $db->prepare("SELECT * FROM poker_players WHERE table_id = :tid AND seat = :s AND is_bot = 1 AND is_folded = 0");
         $stmt->execute([':tid' => $tableId, ':s' => $table['current_turn_seat']]);
-        $currentPlayer = $stmt->fetch();
+        $bot = $stmt->fetch();
+        if (!$bot) break;
 
-        if ($currentPlayer && $currentPlayer['is_bot'] == 1 && $currentPlayer['is_folded'] == 0) {
-            $callAmount = min((int)$currentPlayer['chips'], max(0, $table['current_bet'] - $currentPlayer['current_bet']));
-            $newChips = (int)$currentPlayer['chips'] - $callAmount;
-
-            $updPlayer = $db->prepare("UPDATE poker_players SET chips = :c, current_bet = :b WHERE id = :id");
-            $updPlayer->execute([':c' => $newChips, ':b' => $table['current_bet'], ':id' => $currentPlayer['id']]);
-
-            $stmtActive = $db->prepare("SELECT seat FROM poker_players WHERE table_id = :tid AND is_folded = 0 ORDER BY seat ASC");
-            $stmtActive->execute([':tid' => $tableId]);
-            $seats = $stmtActive->fetchAll(PDO::FETCH_COLUMN);
-
-            $nextSeat = $seats[0];
-            foreach ($seats as $s) {
-                if ($s > $currentPlayer['seat']) {
-                    $nextSeat = $s;
-                    break;
-                }
-            }
-
-            $updTable = $db->prepare("UPDATE poker_tables SET current_turn_seat = :ns, pot = pot + :call WHERE id = :tid");
-            $updTable->execute([':ns' => $nextSeat, ':call' => $callAmount, ':tid' => $tableId]);
-
-            if ($nextSeat == $seats[0]) {
-                advanceStage($db, $tableId, $table);
-            }
-        } else {
-            break;
-        }
+        $toCall = max(0, min((int)$bot['chips'], (int)$table['current_bet'] - (int)$bot['current_bet']));
+        $room = max(0, pokerCap($db, $tableId) - (int)$table['current_bet']);
+        [$act, $amount] = botDecide(json_decode($bot['hole_cards'], true) ?: [], json_decode($table['community_cards'], true) ?: [], $toCall, (int)$table['pot'], $room);
+        pokerAct($db, $tableId, $bot, $act, $amount);
     }
 }
 
@@ -409,18 +489,13 @@ try {
         $stmt->execute([':tid' => $tableId, ':u' => $username]);
 
         // Leaving in the middle of a hand must not freeze the table: the pot goes on (or to the last one left)
-        if ($leftSeat !== false && !in_array($table['game_stage'], ['waiting', 'showdown'], true)) {
-            $live = $db->prepare("SELECT seat FROM poker_players WHERE table_id = :tid AND is_folded = 0 ORDER BY seat");
+        if ($leftSeat !== false && !in_array($table['game_stage'], ['waiting', 'showdown'], true)
+            && (int)$table['current_turn_seat'] === (int)$leftSeat) {
+            pokerProgress($db, $tableId, (int)$leftSeat);   // next player, or the next street if everyone else had already acted
+        } elseif ($leftSeat !== false && !in_array($table['game_stage'], ['waiting', 'showdown'], true)) {
+            $live = $db->prepare("SELECT COUNT(*) FROM poker_players WHERE table_id = :tid AND is_folded = 0");
             $live->execute([':tid' => $tableId]);
-            $seats = array_map('intval', $live->fetchAll(PDO::FETCH_COLUMN));
-            if (count($seats) <= 1) {
-                $db->prepare("UPDATE poker_tables SET game_stage = 'showdown' WHERE id = :tid")->execute([':tid' => $tableId]);
-                resolveWinner($db, $tableId, json_decode($table['community_cards'], true) ?: []);
-            } elseif ((int)$table['current_turn_seat'] === (int)$leftSeat) {
-                $next = null;
-                foreach ($seats as $sn) { if ($sn > (int)$leftSeat) { $next = $sn; break; } }
-                $db->prepare("UPDATE poker_tables SET current_turn_seat = :s WHERE id = :tid")->execute([':s' => $next ?? $seats[0], ':tid' => $tableId]);
-            }
+            if ((int)$live->fetchColumn() <= 1) pokerProgress($db, $tableId, (int)$leftSeat);
         }
 
         // If no non-bot human players remain, clear table state & bots
@@ -478,8 +553,9 @@ try {
             exit();
         }
 
-        $stmt = $db->prepare("INSERT INTO poker_players (table_id, user_id, username, seat, chips, is_bot) VALUES (:tid, :uid, :u, :seat, 1000, 0)");
-        $stmt->execute([':tid' => $tableId, ':uid' => $userId, ':u' => $username, ':seat' => $assignedSeat]);
+        // sitting down in the middle of a hand: wait for the next deal (no cards, no turn, no say in this pot)
+        $stmt = $db->prepare("INSERT INTO poker_players (table_id, user_id, username, seat, chips, is_bot, is_folded) VALUES (:tid, :uid, :u, :seat, 1000, 0, :f)");
+        $stmt->execute([':tid' => $tableId, ':uid' => $userId, ':u' => $username, ':seat' => $assignedSeat, ':f' => $idle ? 0 : 1]);
 
         rebalanceBots($db, $table);
 
@@ -522,7 +598,7 @@ try {
 
         foreach ($players as $p) {
             $cards = [array_pop($deck), array_pop($deck)];
-            $upd = $db->prepare("UPDATE poker_players SET hole_cards = :cards, is_folded = 0, current_bet = 0 WHERE id = :id");
+            $upd = $db->prepare("UPDATE poker_players SET hole_cards = :cards, is_folded = 0, current_bet = 0, has_acted = 0 WHERE id = :id");
             $upd->execute([':cards' => json_encode($cards), ':id' => $p['id']]);
         }
 
@@ -544,50 +620,8 @@ try {
         $stmt->execute([':tid' => $tableId, ':u' => $username]);
         $player = $stmt->fetch();
 
-        if ($player && !in_array($table['game_stage'], ['waiting', 'showdown'], true) && $table['current_turn_seat'] == $player['seat']) {
-            if ($userAction === 'fold') {
-                $upd = $db->prepare("UPDATE poker_players SET is_folded = 1 WHERE id = :id");
-                $upd->execute([':id' => $player['id']]);
-            } elseif ($userAction === 'raise') {
-                $betDiff = max($raiseAmount, $table['current_bet'] + $raiseAmount) - $player['current_bet'];
-                $actualBet = min($player['chips'], $betDiff);
-                $newChips = $player['chips'] - $actualBet;
-
-                $upd = $db->prepare("UPDATE poker_players SET chips = :c, current_bet = current_bet + :b WHERE id = :id");
-                $upd->execute([':c' => $newChips, ':b' => $actualBet, ':id' => $player['id']]);
-
-                $updTable = $db->prepare("UPDATE poker_tables SET pot = pot + :b, current_bet = current_bet + :b WHERE id = :tid");
-                $updTable->execute([':b' => $actualBet, ':tid' => $tableId]);
-            } else {
-                $callAmount = min((int)$player['chips'], max(0, $table['current_bet'] - $player['current_bet']));
-                $newChips = (int)$player['chips'] - $callAmount;
-                
-                $upd = $db->prepare("UPDATE poker_players SET chips = :c, current_bet = :b WHERE id = :id");
-                $upd->execute([':c' => $newChips, ':b' => $table['current_bet'], ':id' => $player['id']]);
-                
-                $updTable = $db->prepare("UPDATE poker_tables SET pot = pot + :call WHERE id = :tid");
-                $updTable->execute([':call' => $callAmount, ':tid' => $tableId]);
-            }
-
-            $stmtActive = $db->prepare("SELECT seat FROM poker_players WHERE table_id = :tid AND is_folded = 0 ORDER BY seat ASC");
-            $stmtActive->execute([':tid' => $tableId]);
-            $seats = $stmtActive->fetchAll(PDO::FETCH_COLUMN);
-
-            $nextSeat = $seats[0];
-            foreach ($seats as $s) {
-                if ($s > $player['seat']) {
-                    $nextSeat = $s;
-                    break;
-                }
-            }
-
-            $updTurn = $db->prepare("UPDATE poker_tables SET current_turn_seat = :ns WHERE id = :tid");
-            $updTurn->execute([':ns' => $nextSeat, ':tid' => $tableId]);
-
-            if ($nextSeat == $seats[0]) {
-                advanceStage($db, $tableId, $table);
-            }
-
+        if ($player && !(int)$player['is_folded'] && !in_array($table['game_stage'], ['waiting', 'showdown'], true) && $table['current_turn_seat'] == $player['seat']) {
+            pokerAct($db, $tableId, $player, $userAction, $raiseAmount);
             processBotTurn($db, $tableId);
         }
 
