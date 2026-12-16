@@ -143,7 +143,7 @@
             if (p.is_bot) name.append(el('small', '', ' ' + t('bot')));
             if (p.username === d.you) name.append(el('small', '', ' (' + t('you') + ')'));
             if (p.is_folded) name.append(el('small', '', ' · ' + t('folded')));
-            head.append(name, el('span', 'pk-chips', String(Number(p.chips) || 0)));
+            head.append(name, el('span', 'pk-chips', String(Number(p.chips) || 0) + (p.current_bet ? ` (+${p.current_bet})` : '')));
             const row = el('div', 'pk-cards');
             (p.hole_cards || []).forEach((c) => row.append(card(c)));
             box.append(head, row);
@@ -154,6 +154,8 @@
         $('pk-turn').textContent = !me ? '' : (myTurn ? t('yourturn') : (live ? t('waitturn') : ''));
         ['pk-fold', 'pk-call', 'pk-raise'].forEach((id) => { $(id).disabled = !myTurn; });
         $('pk-bet').disabled = !myTurn;
+        const toCall = me ? Math.max(0, Math.min(me.chips, tb.current_bet - me.current_bet)) : 0;
+        $('pk-call').textContent = toCall > 0 ? `${t('callword')} ${toCall}` : t('checkword');
         $('pk-deal').disabled = !me || live;
     };
 

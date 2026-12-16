@@ -129,7 +129,6 @@ require_once __DIR__ . '/../includes/head.php';
             <li>L'accesso in due passaggi c'è solo per chi gestisce il sito, non per gli altri utenti, e non c'è il recupero automatico della password.</li>
             <li>L'AI degli appunti usa il livello gratuito di un servizio esterno: poche richieste al giorno, e può sbagliare.</li>
             <li>SQLite e un solo computer bastano per un gruppo di amici e qualche classe, non per migliaia di persone insieme.</li>
-            <li>Il poker è ancora una finestra del desktop, non una pagina tra i giochi.</li>
         </ul>
 
         <h2 id="server">Il server di casa</h2>

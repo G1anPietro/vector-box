@@ -23,6 +23,7 @@ $S = [   // the texts the script needs
     'nohands' => tt('No hands played yet.', 'Nessuna mano giocata.'), 'player' => tt('Player', 'Giocatore'),
     'won' => tt('Won', 'Vinte'), 'crwon' => tt('Chips won', 'Fiches vinte'),
     'biggest' => tt('Your biggest pot', 'Il tuo piatto più grande'), 'copied' => tt('Link copied', 'Link copiato'),
+    'callword' => tt('Call', 'Vedi'), 'checkword' => tt('Check', 'Check'),
     'guestnote' => tt('Guests can play, but only accounts enter the leaderboard.', 'Gli ospiti possono giocare, ma in classifica entrano solo gli account.'),
 ];
 ?>
@@ -118,19 +119,20 @@ $S = [   // the texts the script needs
           <li>Join a public room, enter a room code, or create your own table. A private table gets a random code that you can share with friends. Each table has four seats, and you can add up to three bots to fill them.</li>
           <li>Press Deal. Every player gets two face-down cards, and the first three shared cards, the flop, are already on the table. This version has no blinds: the first bet to match is 20.</li>
           <li>On your turn you can fold, which means giving up the hand, call or check, which means matching the current bet or staying in for free, or raise by the amount you type, with a minimum of 10.</li>
-          <li>Each player acts once per round, in seat order. Then the turn card appears, then the river, with another round each time.</li>
+          <li>A betting round goes on until everyone still in the hand has acted and all bets are level: a raise makes everyone else answer it again. Then the turn card appears, then the river, with a new round each time. Nobody can raise above the smallest stack at the table.</li>
+          <li>If you sit down while a hand is running, you wait for the next deal: no cards, no turn, and no say in that pot.</li>
           <li>At the showdown, the players still in the hand show their cards. The best hand takes the pot, and equal hands split it. If everyone else folds, the last player wins without showing.</li>
           <li>You start with 1000 chips. If you are down to less than 20 when a new hand begins, your stack is refilled to 1000.</li>
         </ul>
         <h3>Hand rankings</h3>
         <p>From the strongest to the weakest: straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, one pair and high card. A straight is five cards in sequence, a flush is five cards of one suit, and a full house is three of a kind plus a pair. You use the best five cards out of your two and the five on the table. The ace can count high or low in a straight, so A-2-3-4-5 is allowed.</p>
         <h3>About the bots</h3>
-        <p>The bots are simple: they only match the bet and never fold or raise. They are there to fill the table and let you practise, not to bluff you. A bot gives up its seat when a person wants to join.</p>
+        <p>The bots look only at their own two cards and the shared cards, never at yours. They judge how strong their hand is, compare it with the price of calling against the size of the pot, and then fold, call or raise, with an occasional bluff. They are not experts, but they are no longer pushovers. A bot gives up its seat when a person wants to join. Only people with an account enter the leaderboard: bots and guests never do, so a bot win scores nothing.</p>
         <h3>Strategy tips</h3>
         <ul>
           <li>Starting cards matter. Pairs and two high cards are strong, while low unconnected cards are weak.</li>
           <li>Because the flop is already visible, you can judge your hand right away. Fold when your cards and the table do not fit together and the bet keeps growing.</li>
-          <li>Against bots that always call, raising with a strong hand wins you bigger pots, and bluffing does not work.</li>
+          <li>Bots fold weak hands when the bet is big, so a large raise can win the pot on its own, but a bot that raises usually has something.</li>
           <li>Look at the shared cards for what others might hold: three of one suit means a flush is possible.</li>
           <li>Do not chase a hand just because you have already put chips in.</li>
         </ul>
@@ -145,19 +147,20 @@ $S = [   // the texts the script needs
           <li>Entra in una stanza pubblica, inserisci il codice di una stanza oppure crea un tavolo tuo. Un tavolo privato ha un codice casuale da dare agli amici. Ogni tavolo ha quattro posti e puoi aggiungere fino a tre bot per riempirli.</li>
           <li>Premi "Dai le carte". Ogni giocatore riceve due carte coperte e le prime tre carte comuni, il flop, sono già sul tavolo. Questa versione non ha i bui: la prima puntata da pareggiare è 20.</li>
           <li>Al tuo turno puoi passare, cioè lasciare la mano, vedere o fare check, cioè pareggiare la puntata o restare gratis, oppure rilanciare dell'importo che scrivi, con un minimo di 10.</li>
-          <li>Ogni giocatore agisce una volta per giro, in ordine di posto. Poi esce la quarta carta, il turn, e infine la quinta, il river, con un nuovo giro ogni volta.</li>
+          <li>Un giro di puntate continua finché tutti quelli ancora in gioco hanno agito e le puntate sono pari: un rilancio costringe tutti gli altri a rispondere di nuovo. Poi esce la quarta carta, il turn, e infine la quinta, il river, con un nuovo giro ogni volta. Nessuno può rilanciare oltre la scorta più piccola al tavolo.</li>
+          <li>Se ti siedi mentre una mano è in corso, aspetti la prossima distribuzione: niente carte, niente turno e niente voce in quel piatto.</li>
           <li>Allo showdown i giocatori ancora in gioco mostrano le carte. La mano migliore prende il piatto e le mani uguali lo dividono. Se tutti gli altri passano, l'ultimo vince senza mostrare.</li>
           <li>Parti con 1000 fiches. Se all'inizio di una nuova mano ne hai meno di 20, la tua scorta viene riportata a 1000.</li>
         </ul>
         <h3>Valore delle mani</h3>
         <p>Dalla più forte alla più debole: scala reale, poker, full, colore, scala, tris, doppia coppia, coppia e carta alta. Una scala è formata da cinque carte in sequenza, un colore da cinque carte dello stesso seme e un full da un tris più una coppia. Si usano le cinque migliori carte tra le tue due e le cinque sul tavolo. L'asso può valere alto o basso in una scala, quindi A-2-3-4-5 è valida.</p>
         <h3>Sui bot</h3>
-        <p>I bot sono semplici: pareggiano soltanto la puntata e non passano né rilanciano mai. Servono a riempire il tavolo e a farti fare pratica, non a bluffare contro di te. Un bot cede il suo posto quando una persona vuole entrare.</p>
+        <p>I bot guardano solo le loro due carte e quelle comuni, mai le tue. Valutano quanto è forte la loro mano, la confrontano con il prezzo per vedere rispetto al piatto, e poi passano, vedono o rilanciano, con un bluff ogni tanto. Non sono esperti, ma non sono più ingenui. Un bot cede il suo posto quando una persona vuole entrare. In classifica entrano solo gli account: bot e ospiti mai, quindi una vittoria di un bot non vale nulla.</p>
         <h3>Consigli di strategia</h3>
         <ul>
           <li>Le carte iniziali contano. Coppie e due carte alte sono forti, mentre carte basse e scollegate sono deboli.</li>
           <li>Poiché il flop è già visibile, puoi valutare subito la tua mano. Passa quando le tue carte e il tavolo non vanno d'accordo e la puntata continua a crescere.</li>
-          <li>Contro bot che pareggiano sempre, rilanciare con una mano forte ti fa vincere piatti più grandi, mentre il bluff non funziona.</li>
+          <li>I bot passano le mani deboli quando la puntata è grossa, quindi un rilancio alto può vincere il piatto da solo, ma un bot che rilancia di solito ha qualcosa.</li>
           <li>Guarda le carte comuni per capire cosa potrebbero avere gli altri: tre carte dello stesso seme rendono possibile un colore.</li>
           <li>Non rincorrere una mano solo perché hai già messo delle fiches.</li>
         </ul>
