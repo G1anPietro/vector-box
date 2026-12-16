@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 78;
+const DB_SCHEMA_VERSION = 79;
 
 /**
  * Session bootstrap.
@@ -692,6 +692,11 @@ function migrateV73(PDO $db): void {
         state TEXT NOT NULL,
         updated_at INTEGER NOT NULL
     )");
+}
+
+function migrateV79(PDO $db): void {
+    // poker: who has already acted in the current betting round (a round ends when every live player has acted and the bets are level)
+    addColumnIfMissing($db, 'poker_players', 'has_acted', 'INTEGER NOT NULL DEFAULT 0');
 }
 
 function migrateV78(PDO $db): void {
@@ -1652,6 +1657,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 78) {
             migrateV78($db);
+        }
+        if ($current < 79) {
+            migrateV79($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');
