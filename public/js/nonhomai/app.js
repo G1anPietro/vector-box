@@ -312,7 +312,9 @@
             ui.toast ? h('div', { class: 'toast', role: 'status' }, ui.toast) : null].filter(Boolean));
         for (const [k, v] of Object.entries(keep)) { const el = document.getElementById(k); if (el) el.value = v; }
         if (focused) { const el = document.getElementById(focused); if (el) el.focus({ preventScroll: true }); }
+        syncBack();
     }
+    const syncBack = window.VBBack(() => !!(ui.sheet || game), () => { ui.sheet = ui.sheet ? null : 'end'; render(); });
 
     async function boot() {
         document.documentElement.lang = lang; document.title = t('nh_title');

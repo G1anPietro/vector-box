@@ -173,7 +173,9 @@ Modello: Tris. Copia i suoi file e cambia il nome (qui `nuovo`).
 6. `public/sitemap.php`: una riga `['/pages/nuovo.html', 'monthly', '0.7']`.
 7. Test: in `tests/arcade2.test.js` (o un file nuovo uguale) carica le regole con `require` e provale; aggiungi il nome
    all'elenco del test "the three pages are served..." che controlla pagina, file, lista dei giochi e sitemap.
-8. Quando poi cambi il JS o il CSS, alza a mano il `?v=` nella pagina `.html`.
+8. Quando poi cambi il JS o il CSS: `php tools/stamp-assets.php`.
+9. Se il gioco non usa il server: `js/offline.js` e il manifest `assets/giochi/manifest.json` nella pagina, così si apre senza internet
+   (service worker `pages/giochi-sw.js`, uno `scope` per pagina: `/pages/` è di `appunti-sw.js`).
 
 ### Aggiungere un endpoint API
 

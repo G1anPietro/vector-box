@@ -64,32 +64,9 @@ window.QuizliveGame = (() => {
             h('div', { class: 'ql-bar', 'aria-hidden': 'true' }, h('div', { class: 'ql-bar-fill', style: `animation-duration:${total}s;animation-delay:-${Math.max(0, total - left).toFixed(2)}s` })), num);
     }
 
-    /** Draws the join link as a QR code (vendor/qrcode.js, nothing leaves the page). Null when the library is not loaded. */
-    function qrNode(url) {
-        if (typeof window.qrcode !== 'function') return null;
-        let q;
-        try { q = window.qrcode(0, 'M'); q.addData(url); q.make(); } catch (e) { return null; }
-        const n = q.getModuleCount(), pad = 2, NS = 'http://www.w3.org/2000/svg';
-        let d = '';
-        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + pad} ${r + pad}h1v1h-1z`;
-        const svg = document.createElementNS(NS, 'svg');
-        svg.setAttribute('viewBox', `0 0 ${n + 2 * pad} ${n + 2 * pad}`);
-        svg.setAttribute('class', 'ql-qr');
-        svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', 'QR');
-        svg.setAttribute('shape-rendering', 'crispEdges');
-        const bg = document.createElementNS(NS, 'rect');
-        bg.setAttribute('width', n + 2 * pad); bg.setAttribute('height', n + 2 * pad); bg.setAttribute('fill', '#ffffff');
-        const path = document.createElementNS(NS, 'path');
-        path.setAttribute('d', d); path.setAttribute('fill', '#000000');
-        svg.append(bg, path);
-        return svg;
-    }
-
     /** The lobby header, for everybody: the code, the link and its QR. */
     function roomTop() {
         const s = C.state;
-        const url = `${location.origin}${location.pathname}?room=${s.code}`;
         const g = G();
         return C.section(t('ql_join_title'),
             h('div', { class: 'ql-join' },
@@ -97,7 +74,7 @@ window.QuizliveGame = (() => {
                     h('div', { class: 'ql-code', 'aria-label': s.code }, s.code),
                     h('p', { class: 'small muted' }, t('ql_join_note', { url: `${location.host}${location.pathname}` })),
                     h('p', { class: 'small' }, g && g.total ? t('ql_questions_n', { n: g.total }) : t('ql_no_questions'))),
-                qrNode(url)));
+                C.inviteQr()));
     }
 
     function mineInGame() { return G().me.map((m) => m.player_id); }

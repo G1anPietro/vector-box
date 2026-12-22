@@ -463,7 +463,10 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
         '/pages/giochi.php' . ($view ? '?g=' . $view : '')) ?>
     <link rel="icon" href="../assets/solitario/icon.svg?v=1" type="image/svg+xml">
     <link rel="stylesheet" href="../css/giochi.css?v=<?= filemtime(__DIR__ . '/../css/giochi.css') ?>">
+    <link rel="manifest" href="../assets/giochi/manifest.json">
+    <link rel="apple-touch-icon" href="../assets/giochi/icon-192.png">
     <?= adsScriptTag() ?>
+    <script src="../js/offline.js?v=<?= filemtime(__DIR__ . '/../js/offline.js') ?>" defer></script>
     <script src="../js/csrf.js?v=<?= filemtime(__DIR__ . '/../js/csrf.js') ?>" defer></script>
     <script src="../js/giochi.js?v=<?= filemtime(__DIR__ . '/../js/giochi.js') ?>" defer></script>
 </head>

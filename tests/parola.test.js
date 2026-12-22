@@ -99,7 +99,7 @@ test('the page is served, loads its scripts in order, has no inline script, and 
         assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(html), 'no inline scripts');
         assert.ok(!/\son\w+="/i.test(html), 'no inline handlers');
         const srcs = [...html.matchAll(/<script src="\.\.\/js\/([a-z0-9-]+\.js)/g)].map((m) => m[1]);
-        assert.deepEqual(srcs, ['i18n.js', 'csrf.js', 'arcade-fx.js', 'parola-words.js', 'parola-words6.js', 'parola-logic.js', 'parola.js']);
+        assert.deepEqual(srcs, ['i18n.js', 'csrf.js', 'arcade-fx.js', 'parola-words.js', 'parola-words6.js', 'parola-logic.js', 'parola.js', 'offline.js']);
         for (const f of ['/js/parola.js', '/js/parola-logic.js', '/js/parola-words.js', '/js/parola-words6.js', '/css/parola.css', '/assets/parola/icon.svg', '/css/arcade.css']) assert.equal((await fetch(site.base + f)).status, 200, f);
         assert.match(await (await fetch(`${site.base}/pages/giochi.php`)).text(), /parola\.html/);
         assert.match(await (await fetch(`${site.base}/sitemap.php`)).text(), /pages\/parola\.html/);

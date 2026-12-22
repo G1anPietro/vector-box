@@ -117,4 +117,13 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
     let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fitNames, 120); });
     mineShelf(); paintFavs();
+
+    // Without internet only the games already saved on this phone open (js/offline.js): the others are dimmed.
+    if (!navigator.onLine && window.caches) (async () => {
+        const saved = new Set((await (await caches.open('vb-giochi-1')).keys()).map((r) => new URL(r.url).pathname));
+        document.querySelectorAll('a.box, .az a').forEach((a) => { if (!saved.has(a.pathname)) a.style.opacity = '0.3'; });
+        const p = document.createElement('p'); p.className = 'lead'; p.setAttribute('role', 'status');
+        p.textContent = it ? 'Sei senza internet: si aprono i giochi non sbiaditi.' : 'You are offline: the games that are not dimmed will open.';
+        document.querySelector('h1').after(p);
+    })();
 })();

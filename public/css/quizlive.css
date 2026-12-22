@@ -35,7 +35,7 @@ body {
 .ql-join { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .ql-join-text { flex: 1 1 200px; min-width: 0; }
 .ql-code { font: 800 clamp(48px, 16vw, 84px)/1 var(--type); letter-spacing: 0.12em; color: var(--spot); }
-.ql-qr { flex: none; width: min(46vw, 190px); height: auto; border-radius: 8px; background: #fff; }
+.ql-join .qr { flex: none; width: min(46vw, 190px); height: auto; border-radius: 8px; background: #fff; }
 .ql-text { width: 100%; box-sizing: border-box; min-height: 220px; padding: 10px 12px; border-radius: 8px; border: 2px solid var(--desk-line); background: var(--desk-2); color: var(--chalk); font: 15px/1.4 ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
 .ql-times { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 

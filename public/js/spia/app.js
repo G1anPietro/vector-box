@@ -412,9 +412,32 @@
         }
     }
 
+    const inviteUrl = () => `${location.origin}${location.pathname}?room=${state.code}`;
+    /** The invitation link as a QR code (vendor/qrcode.js, nothing leaves the page). Null when the library is not loaded. */
+    function inviteQr() {
+        if (typeof window.qrcode !== 'function') return null;
+        let q;
+        try { q = window.qrcode(0, 'M'); q.addData(inviteUrl()); q.make(); } catch (e) { return null; }
+        const n = q.getModuleCount(), pad = 2, NS = 'http://www.w3.org/2000/svg';
+        let d = '';
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + pad} ${r + pad}h1v1h-1z`;
+        const svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('viewBox', `0 0 ${n + 2 * pad} ${n + 2 * pad}`);
+        svg.setAttribute('class', 'qr');
+        svg.setAttribute('role', 'img');
+        svg.setAttribute('aria-label', t('scan_qr'));
+        svg.setAttribute('shape-rendering', 'crispEdges');
+        const bg = document.createElementNS(NS, 'rect');
+        bg.setAttribute('width', n + 2 * pad); bg.setAttribute('height', n + 2 * pad); bg.setAttribute('fill', '#ffffff');
+        const path = document.createElementNS(NS, 'path');
+        path.setAttribute('d', d); path.setAttribute('fill', '#000000');
+        svg.append(bg, path);
+        return svg;
+    }
+
     async function shareRoom() {
         if (!state || !state.code) return;
-        const url = `${location.origin}${location.pathname}?room=${state.code}`;
+        const url = inviteUrl();
         try {
             if (navigator.share) { await navigator.share({ title: gameTitle(), text: t('share_text', { code: state.code }), url }); return; }
             await navigator.clipboard.writeText(url);
@@ -485,6 +508,7 @@
         const sb = app.querySelector('.sheet-body');
         if (sb && scroll) sb.scrollTop = scroll;
         updateTimers();
+        syncBack();
         window.dispatchEvent(new CustomEvent('spia:render'));
     }
 
@@ -500,7 +524,7 @@
     function topBar() {
         const chips = [];
         if (mode === 'online' && state && state.code) {
-            chips.push(h('button', { class: 'chip code', onclick: shareRoom, 'aria-label': t('invite') }, state.code));
+            chips.push(h('button', { class: 'chip code', onclick: () => openSheet('invite'), 'aria-label': t('invite') }, state.code));
         } else if (mode === 'local') {
             chips.push(h('span', { class: 'chip one-phone' }, t('one_phone')));
         }
@@ -526,6 +550,11 @@
         if (soloOn()) { LG.leaveSolo(); return; }
         askConfirm(mode === 'local' ? t('leave_local_q') : t('leave_q'), t('leave'), () => run('leave'), true);
     }
+
+    // The phone's own Back button does the same, and first closes what is open on top
+    const syncBack = window.VBBack(() => !!(ui.confirm || ui.sheet || ui.flow || mode || soloOn()), () => {
+        if (ui.confirm) { ui.confirm = null; confirmFn = null; scheduleRender(); } else if (ui.sheet) closeSheet(); else goBack();
+    });
 
     function openSheet(name) {
         ui.sheet = name;
@@ -626,8 +655,11 @@
         return h('section', { class: 'panel invite' },
             h('h2', null, t('room_code')),
             h('div', { class: 'invite-code', role: 'img', 'aria-label': state.code.split('').join(' ') }, state.code.split('').map((c) => h('span', null, c))),
-            h('button', { class: 'btn', onclick: shareRoom }, t('invite')));
+            inviteBody());
     }
+
+    const inviteBody = () => h('div', { class: 'invite-ways' }, inviteQr(),
+        h('div', null, h('p', null, t('scan_qr')), h('button', { class: 'btn', onclick: shareRoom }, t('send_link'))));
 
     function section(title, ...body) {
         return h('section', { class: 'panel' }, h('h2', null, title), body);
@@ -1054,11 +1086,11 @@
     function sheet() {
         const titles = {
             settings: t('settings'), help: t('help'), lang: t('language'), menu: t('menu'),
-            locations: t('possible_locations'), intro: t('how_to_play'), allloc: t('all_locations'),
+            locations: t('possible_locations'), intro: t('how_to_play'), invite: t('room_code'), allloc: t('all_locations'),
         };
         const body = {
             settings: settingsSheet, help: helpSheet, lang: langSheet, menu: menuSheet,
-            locations: locationsSheet, intro: introSheet, allloc: allLocationsSheet,
+            locations: locationsSheet, intro: introSheet, invite: inviteSheet, allloc: allLocationsSheet,
         }[ui.sheet];
         if (!body) return null;
         return h('div', { class: 'sheet-backdrop', onclick: (e) => { if (e.target === e.currentTarget) closeSheet(); } },
@@ -1067,6 +1099,11 @@
                     h('h2', null, titles[ui.sheet]),
                     h('button', { class: 'icon-btn', onclick: closeSheet, 'aria-label': t('close') }, '✕')),
                 h('div', { class: 'sheet-body' }, body())));
+    }
+
+    function inviteSheet() {
+        if (!state || !state.code) return null;
+        return [h('div', { class: 'invite-code', role: 'img', 'aria-label': state.code.split('').join(' ') }, state.code.split('').map((c) => h('span', null, c))), inviteBody()];
     }
 
     function langSheet() {
@@ -1078,7 +1115,7 @@
 
     function menuSheet() {
         const items = [];
-        if (mode === 'online' && state && state.code) items.push(h('button', { class: 'btn big', onclick: () => { closeSheet(); shareRoom(); } }, t('invite_code', { code: state.code })));
+        if (mode === 'online' && state && state.code) items.push(h('button', { class: 'btn big', onclick: () => openSheet('invite') }, t('invite_code', { code: state.code })));
         items.push(h('button', { class: 'btn big', onclick: () => openSheet('settings') }, t('settings')));
         items.push(h('button', { class: 'btn big', onclick: () => { ui.introStep = 0; openSheet('intro'); } }, t('how_to_play')));
         items.push(h('button', { class: 'btn big', onclick: () => openSheet('lang') }, `${t('language')}: ${LANGS[lang]}`));
@@ -1281,13 +1318,12 @@
         if (GAME === 'dieci') LG = window.DieciGame.init(core());
         if (GAME === 'codenames') LG = window.CodenamesGame.init(core());
 
+        const invited = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
+        if (invited) history.replaceState(history.state, '', location.pathname);   // the code leaves the address: a reload must not join again
         scheduleRender(true);
         const session = await loadSession();
         if (mode) poll();
-        // An invitation link goes straight in (the code leaves the address: a reload must not join again)
-        const invited = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
-        if (invited) {
-            history.replaceState(null, '', location.pathname);
+        if (invited) {   // an invitation goes straight in
             if (!mode) joinRoom(invited);
             else if (!state || state.code !== invited) askConfirm(t('leave_q'), t('join'), async () => { if (await run('leave')) joinRoom(invited); });
         }
@@ -1307,7 +1343,7 @@
     function core() {
         return {
             h, t, ui, run, act, toast, askConfirm, vibrate, svg,
-            scheduleRender, passView, holdCard, section, plainSection, pname, playerById, myPlayers, openSheet,
+            scheduleRender, passView, holdCard, inviteQr, section, plainSection, pname, playerById, myPlayers, openSheet,
             get state() { return state; },
             get netOk() { return netOk; },
             get mode() { return mode; },
