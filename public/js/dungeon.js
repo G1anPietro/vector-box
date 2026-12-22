@@ -382,7 +382,7 @@
     }
     function endModal() {
         const prevBest = meta.best;
-        meta = G.recordRun(meta, s, new Date().toISOString().slice(0, 10)); saveMeta(); store.del(RUN_KEY);
+        meta = G.recordRun(meta, s, today()); saveMeta(); store.del(RUN_KEY);
         const won = s.status === 'won', body = openModal(tl(won ? 'end_won' : 'end_lost'), 'end', endModal), last = meta.history[0];
         $('dg-mclose').hidden = true;
         el('p', won ? tl('end_won_line') : tl('end_lost_line', { cause: gt(s.cause), depth: s.depth }), '', body);
@@ -763,7 +763,7 @@
         el('b', tr(c.name) + (open ? '' : tl('locked')), '', box);
         el('div', tr(c.info), '', box);
         if (open) el('div', tl('skill_line', { name: tr(c.active.name), info: tr(c.active.info) }), 'c-info', box);
-        $('dg-start').disabled = !open;
+        $('dg-start').disabled = $('dg-daily').disabled = !open;
     }
     let tier = 0;
     const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };

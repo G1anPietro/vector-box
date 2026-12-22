@@ -272,7 +272,7 @@
         end_won: { en: 'You won!', it: 'Hai vinto!' },
         end_lost: { en: 'Game over', it: 'Partita finita' },
         end_won_line: { en: 'The server is yours.', it: 'Il server è tuo.' },
-        end_lost_line: { en: 'Defeated by {cause} on floor {depth}.', it: 'Sconfitto da {cause} al piano {depth}.' },
+        end_lost_line: { en: 'Defeated by {cause} on floor {depth}.', it: 'Sconfitta al piano {depth}. Causa: {cause}.' },
         end_stats: { en: 'Level {lvl}, {kills} enemies, {turns} turns, {earned} credits found.', it: 'Livello {lvl}, {kills} nemici, {turns} turni, {earned} crediti trovati.' },
         end_gain: { en: 'Credits earned for the future: +{n}', it: 'Crediti guadagnati per il futuro: +{n}' },
         end_medal: { en: 'New medal: {medal}', it: 'Nuova medaglia: {medal}' },

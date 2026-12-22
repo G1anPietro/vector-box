@@ -233,3 +233,8 @@ body.fs .dg-top { padding-top: 0; }
 .vb-guide .g-it { display: none; }
 html[lang="it"] .vb-guide .g-it { display: block; }
 html[lang="it"] .vb-guide .g-en { display: none; }
+
+/* the guide under the start screen: that screen is a normal page that scrolls; in the game the page is exactly one screen and the guide is hidden */
+body.ingame .vb-guide { display: none; }
+body:not(.ingame) { height: auto; min-height: 100vh; min-height: 100dvh; overflow: auto; }
+body:not(.ingame) #dg-title { flex: none; }
