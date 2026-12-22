@@ -30,6 +30,12 @@ $stmt->execute([':u' => $username]);
 $account = $stmt->fetch();
 $stmt->closeCursor();   // an open read would make a later write (after the rate limiter's own commit) fail with "database is locked"
 
+/** The current password, asked before a change that could take the account over (10 tries an hour, shared by all of them). Null = right, else the message to show. */
+$passwordProblem = function (string $given) use ($account): ?string {
+    if (!checkRateLimit('account_pw', 10, 3600, 'user:' . (int)$account['id'], true, true)) return tt('Too many attempts, try again later.', 'Troppi tentativi, riprova più tardi.');
+    return password_verify(trim($given), (string)$account['password_hash']) ? null : tt('Incorrect current password.', 'La password attuale non è corretta.');   // login trims passwords: so does this
+};
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
 
@@ -51,29 +57,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $msg = tt('Profile bio updated successfully.', 'Bio aggiornata.');
         }
     } elseif ($action === 'change_password') {
-        $oldPass = trim((string)($_POST['old_password'] ?? ''));   // login trims passwords: so do these
-        $newPass = trim((string)($_POST['new_password'] ?? ''));
+        $oldPass = trim((string)($_POST['old_password'] ?? ''));
+        $newPass = trim((string)($_POST['new_password'] ?? ''));   // login trims passwords
 
         if (!empty($oldPass) && !empty($newPass)) {
             if ($pwErr = validateNewPassword($newPass)) {
                 $error = trMsg($pwErr);
-            } elseif ($account && password_verify($oldPass, $account['password_hash'])) {
+            } elseif ($pwErr = $passwordProblem($oldPass)) {
+                $error = $pwErr;
+            } else {
                 $newHash = password_hash($newPass, PASSWORD_DEFAULT);
                 $upd = $db->prepare("UPDATE accounts SET password_hash = :p WHERE id = :id");
                 $upd->execute([':p' => $newHash, ':id' => $account['id']]);
                 // a changed password signs out every OTHER device (this one stays)
                 $db->prepare('DELETE FROM account_sessions WHERE user_id = :u AND sid_hash != :h')->execute([':u' => $account['id'], ':h' => hash('sha256', session_id())]);
                 $msg = tt('Password updated successfully.', 'Password aggiornata.');
-            } else {
-                $error = tt('Incorrect current password.', 'La password attuale non è corretta.');
+                $st = $db->prepare('SELECT COUNT(*) FROM passkeys WHERE user_id = :u');
+                $st->execute([':u' => $account['id']]);
+                if ($st->fetchColumn()) $msg .= ' ' . tt('Your passkeys still work: remove below any you do not recognise.', 'Le tue passkey funzionano ancora: togli qui sotto quelle che non riconosci.');
             }
         } else {
             $error = tt('Please fill in both password fields.', 'Compila entrambi i campi password.');
         }
     } elseif ($action === 'change_username') {
         $new = trim((string)($_POST['new_username'] ?? ''));
-        if ($new === '' || !password_verify(trim((string)($_POST['password'] ?? '')), (string)$account['password_hash'])) {
-            $error = tt('Incorrect current password.', 'La password attuale non è corretta.');
+        if ($pwErr = $passwordProblem((string)($_POST['password'] ?? ''))) {
+            $error = $pwErr;
         } elseif ($nameErr = validateNewUsername($new)) {
             $error = trMsg($nameErr);
         } elseif (!checkRateLimit('account_rename', 3, 86400, 'user:' . (int)$account['id'])) {
@@ -94,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $db->prepare('UPDATE accounts SET username = :n WHERE id = :id')->execute([':n' => $new, ':id' => $account['id']]);
                     // the name is also copied into rows of other tables: follow it, so chat, guestbook, poker and uploads stay with their author
                     foreach (['transmissions' => 'username', 'guestbook' => 'username', 'poker_players' => 'username', 'poker_stats' => 'username',
-                              'poker_tables' => 'creator_username', 'books' => 'uploaded_by'] as $table => $col) {
+                              'poker_tables' => 'creator_username', 'books' => 'uploaded_by', 'guest_bans' => 'username'] as $table => $col) {
                         $db->prepare("UPDATE $table SET $col = :n WHERE $col = :o")->execute([':n' => $new, ':o' => $old]);
                     }
                     // other devices still carry the old name in their session: sign them out (this one stays)
@@ -114,16 +123,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // that also said yes (two separate things: the address, and the consent to news).
         $email = mailLine((string)($_POST['email'] ?? ''), 254);
         $optin = !empty($_POST['email_optin']) ? 1 : 0;
-        if ($email === '') {
+        $changed = strcasecmp($email, (string)($account['email'] ?? '')) !== 0;
+        if ($email !== '' && !mailValidAddress($email)) {
+            $error = tt('That e-mail address does not look right.', 'Questo indirizzo e-mail non sembra corretto.');
+        } elseif ($email !== '' && !checkRateLimit('account_email', 5, 3600, 'user:' . (int)$account['id'])) {
+            $error = tt('Too many changes, try again later.', 'Troppe modifiche, riprova più tardi.');
+        } elseif ($changed && ($pwErr = $passwordProblem((string)($_POST['password'] ?? '')))) {
+            $error = $pwErr;   // the address can reset the password: an open session alone must not be enough to change it
+        } elseif ($email === '') {
             $db->prepare("UPDATE accounts SET email = '', email_verified = 0, email_optin = 0, email_optin_at = NULL WHERE id = :id")->execute([':id' => $account['id']]);
             $account['email'] = ''; $account['email_verified'] = 0; $account['email_optin'] = 0;
             $msg = tt('E-mail address removed.', 'Indirizzo e-mail rimosso.');
-        } elseif (!mailValidAddress($email)) {
-            $error = tt('That e-mail address does not look right.', 'Questo indirizzo e-mail non sembra corretto.');
-        } elseif (!checkRateLimit('account_email', 5, 3600, 'user:' . (int)$account['id'])) {
-            $error = tt('Too many changes, try again later.', 'Troppe modifiche, riprova più tardi.');
         } else {
-            $changed = strcasecmp($email, (string)($account['email'] ?? '')) !== 0;
             $at = $optin ? ((int)($account['email_optin'] ?? 0) && !$changed ? ($account['email_optin_at'] ?: time()) : time()) : null;
             $db->prepare('UPDATE accounts SET email = :e, email_verified = :v, email_optin = :o, email_optin_at = :t WHERE id = :id')
                ->execute([':e' => $email, ':v' => $changed ? 0 : (int)$account['email_verified'], ':o' => $optin, ':t' => $at, ':id' => $account['id']]);
@@ -290,11 +301,13 @@ session_write_close();
             <form method="POST" action="account.php" class="card">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
                 <h3><label for="email"><?= tt('E-mail (optional)', 'E-mail (facoltativa)') ?></label></h3>
-                <input id="email" type="email" name="email" value="<?php echo htmlspecialchars((string)($account['email'] ?? '')); ?>" placeholder="you@example.com" autocomplete="email" maxlength="254" class="input">
+                <input id="email" type="email" name="email" value="<?php echo htmlspecialchars($formAction === 'save_email' && $error ? (string)($_POST['email'] ?? '') : (string)($account['email'] ?? '')); ?>" placeholder="you@example.com" autocomplete="email" maxlength="254" class="input">
                 <?php if (!empty($account['email'])): ?>
                 <p class="status <?= !empty($account['email_verified']) ? 'good' : 'warn' ?>"><?php echo !empty($account['email_verified']) ? tt('Address confirmed.', 'Indirizzo confermato.') : tt('Address not confirmed yet (check your inbox; saving again sends the link again).', 'Indirizzo non ancora confermato (controlla la posta; se salvi di nuovo ti mandiamo di nuovo il link).'); ?></p>
                 <?php endif; ?>
                 <label class="check"><input type="checkbox" name="email_optin" value="1" <?php echo !empty($account['email_optin']) ? 'checked' : ''; ?>> <span><?= tt('Send me news about vector-box (rare; one click to stop). Leave it unticked and you get only messages about your account.', 'Mandami le novità di vector-box (rare; basta un clic per smettere). Se lo lasci senza spunta ricevi solo i messaggi sul tuo account.') ?></span></label>
+                <label class="field" for="email_password"><?= tt('Current password (only to change or remove the address)', 'Password attuale (solo per cambiare o togliere l\'indirizzo)') ?></label>
+                <input id="email_password" type="password" name="password" class="input" autocomplete="current-password">
                 <?php $notice('save_email'); ?>
                 <div class="actions"><button type="submit" name="action" value="save_email" class="btn"><?= tt('Save e-mail', 'Salva l\'e-mail') ?></button></div>
             </form>

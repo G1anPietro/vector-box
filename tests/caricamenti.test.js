@@ -66,6 +66,12 @@ test('a file in pieces: wrong offsets are refused with the right one, a break ca
     assert.equal(dl.status, 200);
     // the temp folder is gone, and the same upload cannot be committed twice
     assert.equal((await ap(luigi, { action: 'upload_commit', class_id: classId, upload_ids: [id], subject_id: storia, kind: 'appunti', lesson_date: '2026-10-05' })).status, 404);
+    // the answer of the last step was lost: the same job sent again gets the item already made, not a second one
+    const text = { action: 'upload_commit', class_id: classId, upload_ids: [], subject_id: storia, kind: 'appunti', lesson_date: '2026-10-05', title: 'Solo testo', body: 'testo', job: 'job-1234-abcd' };
+    const one = await ap(luigi, text), two = await ap(luigi, text);
+    assert.equal(one.status, 200);
+    assert.deepEqual([two.status, two.json.id], [200, one.json.id]);
+    assert.notEqual((await ap(luigi, { ...text, job: 'job-5678-abcd' })).json.id, one.json.id, 'another job is another item');
 });
 
 test('the same file sent again is recognised by its fingerprint', async () => {

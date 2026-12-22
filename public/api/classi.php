@@ -194,7 +194,7 @@ try {
 
         $st = $db->prepare("SELECT COUNT(*) FROM school_classes WHERE manager_id = :me AND status = 'pending'");
         $st->execute([':me' => $me]);
-        if ((int)$st->fetchColumn() >= CLASS_MAX_PENDING) jsonFail('too_many', 'You already have requests waiting');
+        if ((int)$st->fetchColumn() >= CLASS_MAX_PENDING) jsonFail('requests_waiting', 'You already have requests waiting');
         $dup = $db->prepare("SELECT 1 FROM school_classes WHERE status = 'pending' AND LOWER(name) = LOWER(:n) AND LOWER(school) = LOWER(:s)");
         $dup->execute([':n' => $name, ':s' => $school]);
         if ($dup->fetchColumn()) jsonFail('duplicate', 'This class was already requested and is waiting for approval');
@@ -406,7 +406,7 @@ try {
         $into = (int)($in['into'] ?? 0);
         if ($action === 'merge_subject' && (!isset($subs[$into]) || $into === $from)) jsonFail('bad_target', 'Choose another subject of this class');
         $used = 0;
-        foreach (['class_items', 'class_events', 'class_docs'] as $t) {
+        foreach (['class_items', 'class_events', 'class_docs', 'class_homework', 'class_turns', 'class_topics'] as $t) {
             $q = $db->prepare("SELECT COUNT(*) FROM $t WHERE class_id = :c AND subject_id = :s");
             $q->execute([':c' => $id, ':s' => $from]);
             $used += (int)$q->fetchColumn();
@@ -415,19 +415,17 @@ try {
         $db->exec('BEGIN IMMEDIATE');
         try {
             if ($action === 'merge_subject') {
-                foreach (['class_items', 'class_events'] as $t) {
-                    $db->prepare("UPDATE $t SET subject_id = :to WHERE class_id = :c AND subject_id = :s")->execute([':to' => $into, ':c' => $id, ':s' => $from]);
+                $p = [':to' => $into, ':c' => $id, ':s' => $from];
+                // The site's documents of a day with material of BOTH subjects are written again (the new date of the items brings the day back to the
+                // automatic run); every other day keeps its documents, under the merged subject
+                $both = 'SELECT a.lesson_date FROM class_items a JOIN class_items b ON b.class_id = a.class_id AND b.lesson_date = a.lesson_date AND b.subject_id = :to WHERE a.class_id = :c AND a.subject_id = :s';
+                $db->prepare("DELETE FROM class_docs WHERE class_id = :c AND subject_id IN (:s, :to) AND author_id IS NULL AND event_id IS NULL AND lesson_date IN ($both)")->execute($p);
+                $db->prepare("UPDATE class_items SET updated_at = :now WHERE class_id = :c AND subject_id = :s AND lesson_date IN ($both)")->execute($p + [':now' => time()]);
+                $db->prepare("UPDATE OR REPLACE class_docs SET doc_key = substr(doc_key, 1, instr(doc_key, ':')) || :to || substr(doc_key, instr(doc_key, ':') + 1 + length(:s))
+                              WHERE class_id = :c AND subject_id = :s AND author_id IS NULL AND event_id IS NULL AND lesson_date IS NOT NULL")->execute($p);   // lezione:<subject>:<day>
+                foreach (['class_items', 'class_events', 'class_homework', 'class_turns', 'class_topics', 'class_docs'] as $t) {
+                    $db->prepare("UPDATE $t SET subject_id = :to WHERE class_id = :c AND subject_id = :s")->execute($p);
                 }
-                // Documents made by hand move; the site's AI documents are rewritten for the merged subject at the next run
-                $db->prepare('UPDATE class_docs SET subject_id = :to WHERE class_id = :c AND subject_id = :s AND author_id IS NOT NULL')
-                   ->execute([':to' => $into, ':c' => $id, ':s' => $from]);
-                $db->prepare('DELETE FROM class_docs WHERE class_id = :c AND (subject_id = :s OR subject_id = :to) AND author_id IS NULL AND event_id IS NULL')
-                   ->execute([':c' => $id, ':s' => $from, ':to' => $into]);
-                // the site's documents of an event follow the event (which moved above); topics follow the subject
-                $db->prepare('UPDATE class_docs SET subject_id = :to WHERE class_id = :c AND subject_id = :s AND event_id IS NOT NULL')
-                   ->execute([':to' => $into, ':c' => $id, ':s' => $from]);
-                $db->prepare('UPDATE class_topics SET subject_id = :to WHERE class_id = :c AND subject_id = :s')
-                   ->execute([':to' => $into, ':c' => $id, ':s' => $from]);
             }
             // Timetable versions: the hours of the old subject become the new one's (merge) or free hours (delete)
             $tts = $db->prepare('SELECT id, slots FROM class_timetables WHERE class_id = :c');

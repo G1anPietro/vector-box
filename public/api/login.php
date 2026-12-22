@@ -25,9 +25,6 @@ try {
     $db = getDbConnection();
 
     if ($action === 'register') {
-        if (!checkRateLimit('register', 5, 3600, null, true, true)) {
-            jsonResponse(['success' => false, 'error' => 'Too many registrations from this address, try later'], 429);
-        }
         if ($err = validateNewUsername($username) ?? validateNewPassword($password)) {
             jsonResponse(['success' => false, 'error' => $err], 400);
         }
@@ -38,6 +35,10 @@ try {
         $same = $db->prepare('SELECT 1 FROM accounts WHERE LOWER(username) = LOWER(:u)');
         $same->execute([':u' => $username]);
         if ($same->fetchColumn()) jsonResponse(['success' => false, 'error' => 'Username already taken'], 409);
+        // counted only now: a mistake in the form must not use up the sign-ups of an address many people share (a school)
+        if (!checkRateLimit('register', 5, 3600, null, true, true)) {
+            jsonResponse(['success' => false, 'error' => 'Too many registrations from this address, try later'], 429);
+        }
 
         $hash = password_hash($password, PASSWORD_DEFAULT);
         try {

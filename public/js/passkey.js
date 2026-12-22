@@ -5,12 +5,12 @@
     const T = it ? {
         signin: 'Accedi con una passkey', working: 'Un attimo…', fail: 'Non è andata: riprova, oppure usa la password.', cancelled: 'Annullato.', wait: 'Troppi tentativi: riprova tra qualche minuto.',
         none: 'Nessuna passkey ancora.', used: 'ultimo uso', never: 'mai usata', added: 'aggiunta',
-        name: 'Nome del dispositivo (facoltativo)', pw: 'Password, per confermare', add: 'Aggiungi una passkey su questo dispositivo', del: 'Rimuovi', ok: 'Passkey aggiunta.', pwBad: 'La password non è giusta.', dup: 'Questo dispositivo è già registrato.',
+        name: 'Nome del dispositivo (facoltativo)', pw: 'Password, per confermare', add: 'Aggiungi una passkey su questo dispositivo', del: 'Rimuovi', ok: 'Passkey aggiunta.', pwBad: 'La password non è giusta.', code: 'Codice dell’accesso in due passaggi', codeBad: 'Il codice non è giusto, o è già stato usato: aspetta il prossimo.', dup: 'Questo dispositivo è già registrato.',
         full: 'Hai già troppe passkey: rimuovine una.', unsupported: 'Questo browser non supporta le passkey.', defName: 'Passkey' }
       : {
         signin: 'Sign in with a passkey', working: 'One moment…', fail: 'That did not work: try again, or use your password.', cancelled: 'Cancelled.', wait: 'Too many tries: try again in a few minutes.',
         none: 'No passkeys yet.', used: 'last used', never: 'never used', added: 'added',
-        name: 'Device name (optional)', pw: 'Password, to confirm', add: 'Add a passkey on this device', del: 'Remove', ok: 'Passkey added.', pwBad: 'The password is not right.', dup: 'This device is already registered.',
+        name: 'Device name (optional)', pw: 'Password, to confirm', add: 'Add a passkey on this device', del: 'Remove', ok: 'Passkey added.', pwBad: 'The password is not right.', code: 'Two-step login code', codeBad: 'The code is not right, or already used: wait for the next one.', dup: 'This device is already registered.',
         full: 'You already have too many passkeys: remove one.', unsupported: 'This browser does not support passkeys.', defName: 'Passkey' };
     const supported = !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create && navigator.credentials.get);
     const enc = (buf) => { let s = ''; for (const b of new Uint8Array(buf)) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -23,7 +23,7 @@
         j.status = r.status;
         return j;
     }
-    const failText = (e, j) => (e && e.name === 'NotAllowedError') ? T.cancelled : (j && j.status === 429) ? T.wait : (j && j.status === 403) ? T.pwBad : (j && j.status === 409) ? (j.code === 'LIMIT' ? T.full : T.dup) : T.fail;
+    const failText = (e, j) => (e && e.name === 'NotAllowedError') ? T.cancelled : (j && j.status === 429) ? T.wait : (j && j.code === 'BAD_CODE') ? T.codeBad : (j && j.status === 403) ? T.pwBad : (j && j.status === 409) ? (j.code === 'LIMIT' ? T.full : T.dup) : T.fail;
 
     // ---- login page ----
     const loginBtn = $('passkey-login');
@@ -63,12 +63,13 @@
             }
             const name = el('input', { id: 'pk-name', type: 'text', class: 'input', maxlength: '40', placeholder: T.name, autocomplete: 'off' });
             const pw = el('input', { id: 'pk-pw', type: 'password', class: 'input', placeholder: T.pw, autocomplete: 'current-password' });
+            const code = el('input', { id: 'pk-code', type: 'text', class: 'input', placeholder: T.code, 'aria-label': T.code, autocomplete: 'one-time-code', maxlength: '20' });
             const add = el('button', { type: 'button', class: 'btn', text: T.add });
             add.addEventListener('click', async () => {
                 say(T.working); add.disabled = true;
                 let j = null;
                 try {
-                    const b = await api({ action: 'register_begin', password: pw.value });
+                    const b = await api({ action: 'register_begin', password: pw.value, code: code.value });
                     if (!b.success) { j = b; throw new Error('begin'); }
                     const pk = b.publicKey; pk.challenge = dec(pk.challenge); pk.user.id = dec(pk.user.id);
                     pk.excludeCredentials = (pk.excludeCredentials || []).map((c) => ({ type: c.type, id: dec(c.id) }));
@@ -80,7 +81,7 @@
                 add.disabled = false;
             });
             say(s.passkeys.length ? '' : T.none);
-            body.replaceChildren(list, name, pw, add);
+            body.replaceChildren(list, name, pw, ...(s.needs_code ? [code] : []), add);
         }
         render();
     }

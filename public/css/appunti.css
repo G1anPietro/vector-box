@@ -509,7 +509,7 @@ label:has(> .dp-native) { position: relative; }
 .topic-row.proposed { border-style: dashed; }
 .row-actions { display: flex; align-items: center; gap: 4px; flex: none; }
 .ag-day { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.ag-day.past { opacity: 0.7; }
+.ag-day.past { opacity: 0.8; }
 .ag-day.today .date { border-color: var(--accent); }
 .ag-day .date { flex: none; width: 62px; align-self: flex-start; display: grid; justify-items: center; padding: 6px 0; border: 1px solid var(--line); border-radius: 10px;
     text-transform: uppercase; font-size: 12px; color: var(--muted); }
@@ -680,12 +680,13 @@ label:has(> .dp-native) { position: relative; }
     /* tiles: two per row; titles and empty messages span the whole row */
     .arch.tiles .col { display: none; }
     .arch.tiles[data-level="0"] #col-subjects, .arch.tiles[data-level="1"] #col-folders, .arch.tiles[data-level="2"] #col-files {
-        display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; padding: 8px 12px; }
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-content: start; padding: 8px 12px; }
     .arch.tiles .col > .col-h-row, .arch.tiles .col > .bulk-bar, .arch.tiles .col > .move-day, .arch.tiles .col > .col-h, .arch.tiles .col > .agroup, .arch.tiles .col > .empty { grid-column: 1 / -1; }
     .arch.tiles .arow { flex-direction: column; justify-content: center; text-align: center; gap: 4px; min-height: 104px; padding: 10px 8px;
         background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
     .arch.tiles .arow .aicon { font-size: 28px; width: auto; }
-    .arch.tiles .arow .alabel { align-items: center; max-width: 100%; }
+    .arch.tiles .arow .alabel, .arch.tiles .arow .alabel > * { max-width: 100%; }
+    .arch.tiles .arow .alabel { align-items: center; }
     .arch.tiles .arow .alabel > span { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
     .arch.tiles .arow.active { box-shadow: inset 0 -3px 0 var(--accent); }
 }
@@ -712,8 +713,8 @@ label:has(> .dp-native) { position: relative; }
 .n-group[open] > summary::before { transform: rotate(45deg); }
 .n-title { flex: 1; min-width: 0; }
 .n-count { background: var(--accent); color: #14161b; border-radius: 99px; padding: 0 8px; font-size: 13px; min-width: 22px; text-align: center; }
-.n-item { display: flex; gap: 8px; align-items: flex-start; border-top: 1px solid var(--line); padding: 8px 0; cursor: pointer; }
-.n-item .n-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.n-item { display: flex; gap: 8px; align-items: flex-start; border-top: 1px solid var(--line); padding: 8px 0; }
+.n-item .n-text { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 0; background: none; border: 0; color: inherit; font-weight: 400; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .n-item.unread b::before { content: "● "; color: var(--accent); }
 .n-item .when { color: var(--muted); font-size: 13px; }
 .n-x { flex: none; }
@@ -819,7 +820,7 @@ html, body { overflow-x: clip; }
 .mc-dow { text-align: center; font-size: 12px; color: var(--muted); text-transform: capitalize; padding: 2px 0; }
 .mc { display: flex; flex-direction: column; gap: 2px; align-items: stretch; text-align: left; min-height: 78px; padding: 4px; background: var(--card); color: var(--text);
     border: 1px solid var(--line); border-radius: 8px; font-weight: 400; overflow: hidden; }
-.mc.other { opacity: 0.45; }
+.mc.other { opacity: 0.6; }
 .mc.today { box-shadow: inset 0 0 0 2px var(--accent); }
 .mc.picked { background: #262b36; border-color: var(--accent); }
 .mc-n { font-size: 13px; font-weight: 700; }
@@ -878,6 +879,11 @@ body.archive .app-top { max-width: none; width: 100%; box-sizing: border-box; }
 .schema-dl-menu[hidden] { display: none; }
 .schema-dl-menu button { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; text-align: left; min-height: 44px; white-space: nowrap; }
 .schema-dl-menu small { font-size: 12px; }
+@media (max-width: 700px) {   /* the whole width of the bar: from the button it would run off the screen */
+    .schema-dl { position: static; }
+    .schema-tools { position: relative; }
+    .schema-dl-menu { left: 0; right: 0; min-width: 0; }
+}
 /* full screen of a block: the browser's own, or (iPhone) the block simply covers the page */
 .is-fs { position: fixed; inset: 0; z-index: 1000; overflow: auto; background: var(--bg); padding: 12px 14px 24px; margin: 0; max-width: none; border-radius: 0; }
 .is-fs .mm { max-height: calc(100vh - 110px); }

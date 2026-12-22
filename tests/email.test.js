@@ -25,7 +25,7 @@ test.describe('e-mail box', () => {
     test.after(async () => { await site.stop(); });
 
     test('an address needs a confirmation link; only then it can get news, and only if the person said yes', async () => {
-        await form(ada, { action: 'save_email', email: 'ada@example.com', email_optin: '1' });
+        await form(ada, { action: 'save_email', email: 'ada@example.com', password: 'password123', email_optin: '1' });
         let a = site.db("SELECT email, email_verified, email_optin, email_optin_at FROM accounts WHERE username = 'em_ada'")[0];
         assert.deepEqual([a.email, a.email_verified, a.email_optin], ['ada@example.com', 0, 1]);
         assert.ok(a.email_optin_at > 0, 'the date of the consent is kept');
@@ -39,10 +39,10 @@ test.describe('e-mail box', () => {
         assert.equal((await press(`${site.base}/api/mail_link.php?a=verify&t=${token}`)).status, 200);
         assert.equal(site.db("SELECT email_verified FROM accounts WHERE username = 'em_ada'")[0].email_verified, 1);
         // bob confirms nothing and says no to news
-        await form(bob, { action: 'save_email', email: 'bob@example.com' });
+        await form(bob, { action: 'save_email', email: 'bob@example.com', password: 'password123' });
         assert.equal(site.db("SELECT email_optin FROM accounts WHERE username = 'em_bob'")[0].email_optin, 0);
         // bad addresses are refused
-        await form(bob, { action: 'save_email', email: 'not an address\r\nBcc: x@y.z' });
+        await form(bob, { action: 'save_email', email: 'not an address\r\nBcc: x@y.z', password: 'password123' });
         assert.equal(site.db("SELECT email FROM accounts WHERE username = 'em_bob'")[0].email, 'bob@example.com');
     });
 
@@ -107,9 +107,9 @@ test.describe('e-mail box', () => {
 
     test('a confirmation link works only for the address it was sent for', async () => {
         clear(); const cat = new Client(site); await cat.register('em_cat');
-        await form(cat, { action: 'save_email', email: 'cat@example.com', email_optin: '1' });
+        await form(cat, { action: 'save_email', email: 'cat@example.com', password: 'password123', email_optin: '1' });
         const oldToken = [...mailLog().matchAll(/mail_link\.php\?a=verify&t=([0-9a-f.]+)/g)].pop()[1];
-        await form(cat, { action: 'save_email', email: 'someone-else@example.com', email_optin: '1' });
+        await form(cat, { action: 'save_email', email: 'someone-else@example.com', password: 'password123', email_optin: '1' });
         assert.equal((await press(`${site.base}/api/mail_link.php?a=verify&t=${oldToken}`)).status, 400, 'the link of the old address');
         assert.equal(site.db("SELECT email_verified FROM accounts WHERE username = 'em_cat'")[0].email_verified, 0);
         const newToken = [...mailLog().matchAll(/mail_link\.php\?a=verify&t=([0-9a-f.]+)/g)].pop()[1];

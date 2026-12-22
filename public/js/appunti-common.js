@@ -78,25 +78,38 @@
         }
     }
 
-    async function getJson(url) {
-        const r = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
+    // What the server's error codes say in the language of the page (the server's own sentences are in English)
+    const ERRORS = {
+        bad_code: VBLang.t('invalid_code'), requests_closed: VBLang.t('requests_for_new_classes_are_closed_2'), slow_down: VBLang.t('too_many_attempts_try_again_shortly'),
+        bad_subject: VBLang.t('choose_the_subject'), class_full: VBLang.t('the_class_has_run_out_of'), too_large: VBLang.t('the_upload_is_too_big'), file_too_large: VBLang.t('a_file_is_bigger_than_the'),
+        bad_type: VBLang.t('a_file_is_not_of_an'), manager_cannot_leave: VBLang.t('first_hand_the_class_over_to'), forbidden: VBLang.t('you_cannot_edit_it'), not_manager: VBLang.t('you_do_not_have_permission_to'),
+        requests_waiting: VBLang.t('you_already_have_pending_requests'), bad_date: VBLang.t('err_bad_date'), bad_dates: VBLang.t('err_bad_dates'), not_found: VBLang.t('err_not_found'),
+        duplicate: VBLang.t('err_duplicate'), requests_full: VBLang.t('err_requests_full'), too_many_refused: VBLang.t('err_requests_full'), bad_name: VBLang.t('err_bad_name'),
+        has_docs: VBLang.t('err_has_docs'), no_order: VBLang.t('err_no_order'), not_active: VBLang.t('err_not_active'), links_off: VBLang.t('err_links_off'),
+        restricted: VBLang.t('err_restricted'), too_long: VBLang.t('err_too_long'), demo: VBLang.t('err_demo'),
+    };
+    const errText = (json, fallback = VBLang.t('something_went_wrong')) => (json && (ERRORS[json.code] || json.error)) || fallback;
+
+    async function request(url, init) {
+        const r = await fetch(url, { credentials: 'same-origin', ...init }).catch(() => { throw new Error(VBLang.t('err_no_connection')); });
         const j = await r.json().catch(() => null);
-        if (!r.ok || !j || !j.success) throw Object.assign(new Error((j && j.error) || VBLang.t('something_went_wrong')), { json: j, status: r.status });
+        if (!r.ok || !j || !j.success) throw Object.assign(new Error(errText(j)), { json: j, status: r.status });
         return j;
     }
+    const getJson = (url) => request(url, { cache: 'no-store' });
+    const rawPost = (url, body) => request(url, body instanceof FormData ? { method: 'POST', body }
+        : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    /** The pressed button stays disabled ("…") until the answer arrives. A button still busy with something else does not swallow this request. */
+    function post(url, body) {
+        const b = pressedButton();
+        return b && b.dataset.busy ? rawPost(url, body) : busy(b, () => rawPost(url, body));
+    }
 
-    function post(url, body) { return busy(null, () => rawPost(url, body)); }
-
-    async function rawPost(url, body) {
-        const isForm = body instanceof FormData;
-        const r = await fetch(url, {
-            method: 'POST', credentials: 'same-origin',
-            headers: isForm ? {} : { 'Content-Type': 'application/json' },
-            body: isForm ? body : JSON.stringify(body),
-        });
-        const j = await r.json().catch(() => null);
-        if (!r.ok || !j || !j.success) throw Object.assign(new Error((j && j.error) || VBLang.t('something_went_wrong')), { json: j, status: r.status });
-        return j;
+    /** A press outside a dialog closes it; a text selection that ends outside does not. */
+    function closeOutside(dlg) {
+        let down = false;
+        dlg.addEventListener('pointerdown', (ev) => { down = ev.target === dlg; });
+        dlg.addEventListener('click', (ev) => { if (down && ev.target === dlg) dlg.close(); });
     }
 
     /* ---------- Markdown (the dialect ChatGPT, Gemini and Claude write) ---------- */
@@ -386,8 +399,8 @@
         const dlg = el('dialog', { class: 'tt-dialog share-dialog' });
         const fail = (e) => toast(e && e.message && !/^Failed|NetworkError|Load failed/.test(e.message) ? e.message : VBLang.t('could_not_prepare_the_sharing'), 'err');
         const go = (fn) => async () => { dlg.close(); try { await fn(); } catch (e) { fail(e); } };
-        const days = el('select', { 'aria-label': VBLang.t('how_long_the_link_lasts') }, el('option', { value: '1', text: '1 giorno' }), el('option', { value: '7', text: '7 giorni', selected: true }), el('option', { value: '30', text: '30 giorni' }));
-        const views = el('select', { 'aria-label': VBLang.t('how_many_times_it_can_be') }, el('option', { value: '0', text: 'quante volte vuole' }), el('option', { value: '1', text: VBLang.t('only_once') }), el('option', { value: '5', text: VBLang.t('at_most_5_times') }), el('option', { value: '20', text: VBLang.t('at_most_20_times') }));
+        const days = el('select', { 'aria-label': VBLang.t('how_long_the_link_lasts') }, el('option', { value: '1', text: `1 ${VBLang.t('day')}` }), el('option', { value: '7', text: `7 ${VBLang.t('days')}`, selected: true }), el('option', { value: '30', text: `30 ${VBLang.t('days')}` }));
+        const views = el('select', { 'aria-label': VBLang.t('how_many_times_it_can_be') }, el('option', { value: '0', text: VBLang.t('as_many_times_as_wanted') }), el('option', { value: '1', text: VBLang.t('only_once') }), el('option', { value: '5', text: VBLang.t('at_most_5_times') }), el('option', { value: '20', text: VBLang.t('at_most_20_times') }));
         const opt = (label, hint, fn) => el('button', { type: 'button', class: 'ghost share-opt', onclick: go(fn) }, el('b', { text: label }), el('small', { class: 'muted', text: hint }));
         // Firefox on a phone (and some others) cannot hand a FILE to the share sheet: there the link works everywhere, and files are downloaded
         const noFiles = !canShareFiles();
@@ -399,7 +412,10 @@
             el('label', { text: VBLang.t('the_link_lasts') }, days),
             el('label', { text: VBLang.t('it_can_be_opened') }, views),
             opt(VBLang.t('send_the_link'), VBLang.t('phone_menu'), async () => { await shareOut({ title, text: title, url: await makeShareLink(ref, Number(days.value), Number(views.value)) }); }),
-            opt(VBLang.t('copy_the_link'), VBLang.t('to_paste_wherever_you_like'), async () => { await navigator.clipboard.writeText(await makeShareLink(ref, Number(days.value), Number(views.value))); toast(VBLang.t('link_copied'), 'ok'); })] : [];
+            opt(VBLang.t('copy_the_link'), VBLang.t('to_paste_wherever_you_like'), async () => {
+                const url = await makeShareLink(ref, Number(days.value), Number(views.value));
+                try { await navigator.clipboard.writeText(url); toast(VBLang.t('link_copied'), 'ok'); } catch (e) { prompt(VBLang.t('copy_the_link'), url); }   // no permission for the clipboard: the link is shown
+            })] : [];
         dlg.append(el('div', { class: 'stack' },
             el('h3', { text: VBLang.t('share') }),
             el('p', { class: 'muted small', text: noFiles && ref ? VBLang.t('this_browser_cannot_send_files_with') : VBLang.t('choose_what_to_send_then_the') }),
@@ -408,7 +424,7 @@
             ...(noFiles && ref ? [] : linkPart),
             el('button', { type: 'button', class: 'ghost', text: VBLang.t('cancel'), onclick: () => dlg.close() })));
         dlg.addEventListener('close', () => dlg.remove());
-        dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); });
+        closeOutside(dlg);
         document.body.append(dlg);
         dlg.showModal();
     }
@@ -628,10 +644,10 @@
         const run = (fn) => async () => { closeMenu(); try { await fn(); } catch (e) { toast(VBLang.t('could_not_create_the_file'), 'err'); } };
         const item = (label, hint, fn) => el('button', { type: 'button', class: 'ghost', onclick: run(fn) }, el('span', { text: label }), el('small', { class: 'muted', text: hint }));
         const menu = el('div', { class: 'schema-dl-menu', hidden: true },
-            item(VBLang.t('colour_png'), 'immagine', () => downloadSchema(data, 'png', false, data.title)),
-            item(VBLang.t('black_and_white_png'), 'immagine', () => downloadSchema(data, 'png', true, data.title)),
-            item(VBLang.t('colour_svg'), 'modificabile', () => downloadSchema(data, 'svg', false, data.title)),
-            item(VBLang.t('black_and_white_svg'), 'modificabile', () => downloadSchema(data, 'svg', true, data.title)),
+            item(VBLang.t('colour_png'), VBLang.t('image_lc'), () => downloadSchema(data, 'png', false, data.title)),
+            item(VBLang.t('black_and_white_png'), VBLang.t('image_lc'), () => downloadSchema(data, 'png', true, data.title)),
+            item(VBLang.t('colour_svg'), VBLang.t('editable_lc'), () => downloadSchema(data, 'svg', false, data.title)),
+            item(VBLang.t('black_and_white_svg'), VBLang.t('editable_lc'), () => downloadSchema(data, 'svg', true, data.title)),
             item(VBLang.t('share_2'), VBLang.t('choose_the_format'), async () => shareDialog(String(data.title || VBLang.t('diagram')), schemaChoices(data), opts.ref)));
         const dlBtn = el('button', { type: 'button', class: 'mini dl-btn', text: VBLang.t('download'), 'aria-expanded': 'false', onclick: (ev) => { ev.stopPropagation(); const open = menu.hidden; menu.hidden = !open; dlBtn.setAttribute('aria-expanded', String(open)); } });
         document.addEventListener('click', (ev) => { if (!menu.hidden && !menu.contains(ev.target)) closeMenu(); });
@@ -684,8 +700,8 @@
        page (hidden, same name/id) and keeps a YYYY-MM-DD value, so forms and scripts read and set .value as before. */
     const WEEK_KEY = 'vb_week_start';
     const weekStart = () => (stored(WEEK_KEY) === 'sun' ? 0 : 1);
-    const MONTHS = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
-    const WD = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
+    const monthFmt = new Intl.DateTimeFormat(VBLang.t('locale'), { month: 'long', year: 'numeric' });
+    const WD = [0, 1, 2, 3, 4, 5, 6].map((i) => new Date(2024, 0, 7 + i).toLocaleDateString(VBLang.t('locale'), { weekday: 'short' }));   // from Sunday
     const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const shortFmt = new Intl.DateTimeFormat(VBLang.t('locale'), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
     const valueDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
@@ -702,12 +718,17 @@
             const v = valueDesc.get.call(input);
             btn.textContent = /^\d{4}-\d{2}-\d{2}$/.test(v) ? '📅 ' + shortFmt.format(parseDate(v)) : VBLang.t('choose_the_day_2');
             btn.classList.toggle('dp-empty', !v);
+            // the button is what a screen reader meets: it says which field it is
+            const name = input.getAttribute('aria-label') || [...(input.labels || [])].flatMap((l) => [...l.childNodes]).filter((n) => n !== btn && n !== input).map((n) => n.textContent.trim()).join(' ').trim();
+            if (name) btn.setAttribute('aria-label', `${name}: ${btn.textContent}`);
         };
         Object.defineProperty(input, 'value', { configurable: true, get() { return valueDesc.get.call(this); }, set(v) { valueDesc.set.call(this, v); label(); } });
         if (input.form) input.form.addEventListener('reset', () => setTimeout(label, 0));
         btn.addEventListener('click', () => openPicker(input));
         input.after(btn);
         label();
+        input.addEventListener('focus', () => btn.focus());   // a click on the label, or a script
+        if (document.activeElement === input) btn.focus();
     }
 
     function openPicker(input) {
@@ -721,7 +742,7 @@
             input.dispatchEvent(new Event('change', { bubbles: true }));
             dlg.close();
         };
-        const draw = () => {
+        const draw = (focus = '.dp-day.sel') => {
             const ws = weekStart();
             const first = new Date(y, m, 1);
             const offset = (first.getDay() - ws + 7) % 7;
@@ -739,9 +760,9 @@
             }
             dlg.replaceChildren(
                 el('div', { class: 'dp-head' },
-                    el('button', { type: 'button', class: 'ghost mini', text: '‹', 'aria-label': VBLang.t('previous_month'), onclick: () => { if (--m < 0) { m = 11; y--; } draw(); } }),
-                    el('b', { text: `${MONTHS[m]} ${y}` }),
-                    el('button', { type: 'button', class: 'ghost mini', text: '›', 'aria-label': VBLang.t('next_month'), onclick: () => { if (++m > 11) { m = 0; y++; } draw(); } })),
+                    el('button', { type: 'button', class: 'ghost mini dp-prev', text: '‹', 'aria-label': VBLang.t('previous_month'), onclick: () => { if (--m < 0) { m = 11; y--; } draw('.dp-prev'); } }),
+                    el('b', { text: monthFmt.format(new Date(y, m, 1)) }),
+                    el('button', { type: 'button', class: 'ghost mini dp-next', text: '›', 'aria-label': VBLang.t('next_month'), onclick: () => { if (++m > 11) { m = 0; y++; } draw('.dp-next'); } })),
                 grid,
                 el('div', { class: 'dp-foot' },
                     el('button', { type: 'button', class: 'ghost mini', text: VBLang.t('today_2'), onclick: () => pick(today) }),
@@ -750,11 +771,11 @@
                         el('select', { 'aria-label': VBLang.t('the_week_starts'), onchange: (ev) => { store(WEEK_KEY, ev.target.value); draw(); } },
                             el('option', { value: 'mon', text: VBLang.t('weekday_mon_lc'), selected: ws === 1 }),
                             el('option', { value: 'sun', text: VBLang.t('weekday_sun_lc'), selected: ws === 0 })))));
-            const sel = dlg.querySelector('.dp-day.sel') || dlg.querySelector('.dp-day.today');
+            const sel = dlg.querySelector(focus) || dlg.querySelector('.dp-day.today');
             if (sel) sel.focus();
         };
         dlg.addEventListener('close', () => { dlg.remove(); input.nextElementSibling && input.nextElementSibling.focus(); });
-        dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); });   // tap outside closes
+        closeOutside(dlg);
         document.body.append(dlg);
         draw();
         dlg.showModal();
@@ -820,7 +841,7 @@
         });
         dlg.append(form);
         dlg.addEventListener('close', () => dlg.remove());
-        dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); });
+        closeOutside(dlg);
         document.body.append(dlg);
         dlg.showModal();
         // on a phone the keyboard must not pop up by itself: it would hide the form and the user has not chosen a field yet
@@ -1010,7 +1031,7 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
     })();
 
-    window.AppuntiCommon = { shareDialog, schemaChoices, textChoices, makeShareLink, pinchZoom, enableZoom, saveBlob, schemaText, shareOut, markdownFile, schemaBlob, toggleFull, fullButton, weekStart, el, addIndex, mediaTime, canSpeak, speak, handOff, takeHandOff, menu, dialogForm, getJson, post, rawPost, toast, busy, md, renderSchema, renderQuestions, inline, looksLikeMarkdown, dayFmt, parseDate, sizeText, store, stored, setLefty,
+    window.AppuntiCommon = { shareDialog, schemaChoices, textChoices, makeShareLink, pinchZoom, enableZoom, saveBlob, schemaText, shareOut, markdownFile, schemaBlob, toggleFull, fullButton, weekStart, el, addIndex, mediaTime, canSpeak, speak, handOff, takeHandOff, menu, dialogForm, closeOutside, errText, getJson, post, rawPost, toast, busy, md, renderSchema, renderQuestions, inline, looksLikeMarkdown, dayFmt, parseDate, sizeText, store, stored, setLefty,
         CLASS_KEY: 'vb_appunti_class',
         KINDS: { appunti: VBLang.t('notes'), slide: VBLang.t('slides_teacher'), libro: VBLang.t('book'), domande: VBLang.t('teacher_s_questions_2'), prova: VBLang.t('practice_test'), altro: VBLang.t('other') },
         DOC_KINDS: { completo: VBLang.t('full'), riassunto: VBLang.t('summary'), scheda: VBLang.t('sheet'), preparazione: VBLang.t('preparation'), quiz: VBLang.t('quiz'), lezione: VBLang.t('lesson'), schema: VBLang.t('diagram'), domande: VBLang.t('questions_2') } };

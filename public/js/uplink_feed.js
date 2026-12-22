@@ -211,7 +211,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         body: JSON.stringify({ id: data.id })
                     });
                     const resData = await res.json();
-                    if (resData.success) p.remove();
+                    if (resData.success) handleDeletedMessage({ id: data.id, room_id: data.room_id || 'general' });
                 } catch (err) {}
             });
             prefixContainer.appendChild(delBtn);
@@ -312,18 +312,20 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const loadOlderHistory = async () => {
-        const state = getRoomState(window.activeRoomId);
+        const roomId = window.activeRoomId;
+        const state = getRoomState(roomId);
         if (isLoadingHistory || !state.hasMore || !state.oldestId) return false;
 
         isLoadingHistory = true;
         try {
-            const res = await fetch(`api/get_feed.php?room_id=${window.activeRoomId}&before_id=${state.oldestId}&limit=25`);
+            const res = await fetch(`api/get_feed.php?room_id=${roomId}&before_id=${state.oldestId}&limit=25`);
             const data = await res.json();
 
             if (data.success && data.messages.length > 0) {
                 state.messages = [...data.messages, ...state.messages];
                 state.oldestId = data.messages[0].id;
                 state.hasMore = data.has_more;
+                if (roomId !== window.activeRoomId) return false;   // another room was opened meanwhile
                 prependMessages(state, data.messages);
                 return true;
             } else {
@@ -338,11 +340,12 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const fillFeedToOverflow = async () => {
-        const state = getRoomState(window.activeRoomId);
+        const roomId = window.activeRoomId;
+        const state = getRoomState(roomId);
 
         if (!state.isInitialized) {
             try {
-                const res = await fetch(`api/get_feed.php?room_id=${window.activeRoomId}&limit=25`);
+                const res = await fetch(`api/get_feed.php?room_id=${roomId}&limit=25`);
                 const data = await res.json();
 
                 state.isInitialized = true;
@@ -358,6 +361,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     state.hasMore = false;
                 }
             } catch (err) {}
+            if (roomId !== window.activeRoomId) return;   // another room was opened meanwhile: this one is drawn when it comes back
         }
 
         renderFullBuffer(state);
@@ -549,6 +553,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         eventSource = new EventSource(`api/uplink_stream.php?last_id=${encodeURIComponent(streamResumeId)}`);
 
+        eventSource.addEventListener('delete', (event) => {
+            try { handleDeletedMessage(JSON.parse(event.data)); } catch (err) {}
+        });
         eventSource.onmessage = (event) => {
             if (event.lastEventId) streamResumeId = Math.max(streamResumeId, Number(event.lastEventId) || 0);
             if (!event.data || !event.data.trim()) return;

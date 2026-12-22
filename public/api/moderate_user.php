@@ -29,15 +29,18 @@ try {
     } elseif ($action === 'ban') {
         $stmt = $db->prepare("UPDATE accounts SET is_banned = 1, banned_until = NULL WHERE username = :u AND is_admin = 0");
         $stmt->execute([':u' => $targetUsername]);
-        if ($stmt->rowCount()) guestBan($db, $targetUsername, GUEST_BAN_MINUTES);
+        if (!$stmt->rowCount()) jsonResponse(['success' => false, 'error' => 'User not found or is an admin'], 404);
+        guestBan($db, $targetUsername, GUEST_BAN_MINUTES);
     } elseif ($action === 'timeout') {
         $until = date('Y-m-d H:i:s', strtotime("+{$minutes} minutes"));
         $stmt = $db->prepare("UPDATE accounts SET banned_until = :until WHERE username = :u AND is_admin = 0");
         $stmt->execute([':until' => $until, ':u' => $targetUsername]);
-        if ($stmt->rowCount()) guestBan($db, $targetUsername, $minutes);
+        if (!$stmt->rowCount()) jsonResponse(['success' => false, 'error' => 'User not found or is an admin'], 404);
+        guestBan($db, $targetUsername, $minutes);
     } elseif ($action === 'unban') {
         $stmt = $db->prepare("UPDATE accounts SET is_banned = 0, banned_until = NULL WHERE username = :u");
         $stmt->execute([':u' => $targetUsername]);
+        if (!$stmt->rowCount()) jsonResponse(['success' => false, 'error' => 'User not found'], 404);
         guestBan($db, $targetUsername, 0);
     }
 

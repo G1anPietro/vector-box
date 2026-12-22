@@ -76,14 +76,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$step2) {
             $db = getDbConnection();
 
             if ($action === 'register') {
-                if (!checkRateLimit('register', 5, 3600, null, true, true)) {
-                    $errorMessage = tt('Too many registrations from this address. Try again later.', 'Troppe registrazioni da questo indirizzo. Riprova più tardi.');
-                } elseif ($err = validateNewUsername($username) ?? validateNewPassword($password)) {
+                if ($err = validateNewUsername($username) ?? validateNewPassword($password)) {
                     $errorMessage = trMsg($err);
                 } elseif (empty($_POST['accept_terms'])) {
                     $errorMessage = trMsg(REGISTER_TERMS_ERROR);
                 } elseif (($same = $db->prepare('SELECT 1 FROM accounts WHERE LOWER(username) = LOWER(:u)')) && $same->execute([':u' => $username]) && $same->fetchColumn()) {
                     $errorMessage = tt('Username is already taken.', 'Nome utente già in uso.');
+                } elseif (!checkRateLimit('register', 5, 3600, null, true, true)) {   // after the checks above: a mistake in the form does not count
+                    $errorMessage = tt('Too many registrations from this address. Try again later.', 'Troppe registrazioni da questo indirizzo. Riprova più tardi.');
                 } else {
                     try {
                         $stmt = $db->prepare("INSERT INTO accounts (username, password_hash, theme, is_admin, lang) VALUES (:u, :p, 'cyan', 0, :l)");

@@ -104,7 +104,7 @@
         const nFiles = live.reduce((a, j) => a + j.files.filter((f) => !f.duplicate).length, 0);
         const rows = [];
         if (live.length) {
-            const head = state.phase === 'paused' ? VBLang.t('upload_paused') : state.phase === 'waiting' ? state.text : VBLang.t('uploading_files', { n: nFiles });
+            const head = state.phase === 'paused' ? state.text || VBLang.t('upload_paused') : state.phase === 'waiting' ? state.text : VBLang.t('uploading_files', { n: nFiles });
             rows.push(el('div', { class: 'up-line' }, el('b', { text: head }), el('span', { class: 'muted small', text: state.phase === 'running' ? `${pct}%` : VBLang.t('done', { pct }) })));
             rows.push(el('div', { class: 'up-bar' }, el('i', { style: `width:${pct}%` })));
             rows.push(el('div', { class: 'up-actions' },
@@ -112,6 +112,7 @@
                 el('button', { type: 'button', class: 'ghost mini', text: VBLang.t('cancel'), onclick: () => cancelAll(live) })));
         }
         failed.forEach((j) => rows.push(el('div', { class: 'up-line up-failed' }, el('span', { text: j.error || VBLang.t('upload_failed') }),
+            el('button', { type: 'button', class: 'mini', text: VBLang.t('try_again'), onclick: async () => { j.status = 'queued'; await saveJob(j); resume(); } }),
             el('button', { type: 'button', class: 'ghost mini', text: VBLang.t('close'), onclick: async () => { await removeJob(j); jobs = jobs.filter((x) => x !== j); render(); } }))));
         box.replaceChildren(...rows);
     }
@@ -193,7 +194,7 @@
         const live = job.files.filter((f) => !f.duplicate);
         let id = null;
         if (live.length || (job.fields.body || '').trim()) {
-            const r = await withRetry(() => postJson({ action: 'upload_commit', class_id: job.class_id, upload_ids: live.map((f) => f.upload_id), ...job.fields }));
+            const r = await withRetry(() => postJson({ action: 'upload_commit', job: job.id, class_id: job.class_id, upload_ids: live.map((f) => f.upload_id), ...job.fields }));
             if (r.status === 409) { live.forEach((f) => { if (f.upload_id === (r.json && r.json.upload_id)) f.received = r.json.received; }); throw new Tired(); }
             id = r.json.id;
         }
@@ -228,12 +229,12 @@
                     if (e instanceof Fatal) {
                         job.status = 'failed'; job.error = e.message;
                         // pieces already on the server are no use now
-                        for (const f of job.files) if (f.upload_id) await postJson({ action: 'upload_cancel', upload_id: f.upload_id });
+                        for (const f of job.files) if (f.upload_id) { await postJson({ action: 'upload_cancel', upload_id: f.upload_id }); f.upload_id = null; f.received = 0; }
                         await saveJob(job);
                         listeners.failed.forEach((fn) => fn(job, e.message));
                         continue;
                     }
-                    setState('paused'); return;     // Tired or a pause: nothing is lost, "Riprendi" carries on
+                    setState('paused', state.phase === 'paused' ? state.text : ''); return;     // Tired or a pause: nothing is lost, "Riprendi" carries on
                 }
             }
             setState('idle');

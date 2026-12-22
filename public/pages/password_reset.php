@@ -33,6 +33,7 @@ try {
             else {
                 $db->prepare('UPDATE accounts SET password_hash = :h WHERE id = :i')->execute([':h' => password_hash($pw, PASSWORD_DEFAULT), ':i' => $acc['id']]);
                 $db->prepare('DELETE FROM account_sessions WHERE user_id = :u')->execute([':u' => $acc['id']]);   // a stolen session dies with the old password
+                $db->prepare('DELETE FROM passkeys WHERE user_id = :u')->execute([':u' => $acc['id']]);   // and so does a passkey an intruder may have added: the person adds theirs again
                 $state = 'done';
             }
         }

@@ -43,10 +43,13 @@ test('node panel login survives a restart', { skip: (!hasDeps && 'node_modules m
         const who = await (await fetch(`${base}/api/session`, { headers: { Cookie: cookie } })).json();
         assert.equal(who && who.role, 'admin');
 
-        // logout destroys it in the store
+        // logout destroys it in the store, and ends the stream another tab still holds
+        const stream = await fetch(`${base}/api/stream`, { headers: { Cookie: cookie } });
+        const ended = (async () => { for await (const chunk of stream.body) void chunk; return 'ended'; })();
         await fetch(`${base}/api/logout`, { method: 'POST', headers: { Cookie: cookie, 'Content-Type': 'application/json' }, body: '{}' });
         const after = await (await fetch(`${base}/api/session`, { headers: { Cookie: cookie } })).json();
         assert.equal(after, null);
+        assert.equal(await Promise.race([ended, new Promise((r) => setTimeout(r, 3000, 'still open').unref())]), 'ended');
     } finally {
         proc.kill();
         fs.rmSync(dir, { recursive: true, force: true });

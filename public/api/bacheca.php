@@ -93,6 +93,7 @@ try {
 
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') jsonFail('method', 'Method not allowed', 405);
     requireCsrf();
+    if ($restriction = accountRestriction($db, $me)) jsonFail('restricted', $restriction, 403);   // banned or timed out: read only
     $in = readJsonBody();
     $action = (string)($in['action'] ?? '');
     if (!checkRateLimit('class_board', 60, 3600, 'user:' . $me)) jsonFail('slow_down', 'Too many changes, try later', 429);
@@ -149,8 +150,9 @@ try {
             $it->execute([':id' => (int)($d['item_id'] ?? 0), ':c' => $classId]);
             if ($it->fetch()) {
                 if (($d['field'] ?? '') === 'kind' && in_array($d['value'] ?? '', NOTE_KINDS, true)) $db->prepare('UPDATE class_items SET kind = :v WHERE id = :id')->execute([':v' => $d['value'], ':id' => $d['item_id']]);
-                elseif (($d['field'] ?? '') === 'subject' && notesSubjectOf($db, $classId, (int)$d['value'])) $db->prepare('UPDATE class_items SET subject_id = :v WHERE id = :id')->execute([':v' => (int)$d['value'], ':id' => $d['item_id']]);
-                elseif (($d['field'] ?? '') === 'date' && classValidDate((string)($d['value'] ?? ''))) $db->prepare('UPDATE class_items SET lesson_date = :v WHERE id = :id')->execute([':v' => $d['value'], ':id' => $d['item_id']]);
+                elseif (($d['field'] ?? '') === 'subject' && notesSubjectOf($db, $classId, (int)$d['value'])) $db->prepare('UPDATE class_items SET subject_id = :v, topic_id = NULL, topic_manual = 0 WHERE id = :id')->execute([':v' => (int)$d['value'], ':id' => $d['item_id']]);
+                elseif (($d['field'] ?? '') === 'date' && classValidDate((string)($d['value'] ?? ''))) $db->prepare('UPDATE class_items SET lesson_date = :v, topic_id = NULL, topic_manual = 0 WHERE id = :id')->execute([':v' => $d['value'], ':id' => $d['item_id']]);
+                notesAssignTopics($db, $classId);   // a topic belongs to one subject and to some days
             }
         } elseif ($accept && $b['kind'] === 'proposta_verifica') {
             if (notesSubjectOf($db, $classId, (int)($d['subject_id'] ?? 0)) && classValidDate((string)($d['date'] ?? '')) && in_array($d['kind'] ?? '', ['verifica', 'interrogazione'], true)) {

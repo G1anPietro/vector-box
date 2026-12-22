@@ -575,6 +575,9 @@ document.addEventListener('DOMContentLoaded', () => {
         continueShelf.replaceChildren(...reading.map(buildBookCard));
     }
 
+    // An EPUB is a zip ("PK"): an error page must never be kept as the book, and a copy kept by mistake is downloaded again
+    const isZip = (buf) => !!buf && buf.byteLength > 4 && new DataView(buf).getUint16(0) === 0x504B;
+
     async function getCachedBookBuffer(bookId, fetchUrl) {
         return new Promise((resolve) => {
             const request = indexedDB.open('VectorReaderDB', 1);
@@ -591,12 +594,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 const getReq = store.get(bookId);
 
                 getReq.onsuccess = async () => {
-                    if (getReq.result) {
+                    if (isZip(getReq.result)) {
                         resolve(getReq.result);
                     } else {
                         try {
                             const response = await fetch(fetchUrl);
-                            const buffer = await response.arrayBuffer();
+                            const buffer = response.ok ? await response.arrayBuffer() : null;
+                            if (!isZip(buffer)) { resolve(null); return; }
                             const writeTx = db.transaction('books', 'readwrite');
                             writeTx.objectStore('books').put(buffer, bookId);
                             resolve(buffer);
@@ -640,7 +644,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const fileUrl = `../api/books.php?action=stream&id=${book.id}`;
 
         if (currentFormat === 'epub') {
-            initEpubReader(book.id, fileUrl, savedProgress?.cfi_or_page);
+            initEpubReader(book.id, fileUrl, savedProgress?.cfi_or_page, Math.round(savedProgress?.percentage || 0));
         } else if (currentFormat === 'pdf') {
             initPdfReader(fileUrl, savedProgress?.cfi_or_page);
         }
@@ -854,7 +858,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    async function initEpubReader(bookId, url, savedCfi) {
+    async function initEpubReader(bookId, url, savedCfi, savedPct) {
         epubStage.style.display = 'block';
         if (typeof ePub === 'undefined') return;
 
@@ -920,13 +924,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 const currentLocation = epubRendition.currentLocation();
                 if (currentLocation && currentLocation.start) {
                     updateEpubPageNumber(currentLocation.start.cfi);
+                    currentPct = Math.round(epubBook.locations.percentageFromCfi(currentLocation.start.cfi) * 100);
+                    updateProgressLine(currentPct);
+                    saveProgress(bookId, currentLocation.start.cfi, currentPct);
                 }
             });
 
             epubRendition.on('relocated', (location) => {
                 if (!location || !location.start) return;
                 const cfi = location.start.cfi;
-                const percentage = Math.round((location.start.percentage || 0) * 100);
+                // until the pages are counted (locations.generate) epub.js answers 0: keep the percentage that was saved
+                const percentage = epubBook.locations.total ? Math.round((location.start.percentage || 0) * 100) : savedPct;
 
                 if (epubRendition.getContents) {
                     const contents = epubRendition.getContents();
@@ -1145,17 +1153,22 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (e) {}
     }
 
+    // This browser's copy, one per account: it wins only when the server cannot be reached or never got it
+    const progressKey = (bookId) => `read_progress_${document.body.dataset.uid}_${bookId}`;
+
     async function getSavedProgress(bookId) {
-        const localData = localStorage.getItem(`read_progress_${bookId}`);
-        if (localData) {
-            try { return JSON.parse(localData); } catch (e) {}
-        }
+        let local = null;
+        try { local = JSON.parse(localStorage.getItem(progressKey(bookId))); } catch (e) {}
         try {
             const res = await fetch(`../api/progress.php?book_id=${bookId}`);
             const data = await res.json();
-            if (data.success && data.progress) return data.progress;
+            if (data.success) {
+                const saved = data.progress;
+                const unsent = local && !local.sent && (!saved || Date.parse(local.updated_at) > Date.parse(saved.updated_at.replace(' ', 'T') + 'Z'));
+                return unsent ? local : saved;
+            }
         } catch (e) {}
-        return null;
+        return local;
     }
 
     function saveProgress(bookId, cfiOrPage, percentage) {
@@ -1167,12 +1180,12 @@ document.addEventListener('DOMContentLoaded', () => {
             updated_at: new Date().toISOString()
         };
 
-        localStorage.setItem(`read_progress_${bookId}`, JSON.stringify(progressData));
+        localStorage.setItem(progressKey(bookId), JSON.stringify(progressData));
 
         clearTimeout(progressDebounceTimer);
         progressDebounceTimer = setTimeout(async () => {
             try {
-                await fetch('../api/progress.php', {
+                const res = await fetch('../api/progress.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -1181,6 +1194,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         percentage: percentage
                     })
                 });
+                if (res.ok) localStorage.setItem(progressKey(bookId), JSON.stringify({ ...progressData, sent: true }));
             } catch (e) {}
         }, 1500);
     }

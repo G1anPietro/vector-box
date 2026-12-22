@@ -74,7 +74,9 @@
             }
         } catch (e) { /* keep what is there */ }
     }
-    $('#w-date').addEventListener('change', (ev) => fillLessons(ev.target.value));
+    let byHand = false;   // the day or the lesson was chosen by the person (or by the link they came from): the time of a photo does not change it
+    $('#w-date').addEventListener('change', (ev) => { byHand = true; fillLessons(ev.target.value); });
+    $('#w-lesson').addEventListener('change', () => { byHand = true; });
 
     /* ---------- queue ---------- */
 
@@ -101,7 +103,7 @@
         renderQueue();
         // an audio file says when it was recorded inside itself; the date of the file is only the fallback
         Promise.all(files.map(async (f) => (f.type.startsWith('audio/') && await C.mediaTime(f)) || f.lastModified || Date.now()))
-            .then((times) => suggest(Math.min(...times) / 1000, true));
+            .then((times) => { if (!byHand) suggest(Math.min(...times) / 1000, true); });
     }
 
     function renderQueue() {
@@ -120,8 +122,7 @@
     const drop = $('#drop');
     ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (ev) => { ev.preventDefault(); drop.classList.add('over'); }));
     ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (ev) => { ev.preventDefault(); drop.classList.remove('over'); }));
-    drop.addEventListener('drop', (ev) => addFiles(ev.dataTransfer.files));
-    // files can be dropped anywhere on the page: they go to the queue (the "Scegli file" way), whatever the way chosen before
+    // files can be dropped anywhere on the page (the zone included): they go to the queue (the "Scegli file" way), whatever the way chosen before
     window.VBDrop.attach({ label: VBLang.t('drop_them_here'), hint: VBLang.t('photos_audio_pdf_word_powerpoint'), onFiles: (files) => { if (!['camera', 'files'].includes(method)) choose('files'); addFiles(files); } });
 
     $('#text-input').addEventListener('input', () => { $('#text-preview').replaceChildren(C.md($('#text-input').value)); });
@@ -137,17 +138,18 @@
 
         // The queue (js/appunti-upload.js) sends it in pieces, survives a lost connection or a reload, and keeps going on the other pages
         const files = method !== 'text' ? queue.slice() : [];
-        window.AppuntiUpload.enqueue({
+        C.busy($('#send-btn'), () => window.AppuntiUpload.enqueue({
             class_id: current.id, label: subjectName(Number(subjectId)),
             fields: { subject_id: subjectId, period: period || '', kind: $('#w-kind').value, lesson_date: $('#w-date').value, title: $('#w-title').value, body: text, topic_id: Number($('#w-topic').value) || 0,
                        ...(moreDays.length && (current.perms || []).includes('material') ? { extra_dates: moreDays } : {}) },
             files,
         }).then(() => {
+            byHand = false;
             status(files.length ? VBLang.t('queued_it_starts_by_itself_and') : VBLang.t('sending'), 'ok');
             $('#send-btn').textContent = VBLang.t('upload_more');
             queue = []; renderQueue(); moreDays = []; drawMoreDays();
             $('#text-input').value = ''; $('#text-preview').replaceChildren(); $('#w-title').value = ''; $('#w-hint').textContent = '';
-        }).catch((e) => status(VBLang.t('cannot_prepare_the_files') + e.message, 'err'));
+        }).catch((e) => status(VBLang.t('cannot_prepare_the_files') + e.message, 'err')));
     });
     window.AppuntiUpload.on('done', (job, info) => {
         status(VBLang.t('uploaded_to_thank_you_you_will', { label: job.label || VBLang.t('class_fallback') }) + (info.duplicates.length ? VBLang.t('already_there_and_skipped', { files: info.duplicates.join(', ') }) : ''), 'ok');
@@ -375,6 +377,7 @@
                 await fillLessons(params.get('date'), null);
                 const opt = [...$('#w-lesson').options].find((o) => o.value.startsWith(params.get('subject') + '|'));
                 if (opt) $('#w-lesson').value = opt.value;
+                byHand = true;
                 choose('files');
             }
             if (params.get('drop')) { const dropped = await C.takeHandOff(); if (dropped.length) { choose('files'); addFiles(dropped); } history.replaceState(null, '', 'appunti-carica.php'); }

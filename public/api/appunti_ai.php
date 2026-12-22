@@ -175,19 +175,27 @@ function aiLog(string $msg): void {
     echo date('Y-m-d H:i:s') . ' ' . $msg . "\n";
 }
 
+/** Whether the AI may read this class NOW: asked before every call, because the representative can switch it off while the worker runs. */
+function aiAllowed(PDO $db, int $classId): bool {
+    $class = classLoad($db, $classId);
+    return $class && $class['status'] === 'active' && !empty($class['ai_allowed']);
+}
+
 /** Transcribes pending photos/PDFs, oldest first. Returns how many were done; stops when the quota is used up. */
 function aiTranscribePending(PDO $db, int $max): int {
     $st = $db->prepare("SELECT f.* FROM class_item_files f JOIN school_classes c ON c.id = f.class_id AND c.status = 'active' AND c.ai_allowed = 1
                         WHERE f.text_status = 'pending' AND f.text_attempts < :a"
                         // with Whisper on the server, recordings are transcribed there (bin/appunti-whisper.php)
                         . (trim((string)envValue('WHISPER_CMD', '')) !== '' ? " AND f.mime NOT LIKE 'audio/%'" : '')
-                        . " ORDER BY f.id LIMIT :n");
+                        . " ORDER BY f.id = CAST(:stuck AS INTEGER), f.id LIMIT :n");
     $st->bindValue(':a', AI_MAX_ATTEMPTS, PDO::PARAM_INT);
+    $st->bindValue(':stuck', (int)appSetting($db, 'ai_stuck_file'), PDO::PARAM_INT);   // where the last run stopped: last in the queue, or it would block the others for ever
     $st->bindValue(':n', $max, PDO::PARAM_INT);
     $st->execute();
     $done = 0;
     $save = $db->prepare('UPDATE class_item_files SET text = :t, text_status = :s, text_attempts = text_attempts + :inc WHERE id = :id');
     foreach ($st->fetchAll() as $f) {
+        if (!aiAllowed($db, (int)$f['class_id'])) continue;
         $path = notesDir((int)$f['class_id']) . '/' . basename($f['stored_name']);
         if (!is_file($path)) { $save->execute([':t' => null, ':s' => 'failed', ':inc' => 1, ':id' => $f['id']]); continue; }
         if (filesize($path) > AI_MAX_INLINE_BYTES) {
@@ -203,10 +211,16 @@ function aiTranscribePending(PDO $db, int $max): int {
             $save->execute([':t' => textCut(trim($text), NOTE_TEXT_MAX), ':s' => 'done', ':inc' => 1, ':id' => $f['id']]);
             $done++;
         } catch (GeminiError $e) {
-            if ($e->stop) { aiLog('transcription stopped: ' . $e->getMessage()); break; }
+            if ($e->stop) {
+                aiLog("transcription stopped at file {$f['id']}: " . $e->getMessage());
+                if ($e->quota) break;
+                // Google had just answered for another file: the fault is of this one
+                if ($done) $save->execute([':t' => null, ':s' => (int)$f['text_attempts'] + 1 >= AI_MAX_ATTEMPTS ? 'failed' : 'pending', ':inc' => 1, ':id' => $f['id']]);
+                appSettingSet($db, 'ai_stuck_file', (string)$f['id']);
+                break;
+            }
             // No automatic second try: every call counts against the day's quota. A file that failed is marked failed.
-            $failed = true;
-            $save->execute([':t' => null, ':s' => $failed ? 'failed' : 'pending', ':inc' => 1, ':id' => $f['id']]);
+            $save->execute([':t' => null, ':s' => 'failed', ':inc' => 1, ':id' => $f['id']]);
             aiLog("transcription of file {$f['id']} failed: " . $e->getMessage());
         }
     }
@@ -251,6 +265,12 @@ function aiSaveDoc(PDO $db, array $doc): void {
     $tx = !$db->inTransaction();
     if ($tx) $db->beginTransaction();   // old answers and points go together with the new quiz
     try {
+    // a failed rewrite never replaces a document that is there: it only leaves the reason and the mark that this material was tried
+    if ($doc['status'] === 'error') {
+        $kept = $db->prepare("UPDATE class_docs SET error = :err, input_hash = :h WHERE class_id = :c AND doc_key = :k AND status = 'ok'");
+        $kept->execute([':err' => $doc['error'] ?? null, ':h' => 'error:' . $doc['input_hash'], ':c' => $doc['class_id'], ':k' => $doc['doc_key']]);
+        if ($kept->rowCount()) { if ($tx) $db->commit(); return; }
+    }
     // a regenerated quiz keeps its id: answers given to the OLD questions must not apply to the new ones
     if ($doc['kind'] === 'quiz' && $doc['status'] === 'ok') {
         $old = $db->prepare('SELECT id, content FROM class_docs WHERE class_id = :c AND doc_key = :k');
@@ -293,6 +313,7 @@ function aiDocHash(PDO $db, int $classId, string $key): ?string {
     $st->bindValue(':k', $key);
     $st->execute();
     $h = $st->fetchColumn();
+    if ($h !== false && str_starts_with((string)$h, 'error:')) return aiRetryErrors() ? null : substr((string)$h, 6);   // an older version is kept (aiSaveDoc)
     return $h === false ? null : (string)$h;
 }
 
@@ -339,25 +360,11 @@ function aiLessonDocs(PDO $db, array $class): int {
         }
     }
 
-    // A lesson whose material was all deleted loses its document
-    $keep = [];
-    foreach ($groups as $gk => $g) $keep[] = "lezione:{$g[0]['subject_id']}:{$g[0]['lesson_date']}" . $suffix[$gk];
-    $old = $db->prepare("SELECT id, doc_key FROM class_docs WHERE class_id = :c AND kind = 'lezione' AND author_id IS NULL
-                         AND lesson_date >= :since AND lesson_date <= :until");
-    $old->execute([':c' => $classId, ':since' => $since, ':until' => $until ?? '9999-12-31']);
-    foreach ($old->fetchAll() as $d) {
-        if (!in_array($d['doc_key'], $keep, true)) {
-            $db->prepare('DELETE FROM class_docs WHERE id = :id')->execute([':id' => $d['id']]);
-            // its questions and its schema go with it (they are made from the same lesson)
-            $db->prepare("DELETE FROM class_docs WHERE class_id = :c AND author_id IS NULL AND doc_key IN (:q, :s)")
-               ->execute([':c' => $classId, ':q' => 'domande:' . substr($d['doc_key'], 8), ':s' => 'schema:' . substr($d['doc_key'], 8)]);
-        }
-    }
-
     // With topics in the calendar, the daily run only works on open topics and coming tests (not on a chosen range)
     $scope = $until === null ? notesAiScope($db, $class) : null;
     $written = 0;
     foreach ($groups as $gk => $items) {
+        if (!aiAllowed($db, $classId)) break;
         $first = $items[0];
         if ($scope && !$scope((int)$first['subject_id'], $first['lesson_date'])) continue;
         $sfx = $suffix[$gk];
@@ -409,6 +416,23 @@ function aiLessonDocs(PDO $db, array $class): int {
             $doc += ['content' => '', 'status' => 'error', 'error' => textCut($e->getMessage(), 300)];
         }
         aiSaveDoc($db, $doc);
+    }
+
+    // A lesson whose material was all deleted loses its document; one that was split by topic (or joined again) only when all the new ones are there
+    $keep = [];
+    foreach ($groups as $gk => $g) $keep["{$g[0]['subject_id']}:{$g[0]['lesson_date']}"][] = "lezione:{$g[0]['subject_id']}:{$g[0]['lesson_date']}" . $suffix[$gk];
+    $old = $db->prepare("SELECT id, doc_key, status FROM class_docs WHERE class_id = :c AND kind = 'lezione' AND author_id IS NULL
+                         AND lesson_date >= :since AND lesson_date <= :until");
+    $old->execute([':c' => $classId, ':since' => $since, ':until' => $until ?? '9999-12-31']);
+    $docs = $old->fetchAll();
+    $ready = array_column(array_filter($docs, fn($d) => $d['status'] === 'ok'), 'doc_key');
+    foreach ($docs as $d) {
+        $new = $keep[implode(':', array_slice(explode(':', $d['doc_key']), 1, 2))] ?? [];
+        if (in_array($d['doc_key'], $new, true) || array_diff($new, $ready)) continue;
+        $db->prepare('DELETE FROM class_docs WHERE id = :id')->execute([':id' => $d['id']]);
+        // its questions and its schema go with it (they are made from the same lesson)
+        $db->prepare("DELETE FROM class_docs WHERE class_id = :c AND author_id IS NULL AND doc_key IN (:q, :s)")
+           ->execute([':c' => $classId, ':q' => 'domande:' . substr($d['doc_key'], 8), ':s' => 'schema:' . substr($d['doc_key'], 8)]);
     }
     return $written;
 }
@@ -507,6 +531,7 @@ function aiLessonSchemas(PDO $db, array $class): int {
     $st->execute([':c' => $classId, ':since' => $since] + ($until !== null ? [':until' => $until] : [':recent' => time() - AI_LESSON_DAYS * 86400]));
     $written = 0;
     foreach ($st->fetchAll() as $lesson) {
+        if (!aiAllowed($db, $classId)) break;
         $key = 'schema:' . substr($lesson['doc_key'], 8);   // same suffix as the lesson (a day split by topic has one schema per topic)
         $hash = hash('sha256', $lesson['content']);
         if (aiDocHash($db, $classId, $key) === $hash) continue;
@@ -553,8 +578,9 @@ function aiClassifyItems(PDO $db, int $now, int $max = 8): int {
     $st = $db->prepare("SELECT i.* FROM class_items i JOIN school_classes c ON c.id = i.class_id AND c.status = 'active' AND c.ai_allowed = 1
                         WHERE i.ai_state IN ('', 'auto') AND i.created_at > :since
                           AND NOT EXISTS (SELECT 1 FROM class_item_files f WHERE f.item_id = i.id AND f.text_status = 'pending')
-                        ORDER BY i.id LIMIT :n");
+                        ORDER BY i.id = CAST(:stuck AS INTEGER), i.id LIMIT :n");
     $st->bindValue(':since', $now - 3 * 86400, PDO::PARAM_INT);
+    $st->bindValue(':stuck', (int)appSetting($db, 'ai_stuck_item'), PDO::PARAM_INT);   // same rule as in aiTranscribePending
     $st->bindValue(':n', $max, PDO::PARAM_INT);
     $st->execute();
     $checked = 0;
@@ -564,15 +590,18 @@ function aiClassifyItems(PDO $db, int $now, int $max = 8): int {
         $fileTexts->execute([':i' => $it['id']]);
         $text = trim($it['title'] . "\n" . $it['body'] . "\n" . implode("\n", $fileTexts->fetchAll(PDO::FETCH_COLUMN)));
         if (textLength($text) < 40) { $mark->execute([':id' => $it['id']]); continue; }   // nothing to judge by (a photo that could not be read)
+        if (!aiAllowed($db, (int)$it['class_id'])) continue;
         $class = classLoad($db, (int)$it['class_id']);
         $subjects = array_column(classSubjects($db, (int)$it['class_id']), 'name', 'id');
         try {
             $known = array_values(array_unique(array_map(fn($t) => $t['name'], array_slice(array_reverse(notesTopics($db, (int)$it['class_id'], (int)$it['subject_id'])), 0, 25))));
             $raw = geminiGenerate($db, 'fast', sprintf(AI_PROMPT_CLASSIFY, implode(', ', $subjects), $known ? implode(' | ', $known) : 'nessuno'), [['text' => textCut($text, 6000)]]);
         } catch (GeminiError $e) {
-            if ($e->stop) break;
-            $mark->execute([':id' => $it['id']]);
-            continue;
+            if ($e->quota) break;
+            if (!$e->stop || $checked) $mark->execute([':id' => $it['id']]);
+            if (!$e->stop) continue;
+            appSettingSet($db, 'ai_stuck_item', (string)$it['id']);
+            break;
         }
         $j = json_decode(trim(preg_replace('/^```(?:json)?|```$/m', '', trim($raw)) ?? ''), true);
         $mark->execute([':id' => $it['id']]);
@@ -604,7 +633,7 @@ function aiClassifyItems(PDO $db, int $now, int $max = 8): int {
             if ($dup->fetchColumn()) continue;
             $db->prepare("INSERT INTO class_board (class_id, kind, title, body, data, user_id, status, author_id, created_at) VALUES (:c, 'segnalazione', :t, :b, :d, :u, 'open', NULL, :now)")
                ->execute([':c' => $it['class_id'], ':t' => textCut($title, 100), ':b' => $r['text'] . '. L\'AI non cambia niente da sola: scegli tu.', ':d' => $data, ':u' => $it['author_id'], ':now' => $now]);
-            $who = array_unique(array_merge($it['author_id'] ? [(int)$it['author_id']] : [], aiWhoHas($db, (int)$it['class_id'], 'reports')));
+            $who = array_unique(array_merge($it['author_id'] && classIsMember($db, (int)$it['class_id'], (int)$it['author_id']) ? [(int)$it['author_id']] : [], aiWhoHas($db, (int)$it['class_id'], 'reports')));
             notifyUsers($db, $who, (int)$it['class_id'], 'segnalazione', 'Da controllare: ' . textCut($title, 60), $r['text'], '/pages/appunti.php?class=' . (int)$it['class_id'] . '&tab=board');
         }
         // two topics run on that day: the AI picks the one the text is about (a person can change it)
@@ -705,6 +734,7 @@ function aiEventDocs(PDO $db, array $class): int {
                   ':t' => (new DateTimeImmutable($today))->modify('+' . AI_EVENT_AHEAD . ' days')->format('Y-m-d')]);
     $written = 0;
     foreach ($st->fetchAll() as $ev) {
+        if (!aiAllowed($db, $classId)) break;
         $sid = (int)$ev['subject_id'];
         [$from, $to] = notesEventPeriod($db, $ev);
 
@@ -835,6 +865,8 @@ function aiRun(PDO $db, int $now): array {
 
     $classes = $db->query("SELECT * FROM school_classes WHERE status = 'active' AND is_demo = 0 ORDER BY id")->fetchAll();   // the example class has hand-made documents
     foreach ($classes as $class) {
+        $class = classLoad($db, (int)$class['id']);   // as it is now: the classes before this one may have taken many minutes
+        if (!$class || $class['status'] !== 'active') continue;
         if (empty($class['ai_allowed'])) {   // not declared adults-only: the AI never reads this class; forget a request made before it was switched off
             if (!empty($class['ai_requested_at'])) $db->prepare('UPDATE school_classes SET ai_requested_at = NULL WHERE id = :id')->execute([':id' => $class['id']]);
             continue;
@@ -857,10 +889,10 @@ function aiRun(PDO $db, int $now): array {
             'at' => $now, 'manual' => $manual, 'lessons' => $lessons, 'tests' => $tests,
             'pending' => (int)$pending->fetchColumn(), 'stop' => GeminiError::$lastStop,
         ]));
-        $sets = ['ai_requested_at = NULL', 'ai_range_from = NULL', 'ai_range_to = NULL'];
-        if (!$manual) $sets[] = 'ai_last_auto = :today';
-        $params = [':id' => $class['id']] + ($manual ? [] : [':today' => classToday($class, $now)]);
-        $db->prepare('UPDATE school_classes SET ' . implode(', ', $sets) . ' WHERE id = :id')->execute($params);
+        if (!$manual) $db->prepare('UPDATE school_classes SET ai_last_auto = :today WHERE id = :id')->execute([':today' => classToday($class, $now), ':id' => $class['id']]);
+        // only the request this run answered: one made meanwhile waits for the next run
+        $db->prepare('UPDATE school_classes SET ai_requested_at = NULL, ai_range_from = NULL, ai_range_to = NULL WHERE id = :id AND ai_requested_at IS :req')
+           ->execute([':id' => $class['id'], ':req' => $class['ai_requested_at']]);
     }
     return $stats;
 }

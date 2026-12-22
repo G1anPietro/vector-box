@@ -68,6 +68,7 @@ try {
     requireCsrf();
     $in = readJsonBody();
     $action = (string)($in['action'] ?? '');
+    if ($action !== 'set_in' && ($restriction = accountRestriction($db, $me))) jsonFail('restricted', $restriction, 403);
     if (!checkRateLimit('class_score', 60, 3600, 'user:' . $me)) jsonFail('slow_down', 'Too many changes, try later', 429);
     [$class, $perms] = scClass($db, (int)($in['class_id'] ?? 0), $me, $isAdmin);
     $classId = (int)$class['id'];

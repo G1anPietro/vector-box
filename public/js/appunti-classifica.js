@@ -40,7 +40,7 @@
                     el('span', { class: 'bb-seg' }, ...[['week', VBLang.t('this_week')], ['total', VBLang.t('all_time')]].map(([k, t]) =>
                         el('button', { type: 'button', class: 'ghost mini', 'aria-pressed': String(view === k), text: t, onclick: () => { view = k; draw(); } })))),
                 rows.length ? el('ol', { class: 'bb-score' }, ...shown.map((r) => el('li', { class: r.me ? 'me' : '' },
-                    el('span', { class: 'rk', text: String(rows.indexOf(r) + 1) }), el('span', { class: 'nm', text: r.name + (r.me ? ' (tu)' : '') }), el('b', { text: String(r.points) }))))
+                    el('span', { class: 'rk', text: String(rows.indexOf(r) + 1) }), el('span', { class: 'nm', text: r.name + (r.me ? ` (${VBLang.t('you_lc')})` : '') }), el('b', { text: String(r.points) }))))
                     : el('p', { class: 'muted', text: VBLang.t('nobody_yet') }),
                 rows.length > 10 ? el('button', { type: 'button', class: 'ghost mini', text: all ? VBLang.t('show_less') : VBLang.t('show_all'), onclick: () => { all = !all; draw(); } }) : null));
         }

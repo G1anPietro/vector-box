@@ -27,6 +27,12 @@ function zipName(string $s, int $max = 60): string {
     return $s === '' ? 'senza-nome' : textCut($s, $max);
 }
 
+/** The name of an uploaded file: cut before its extension, never without it. */
+function zipFileName(string $s, int $max = 80): string {
+    $ext = preg_match('/.(\.[A-Za-z0-9]{1,8})$/', $s, $m) ? $m[1] : '';
+    return zipName($ext === '' ? $s : substr($s, 0, -strlen($ext)), $max - strlen($ext)) . $ext;
+}
+
 /** The AI prompts, reworded for an AI that receives the material as attached files. */
 function zipPrompt(string $prompt): string {
     return preg_replace('/Il materiale è tra <materiale> e <\/materiale>[.:]/u',
@@ -84,12 +90,11 @@ function zipSelect(PDO $db, array $class, array $scope): array|string {
     if ($event) $items = array_values(array_filter($items, notesEventItemFilter($db, $event)));   // not what belongs to a topic unticked for this test
     if (!$items) return 'There is no material to download here.';
 
-    $fileSt = $db->prepare('SELECT * FROM class_item_files WHERE item_id = :i ORDER BY id');
-    $filesOf = [];
-    foreach ($items as $it) {
-        $fileSt->execute([':i' => $it['id']]);
-        $filesOf[$it['id']] = $fileSt->fetchAll();
-    }
+    $ids = array_column($items, 'id');
+    $filesOf = array_fill_keys($ids, []);
+    $fileSt = $db->prepare('SELECT * FROM class_item_files WHERE item_id IN (SELECT value FROM json_each(:ids)) ORDER BY id');
+    $fileSt->execute([':ids' => json_encode($ids)]);
+    foreach ($fileSt->fetchAll() as $f) $filesOf[$f['item_id']][] = $f;
     return ['items' => $items, 'files' => $filesOf, 'event' => $event];
 }
 
@@ -130,7 +135,7 @@ function zipWrite(PDO $db, array $class, array $scope, array $items, array $file
         }
         $used = [];
         foreach ($filesOf[$it['id']] as $f) {
-            $name = zipName($f['original_name'], 80);
+            $name = zipFileName($f['original_name']);
             while (isset($used[$name])) $name = '1-' . $name;
             $used[$name] = true;
             $src = notesDir($classId) . '/' . basename($f['stored_name']);

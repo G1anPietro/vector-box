@@ -35,7 +35,7 @@ function accountEraseBlocker(PDO $db, int $userId): ?string {
 function accountExport(PDO $db, int $userId): array {
     $one = function (string $sql, array $p = []) use ($db) { $st = $db->prepare($sql); $st->execute($p); return $st->fetch() ?: null; };
     $all = function (string $sql, array $p = []) use ($db) { $st = $db->prepare($sql); $st->execute($p); return $st->fetchAll(); };
-    $acc = $one('SELECT id, username, theme, is_admin, can_read_books, can_upload_books, is_banned, banned_until, created_at, bio, can_view_resume, ads_free, email, email_verified, email_optin, email_optin_at
+    $acc = $one('SELECT id, username, theme, is_admin, can_read_books, can_upload_books, is_banned, banned_until, created_at, bio, can_view_resume, ads_free, can_use_mail, can_use_hunter, lang, email, email_verified, email_optin, email_optin_at
                  FROM accounts WHERE id = :i', [':i' => $userId]);
     if (!$acc) return [];
     $u = [':i' => $userId];
@@ -50,7 +50,7 @@ function accountExport(PDO $db, int $userId): array {
         'mail_contacts' => $all('SELECT address_id, email, uses, last_used FROM mail_contacts WHERE account_id = :i', [':i' => $userId]),
         'mail_addresses' => $all('SELECT local_part, created_at FROM mail_addresses WHERE account_id = :i', [':i' => $userId]),
         'idea_votes' => $all('SELECT idea_id FROM news_idea_votes WHERE user_id = :i', [':i' => $userId]),
-        'admin_actions_on_this_account' => $all('SELECT script, action, detail, created_at FROM admin_log WHERE target_user_id = :i', [':i' => $userId]),
+        'admin_actions_on_this_account' => $all('SELECT script, action, detail, created_at FROM admin_log WHERE target_user_id = :i OR (target_user_id IS NULL AND target_name = :n)', $name),
         'news_ideas' => $all('SELECT id, text, status, reply, created_at FROM news_ideas WHERE user_id = :i', [':i' => $userId]),
         'guestbook' => $all('SELECT id, message, sender_ip, created_at FROM guestbook WHERE user_id = :i OR username = :n', $name),
         'private_messages' => $all('SELECT m.id, s.username AS "from", r.username AS "to", m.body, m.created_at, m.read_at FROM dm_messages m
@@ -69,10 +69,18 @@ function accountExport(PDO $db, int $userId): array {
         'class_files' => $all('SELECT f.original_name, f.mime, f.size, f.created_at FROM class_item_files f JOIN class_items i ON i.id = f.item_id WHERE i.author_id = :i', $u),
         'class_calendar' => $all('SELECT kind, event_date, title, topics FROM class_events WHERE author_id = :i', $u),
         'class_homework' => $all('SELECT due_date, body FROM class_homework WHERE author_id = :i', $u),
+        'class_days_off' => $all('SELECT date_from, date_to, period, reason, created_at FROM class_days_off WHERE author_id = :i', $u),
+        'class_topics' => $all('SELECT name, start_date, end_date, created_at FROM class_topics WHERE author_id = :i', $u),
+        'class_board' => $all('SELECT kind, title, body, status, created_at FROM class_board WHERE author_id = :i OR user_id = :i', $u),
+        'class_documents' => $all('SELECT kind, lesson_date, title, content, created_at FROM class_docs WHERE author_id = :i', $u),
+        'class_turns' => $all("SELECT turn_date, note, created_at FROM class_turns WHERE author_id = :i OR EXISTS (SELECT 1 FROM json_each(user_ids) WHERE value = CAST(:i AS INTEGER))", $u),
         'class_activity' => $all('SELECT class_id, action, detail, created_at FROM class_log WHERE user_id = :i', $u),
         'notifications' => $all('SELECT kind, title, body, url, created_at, read_at FROM notifications WHERE user_id = :i', $u),
         'push_subscriptions' => $all('SELECT created_at, last_ok_at FROM push_subscriptions WHERE user_id = :i', $u),
         'quiz_answers' => $all('SELECT doc_id, q_index, choice, correct, points, answered_at FROM quiz_answers WHERE user_id = :i', $u),
+        'quizzes_opened' => $all('SELECT doc_id, seen_at FROM quiz_seen WHERE user_id = :i', $u),
+        'own_quizzes' => $all('SELECT items, answered, created_at FROM custom_quizzes WHERE user_id = :i', $u),
+        'page_reading_progress' => $all('SELECT ref, idx, updated_at FROM read_progress WHERE user_id = :i', $u),
         'review_cards' => $all('SELECT doc_id, q_index, box, due_date, question FROM review_cards WHERE user_id = :i', $u),
         'scores' => $all('SELECT kind, points, ref, created_at FROM score_events WHERE user_id = :i', $u),
         'share_links' => $all('SELECT kind, title, expires_at, views, revoked, created_at FROM share_links WHERE user_id = :i', $u),
@@ -80,6 +88,9 @@ function accountExport(PDO $db, int $userId): array {
         'parola_stats' => $all('SELECT stats, daily, updated_at FROM parola_stats WHERE user_id = :i', $u),
         'passkeys' => $all('SELECT name, created_at, last_used FROM passkeys WHERE user_id = :i', $u),
         'dialect_entries' => $all('SELECT dialect, kind, term, meaning_it, example, status, audio_ms, created_at FROM dialect_words WHERE author_id = :i', $u),
+        'dialect_reports' => $all('SELECT w.dialect, w.term FROM dialect_reports r JOIN dialect_words w ON w.id = r.word_id WHERE r.user_id = :i', $u),
+        'emails_sent_to_you' => $all('SELECT to_email, subject, status, created_at, sent_at FROM mail_queue WHERE account_id = :i', $u),   // not the text: it can hold a working password link
+        'hunter_lists' => array_map(fn($l) => json_decode((string)@file_get_contents(hunterListFile($l, $userId, false)), true) ?: [], ['saved' => 'saved', 'hidden' => 'hidden']),
         'signed_in_devices' => $all('SELECT label, country, created_at, last_seen FROM account_sessions WHERE user_id = :i', $u),
         'donations' => $all('SELECT amount_cents, currency, donated_at, display_name, is_public FROM donors WHERE account_id = :i', $u),
     ];
@@ -121,7 +132,8 @@ function accountErase(PDO $db, int $userId, bool $deleteMaterials): array {
         $run('DELETE FROM class_board WHERE user_id = :i', $u);
         $run('DELETE FROM news_idea_votes WHERE user_id = :i OR idea_id IN (SELECT id FROM news_ideas WHERE user_id = :i)', $u);
         $run('DELETE FROM news_ideas WHERE user_id = :i', $u);
-        $run("UPDATE admin_log SET target_user_id = NULL, target_name = 'deleted' WHERE target_user_id = :i", $u);
+        $run("UPDATE admin_log SET target_user_id = NULL, target_name = 'deleted' WHERE target_user_id = :i OR (target_user_id IS NULL AND target_name = :n)", $name);
+        $run("DELETE FROM notifications WHERE kind = 'segnalazione' AND instr(body, ' · ' || :n || ': ') > 0", [':n' => $username]);   // a reported message is quoted in the admins' notifications (report.php)
 
         // class material the person made
         if ($deleteMaterials) {
@@ -161,6 +173,7 @@ function accountErase(PDO $db, int $userId, bool $deleteMaterials): array {
         try { $db->exec('ROLLBACK'); } catch (Throwable $ignored) { /* no active transaction */ }
         throw $e;
     }
+    foreach (['saved', 'hidden'] as $l) @unlink(hunterListFile($l, $userId, false));
     foreach ($files as $f) @unlink($f);   // after the commit: a failed unlink never undoes the erasure
     $gone['files'] = count($files);
     return $gone;

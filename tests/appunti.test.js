@@ -414,7 +414,9 @@ test('spaced review: wrong quiz answers come back after 1, 3, 7, 14, 30 days unt
     assert.equal(r.due[0].from, 'Storia — Quiz');
     const days = [];
     for (let i = 0; i < 4; i++) {
+        site.db('UPDATE review_cards SET due_date = ?', [r.today]);
         const a = (await answer(luigi, 1, 1)).json;
+        assert.equal((await answer(luigi, 1, 1)).json.due, a.due, 'right again before its day: nothing moves');
         days.push(Math.round((Date.parse(a.due) - Date.parse(r.today)) / 86400000));
     }
     assert.deepEqual(days, [3, 7, 14, 30]);

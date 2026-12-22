@@ -185,20 +185,21 @@ try {
             exit();
         }
         if ($action === 'thread') {   // the whole conversation of a message of mine: oldest first, the inbox ones become read
-            $st = $db->prepare('SELECT * FROM mail_inbox WHERE id = :id AND account_id = :a');
+            $cols = 'id, folder, from_addr, to_addr, cc_addr, bcc_addr, subject, body, is_read, is_starred, label, created_at';   // not raw (up to 1 MB each): only the "source" action sends it
+            $st = $db->prepare("SELECT $cols FROM mail_inbox WHERE id = :id AND account_id = :a");
             $st->execute([':id' => (int)($_GET['id'] ?? 0), ':a' => $me]);
             $m = $st->fetch();
             if (!$m) jsonFail('not_found', 'Message not found', 404);
             $key = wmThreadKey((string)$m['subject']);
             $msgs = [$m];
             if ($key !== '' && !in_array($m['folder'], ['draft', 'trash'], true)) {
-                $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], textCut($key, 100)) . '%';
-                $q = $db->prepare("SELECT * FROM mail_inbox WHERE account_id = :a AND folder NOT IN ('trash', 'draft') AND subject LIKE :l ESCAPE '\\' ORDER BY created_at, id LIMIT 200");
-                $q->execute([':a' => $me, ':l' => $like]);
-                $msgs = array_values(array_filter($q->fetchAll(), fn($r) => wmThreadKey((string)$r['subject']) === $key));
-                $msgs = array_slice($msgs, -50);
+                // the subjects are compared here, as the list does: LIKE ignores the case of ASCII letters only
+                $q = $db->prepare("SELECT id, subject FROM mail_inbox WHERE account_id = :a AND folder NOT IN ('trash', 'draft') ORDER BY created_at DESC, id DESC");
+                $q->execute([':a' => $me]);
+                $ids = array_keys(array_filter($q->fetchAll(PDO::FETCH_KEY_PAIR), fn($s) => wmThreadKey((string)$s) === $key));
+                $ids = array_unique([(int)$m['id'], ...array_slice($ids, 0, 50)]);   // the newest 50, and always the one that was opened
+                $msgs = $db->query("SELECT $cols FROM mail_inbox WHERE id IN (" . implode(',', array_map('intval', $ids)) . ') ORDER BY created_at, id')->fetchAll();
             }
-            unset($m['raw']);   // up to 1 MB: only the "source" action sends it
             $fs = $db->prepare('SELECT id, name, size, mime FROM mail_files WHERE message_id = :m AND account_id = :a ORDER BY id');
             foreach ($msgs as &$x) {
                 if ((int)$x['is_read'] === 0 && $x['folder'] === 'inbox') { $db->prepare('UPDATE mail_inbox SET is_read = 1 WHERE id = :id')->execute([':id' => $x['id']]); $x['is_read'] = 1; }
@@ -342,7 +343,7 @@ try {
         foreach ($mine as $a) if ($a['id'] === (int)($in['from_id'] ?? 0)) $from = $a['address'];
         if ($from === null) jsonFail('no_address', 'You have no address to write from: ask the admin to create one for you');
         $subject = mailLine((string)($in['subject'] ?? ''), 150);
-        $body = textCut(str_replace("\r", '', (string)($in['body'] ?? '')), 20000);
+        $body = textCut(str_replace("\r", '', (string)($in['body'] ?? '')), 50000);   // as much as a received message holds: a forward is not cut
         $toRaw = textCut((string)($in['to'] ?? ''), 600);
         $ccRaw = textCut((string)($in['cc'] ?? ''), 600);
         $bccRaw = textCut((string)($in['bcc'] ?? ''), 600);
