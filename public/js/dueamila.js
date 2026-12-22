@@ -58,8 +58,8 @@
         const grid = $('db-grid');
         if (!grid) return;
         const VS = window.VBScores || { show() {}, submit() {}, begin() {}, reset() {} };   // leaderboard (js/arcade-scores.js)
-        const KEY = 'vb_2048_best';
-        let board, score, best = 0, won = false, over = false;
+        const KEY = 'vb_2048_best', GAME = 'vb_2048_game';   // the game in progress stays when the page is closed or loaded again
+        let board, score, best = 0, won = false, over = false, since = 0;   // since: when the first move was made (time away not counted)
         try { best = +localStorage.getItem(KEY) || 0; } catch (e) { /* private mode */ }
 
         const cells = [];
@@ -72,20 +72,30 @@
             $('db-msg').textContent = over ? VBLang.t('over') : won ? VBLang.t('won') : '';
         }
 
-        function restart() { VBFx.endClear(); VS.reset(); board = addTile(addTile(new Array(N * N).fill(0), Math.random), Math.random); score = 0; won = false; over = false; paint(); }
+        function restart() { VBFx.endClear(); VS.reset(); board = addTile(addTile(new Array(N * N).fill(0), Math.random), Math.random); score = 0; won = false; over = false; since = 0; paint(); keep(); }
+
+        function keep() { try { if (over || !since) localStorage.removeItem(GAME); else localStorage.setItem(GAME, JSON.stringify({ board, score, won, ms: Date.now() - since })); } catch (e) { /* private mode */ } }
+        function resume() {
+            let g = null;
+            try { g = JSON.parse(localStorage.getItem(GAME)); } catch (e) { /* private mode */ }
+            const tile = (v) => v === 0 || (Number.isInteger(Math.log2(v)) && v >= 2 && v <= 131072);
+            if (!g || !Array.isArray(g.board) || g.board.length !== N * N || !g.board.every(tile) || !canMove(g.board) || !Number.isInteger(g.score) || !(g.ms >= 0)) return restart();
+            ({ board, score } = g); won = !!g.won; since = Date.now() - g.ms;
+            paint();
+        }
 
         function play(dir) {
             if (over) return;
             const r = move(board, dir);
             if (!r.moved) return;
-            VS.begin();
+            since = since || Date.now();
             VBFx.play(r.gained ? 'good' : 'click');
             board = addTile(r.board, Math.random);
             score += r.gained;
             if (score > best) { best = score; try { localStorage.setItem(KEY, String(best)); } catch (e) { /* private mode */ } }
             if (board.includes(2048) && !won) { won = true; VBFx.play('win'); }
-            if (!canMove(board)) { over = true; VBFx.play('lose'); VS.submit('dueamila', '', score); }
-            paint();
+            if (!canMove(board)) { over = true; VBFx.play('lose'); VS.submit('dueamila', '', score, Date.now() - since); }
+            paint(); keep();
             if (over) VBFx.end($('db-new'), true);
         }
 
@@ -106,6 +116,7 @@
         document.querySelectorAll('[data-dir]').forEach((b) => b.addEventListener('click', () => play(b.dataset.dir)));
         $('db-new').addEventListener('click', restart);
         window.addEventListener('vb-lang', paint);
-        restart(); VS.show('dueamila', '');
+        window.addEventListener('pagehide', keep);
+        resume(); VS.show('dueamila', '');
     });
 })(typeof window !== 'undefined' ? window : globalThis);

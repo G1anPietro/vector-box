@@ -45,3 +45,23 @@ test('the page is served, has no inline script, and the lists know it', async ()
         assert.match(await (await fetch(`${site.base}/sitemap.php`)).text(), /pages\/dueamila\.html/);
     } finally { await site.stop(); }
 });
+
+test('the game in progress is still there after a reload, a finished or broken one is not', { skip: !(() => { try { return require('playwright'); } catch (e) { return null; } })() && 'Playwright missing' }, async () => {
+    const { startSite } = require('./helpers');
+    const site = await startSite(), b = await require('playwright').chromium.launch();
+    try {
+        const p = await b.newPage();
+        const cells = () => p.locator('.t').allInnerTexts().then((t) => t.join());
+        await p.goto(`${site.base}/pages/dueamila.html`);
+        for (let i = 0; i < 12; i++) await p.keyboard.press(['ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowUp'][i % 4]);
+        const before = await cells();
+        await p.reload();
+        assert.equal(await cells(), before);
+        await p.click('#db-new');
+        await p.reload();
+        assert.equal((await cells()).split(',').filter(Boolean).length, 2, 'a new game');
+        await p.evaluate(() => { dispatchEvent(new Event('pagehide')); localStorage.setItem('vb_2048_game', '{"board":[1,3],"score":"x"}'); });
+        await p.reload();
+        assert.equal((await cells()).split(',').filter(Boolean).length, 2);
+    } finally { await b.close(); await site.stop(); }
+});

@@ -537,13 +537,14 @@
         }
         if (mode === 'online' && !netOk) chips.push(h('span', { class: 'chip warn' }, t('offline')));
         document.title = gameTitle();   // the tab title follows the chosen language too
+        const inside = !!(state && state.code) || mode === 'local';   // out of a room the page's own h1 is the big title
         return h('header', { class: 'topbar' + (state && state.code ? ' in-room' : '') },
             mode || soloOn()
                 ? h('button', { class: 'icon-btn back-btn', onclick: goBack, 'aria-label': t('back') }, '←')
                 : h('a', { class: 'icon-btn back-btn', href: GAMES_PAGE, 'aria-label': t('back_to_games'), title: t('back_to_games') }, '←'),
             h('div', { class: 'brand', id: 'spia-title' },
                 h('img', { src: `../assets/${GAME}/icon.svg?v=4`, alt: '', class: 'brand-icon', draggable: 'false' }),
-                h('span', null, gameTitle())),
+                h('span', inside ? { role: 'heading', 'aria-level': '1' } : null, gameTitle())),
             h('div', { class: 'top-chips' }, chips),
             mode ? null : h('button', { class: 'icon-btn', onclick: () => openSheet('lang'), 'aria-label': lang.toUpperCase() + ' – ' + t('language') }, lang.toUpperCase()),
             h('button', { class: 'icon-btn', onclick: () => openSheet('help'), 'aria-label': t('help') }, '?'),

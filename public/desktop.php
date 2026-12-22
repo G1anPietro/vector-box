@@ -133,7 +133,7 @@ $canViewResume = $access['resume'];
                 </div>
                 <div class="terminal-input-line clean-input-line">
                     <span class="prompt-symbol"><?php echo htmlspecialchars($activeUsername); ?>@vector-box:~$</span>
-                    <input type="text" id="guest-cmd-input" class="terminal-input" autocomplete="off" name="terminal_command_input">
+                    <input type="text" id="guest-cmd-input" class="terminal-input" autocomplete="off" name="terminal_command_input" aria-label="<?= tt('Terminal command', 'Comando del terminale') ?>">
                 </div>
             </div>
         </div>

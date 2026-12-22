@@ -145,7 +145,7 @@ body.fs .dg-top { padding-top: 0; }
 /* very narrow screens (foldables closed, small old phones): the toolbar wraps to two rows of four so the buttons stay finger-sized */
 @media (max-width: 330px) and (orientation: portrait) {
     .dg-toolbar { grid-template-columns: repeat(4, 1fr); }
-    .dg-top h1 { display: none; }
+    .dg-top h1 { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }   /* still there for a screen reader */
 }
 /* extremely short landscape (browser bars eating the screen): everything slimmer, still readable */
 @media (orientation: landscape) and (max-height: 340px) {
