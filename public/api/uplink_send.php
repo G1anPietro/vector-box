@@ -76,6 +76,8 @@ try {
                 exit();
             }
 
+            adminLogRequest((int)$userId, (string)$username, ['action' => substr($cmd, 1), 'username' => $targetUser] + ($cmd === '/timeout' ? ['minutes' => (int)($parts[2] ?? 10)] : []));
+
             if (isGuestName($targetUser) && in_array($cmd, ['/ban', '/timeout', '/unban'], true)) {
                 $minutes = min(GUEST_BAN_MINUTES, $cmd === '/unban' ? 0 : ($cmd === '/ban' ? GUEST_BAN_MINUTES : max(1, (int)($parts[2] ?? 10))));
                 if (!guestBan($db, $targetUser, $minutes)) {

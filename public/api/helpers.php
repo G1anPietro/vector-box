@@ -142,10 +142,11 @@ function requireAdmin(): void {
 }
 
 /** Admin action log: remember what this admin POST asks for and, when the request ends with a success status, write one row to admin_log.
- *  Only a short whitelist of fields is kept (never message texts, passwords or mail bodies). GET requests are not logged. */
-function adminLogRequest(int $adminId, string $adminName): void {
+ *  Only a short whitelist of fields is kept (never message texts, passwords or mail bodies). GET requests are not logged.
+ *  $in: what was asked, when it is not in the request body as fields (the chat commands). */
+function adminLogRequest(int $adminId, string $adminName, ?array $in = null): void {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') return;
-    $in = readJsonBody() ?: $_POST;
+    $in ??= readJsonBody() ?: $_POST;
     $detail = [];
     foreach (['action', 'flag', 'value', 'minutes', 'status', 'id', 'slug', 'room_id', 'audience'] as $k) {
         if (isset($in[$k]) && is_scalar($in[$k])) $detail[$k] = textCut((string)$in[$k], 60);
@@ -164,6 +165,11 @@ function adminLogRequest(int $adminId, string $adminName): void {
                 $st = $db->prepare('SELECT username FROM accounts WHERE id = :i');
                 $st->execute([':i' => $target]);
                 $name = (string)$st->fetchColumn();
+                $st->closeCursor();
+            } elseif ($name !== '') {   // the id is what ties the row to the person (export, erasure, a later rename)
+                $st = $db->prepare('SELECT id FROM accounts WHERE username = :u');
+                $st->execute([':u' => $name]);
+                $target = (int)$st->fetchColumn();
                 $st->closeCursor();
             }
             $db->prepare('INSERT INTO admin_log (admin_id, admin_name, script, action, target_user_id, target_name, detail, created_at)
@@ -264,6 +270,10 @@ function startWritableSession(): void {
 /** Create an authenticated session: regenerates the ID (anti-fixation) and persists data. */
 function establishSession(array $account): string {
     startWritableSession();
+    require_once __DIR__ . '/sessions_lib.php';
+    try {   // signing in again in the same browser: the old session id dies here, so its line in the device list goes too
+        getDbConnection()->prepare('DELETE FROM account_sessions WHERE sid_hash = :h')->execute([':h' => sessionSidHash()]);
+    } catch (Throwable $e) { /* busy database: a stale line must not break a login */ }
     session_regenerate_id(true);
 
     $csrf = bin2hex(random_bytes(32));
@@ -272,7 +282,6 @@ function establishSession(array $account): string {
     $_SESSION['theme']      = $account['theme'] ?? 'monochrome';
     $_SESSION['is_admin']   = (int)($account['is_admin'] ?? 0);
     $_SESSION['csrf_token'] = $csrf;
-    require_once __DIR__ . '/sessions_lib.php';
     sessionTrack((int)$account['id']);   // "where you are signed in"; sets $_SESSION['tracked'], so it must run before the close
     session_write_close();
 
@@ -633,17 +642,17 @@ function guestNet(string $ip): string {
  * are not touched. False = no such guest (or the address was already deleted).
  */
 function guestBan(PDO $db, string $username, int $minutes): bool {
-    if ($minutes <= 0) {
-        $st = $db->prepare('DELETE FROM guest_bans WHERE username = :u');
-        $st->execute([':u' => $username]);
-        return $st->rowCount() > 0;
-    }
     $st = $db->prepare("SELECT sender_ip FROM (SELECT sender_ip, created_at FROM transmissions WHERE username = :u
         UNION ALL SELECT sender_ip, created_at FROM guestbook WHERE username = :u) WHERE sender_ip != '' ORDER BY created_at DESC LIMIT 1");
     $st->execute([':u' => $username]);
     $ip = (string)$st->fetchColumn();
+    if ($minutes <= 0) {   // by name and by connection: the block may carry the name of someone else on it
+        $st = $db->prepare('DELETE FROM guest_bans WHERE username = :u OR net = :n');
+        $st->execute([':u' => $username, ':n' => $ip === '' ? '' : guestNet($ip)]);
+        return $st->rowCount() > 0;
+    }
     if ($ip === '') return false;
-    $db->prepare('INSERT INTO guest_bans (net, username, until) VALUES (:n, :u, :t) ON CONFLICT(net) DO UPDATE SET username = :u, until = :t')
+    $db->prepare('INSERT INTO guest_bans (net, username, until) VALUES (:n, :u, :t) ON CONFLICT(net) DO UPDATE SET username = :u, until = MAX(until, excluded.until)')
         ->execute([':n' => guestNet($ip), ':u' => $username, ':t' => time() + 60 * min($minutes, GUEST_BAN_MINUTES)]);
     return true;
 }
