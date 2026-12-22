@@ -415,7 +415,6 @@ h2 { font-size: 17px; font-weight: 700; }
     text-transform: uppercase;
     letter-spacing: 0.04em;
     transform: rotate(-7deg);
-    mix-blend-mode: multiply;
     opacity: 0.92;
 }
 

@@ -17,7 +17,7 @@ const SPIA_NO_SPIES = 0;         // vote target meaning "no spies (left)"
  * xSanitizeSettings, xLoad, xSave, xHandle, xPlayerLeft, xView, plus (only if it needs them) xTick, xSaveAndAward and xLiveInfo.
  */
 const PARTY_GAMES = ['lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'proibita', 'indovina',
-    'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive', 'codenames', 'catena'];
+    'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive', 'codenames', 'catena', 'dadi'];
 /** Refusals of a game that mean "not you" (403); the others mean "not now" (409). */
 const PARTY_FORBIDDEN = ['host_only', 'not_your_player', 'not_your_turn', 'you_are_out', 'not_white', 'not_liar', 'not_target', 'not_captain', 'not_your_team', 'captain_cant_guess'];
 

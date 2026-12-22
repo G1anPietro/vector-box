@@ -1,0 +1,112 @@
+/* public/css/dadi.css — "Liar's dice" theme, loaded after spia.css on pages/dadi.html only.
+ * Direction: the back table of a harbour inn. Petrol-green baize, brass studs, bone dice with round pips, slab type.
+ * The dice are the only bright thing; coral is kept for the doubt and for a lie. */
+:root {
+    --desk: #0f2e33;
+    --desk-2: #0a2226;
+    --desk-line: #3f6a6f;
+    --chalk: #f6efdf;
+    --faded: #b9cfcc;
+    --paper: #0a2226;
+    --sheet: #0a2226;
+    --paper-edge: #d9a441;
+    --ink: #f6efdf;
+    --ink-soft: rgba(246, 239, 223, 0.84);
+    --rule: rgba(246, 239, 223, 0.2);
+    --stamp: #e9b85a;
+    --archive: #e9b85a;
+    --brass: #e9b85a;
+    --bone: #f6efdf;
+    --pip: #1c1a17;
+    --coral: #ff8a6b;
+    --type: Rockwell, "Rockwell Nova", "Roboto Slab", "DejaVu Serif", Georgia, serif;
+}
+body {
+    font-size: 17px; background: var(--desk);
+    background-image: radial-gradient(circle at 12px 12px, rgba(233, 184, 90, 0.5) 0 3px, rgba(0, 0, 0, 0) 4px), radial-gradient(ellipse at 50% 0, #1a474e, rgba(0, 0, 0, 0) 70%);
+    background-size: 48px 100vh, 100% 100vh; background-repeat: repeat-x, no-repeat;
+}
+.brand, .hero h1, .panel h2, .sheet-head h2, .db-verdict { font-family: var(--type); font-weight: 700; letter-spacing: 0; text-transform: none; }
+.hero h1 { font-size: clamp(34px, 10vw, 62px); line-height: 1; color: var(--bone); overflow-wrap: anywhere; }
+.btn.primary { background: var(--brass); color: #1f1503; border-bottom-color: #8a6420; font-weight: 800; }
+.btn.primary:active:not(:disabled) { background: #d9a441; }
+.btn.primary:disabled { background: transparent; color: var(--faded); }
+:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+.hero::before, .card-front::before { display: none; }
+.link { color: var(--brass); }
+.pass-name { color: var(--brass); font-family: var(--type); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- a die: bone cube, pips on a 3 x 3 grid ---------- */
+.db-die { --s: 46px; display: inline-grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); width: var(--s); height: var(--s); box-sizing: border-box; padding: calc(var(--s) * 0.13); border-radius: calc(var(--s) * 0.2); background: var(--bone); box-shadow: inset 0 calc(var(--s) * -0.09) 0 #cfc3a6; flex: none; vertical-align: middle; }
+.db-die i { place-self: center; width: calc(var(--s) * 0.18); height: calc(var(--s) * 0.18); border-radius: 50%; background: var(--pip); }
+.db-die .p1 { grid-area: 1 / 1; } .db-die .p2 { grid-area: 1 / 2; } .db-die .p3 { grid-area: 1 / 3; }
+.db-die .p4 { grid-area: 2 / 1; } .db-die .p5 { grid-area: 2 / 2; } .db-die .p6 { grid-area: 2 / 3; }
+.db-die .p7 { grid-area: 3 / 1; } .db-die .p8 { grid-area: 3 / 2; } .db-die .p9 { grid-area: 3 / 3; }
+.db-die.joker { background: var(--brass); box-shadow: inset 0 calc(var(--s) * -0.09) 0 #b1812a; }
+.db-die.hit { outline: 3px solid var(--brass); outline-offset: 1px; }
+.db-die.dim { opacity: 0.4; }
+
+/* ---------- the match ---------- */
+.db-top { display: flex; justify-content: space-between; gap: 10px; color: var(--faded); font-size: 15px; padding: 0 2px; }
+.db-crowd { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.db-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--desk-line); background: var(--desk-2); max-width: 100%; box-sizing: border-box; }
+.db-chip-name { font-weight: 700; overflow-wrap: anywhere; line-height: 1.15; }
+.db-left { color: var(--bone); font-size: 12px; letter-spacing: 2px; white-space: nowrap; }
+.db-chip-state { font-size: 14px; color: var(--faded); }
+.db-chip.me { border-color: var(--bone); }
+.db-chip.turn { border-color: var(--brass); background: #3a2e12; }
+.db-chip.gone { border-style: dashed; }
+.db-chip.gone .db-chip-name { text-decoration: line-through; color: var(--faded); }
+
+.db-round { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 6px 0; }
+.db-last { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 96px; justify-content: center; text-align: center; }
+.db-lead { color: var(--faded); overflow-wrap: anywhere; }
+.db-says { display: inline-flex; align-items: center; gap: 0.35em; font-family: var(--type); font-weight: 700; white-space: nowrap; }
+.db-says .db-die { --s: 1.5em; }
+.db-says.huge { font-size: clamp(38px, 13vw, 56px); line-height: 1; }
+.db-turn { margin: 0; font: 700 22px/1.2 var(--type); color: var(--brass); text-align: center; overflow-wrap: anywhere; }
+.db-turn.wait { color: var(--chalk); font-size: 19px; }
+.db-hand { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.db-dice { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.db-hand .db-dice { width: 100%; box-sizing: border-box; min-height: 86px; align-items: center; padding: 14px 10px; border-radius: 14px; background: var(--desk-2); border: 2px solid var(--brass); }
+.db-hand .db-die { --s: clamp(42px, 13.5vw, 54px); }
+.db-cup { color: var(--faded); }
+.db-dice.small .db-die { --s: 30px; }
+
+.db-maker { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+.db-count { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.db-step { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--brass); background: var(--desk-2); color: var(--brass); font: 700 28px/1 var(--type); cursor: pointer; }
+.db-step:disabled { border-color: var(--desk-line); color: var(--desk-line); cursor: default; }
+.db-n { min-width: 1.6em; text-align: center; font: 700 52px/1 var(--type); }
+.db-faces { display: flex; justify-content: center; gap: 6px; }
+.db-face { flex: 0 1 60px; min-width: 0; height: 60px; padding: 0; display: grid; place-items: center; border-radius: 12px; border: 2px solid transparent; background: transparent; cursor: pointer; }
+.db-face .db-die { --s: min(44px, 11vw); }
+.db-face.on { border-color: var(--brass); background: #3a2e12; }
+.db-face:disabled { opacity: 0.35; cursor: default; }
+.db-say { display: flex; align-items: center; justify-content: center; gap: 0.3em; width: 100%; }
+.db-doubt { width: 100%; background: transparent; color: var(--coral); border: 2px solid var(--coral); font-weight: 800; }
+
+/* ---------- the reveal ---------- */
+.db-round.show { text-align: center; }
+.db-verdict { margin: 0; font-size: clamp(34px, 11vw, 52px); line-height: 1.05; }
+.db-verdict.true { color: var(--brass); }
+.db-verdict.lie { color: var(--coral); }
+.db-why, .db-loser { margin: 8px 0 0; overflow-wrap: anywhere; }
+.db-loser { font-weight: 800; }
+.db-table { list-style: none; width: 100%; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.db-table li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 10px; background: var(--desk-2); border-left: 4px solid var(--desk-line); text-align: left; }
+.db-table li.loser { border-left-color: var(--coral); }
+.db-table b { min-width: 0; overflow-wrap: anywhere; line-height: 1.15; }
+.db-table .db-dice { flex: none; flex-wrap: nowrap; }
+
+.db-feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.db-feed li { padding-left: 12px; border-left: 3px solid var(--rule); overflow-wrap: anywhere; }
+.db-feed li.loud { border-left-color: var(--brass); font-weight: 700; }
+.db-host summary { cursor: pointer; font-weight: 800; }
+.db-choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.db-result .db-table { margin-top: 14px; }
+.db-standings { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.db-standings li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--desk-2); border: 2px solid var(--desk-line); overflow-wrap: anywhere; }
+.db-standings li.win { border-color: var(--brass); }
+.db-standings span { font-size: 14px; color: var(--faded); }

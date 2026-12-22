@@ -116,6 +116,14 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
+        'group' => 'friends', 'look' => 'dadi', 'href' => 'dadi.html', 'icon' => '../assets/dadi/icon.svg',
+        'name' => ['it' => 'Dadi bugiardi', 'en' => 'Liar\'s dice'],
+        'line' => ['it' => 'Tira i dadi di nascosto, dì quanti ce ne sono sul tavolo e scopri chi sta bluffando.',
+                   'en' => 'Roll in secret, say how many dice are on the table and catch whoever is bluffing.'],
+        'who'  => ['it' => '2–20 giocatori', 'en' => '2–20 players'],
+        'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
+    ],
+    [
         'group' => 'friends', 'look' => 'bugiardo', 'href' => 'bugiardo.html', 'icon' => '../assets/bugiardo/icon.svg',
         'name' => ['it' => 'Chi è il bugiardo', 'en' => 'Find the liar'],
         'line' => ['it' => 'Tutti ricevono la stessa domanda segreta, tranne uno. Confrontate le risposte, votate e scoprite il bugiardo prima che indovini la domanda vera.',

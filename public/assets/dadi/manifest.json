@@ -1,0 +1,18 @@
+{
+  "name": "Liar's dice",
+  "short_name": "Liar's dice",
+  "description": "Dadi bugiardi. Tira i dadi di nascosto, dì quanti ce ne sono sul tavolo e scopri chi sta bluffando.",
+  "start_url": "../../pages/dadi.html",
+  "scope": "../../pages/",
+  "display": "standalone",
+  "background_color": "#0f2e33",
+  "theme_color": "#0f2e33",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

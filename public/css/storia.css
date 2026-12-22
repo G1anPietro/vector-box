@@ -57,7 +57,7 @@ body::before { content: ""; position: fixed; top: 0; bottom: 0; left: 9px; width
 .waiting, .banner { border-color: var(--desk-line); }
 .divider::before, .divider::after { border-top-color: var(--desk-line); }
 :focus-visible { outline: 3px solid var(--pen); outline-offset: 2px; }
-.stamp { mix-blend-mode: normal; color: var(--stamp); }
+.stamp { color: var(--stamp); }
 .pass-name { color: var(--pen); font-family: var(--serif); font-style: italic; font-weight: 800; text-transform: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 

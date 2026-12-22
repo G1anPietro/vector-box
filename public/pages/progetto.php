@@ -36,7 +36,7 @@ require_once __DIR__ . '/../includes/head.php';
         <p>vector-box si apre con un menu: da lì si va ai giochi, agli appunti di classe, a una copia di Wikipedia, al proprio account,
         alle novità e a questa pagina. Una delle sezioni è un "desktop cyberpunk" che sembra un sistema operativo, con finestre da
         trascinare, un terminale con i suoi comandi e una barra delle applicazioni. Dentro ci sono una chat con stanze e messaggi
-        privati, una biblioteca di libri da leggere online per gli amici, gli appunti condivisi di una classe di scuola e 47 giochi: 24 da fare con gli amici, ognuno con il suo telefono (Chi è la spia?, Lupus, Cucù, il poker, la gara su Wikipedia…), e 23 da soli,
+        privati, una biblioteca di libri da leggere online per gli amici, gli appunti condivisi di una classe di scuola e 48 giochi: 25 da fare con gli amici, ognuno con il suo telefono (Chi è la spia?, Lupus, Cucù, il poker, la gara su Wikipedia…), e 23 da soli,
         dal Solitario al Campo minato. Lo usa ogni giorno un gruppo di amici.</p>
 
         <h2 id="come">Come funziona</h2>
@@ -66,7 +66,7 @@ require_once __DIR__ . '/../includes/head.php';
             sbirciare dal codice della pagina. Tutte le mosse avvengono dentro una transazione del database, per evitare che due
             telefoni che votano insieme si "pestino i piedi".</li>
             <li><strong>Cinque lingue</strong> nei giochi da festa (italiano, inglese, spagnolo, francese, tedesco).</li>
-            <li><strong>Quarantasette giochi:</strong> 24 da fare insieme, dai giochi da festa (Chi è la spia?, Lupus, Cucù, Non ho mai…) al poker Texas Hold'em
+            <li><strong>Quarantotto giochi:</strong> 25 da fare insieme, dai giochi da festa (Chi è la spia?, Lupus, Cucù, Non ho mai…) al poker Texas Hold'em
             con la vera classifica delle mani (le cinque carte migliori su sette, piatti divisi), e 23 da soli: Solitario, Campo
             minato, 2048, Sudoku, Memory, Tris (con un computer imbattibile), Snake, Tetris, Parola, il Gioco della vita di Conway, la Difesa del server (un tower defense),
             Il Dungeon del Server (un roguelike) e altri. I giochi piccoli hanno uno stile comune, con l'arancione come colore principale. Quasi tutti i giochi da soli sono pagine che non hanno bisogno del server; le regole dei più recenti sono provate dai test senza aprire un browser.</li>
