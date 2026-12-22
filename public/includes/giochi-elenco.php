@@ -365,6 +365,14 @@ return [
         'how'  => ['it' => 'senza fretta, senza account', 'en' => 'no rush, no account'],
     ],
     [
+        'group' => 'solo', 'look' => 'breach', 'href' => 'sudoku.html', 'icon' => '../assets/sudoku/icon.svg',
+        'name' => ['it' => 'Sudoku', 'en' => 'Sudoku'],
+        'line' => ['it' => 'Tre schemi nuovi al giorno e quanti altri ne vuoi, con appunti e aiuti. Si risolvono sempre ragionando.',
+                   'en' => 'Three new puzzles a day and as many more as you like, with notes and hints. Always solvable by logic.'],
+        'who'  => ['it' => '1 giocatore', 'en' => '1 player'],
+        'how'  => ['it' => 'anche senza internet, senza account', 'en' => 'works offline, no account'],
+    ],
+    [
         'group' => 'solo', 'look' => 'breach', 'href' => 'dueamila.html', 'icon' => '../assets/dueamila/icon.svg',
         'name' => ['it' => '2048', 'en' => '2048'],
         'line' => ['it' => 'Scorri per unire i numeri uguali e arriva a 2048. Frecce, tasti W A S D o dito sulla griglia.',

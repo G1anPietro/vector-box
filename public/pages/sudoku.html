@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" data-lang-switch>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#16141c">
+    <title data-i18n="title">Sudoku — Talvera · vector-box</title>
+    <!-- link previews; the domain is written out here (static page): change it with the domain -->
+    <meta name="description" content="Free sudoku in your browser: three new puzzles every day and endless games, with notes, hints, keyboard and best times. No account." data-i18n-attr="content:desc">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="vector-box">
+    <meta property="og:title" content="Sudoku — Talvera · vector-box">
+    <meta property="og:description" content="Free sudoku in your browser: three new puzzles every day and endless games, with notes, hints, keyboard and best times. No account.">
+    <meta property="og:url" content="https://talvera.site/pages/sudoku.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/sudoku.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/sudoku.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/sudoku.html">
+    <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
+    <meta name="twitter:card" content="summary">
+    <script src="../js/i18n.js?v=1550120119"></script>
+    <link rel="stylesheet" href="../css/arcade-scores.css?v=1300964767">
+    <script src="../js/csrf.js?v=1507642355" defer></script>
+    <script src="../js/arcade-scores.js?v=1111238841" defer></script>
+    <link rel="icon" href="../assets/sudoku/icon.svg?v=1" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/arcade.css?v=1462513088">
+    <link rel="stylesheet" href="../css/sudoku.css?v=1156092372">
+    <script src="../js/arcade-fx.js?v=1279619657" defer></script>
+    <script src="../js/sudoku.js?v=1552001422" defer></script>
+    <script src="../js/offline.js?v=1620359751" defer></script>
+    <link rel="manifest" href="../assets/giochi/manifest.json">
+    <link rel="apple-touch-icon" href="../assets/giochi/icon-192.png">
+</head>
+<body>
+    <header class="ar-top"><a href="giochi.php?g=solo" data-i18n="back">← Games</a><h1>Sudoku</h1><span class="ar-hbtns"><span id="fx-toggle"></span><button type="button" id="su-pause" aria-pressed="false" data-i18n="pause">Pause</button><button type="button" id="su-new" data-i18n="new_game">New</button></span></header>
+    <main class="ar-main">
+    <div class="ar-bar" role="group" aria-label="Puzzle" data-i18n-attr="aria-label:mode">
+        <button type="button" data-mode="daily" aria-pressed="true" data-i18n="daily">Today's</button>
+        <button type="button" data-mode="free" aria-pressed="false" data-i18n="free">Endless</button>
+    </div>
+    <div class="ar-bar" role="group" aria-label="Level" data-i18n-attr="aria-label:level">
+        <button type="button" data-level="easy" aria-pressed="true" data-i18n="easy">Easy</button>
+        <button type="button" data-level="medium" aria-pressed="false" data-i18n="medium">Medium</button>
+        <button type="button" data-level="hard" aria-pressed="false" data-i18n="hard">Hard</button>
+    </div>
+    <div class="su-info"><span><span data-i18n="time">Time</span> <strong id="su-time">0:00</strong></span><span><span data-i18n="best">Best</span> <strong id="su-best">—</strong></span></div>
+    <div id="su-board" role="group" aria-label="Sudoku grid" data-i18n-attr="aria-label:board"></div>
+    <div id="su-pad" role="group" aria-label="Numbers" data-i18n-attr="aria-label:keys"></div>
+    <div class="su-tools">
+        <button type="button" id="su-notes" aria-pressed="false" data-i18n="notes">Notes</button>
+        <button type="button" id="su-erase" data-i18n="erase">Erase</button>
+        <button type="button" id="su-undo" data-i18n="undo">Undo</button>
+        <button type="button" id="su-check" data-i18n="check">Check</button>
+        <button type="button" id="su-hint" data-i18n="hint">Hint</button>
+    </div>
+    <div id="su-msg" class="ar-msg" role="status"></div>
+    <p class="ar-help" data-i18n="help">Every row, every column and every 3×3 box holds the numbers from 1 to 9, once each. Tap a cell, then a number. Keyboard: arrows, 1-9, N notes, Del erase, U undo, H hint, P pauses.</p>
+    </main>
+<section class="vb-guide" aria-labelledby="vbg-h">
+  <div class="g-en" lang="en">
+    <h2 id="vbg-h">How to play Sudoku</h2>
+    <p>Sudoku is a number puzzle that needs no arithmetic at all: the digits could just as well be nine colours. The grid has 81 cells and some of them are already filled. Your task is to fill the others so that no digit ever repeats where it should not. Every puzzle on this page has exactly one solution and can be reached by reasoning, without guessing.</p>
+    <h3>Rules</h3>
+    <ul>
+      <li>Each row, each column and each of the nine 3×3 boxes must contain all the digits from 1 to 9, once each.</li>
+      <li>The numbers printed at the start cannot be changed. Tap an empty cell and then a number to write it; tap the same number again to remove it.</li>
+      <li>"Notes" writes small numbers in a cell: use them to remember which digits are still possible there. When you write a number, the same note disappears from the cells around it.</li>
+      <li>Two equal digits in the same row, column or box turn red at once. "Check" also marks the numbers that break no rule yet but are not the right ones.</li>
+      <li>"Hint" fills one cell for you. A game solved with hints does not count as a best time.</li>
+      <li>There are three puzzles a day (easy, medium and hard), the same for everybody, and as many others as you like in the Endless mode. Your game is saved on your device: you can close the page and finish later.</li>
+    </ul>
+    <h3>Strategy tips</h3>
+    <ul>
+      <li>Start from the digit that appears most often. Follow its rows and columns: often only one free place is left for it in a box. This step alone solves every easy and medium puzzle here, together with the next one.</li>
+      <li>Look for almost full rows, columns and boxes. If a cell sees eight different digits, the ninth is the answer.</li>
+      <li>On the hard level, look for pairs: when two cells of a row can only hold the same two digits, those digits cannot be anywhere else in that row.</li>
+      <li>Look for locked digits: if in a box a digit can only go in one row, you can cross it out from the rest of that row outside the box.</li>
+      <li>Write notes only when you need them. A grid full of small numbers is harder to read than one with a few good ones.</li>
+    </ul>
+    <h3>Did you know?</h3>
+    <p>The puzzle in its modern form was published in the United States in 1979 with the name "Number Place". It became famous in Japan in the 1980s, where it received the name sudoku, short for a sentence that means "the digits must remain single". In 2012 a group of mathematicians proved with a computer that a sudoku with a single solution needs at least 17 numbers at the start.</p>
+  </div>
+  <div class="g-it" lang="it">
+    <h2>Come si gioca a Sudoku</h2>
+    <p>Il sudoku è un rompicapo di numeri in cui non si fa nessun calcolo: le cifre potrebbero essere nove colori. La griglia ha 81 caselle e alcune sono già piene. Il tuo compito è riempire le altre senza mai ripetere una cifra dove non si può. Ogni schema di questa pagina ha una sola soluzione e ci si arriva ragionando, senza tirare a indovinare.</p>
+    <h3>Regole</h3>
+    <ul>
+      <li>Ogni riga, ogni colonna e ognuno dei nove riquadri 3×3 deve contenere tutte le cifre da 1 a 9, una volta sola.</li>
+      <li>I numeri stampati all'inizio non si cambiano. Tocca una casella vuota e poi un numero per scriverlo; tocca di nuovo lo stesso numero per toglierlo.</li>
+      <li>"Appunti" scrive numeri piccoli nella casella: servono a ricordare quali cifre sono ancora possibili lì. Quando scrivi un numero, lo stesso appunto sparisce dalle caselle collegate.</li>
+      <li>Due cifre uguali nella stessa riga, colonna o riquadro diventano subito rosse. "Controlla" segna anche i numeri che non violano ancora nessuna regola ma non sono quelli giusti.</li>
+      <li>"Aiuto" riempie una casella al posto tuo. Una partita risolta con gli aiuti non conta per il record.</li>
+      <li>Ci sono tre schemi al giorno (facile, medio e difficile), uguali per tutti, e quanti altri ne vuoi nella modalità Libero. La partita resta salvata sul tuo dispositivo: puoi chiudere la pagina e finirla dopo.</li>
+    </ul>
+    <h3>Consigli di strategia</h3>
+    <ul>
+      <li>Parti dalla cifra che compare più spesso. Segui le sue righe e colonne: in un riquadro le resta spesso un solo posto libero. Con questo passo e con il prossimo si risolvono tutti gli schemi facili e medi di questa pagina.</li>
+      <li>Cerca righe, colonne e riquadri quasi pieni. Se una casella "vede" otto cifre diverse, la nona è la risposta.</li>
+      <li>Nel livello difficile cerca le coppie: quando due caselle di una riga possono contenere solo le stesse due cifre, quelle cifre non possono stare in nessun altro punto della riga.</li>
+      <li>Cerca le cifre bloccate: se in un riquadro una cifra può stare solo in una riga, puoi escluderla dal resto di quella riga fuori dal riquadro.</li>
+      <li>Scrivi gli appunti solo quando servono. Una griglia piena di numeri piccoli si legge peggio di una con pochi appunti buoni.</li>
+    </ul>
+    <h3>Lo sapevi?</h3>
+    <p>Il gioco nella forma moderna uscì negli Stati Uniti nel 1979 con il nome "Number Place". Diventò famoso in Giappone negli anni Ottanta, dove prese il nome sudoku, abbreviazione di una frase che significa "le cifre devono restare uniche". Nel 2012 un gruppo di matematici ha dimostrato al computer che un sudoku con una sola soluzione ha bisogno di almeno 17 numeri iniziali.</p>
+  </div>
+</section>
+</body>
+</html>

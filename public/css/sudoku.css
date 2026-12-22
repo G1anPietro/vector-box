@@ -1,0 +1,35 @@
+/* Sudoku: the frame (header, buttons, messages) is css/arcade.css; here the sheet of paper, the number keys and the tools */
+:root { --paper: #f3efe4; --pencil: #2b2a33; --mine: #1f4f8f; --red: #b3261e; }
+.ar-main > .ar-bar { margin-bottom: 8px; }
+.su-info { display: flex; gap: 24px; justify-content: center; margin-bottom: 10px; color: var(--muted); }
+.su-info strong { font: 700 1.15rem var(--digits); color: var(--ink); }
+#su-board { container-type: inline-size; width: min(100%, 480px, 62vh); min-width: 288px; aspect-ratio: 1; display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(9, 1fr); background: var(--paper); border: 3px solid var(--pencil); border-radius: 4px; outline: 1px solid var(--line); box-shadow: 0 6px 0 var(--edge); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+#su-board .su-cell { min-height: 0; min-width: 0; padding: 0; border: solid #a8a294; border-width: 0 1px 1px 0; border-radius: 0; box-shadow: none; transform: none; background: none; color: var(--mine); font: 500 6cqw/1 var(--serif); font-variant-numeric: lining-nums; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
+#su-board .su-cell:nth-child(9n) { border-right: 0; }
+#su-board .su-cell:nth-child(n+73) { border-bottom: 0; }
+#su-board .su-cell:nth-child(3n):not(:nth-child(9n)) { border-right: 2px solid var(--pencil); }
+#su-board .su-cell:nth-child(n+19):nth-child(-n+27), #su-board .su-cell:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid var(--pencil); }
+#su-board .su-cell.given { color: var(--pencil); font-weight: 800; }
+#su-board .su-cell.near { background: #e6dfcd; }
+#su-board .su-cell.same { background: #f6cf9b; }
+#su-board .su-cell.cur { background: #ffb877; }
+#su-board .su-cell.wrong { color: var(--red); text-decoration: underline wavy 1px; text-underline-offset: 3px; }   /* not only the colour */
+#su-board .su-cell:focus-visible { outline: 3px solid var(--mine); outline-offset: -3px; }
+#su-board .su-cell:has(> span) { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, minmax(0, 1fr)); padding: 1px; }
+.su-cell > span { font: 700 3.1cqw/1 var(--serif); font-variant-numeric: lining-nums; color: #4a4754; }
+
+#su-pad { width: min(100%, 480px); display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin-top: 16px; }
+#su-pad button { min-width: 0; min-height: 52px; padding: 4px 0; font-size: 1.45rem; line-height: 1; font-variant-numeric: lining-nums; }
+#su-pad small { display: block; margin-top: 3px; font-size: 0.8rem; font-weight: 500; color: var(--muted); }
+#su-pad .all { opacity: 0.6; }
+.su-tools { width: min(100%, 480px); display: flex; gap: 4px; margin-top: 10px; }
+.su-tools button { flex: 1 1 auto; padding: 8px 0; min-height: 44px; font-size: clamp(0.88rem, 3.9vw, 1rem); }
+.su-tools button:disabled { opacity: 0.5; }
+
+/* a phone on its side: the keys beside the grid */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 600px) {
+    .ar-main { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: start; width: 100%; max-width: 860px; }
+    #su-board { width: min(300px, 80vh); grid-row: 1 / span 6; grid-column: 1; }
+    #su-pad, .su-tools, .su-info, .ar-main > .ar-bar, .ar-main > .ar-msg { grid-column: 2; width: 100%; margin-top: 0; margin-bottom: 4px; }
+    .ar-main > .ar-help, .ar-main > .ar-end, .ar-main > .vb-lang { grid-column: 1 / -1; }
+}

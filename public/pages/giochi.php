@@ -42,7 +42,7 @@ $KIND_OF = [
     'cucu' => 'cards', 'desktop' => 'cards', 'solitario' => 'cards', 'blackjack' => 'cards',
     'segnapunti' => 'table', 'sorteggio' => 'table',
     'skillcheck' => 'arcade', 'simon' => 'arcade', 'snake' => 'arcade', 'tetris' => 'arcade', 'difesa' => 'arcade', 'dungeon' => 'arcade', 'hack' => 'arcade',
-    'dueamila' => 'puzzle', 'minato' => 'puzzle', 'vita' => 'puzzle', 'memory' => 'puzzle', 'forza4' => 'puzzle', 'tris' => 'puzzle', 'vault' => 'puzzle',
+    'dueamila' => 'puzzle', 'sudoku' => 'puzzle', 'minato' => 'puzzle', 'vita' => 'puzzle', 'memory' => 'puzzle', 'forza4' => 'puzzle', 'tris' => 'puzzle', 'vault' => 'puzzle',
 ];
 /** id (file name without extension), kind, and the player range read from the English "who" text ("3–20 players", "2 or more players"). */
 function gameMeta(array $g, array $kindOf): array {

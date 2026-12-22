@@ -256,6 +256,7 @@ h1 { font-size: clamp(48px, 11vw, 88px); line-height: 0.95; font-weight: 800; le
 .cell[data-id="phishing"] .box { --lid: #0f6a7a; --edge: #06353e; --ink: #f4f1ea; background: var(--lid); } .cell[data-id="phishing"] .name { color: #ffffff; }
 .cell[data-id="vita"] .box { --lid: #dfe8f2; --edge: #8fa3b8; --ink: #14304f; background: var(--lid); } .cell[data-id="vita"] .name { color: #14304f; }
 .cell[data-id="dueamila"] .box { --lid: #c9651f; --edge: #6d310a; --ink: #1d0f04; background: var(--lid); } .cell[data-id="dueamila"] .name { color: #1d0f04; }
+.cell[data-id="sudoku"] .box { --lid: #f3efe4; --edge: #8d8570; --ink: #2b2a33; background: var(--lid); } .cell[data-id="sudoku"] .name { color: #8a2f0c; }
 .cell[data-id="minato"] .box { --lid: #b9bdc6; --edge: #6c717c; --ink: #1a1c22; background: var(--lid); } .cell[data-id="minato"] .name { color: #a31515; }
 .cell .box.breach .name, .cell .box.vault .name { font-family: var(--serif); font-weight: 800; font-size: 30px; text-transform: none; }
 .cell .box.spia { --lid: #ffd766; --edge: #c99416; --ink: #0a2f3d; background: radial-gradient(circle 74px at 92% 100%, #f2703d 98%, transparent), var(--lid); }
