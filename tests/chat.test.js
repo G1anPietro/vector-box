@@ -111,6 +111,25 @@ test('moderation commands: admin gets a success notice, users are refused', asyn
     assert.equal((await user.send('general', '/ban root_admin')).status, 403);
 });
 
+test('a command the server does not know is refused, never shown to the room', async () => {
+    for (const m of ['/donor add 20 user=alice name=Alice', '/whois alice', '/bna alice', '/donor\tadd 5']) {
+        const r = await admin.send('general', m);
+        assert.equal(r.status, 400, m);
+        assert.match(r.json.error, /UNKNOWN_COMMAND/);
+    }
+    assert.equal((await user.send('general', '/24 are 256 addresses, see /etc/hosts')).status, 200, 'not a command');
+    const feed = (await guest.get('/api/get_feed.php?room_id=general&limit=50')).json.messages.map((m) => m.message);
+    assert.ok(!feed.some((m) => /donor|whois|bna/.test(m)));
+});
+
+test('parameters sent as arrays or not in UTF-8 get an answer, not an empty 500', async () => {
+    for (const [url, status] of [['/?lang[]=it', 200], ['/api/lang.php?lang[]=x', 200], ['/api/get_feed.php?room_id[]=x', 200], ['/api/get_user_profile.php?username[]=x', 400], ['/api/get_user_profile.php?username=%ff', 404]]) {
+        const r = await guest.get(url);
+        assert.equal(r.status, status, url);
+        assert.ok(r.text.length > 20, url);
+    }
+});
+
 test('security headers: baseline on API, CSP (report-only by default) on pages', async () => {
     const api = await guest.get('/api/get_feed.php?room_id=general');
     assert.equal(api.headers.get('x-content-type-options'), 'nosniff');

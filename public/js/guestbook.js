@@ -52,7 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const meta = document.createElement('span');
             meta.className = 'term-muted';
             meta.style.cssText = 'font-size:0.72rem; margin-right:6px;';
-            meta.textContent = `[${String(e.created_at || '').slice(0, 16)}]`;
+            meta.textContent = `[${vbLocalStamp(e.created_at).slice(0, 16)}]`;
 
             const who = document.createElement('span');
             who.className = 'chat-user-tag';

@@ -83,7 +83,7 @@ try {
                 if (!guestBan($db, $targetUser, $minutes)) {
                     jsonResponse(['success' => false, 'error' => "Guest '{$targetUser}' not found"]);
                 }
-                jsonResponse(['success' => true, 'notice' => 'COMMAND SUCCESS: ' . ($minutes ? "Guests on the connection of '{$targetUser}' cannot write for {$minutes} minute(s)" : "Guest '{$targetUser}' unblocked")]);
+                jsonResponse(['success' => true, 'notice' => 'COMMAND SUCCESS: ' . ($minutes ? "Guests on the connection of '{$targetUser}' cannot write for at least {$minutes} minute(s)" : "Guest '{$targetUser}' unblocked")]);
             }
 
             if ($cmd === '/grantbook') {
@@ -154,6 +154,11 @@ try {
                 exit();
             }
         }
+    }
+
+    // A command this file does not know (a typo, or one of the terminal's: /donor, /grantcv...) must never end up in the room, in front of everybody
+    if (preg_match('~^/[a-z]\w*(\s|$)~i', $message)) {
+        jsonResponse(['success' => false, 'error' => 'UNKNOWN_COMMAND: nothing was sent'], 400);
     }
 
     // Verifica permessi canale

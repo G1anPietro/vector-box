@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_once __DIR__ . '/database.php';
     initSession();
     if (!empty($_SESSION['user_id'])) requireCsrf();   // a visitor without an account has nothing to save
-    $l = strtolower((string)(readJsonBody()['lang'] ?? ''));
+    $l = strtolower(is_string($l = readJsonBody()['lang'] ?? '') ? $l : '');
     if (!in_array($l, SITE_LANGS, true)) jsonResponse(['success' => false, 'error' => 'Unknown language'], 400);
     if (!empty($_SESSION['user_id'])) {
         try {
@@ -22,8 +22,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 header('Cache-Control: private, no-store');
 [$lang, $source] = detectLang(
-    $_GET['lang'] ?? null,
-    $_COOKIE['vb_lang'] ?? null,
+    is_string($_GET['lang'] ?? null) ? $_GET['lang'] : null,
+    is_string($_COOKIE['vb_lang'] ?? null) ? $_COOKIE['vb_lang'] : null,
     (string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? ''),
     visitorCountry()
 );

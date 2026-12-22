@@ -264,7 +264,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     printGuestLog(` ${index + 1}  ${item}`, "#8ab4f8", true);   // typed text: never parsed as HTML
                 });
             }
-        } else if (rawVal.startsWith('/')) {
+        } else if (rawVal.startsWith('/') && !(typeof commandHandlers !== 'undefined' && Object.hasOwn(commandHandlers, cmd.split(/\s+/)[0]))) {   // /whois and the admin's commands run here, the rest is for the server
             try {
                 const res = await fetch('api/uplink_send.php', {
                     method: 'POST',
@@ -292,10 +292,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Keyboard Event Handling (Tab Cycling + Key Navigation)
     guestCmdInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Tab') {
+        if (e.key === 'Tab' && !e.shiftKey && guestCmdInput.value) {   // empty prompt or Shift+Tab: the focus moves on, as everywhere
             e.preventDefault();
             const currentVal = guestCmdInput.value;
-            if (!currentVal) return;
 
             // Initialize or cycle tab match list
             if (tabMatchList.length === 0 || lastTabPrefix !== currentVal) {
@@ -350,7 +349,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Focus & Click handlers
     if (termBox) {
         termBox.addEventListener('click', (e) => {
-            if (e.target !== guestCmdInput) {
+            if (e.target !== guestCmdInput && !e.target.closest('#nano-modal')) {
                 guestCmdInput.focus();
             }
         });
@@ -416,10 +415,18 @@ window.openNanoEditor = function(fileName, initialContent, onSaveCallback) {
         font-size: 0.75rem;
         color: var(--text-muted, #8ab4f8);
     `;
-    footer.innerHTML = `
-        <span><strong style="color:var(--accent-color);">^O</strong> Save (Ctrl+S)</span>
-        <span><strong style="color:var(--accent-color);">^X</strong> Exit (Esc)</span>
-    `;
+    const saveNano = () => { onSaveCallback(textarea.value); closeNano(); };
+    for (const [key, label, run] of [['^O', 'Save (Ctrl+S)', () => saveNano()], ['^X', 'Exit (Esc)', () => closeNano()]]) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.style.cssText = 'background: none; border: 0; padding: 8px 4px; font: inherit; color: inherit; cursor: pointer;';
+        const k = document.createElement('strong');
+        k.style.color = 'var(--accent-color)';
+        k.textContent = key;
+        b.append(k, ' ' + label);
+        b.addEventListener('click', run);
+        footer.appendChild(b);
+    }
 
     modal.appendChild(header);
     modal.appendChild(textarea);
@@ -437,15 +444,13 @@ window.openNanoEditor = function(fileName, initialContent, onSaveCallback) {
     };
 
     textarea.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
+        const key = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
+        if (key === 'escape' || (ctrl && key === 'x' && textarea.selectionStart === textarea.selectionEnd)) {   // with a selection Ctrl+X still cuts
             e.preventDefault();
             closeNano();
-        }
-
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        } else if (ctrl && (key === 's' || key === 'o')) {
             e.preventDefault();
-            onSaveCallback(textarea.value);
-            closeNano();
+            saveNano();
         }
     });
 };

@@ -1,4 +1,11 @@
 // public/js/uplink_feed.js
+
+// The database writes the time in UTC: "2026-01-01 23:30:00" in the reader's own time (guestbook.js and dm.js use it too)
+window.vbLocalStamp = (utc) => {
+    const d = new Date(String(utc || '').replace(' ', 'T').replace(/Z?$/, 'Z'));
+    return isNaN(d) ? String(utc || '') : new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19).replace('T', ' ');
+};
+
 document.addEventListener("DOMContentLoaded", () => {
     const chatLog = document.getElementById('uplink-chat-log');
     const chatInput = document.getElementById('chat-feed-input');
@@ -128,9 +135,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     };
 
+    const localDay = (m) => m.date && vbLocalStamp(`${m.date} ${m.created_at}`).slice(0, 10);
     const formatDateLabel = (rawDate) => {
         if (!rawDate) return '';
-        const today = new Date().toISOString().substring(0, 10);
+        const today = vbLocalStamp(new Date().toISOString()).slice(0, 10);
         return rawDate === today ? VBLang.t('today') : rawDate;
     };
 
@@ -224,7 +232,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const timeSpan = document.createElement('span');
         timeSpan.className = 'chat-time-tag';
-        timeSpan.textContent = `[${data.created_at || 'LOGGED'}]`;
+        timeSpan.textContent = `[${(data.date ? vbLocalStamp(`${data.date} ${data.created_at}`).slice(11) : data.created_at) || 'LOGGED'}]`;
 
         const userSpan = document.createElement('span');
         userSpan.className = 'chat-user-tag';
@@ -271,9 +279,10 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const appendMessageToUI = (data, state, isError = false) => {
-        if (data.date && data.date !== state.lastAppendedDate) {
-            chatLog.appendChild(createDateSeparator(data.date));
-            state.lastAppendedDate = data.date;
+        const day = localDay(data);
+        if (day && day !== state.lastAppendedDate) {
+            chatLog.appendChild(createDateSeparator(day));
+            state.lastAppendedDate = day;
         }
         chatLog.appendChild(createMessageElement(data, isError));
         scrollToBottom();
@@ -284,9 +293,10 @@ document.addEventListener("DOMContentLoaded", () => {
         state.lastAppendedDate = null;
         
         state.messages.forEach(msg => {
-            if (msg.date && msg.date !== state.lastAppendedDate) {
-                chatLog.appendChild(createDateSeparator(msg.date));
-                state.lastAppendedDate = msg.date;
+            const day = localDay(msg);
+            if (day && day !== state.lastAppendedDate) {
+                chatLog.appendChild(createDateSeparator(day));
+                state.lastAppendedDate = day;
             }
             chatLog.appendChild(createMessageElement(msg));
         });
@@ -300,9 +310,10 @@ document.addEventListener("DOMContentLoaded", () => {
         let currentGroupDate = null;
 
         newMessages.forEach(msg => {
-            if (msg.date && msg.date !== currentGroupDate) {
-                currentGroupDate = msg.date;
-                fragment.appendChild(createDateSeparator(msg.date));
+            const day = localDay(msg);
+            if (day && day !== currentGroupDate) {
+                currentGroupDate = day;
+                fragment.appendChild(createDateSeparator(day));
             }
             fragment.appendChild(createMessageElement(msg));
         });
@@ -625,7 +636,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (text.toLowerCase() === '/notify') {
                     chatInput.value = '';
                     const say = (message, kind) => appendMessageToUI({
-                        created_at: new Date().toISOString().substring(11, 19), username: 'SYSTEM', message
+                        created_at: new Date().toTimeString().slice(0, 8), username: 'SYSTEM', message
                     }, getRoomState(window.activeRoomId), kind);
                     if (!('Notification' in window)) {
                         say('>> This browser does not support notifications.', true);
@@ -662,7 +673,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         chatInput.value = '';
                         if (data.notice) {
                             appendMessageToUI({
-                                created_at: new Date().toISOString().substring(11, 19),
+                                created_at: new Date().toTimeString().slice(0, 8),
                                 username: 'SYSTEM',
                                 message: `>> ${data.notice}`
                             }, getRoomState(window.activeRoomId), 'notice');
@@ -670,7 +681,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     } else {
                         const state = getRoomState(window.activeRoomId);
                         appendMessageToUI({
-                            created_at: new Date().toISOString().substring(11, 19),
+                            created_at: new Date().toTimeString().slice(0, 8),
                             username: 'SYSTEM',
                             message: `>> ${VBLang.t('warning')}: ${data.error || VBLang.t('ch_send_fail')}`
                         }, state, true);

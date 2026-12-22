@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function messageEl(m) {
         const d = el('div', 'dm-msg ' + (m.mine ? 'mine' : 'theirs'), m.body);
         d.dataset.id = m.id;
-        d.appendChild(el('span', 'dm-time', String(m.created_at || '').slice(5, 16).replace('T', ' ')));
+        d.appendChild(el('span', 'dm-time', vbLocalStamp(m.created_at).slice(5, 16)));
         return d;
     }
 

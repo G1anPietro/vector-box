@@ -157,6 +157,17 @@ document.addEventListener("DOMContentLoaded", () => {
         };
         if (!simple) winEl.style.position = 'absolute';
 
+        const header = winEl.querySelector(opts.header || '.window-header') || winEl.firstElementChild;
+        // The title bar never ends under the top bar, under the taskbar or outside the screen: from there the window could not be moved nor closed
+        const keepReachable = () => {
+            const left = parseInt(winEl.style.left, 10), top = parseInt(winEl.style.top, 10);
+            if (phone() || isNaN(left) || isNaN(top)) return;
+            const height = (sel) => simple ? 0 : document.querySelector(sel)?.offsetHeight || 0;
+            const width = parseInt(winEl.style.width, 10) || winEl.offsetWidth || 280;
+            winEl.style.left = Math.max(120 - width, Math.min(left, innerWidth - 80)) + 'px';
+            winEl.style.top = Math.max(height('.cyber-header'), Math.min(top, innerHeight - height('.cyber-taskbar') - 40)) + 'px';
+        };
+
         const savedState = readSavedWindowState(id);
         if (simple && savedState && !phone()) {
             const w = Math.min(parseInt(savedState.width, 10) || 0, innerWidth), h = Math.min(parseInt(savedState.height, 10) || 0, innerHeight);
@@ -164,14 +175,16 @@ document.addEventListener("DOMContentLoaded", () => {
             if (h >= 180) winEl.style.height = h + 'px';
             if (savedState.left && savedState.top) {   // keep part of the title bar on the screen, whatever the screen is now
                 winEl.style.right = winEl.style.bottom = 'auto';
-                winEl.style.left = Math.min(Math.max(0, parseInt(savedState.left, 10) || 0), innerWidth - 80) + 'px';
-                winEl.style.top = Math.min(Math.max(0, parseInt(savedState.top, 10) || 0), innerHeight - 40) + 'px';
+                winEl.style.left = savedState.left;
+                winEl.style.top = savedState.top;
+                keepReachable();
             }
         } else if (savedState && !simple) {
             if (savedState.left) winEl.style.left = savedState.left;
             if (savedState.top) winEl.style.top = savedState.top;
             if (savedState.width) winEl.style.width = savedState.width;
             if (savedState.height) winEl.style.height = savedState.height;
+            keepReachable();
             if (savedState.zIndex) {
                 winEl.style.zIndex = savedState.zIndex;
                 topZIndex = Math.max(topZIndex, parseInt(savedState.zIndex, 10));
@@ -193,7 +206,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         winEl.addEventListener('mousedown', front);
 
-        const header = winEl.querySelector(opts.header || '.window-header') || winEl.firstElementChild;
         if (header) {
             header.style.cursor = 'move';
             header.style.userSelect = 'none';
@@ -222,6 +234,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 const onMouseUp = () => {
                     isDragging = false;
+                    keepReachable();
                     save();
                     document.removeEventListener('mousemove', onMouseMove);
                     document.removeEventListener('mouseup', onMouseUp);
@@ -273,6 +286,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 };
 
                 const stopResize = () => {
+                    keepReachable();
                     save();
                     document.removeEventListener('mousemove', onResize);
                     document.removeEventListener('mouseup', stopResize);

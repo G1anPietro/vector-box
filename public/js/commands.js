@@ -133,7 +133,7 @@ let currentPath = ['~'];
 
 function syncVFSChannelLogs() {
     if (!fileSystem['~']?.children) return;
-    if (!fileSystem['~'].children['chat']) {
+    if (fileSystem['~'].children['chat']?.type !== 'dir') {
         fileSystem['~'].children['chat'] = { type: 'dir', children: {} };
     }
     const chatDir = fileSystem['~'].children['chat'].children;
@@ -630,7 +630,7 @@ const commandHandlers = {
         const target = sanitizeTarget(rawTarget);
         const dir = getCurrentDir();
 
-        if (dir[target]) {
+        if (!dir[target]) {
             dir[target] = { type: 'file', content: "" };
             saveFileSystem();
             printGuestLog(`>> File created: ${target}`, COLORS.PRIMARY);
@@ -890,7 +890,7 @@ async function handleCommand(rawVal, printGuestLog, renderNativeAscii) {
     const commandName = parts[0].toLowerCase();
     const args = parts.slice(1);
 
-    if (commandHandlers[commandName]) {
+    if (Object.hasOwn(commandHandlers, commandName)) {   // not "constructor"
         await commandHandlers[commandName](args, printGuestLog, rawVal, renderNativeAscii);
     } else {
         printGuestLog(`>> command not found: ${rawVal}. Type 'help'.`, COLORS.ERROR);

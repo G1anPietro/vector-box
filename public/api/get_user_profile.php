@@ -6,7 +6,7 @@ require_once __DIR__ . '/rate_limiter.php';
 initSession();
 header('Content-Type: application/json');
 
-$targetUser = trim($_GET['username'] ?? '');
+$targetUser = is_string($_GET['username'] ?? '') ? trim($_GET['username'] ?? '') : '';
 
 if (empty($targetUser)) {
     http_response_code(400);
@@ -35,8 +35,7 @@ try {
             'bio' => $user['bio'] ?? ''
         ]);
     } else {
-        http_response_code(404);
-        echo json_encode(['success' => false, 'error' => "User '{$targetUser}' not found"]);
+        jsonResponse(['success' => false, 'error' => "User '{$targetUser}' not found"], 404);
     }
 } catch (Exception $e) {
     failInternal('GET_USER_PROFILE', $e);

@@ -79,7 +79,7 @@ function jsonResponse(array $data, int $status = 200): void {
         http_response_code($status);
         header('Content-Type: application/json; charset=utf-8');
     }
-    echo json_encode($data);
+    echo json_encode($data, JSON_INVALID_UTF8_SUBSTITUTE);   // text from outside (a DNS record, a parameter) may not be UTF-8: without this the answer would be empty
     exit();
 }
 
@@ -537,10 +537,10 @@ function visitorCountry(): ?string {
  */
 function pageLang(): string {
     static $cached = null, $cookieSent = false;   // the cookie goes out ONCE per request: a page with 50 tt() calls used to send 50 Set-Cookie headers and nginx answered 502 ("too big header")
-    $q = $_GET['lang'] ?? '';
+    $q = is_string($_GET['lang'] ?? '') ? $_GET['lang'] ?? '' : '';   // ?lang[]= is an array
     if ($cached !== null && $q === '') return $cached;
-    $explicit = in_array(strtolower((string)$q), SITE_LANGS, true);
-    $cookie = $_COOKIE['vb_lang'] ?? null;
+    $explicit = in_array(strtolower($q), SITE_LANGS, true);
+    $cookie = is_string($_COOKIE['vb_lang'] ?? null) ? $_COOKIE['vb_lang'] : null;
     $needCountry = !$explicit && !in_array(strtolower((string)$cookie), SITE_LANGS, true);
     [$lang] = detectLang($q, $cookie, (string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? ''), $needCountry ? visitorCountry() : null);
     if ($explicit && !$cookieSent && !headers_sent()) {
