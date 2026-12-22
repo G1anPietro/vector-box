@@ -9,12 +9,21 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash   # with pipefail: a failure before a pipe counts
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
       - run: php -v && php -m | tr '\n' ' '
-      - run: bash tools/check.sh
+      - name: checks
+        run: |
+          bash tools/check.sh | tee check.out && exit 0
+          # the reasons of the failure, readable on the run's page
+          log=$(grep -oE '/tmp/tmp\.[A-Za-z0-9]+' check.out | tail -1)
+          { grep -E '^(PHP|JS) ' check.out; [ -n "$log" ] && sed -n '/failing tests/,$p' "$log" | grep -vE '^ +at |^$'; } | head -c 6000 | awk '{printf "%s%%0A", $0}' | sed 's/^/::error::/'
+          exit 1
