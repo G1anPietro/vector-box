@@ -98,5 +98,6 @@ test('a step that does not divide the hour or the day is told minute by minute',
     assert.equal(c.explain('*/45 * * * *', 'en').text, 'At minutes 0 and 45 of every hour');
     assert.equal(c.explain('*/90 * * * *', 'en').text, c.explain('0 * * * *', 'en').text);
     assert.doesNotMatch(c.explain('0 */5 * * *', 'en').text, /Every 5 hours/);
+    assert.match(c.explain('0 */5 * * *', 'en').text, /^At minute 0, /, 'one minute: singular');
     assert.equal(c.explain('*/15 * * * *', 'en').text, 'Every 15 minutes');
 });

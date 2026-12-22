@@ -98,7 +98,7 @@ body { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; padding: 
 .dg-top h1 { font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .dg-top a, .dg-top button { min-height: 40px; }
 .dg-top button { padding: 4px 10px; font-size: .8rem; flex: none; }
-.dg-top .dg-back { padding-right: 2px; }
+.dg-top .dg-back { padding-right: 2px; min-width: 40px; justify-content: center; }
 #dg-full { width: 40px; padding: 0; font-size: 1.1rem; }
 body:not(.ingame) #dg-title { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 12px; }   /* the title screen scrolls when the phone is short */
 #dg-game { flex: 1; min-height: 0; max-width: 760px; }
@@ -132,6 +132,10 @@ body.fs .dg-top { padding-top: 0; }
     .dg-toolbar button { min-height: 42px; }
     #dg-game.mode-touch .dg-acts { grid-template-columns: repeat(3, 1fr); }
     #dg-game.mode-touch .dg-acts button { min-height: 38px; }
+    #dg-game.mode-dpad .dg-controls { flex-direction: row; }   /* the arrows and the eight actions side by side: one above the other they went off the screen */
+    #dg-game.mode-dpad .dg-dpad { grid-template-columns: repeat(3, clamp(34px, 5vw, 46px)); grid-template-rows: repeat(3, 44px); }
+    #dg-game.mode-dpad .dg-acts { min-width: 0; }
+    #dg-game.mode-dpad .dg-acts button { min-height: 33px; padding: 2px; font-size: .64rem; }
     .dg-top h1 { font-size: .75rem; }
     .dg-card { right: 52px; }
 }

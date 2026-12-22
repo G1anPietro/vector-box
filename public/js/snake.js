@@ -72,7 +72,7 @@
         const say = (k) => { msgKey = k; $('sn-msg').textContent = k ? VBLang.t(k) : ''; };
 
         function size() {
-            const px = Math.min(window.innerWidth - 24, 420);
+            const px = Math.max(220, Math.min(window.innerWidth - 24, window.innerHeight - 24, 420));
             const dpr = window.devicePixelRatio || 1;
             canvas.style.width = px + 'px'; canvas.style.height = px + 'px';
             canvas.width = Math.round(px * dpr); canvas.height = Math.round(px * dpr);

@@ -140,7 +140,9 @@
         const slot = () => mode + '-' + level;
         const elapsed = () => base + clock.elapsed();
         const say = (key, vars) => { msg = key ? [key, vars] : null; $('su-msg').textContent = key ? T(key, vars) : ''; if (key) $('su-msg').scrollIntoView({ block: 'nearest' }); };
-        const save = () => { saved[slot()] = { seed: g.seed, vals: g.vals.join(''), notes: g.notes, ms: elapsed(), hints: g.hints, done: g.done }; store(SAVE, saved); };
+        // only what this page changed: the other games may have gone on in another tab
+        const keep = (...keys) => store(SAVE, { ...load(SAVE), ...Object.fromEntries(keys.map((k) => [k, saved[k]])) });
+        const save = () => { saved[slot()] = { seed: g.seed, vals: g.vals.join(''), notes: g.notes, ms: elapsed(), hints: g.hints, done: g.done }; keep(slot()); };
 
         const cells = [...Array(81).keys()].map((c) => {
             const b = document.createElement('button');
@@ -226,20 +228,20 @@
         function start(m, lv, fresh) {
             mode = m; level = lv;
             VBFx.endClear(); clearInterval(timer); clock.reset(); marked.clear(); say(null); pz.reset();
-            const day = dayNumber(new Date()), old = saved[slot()];
-            const keep = !fresh && old && Number.isInteger(old.seed) && (mode === 'free' || old.seed === day);
-            const seed = mode === 'daily' ? day : keep ? old.seed : Math.floor(Math.random() * 2147483647);
+            const day = dayNumber(new Date()), old = saved[slot()] = load(SAVE)[slot()];
+            const same = !fresh && old && Number.isInteger(old.seed) && (mode === 'free' || old.seed === day);
+            const seed = mode === 'daily' ? day : same ? old.seed : Math.floor(Math.random() * 2147483647);
             g = { seed, ...(mode === 'daily' ? daily(seed, level) : generate(level, makeRng(seed))), notes: Array(81).fill(0), past: [], hints: 0, done: false };
             g.vals = g.puzzle.slice(); base = 0;
             // a saved game counts only if it fits this puzzle (the givens in their place)
-            if (keep && /^\d{81}$/.test(old.vals) && g.puzzle.every((v, c) => !v || v === +old.vals[c]) && Array.isArray(old.notes) && old.notes.length === 81) {
+            if (same && /^\d{81}$/.test(old.vals) && g.puzzle.every((v, c) => !v || v === +old.vals[c]) && Array.isArray(old.notes) && old.notes.length === 81) {
                 g.vals = [...old.vals].map(Number); g.notes = old.notes.map((n) => n & ALL); g.hints = old.hints | 0; base = Math.max(0, +old.ms || 0);
                 g.done = g.vals.every((v, c) => v === g.solution[c]);
             }
             cur = Math.max(0, g.vals.indexOf(0));
             document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
             document.querySelectorAll('[data-level]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === level)));
-            save(); saved.last = [mode, level]; store(SAVE, saved);
+            save(); saved.last = [mode, level]; keep('last');
             if (g.done) finished();
             paint();
         }
@@ -250,7 +252,7 @@
             const inBoard = board.contains(e.target), k = e.key.toLowerCase();
             const x = cur % 9, y = Math.floor(cur / 9);
             const to = { arrowleft: [x - 1, y], arrowright: [x + 1, y], arrowup: [x, y - 1], arrowdown: [x, y + 1] }[k];
-            if (to && (inBoard || e.target === document.body)) { e.preventDefault(); if (to.every((n) => n >= 0 && n < 9)) go(to[1] * 9 + to[0], true); }
+            if (to && (inBoard || e.target === document.body || e.target.closest('#su-pad, .su-tools'))) { e.preventDefault(); if (to.every((n) => n >= 0 && n < 9)) go(to[1] * 9 + to[0], true); }
             else if (/^[1-9]$/.test(k)) { e.preventDefault(); type(+k); }
             else if (k === 'backspace' || k === 'delete' || k === '0') { e.preventDefault(); erase(); }
             else if (k === 'n') { notesOn = !notesOn; paint(); }

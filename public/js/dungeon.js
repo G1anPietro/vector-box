@@ -528,7 +528,13 @@
     }
     let travelTurn = 0;
     function explore() {
-        if (G.threats(s).length) { return note('enemies_near', null, 'bad'); }
+        const threat = G.threats(s)[0];
+        if (threat) {   // on a phone it can be outside the map that is shown: move the view so that it is seen
+            const { vw, vh } = view, ox = clamp(s.p.x - (vw >> 1), 0, W - vw), oy = clamp(s.p.y - (vh >> 1), 0, H - vh);
+            note('enemies_near', null, 'bad');
+            if (threat.x < ox || threat.y < oy || threat.x >= ox + vw || threat.y >= oy + vh) { pan = { ox: threat.x - (vw >> 1), oy: threat.y - (vh >> 1) }; draw(); }
+            return;
+        }
         startTravel(() => G.exploreNext(s), 200);
         if (!travel && s.turn === travelTurn) { return note('nothing_left', null, 'info'); }
     }
@@ -685,6 +691,7 @@
         if (k === 'Escape') { if (aim) endAim(); else if (!$('dg-modal').hidden && modalKind !== 'level' && modalKind !== 'end') closeModal(); else stopTravel(); return; }
         if (spec) { if ((k === ' ' || k === 'p' || k === 'P') && e.target === document.body && $('dg-modal').hidden) { e.preventDefault(); togglePause(); } return; }
         if (!s || s.status !== 'play' || !$('dg-modal').hidden) return;
+        if ((k === 'Enter' || k === ' ') && e.target.closest && e.target.closest('button, a')) return;   // the button in focus gets the key, not the hero
         const np = { Numpad7: [-1, -1], Numpad8: [0, -1], Numpad9: [1, -1], Numpad4: [-1, 0], Numpad6: [1, 0], Numpad1: [-1, 1], Numpad2: [0, 1], Numpad3: [1, 1] };
         const dirs = { y: [-1, -1], Y: [-1, -1], q: [-1, -1], Q: [-1, -1], u: [1, -1], U: [1, -1], v: [-1, 1], V: [-1, 1], n: [1, 1], N: [1, 1], ArrowUp: [0, -1], w: [0, -1], W: [0, -1], ArrowDown: [0, 1], s: [0, 1], S: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], A: [-1, 0], ArrowRight: [1, 0], d: [1, 0], D: [1, 0] };
         if (dirs[k]) { e.preventDefault(); step(dirs[k][0], dirs[k][1]); }
@@ -838,7 +845,7 @@
         w.paused = !!saved;                                   // a resumed run waits for Play
         $('dg-title').hidden = true; $('dg-game').hidden = false; document.body.classList.add('ingame');
         $('dg-game').classList.add('spectating'); $('dg-spec').hidden = false; $('dg-why').hidden = true;
-        applyOpt(); render(); kick();
+        applyOpt(); render(); layout(); render(); kick();   // measured again: the lines about the run, written by the first render, take room from the map
     }
     function stopWatch(keepSave) {
         try { sessionStorage.removeItem('vb_rogue_watching'); } catch (e) { /* ignore */ }

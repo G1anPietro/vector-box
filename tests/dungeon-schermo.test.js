@@ -21,5 +21,27 @@ test('the guide under the game never takes the room of the start screen or of th
             assert.ok(map > 250, `${viewport.width}px: the map is ${map}px high`);
             await p.close();
         }
+        // the arrow buttons on a phone held sideways, the keys of a focused button, the bot's screen
+        for (const viewport of [{ width: 844, height: 390 }, { width: 568, height: 320 }]) {
+            const p = await b.newPage({ viewport });
+            await p.goto(`${site.base}/pages/dungeon.html?lang=en`);
+            await p.click('#dg-start');
+            await p.evaluate(() => { document.getElementById('dg-game').classList.replace('mode-touch', 'mode-dpad'); });
+            const off = await p.evaluate(() => [...document.querySelectorAll('.dg-dpad button, .dg-acts button')].filter((e) => e.getBoundingClientRect().bottom > innerHeight + 1).length);
+            assert.equal(off, 0, `${viewport.width}px: buttons under the edge of the screen`);
+            const turn = () => p.evaluate(() => window.RogueUI.state().turn);
+            const before = await turn();
+            await p.focus('#dg-menu');
+            await p.keyboard.press('Space');
+            assert.equal(await turn(), before, 'the key goes to the button, not to the hero');
+            assert.equal(await p.locator('#dg-modal').isVisible(), true);
+            await p.close();
+        }
+        const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+        await p.goto(`${site.base}/pages/dungeon.html?lang=en`);
+        await p.click('#dg-watch');
+        await p.locator('#dg-mbody button', { hasText: 'Start' }).click();
+        const [stage, room] = await p.evaluate(() => ['dg-stage', 'dg-wrap'].map((id) => document.getElementById(id).getBoundingClientRect().height));
+        assert.ok(stage <= room + 1, `the bot's map (${stage}px) covers the lines around it (${room}px)`);
     } finally { await b.close(); await site.stop(); }
 });

@@ -209,7 +209,8 @@
     function render4() {
         const w = parseLocal(baseIn.value); if (!w) { msg(adOut, T.dateBad); return; }
         const tz = zone(), v = {}; for (const k in amt) v[k] = amt[k].value;
-        const ms = add(wallToMs(w, tz), tz, v, +sgn.value), f = facts(ms, tz);
+        let ms, f;
+        try { ms = add(wallToMs(w, tz), tz, v, +sgn.value); f = facts(ms, tz); } catch (e) { msg(adOut, T.dateBad); return; }   // too far for a date
         rows(adOut, [[T.result, iso(ms, tz)], [T.human, human(ms, tz)], [T.wd, T.weekdays[f.weekday]], [T.secOut, String(Math.floor(ms / 1000))]]);
     }
     baseIn.addEventListener('input', render4); sgn.addEventListener('input', render4);

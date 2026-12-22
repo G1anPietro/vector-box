@@ -168,7 +168,7 @@
             t = { text: (i.step > 1 ? l.everyN(i.step, unit(l, 'hour', i.step)) : l.everyHour) + ', ' + l.hourSpan(pad(i.lo) + ':' + mm, pad(i.hi) + ':' + mm), fixed: false };
         } else {
             const mc = min.any ? l.every + ' ' + unit(l, 'min', 1) : mStep ? l.everyN(mStep, unit(l, 'min', mStep)).toLowerCase()
-                : min.items.length === 1 && min.items[0].kind === 'range' ? l.minRange(min.items[0].lo, min.items[0].hi) : l.minutes(join(l, min.values));
+                : min.items.length === 1 && min.items[0].kind === 'range' ? l.minRange(min.items[0].lo, min.items[0].hi) : mSingle ? l.atMinute(min.values[0]) : l.minutes(join(l, min.values));
             const hc = hour.any ? l.hoursOf : hStep ? l.everyN(hStep, unit(l, 'hour', hStep)).toLowerCase()
                 : hour.items.length === 1 && hour.items[0].kind === 'range' ? l.hourRange(hour.items[0].lo, hour.items[0].hi) : l.hours(join(l, hour.values));
             t = { text: mc + (hour.any ? ' ' : ', ') + hc, fixed: false };
