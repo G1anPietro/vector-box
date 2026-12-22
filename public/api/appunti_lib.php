@@ -389,11 +389,14 @@ function notesExtractText(string $path, string $ext): array {
             if (preg_match('#^ppt/slides/slide(\d+)\.xml$#', $name, $m)) $slides[(int)$m[1]] = $name;
         }
         ksort($slides);
+        $size = 0;
         foreach ($slides as $n => $name) {
+            if ($size > NOTE_TEXT_MAX * 4) break;   // bytes: already more than what is kept (a small zip can hold gigabytes of text)
             $text = notesXmlText((string)notesZipEntry($zip, $name), 'a:p');
             $notes = notesZipEntry($zip, "ppt/notesSlides/notesSlide$n.xml");
             $parts[] = "--- Slide $n ---\n" . $text
                 . ($notes !== false && ($nt = notesXmlText($notes, 'a:p')) !== '' ? "\n[Note: $nt]" : '');
+            $size += strlen(end($parts));
         }
     } else {
         $parts[] = notesXmlText((string)notesZipEntry($zip, 'content.xml'), 'text:p');

@@ -210,6 +210,17 @@ function reminderText(PDO $db, array $ev, string $slot): array {
 
 
 /**
+ * Writes one key of a JSON "settings" column and leaves the rest as it is now (somebody may have saved while the worker ran).
+ * False when the key already had that value: another run got there first.
+ */
+function settingsMark(PDO $db, string $table, string $where, array $params, string $key, string $value): bool {
+    $cur = "CASE WHEN json_valid(settings) AND json_type(settings) = 'object' THEN settings ELSE '{}' END";
+    $st = $db->prepare("UPDATE $table SET settings = json_set($cur, :key, :val) WHERE $where AND COALESCE(json_extract($cur, :key), '') != :val");
+    $st->execute($params + [':key' => '$.' . $key, ':val' => $value]);
+    return $st->rowCount() === 1;
+}
+
+/**
  * The weekly digest: on the chosen weekday and hour, one notification per member with what is coming in the next 7 days (tests,
  * homework, days without lessons and, for who is on them, the oral-exam turns). Sent once a week per class, even if the worker
  * runs late (it is sent at any time of that day after the hour). Returns how many classes got one.
@@ -227,8 +238,7 @@ function digestRun(PDO $db, int $now): int {
         if (!is_array($cfg)) $cfg = [];
         if (($cfg['digest_last'] ?? '') === $key) continue;
         // mark first: a crash must not turn into a notification every minute
-        $cfg['digest_last'] = $key;
-        $db->prepare('UPDATE school_classes SET settings = :s WHERE id = :id')->execute([':s' => json_encode($cfg), ':id' => $class['id']]);
+        if (!settingsMark($db, 'school_classes', 'id = :id', [':id' => $class['id']], 'digest_last', $key)) continue;
 
         $from = $local->modify('+1 day')->format('Y-m-d');
         $to = $local->modify('+7 days')->format('Y-m-d');
@@ -286,8 +296,7 @@ function reviewRemindRun(PDO $db, int $now): int {
             if (!is_array($raw)) continue;
             $p = notifyPrefs((string)$m['settings']);
             if (!$p['ripasso_on'] || (int)$local->format('G') < $p['ripasso_hour'] || ($raw['ripasso_last'] ?? '') === $today) continue;
-            $raw['ripasso_last'] = $today;
-            $db->prepare('UPDATE class_members SET settings = :s WHERE class_id = :c AND user_id = :u')->execute([':s' => json_encode($raw), ':c' => $cid, ':u' => $m['user_id']]);
+            if (!settingsMark($db, 'class_members', 'class_id = :c AND user_id = :u', [':c' => $cid, ':u' => $m['user_id']], 'ripasso_last', $today)) continue;
             $n = $db->prepare('SELECT COUNT(*) FROM review_cards WHERE user_id = :u AND class_id = :c AND due_date <= :d');
             $n->execute([':u' => $m['user_id'], ':c' => $cid, ':d' => $today]);
             $due = (int)$n->fetchColumn();

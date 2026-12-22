@@ -1,0 +1,187 @@
+'use strict';
+// Class notes, what the audit of 2026-12-22 found: writes during the AI run, a stuck file, requests made meanwhile, merged subjects, search index
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('http');
+const path = require('path');
+const { promisify } = require('util');
+const run = promisify(require('child_process').execFile);
+const { startSite, Client, makeAdmin } = require('./helpers.js');
+
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const day = (n = 0) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+let site, gemini, admin, rep, stu, A, B;
+let calls = [], hook = null;      // hook(system prompt, text) -> { code } for an error, { text } for an answer
+
+const ap = (c, b) => c.post('/api/appunti.php', b), cl = (c, b) => c.post('/api/classi.php', b), ca = (c, b) => c.post('/api/calendario.php', b);
+const worker = () => run('php', [path.join(site.root, 'bin/appunti-ai.php')]).catch((e) => ({ stdout: e.stdout, stderr: e.stderr, code: e.code }));
+const ask = (id) => site.db('UPDATE school_classes SET ai_requested_at = 1 WHERE id = ?', [id]);
+const docs = (id, where = '1 = 1') => site.db(`SELECT doc_key, kind, status, content, subject_id FROM class_docs WHERE class_id = ? AND ${where} ORDER BY id`, [id]);
+async function upload(c, fields, files = []) {
+    const fd = new FormData();
+    for (const [k, v] of Object.entries({ action: 'upload', kind: 'appunti', ...fields })) fd.set(k, String(v));
+    for (const f of files) fd.append('files[]', new Blob([f.content]), f.name);
+    const r = await fetch(site.base + '/api/appunti.php', { method: 'POST', body: fd, headers: { Cookie: c.cookieHeader(), 'X-CSRF-Token': c.csrf } });
+    const j = await r.json();
+    assert.equal(r.status, 200, JSON.stringify(j));
+    return j.id;
+}
+async function makeClass(name) {
+    const id = (await cl(rep, { action: 'request', name, school: 'Scuola ' + name, adults: true })).json.id;
+    await cl(admin, { action: 'decide', id, approve: true });
+    await cl(stu, { action: 'join', code: site.db('SELECT invite_code FROM school_classes WHERE id = ?', [id])[0].invite_code });
+    const periods = {}, slots = [];
+    for (let d = 1; d <= 7; d++) { periods[d] = [{ start: '08:00', end: '09:00' }, { start: '09:00', end: '10:00' }, { start: '10:00', end: '11:00' }]; slots.push({ day: d, period: 3, subject: 'Storia bis' }, { day: d, period: 1, subject: 'Storia' }, { day: d, period: 2, subject: 'Fisica' }); }
+    assert.equal((await cl(rep, { action: 'save_timetable', id, valid_from: '2026-01-01', periods, slots })).status, 200);
+    site.db("UPDATE school_classes SET ai_last_auto = '2999-01-01' WHERE id = ?", [id]);     // only on request
+    return { id, ...Object.fromEntries(site.db('SELECT id, name FROM class_subjects WHERE class_id = ?', [id]).map((s) => [s.name, s.id])) };
+}
+
+before(async () => {
+    gemini = http.createServer((q, s) => {
+        let raw = '';
+        q.on('data', (d) => { raw += d; });
+        q.on('end', async () => {
+            const b = JSON.parse(raw), sys = b.systemInstruction.parts[0].text, user = b.contents[0].parts.map((p) => p.text || '').join(' ');
+            calls.push(user);
+            const r = (hook && await hook(sys, user)) || {};
+            const text = r.text || (sys.includes('estrai le DOMANDE') ? '{"domande":[{"domanda":"Chi?","risposta":"x","origine":"prof"}]}' : sys.includes('SCHEMA (mappa') ? '{"title":"N","children":[{"label":"V"}]}'
+                : sys.includes('crea un quiz') ? JSON.stringify({ questions: [0, 1, 2].map((i) => ({ question: 'D' + i, options: ['a', 'b', 'c', 'd'], answer: 1 })) }) : 'DOCUMENTO');
+            s.writeHead(r.code || 200, { 'Content-Type': 'application/json' });
+            s.end(JSON.stringify(r.code ? { error: { message: 'x' } } : { candidates: [{ content: { parts: [{ text }] } }] }));
+        });
+    });
+    await new Promise((r) => gemini.listen(0, '127.0.0.1', r));
+    site = await startSite({ GEMINI_API_KEY: 'k', GEMINI_BASE_URL: `http://127.0.0.1:${gemini.address().port}`, GEMINI_FAST_RPM: 100000, GEMINI_SMART_RPM: 100000, GEMINI_FAST_RPD: 5000, GEMINI_SMART_RPD: 5000 });
+    admin = await makeAdmin(site);
+    rep = new Client(site); await rep.register('rep');
+    stu = new Client(site); await stu.register('student');
+    A = await makeClass('5A'); B = await makeClass('5B');
+});
+after(async () => { await site.stop(); gemini.close(); });
+
+test('somebody writes while the AI answers: the run goes on and no answer is lost', async () => {
+    for (const d of [-3, -2]) await upload(stu, { class_id: A.id, subject_id: A.Storia, lesson_date: day(d), title: 'N', body: 'appunti di storia abbastanza lunghi da essere letti e giudicati ' + d });
+    await ap(rep, { action: 'add_event', class_id: A.id, subject_id: A.Storia, kind: 'verifica', date: day(4), title: 'V' });
+    let n = 0;
+    hook = async () => { await stu.post('/api/appunti.php', { action: 'progress_set', ref: 'x' + (++n), idx: 1 }); };
+    ask(A.id);
+    const r = await worker();
+    hook = null;
+    assert.equal(r.code || 0, 0, r.stderr);
+    assert.deepEqual([...new Set(docs(A.id, "status = 'ok'").map((d) => d.kind))].sort(), ['completo', 'domande', 'lezione', 'preparazione', 'quiz', 'riassunto', 'scheda', 'schema']);
+    calls = [];
+    ask(A.id); await worker();
+    assert.equal(calls.length, 0, 'nothing is paid twice');
+});
+
+test('a day split by topic, or a rewrite that fails: the documents that are there stay', async () => {
+    await upload(stu, { class_id: A.id, subject_id: A.Storia, lesson_date: day(-2), title: 'N2', body: 'una riga in piu' });
+    const before = docs(A.id);
+    hook = () => ({ code: 400 });
+    ask(A.id); await worker();
+    assert.deepEqual(docs(A.id), before, 'a failed rewrite');
+    const items = site.db('SELECT id FROM class_items WHERE class_id = ? AND lesson_date = ? ORDER BY id', [A.id, day(-2)]);
+    for (const [i, name] of ['T1', 'T2'].entries()) {
+        const t = (await ca(rep, { action: 'save_topic', class_id: A.id, subject_id: A.Storia, name, start: day(-5) })).json.id;
+        await ap(rep, { action: 'move_items', ids: [items[i].id], topic_id: t });
+    }
+    hook = () => ({ code: 429 });
+    ask(A.id); await worker();
+    assert.ok(docs(A.id, `doc_key = 'lezione:${A.Storia}:${day(-2)}'`).length, 'the old lesson, until the new ones are written');
+    hook = null;
+    ask(A.id); await worker();
+    assert.deepEqual(docs(A.id, `kind = 'lezione' AND lesson_date = '${day(-2)}'`).map((d) => d.doc_key.replace(/.*:t\d+$/, 'split')), ['split', 'split']);
+});
+
+test('"Genera ora" pressed during a run is done by the next one; the AI switched off during a run gets nothing more', async () => {
+    await upload(stu, { class_id: A.id, subject_id: A.Fisica, lesson_date: day(-60), body: 'vecchia lezione' });
+    site.db('UPDATE class_items SET updated_at = 1 WHERE lesson_date = ?', [day(-60)]);
+    await upload(stu, { class_id: A.id, subject_id: A.Storia, lesson_date: day(-1), body: 'lezione nuova' });
+    await upload(stu, { class_id: B.id, subject_id: B.Storia, lesson_date: day(-1), body: 'TESTO DELLA CLASSE B' });
+    let pressed = null;
+    hook = async () => {
+        if (pressed) return;
+        pressed = (await ap(stu, { action: 'generate', class_id: A.id, from: day(-61), to: day(-59) })).json;
+        await cl(rep, { action: 'ai_switch', id: B.id });
+    };
+    site.db('UPDATE school_classes SET ai_last_manual = NULL');
+    calls = [];
+    ask(A.id); ask(B.id); await worker();
+    hook = null;
+    assert.equal(pressed.success, true);
+    assert.equal(calls.filter((c) => c.includes('CLASSE B')).length, 0);
+    await worker();
+    assert.equal(docs(A.id, `kind = 'lezione' AND lesson_date = '${day(-60)}'`).length, 1);
+});
+
+test('a file Google never answers for does not stop the others', async () => {
+    await upload(stu, { class_id: A.id, subject_id: A.Storia, lesson_date: day(-1) }, [{ name: 'cattivo.png', content: PNG }]);
+    await upload(stu, { class_id: A.id, subject_id: A.Storia, lesson_date: day(-1) }, [{ name: 'buono.png', content: PNG }]);
+    hook = (sys, user) => (user.includes('cattivo') ? { code: 503 } : null);
+    calls = [];
+    await worker();
+    assert.equal(calls.length, 1, 'one call, then it stops as before');
+    await worker();
+    hook = null;
+    assert.deepEqual(site.db("SELECT original_name AS n, text_status AS s FROM class_item_files WHERE original_name LIKE '%ivo.png' OR original_name = 'buono.png' ORDER BY id"), [{ n: 'cattivo.png', s: 'pending' }, { n: 'buono.png', s: 'done' }]);
+    site.db("UPDATE class_item_files SET text_status = 'failed' WHERE text_status = 'pending'");
+});
+
+test('a type chosen by hand stays; who left the class gets no more notifications', async () => {
+    const gone = new Client(site); await gone.register('gone');
+    await cl(gone, { action: 'join', code: site.db('SELECT invite_code FROM school_classes WHERE id = ?', [A.id])[0].invite_code });
+    const body = 'testo abbastanza lungo da essere giudicato dalla AI, sulla storia del Novecento in Europa';
+    const mine = await upload(stu, { class_id: A.id, subject_id: A.Storia, kind: 'auto', lesson_date: day(-1), title: 'x', body });
+    await upload(gone, { class_id: A.id, subject_id: A.Storia, lesson_date: day(-1), title: 'y', body });
+    assert.equal((await ap(stu, { action: 'edit_item', id: mine, subject_id: A.Storia, kind: 'libro', lesson_date: day(-1), title: 'x', body })).status, 200);
+    assert.equal((await cl(gone, { action: 'leave', id: A.id })).status, 200);
+    hook = (sys) => (sys.includes('materia') ? { text: JSON.stringify({ tipo: 'slide', materia: 'Fisica', data: null, sicuro: true, argomento: '' }) } : null);
+    await worker();
+    hook = null;
+    assert.deepEqual(site.db('SELECT kind, ai_state FROM class_items WHERE id = ?', [mine]), [{ kind: 'libro', ai_state: 'done' }]);
+    assert.equal(site.db("SELECT COUNT(*) AS n FROM notifications WHERE user_id = (SELECT id FROM accounts WHERE username = 'gone')")[0].n, 0);
+});
+
+test('search: a note is found under its subject of now, and no more after it is deleted', async () => {
+    const id = await upload(stu, { class_id: A.id, subject_id: A.Storia, lesson_date: day(-8), title: 'Ricerca', body: 'parolaunica nel testo' }, [{ name: 'foglio.txt', content: 'parolaunica nel file' }]);
+    const find = async (s = '') => (await stu.get(`/api/appunti.php?action=search&class_id=${A.id}&q=parolaunica${s && '&subject_id=' + s}`)).json.results;
+    assert.deepEqual((await find()).map((r) => r.kind).sort(), ['file', 'item']);
+    assert.equal((await ap(stu, { action: 'edit_item', id, subject_id: A.Fisica, kind: 'appunti', lesson_date: day(-9), title: 'Ricerca', body: 'parolaunica nel testo' })).status, 200);
+    assert.equal((await find(A.Storia)).length, 0);
+    const now = await find(A.Fisica);
+    assert.deepEqual(now.map((r) => [r.subject, r.lesson_date]), [['Fisica', day(-9)], ['Fisica', day(-9)]]);
+    assert.equal(now.find((r) => r.kind === 'file').file.name, 'foglio.txt');
+    assert.equal(now.find((r) => r.kind === 'item').item.author, 'student');
+    await ap(stu, { action: 'delete_item', id });
+    assert.equal((await find()).length, 0);
+});
+
+test('merging a subject: the documents of the other days stay, homework and turns follow', async () => {
+    const dup = B['Storia bis'];
+    const doc = (s, d, content) => site.db(`INSERT INTO class_docs (class_id, doc_key, subject_id, lesson_date, kind, title, content, sources, input_hash, model, status, created_at, updated_at)
+        VALUES (?, ?, ?, ?, 'lezione', 'L', ?, '[]', 'h', 'm', 'ok', 1, 1)`, [B.id, `lezione:${s}:${d}`, s, d, content]);
+    doc(B.Storia, day(-70), 'vecchia'); doc(dup, day(-71), 'del doppione');
+    assert.equal((await ca(stu, { action: 'save_homework', class_id: B.id, subject_id: dup, due: day(3), body: 'esercizi' })).status, 200);
+    assert.equal((await cl(rep, { action: 'delete_subject', id: B.id, subject_id: dup })).status, 400, 'homework counts as material');
+    assert.equal((await cl(rep, { action: 'merge_subject', id: B.id, subject_id: dup, into: B.Storia })).status, 200);
+    assert.deepEqual(docs(B.id, "kind = 'lezione' AND lesson_date < '" + day(-65) + "'").map((d) => [d.doc_key, d.content, d.subject_id]),
+        [[`lezione:${B.Storia}:${day(-70)}`, 'vecchia', B.Storia], [`lezione:${B.Storia}:${day(-71)}`, 'del doppione', B.Storia]]);
+    assert.equal(site.db('SELECT subject_id FROM class_homework WHERE class_id = ?', [B.id])[0].subject_id, B.Storia);
+});
+
+test('a banned member cannot post on the class board', async () => {
+    site.db("UPDATE accounts SET is_banned = 1 WHERE username = 'rep'");
+    const r = await rep.post('/api/bacheca.php', { action: 'save_announcement', class_id: A.id, title: 'x', body: 'y' });
+    site.db("UPDATE accounts SET is_banned = 0 WHERE username = 'rep'");
+    assert.equal(r.json.code, 'restricted');
+});
+
+test('zip: a long file name keeps its extension', async () => {
+    await upload(stu, { class_id: A.id, subject_id: A.Fisica, lesson_date: day(-20) }, [{ name: 'a'.repeat(100) + '.txt', content: 'testo' }]);
+    const out = await run('php', ['-r', 'require $argv[1] . "/public/api/appunti_zip.php"; echo zipFileName(str_repeat("a", 100) . ".pdf"), "|", zipFileName("senza estensione"), "|", zipFileName(".htaccess");', site.root]);
+    const [long, plain, dot] = out.stdout.split('|');
+    assert.equal(long, 'a'.repeat(76) + '.pdf');
+    assert.equal(plain, 'senza estensione');
+    assert.match(dot, /htaccess$/);
+});

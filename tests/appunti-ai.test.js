@@ -445,7 +445,8 @@ test('tests: complete handout, summary, targeted prep and quiz from the material
     mode = 'ok';
     assert.match(bySystem('DISPENSA COMPLETA')[0].url, /flash-lite/);
     const status = Object.fromEntries(site.db('SELECT kind, status FROM class_docs WHERE event_id = ?', [id]).map((r) => [r.kind, r.status]));
-    assert.deepEqual(status, { completo: 'ok', riassunto: 'ok', scheda: 'ok', preparazione: 'ok', quiz: 'error', schema: 'ok' });
+    assert.deepEqual(status, { completo: 'ok', riassunto: 'ok', scheda: 'ok', preparazione: 'ok', quiz: 'ok', schema: 'ok' }, 'the quiz that was there stays');
+    assert.match(site.db("SELECT error FROM class_docs WHERE kind = 'quiz' AND event_id = ?", [id])[0].error, /./, 'the reason is kept');
     site.db('DELETE FROM ai_usage');
 
     // deleting the test deletes its documents: so the author alone may not (they are the class's), the manager may
