@@ -421,7 +421,10 @@ try {
                 $both = 'SELECT a.lesson_date FROM class_items a JOIN class_items b ON b.class_id = a.class_id AND b.lesson_date = a.lesson_date AND b.subject_id = :to WHERE a.class_id = :c AND a.subject_id = :s';
                 $db->prepare("DELETE FROM class_docs WHERE class_id = :c AND subject_id IN (:s, :to) AND author_id IS NULL AND event_id IS NULL AND lesson_date IN ($both)")->execute($p);
                 $db->prepare("UPDATE class_items SET updated_at = :now WHERE class_id = :c AND subject_id = :s AND lesson_date IN ($both)")->execute($p + [':now' => time()]);
-                $db->prepare("UPDATE OR REPLACE class_docs SET doc_key = substr(doc_key, 1, instr(doc_key, ':')) || :to || substr(doc_key, instr(doc_key, ':') + 1 + length(:s))
+                // a leftover (its material is no longer there) gives way to the document of the subject that stays; no OR REPLACE below: it would skip the triggers of the search index
+                $db->prepare("DELETE FROM class_docs WHERE class_id = :c AND subject_id = :s AND author_id IS NULL AND event_id IS NULL AND lesson_date IS NOT NULL
+                              AND EXISTS (SELECT 1 FROM class_docs k WHERE k.class_id = :c AND k.doc_key = substr(class_docs.doc_key, 1, instr(class_docs.doc_key, ':')) || :to || substr(class_docs.doc_key, instr(class_docs.doc_key, ':') + 1 + length(:s)))")->execute($p);
+                $db->prepare("UPDATE class_docs SET doc_key = substr(doc_key, 1, instr(doc_key, ':')) || :to || substr(doc_key, instr(doc_key, ':') + 1 + length(:s))
                               WHERE class_id = :c AND subject_id = :s AND author_id IS NULL AND event_id IS NULL AND lesson_date IS NOT NULL")->execute($p);   // lezione:<subject>:<day>
                 foreach (['class_items', 'class_events', 'class_homework', 'class_turns', 'class_topics', 'class_docs'] as $t) {
                     $db->prepare("UPDATE $t SET subject_id = :to WHERE class_id = :c AND subject_id = :s")->execute($p);

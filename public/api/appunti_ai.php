@@ -187,9 +187,9 @@ function aiTranscribePending(PDO $db, int $max): int {
                         WHERE f.text_status = 'pending' AND f.text_attempts < :a"
                         // with Whisper on the server, recordings are transcribed there (bin/appunti-whisper.php)
                         . (trim((string)envValue('WHISPER_CMD', '')) !== '' ? " AND f.mime NOT LIKE 'audio/%'" : '')
-                        . " ORDER BY f.id = CAST(:stuck AS INTEGER), f.id LIMIT :n");
+                        . " ORDER BY f.id <= CAST(:stuck AS INTEGER), f.id LIMIT :n");
     $st->bindValue(':a', AI_MAX_ATTEMPTS, PDO::PARAM_INT);
-    $st->bindValue(':stuck', (int)appSetting($db, 'ai_stuck_file'), PDO::PARAM_INT);   // where the last run stopped: last in the queue, or it would block the others for ever
+    $st->bindValue(':stuck', (int)appSetting($db, 'ai_stuck_file'), PDO::PARAM_INT);   // where the last run stopped: the queue goes round from the one after it, or the stuck ones would block the others for ever
     $st->bindValue(':n', $max, PDO::PARAM_INT);
     $st->execute();
     $done = 0;
@@ -262,6 +262,11 @@ function aiMaterial(PDO $db, array $items): array {
 
 function aiSaveDoc(PDO $db, array $doc): void {
     $now = time();
+    if (!empty($doc['subject_id'])) {   // the subject was merged or deleted while the AI was writing
+        $there = $db->prepare('SELECT 1 FROM class_subjects WHERE id = :s');
+        $there->execute([':s' => $doc['subject_id']]);
+        if (!$there->fetchColumn()) return;
+    }
     $tx = !$db->inTransaction();
     if ($tx) $db->beginTransaction();   // old answers and points go together with the new quiz
     try {
@@ -421,14 +426,19 @@ function aiLessonDocs(PDO $db, array $class): int {
     // A lesson whose material was all deleted loses its document; one that was split by topic (or joined again) only when all the new ones are there
     $keep = [];
     foreach ($groups as $gk => $g) $keep["{$g[0]['subject_id']}:{$g[0]['lesson_date']}"][] = "lezione:{$g[0]['subject_id']}:{$g[0]['lesson_date']}" . $suffix[$gk];
-    $old = $db->prepare("SELECT id, doc_key, status FROM class_docs WHERE class_id = :c AND kind = 'lezione' AND author_id IS NULL
+    $old = $db->prepare("SELECT id, doc_key, status, subject_id, lesson_date FROM class_docs WHERE class_id = :c AND kind = 'lezione' AND author_id IS NULL
                          AND lesson_date >= :since AND lesson_date <= :until");
     $old->execute([':c' => $classId, ':since' => $since, ':until' => $until ?? '9999-12-31']);
     $docs = $old->fetchAll();
+    $came = $db->prepare('SELECT 1 FROM class_items WHERE class_id = :c AND subject_id = :s AND lesson_date = :d');
     $ready = array_column(array_filter($docs, fn($d) => $d['status'] === 'ok'), 'doc_key');
     foreach ($docs as $d) {
         $new = $keep[implode(':', array_slice(explode(':', $d['doc_key']), 1, 2))] ?? [];
         if (in_array($d['doc_key'], $new, true) || array_diff($new, $ready)) continue;
+        if (!$new) {   // no material when this run began: it may have come since (two subjects merged)
+            $came->execute([':c' => $classId, ':s' => $d['subject_id'], ':d' => $d['lesson_date']]);
+            if ($came->fetchColumn()) continue;
+        }
         $db->prepare('DELETE FROM class_docs WHERE id = :id')->execute([':id' => $d['id']]);
         // its questions and its schema go with it (they are made from the same lesson)
         $db->prepare("DELETE FROM class_docs WHERE class_id = :c AND author_id IS NULL AND doc_key IN (:q, :s)")
@@ -578,13 +588,14 @@ function aiClassifyItems(PDO $db, int $now, int $max = 8): int {
     $st = $db->prepare("SELECT i.* FROM class_items i JOIN school_classes c ON c.id = i.class_id AND c.status = 'active' AND c.ai_allowed = 1
                         WHERE i.ai_state IN ('', 'auto') AND i.created_at > :since
                           AND NOT EXISTS (SELECT 1 FROM class_item_files f WHERE f.item_id = i.id AND f.text_status = 'pending')
-                        ORDER BY i.id = CAST(:stuck AS INTEGER), i.id LIMIT :n");
+                        ORDER BY i.id <= CAST(:stuck AS INTEGER), i.id LIMIT :n");
     $st->bindValue(':since', $now - 3 * 86400, PDO::PARAM_INT);
     $st->bindValue(':stuck', (int)appSetting($db, 'ai_stuck_item'), PDO::PARAM_INT);   // same rule as in aiTranscribePending
     $st->bindValue(':n', $max, PDO::PARAM_INT);
     $st->execute();
     $checked = 0;
     $mark = $db->prepare("UPDATE class_items SET ai_state = 'done' WHERE id = :id");
+    $again = $db->prepare('SELECT * FROM class_items WHERE id = :id');
     $fileTexts = $db->prepare("SELECT text FROM class_item_files WHERE item_id = :i AND text_status = 'done' AND text IS NOT NULL ORDER BY id");
     foreach ($st->fetchAll() as $it) {
         $fileTexts->execute([':i' => $it['id']]);
@@ -604,6 +615,10 @@ function aiClassifyItems(PDO $db, int $now, int $max = 8): int {
             break;
         }
         $j = json_decode(trim(preg_replace('/^```(?:json)?|```$/m', '', trim($raw)) ?? ''), true);
+        $again->execute([':id' => $it['id']]);
+        $it = $again->fetch();                                              // the answer took seconds: a person may have changed or deleted it meanwhile
+        $again->closeCursor();
+        if (!$it) continue;
         $mark->execute([':id' => $it['id']]);
         $checked++;
         if (!is_array($j)) continue;

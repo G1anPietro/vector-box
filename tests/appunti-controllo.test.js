@@ -128,6 +128,31 @@ test('a file Google never answers for does not stop the others', async () => {
     site.db("UPDATE class_item_files SET text_status = 'failed' WHERE text_status = 'pending'");
 });
 
+test('two files Google never answers for do not stop the others either', async () => {
+    for (const n of ['rotto1', 'rotto2', 'sano']) await upload(stu, { class_id: A.id, subject_id: A.Storia, lesson_date: day(-1) }, [{ name: n + '.png', content: PNG }]);
+    hook = (sys, user) => (user.includes('rotto') ? { code: 503 } : null);
+    for (let i = 0; i < 3; i++) await worker();
+    hook = null;
+    assert.equal(site.db("SELECT text_status AS s FROM class_item_files WHERE original_name = 'sano.png'")[0].s, 'done');
+    site.db("UPDATE class_item_files SET text_status = 'failed' WHERE text_status = 'pending'");
+});
+
+test('a note changed by hand WHILE the AI reads it keeps the change', async () => {
+    const body = 'testo abbastanza lungo da essere giudicato dalla AI, sulla rivoluzione francese e le sue cause';
+    const topic = (await ca(rep, { action: 'save_topic', class_id: A.id, subject_id: A.Storia, name: 'Rivoluzione', start: day(-5) })).json.id;
+    const id = await upload(stu, { class_id: A.id, subject_id: A.Storia, kind: 'auto', lesson_date: day(-1), title: 'z', body });
+    hook = async (sys) => {
+        if (!sys.includes('materia')) return null;
+        await ap(stu, { action: 'edit_item', id, subject_id: A.Fisica, kind: 'libro', lesson_date: day(-1), title: 'z', body });
+        return { text: JSON.stringify({ tipo: 'slide', materia: 'Storia', data: null, sicuro: false, argomento: 'Rivoluzione' }) };
+    };
+    await worker();
+    hook = null;
+    const it = site.db('SELECT kind, subject_id, topic_id FROM class_items WHERE id = ?', [id])[0];
+    assert.deepEqual([it.kind, it.subject_id], ['libro', A.Fisica]);
+    assert.notEqual(it.topic_id, topic, 'never a topic of another subject');
+});
+
 test('a type chosen by hand stays; who left the class gets no more notifications', async () => {
     const gone = new Client(site); await gone.register('gone');
     await cl(gone, { action: 'join', code: site.db('SELECT invite_code FROM school_classes WHERE id = ?', [A.id])[0].invite_code });
@@ -168,6 +193,38 @@ test('merging a subject: the documents of the other days stay, homework and turn
     assert.deepEqual(docs(B.id, "kind = 'lezione' AND lesson_date < '" + day(-65) + "'").map((d) => [d.doc_key, d.content, d.subject_id]),
         [[`lezione:${B.Storia}:${day(-70)}`, 'vecchia', B.Storia], [`lezione:${B.Storia}:${day(-71)}`, 'del doppione', B.Storia]]);
     assert.equal(site.db('SELECT subject_id FROM class_homework WHERE class_id = ?', [B.id])[0].subject_id, B.Storia);
+});
+
+test('merging a subject whose document is only a leftover: the good one stays, and the search index follows', async () => {
+    const C = await makeClass('5C'), dup = C['Storia bis'];
+    await upload(stu, { class_id: C.id, subject_id: C.Storia, lesson_date: day(-40), body: 'materiale' });
+    const doc = (s, content) => site.db(`INSERT INTO class_docs (class_id, doc_key, subject_id, lesson_date, kind, title, content, sources, input_hash, model, status, created_at, updated_at)
+        VALUES (?, ?, ?, ?, 'lezione', 'L', ?, '[]', 'h', 'm', 'ok', 1, 1)`, [C.id, `lezione:${s}:${day(-40)}`, s, day(-40), content]);
+    doc(C.Storia, 'documento buono'); doc(dup, 'avanzo');
+    assert.equal((await cl(rep, { action: 'merge_subject', id: C.id, subject_id: dup, into: C.Storia })).status, 200);
+    assert.deepEqual(docs(C.id).map((d) => [d.doc_key, d.content]), [[`lezione:${C.Storia}:${day(-40)}`, 'documento buono']]);
+    assert.deepEqual(site.db("SELECT body FROM notes_fts WHERE body IN ('documento buono', 'avanzo')"), [{ body: 'documento buono' }]);
+});
+
+test('two subjects merged WHILE the AI writes: their documents stay, none for the subject that is gone', async () => {
+    const D = await makeClass('5D'), dup = D['Storia bis'];
+    await upload(stu, { class_id: D.id, subject_id: dup, lesson_date: day(-2), body: 'appunti di storia' });
+    ask(D.id); await worker();
+    const n = docs(D.id, "kind = 'lezione'").length;
+    assert.equal(n, 1);
+    await upload(stu, { class_id: D.id, subject_id: D.Fisica, lesson_date: day(-3), body: 'appunti di fisica' });
+    let merged = 0;
+    hook = async () => { if (!merged++) await cl(rep, { action: 'merge_subject', id: D.id, subject_id: dup, into: D.Storia }); };
+    ask(D.id); await worker();
+    hook = null;
+    assert.ok(merged);
+    assert.equal(docs(D.id, `doc_key = 'lezione:${D.Storia}:${day(-2)}'`).length, 1);
+    assert.equal(docs(D.id, `subject_id = ${dup}`).length, 0);
+});
+
+test('a holiday of more than 120 days has its own reason', async () => {
+    assert.equal((await ca(rep, { action: 'save_dayoff', class_id: A.id, from: '2027-01-01', to: '2027-06-30' })).json.code, 'too_many_days');
+    assert.equal((await ca(rep, { action: 'save_dayoff', class_id: A.id, from: '2027-01-02', to: '2027-01-01' })).json.code, 'bad_dates');
 });
 
 test('a banned member cannot post on the class board', async () => {

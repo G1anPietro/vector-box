@@ -190,7 +190,7 @@ try {
         $from = (string)($in['from'] ?? '');
         $to = trim((string)($in['to'] ?? '')) ?: $from;
         if (!classValidDate($from) || !classValidDate($to) || $to < $from) jsonFail('bad_dates', 'The last day must not be before the first');
-        if ((new DateTimeImmutable($from))->diff(new DateTimeImmutable($to))->days > 120) jsonFail('bad_dates', 'At most 120 days');
+        if ((new DateTimeImmutable($from))->diff(new DateTimeImmutable($to))->days > 120) jsonFail('too_many_days', 'At most 120 days');
         $period = (int)($in['period'] ?? 0);
         if ($period && ($from !== $to || $period > CLASS_MAX_PERIODS)) jsonFail('bad_period', 'A single hour needs a single day');
         $db->prepare('INSERT INTO class_days_off (class_id, date_from, date_to, period, reason, author_id, created_at) VALUES (:c, :f, :t, :p, :r, :u, :now)')

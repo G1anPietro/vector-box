@@ -251,6 +251,7 @@ VBI18N.add('it', {
     "end": "Fine",
     "err_bad_date": "Scegli un giorno valido.",
     "err_bad_dates": "L'ultimo giorno deve venire dopo il primo.",
+    "err_too_many_days": "Una vacanza può durare al massimo 120 giorni.",
     "err_bad_name": "Scrivi il nome.",
     "err_demo": "Questa è la classe di esempio: puoi guardare tutto, ma non modificare.",
     "err_duplicate": "Questa classe è già stata chiesta: aspetta l'approvazione.",

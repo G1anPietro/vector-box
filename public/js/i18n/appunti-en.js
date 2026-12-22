@@ -251,6 +251,7 @@ VBI18N.add('en', {
     "end": "End",
     "err_bad_date": "Choose a valid day.",
     "err_bad_dates": "The last day must come after the first one.",
+    "err_too_many_days": "A holiday can last 120 days at most.",
     "err_bad_name": "Write the name.",
     "err_demo": "This is the example class: you can look at everything, but not change it.",
     "err_duplicate": "This class was already requested: wait for the approval.",

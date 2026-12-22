@@ -83,7 +83,7 @@
         bad_code: VBLang.t('invalid_code'), requests_closed: VBLang.t('requests_for_new_classes_are_closed_2'), slow_down: VBLang.t('too_many_attempts_try_again_shortly'),
         bad_subject: VBLang.t('choose_the_subject'), class_full: VBLang.t('the_class_has_run_out_of'), too_large: VBLang.t('the_upload_is_too_big'), file_too_large: VBLang.t('a_file_is_bigger_than_the'),
         bad_type: VBLang.t('a_file_is_not_of_an'), manager_cannot_leave: VBLang.t('first_hand_the_class_over_to'), forbidden: VBLang.t('you_cannot_edit_it'), not_manager: VBLang.t('you_do_not_have_permission_to'),
-        requests_waiting: VBLang.t('you_already_have_pending_requests'), bad_date: VBLang.t('err_bad_date'), bad_dates: VBLang.t('err_bad_dates'), not_found: VBLang.t('err_not_found'),
+        requests_waiting: VBLang.t('you_already_have_pending_requests'), bad_date: VBLang.t('err_bad_date'), bad_dates: VBLang.t('err_bad_dates'), too_many_days: VBLang.t('err_too_many_days'), not_found: VBLang.t('err_not_found'),
         duplicate: VBLang.t('err_duplicate'), requests_full: VBLang.t('err_requests_full'), too_many_refused: VBLang.t('err_requests_full'), bad_name: VBLang.t('err_bad_name'),
         has_docs: VBLang.t('err_has_docs'), no_order: VBLang.t('err_no_order'), not_active: VBLang.t('err_not_active'), links_off: VBLang.t('err_links_off'),
         restricted: VBLang.t('err_restricted'), too_long: VBLang.t('err_too_long'), demo: VBLang.t('err_demo'),

@@ -946,6 +946,7 @@
             el('p', { class: 'muted small', text: VBLang.t('the_material_the_calendar_dates_and', { from: s.name, to: s.name }) }));
         }, async (form) => {
             await classes_({ action: 'merge_subject', id: c.id, subject_id: s.id, into: Number(form.into.value) });
+            ttRename(s.name, c.subjects.find((x) => x.id === Number(form.into.value)).name);
             await openClass(c.id);
             status(VBLang.t('subjects_merged'), 'ok');
         }, VBLang.t('merge'));
@@ -953,7 +954,7 @@
 
     async function deleteSubject(c, s) {
         if (!confirm(VBLang.t('delete_the_subject_its_hours_in', { name: s.name }))) return;
-        try { await classes_({ action: 'delete_subject', id: c.id, subject_id: s.id }); await openClass(c.id); status(VBLang.t('subject_deleted'), 'ok'); }
+        try { await classes_({ action: 'delete_subject', id: c.id, subject_id: s.id }); ttRename(s.name, ''); await openClass(c.id); status(VBLang.t('subject_deleted'), 'ok'); }
         catch (e) { status(e.json && e.json.code === 'not_empty' ? VBLang.t('this_subject_has_material_use_merge') : e.message, 'err'); }
     }
 
@@ -973,6 +974,8 @@
     /* Timetable editor: a grid like the printed timetable (days in columns, hours in rows); a cell opens a small editor */
     let tt = {};   // day ("1".."6") -> [{start, end, subject, room}]
     let ttEdited = 0;   // the class whose timetable has changes not saved yet: they stay while you move between the tabs
+    /** A subject merged or deleted: the changes not saved yet must not bring its name back. */
+    const ttRename = (from, to) => Object.values(tt).flat().forEach((h) => { if (h.subject.trim().toLowerCase() === from.trim().toLowerCase()) h.subject = to; });
     const ttChanged = () => { ttEdited = current.id; drawTimetable(); };
     window.addEventListener('beforeunload', (ev) => { if (ttEdited) { ev.preventDefault(); ev.returnValue = ''; } });
 
