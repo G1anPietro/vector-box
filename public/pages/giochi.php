@@ -204,6 +204,23 @@ $GAMES = [
         'who'  => ['it' => 'fino a 4 al tavolo, anche con i bot', 'en' => 'up to 4 at the table, bots included'],
         'how'  => ['it' => 'anche da ospite; la classifica vuole un account', 'en' => 'guests welcome; the leaderboard needs an account'],
     ],
+    // not games, but what a group needs around a table or in class: kind 'table', not counted as games
+    [
+        'group' => 'friends', 'look' => 'breach', 'href' => 'segnapunti.html', 'icon' => '../assets/segnapunti/icon.svg',
+        'name' => ['it' => 'Segnapunti', 'en' => 'Score keeper'],
+        'line' => ['it' => 'Scopa, Scopone, Briscola, Burraco e Uno: tocchi chi ha fatto i punti, i conti li fa lui.',
+                   'en' => 'Scopa, Scopone, Briscola, Burraco and Uno: tap who took the points, it does the sums.'],
+        'who'  => ['it' => '2–10 giocatori', 'en' => '2–10 players'],
+        'how'  => ['it' => 'un telefono in mezzo al tavolo', 'en' => 'one phone in the middle of the table'],
+    ],
+    [
+        'group' => 'friends', 'look' => 'breach', 'href' => 'sorteggio.html', 'icon' => '../assets/sorteggio/icon.svg',
+        'name' => ['it' => 'Chi viene interrogato?', 'en' => 'Who goes next?'],
+        'line' => ['it' => 'Una ruota che estrae un nome, fa le squadre o decide i turni. Da proiettare in classe.',
+                   'en' => 'A wheel that draws a name, makes teams or decides the turns. Made to be projected in class.'],
+        'who'  => ['it' => '2 o più persone', 'en' => '2 or more people'],
+        'how'  => ['it' => 'un telefono in mezzo al tavolo, o uno schermo per tutti', 'en' => 'one phone in the middle of the table, or one screen for everybody'],
+    ],
     [
         'group' => 'solo', 'look' => 'solitario', 'href' => 'blackjack.html', 'icon' => '../assets/blackjack/icon.svg',
         'name' => ['it' => 'Blackjack', 'en' => 'Blackjack'],
@@ -406,6 +423,7 @@ $KINDS = [
     'action'  => ['it' => 'Azione e squadre', 'en' => 'Action and teams'],
     'quiz'    => ['it' => 'Domande e parole', 'en' => 'Questions and words'],
     'cards'   => ['it' => 'Carte e tavolo', 'en' => 'Cards and table'],
+    'table'   => ['it' => 'Punti e sorteggi', 'en' => 'Scores and draws'],
     'arcade'  => ['it' => 'Arcade e riflessi', 'en' => 'Arcade and reflexes'],
     'puzzle'  => ['it' => 'Rompicapi', 'en' => 'Puzzles'],
     'other'   => ['it' => 'Altro', 'en' => 'Other'],
@@ -416,6 +434,7 @@ $KIND_OF = [
     'bomba' => 'action', 'codenames' => 'action', 'mimo' => 'action', 'proibita' => 'action', 'scommessa' => 'action',
     'botola' => 'quiz', 'indovina' => 'quiz', 'bandiere' => 'quiz', 'inventato' => 'quiz', 'parola' => 'quiz', 'impiccato' => 'quiz', 'vuln' => 'quiz', 'phishing' => 'quiz', 'subnet' => 'quiz', 'dogana' => 'quiz', 'catena' => 'quiz',
     'cucu' => 'cards', 'desktop' => 'cards', 'solitario' => 'cards', 'blackjack' => 'cards',
+    'segnapunti' => 'table', 'sorteggio' => 'table',
     'skillcheck' => 'arcade', 'simon' => 'arcade', 'snake' => 'arcade', 'tetris' => 'arcade', 'difesa' => 'arcade', 'dungeon' => 'arcade', 'hack' => 'arcade',
     'dueamila' => 'puzzle', 'minato' => 'puzzle', 'vita' => 'puzzle', 'memory' => 'puzzle', 'forza4' => 'puzzle', 'tris' => 'puzzle', 'vault' => 'puzzle',
 ];
@@ -483,7 +502,7 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
         <p class="lead"><?= $it ? 'Gratis, dal browser, senza account.' : 'Free, in the browser, no account.' ?></p>
 
         <div class="ways">
-            <?php $count = array_count_values(array_column($GAMES, 'group')); ?>
+            <?php $count = array_count_values(array_column(array_filter($GAMES, fn($g) => gameMeta($g, $KIND_OF)['kind'] !== 'table'), 'group')); ?>
             <a class="way friends" href="?g=friends"><b><?= $it ? 'Siamo in gruppo' : 'We are a group' ?></b><span><?= $it ? $count['friends'] . ' giochi per la stessa stanza, col telefono' : $count['friends'] . ' games for the same room, with a phone' ?></span></a>
             <a class="way solo" href="?g=solo"><b><?= $it ? 'Gioco da solo' : 'I play alone' ?></b><span><?= $it ? $count['solo'] . ' giochi veloci, rompicapi e sfide' : $count['solo'] . ' quick games, puzzles and challenges' ?></span></a>
             <form class="way code" id="code" action="spia.html">

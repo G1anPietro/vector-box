@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" data-lang-switch>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#16141c">
+    <title data-i18n="title">Name picker wheel: who goes next, teams and turns — Talvera</title>
+    <!-- link previews; the domain is written out here (static page): change it with the domain -->
+    <meta name="description" content="Free name wheel to project in class: it picks who goes next, makes teams and decides the turns. No account, the names stay on your device." data-i18n-attr="content:desc">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="vector-box">
+    <meta property="og:title" content="Name picker wheel: who goes next, teams and turns — Talvera">
+    <meta property="og:description" content="Free name wheel to project in class: it picks who goes next, makes teams and decides the turns. No account, the names stay on your device.">
+    <meta property="og:url" content="https://talvera.site/pages/sorteggio.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/sorteggio.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/sorteggio.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/sorteggio.html">
+    <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
+    <meta name="twitter:card" content="summary">
+    <script src="../js/i18n.js?v=1550120119"></script>
+    <link rel="icon" href="../assets/sorteggio/icon.svg?v=1" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/arcade.css?v=1462513088">
+    <link rel="stylesheet" href="../css/sorteggio.css?v=1369968613">
+    <script src="../js/back-step.js?v=1405250502" defer></script>
+    <script src="../js/sorteggio.js?v=1645760372" defer></script>
+    <script src="../js/offline.js?v=1620359751" defer></script>
+    <link rel="manifest" href="../assets/giochi/manifest.json">
+    <link rel="apple-touch-icon" href="../assets/giochi/icon-192.png">
+</head>
+<body>
+    <header class="ar-top"><a href="giochi.php?g=friends" id="so-back">← Games</a><h1 data-i18n="h1">Who goes next?</h1></header>
+    <main class="ar-main">
+    <div class="so-wrap">
+    <form id="so-names">
+        <h2 data-i18n="names_h">Who is here?</h2>
+        <label class="so-label" for="so-text" data-i18n="names_l">One name per line</label>
+        <textarea id="so-text" autocomplete="off" spellcheck="false" aria-describedby="so-private so-err"></textarea>
+        <p id="so-err" role="alert"></p>
+        <button type="submit" class="so-main" data-i18n="names_ok">Use these names</button>
+        <p class="ar-help" id="so-private" data-i18n="names_p">The names stay on this device: they are not sent to the site.</p>
+    </form>
+    <div id="so-play" hidden>
+        <div class="ar-bar" role="group" aria-label="What to draw" data-i18n-attr="aria-label:mode">
+            <button type="button" data-mode="one" aria-pressed="true" data-i18n="m_one">One name</button>
+            <button type="button" data-mode="teams" aria-pressed="false" data-i18n="m_teams">Teams</button>
+            <button type="button" data-mode="order" aria-pressed="false" data-i18n="m_order">Turns</button>
+        </div>
+        <div id="so-stage" data-mode="one">
+            <div class="so-wheelbox"><svg id="so-wheel" viewBox="-100 -100 212 200" aria-hidden="true"><g id="so-slices"></g><circle r="9" fill="#16141c"/><path d="M90 0L110 -9V9Z" fill="#e8e6f0" stroke="#16141c" stroke-width="2"/></svg></div>
+            <div class="so-howmany"><span id="so-hm" data-i18n="how_many">How many teams?</span><div class="so-step" role="group" aria-labelledby="so-hm"><button type="button" id="so-less" aria-label="One less" data-i18n-attr="aria-label:fewer">−</button><output id="so-count">2</output><button type="button" id="so-more" aria-label="One more" data-i18n-attr="aria-label:more">+</button></div></div>
+            <div id="so-result" role="status" aria-label="Result" data-i18n-attr="aria-label:result"></div>
+            <div class="so-act"><button type="button" class="so-main" id="so-go">Spin the wheel</button><button type="button" id="so-full" hidden>Full screen</button></div>
+            <p id="so-few" role="alert"></p>
+        </div>
+        <section class="so-side">
+            <h2 id="so-who"></h2>
+            <p class="ar-help" data-i18n="tap">Tap a name to take it off (absent) or put it back.</p>
+            <div id="so-chips"></div>
+            <label class="so-check"><input type="checkbox" id="so-norepeat"><span data-i18n="norepeat">Whoever was drawn is out</span></label>
+            <button type="button" id="so-edit" data-i18n="edit">Change the names</button>
+        </section>
+    </div>
+    </div>
+    <div id="vb-lang" style="text-align:center;margin:24px 0 10px"></div>
+    </main>
+<section class="vb-guide">
+  <div class="g-en" lang="en">
+    <h2>How the name wheel works</h2>
+    <p>Write the names once, one per line, and spin. The wheel picks who goes next: who is asked the questions, who starts, who washes up. It is made for a classroom: press "Full screen" and the name can be read from the last row.</p>
+    <h3>Three ways to use it</h3>
+    <ul>
+      <li><strong>One name:</strong> the wheel turns and stops on a name. With "Whoever was drawn is out" the same person does not come up again until you start over.</li>
+      <li><strong>Teams:</strong> choose how many, and the people present are split at random into teams that are as even as possible.</li>
+      <li><strong>Turns:</strong> everybody in a random order, for presentations or questions.</li>
+    </ul>
+    <p>Somebody is absent? Tap the name to take it off, and tap it again when they are back. The list stays as it was the next time you open the page.</p>
+    <h3>Is it really random?</h3>
+    <p>Yes. The name is chosen before the wheel moves, with the secure random numbers of the browser, and everybody on the wheel has the same chance. The turning is only for show.</p>
+    <h3>Where do the names go?</h3>
+    <p>Nowhere: they stay on the device you are using and are never sent to the site. It also works without internet once you have opened it. On a shared computer, delete the names when you finish, or write only first names.</p>
+  </div>
+  <div class="g-it" lang="it">
+    <h2>Come funziona la ruota dei nomi</h2>
+    <p>Scrivi i nomi una volta, uno per riga, e gira la ruota: decide lei chi tocca. Chi viene interrogato, chi comincia, chi lava i piatti. È fatta per la classe: premi "Schermo intero" e il nome si legge anche dall’ultimo banco.</p>
+    <h3>Tre modi di usarla</h3>
+    <ul>
+      <li><strong>Un nome:</strong> la ruota gira e si ferma su un nome. Con "Chi è uscito non esce più" la stessa persona non viene estratta di nuovo finché non ricominci.</li>
+      <li><strong>Squadre:</strong> scegli quante, e i presenti vengono divisi a caso in squadre il più possibile uguali.</li>
+      <li><strong>Turni:</strong> tutti in ordine casuale, per le interrogazioni o le presentazioni.</li>
+    </ul>
+    <p>Manca qualcuno? Tocca il suo nome per toglierlo, e toccalo di nuovo quando torna. La prossima volta che apri la pagina ritrovi l’elenco com’era.</p>
+    <h3>È davvero a caso?</h3>
+    <p>Sì. Il nome viene scelto prima che la ruota si muova, con i numeri casuali sicuri del browser, e tutti quelli sulla ruota hanno la stessa probabilità. Il giro è solo spettacolo.</p>
+    <h3>Dove finiscono i nomi?</h3>
+    <p>Da nessuna parte: restano sul dispositivo che stai usando e non vengono mai inviati al sito. Dopo la prima apertura funziona anche senza internet. Su un computer condiviso cancella i nomi quando hai finito, o scrivi solo i nomi di battesimo.</p>
+  </div>
+</section>
+</body>
+</html>

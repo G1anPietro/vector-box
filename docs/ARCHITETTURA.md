@@ -177,6 +177,9 @@ Modello: Tris. Copia i suoi file e cambia il nome (qui `nuovo`).
 9. Se il gioco non usa il server: `js/offline.js` e il manifest `assets/giochi/manifest.json` nella pagina, così si apre senza internet
    (service worker `pages/giochi-sw.js`, uno `scope` per pagina: `/pages/` è di `appunti-sw.js`).
 
+Le pagine che non sono giochi ma servono al gruppo (`segnapunti.html`, `sorteggio.html`) stanno in `$GAMES` con il tipo `table`:
+si vedono nello scaffale in gruppo ma non entrano nel conto dei giochi.
+
 ### Aggiungere un endpoint API
 
 1. `public/api/nome.php` con lo schema della sezione 2. Commento in cima: cosa fa e l'elenco delle azioni.

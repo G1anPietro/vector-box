@@ -249,6 +249,8 @@ h1 { font-size: clamp(48px, 11vw, 88px); line-height: 0.95; font-weight: 800; le
 .cell[data-id="catena"] .box { --lid: #f4f4f1; --edge: #a9a9a2; --ink: #16181d; background: var(--lid); } .cell[data-id="catena"] .name { color: #16181d; }
 .cell[data-id="tris"] .box { --lid: #ff8a3d; --edge: #a84c12; --ink: #1d1108; background: var(--lid); } .cell[data-id="tris"] .name { color: #1d1108; }
 .cell[data-id="snake"] .box { --lid: #9bd35a; --edge: #4f7f1f; --ink: #13250a; background: var(--lid); } .cell[data-id="snake"] .name { color: #13250a; }
+.cell[data-id="segnapunti"] .box { --lid: #1d4a36; --edge: #0c2419; --ink: #f4ecd8; background: var(--lid); } .cell[data-id="segnapunti"] .name { color: #f4ecd8; }
+.cell[data-id="sorteggio"] .box { --lid: #6fb1e0; --edge: #2c6390; --ink: #0d1c28; background: var(--lid); } .cell[data-id="sorteggio"] .name { color: #0d1c28; }
 .cell[data-id="difesa"] .box { --lid: #3a1d5c; --edge: #1b0b30; --ink: #f4f1ea; background: var(--lid); } .cell[data-id="difesa"] .name { color: #c9f26b; }
 .cell[data-id="vuln"] .box { --lid: #5a1414; --edge: #2b0707; --ink: #f4f1ea; background: var(--lid); } .cell[data-id="vuln"] .name { color: #ffb3a6; }
 .cell[data-id="phishing"] .box { --lid: #0f6a7a; --edge: #06353e; --ink: #f4f1ea; background: var(--lid); } .cell[data-id="phishing"] .name { color: #ffffff; }

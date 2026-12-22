@@ -31,6 +31,8 @@ $pages = [
     ['/pages/obbligo.html', 'monthly', '0.8'],
     ['/pages/scommessa.html', 'monthly', '0.8'],
     ['/pages/proibita.html', 'monthly', '0.8'],
+    ['/pages/segnapunti.html', 'monthly', '0.8'],
+    ['/pages/sorteggio.html', 'monthly', '0.8'],
     ['/pages/solitario.html', 'monthly', '0.8'],
     ['/pages/cucu.html', 'monthly', '0.8'],
     ['/pages/minato.html', 'monthly', '0.7'],

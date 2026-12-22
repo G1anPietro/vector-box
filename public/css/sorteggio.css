@@ -1,0 +1,71 @@
+/* pages/sorteggio.html — the wheel of names, teams, turns; made to be read from the last row of desks */
+[hidden] { display: none !important; }
+.so-wrap { width: 100%; max-width: 1080px; }
+.ar-top { max-width: 1080px; }
+#so-names { max-width: 560px; margin: 0 auto; }
+#so-names h2, .so-side h2 { margin: 0 0 8px; font-size: 1.5rem; line-height: 1.15; }
+#so-text { width: 100%; min-height: 260px; margin-top: 6px; padding: 12px 14px; border: 1px solid var(--muted); border-radius: 8px; background: var(--well); color: var(--ink); font: 700 1.15rem/1.5 var(--serif); resize: vertical; }
+#so-text:focus-visible, .so-check input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.so-label { font-weight: 700; }
+.so-main { min-height: 56px; padding: 10px 28px; background: var(--accent); border-color: var(--accent); color: #1d1108; font-size: 1.3rem; }
+.so-main:disabled { background: var(--plank); border-color: var(--line); color: var(--muted); }
+.so-main[aria-disabled="true"] { opacity: 0.5; }
+#so-names .so-main { width: 100%; margin-top: 12px; }
+#so-err, #so-few { margin: 8px 0 0; color: #ffb3a6; font-weight: 700; }
+#so-err:empty, #so-few:empty { display: none; }
+#so-play { display: grid; gap: 28px; }
+#so-play > .ar-bar { margin: 0 auto; width: 100%; max-width: 560px; }
+#so-stage { display: grid; justify-items: center; align-content: center; gap: 16px; background: var(--bg); min-width: 0; }
+.so-wheelbox { position: relative; width: min(100%, 52vh, 560px); }
+#so-stage:not([data-mode="one"]) .so-wheelbox, #so-stage:not([data-mode="teams"]) .so-howmany { display: none; }
+#so-wheel { display: block; width: 100%; }
+#so-slices { transform-origin: 0 0; }
+#so-slices path, #so-slices circle { stroke: var(--bg); stroke-width: 0.6; }
+#so-slices text { fill: #1d1108; font-family: var(--serif); font-weight: 800; text-anchor: end; dominant-baseline: central; }
+/* the result is the biggest thing on the page; its room is there before it comes, so nothing jumps */
+#so-result { width: 100%; text-align: center; }
+#so-stage:not([data-mode="one"]) #so-result { order: 1; }   /* a list of any length: under its button, which stays where it is */
+[data-mode="one"] #so-result { min-height: clamp(3.4rem, 12vw, 6rem); }
+#so-result strong { display: block; font: 800 clamp(2.8rem, 10vw, 5.4rem)/1.05 var(--serif); color: var(--gold); overflow-wrap: anywhere; text-wrap: balance; }
+[data-mode="teams"] #so-result { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; text-align: left; }
+.so-team { padding: 12px 16px; background: var(--well); border-top: 5px solid var(--accent); border-radius: 6px; }
+.so-team:nth-child(3n+2) { border-color: #6fb1e0; } .so-team:nth-child(3n) { border-color: #7fc8a9; }
+.so-team h3 { margin: 0 0 6px; font-size: 1.15rem; color: var(--muted); }
+#so-result ul { margin: 0; padding: 0; list-style: none; }
+#so-result li { font-size: 1.4rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+#so-result ol { margin: 0 auto; padding: 0 0 0 3.4em; max-width: 900px; columns: 2 190px; column-gap: 3em; text-align: left; }
+#so-result li::marker { color: var(--gold); font-family: var(--digits); }
+.so-act { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
+.so-act #so-full { min-height: 56px; }
+.so-howmany { display: flex; align-items: center; gap: 14px; font-weight: 700; }
+.so-step { display: grid; grid-template-columns: 50px 46px 50px; align-items: center; text-align: center; border: 1px solid var(--line); border-radius: 8px; background: var(--well); }
+.so-step button { min-height: 48px; padding: 0; border: 0; background: none; box-shadow: none; font-size: 1.6rem; color: var(--gold); }
+.so-step button:disabled { color: var(--line); }
+.so-step output { font: 700 1.4rem var(--digits); }
+.so-side { min-width: 0; }
+.so-side .ar-help { margin: 0 0 12px; }
+#so-edit { margin-top: 14px; }
+#so-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+#so-chips button { min-height: 44px; max-width: 100%; overflow-wrap: anywhere; box-shadow: none; }
+#so-chips button[aria-pressed="true"] { background: var(--plank); border-color: var(--muted); color: var(--ink); }
+#so-chips button[aria-pressed="false"] { background: none; border-style: dashed; color: var(--muted); text-decoration: line-through; }
+#so-chips button.out { border-style: solid; text-decoration: none; }
+.so-check { display: flex; align-items: center; gap: 12px; min-height: 46px; margin: 14px 0; }
+.so-check input { width: 24px; height: 24px; accent-color: var(--accent); }
+#so-stage:not([data-mode="one"]) ~ .so-side .so-check { display: none; }
+@media (min-width: 900px) {
+    #so-play { grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); }
+    #so-play > .ar-bar { grid-column: 1 / -1; }
+    #so-stage { align-content: start; }
+}
+/* projected: the wheel on the left, the name on the right; everything bigger */
+#so-stage:fullscreen { padding: 3vmin; gap: 3vmin; overflow: auto; align-content: center; }
+#so-stage:fullscreen .so-wheelbox { width: min(92vw, 66vh); }
+#so-stage:fullscreen li { font-size: clamp(1.4rem, 3.4vmin, 3rem); }
+@media (min-aspect-ratio: 4/3) {
+    #so-stage[data-mode="one"]:fullscreen { grid-template: 1fr 1fr / auto minmax(0, 1fr); align-items: center; align-content: stretch; }
+    #so-stage[data-mode="one"]:fullscreen .so-wheelbox { width: min(52vw, 92vh); grid-row: 1 / span 2; }
+    #so-stage[data-mode="one"]:fullscreen #so-result { align-self: end; }
+    #so-stage[data-mode="one"]:fullscreen .so-act { align-self: start; }
+    #so-stage:fullscreen #so-result strong { font-size: clamp(3rem, 7vw, 9rem); }
+}

@@ -49,7 +49,9 @@ test('VBFx.end: row under the result with Play again (clicks New), Leaderboard o
 });
 
 test('every solo page goes back to giochi.php?g=solo, never to the bare list', () => {
-    const solo = fs.readdirSync(pages).filter((f) => f.endsWith('.html') && /href="giochi\.php[^"]*"/.test(fs.readFileSync(path.join(pages, f), 'utf8')));
+    const TABLE = ['segnapunti.html', 'sorteggio.html'];   // on the group shelf: they go back there
+    for (const f of TABLE) assert.match(fs.readFileSync(path.join(pages, f), 'utf8'), /<a [^>]*href="giochi\.php\?g=friends"/, f);
+    const solo = fs.readdirSync(pages).filter((f) => f.endsWith('.html') && !TABLE.includes(f) && /href="giochi\.php[^"]*"/.test(fs.readFileSync(path.join(pages, f), 'utf8')));
     assert.ok(solo.length >= 18, 'found the solo pages');
     for (const f of solo) assert.match(fs.readFileSync(path.join(pages, f), 'utf8'), /<a [^>]*href="giochi\.php\?g=solo"/, f);
     for (const f of solo) assert.doesNotMatch(fs.readFileSync(path.join(pages, f), 'utf8'), /href="giochi\.php"/, f);

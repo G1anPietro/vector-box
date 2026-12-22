@@ -1,0 +1,54 @@
+/* pages/segnapunti.html — score keeper; the buttons, strips and messages are those of arcade.css */
+#sp-app { width: 100%; max-width: 560px; }
+#sp-app h2 { margin: 8px 0 14px; font-size: 1.6rem; line-height: 1.1; }
+.sp-games { display: grid; gap: 10px; }
+.sp-game { display: grid; gap: 2px; width: 100%; padding: 14px 18px; text-align: left; }
+.sp-game b { font-size: 1.45rem; line-height: 1.15; }
+.sp-game span { font-weight: 400; color: var(--muted); }
+.sp-main { margin-bottom: 22px; border-color: var(--accent); }
+.sp-big { width: 100%; min-height: 56px; margin-top: 18px; background: var(--accent); border-color: var(--accent); color: #1d1108; font-size: 1.25rem; }
+.sp-big:disabled { background: var(--plank); border-color: var(--line); color: var(--muted); }
+.sp-line, .sp-each { margin-top: 18px; }
+.sp-label { display: block; margin: 0 0 8px; font-weight: 700; }
+.sp-line .ar-bar { margin: 0; flex-wrap: wrap; justify-content: stretch; }
+.sp-line .ar-bar button, .sp-cols .ar-bar button { min-height: 46px; min-width: 0; overflow-wrap: anywhere; }
+.sp-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.sp-cols small { display: block; margin-bottom: 4px; color: var(--muted); font-size: 1rem; overflow-wrap: anywhere; }
+.sp-cols .ar-bar { margin: 0; }
+.sp-step { display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; max-width: 220px; text-align: center; border: 1px solid var(--line); border-radius: 8px; background: var(--well); }
+.sp-step button { min-height: 50px; padding: 0; border: 0; background: none; box-shadow: none; font-size: 1.6rem; color: var(--gold); }
+.sp-step button:disabled { color: var(--line); }
+.sp-step output { font: 700 1.5rem var(--digits); }
+#sp-app input:not([type="checkbox"]) { width: 100%; min-height: 50px; padding: 6px 12px; border: 1px solid var(--muted); border-radius: 8px; background: var(--well); color: var(--ink); font: 700 1.2rem var(--serif); }
+#sp-app input[type="number"] { font-family: var(--digits); }
+#sp-app input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.sp-names { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; border: 0; min-width: 0; }
+.sp-names legend { margin-bottom: 8px; padding: 0; font-weight: 700; }
+.sp-check { display: flex; align-items: center; gap: 12px; min-height: 46px; }
+.sp-check input { width: 24px; height: 24px; accent-color: var(--accent); }
+/* the board is read from across the table */
+.sp-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; }
+.sp-side { padding: 12px 8px; text-align: center; background: var(--well); border: 2px solid var(--line); border-radius: 10px; min-width: 0; }
+.sp-side.lead { border-color: var(--gold); }
+.sp-name { display: block; font-weight: 700; font-size: 1.15rem; line-height: 1.15; overflow-wrap: anywhere; }
+.sp-side strong { display: block; font: 700 clamp(2.6rem, 15vw, 5rem)/1.1 var(--digits); }
+.sp-board:has(.sp-side:nth-child(4)) strong { font-size: 2.4rem; }
+.sp-side small { color: var(--muted); font-size: 1rem; }
+.sp-side strong { letter-spacing: -0.04em; }
+.sp-table { margin-top: 24px; overflow-x: auto; }   /* ten players: the table scrolls, not the page */
+.sp-table table { width: 100%; border-collapse: collapse; }
+.sp-table thead th + th { min-width: 78px; }
+.sp-table th, .sp-table td { padding: 6px 4px; text-align: center; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.sp-table td { font: 700 1.15rem var(--digits); }
+.sp-table tbody tr { cursor: pointer; }
+.sp-table tbody button { min-width: 44px; min-height: 44px; padding: 0; }
+.sp-line + .sp-label { margin-top: 18px; }
+.sp-who { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.sp-who button { min-height: 52px; overflow-wrap: anywhere; }
+.sp-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sp-cards button { min-height: 48px; padding: 0; }
+.sp-foot { position: sticky; bottom: 0; margin-top: 18px; padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--bg); border-top: 1px solid var(--line); }
+.sp-foot p { margin: 0; text-align: center; font-weight: 700; }
+.sp-foot .sp-big { margin-top: 8px; }
+.sp-del { display: block; margin: 14px auto 0; background: none; color: #ffb3a6; box-shadow: none; min-height: 44px; }
+#sp-app h2:focus { outline: none; }
