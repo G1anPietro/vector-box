@@ -815,6 +815,14 @@ try {
         if (!checkRateLimit('notes_upload', 60, 3600, 'user:' . $me)) apFail('slow_down', 'Too many uploads, try later', 429);
         $fields = apItemFields($db, $class, $in);
         if ($fields['extra_dates'] && !in_array('material', $perms, true)) apFail('forbidden', 'Only the class manager can add material to more days', 403);
+        // one commit at a time per person: a retry that arrives while the first is still working must not make a second item
+        @mkdir(apTmpRoot() . "/$me", 0750, true);
+        $commitLock = fopen(apTmpRoot() . "/$me/.commit.lock", 'c+');
+        if (!$commitLock || !flock($commitLock, LOCK_EX | LOCK_NB)) jsonResponse(['success' => false, 'code' => 'busy', 'error' => 'The previous upload is still being saved'], 503);
+        // ... and one that arrives after it (the answer was lost on the way) gets the item already made: the file remembers the last 50
+        $job = preg_match('/^[\\w-]{8,40}$/', (string)($in['job'] ?? '')) ? (string)$in['job'] : '';
+        $made = json_decode((string)stream_get_contents($commitLock), true) ?: [];
+        if ($job !== '' && isset($made[$job])) jsonResponse(['success' => true, 'id' => $made[$job]]);
         $ids = is_array($in['upload_ids'] ?? null) ? array_values(array_unique(array_map('strval', $in['upload_ids']))) : [];
         if (!$ids && $fields['body'] === '') apFail('empty', 'Add a file or write some text');
         if (count($ids) > classUploadLimits($db)['files']) apFail('too_many_files', 'At most ' . classUploadLimits($db)['files'] . ' files at a time');
@@ -831,11 +839,8 @@ try {
             $uploads[] = ['name' => $meta['name'], 'tmp' => "$dir/data.part", 'size' => $have, 'error' => UPLOAD_ERR_OK, 'local' => true];
             $dirs[] = $dir;
         }
-        // one commit at a time per person: a retry that arrives while the first is still working must not make a second item
-        @mkdir(apTmpRoot() . "/$me", 0750, true);
-        $commitLock = fopen(apTmpRoot() . "/$me/.commit.lock", 'c');
-        if (!$commitLock || !flock($commitLock, LOCK_EX | LOCK_NB)) jsonResponse(['success' => false, 'code' => 'busy', 'error' => 'The previous upload is still being saved'], 503);
         $itemId = apCommitUploads($db, $class, $me, $fields, $uploads);
+        if ($job !== '') { ftruncate($commitLock, 0); rewind($commitLock); fwrite($commitLock, json_encode(array_slice([$job => $itemId] + $made, 0, 50, true))); }
         foreach ($dirs as $d) apTmpRemove($d);
         flock($commitLock, LOCK_UN); fclose($commitLock);
         jsonResponse(['success' => true, 'id' => $itemId]);
