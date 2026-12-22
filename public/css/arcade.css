@@ -47,7 +47,7 @@ button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid
 /* a choice (level, opponent, mode) is one strip with the chosen part lit, not a row of loose buttons */
 .ar-bar:has(> button[aria-pressed]), .mn-bar[role="group"] { gap: 4px; padding: 4px; max-width: 100%; background: var(--well); border: 1px solid var(--line); border-radius: 10px; }
 .ar-bar > button[aria-pressed], .mn-bar[role="group"] > button { flex: 1 1 auto; background: transparent; border-color: transparent; box-shadow: none; color: var(--muted); }
-.ar-bar > button[aria-pressed]:hover, .mn-bar[role="group"] > button:hover { color: var(--ink); }
+.ar-bar > button[aria-pressed="false"]:hover, .mn-bar[role="group"] > button[aria-pressed="false"]:hover { color: var(--ink); }
 .ar-bar > button[aria-pressed="true"], .mn-bar[role="group"] > button[aria-pressed="true"] { background: var(--accent); color: #1d1108; }
 
 select, .ar-select { background: var(--well); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-height: 40px; font: 700 1rem var(--serif); }
