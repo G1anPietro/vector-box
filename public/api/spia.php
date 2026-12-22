@@ -197,7 +197,9 @@ try {
     if (in_array($room['game'], PARTY_GAMES, true)) {
         $args = [$db, $room, $device, $isHost, $in, $action];
         if ($room['game'] === 'cucu') $args[] = $isAdmin;
-        $r = ($room['game'] . 'Handle')(...$args);
+        // "next" pressed twice, or while the game was moving on by itself: the phone says which phase it saw, a late press changes nothing
+        $late = $action === 'next' && isset($in['phase']) && (($room['game'] . 'Load')($db, (int)$room['id'])['phase'] ?? null) !== $in['phase'];
+        $r = $late ? true : ($room['game'] . 'Handle')(...$args);
         if (is_string($r)) $fail($r, in_array($r, PARTY_FORBIDDEN, true) ? 403 : 409);
         $handled = $r === true;
         // not an action of that game: only the room actions shared by every game are allowed
@@ -300,17 +302,7 @@ try {
             $p = spiaOwnPlayer($db, $device, $in['player_id'] ?? 0);
             $db->prepare('UPDATE spia_assign SET seen = 1 WHERE round_id = :r AND player_id = :p')
                ->execute([':r' => $round['id'], ':p' => $p['id']]);
-            // Timer starts once every living player has looked at their card (only once per round)
-            if ($playing && !empty($round['rules']['timer']) && !in_array('timer', array_column($round['log'], 't'), true)) {
-                $st = $db->prepare('SELECT COUNT(*) FROM spia_assign a JOIN spia_players pl ON pl.id = a.player_id
-                                    WHERE a.round_id = :r AND a.seen = 0 AND a.out_reason IS NULL AND pl.removed = 0');
-                $st->execute([':r' => $round['id']]);
-                if ((int)$st->fetchColumn() === 0) {
-                    $db->prepare('UPDATE spia_rounds SET timer_ends = :e WHERE id = :id')
-                       ->execute([':e' => time() + 60 * (int)$round['rules']['timer_min'], ':id' => $round['id']]);
-                    spiaAppendLog($db, $round, ['t' => 'timer']);
-                }
-            }
+            if ($playing) spiaMaybeStartTimer($db, $round);
             break;
 
         case 'vote_call':

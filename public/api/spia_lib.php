@@ -485,7 +485,15 @@ function spiaMaybeCloseVote(PDO $db, array $room, array $round): void {
     if (!array_diff(array_keys($alive), $voted)) spiaResolveVote($db, $room, $round);
 }
 
-/** Housekeeping done on polls: start the timer once everybody has seen their card, final vote at 0:00, host failover. */
+/** The timer starts once every living player has looked at their card (only once per round). */
+function spiaMaybeStartTimer(PDO $db, array $round): void {
+    if (empty($round['rules']['timer']) || in_array('timer', array_column($round['log'], 't'), true)) return;
+    if (array_filter(spiaAlive($db, $round), fn($a) => (int)$a['seen'] === 0)) return;
+    $db->prepare('UPDATE spia_rounds SET timer_ends = :e WHERE id = :id')->execute([':e' => time() + 60 * (int)$round['rules']['timer_min'], ':id' => $round['id']]);
+    spiaAppendLog($db, $round, ['t' => 'timer']);
+}
+
+/** Housekeeping done on polls: final vote at 0:00, host failover. */
 function spiaTick(PDO $db, array $room): bool {
     $changed = false;
     $now = time();
@@ -569,7 +577,11 @@ function spiaRemovePlayer(PDO $db, array $room, ?array $round, int $playerId): v
             // too few players left to go on (the round is stopped, no points)
             spiaEndRound($db, $room, $round, 'none', 'too_few');
         } else {
+            // whoever had voted for them votes again
+            $db->prepare('DELETE FROM spia_votes WHERE round_id = :r AND vote_no = :v AND (target_id = :p OR voter_id = :p)')
+               ->execute([':r' => $round['id'], ':v' => $round['vote_no'], ':p' => $playerId]);
             spiaMaybeCloseVote($db, $room, $round);
+            spiaMaybeStartTimer($db, $round);
         }
     }
 }

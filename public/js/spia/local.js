@@ -217,6 +217,14 @@ window.SpiaLocal = (() => {
         if (r.vote.open && alive(r).every((id) => id in r.vote.votes)) resolveVote();
     }
 
+    function maybeStartTimer() {
+        const r = g.round;
+        if (!r.rules.timer || r.timer_started || !alive(r).every((x) => r.assign[x].seen)) return;
+        r.timer_started = true;
+        r.timer_ends = now() + 60 * r.rules.timer_min;
+        log(r, { t: 'timer' });
+    }
+
     function openVote(forced) {
         const r = g.round;
         r.vote = { no: r.vote.no + 1, open: true, forced, votes: {} };
@@ -249,7 +257,11 @@ window.SpiaLocal = (() => {
                     r.assign[id].out = 'left';
                     if (wasSpy && aliveSpies(r) === 0) end('civilians', 'spy_left');            // the last spy walked away
                     else if (alive(r).length < 3) end('none', 'too_few');                        // too few players: round stopped
-                    else maybeCloseVote();
+                    else {
+                        for (const [by, to] of Object.entries(r.vote.votes)) if (+by === id || to === id) delete r.vote.votes[by];   // whoever had voted for them votes again
+                        maybeCloseVote();
+                        maybeStartTimer();
+                    }
                 }
                 break;
             }
@@ -260,11 +272,7 @@ window.SpiaLocal = (() => {
                 if (!r) fail('no_round');
                 const id = own(d.player_id);
                 if (r.assign[id]) r.assign[id].seen = true;
-                if (playing && r.rules.timer && !r.timer_started && alive(r).every((x) => r.assign[x].seen)) {
-                    r.timer_started = true;
-                    r.timer_ends = now() + 60 * r.rules.timer_min;
-                    log(r, { t: 'timer' });
-                }
+                if (playing) maybeStartTimer();
                 break;
             }
             case 'vote_call':

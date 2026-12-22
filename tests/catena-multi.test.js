@@ -123,7 +123,7 @@ test('sabotage: once per round, never yourself, only the target sees it; switche
     assert.equal((await q.a.post({ action: 'sabotage', player_id: q.id[0], target: q.id[1], kind: 'babel' })).json.error, 'no_sabotage');
 });
 
-test('time up, next round, end of the match with the winner; a player who leaves is out', async () => {
+test('time up, next round, end of the match; a player who leaves is out', async () => {
     const r = await room(2, { rounds: 3 });
     await r.a.post({ action: 'start' });
     r.age(200);
@@ -146,7 +146,7 @@ test('time up, next round, end of the match with the winner; a player who leaves
     assert.equal((await r.a.post({ action: 'end' })).status, 200);
     v = (await r.a.state()).catena;
     assert.equal(v.status, 'ended');
-    assert.deepEqual(v.result.winners, [r.id[1]]);
+    assert.deepEqual(v.result.winners, [], 'who left does not win, even with the most points');
 });
 
 test('only room members act; CSRF is required; too many pages are rate-limited', async () => {

@@ -242,6 +242,9 @@ function dieciPlayerLeft(array &$g, int $pid, string $ev = 'left'): void {
     if ($g['status'] !== 'play' || !in_array($pid, $g['order'], true) || in_array($pid, $g['gone'], true)) return;
     $g['gone'][] = $pid;
     unset($g['votes'][(string)$pid]);
+    $theirs = array_keys($g['show'] ?? [], $pid, true);   // whoever voted for their sentence votes again
+    $g['votes'] = array_filter($g['votes'], fn($i) => !in_array($i, $theirs, true));
+    if (in_array($g['prize'], $theirs, true)) $g['prize'] = null;
     dieciEvent($g, ['t' => $ev, 'p' => $pid]);
     if (count(dieciActive($g)) < DIECI_MIN_PLAYERS) { dieciEnd($g, 'too_few'); return; }
     if ($g['phase'] !== 'reveal' && ($g['q']['target'] ?? null) === $pid) dieciAdvance($g);

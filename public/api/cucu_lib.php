@@ -138,7 +138,10 @@ function cucuLife(array &$g, int $pid, int $delta, string $why): void {
         cucuEvent($g, ['t' => 'dead', 'p' => $pid]);
         unset($g['cards'][$k]);
     }
-    if ($before === 0 && $g['lives'][$k] > 0) cucuEvent($g, ['t' => 'back', 'p' => $pid]);
+    if ($before === 0 && $g['lives'][$k] > 0) {
+        cucuEvent($g, ['t' => 'back', 'p' => $pid]);
+        if (in_array($g['phase'], ['knock', 'swap'], true)) $g['cards'][$k] = cucuDraw($g);   // back in the middle of a hand: with a card like the others
+    }
     $alive = cucuAlive($g);
     if (count($alive) <= 1) cucuEnd($g, $alive[0] ?? null, 'last_alive');
 }
@@ -198,19 +201,22 @@ function cucuAdvance(array &$g, int $pid): void {
     $g['turn'] = cucuNext($g, $pid);
 }
 
+/** After somebody died or left: a hand that waited for the dealer, or for the one who was losing it, is over; the turn never stays on a dead player. */
+function cucuSettle(array &$g): void {
+    if ($g['status'] !== 'play') return;
+    $loser = $g['phase'] === 'confirm' ? (int)($g['reveal']['loser'] ?? 0) : 0;
+    if (!cucuIsAlive($g, $g['dealer']) || ($loser && !cucuIsAlive($g, $loser))) { cucuNextHand($g); return; }
+    if ($g['turn'] !== null && !cucuIsAlive($g, $g['turn'])) $g['turn'] = cucuNext($g, $g['turn']);
+}
+
 function cucuPlayerLeft(array &$g, int $pid): void {
     if ($g['status'] !== 'play' || !isset($g['lives'][(string)$pid])) return;
-    $wasTurn = $g['turn'] === $pid;
-    $wasDealer = $g['dealer'] === $pid;
     $g['lives'][(string)$pid] = 0;
     unset($g['cards'][(string)$pid]);
     cucuEvent($g, ['t' => 'left', 'p' => $pid]);
     $alive = cucuAlive($g);
     if (count($alive) <= 1) { cucuEnd($g, $alive[0] ?? null, 'last_alive'); return; }
-    // the one who was about to lose a life walked away: the hand is over, or the host could never confirm it
-    $wasLoser = $g['phase'] === 'confirm' && (int)($g['reveal']['loser'] ?? 0) === $pid;
-    if ($wasDealer || $wasLoser) { cucuNextHand($g); return; }
-    if ($wasTurn) $g['turn'] = cucuNext($g, $pid);
+    cucuSettle($g);
 }
 
 function cucuCardName(array $c): string {
@@ -276,6 +282,7 @@ function cucuHandle(PDO $db, array $room, array $device, bool $isHost, array $in
             if (!$isHost) return 'host_only';
             if (!$playing || !isset($g['lives'][(string)$pidIn])) return 'bad_target';
             cucuLife($g, $pidIn, ((int)($in['delta'] ?? -1)) > 0 ? 1 : -1, 'host');
+            cucuSettle($g);
             break;
         case 'talk':
             // a living player talked to a dead one: living -1, dead +1 (the dealer may talk to the dead)
@@ -287,6 +294,7 @@ function cucuHandle(PDO $db, array $room, array $device, bool $isHost, array $in
             cucuEvent($g, ['t' => 'talk', 'p' => $living, 'q' => $dead]);
             cucuLife($g, $dead, 1, 'talk');
             cucuLife($g, $living, -1, 'talk');
+            cucuSettle($g);
             break;
 
         // --- players ---
@@ -356,12 +364,16 @@ function cucuHandle(PDO $db, array $room, array $device, bool $isHost, array $in
         default:
             return null;
     }
-    $wasPlaying = $playing;
-    cucuSave($db, (int)$room['id'], $g);
-    if ($wasPlaying && $g['status'] === 'ended' && !empty($g['rules']['scores']) && !empty($g['result']['winner'])) {
-        $db->prepare('UPDATE spia_players SET score = score + 1 WHERE id = :p')->execute([':p' => $g['result']['winner']]);
-    }
+    cucuSaveAndAward($db, (int)$room['id'], $g);
     return true;
+}
+
+function cucuSaveAndAward(PDO $db, int $roomId, array &$g): void {
+    if ($g['status'] === 'ended' && empty($g['awarded']) && !empty($g['rules']['scores']) && !empty($g['result']['winner'])) {
+        $db->prepare('UPDATE spia_players SET score = score + 1 WHERE id = :p')->execute([':p' => $g['result']['winner']]);
+        $g['awarded'] = true;
+    }
+    cucuSave($db, $roomId, $g);
 }
 
 /** What one phone may see. Lives: only the host while judging a recital, and everybody once the match is over. */

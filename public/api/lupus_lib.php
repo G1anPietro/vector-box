@@ -661,6 +661,9 @@ function lupusPlayerLeft(array &$g, int $pid): void {
     if ($g['status'] !== 'play' || !lupusIsAlive($g, $pid)) return;
     lupusKill($g, $pid, 'left');
     lupusLog($g, ['t' => 'left', 'p' => $pid]);
+    // their vote and the votes for them are gone: whoever had chosen them votes again
+    $g['vote']['votes'] = array_filter($g['vote']['votes'] ?? [], fn($to, $by) => (int)$to !== $pid && (int)$by !== $pid, ARRAY_FILTER_USE_BOTH);
+    if (($g['vote']['judge'] ?? null) === $pid) unset($g['vote']['judge']);
     if ($g['phase'] === 'hunter' && $g['hunter'] === $pid) $g['hunter'] = null;
     if (lupusCheckWin($g)) return;
     if ($g['phase'] === 'reveal' && !array_diff($g['alive'], $g['seen'])) lupusStartNight($g);

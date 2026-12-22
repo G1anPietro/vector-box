@@ -123,8 +123,9 @@ function bandiereAlive(array $g): array {
 function bandiereEnd(array &$g, string $reason): void {
     $g['status'] = 'ended';
     $g['phase'] = 'ended';
-    $top = $g['points'] ? max($g['points']) : 0;
-    $winners = $top > 0 ? array_values(array_filter($g['order'], fn($p) => ($g['points'][(string)$p] ?? 0) === $top)) : [];
+    $here = array_diff($g['order'], $g['gone']);   // who left does not win
+    $top = max([0, ...array_map(fn($p) => $g['points'][(string)$p] ?? 0, $here)]);
+    $winners = $top > 0 ? array_values(array_filter($here, fn($p) => ($g['points'][(string)$p] ?? 0) === $top)) : [];
     $g['result'] = ['winners' => $winners, 'reason' => $reason, 'points' => $g['points'], 'lives' => $g['lives']];
     bandiereEvent($g, ['t' => 'end', 'why' => $reason]);
 }

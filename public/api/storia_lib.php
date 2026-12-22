@@ -93,6 +93,14 @@ function storiaVoters(array $g): array {
     return storiaActive($g);
 }
 
+/** The votes are closed when everybody who has a line to choose (their own do not count) has voted. */
+function storiaMaybeEndVote(array &$g): void {
+    if ($g['phase'] !== 'vote') return;
+    $authors = array_map(fn($i) => (int)$g['story'][$i]['p'], storiaVotable($g));
+    foreach (storiaVoters($g) as $p) if (!isset($g['votes'][(string)$p]) && array_diff($authors, [$p])) return;
+    storiaFinish($g, 'done');
+}
+
 /** Start of the next turn, or of the reading when no turn is left. */
 function storiaNextTurn(array &$g, ?float $now = null): void {
     $now = $now ?? microtime(true);
@@ -115,7 +123,7 @@ function storiaAfterShown(array &$g, ?float $now = null): void {
     $g['phase'] = 'vote';
     $g['next_at'] = null;
     storiaEvent($g, ['t' => 'vote']);
-    if (!storiaVotable($g)) storiaFinish($g, 'done');
+    storiaMaybeEndVote($g);   // nothing to choose
 }
 
 function storiaEnd(array &$g, string $reason): void {
@@ -220,6 +228,7 @@ function storiaPlayerLeft(array &$g, int $pid, string $why = 'left'): void {
         $cur = $g['turn'] < count($g['turns']) ? (int)$g['turns'][$g['turn']] : null;
         if ($cur === $pid) storiaNextTurn($g);
     }
+    storiaMaybeEndVote($g);
 }
 
 /** Room actions for the game. Returns true (handled), null (not one of its actions) or an error code. */
@@ -294,7 +303,7 @@ function storiaHandle(PDO $db, array $room, array $device, bool $isHost, array $
             if ((int)$g['story'][$idx]['p'] === $pid) return 'own_line';
             $g['votes'][(string)$pid] = $idx;
             storiaEvent($g, ['t' => 'voted', 'p' => $pid]);
-            if (count(array_filter(storiaVoters($g), fn($p) => isset($g['votes'][(string)$p]))) === count(storiaVoters($g))) storiaFinish($g, 'done');
+            storiaMaybeEndVote($g);
             break;
         case 'remove_line':      // moderation: the host blanks a sentence (it becomes "…" for everybody, authors included)
             if (!$isHost) return 'host_only';
@@ -304,6 +313,7 @@ function storiaHandle(PDO $db, array $room, array $device, bool $isHost, array $
             $g['story'][$idx]['rm'] = true;
             $g['votes'] = array_filter($g['votes'], fn($v) => $v !== $idx);
             storiaEvent($g, ['t' => 'removed']);
+            storiaMaybeEndVote($g);
             break;
         case 'exclude':          // moderation: the host takes a player out of the story (their turns are skipped)
             if (!$isHost) return 'host_only';

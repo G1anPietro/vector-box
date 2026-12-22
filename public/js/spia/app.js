@@ -282,7 +282,8 @@
             applyState(s);
             return s;
         }
-        const r = await api('POST', { action, ...data });
+        const phase = action === 'next' && state && state[state.game] ? { phase: state[state.game].phase } : {};   // a second press of the same button does nothing
+        const r = await api('POST', { action, ...phase, ...data });
         if (r.left) { exitRoom(); return r; }
         if (r.not_spy !== undefined) return r;
         if (r.token) return r;

@@ -323,7 +323,7 @@ function undercoverHandle(PDO $db, array $room, array $device, bool $isHost, arr
             $text = trim((string)($in['text'] ?? ''));
             $norm = ucNorm($text);
             if ($norm === '') return 'bad_text';
-            $text = substr($text, 0, 40);
+            $text = textCut($text, 40);
             $ok = false;
             foreach (ucPair($g)['civ'] ?? [] as $w) if (ucNorm($w) === $norm) $ok = true;
             if ($ok) {

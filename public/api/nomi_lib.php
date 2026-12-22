@@ -46,7 +46,7 @@ function nomiNorm(string $s): string {
 
 /** The same word without its leading article, so that "il gatto" and "gatto" are the same answer. */
 function nomiCore(string $norm): string {
-    return preg_replace('/^(?:il|lo|la|le|gli|i|un|uno|una|the|an|a|el|los|las|une|les|le|der|die|das|ein|eine) (?=.)/', '', $norm, 1) ?? $norm;
+    return preg_replace('/^(?:il|lo|la|l|le|gli|i|un|uno|una|the|an|a|el|los|las|une|les|le|der|die|das|ein|eine) (?=.)/', '', $norm, 1) ?? $norm;
 }
 
 /** Cleans one answer: returns the text ('' when empty) or null when it must be refused (not text, too long, HTML, heavy word). */
