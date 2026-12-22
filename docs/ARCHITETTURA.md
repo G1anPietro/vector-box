@@ -157,6 +157,15 @@ Ogni endpoint admin chiama `requireAdmin()` (che rilegge dal database se l'accou
 
 Ogni ricetta elenca **tutti** i file da toccare. Alla fine, sempre: `bash tools/check.sh`.
 
+### Aggiungere un gioco da festa (stanze di `api/spia.php`)
+1. `api/<gioco>_lib.php` con le funzioni che `spia.php` e `spia_lib.php` chiamano per nome: `<gioco>Load`, `Save` (o `SaveAndAward`), `SanitizeSettings`,
+   `Handle`, `View`, `PlayerLeft` e, se servono, `Tick` e `LiveInfo`. Poi il nome in `PARTY_GAMES` (`spia_lib.php`): è l'unico elenco.
+   Un rifiuto "non tocca a te" (403) va in `PARTY_FORBIDDEN`; tutti gli altri codici rispondono 409.
+2. Tabella `<gioco>_games` con una `migrateVN()` (copia quella dell'ultimo gioco).
+3. Pagina, `js/<gioco>/game.js` + `texts.js` (it en es fr de), css, icona; il gioco va aggiunto in `js/spia/app.js`, `includes/giochi-elenco.php`,
+   `pages/giochi.php` (`$KIND_OF`), `css/giochi.css`, `sitemap.php`; poi `php tools/stamp-assets.php`.
+4. Un test come `tests/bugiardo.test.js`, e il nome nell'elenco `PARTY` di `tests/traduzioni-giochi.test.js`.
+
 ### Aggiungere un gioco da soli (pagina statica)
 
 Modello: Tris. Copia i suoi file e cambia il nome (qui `nuovo`).

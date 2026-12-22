@@ -99,11 +99,11 @@ test('a round: everybody starts with 10 chips, only the challenger sees the card
     assert.equal(theirs.card, null, 'the others do not see the challenge yet');
     assert.ok(!(await who(r, other).get('state')).text.includes(mine.card.text.en), 'the text is not in their state at all');
     const first = mine.card.text.en;
-    assert.equal((await act(r, other, 'swap')).status, 409, 'only the challenger');
+    assert.equal((await act(r, other, 'swap')).status, 403, 'only the challenger');
     assert.equal((await act(r, cur, 'swap')).status, 200);
     assert.notEqual((await view(r, who(r, cur))).card.text.en, first);
     assert.equal((await act(r, cur, 'swap')).status, 409, 'one change per round');
-    assert.equal((await act(r, other, 'pick', { target: cur, stake: 1 })).status, 409, 'not your turn');
+    assert.equal((await act(r, other, 'pick', { target: cur, stake: 1 })).status, 403, 'not your turn');
     assert.equal((await act(r, cur, 'pick', { target: cur, stake: 1 })).status, 409, 'not yourself');
     assert.equal((await act(r, cur, 'pick', { target: other, stake: 4 })).status, 409, 'stake 1 to 3');
     assert.equal((await act(r, cur, 'pick', { target: other, stake: '2' })).status, 409, 'a number');
@@ -120,8 +120,8 @@ test('refusing costs 1 chip, paid to the challenger; only the challenged player 
     await r.a.post({ action: 'start' });
     const { cur, target } = await pick(r, 3);
     const jurors = jury(r);
-    assert.equal((await act(r, cur, 'refuse')).status, 409);
-    assert.equal((await act(r, jurors[0], 'accept')).status, 409);
+    assert.equal((await act(r, cur, 'refuse')).status, 403);
+    assert.equal((await act(r, jurors[0], 'accept')).status, 403);
     assert.equal((await who(r, cur).post({ action: 'accept', player_id: target })).status, 403, 'not your player');
     assert.equal((await act(r, target, 'refuse')).status, 200);
     const v = await view(r);
@@ -139,8 +139,8 @@ test('accepting: the jury votes in secret, the server judges, a tie counts as pu
     // 2 pulled off, 1 failed -> done: the challenged player wins the stake
     let { cur, target } = await accept(r);
     let js = jury(r);
-    assert.equal((await act(r, cur, 'vote', { v: 'ok' })).status, 409, 'the challenger does not vote');
-    assert.equal((await act(r, target, 'vote', { v: 'ok' })).status, 409, 'the challenged player does not vote');
+    assert.equal((await act(r, cur, 'vote', { v: 'ok' })).status, 403, 'the challenger does not vote');
+    assert.equal((await act(r, target, 'vote', { v: 'ok' })).status, 403, 'the challenged player does not vote');
     await act(r, js[0], 'vote', { v: 'ok' });
     const ph = who(r, js[1]);
     let text = (await ph.get('state')).text;
@@ -180,7 +180,7 @@ test('bets: 1 chip on the verdict from the jury only, hidden until the verdict, 
     await r.a.post({ action: 'start' });
     const { cur, target } = await accept(r);
     const js = jury(r);
-    assert.equal((await act(r, cur, 'bet', { v: 'ok' })).status, 409, 'the challenger does not bet');
+    assert.equal((await act(r, cur, 'bet', { v: 'ok' })).status, 403, 'the challenger does not bet');
     assert.equal((await act(r, js[0], 'bet', { v: 'x' })).status, 409, 'bad bet');
     assert.equal((await act(r, js[0], 'bet', { v: 'no' })).status, 200);
     assert.equal((await act(r, js[0], 'bet', { v: 'ok' })).status, 409, 'one bet each');

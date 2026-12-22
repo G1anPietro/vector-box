@@ -98,7 +98,7 @@ test('a turn: only the player in the spotlight chooses, the card has five langua
     const cur = g.cur, other = g.order.find((p) => p !== cur);
     let v = await view(r);
     assert.equal(v.phase, 'choose'); assert.equal(v.cur, cur); assert.equal(v.card, null); assert.equal(v.turns, 8);
-    assert.equal((await act(r, other, 'choose', { kind: 't' })).status, 409, 'not your turn');
+    assert.equal((await act(r, other, 'choose', { kind: 't' })).status, 403, 'not your turn');
     assert.equal((await act(r, cur, 'choose', { kind: 'x' })).status, 409, 'bad kind');
     assert.equal((await act(r, cur, 'swap')).status, 409, 'no card yet');
     assert.equal((await who(r, cur).post({ action: 'choose', player_id: other, kind: 't' })).status, 403, 'not your player');
@@ -108,15 +108,15 @@ test('a turn: only the player in the spotlight chooses, the card has five langua
     for (const l of ['it', 'en', 'es', 'fr', 'de']) assert.ok(v.card.text[l].length >= 8, l);
     assert.equal((await act(r, cur, 'choose', { kind: 't' })).status, 409, 'cannot choose twice');
     const first = v.card.text.en;
-    assert.equal((await act(r, other, 'swap')).status, 409, 'only the player in the spotlight');
+    assert.equal((await act(r, other, 'swap')).status, 403, 'only the player in the spotlight');
     assert.equal((await act(r, cur, 'swap')).status, 200);
     v = await view(r);
     assert.equal(v.swapped, true); assert.equal(v.card.k, 'd', 'same kind'); assert.notEqual(v.card.text.en, first);
     assert.equal((await act(r, cur, 'swap')).status, 409, 'one change per turn');
-    assert.equal((await act(r, other, 'done')).status, 409);
+    assert.equal((await act(r, other, 'done')).status, 403);
     assert.equal((await act(r, cur, 'done')).status, 200);
     assert.equal((await view(r)).phase, 'vote');
-    assert.equal((await act(r, cur, 'vote', { v: 'ok' })).status, 409, 'the player in the spotlight does not vote');
+    assert.equal((await act(r, cur, 'vote', { v: 'ok' })).status, 403, 'the player in the spotlight does not vote');
 });
 
 test('the vote is secret and the server judges: a strict majority of "done" scores, a tie or "not valid" does not, no votes is no point', async () => {
@@ -164,7 +164,7 @@ test('pass: once per match, the turn ends with no point; swapping does not use t
     await r.a.post({ action: 'start' });
     const order = r.game().seq.slice(0, 3);
     const p0 = order[0];
-    assert.equal((await act(r, order[1], 'pass')).status, 409, 'not your turn');
+    assert.equal((await act(r, order[1], 'pass')).status, 403, 'not your turn');
     assert.equal((await act(r, p0, 'pass')).status, 200);
     let v = await view(r);
     assert.equal(v.cur, order[1], 'the turn moved on'); assert.equal(v.pass_used[p0], true); assert.equal(v.pts[p0], 0);

@@ -12,6 +12,34 @@ const SPIA_ROOM_TTL = 86400;     // idle rooms are deleted after a day
 const SPIA_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I/O (look like 1/0)
 const SPIA_NO_SPIES = 0;         // vote target meaning "no spies (left)"
 
+/**
+ * The other games played in these rooms. A game "x" is the file x_lib.php, the table x_games (room_id, state) and the functions
+ * xSanitizeSettings, xLoad, xSave, xHandle, xPlayerLeft, xView, plus (only if it needs them) xTick, xSaveAndAward and xLiveInfo.
+ */
+const PARTY_GAMES = ['lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'proibita', 'indovina',
+    'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive', 'codenames', 'catena'];
+/** Refusals of a game that mean "not you" (403); the others mean "not now" (409). */
+const PARTY_FORBIDDEN = ['host_only', 'not_your_player', 'not_your_turn', 'you_are_out', 'not_white', 'not_liar', 'not_target', 'not_captain', 'not_your_team', 'captain_cant_guess'];
+
+/** Saves the state of the room's game; when the match has just ended, the winners get their point ($was = the status before the change). */
+function partySave(PDO $db, array $room, array &$g, string $was): void {
+    $award = $room['game'] . 'SaveAndAward';
+    (function_exists($award) ? $award : $room['game'] . 'Save')($db, (int)$room['id'], $g);
+    if ($room['game'] === 'lupus' && $was === 'play' && $g['status'] === 'ended') lupusAwardScores($db, $g);
+}
+
+/** Advances the room's game when its clock says so. True = the state changed. */
+function partyTick(PDO $db, array $room): bool {
+    $tick = $room['game'] . 'Tick';
+    if (!in_array($room['game'], PARTY_GAMES, true) || !function_exists($tick)) return false;
+    $g = ($room['game'] . 'Load')($db, (int)$room['id']);
+    if (!$g) return false;
+    $was = $g['status'];
+    if (!$tick($g)) return false;
+    partySave($db, $room, $g, $was);
+    return true;
+}
+
 function spiaLocationsData(): array {
     static $data = null;
     if ($data !== null) return $data;
@@ -521,180 +549,12 @@ function spiaRemovePlayer(PDO $db, array $room, ?array $round, int $playerId): v
         $wasSpy = $a && (int)$a['is_spy'] === 1 && $a['out_reason'] === null;
     }
     $db->prepare('UPDATE spia_players SET removed = 1 WHERE id = :id')->execute([':id' => $playerId]);
-    if (($room['game'] ?? 'spia') === 'quizlive') {
-        $g = quizliveLoad($db, (int)$room['id']);
-        if ($g) {
-            quizlivePlayerLeft($g, $playerId);
-            quizliveSave($db, (int)$room['id'], $g);
-        }
-    }
-    if (($room['game'] ?? 'spia') === 'scommessa') {
-        $g = scommessaLoad($db, (int)$room['id']);
-        if ($g) {
-            scommessaPlayerLeft($g, $playerId);
-            scommessaSave($db, (int)$room['id'], $g);
-        }
-        return;
-    }
-    if (($room['game'] ?? 'spia') === 'obbligo') {
-        $g = obbligoLoad($db, (int)$room['id']);
-        if ($g) {
-            obbligoPlayerLeft($g, $playerId);
-            obbligoSave($db, (int)$room['id'], $g);
-        }
-        return;
-    }
-    if (($room['game'] ?? 'spia') === 'proibita') {
-        $g = proibitaLoad($db, (int)$room['id']);
-        if ($g) {
-            proibitaPlayerLeft($g, $playerId);
-            proibitaSave($db, (int)$room['id'], $g);
-        }
-        return;
-    }
-    if (($room['game'] ?? 'spia') === 'undercover') {
-        $g = undercoverLoad($db, (int)$room['id']);
-        if ($g) {
-            undercoverPlayerLeft($g, $playerId);
-            undercoverSave($db, (int)$room['id'], $g);
-        }
-        return;
-    }
-    if (($room['game'] ?? 'spia') === 'mimo') {
-        $g = mimoLoad($db, (int)$room['id']);
-        if ($g) {
-            mimoPlayerLeft($g, $playerId);
-            mimoSave($db, (int)$room['id'], $g);
-        }
-        return;
-    }
-    if (($room['game'] ?? 'spia') === 'bugiardo') {
-        $g = bugiardoLoad($db, (int)$room['id']);
-        if ($g) {
-            bugiardoPlayerLeft($g, $playerId);
-            bugiardoSave($db, (int)$room['id'], $g);
-        }
-        return;
-    }
-    if (($room['game'] ?? 'spia') === 'storia') {
-        $g = storiaLoad($db, (int)$room['id']);
-        if ($g) {
-            storiaPlayerLeft($g, $playerId);
-            storiaSave($db, (int)$room['id'], $g);
-        }
-        return;
-    }
-    if (($room['game'] ?? 'spia') === 'bingo') {
-        $g = bingoLoad($db, (int)$room['id']);
-        if ($g) {
-            bingoPlayerLeft($g, $playerId);
-            bingoSave($db, (int)$room['id'], $g);
-        }
-        return;
-    }
-    if (($room['game'] ?? 'spia') === 'nomi') {
-        $g = nomiLoad($db, (int)$room['id']);
-        if ($g) {
-            nomiPlayerLeft($g, $playerId);
-            nomiSave($db, (int)$room['id'], $g);
-        }
-        return;
-    }
-    if (($room['game'] ?? 'spia') === 'inventato') {
-        $g = inventatoLoad($db, (int)$room['id']);
-        if ($g) {
-            inventatoPlayerLeft($g, $playerId);
-            inventatoSave($db, (int)$room['id'], $g);
-        }
-        return;
-    }
-    if (($room['game'] ?? 'spia') === 'catena') {
-        $g = catenaLoad($db, (int)$room['id']);
-        if ($g) {
-            catenaPlayerLeft($g, $playerId);
-            catenaSave($db, (int)$room['id'], $g);
-        }
-        return;
-    }
-    if (($room['game'] ?? 'spia') === 'bandiere') {
-        $g = bandiereLoad($db, (int)$room['id']);
-        if ($g) {
-            bandierePlayerLeft($g, $playerId);
-            bandiereSave($db, (int)$room['id'], $g);
-        }
-        return;
-    }
-    if (($room['game'] ?? 'spia') === 'indovina') {
-        $g = indovinaLoad($db, (int)$room['id']);
-        if ($g) {
-            indovinaPlayerLeft($g, $playerId);
-            indovinaSave($db, (int)$room['id'], $g);
-        }
-        return;
-    }
-    if (($room['game'] ?? 'spia') === 'bomba') {
-        $g = bombaLoad($db, (int)$room['id']);
-        if ($g) {
-            bombaPlayerLeft($g, $playerId);
-            bombaSave($db, (int)$room['id'], $g);
-        }
-        return;
-    }
-    if (($room['game'] ?? 'spia') === 'preferiresti') {
-        $g = preferirestiLoad($db, (int)$room['id']);
-        if ($g) {
-            preferirestiPlayerLeft($g, $playerId);
-            preferirestiSave($db, (int)$room['id'], $g);
-        }
-        return;
-    }
-    if (($room['game'] ?? 'spia') === 'codenames') {
-        $g = codenamesLoad($db, (int)$room['id']);
-        if ($g) {
-            codenamesPlayerLeft($g, $playerId);
-            codenamesSave($db, (int)$room['id'], $g);
-        }
-        return;
-    }
-    if (($room['game'] ?? 'spia') === 'dieci') {
-        $g = dieciLoad($db, (int)$room['id']);
-        if ($g) {
-            dieciPlayerLeft($g, $playerId);
-            dieciSave($db, (int)$room['id'], $g);
-        }
-        return;
-    }
-    if (($room['game'] ?? 'spia') === 'probabile') {
-        $g = probabileLoad($db, (int)$room['id']);
-        if ($g) {
-            probabilePlayerLeft($g, $playerId);
-            probabileSave($db, (int)$room['id'], $g);
-        }
-        return;
-    }
-    if (($room['game'] ?? 'spia') === 'botola') {
-        $g = botolaLoad($db, (int)$room['id']);
-        if ($g) {
-            botolaPlayerLeft($g, $playerId);
-            botolaSave($db, (int)$room['id'], $g);
-        }
-        return;
-    }
-    if (($room['game'] ?? 'spia') === 'cucu') {
-        $g = cucuLoad($db, (int)$room['id']);
-        if ($g) {
-            cucuPlayerLeft($g, $playerId);
-            cucuSave($db, (int)$room['id'], $g);
-        }
-        return;
-    }
-    if (($room['game'] ?? 'spia') === 'lupus') {
-        $g = lupusLoad($db, (int)$room['id']);
+    if (in_array($room['game'], PARTY_GAMES, true)) {
+        $g = ($room['game'] . 'Load')($db, (int)$room['id']);
         if ($g) {
             $was = $g['status'];
-            lupusPlayerLeft($g, $playerId);
-            lupusSave($db, (int)$room['id'], $g);
-            if ($was === 'play' && $g['status'] === 'ended') lupusAwardScores($db, $g);
+            ($room['game'] . 'PlayerLeft')($g, $playerId);
+            partySave($db, $room, $g, $was);
         }
         return;
     }
@@ -720,28 +580,7 @@ function spiaDeleteRooms(PDO $db, array $roomIds): void {
     $db->exec("DELETE FROM spia_votes WHERE round_id IN (SELECT id FROM spia_rounds WHERE room_id IN ($in))");
     $db->exec("DELETE FROM spia_assign WHERE round_id IN (SELECT id FROM spia_rounds WHERE room_id IN ($in))");
     $db->exec("DELETE FROM spia_rounds WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM lupus_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM cucu_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM botola_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM probabile_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM dieci_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM codenames_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM preferiresti_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM bomba_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM indovina_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM bugiardo_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM bingo_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM bandiere_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM catena_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM inventato_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM nomi_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM storia_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM undercover_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM proibita_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM mimo_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM obbligo_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM scommessa_games WHERE room_id IN ($in)");
-    $db->exec("DELETE FROM quizlive_games WHERE room_id IN ($in)");
+    foreach (PARTY_GAMES as $game) $db->exec("DELETE FROM {$game}_games WHERE room_id IN ($in)");
     $db->exec("DELETE FROM spia_players WHERE room_id IN ($in)");
     $db->exec("DELETE FROM spia_devices WHERE room_id IN ($in)");
     $db->exec("DELETE FROM spia_rooms WHERE id IN ($in)");
@@ -870,29 +709,10 @@ function spiaLiveView(PDO $db): array {
             $vs->execute([':r' => $round['id'], ':v' => $round['vote_no']]);
             foreach ($vs->fetchAll() as $v) $voted[(int)$v['voter_id']] = (int)$v['target_id'];
         }
-        $out[] = [
+        $live = $room['game'] . 'LiveInfo';   // null for a game that has nothing to show there
+        $out[] = array_merge(array_fill_keys(PARTY_GAMES, null), [$room['game'] => function_exists($live) ? $live($db, (int)$room['id']) : null], [
             'code' => $room['code'],
-            'game' => $room['game'] ?? 'spia',
-            'lupus' => ($room['game'] ?? 'spia') === 'lupus' ? lupusLiveInfo($db, (int)$room['id']) : null,
-            'cucu' => ($room['game'] ?? 'spia') === 'cucu' ? cucuLiveInfo($db, (int)$room['id']) : null,
-            'botola' => ($room['game'] ?? 'spia') === 'botola' ? botolaLiveInfo($db, (int)$room['id']) : null,
-            'dieci' => ($room['game'] ?? 'spia') === 'dieci' ? dieciLiveInfo($db, (int)$room['id']) : null,
-            'codenames' => ($room['game'] ?? 'spia') === 'codenames' ? codenamesLiveInfo($db, (int)$room['id']) : null,
-            'probabile' => ($room['game'] ?? 'spia') === 'probabile' ? probabileLiveInfo($db, (int)$room['id']) : null,
-            'obbligo' => ($room['game'] ?? 'spia') === 'obbligo' ? obbligoLiveInfo($db, (int)$room['id']) : null,
-            'scommessa' => ($room['game'] ?? 'spia') === 'scommessa' ? scommessaLiveInfo($db, (int)$room['id']) : null,
-            'proibita' => ($room['game'] ?? 'spia') === 'proibita' ? proibitaLiveInfo($db, (int)$room['id']) : null,
-            'bingo' => ($room['game'] ?? 'spia') === 'bingo' ? bingoLiveInfo($db, (int)$room['id']) : null,
-            'indovina' => ($room['game'] ?? 'spia') === 'indovina' ? indovinaLiveInfo($db, (int)$room['id']) : null,
-            'bugiardo' => ($room['game'] ?? 'spia') === 'bugiardo' ? bugiardoLiveInfo($db, (int)$room['id']) : null,
-            'bandiere' => ($room['game'] ?? 'spia') === 'bandiere' ? bandiereLiveInfo($db, (int)$room['id']) : null,
-            'inventato' => ($room['game'] ?? 'spia') === 'inventato' ? inventatoLiveInfo($db, (int)$room['id']) : null,
-            'nomi' => ($room['game'] ?? 'spia') === 'nomi' ? nomiLiveInfo($db, (int)$room['id']) : null,
-            'storia' => ($room['game'] ?? 'spia') === 'storia' ? storiaLiveInfo($db, (int)$room['id']) : null,
-            'bomba' => ($room['game'] ?? 'spia') === 'bomba' ? bombaLiveInfo($db, (int)$room['id']) : null,
-            'undercover' => ($room['game'] ?? 'spia') === 'undercover' ? undercoverLiveInfo($db, (int)$room['id']) : null,
-            'mimo' => ($room['game'] ?? 'spia') === 'mimo' ? mimoLiveInfo($db, (int)$room['id']) : null,
-            'preferiresti' => ($room['game'] ?? 'spia') === 'preferiresti' ? preferirestiLiveInfo($db, (int)$room['id']) : null,
+            'game' => $room['game'],
             'updated_at' => (int)$room['updated_at'],
             'phones' => count($online),
             'phones_online' => count(array_filter($online)),
@@ -916,35 +736,14 @@ function spiaLiveView(PDO $db): array {
                     'voted_for' => $voted[(int)$p['id']] ?? null,
                 ];
             }, $players),
-        ];
+        ]);
     }
     return $out;
 }
 
 /** The state a phone receives, for whichever game the room is playing. */
 function spiaRoomView(PDO $db, array $room, array $device, bool $adminSession): array {
-    if (($room['game'] ?? 'spia') === 'lupus') return lupusView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'cucu') return cucuView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'botola') return botolaView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'obbligo') return obbligoView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'scommessa') return scommessaView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'quizlive') return quizliveView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'proibita') return proibitaView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'undercover') return undercoverView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'mimo') return mimoView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'bugiardo') return bugiardoView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'storia') return storiaView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'bingo') return bingoView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'indovina') return indovinaView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'catena') return catenaView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'bandiere') return bandiereView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'inventato') return inventatoView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'nomi') return nomiView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'bomba') return bombaView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'preferiresti') return preferirestiView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'codenames') return codenamesView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'dieci') return dieciView($db, $room, $device, $adminSession);
-    if (($room['game'] ?? 'spia') === 'probabile') return probabileView($db, $room, $device, $adminSession);
+    if (in_array($room['game'], PARTY_GAMES, true)) return ($room['game'] . 'View')($db, $room, $device, $adminSession);
     $view = spiaView($db, $room, $device, $adminSession);
     $view['game'] = 'spia';
     return $view;

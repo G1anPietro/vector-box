@@ -111,11 +111,11 @@ test('a phone only gets the sentence just before its own: never the rest of the 
         assert.deepEqual(s.storia.story, [], 'no story is sent while writing');
         if (isW) { assert.equal(s.storia.prev.text, OPEN); assert.equal(s.storia.prev.incipit, true); } else { assert.equal(s.storia.prev, null); if (ph !== r.a) assert.ok(!raw.includes(OPEN), 'the opening is not on the other phones'); }
     }
-    assert.equal((await write(r, w2, 'nope')).status, 409, 'not your turn');
+    assert.equal((await write(r, w2, 'nope')).status, 403, 'not your turn');
     assert.equal((await who(r, w2).post({ action: 'write', player_id: w1, text: 'x' })).status, 403, 'not your player');
     assert.equal((await write(r, w1, '   ')).status, 409, 'empty');
     assert.equal((await write(r, w1, 'FIRST_SENTENCE_AAA')).status, 200);
-    assert.equal((await write(r, w1, 'again')).status, 409, 'the turn passed on');
+    assert.equal((await write(r, w1, 'again')).status, 403, 'the turn passed on');
     // turn 2: the writer sees FIRST only (not the opening); the others see none of it
     for (const ph of r.phones) {
         const s = await ph.state(), raw = JSON.stringify(s);
@@ -175,7 +175,7 @@ test('the turn timer is a server instant: no timer means no deadline; an expired
     assert.ok(P.events.some((e) => e.t === 'timeout' && e.p === w2));
     assert.equal(P.writer, r.game().turns[2]);
     assert.ok(P.left > 25, 'a fresh timer for the next writer');
-    assert.equal((await write(r, w2, 'too late')).status, 409);
+    assert.equal((await write(r, w2, 'too late')).status, 403);
     const raw = await who(r, P.writer).raw();
     assert.ok(raw.includes('REAL_ONE'), 'the last real sentence is what the next writer reads');
 });
@@ -246,7 +246,7 @@ test('moderation: the host removes a sentence (it becomes "…" for everybody, v
     assert.ok(s.me[0].excluded); assert.ok(!s.active.includes(out));
     assert.equal((await write(r, turns[1], 'second')).status, 200);
     assert.equal((await r.a.state()).storia.writer, turns[3], 'the excluded player is skipped');
-    assert.equal((await write(r, out, 'x')).status, 409);
+    assert.equal((await write(r, out, 'x')).status, 403);
     const rest = r.game().turns.slice(r.game().turn).filter((p) => p !== out);
     for (const p of rest) assert.equal((await write(r, p, 'later')).status, 200);
     let P = (await r.a.state()).storia;

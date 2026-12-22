@@ -192,11 +192,12 @@ test('a question is not repeated inside a match, and one phone can hold several 
 });
 
 test('leaving: the last player standing wins at once; the host can end the match', async () => {
-    const r = await room({}, 2);
+    const r = await room({ scores: true }, 2);
     await r.a.post({ action: 'start' });
     await r.b.post({ action: 'leave' });
     const B = (await r.a.state()).botola;
     assert.equal(B.status, 'ended'); assert.equal(B.result.winner, r.id.P1);
+    assert.equal((await r.a.state()).players.find((p) => p.id === r.id.P1).score, 1, 'and gets the point, like any other winner');
 
     const e = await room();
     await e.a.post({ action: 'start' });
