@@ -287,4 +287,22 @@ test.describe('webmail', () => {
         const f = (await bob.get(`/api/webmail.php?action=source&id=${nid}`)).text;
         assert.match(f, /^X-Note: original source not saved/); assert.match(f, /\r\nSubject: no raw\r\n/); assert.match(f, /\r\n\r\nplain body$/);
     });
+
+    test('conversation: accented capitals match, the newest 50 and the opened one, never the raw source; a long forward is not cut', async () => {
+        clear();
+        const id = site.db("SELECT id FROM accounts WHERE username = 'wm_bob'")[0].id;
+        const add = (subject, body, at, raw = '') => site.db("INSERT INTO mail_inbox (account_id, folder, from_addr, to_addr, subject, body, created_at, raw) VALUES (?, 'inbox', 'x@y.it', 'bob@talvera.site', ?, ?, ?, ?) RETURNING id", [id, subject, body, at, raw])[0].id;
+        const thread = async (mid) => (await bob.get('/api/webmail.php?action=thread&id=' + mid)).json.messages;
+        const first = add('È arrivato il pacco', 'uno', 1, 'RAW-SOURCE'), re = add('Re: è ARRIVATO il pacco', 'due', 2);
+        const t = await thread(re);
+        assert.deepEqual(t.map((m) => m.id), [first, re]);
+        assert.ok(!JSON.stringify(t).includes('RAW-SOURCE'));
+        site.db("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 230) INSERT INTO mail_inbox (account_id, folder, subject, body, created_at) SELECT ?, 'inbox', 'Avviso', 'n' || i, 1000 + i FROM n", [id]);
+        const [old, last] = ['n1', 'n230'].map((b) => site.db("SELECT id FROM mail_inbox WHERE subject = 'Avviso' AND body = ?", [b])[0].id);
+        const a = await thread(last), o = await thread(old);
+        assert.deepEqual([a.length, a[49].body, o.length, o[0].body], [50, 'n230', 51, 'n1']);
+        const from = (await bob.get('/api/webmail.php?action=boot')).json.addresses[0].id;
+        assert.equal((await wm(bob, { action: 'send', from_id: from, to: 'ada.rossi@talvera.site', subject: 'Long', body: 'x'.repeat(30004) })).json.success, true);
+        assert.equal(site.db("SELECT length(body) n FROM mail_inbox WHERE subject = 'Long' AND folder = 'inbox'")[0].n, 30004);
+    });
 });

@@ -100,7 +100,7 @@ $other = pageLang() === 'it' ? 'en' : 'it';
             <input id="wm-bcc" list="wm-contacts" placeholder="<?= tt('Bcc (hidden)', 'Ccn (nascosti)') ?>" autocomplete="off" maxlength="600" aria-label="<?= tt('Bcc', 'Ccn') ?>">
         </div>
         <input id="wm-subject" placeholder="<?= tt('Subject', 'Oggetto') ?>" maxlength="150" autocomplete="off">
-        <textarea id="wm-body" rows="12" maxlength="20000"></textarea>
+        <textarea id="wm-body" rows="12" maxlength="50000"></textarea>
         <div id="wm-sigbox" class="wm-sigbox" hidden><textarea id="wm-sig" rows="3" maxlength="500" placeholder="<?= tt('Signature for this address', 'Firma per questo indirizzo') ?>" aria-label="<?= tt('Signature', 'Firma') ?>"></textarea><button type="button" class="wm-pill" id="wm-sig-save"><?= tt('Save signature', 'Salva la firma') ?></button></div>
         <div id="wm-files" class="wm-files"></div>
         <input type="file" id="wm-file" multiple hidden>
