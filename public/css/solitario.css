@@ -113,20 +113,18 @@ html[data-theme="night"] {
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; }
 body {
     background: var(--bg-art), var(--bg);
     color: var(--text);
+    background-attachment: fixed;
     font: 15px/1.4 var(--font);
-    display: flex;
-    flex-direction: column;
-    height: 100dvh;
-    overflow: hidden;
     overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
     -webkit-user-select: none;
 }
+/* the game is exactly one screen high; the guide starts under it (inside the same column it squeezed the table) */
+.sol-app { display: flex; flex-direction: column; height: 100vh; height: 100svh; }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 
 /* ---------- bars ---------- */

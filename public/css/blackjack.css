@@ -17,6 +17,7 @@
 .bj-card.back { background: repeating-linear-gradient(45deg, #1b3a8a 0 6px, #274aa8 6px 12px); border: 3px solid #fff; }
 @keyframes bj-deal { from { transform: translateY(-14px) rotate(-4deg); opacity: 0; } to { transform: none; opacity: 1; } }
 .bj-go { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+#bj-bet, #bj-moves { margin: 14px 0 0; }
 #bj-bet[hidden], #bj-moves[hidden] { display: none; }
 button:disabled { opacity: 0.45; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .bj-card { animation: none; } }

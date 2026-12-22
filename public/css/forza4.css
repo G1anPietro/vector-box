@@ -4,3 +4,4 @@
 .slot.p2 { background: #ffb74d; }
 .slot.win { box-shadow: 0 0 0 3px #fff inset; }
 .slot:focus-visible { outline: 2px solid #fff; }
+@media (min-width: 700px) and (min-height: 860px) { #f4-board { width: 520px; } }

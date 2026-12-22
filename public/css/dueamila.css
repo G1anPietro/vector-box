@@ -1,6 +1,6 @@
 /* 2048: the frame (header, buttons, score boxes, messages) is css/arcade.css; only the grid and the tiles are here */
 #db-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 8px; width: min(92vw, 380px); aspect-ratio: 1; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; touch-action: none; }
-.t { display: flex; align-items: center; justify-content: center; border-radius: 8px; background: #2a2639; font: 700 clamp(1.1rem, 6vw, 1.8rem) var(--digits); transition: background 0.1s; }
+.t { display: flex; align-items: center; justify-content: center; border-radius: 6px; background: #2a2639; font: 700 clamp(1.1rem, 6vw, 1.8rem) var(--digits); transition: background 0.1s; }
 .v2 { background: #3a3550; } .v4 { background: #4a4468; } .v8 { background: #ff9f43; color: #16141c; } .v16 { background: #ff7f32; color: #16141c; }
 .v32 { background: #ff5e5e; color: #16141c; } .v64 { background: #ff3b3b; color: #16141c; } .v128 { background: #f2c66d; color: #16141c; }
 .v256 { background: #e6b422; color: #16141c; } .v512 { background: #9be564; color: #16141c; } .v1024 { background: #00d86a; color: #16141c; }
@@ -10,3 +10,4 @@
 
 /* the page's <main> landmark takes no space */
 .ar-main { display: contents; }
+@media (min-width: 700px) and (min-height: 860px) { #db-grid { width: 460px; } }
