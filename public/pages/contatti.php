@@ -15,6 +15,7 @@ $h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES);
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#16141c">
     <title><?= tt('Contact — Talvera · vector-box', 'Contatti — Talvera · vector-box') ?></title>
+    <?= socialMeta(tt('Contact — Talvera · vector-box', 'Contatti — Talvera · vector-box'), tt('How to reach Talvera: questions, problems with your account, ideas or something to report.', 'Come contattare Talvera: domande, problemi con l\'account, idee o qualcosa da segnalare.'), '/pages/contatti.php') ?>
     <link rel="stylesheet" href="../css/giochi.css?v=5">
     <link rel="stylesheet" href="../css/account.css?v=<?= filemtime(__DIR__ . '/../css/account.css') ?>">
 </head>

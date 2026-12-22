@@ -39,7 +39,7 @@ test('life: random board is reproducible with a fixed random source', () => {
 
 test('life: the page is registered in the games list and the sitemap, with its assets', () => {
     const pub = path.join(__dirname, '..', 'public'), read = (p) => fs.readFileSync(path.join(pub, p), 'utf8');
-    assert.match(read('pages/giochi.php'), /'href' => 'vita\.html'/);
+    assert.match(read('includes/giochi-elenco.php'), /'href' => 'vita\.html'/);
     assert.match(read('sitemap.php'), /\/pages\/vita\.html/);
     for (const f of ['pages/vita.html', 'js/vita.js', 'css/vita.css', 'assets/vita/icon.svg']) assert.ok(fs.existsSync(path.join(pub, f)), f);
 });

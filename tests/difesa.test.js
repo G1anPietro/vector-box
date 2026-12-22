@@ -97,7 +97,7 @@ test('defense: balance guard: a plain 14-tower bot beats the early waves without
 
 test('defense: the page is registered in the games list and the sitemap, with its assets', () => {
     const pub = path.join(__dirname, '..', 'public'), read = (p) => fs.readFileSync(path.join(pub, p), 'utf8');
-    assert.match(read('pages/giochi.php'), /'href' => 'difesa\.html'/);
+    assert.match(read('includes/giochi-elenco.php'), /'href' => 'difesa\.html'/);
     assert.match(read('sitemap.php'), /\/pages\/difesa\.html/);
     for (const f of ['pages/difesa.html', 'js/difesa.js', 'css/difesa.css', 'assets/difesa/icon.svg']) assert.ok(fs.existsSync(path.join(pub, f)), f);
 });

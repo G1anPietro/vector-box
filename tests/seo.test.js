@@ -15,7 +15,7 @@ test.describe('search engines and link previews', () => {
         assert.match(r.headers.get('content-type'), /xml/);
         const xml = await r.text();
         for (const p of ['/pages/giochi.php', '/pages/spia.html', '/pages/solitario.html']) assert.ok(xml.includes(`https://example.test${p}`), p);
-        for (const p of ['reader.php', 'resume.php', 'account.php']) assert.ok(!xml.includes(p), p);
+        for (const p of ['reader.php', 'resume.php', 'account.php', 'pagina-it.php', 'termini.php']) assert.ok(!xml.includes(p), p);
     });
 
     test('PHP pages build their previews from SITE_URL', async () => {

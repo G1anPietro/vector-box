@@ -64,6 +64,21 @@ location ^~ /.well-known/ { default_type text/plain; try_files $uri =404; }
 # Dotfiles in public/ (.user.ini) are currently downloadable
 location ~ /\. { deny all; return 404; }
 
+# The game pages (*.html). With ?lang=it they come from pages/pagina-it.php, which writes the Italian title and description for the
+# search engines (the address does not change). The others get here the headers PHP pages send by themselves; the CSP is the one of
+# sendPageSecurityHeaders() without ads: keep the two in step (tests/pagina-it.test.js compares them).
+location ~ \.html$ {
+    if ($arg_lang = it) { rewrite ^/pages/([a-z0-9]+)\.html$ /pages/pagina-it.php?p=$1 last; }
+    try_files $uri =404;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header X-Frame-Options SAMEORIGIN always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
+    add_header Cross-Origin-Opener-Policy same-origin always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' blob:; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' https://cdnjs.cloudflare.com; worker-src 'self' blob:; frame-src 'self' blob: data:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" always;
+}
+
 # Static files (doom.html, spia.html, css, js) don't go through PHP, so they need
 # the headers from nginx (PHP pages already send their own)
 add_header X-Content-Type-Options nosniff always;

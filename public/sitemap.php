@@ -70,6 +70,8 @@ $pages = [
 ];
 // one page per tool (pages/strumenti.php?tool=<id>); keep in step with $TOOLS there (tests/strumenti.test.js checks it)
 foreach (['encoder', 'password', 'crack', 'jwt', 'qr', 'json', 'diff', 'regex', 'basi', 'tempo', 'colori', 'unita', 'cron', 'nginx', 'dominio', 'mailheader', 'viaggio', 'comandi', 'biglietto', 'battitura', 'segreto'] as $t) $pages[] = ['/pages/strumenti.php?tool=' . $t, 'monthly', '0.5'];
+require_once __DIR__ . '/includes/termini.php';
+if (!TERMS_DRAFT) $pages[] = ['/pages/termini.php', 'yearly', '0.2'];
 // articles: only once ARTICLES_DRAFT is false (includes/articoli.php)
 require_once __DIR__ . '/includes/articoli.php';
 if (!ARTICLES_DRAFT) {

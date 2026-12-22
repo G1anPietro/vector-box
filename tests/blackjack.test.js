@@ -133,6 +133,6 @@ test('the page is wired like the other small games: English page, sound toggle, 
     assert.match(html, /<html lang="en"/); assert.ok(html.includes('<span id="fx-toggle"></span>'));
     assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(html));
     assert.match(html, /no real money/i, 'it says the chips are play chips');
-    assert.ok(fs.readFileSync(path.join(__dirname, '..', 'public', 'pages', 'giochi.php'), 'utf8').includes('blackjack.html'));
+    assert.ok(fs.readFileSync(path.join(__dirname, '..', 'public', 'includes', 'giochi-elenco.php'), 'utf8').includes('blackjack.html'));
     assert.ok(fs.readFileSync(path.join(__dirname, '..', 'public', 'sitemap.php'), 'utf8').includes('pages/blackjack.html'));
 });

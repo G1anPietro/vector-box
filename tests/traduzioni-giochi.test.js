@@ -80,10 +80,10 @@ test('impiccato: English word list is big enough and A-Z only', () => {
     assert.ok(I.WORDS_EN.cibo.includes(I.pick('cibo', () => 0, null, 'en').word));
 });
 
-test('party games: language order saved choice > cookie > browser > English', () => {
+test('party games: language order saved choice > ?lang= > cookie > browser > English', () => {
     const src = read('js/spia/i18n.js');
-    const mk = (cookie, langs, saved) => {
-        const sb = { window: {}, document: { currentScript: null, cookie }, navigator: { languages: langs } };
+    const mk = (cookie, langs, saved, search = '') => {
+        const sb = { window: {}, location: { search }, document: { currentScript: null, cookie }, navigator: { languages: langs } };
         sb.window = sb;
         vm.runInNewContext(src, sb);
         return sb.SpiaI18n.initial(() => saved, ['it', 'en', 'es', 'fr', 'de'], () => {});
@@ -92,4 +92,7 @@ test('party games: language order saved choice > cookie > browser > English', ()
     assert.equal(mk('', ['de-DE'], null), 'de');
     assert.equal(mk('vb_lang=it', ['de-DE'], null), 'it', 'site cookie beats browser');
     assert.equal(mk('vb_lang=it', ['de-DE'], 'es'), 'es', 'own saved choice beats the cookie');
+    assert.equal(mk('vb_lang=en', ['en-US'], null, '?room=ABCD&lang=it'), 'it', 'the Italian address that search engines know');
+    assert.equal(mk('', ['en-US'], 'en', '?lang=it'), 'en', 'own saved choice beats the address');
+    assert.equal(mk('', ['en-US'], null, '?lang=xx'), 'en');
 });

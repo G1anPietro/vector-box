@@ -2983,13 +2983,15 @@ window.SpiaI18n = (() => {
     }
 
     /**
-     * The language to start with. Order: the player's own saved choice (getSaved()) > the site's vb_lang cookie > api/lang.php
+     * The language to start with. Order: the player's own saved choice (getSaved()) > ?lang= in the address > the site's vb_lang cookie > api/lang.php
      * (Italy -> Italian) > the browser's language > English. The server's answer arrives later: onLate(code) is called only if it
      * differs and the player has not picked a language meanwhile.
      */
     function initial(getSaved, available, onLate) {
         const saved = getSaved();
         if (saved) return saved;
+        const asked = (/[?&]lang=([a-z]{2})/.exec(window.location.search) || [])[1];   // the Italian address search engines know
+        if (available.includes(asked)) return asked;
         const first = detect(available);
         if (!siteCookie() && window.fetch && here) {
             fetch(new URL('../../api/lang.php', here).href, { credentials: 'same-origin' }).then((r) => r.json()).then((j) => {
