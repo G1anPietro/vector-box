@@ -180,6 +180,8 @@ function apQuizForUser(PDO $db, int $me, int $docId, string $content): string {
 function apLeitner(PDO $db, array $class, int $me, int $docId, int $q, ?array $card, ?array $question, bool $correct): array {
     $key = [':u' => $me, ':d' => $docId, ':q' => $q];
     if ($correct && !$card) return ['known', []];   // right at the first try
+    // right again before its day: it says nothing about remembering, the card stays where it is
+    if ($correct && $card['due_date'] > classToday($class)) return ['review', ['box' => (int)$card['box'], 'due' => $card['due_date']]];
     $newBox = $correct ? (int)$card['box'] + 1 : 0;
     if ($newBox >= count(REVIEW_DAYS)) {
         $db->prepare('DELETE FROM review_cards WHERE user_id = :u AND doc_id = :d AND q_index = :q')->execute($key);
@@ -276,6 +278,8 @@ function apCommitUploads(PDO $db, array $class, int $me, array $fields, array $u
             }
         }
 
+        // the text once per file, and before the write lock: a heavy document must not hold the whole site
+        foreach ($stored as $i => $f) $stored[$i]['text'] = notesExtractText("$dir/{$f['stored']}", $f['ext']);
         // a copy of the files for every extra day (a hard link when possible, so no extra space on disk)
         $perDay = [0 => $stored];
         foreach ($days as $k => $day) {
@@ -301,7 +305,7 @@ function apCommitUploads(PDO $db, array $class, int $me, array $fields, array $u
                           ':src' => 'site', ':now' => $now, ':ais' => !empty($fields['auto']) ? 'auto' : '']);
             $itemIds[$k] = (int)$db->lastInsertId();
             foreach ($perDay[$k] as $f) {
-                [$text, $status] = notesExtractText("$dir/{$f['stored']}", $f['ext']);
+                [$text, $status] = $f['text'];
                 $ins->execute([':i' => $itemIds[$k], ':c' => $classId, ':n' => $f['stored'], ':o' => $f['original'], ':m' => $f['mime'],
                                ':sz' => $f['size'], ':tx' => $text, ':ts' => $status, ':now' => $now, ':h' => $f['sha256']]);
             }
@@ -676,8 +680,19 @@ try {
             if (!$tokens) jsonResponse(['success' => true, 'results' => []]);
             if (!checkRateLimit('notes_search', 120, 600, 'user:' . $me)) apFail('slow_down', 'Too many searches, try later', 429);
             $match = implode(' ', array_map(fn($t) => '"' . $t . '"*', $tokens));
-            $sql = "SELECT ref, kind, subject_id, lesson_date, title, snippet(notes_fts, 1, '[[', ']]', '…', 18) AS snip
-                    FROM notes_fts WHERE CAST(class_id AS INTEGER) = :c AND notes_fts MATCH :m" . (!empty($_GET['subject_id']) ? ' AND CAST(subject_id AS INTEGER) = :s' : '') . ' ORDER BY rank LIMIT 40';
+            // the index holds only the text; subject, day and the rest come from the real rows (the row number of the index says which: migrateV81)
+            $sql = "SELECT notes_fts.kind, notes_fts.rowid / 3 AS id, notes_fts.title, snippet(notes_fts, 1, '[[', ']]', '…', 18) AS snip,
+                           COALESCE(i.subject_id, d.subject_id) AS subject_id, COALESCE(i.lesson_date, d.lesson_date) AS lesson_date,
+                           f.original_name, f.mime, f.size, f.text_status, i.id AS item_id, i.kind AS item_kind, i.title AS item_title, i.body AS item_body,
+                           CASE WHEN LENGTH(cm.display_name) > 0 THEN cm.display_name ELSE a.username END AS author, d.kind AS doc_kind, d.author_id AS doc_author
+                    FROM notes_fts
+                    LEFT JOIN class_item_files f ON notes_fts.kind = 'file' AND f.id = notes_fts.rowid / 3
+                    LEFT JOIN class_items i ON i.id = CASE notes_fts.kind WHEN 'item' THEN notes_fts.rowid / 3 WHEN 'file' THEN f.item_id END
+                    LEFT JOIN class_docs d ON notes_fts.kind = 'doc' AND d.id = notes_fts.rowid / 3
+                    LEFT JOIN accounts a ON a.id = i.author_id
+                    LEFT JOIN class_members cm ON cm.class_id = i.class_id AND cm.user_id = i.author_id
+                    WHERE CAST(notes_fts.class_id AS INTEGER) = :c AND notes_fts MATCH :m AND COALESCE(i.id, d.id) IS NOT NULL"
+                 . (!empty($_GET['subject_id']) ? ' AND COALESCE(i.subject_id, d.subject_id) = CAST(:s AS INTEGER)' : '') . ' ORDER BY rank LIMIT 40';
             $st = $db->prepare($sql);
             $params = [':c' => $classId, ':m' => $match];
             if (!empty($_GET['subject_id'])) $params[':s'] = (int)$_GET['subject_id'];
@@ -685,30 +700,13 @@ try {
             $names = array_column(classSubjects($db, $classId), 'name', 'id');
             $out = [];
             foreach ($st->fetchAll() as $r) {
-                [$t, $id] = explode(':', (string)$r['ref'], 2);
-                $row = ['kind' => $r['kind'], 'id' => (int)$id, 'title' => $r['title'], 'subject_id' => (int)$r['subject_id'], 'subject' => $names[(int)$r['subject_id']] ?? '?',
-                        'lesson_date' => $r['lesson_date'], 'snippet' => $r['snip']];
-                if ($t === 'f') {
-                    $f = $db->prepare('SELECT f.id, f.original_name AS name, f.mime, f.size, f.text_status, f.item_id FROM class_item_files f WHERE f.id = :id');
-                    $f->execute([':id' => $id]);
-                    $row['file'] = $f->fetch() ?: null;
-                    if (!$row['file']) continue;
-                } elseif ($t === 'i') {
-                    $i = $db->prepare('SELECT i.id, i.kind, i.title, i.body, CASE WHEN LENGTH(cm.display_name) > 0 THEN cm.display_name ELSE a.username END AS author FROM class_items i LEFT JOIN accounts a ON a.id = i.author_id
-                                       LEFT JOIN class_members cm ON cm.class_id = i.class_id AND cm.user_id = i.author_id WHERE i.id = :id');
-                    $i->execute([':id' => $id]);
-                    $row['item'] = $i->fetch() ?: null;
-                    if (!$row['item']) continue;
-                } else {
-                    $row['doc_kind'] = null;
-                    $d = $db->prepare('SELECT kind, author_id FROM class_docs WHERE id = :id');
-                    $d->execute([':id' => $id]);
-                    $dd = $d->fetch();
-                    if (!$dd) continue;
-                    $row['doc_kind'] = $dd['kind'];
-                    $row['manual'] = $dd['author_id'] !== null;
-                }
-                $out[] = $row;
+                $out[] = ['kind' => $r['kind'], 'id' => (int)$r['id'], 'title' => $r['title'], 'subject_id' => (int)$r['subject_id'], 'subject' => $names[(int)$r['subject_id']] ?? '?',
+                          'lesson_date' => $r['lesson_date'], 'snippet' => $r['snip']]
+                    + match ($r['kind']) {
+                        'file' => ['file' => ['id' => (int)$r['id'], 'name' => $r['original_name'], 'mime' => $r['mime'], 'size' => $r['size'], 'text_status' => $r['text_status'], 'item_id' => $r['item_id']]],
+                        'item' => ['item' => ['id' => (int)$r['id'], 'kind' => $r['item_kind'], 'title' => $r['item_title'], 'body' => $r['item_body'], 'author' => $r['author']]],
+                        default => ['doc_kind' => $r['doc_kind'], 'manual' => $r['doc_author'] !== null],
+                    };
             }
             jsonResponse(['success' => true, 'results' => $out]);
         }
@@ -887,32 +885,34 @@ try {
             $topic = $hasTopic ? (int)$in['topic_id'] : null;
         }
         $done = 0; $skipped = 0; $subjects = [];
-        $db->exec('BEGIN IMMEDIATE');
-        try {
-            foreach ($ids as $id) {
-                $it = apLoadItem($db, $id);
-                if (!$it || (int)$it['class_id'] !== $classId || (!$may && (int)$it['author_id'] !== $me)) { $skipped++; continue; }
-                $subjects[(int)$it['subject_id']] = true;
-                if ($action === 'delete_items') {
-                    apDeleteFiles($db, $id);
-                    $db->prepare('DELETE FROM class_items WHERE id = :id')->execute([':id' => $id]);
-                } else {
-                    if ($date !== '' && $date !== $it['lesson_date']) {
-                        $db->prepare('UPDATE class_items SET lesson_date = :d, period = NULL, updated_at = :n WHERE id = :id')->execute([':d' => $date, ':n' => time(), ':id' => $id]);
+        foreach (array_chunk($ids, 20) as $some) {   // few at a time: a long write would stop the whole site
+            $db->exec('BEGIN IMMEDIATE');
+            try {
+                foreach ($some as $id) {
+                    $it = apLoadItem($db, $id);
+                    if (!$it || (int)$it['class_id'] !== $classId || (!$may && (int)$it['author_id'] !== $me)) { $skipped++; continue; }
+                    $subjects[(int)$it['subject_id']] = true;
+                    if ($action === 'delete_items') {
+                        apDeleteFiles($db, $id);
+                        $db->prepare('DELETE FROM class_items WHERE id = :id')->execute([':id' => $id]);
+                    } else {
+                        if ($date !== '' && $date !== $it['lesson_date']) {
+                            $db->prepare('UPDATE class_items SET lesson_date = :d, period = NULL, updated_at = :n WHERE id = :id')->execute([':d' => $date, ':n' => time(), ':id' => $id]);
+                        }
+                        if ($topic !== null) {
+                            $t = apTopicOf($db, $classId, (int)$it['subject_id'], $topic);
+                            $db->prepare('UPDATE class_items SET topic_id = :t, topic_manual = :m, updated_at = :n WHERE id = :id')->execute([':t' => $t ?: null, ':m' => $t ? 1 : 0, ':n' => time(), ':id' => $id]);
+                        }
                     }
-                    if ($topic !== null) {
-                        $t = apTopicOf($db, $classId, (int)$it['subject_id'], $topic);
-                        $db->prepare('UPDATE class_items SET topic_id = :t, topic_manual = :m, updated_at = :n WHERE id = :id')->execute([':t' => $t ?: null, ':m' => $t ? 1 : 0, ':n' => time(), ':id' => $id]);
-                    }
+                    $done++;
                 }
-                $done++;
+                $db->exec('COMMIT');
+                apFlushDeletes();
+            } catch (Throwable $e) {
+                $GLOBALS['ap_unlink'] = [];
+                if ($db->inTransaction()) $db->exec('ROLLBACK');
+                throw $e;
             }
-            $db->exec('COMMIT');
-            apFlushDeletes();
-        } catch (Throwable $e) {
-            $GLOBALS['ap_unlink'] = [];
-            if ($db->inTransaction()) $db->exec('ROLLBACK');
-            throw $e;
         }
         if ($action === 'move_items') foreach (array_keys($subjects) as $sid) notesAssignTopics($db, $classId, $sid);
         if ($done) classLog($db, $classId, $me, $action === 'move_items' ? 'Appunti spostati' : 'Appunti eliminati', $done . ' ' . ($date ?? ''));
@@ -941,8 +941,10 @@ try {
         jsonResponse(['success' => true]);
         }
         $f = apItemFields($db, $class, $in);
-        $db->prepare('UPDATE class_items SET subject_id = :s, kind = :k, lesson_date = :d, period = :p, title = :t, body = :b, updated_at = :now
-                      WHERE id = :id')
+        $db->prepare("UPDATE class_items SET subject_id = :s, kind = :k, lesson_date = :d, period = :p, title = :t, body = :b, updated_at = :now,
+                             ai_state = CASE WHEN ai_state = 'auto' AND kind != :k THEN '' ELSE ai_state END,
+                             topic_manual = CASE WHEN subject_id != :s THEN 0 ELSE topic_manual END, topic_id = CASE WHEN subject_id != :s THEN NULL ELSE topic_id END
+                      WHERE id = :id")   // a type chosen by hand is not the AI's to choose any more; a topic belongs to its subject
            ->execute([':s' => $f['subject_id'], ':k' => $f['kind'], ':d' => $f['lesson_date'], ':p' => $f['period'],
                       ':t' => $f['title'], ':b' => $f['body'], ':now' => time(), ':id' => $item['id']]);
         if ($f['topic_given']) $db->prepare('UPDATE class_items SET topic_id = :t, topic_manual = :m WHERE id = :id')->execute([':t' => $f['topic_id'] ?: null, ':m' => $f['topic_id'] ? 1 : 0, ':id' => $item['id']]);
@@ -1248,7 +1250,7 @@ try {
                 $db->prepare('INSERT INTO quiz_answers (user_id, doc_id, q_index, class_id, choice, correct, points, answered_at) VALUES (:u, :d, :q, :c, :ch, :ok, :p, :t)')
                    ->execute([':u' => $me, ':d' => $docId, ':q' => $q, ':c' => $class['id'], ':ch' => $choice, ':ok' => $correct ? 1 : 0, ':p' => $points, ':t' => $now]);
             }
-            $cur = $db->prepare('SELECT box, class_id FROM review_cards WHERE user_id = :u AND doc_id = :d AND q_index = :q');
+            $cur = $db->prepare('SELECT box, class_id, due_date FROM review_cards WHERE user_id = :u AND doc_id = :d AND q_index = :q');
             $cur->execute([':u' => $me, ':d' => $docId, ':q' => $q]);
             $card = $cur->fetch() ?: null;
             [$state] = apLeitner($db, $class, $me, $docId, $q, $card, $question, $correct);

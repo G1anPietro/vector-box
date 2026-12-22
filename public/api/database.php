@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 80;
+const DB_SCHEMA_VERSION = 81;
 
 /**
  * Session bootstrap.
@@ -692,6 +692,30 @@ function migrateV73(PDO $db): void {
         state TEXT NOT NULL,
         updated_at INTEGER NOT NULL
     )");
+}
+
+/**
+ * The search index of the class notes, rebuilt so that a change touches only its own row: the row number says what it is (id * 3 for an item,
+ * + 1 for a file, + 2 for a document) and subject and day are read from the real tables. Before, every change of a note read the whole
+ * index (seconds, with the write lock of the site) and moving a note wrote its text again.
+ */
+function migrateV81(PDO $db): void {
+    foreach (['items', 'files', 'docs'] as $t) foreach (['ai', 'au', 'ad'] as $e) $db->exec("DROP TRIGGER IF EXISTS fts_{$t}_$e");
+    $db->exec('DROP TABLE IF EXISTS notes_fts');
+    $db->exec("CREATE VIRTUAL TABLE notes_fts USING fts5(title, body, class_id UNINDEXED, kind UNINDEXED, tokenize = 'unicode61 remove_diacritics 2')");
+    foreach ([
+        ['items', 'class_items', 0, 'item', 'title', 'body', '1'],
+        ['files', 'class_item_files', 1, 'file', 'original_name', 'text', '1'],
+        ['docs', 'class_docs', 2, 'doc', 'title', 'content', "x.status = 'ok' AND x.kind IN ('lezione', 'completo', 'riassunto', 'preparazione', 'domande')"],
+    ] as [$t, $table, $n, $kind, $title, $body, $if]) {
+        $add = fn(string $row, string $from) => "INSERT INTO notes_fts (rowid, title, body, class_id, kind) SELECT $row.id * 3 + $n, $row.$title, $row.$body, $row.class_id, '$kind' $from
+                 WHERE LENGTH(TRIM(COALESCE($row.$body, ''))) > 0 AND " . str_replace('x.', "$row.", $if);
+        $of = "$title, $body" . ($t === 'docs' ? ', status, kind' : '');
+        $db->exec("CREATE TRIGGER fts_{$t}_ai AFTER INSERT ON $table BEGIN " . $add('new', '') . '; END');
+        $db->exec("CREATE TRIGGER fts_{$t}_au AFTER UPDATE OF $of ON $table BEGIN DELETE FROM notes_fts WHERE rowid = old.id * 3 + $n; " . $add('new', '') . '; END');
+        $db->exec("CREATE TRIGGER fts_{$t}_ad AFTER DELETE ON $table BEGIN DELETE FROM notes_fts WHERE rowid = old.id * 3 + $n; END");
+        $db->exec($add('t', "FROM $table t"));
+    }
 }
 
 function migrateV80(PDO $db): void {
@@ -1676,11 +1700,31 @@ function runMigrations(PDO $db): void {
         if ($current < 80) {
             migrateV80($db);
         }
+        if ($current < 81) {
+            migrateV81($db);
+        }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');
     } catch (Throwable $e) {
         try { $db->exec('ROLLBACK'); } catch (Throwable $ignored) { /* no active transaction */ }
         throw $e;
+    }
+}
+
+/**
+ * fetch() and fetchColumn() read ONE row and end the read (for more rows: fetchAll() or foreach). A read left open keeps the connection on
+ * an old picture of the database, and the next write fails at once with "database is locked" if anybody else wrote in the meantime.
+ */
+class OneRowStatement extends PDOStatement {
+    public function fetch(int $mode = PDO::FETCH_DEFAULT, int $cursorOrientation = PDO::FETCH_ORI_NEXT, int $cursorOffset = 0): mixed {
+        $row = parent::fetch($mode, $cursorOrientation, $cursorOffset);
+        $this->closeCursor();
+        return $row;
+    }
+    public function fetchColumn(int $column = 0): mixed {
+        $value = parent::fetchColumn($column);
+        $this->closeCursor();
+        return $value;
     }
 }
 
@@ -1701,6 +1745,7 @@ function getDbConnection(bool $dedicated = false) {
     $db = new PDO('sqlite:' . $dataDir . '/vector_uplink.sqlite');
     $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+    $db->setAttribute(PDO::ATTR_STATEMENT_CLASS, [OneRowStatement::class]);
 
     $db->exec("PRAGMA busy_timeout = 5000;");
     $db->exec("PRAGMA journal_mode = WAL;");
