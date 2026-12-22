@@ -21,7 +21,8 @@ VBI18N.add('en', {
     ad_confirm: 'Delete your account and your data for good? This cannot be undone.', ad_deleting: 'Deleting...',
     ad_done: 'Done: your account and data were deleted. Goodbye!', ad_fail: 'Could not delete the account.', ad_net: 'Network error: try again.',
     ch_online: '● {n} online', ch_typing1: '{u} is typing…', ch_typingn: '{u} are typing…', ch_typing_many: 'several people are typing…',
-    ch_delete: 'Delete transmission', ch_send_fail: 'Failed to send message.'
+    ch_delete: 'Delete transmission', ch_send_fail: 'Failed to send message.',
+    rp_title: 'Report to the administrators', rp_sure: 'Report this message to the administrators?', rp_done: 'Reported', rp_fail: 'Report not sent: try again later.'
 });
 VBI18N.add('it', {
     error: 'ERRORE', failed: 'Non riuscito', loading: 'Caricamento...', today: 'Oggi', warning: 'ATTENZIONE', uplink_error: 'Errore di collegamento.',
@@ -44,7 +45,8 @@ VBI18N.add('it', {
     ad_confirm: 'Eliminare per sempre il tuo account e i tuoi dati? Non si può annullare.', ad_deleting: 'Eliminazione...',
     ad_done: 'Fatto: account e dati eliminati. Ciao!', ad_fail: 'Non sono riuscito a eliminare l\'account.', ad_net: 'Errore di rete: riprova.',
     ch_online: '● {n} online', ch_typing1: '{u} sta scrivendo…', ch_typingn: '{u} stanno scrivendo…', ch_typing_many: 'più persone stanno scrivendo…',
-    ch_delete: 'Elimina messaggio', ch_send_fail: 'Invio non riuscito.'
+    ch_delete: 'Elimina messaggio', ch_send_fail: 'Invio non riuscito.',
+    rp_title: 'Segnala agli amministratori', rp_sure: 'Segnalare questo messaggio agli amministratori?', rp_done: 'Segnalato', rp_fail: 'Segnalazione non inviata: riprova più tardi.'
 });
 
 // the admin pages: e-mail box (mail.js) and people panel (admin_users.js)
@@ -80,3 +82,20 @@ VBI18N.add('it', {
     au_f_off: 'Salvato in coda: l\'invio è SPENTO (MAIL_DRIVER).', au_f_sent: 'Inviato.', au_f_queued: 'In coda.', au_unconf_note: 'L\'indirizzo non è ancora confermato: non si può inviare nulla.',
     au_noaddr: 'Questa persona non ha indicato un indirizzo e-mail.', au_hist: 'Ultime e-mail a questa persona'
 });
+
+/** The "[!]" next to a message somebody else wrote (chat, guestbook): asks, then tells the administrators (api/report.php). */
+window.vbReportButton = (kind, id) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chat-del-btn chat-report-btn'; b.textContent = '[!]';
+    b.title = VBLang.t('rp_title'); b.setAttribute('aria-label', b.title);
+    b.addEventListener('click', async () => {
+        if (!confirm(VBLang.t('rp_sure'))) return;
+        b.disabled = true;
+        try {
+            const r = await fetch('api/report.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ kind, id }) });
+            if (!(await r.json()).success) throw new Error('refused');
+            b.textContent = '[✓]'; b.title = VBLang.t('rp_done'); b.setAttribute('aria-label', b.title);
+        } catch (e) { b.disabled = false; alert(VBLang.t('rp_fail')); }
+    });
+    return b;
+};

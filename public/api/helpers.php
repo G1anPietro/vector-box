@@ -619,9 +619,47 @@ function sendPageSecurityHeaders(): void {
 
 sendBaseSecurityHeaders();
 
-/** Ban / timeout check for logged-in accounts. Returns a user-facing reason, or null if allowed. */
+const GUEST_BAN_MINUTES = 720;   // 12 hours: a school or an office shares one address, so a guest is never blocked for longer
+
+/** The connection a guest writes from: the IPv4 address, or the /64 of an IPv6 one (a phone changes the rest by itself). */
+function guestNet(string $ip): string {
+    $bin = @inet_pton($ip);
+    return $bin !== false && strlen($bin) === 16 ? bin2hex(substr($bin, 0, 8)) : $ip;
+}
+
+/**
+ * Blocks (minutes > 0) or unblocks (0) a guest from writing, found by the connection of their last chat message or guestbook entry.
+ * Called for a banned account too, so that signing out is not a way around. People with an account on the same connection
+ * are not touched. False = no such guest (or the address was already deleted).
+ */
+function guestBan(PDO $db, string $username, int $minutes): bool {
+    if ($minutes <= 0) {
+        $st = $db->prepare('DELETE FROM guest_bans WHERE username = :u');
+        $st->execute([':u' => $username]);
+        return $st->rowCount() > 0;
+    }
+    $st = $db->prepare("SELECT sender_ip FROM (SELECT sender_ip, created_at FROM transmissions WHERE username = :u
+        UNION ALL SELECT sender_ip, created_at FROM guestbook WHERE username = :u) WHERE sender_ip != '' ORDER BY created_at DESC LIMIT 1");
+    $st->execute([':u' => $username]);
+    $ip = (string)$st->fetchColumn();
+    if ($ip === '') return false;
+    $db->prepare('INSERT INTO guest_bans (net, username, until) VALUES (:n, :u, :t) ON CONFLICT(net) DO UPDATE SET username = :u, until = :t')
+        ->execute([':n' => guestNet($ip), ':u' => $username, ':t' => time() + 60 * min($minutes, GUEST_BAN_MINUTES)]);
+    return true;
+}
+
+function isGuestName(string $username): bool {
+    return (bool)preg_match('/^guest_[0-9a-f]{8}$/', $username);
+}
+
+/** Ban / timeout check: accounts by account, guests by connection. Returns a user-facing reason, or null if allowed. */
 function accountRestriction(PDO $db, ?int $userId): ?string {
-    if (!$userId) return null;
+    if (!$userId) {
+        $stmt = $db->prepare('SELECT until FROM guest_bans WHERE net = :n AND until > :now');
+        $stmt->execute([':n' => guestNet(getClientIp()), ':now' => time()]);
+        $until = (int)$stmt->fetchColumn();
+        return $until ? 'ACCESS RESTRICTED: Guests on this connection cannot write for ' . (int)ceil(($until - time()) / 60) . ' more minute(s)' : null;
+    }
     $stmt = $db->prepare("SELECT is_banned, banned_until FROM accounts WHERE id = :id");
     $stmt->execute([':id' => $userId]);
     $acc = $stmt->fetch();

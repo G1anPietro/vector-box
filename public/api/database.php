@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 79;
+const DB_SCHEMA_VERSION = 80;
 
 /**
  * Session bootstrap.
@@ -692,6 +692,18 @@ function migrateV73(PDO $db): void {
         state TEXT NOT NULL,
         updated_at INTEGER NOT NULL
     )");
+}
+
+function migrateV80(PDO $db): void {
+    // guests blocked from writing for some hours: by connection (IPv4 address or IPv6 /64), because a guest gets a new name with a new session
+    $db->exec("CREATE TABLE IF NOT EXISTS guest_bans (
+        net TEXT PRIMARY KEY,
+        username TEXT NOT NULL,
+        until INTEGER NOT NULL
+    )");
+    // reported to the administrators (api/report.php); who reported is not stored
+    addColumnIfMissing($db, 'transmissions', 'reported_at', 'INTEGER');
+    addColumnIfMissing($db, 'guestbook', 'reported_at', 'INTEGER');
 }
 
 function migrateV79(PDO $db): void {
@@ -1660,6 +1672,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 79) {
             migrateV79($db);
+        }
+        if ($current < 80) {
+            migrateV80($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

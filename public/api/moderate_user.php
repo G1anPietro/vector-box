@@ -22,16 +22,23 @@ if (empty($targetUsername) || !in_array($action, ['ban', 'timeout', 'unban'])) {
 try {
     $db = getDbConnection();
 
-    if ($action === 'ban') {
+    if (isGuestName($targetUsername)) {
+        if (!guestBan($db, $targetUsername, $action === 'unban' ? 0 : ($action === 'ban' ? GUEST_BAN_MINUTES : $minutes))) {
+            jsonResponse(['success' => false, 'error' => 'Guest not found']);
+        }
+    } elseif ($action === 'ban') {
         $stmt = $db->prepare("UPDATE accounts SET is_banned = 1, banned_until = NULL WHERE username = :u AND is_admin = 0");
         $stmt->execute([':u' => $targetUsername]);
+        if ($stmt->rowCount()) guestBan($db, $targetUsername, GUEST_BAN_MINUTES);
     } elseif ($action === 'timeout') {
         $until = date('Y-m-d H:i:s', strtotime("+{$minutes} minutes"));
         $stmt = $db->prepare("UPDATE accounts SET banned_until = :until WHERE username = :u AND is_admin = 0");
         $stmt->execute([':until' => $until, ':u' => $targetUsername]);
+        if ($stmt->rowCount()) guestBan($db, $targetUsername, $minutes);
     } elseif ($action === 'unban') {
         $stmt = $db->prepare("UPDATE accounts SET is_banned = 0, banned_until = NULL WHERE username = :u");
         $stmt->execute([':u' => $targetUsername]);
+        guestBan($db, $targetUsername, 0);
     }
 
     echo json_encode(['success' => true, 'username' => $targetUsername, 'action' => $action]);

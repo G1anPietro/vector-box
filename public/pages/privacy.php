@@ -4,6 +4,7 @@
 require_once __DIR__ . '/../includes/head.php';
 require_once __DIR__ . '/../api/retention.php';
 require_once __DIR__ . '/../includes/ads.php';
+require_once __DIR__ . '/../includes/termini.php';
 
 $lang = pageLang();
 $it = $lang === 'it';
@@ -51,6 +52,7 @@ $updated = '2026-12-22';
                 <em>Quanto:</em> finché non cancelli l’account (puoi farlo da solo dalla pagina Account).</li>
             <li><strong>Chat, messaggi privati, libro degli ospiti e scatola delle idee:</strong> il testo che scrivi, il tuo nome utente e, per sicurezza, l’indirizzo IP. Un’idea che un amministratore sta valutando è mostrata alle altre persone con un account senza il tuo nome, e se l’amministratore la mette nella bacheca delle novità il suo testo è mostrato lì a tutti, sempre senza il tuo nome, e i tuoi voti alle idee sono salvati con il tuo account.
                 <em>Base:</em> esecuzione del servizio; l’IP per il legittimo interesse alla sicurezza (art. 6.1.f).
+                Se segnali un messaggio agli amministratori non salviamo chi l’ha segnalato; se un ospite viene bloccato, l’indirizzo della sua connessione resta nell’elenco dei blocchi al massimo 12 ore, più il tempo della pulizia automatica.
                 <em>Quanto:</em> l’indirizzo IP <?= retentionDays('IP') ?> giorni; i messaggi pubblici, il libro degli ospiti e le idee <?= retentionDays('CHAT') ?> giorni; i messaggi privati <?= retentionDays('DM') ?> giorni; poi si cancellano da soli. Se cancelli l’account spariscono subito.</li>
             <li><strong>Indirizzo IP e registri tecnici:</strong> tentativi di accesso, limiti di velocità, errori del server.
                 <em>Scopo:</em> sicurezza e blocco degli abusi. <em>Base:</em> legittimo interesse (art. 6.1.f).
@@ -142,6 +144,7 @@ $updated = '2026-12-22';
                 <em>How long:</em> until you delete the account (you can do it yourself from the Account page).</li>
             <li><strong>Chat, private messages, guestbook and ideas box:</strong> the text you write, your username and, for security, your IP address. An idea that an administrator is considering is shown to the other logged-in people without your name, and if the administrator puts it on the public news board its text is shown there to everybody, still without your name, and your votes on ideas are stored with your account.
                 <em>Basis:</em> the service; the IP, a legitimate interest in security (art. 6.1.f).
+                If you report a message to the administrators we do not store who reported it; if a guest is blocked, the address of their connection stays in the block list for 12 hours at most, plus the time of the automatic clean-up.
                 <em>How long:</em> the IP address <?= retentionDays('IP') ?> days; public messages, the guestbook and the ideas <?= retentionDays('CHAT') ?> days; private messages <?= retentionDays('DM') ?> days; then they are deleted automatically. If you delete the account they go at once.</li>
             <li><strong>IP address and technical logs:</strong> login attempts, rate limits, server errors.
                 <em>Purpose:</em> security and stopping abuse. <em>Basis:</em> legitimate interest (art. 6.1.f).
@@ -220,6 +223,7 @@ $updated = '2026-12-22';
         <a href="giochi.php"><?= $it ? 'Giochi' : 'Games' ?></a>
         <a href="ads.php"><?= $it ? 'Supporta vector-box' : 'Support vector-box' ?></a>
         <a href="sicurezza.php"><?= $it ? 'Sicurezza' : 'Security' ?></a>
+        <?= termsLink('', $lang) ?>
         <?= adsCookieLink($lang) ?>
         <a href="../index.php"><?= $it ? 'Torna al sito' : 'Back to the site' ?></a>
     </footer>

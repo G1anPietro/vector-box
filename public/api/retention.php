@@ -41,6 +41,7 @@ function runRetention(PDO $db): array {
     $run('visitors', 'DELETE FROM visitors WHERE last_seen < :t', [':t' => $day(retentionDays('VISITS'))]);
     $run('chat_ip', "UPDATE transmissions SET sender_ip = '' WHERE sender_ip != '' AND created_at < :d", [':d' => $date(retentionDays('IP'))]);
     $run('guestbook_ip', "UPDATE guestbook SET sender_ip = '' WHERE sender_ip != '' AND created_at < :d", [':d' => $date(retentionDays('IP'))]);
+    $run('guest_bans', 'DELETE FROM guest_bans WHERE until < :t', [':t' => $now]);
     $run('chat', 'DELETE FROM transmissions WHERE created_at < :d', [':d' => $date(retentionDays('CHAT'))]);
     $run('guestbook', 'DELETE FROM guestbook WHERE created_at < :d', [':d' => $date(retentionDays('CHAT'))]);
     $run('admin_log', 'DELETE FROM admin_log WHERE created_at < :t', [':t' => $day(retentionDays('ADMINLOG'))]);

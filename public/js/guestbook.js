@@ -78,7 +78,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     } catch (err) {}
                 });
                 row.appendChild(del);
-            }
+            } else if (e.username !== (window.SESSION_STATE || {}).username) row.appendChild(window.vbReportButton('guestbook', e.id));
             row.appendChild(meta);
             row.appendChild(who);
             row.appendChild(msg);

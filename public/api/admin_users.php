@@ -119,6 +119,7 @@ try {
             $mins = max(1, min((int)($in['minutes'] ?? 10), 525600));
             $db->prepare('UPDATE accounts SET banned_until = :u WHERE id = :id')->execute([':u' => date('Y-m-d H:i:s', time() + $mins * 60), ':id' => $id]);
         } else $db->prepare('UPDATE accounts SET is_banned = 0, banned_until = NULL WHERE id = :id')->execute([':id' => $id]);
+        guestBan($db, (string)$a['username'], $action === 'unban' ? 0 : ($action === 'ban' ? GUEST_BAN_MINUTES : $mins));
         jsonResponse(['success' => true]);
     }
 

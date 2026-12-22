@@ -54,28 +54,8 @@ try {
 
     $db = getDbConnection();
 
-    if ($userId) {
-        $stmt = $db->prepare("SELECT is_banned, banned_until FROM accounts WHERE id = :id");
-        $stmt->execute([':id' => $userId]);
-        $account = $stmt->fetch();
-
-        if ($account) {
-            if ((int)$account['is_banned'] === 1) {
-                http_response_code(403);
-                echo json_encode(['success' => false, 'error' => 'ACCESS DENIED: Account permanently banned']);
-                exit();
-            }
-
-            if (!empty($account['banned_until'])) {
-                $bannedUntilTime = strtotime($account['banned_until']);
-                if ($bannedUntilTime > time()) {
-                    $timeLeft = ceil(($bannedUntilTime - time()) / 60);
-                    http_response_code(403);
-                    echo json_encode(['success' => false, 'error' => "ACCESS RESTRICTED: Timed out for {$timeLeft} more minute(s)"]);
-                    exit();
-                }
-            }
-        }
+    if ($reason = accountRestriction($db, $userId ? (int)$userId : null)) {
+        jsonResponse(['success' => false, 'error' => $reason], 403);
     }
 
     // Intercetta i comandi di moderazione e permessi riservati agli admin
@@ -94,6 +74,14 @@ try {
             if (empty($targetUser)) {
                 echo json_encode(['success' => false, 'error' => "USAGE: {$cmd} <username>"]);
                 exit();
+            }
+
+            if (isGuestName($targetUser) && in_array($cmd, ['/ban', '/timeout', '/unban'], true)) {
+                $minutes = min(GUEST_BAN_MINUTES, $cmd === '/unban' ? 0 : ($cmd === '/ban' ? GUEST_BAN_MINUTES : max(1, (int)($parts[2] ?? 10))));
+                if (!guestBan($db, $targetUser, $minutes)) {
+                    jsonResponse(['success' => false, 'error' => "Guest '{$targetUser}' not found"]);
+                }
+                jsonResponse(['success' => true, 'notice' => 'COMMAND SUCCESS: ' . ($minutes ? "Guests on the connection of '{$targetUser}' cannot write for {$minutes} minute(s)" : "Guest '{$targetUser}' unblocked")]);
             }
 
             if ($cmd === '/grantbook') {
@@ -127,6 +115,7 @@ try {
                 if ($stmt->rowCount() === 0) {
                     echo json_encode(['success' => false, 'error' => "User '{$targetUser}' not found or is an admin"]);
                 } else {
+                    guestBan($db, $targetUser, GUEST_BAN_MINUTES);
                     jsonResponse(['success' => true, 'notice' => "COMMAND SUCCESS: User '{$targetUser}' permanently banned"]);
                 }
                 exit();
@@ -144,6 +133,7 @@ try {
                 if ($stmt->rowCount() === 0) {
                     echo json_encode(['success' => false, 'error' => "User '{$targetUser}' not found or is an admin"]);
                 } else {
+                    guestBan($db, $targetUser, $minutes);
                     jsonResponse(['success' => true, 'notice' => "COMMAND SUCCESS: User '{$targetUser}' timed out for {$minutes} minute(s)"]);
                 }
                 exit();
@@ -156,6 +146,7 @@ try {
                 if ($stmt->rowCount() === 0) {
                     echo json_encode(['success' => false, 'error' => "User '{$targetUser}' not found"]);
                 } else {
+                    guestBan($db, $targetUser, 0);
                     jsonResponse(['success' => true, 'notice' => "COMMAND SUCCESS: User '{$targetUser}' unbanned"]);
                 }
                 exit();

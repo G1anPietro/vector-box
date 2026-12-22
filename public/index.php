@@ -26,6 +26,7 @@ if (!in_array($reqPath, ['/', '/index.php', null, false, ''], true)) {
 }
 require_once __DIR__ . '/includes/head.php';
 require_once __DIR__ . '/includes/articoli.php';
+require_once __DIR__ . '/includes/termini.php';
 require_once __DIR__ . '/api/database.php';
 require_once __DIR__ . '/includes/home-access.php';
 
@@ -207,6 +208,7 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — giochi, appunti di classe e 
 
     <footer class="foot">
         <a href="pages/privacy.php">Privacy</a>
+        <?= termsLink('pages/', $lang) ?>
         <a href="pages/come-funziona.php"><?= $lang === 'it' ? 'Come funziona' : 'How it works' ?></a>
         <a href="pages/chi-siamo.php"><?= $lang === 'it' ? 'Chi siamo' : 'About' ?></a>
         <a href="pages/contatti.php"><?= $lang === 'it' ? 'Contatti' : 'Contact' ?></a>

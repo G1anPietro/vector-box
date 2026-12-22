@@ -42,7 +42,7 @@ data/                   (non in git, FUORI da public/) database SQLite, sessioni
 | Fondamenta | `helpers.php`, `database.php`, `rate_limiter.php`, `debug_logger.php` | incluse da quasi tutto |
 | Controllo e attacchi | `health.php`, `attacks.php` (+ `bin/attacks-collect.php`) | `health.php`: pubblico, per il monitor esterno (200/503, nessun dettaglio). `attacks.php`: riepilogo attacchi, velocità (`speed`), digest giornaliero (`data/digest.state`) |
 | Sessione e account | `login.php`, `logout.php`, `check_session.php`, `save_theme.php`, `account_data.php` (+ `account_data_lib.php`), `get_user_profile.php`, `sessions.php` (+ `sessions_lib.php`), `passkeys.php` (+ `webauthn_lib.php`), `totp.php` (+ `totp_lib.php`), `password_reset_lib.php`, `lang.php` | `totp.php` solo per l'admin |
-| Chat | `get_feed.php`, `uplink_send.php`, `uplink_stream.php`, `rooms.php`, `delete_message.php`, `chat_typing.php`, `dm.php`, `guestbook.php`, `command.php` | stanze nascoste: vedi sezione 3 |
+| Chat | `get_feed.php`, `uplink_send.php`, `uplink_stream.php`, `rooms.php`, `delete_message.php`, `chat_typing.php`, `dm.php`, `guestbook.php`, `report.php`, `command.php` | stanze nascoste: vedi sezione 3 |
 | Biblioteca | `books.php` (+ `books_lib.php`), `bookmarks.php`, `highlights.php`, `progress.php`, `reading_stats.php`, `book_tags.php`, `book_convert.php`, `cover_lib.php`, `epub_meta.php`, `moderate_book_access.php` | |
 | Giochi con server | `poker.php` (+ `poker_stats.php`, `poker_leaderboard.php`), `spia.php` + `spia_lib.php` e un `<gioco>_lib.php` per ogni gioco da festa (`lupus_lib.php`, `botola_lib.php`, `codenames_lib.php`, `catena_lib.php` per Wikisprint con gli amici, ...), `botola_solo.php`, `bandiere_solo.php`, `inventato_solo.php` | tutti i giochi da festa usano le stanze di `spia.php`; i `_solo` servono le modalità senza stanza |
 | Giochi da soli e record | `records.php` (+ `records_lib.php`), `game_scores.php` (+ `game_scores_lib.php`), `parola.php`, `subnet.php` (+ `subnet_lib.php`), `vuln.php` | record sull'account, classifiche Top 10, serie della Parola del giorno |
@@ -169,7 +169,7 @@ Modello: Tris. Copia i suoi file e cambia il nome (qui `nuovo`).
    pagina, solo `<script src="../js/nuovo.js?v=1" defer>`.
 3. `public/css/nuovo.css`: solo quello che è del gioco; barra, bottoni e messaggi sono già in `public/css/arcade.css`.
 4. `public/assets/nuovo/icon.svg`: l'icona.
-5. `public/pages/giochi.php`: una voce in `$GAMES` (`'group' => 'solo'`, `href`, `icon`, testi IT/EN).
+5. `public/includes/giochi-elenco.php`: una voce (da qui vengono anche titolo e descrizione italiani per Google, `pages/pagina-it.php`) (`'group' => 'solo'`, `href`, `icon`, testi IT/EN).
 6. `public/sitemap.php`: una riga `['/pages/nuovo.html', 'monthly', '0.7']`.
 7. Test: in `tests/arcade2.test.js` (o un file nuovo uguale) carica le regole con `require` e provale; aggiungi il nome
    all'elenco del test "the three pages are served..." che controlla pagina, file, lista dei giochi e sitemap.

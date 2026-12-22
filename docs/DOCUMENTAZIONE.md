@@ -510,6 +510,7 @@ a ogni `fetch` verso il sito (il token arriva da `check_session.php`).
 | `poker.php` | utenti | GET `?action=state`; POST `?action=` `create_room` (`private=1` dà un codice casuale), `join`, `leave`, `deal`, `play`; GET `?action=rooms` (elenco pubblico) |
 | `poker_leaderboard.php` | tutti | classifica (`top`, e `me` se hai fatto l'accesso) |
 | `guestbook.php` | tutti / admin | GET: ultime frasi; POST `{action:"sign", message}` · admin `{action:"delete", id}` |
+| `report.php` | tutti | POST `{kind:"chat"|"guestbook", id}`: segnala un messaggio agli admin (notifica); chi segnala non viene salvato |
 | `visit.php` | tutti | GET `?p=/pages/…` → 204 (registro visite delle pagine statiche) |
 
 ### Appunti di classe (registrati)
@@ -537,7 +538,7 @@ Tipi di materiale (`kind`): `appunti`, `slide`, `libro`, `domande`, `prova`, `al
 
 | Endpoint | Chi | Cosa fa |
 |---|---|---|
-| `moderate_user.php` | admin | POST `{action:"ban"|"timeout"|"unban", username, minutes}` |
+| `moderate_user.php` | admin | POST `{action:"ban"|"timeout"|"unban", username, minutes}`; un ospite (`guest_…`) si blocca per connessione, al massimo 12 ore |
 | `admin_users.php` | admin | Pannello delle persone (`pages/admin_users.php`). GET `?action=list&q=&filter=all\|admins\|banned\|email\|news\|supporters\|nobooks&page=` (50 per pagina), `?action=user&id=`. POST `set_flag {user_id, flag, value}` (`can_read_books`, `can_upload_books`, `can_view_resume`, `can_use_mail`, `ads_free`), `ban` / `unban` / `timeout {user_id, minutes}` (mai su un admin), `badge {user_id, value}`, `send_mail {user_id, subject, body}` (un messaggio, solo a un indirizzo confermato) |
 | `mail.php` | admin | Newsletter (`pages/newsletter.php`). GET `status`, `list&folder=draft\|sent\|queue`, `get&id=`. POST `save_draft {id?, subject, body, audience: optin\|supporters}`, `delete`, `send_test` (solo al proprio indirizzo confermato), `send` (una riga in coda per chi ha confermato l'indirizzo e chiesto le novità), `process` (manda subito ciò che aspetta) |
 | `webmail.php` | admin o chi ha `can_use_mail` | Posta personale (`pages/mail.php`). GET `boot`, `list&folder=inbox\|starred\|sent\|draft\|trash&q=`, `get&id=` (segna letto), admin: `addresses`. POST `send {from_id, to, cc?, bcc?, subject, body, draft_id?}` (indirizzi del sito: consegna subito; altri: solo l'admin, riga `user` nella coda con il proprio indirizzo come mittente, max 10 destinatari fra A, Cc e Ccn, 40 al giorno verso fuori; gli altri account hanno 403), `save_draft`, `star`/`read {ids, value}`, `trash`/`restore`/`delete {ids}` (delete solo dal cestino), `empty_trash`, `set_signature {id, signature}`, `label {ids, value}`, `list&folder=all|label:<nome>`, `file&preview=1`, admin: `create_address {local, username}` (dà anche il permesso), `delete_address {id}` |

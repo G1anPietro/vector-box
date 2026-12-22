@@ -217,6 +217,11 @@ document.addEventListener("DOMContentLoaded", () => {
             prefixContainer.appendChild(delBtn);
         }
 
+        // Everybody else can tell the administrators (not for one's own messages)
+        if (!window.SESSION_STATE.isAdmin && data.id && !isError && data.username !== window.SESSION_STATE.username) {
+            prefixContainer.appendChild(window.vbReportButton('chat', data.id));
+        }
+
         const timeSpan = document.createElement('span');
         timeSpan.className = 'chat-time-tag';
         timeSpan.textContent = `[${data.created_at || 'LOGGED'}]`;
