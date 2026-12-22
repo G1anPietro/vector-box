@@ -24,7 +24,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let hasMore = false;
     let loadingOlder = false;
     let topEl = null;     // sentinel at the top of #dm-thread: "loading..." / "start of the conversation"
-    let lastId = 0;       // newest message id seen
+    let lastId = 0;       // the poll's cursor: set by the first list of conversations, then moved ONLY by poll() (a message of the other person may sit just before mine)
+    let seeded = false;
     let pollTimer = null;
     let searchTimer = null;
 
@@ -52,6 +53,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderConvs(list) {
         convsEl.replaceChildren();
+        if (!seeded) for (const c of list) lastId = Math.max(lastId, c.last.id);
+        seeded = true;
         if (!list.length) {
             convsEl.appendChild(el('p', 'term-muted', VBLang.t('dm_none')));
             return;
@@ -63,7 +66,6 @@ document.addEventListener('DOMContentLoaded', () => {
             b.appendChild(el('span', 'dm-preview', (c.last.mine ? 'you: ' : '') + c.last.body.replace(/\s+/g, ' ')));
             b.addEventListener('click', () => openThread(c.user));
             convsEl.appendChild(b);
-            lastId = Math.max(lastId, c.last.id);
         }
     }
 
@@ -79,8 +81,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function addMessage(m) {
-        threadEl.appendChild(messageEl(m));
-        lastId = Math.max(lastId, m.id);
+        const later = [...threadEl.querySelectorAll('.dm-msg')].find((x) => +x.dataset.id > m.id);   // written before one I already see
+        threadEl.insertBefore(messageEl(m), later || null);
     }
 
     const knownIds = () => new Set([...threadEl.querySelectorAll('.dm-msg')].map((x) => +x.dataset.id));
@@ -178,12 +180,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (r.messages.length) {
                     const forThread = r.messages.filter((m) => current && (m.from === current.id || m.to === current.id));
                     const known = knownIds();
-                    forThread.filter((m) => !known.has(m.id)).forEach(addMessage);
+                    const fresh = forThread.filter((m) => !known.has(m.id));   // my own come back too
+                    fresh.forEach(addMessage);
                     r.messages.forEach((m) => { lastId = Math.max(lastId, m.id); });
-                    if (forThread.length) {
+                    if (fresh.length) {
                         threadEl.scrollTop = threadEl.scrollHeight;
                         // mark what we just saw as read
-                        if (forThread.some((m) => !m.mine)) api(`?action=thread&with=${current.id}`).catch(() => {});
+                        if (fresh.some((m) => !m.mine)) api(`?action=thread&with=${current.id}`).catch(() => {});
                     }
                     loadConvs();
                 }

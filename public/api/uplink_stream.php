@@ -49,8 +49,11 @@ if (isset($_SERVER['HTTP_LAST_EVENT_ID']) && ctype_digit((string)$_SERVER['HTTP_
     $lastId = (int)$_GET['last_id'];
 }
 
+$hiddenFilter = $isAdmin ? '' : ' AND room_id NOT IN (SELECT id FROM rooms WHERE is_hidden = 1)';
+$deleted = [];
 try {
-    $maxId = (int)$db->query("SELECT COALESCE(MAX(id), 0) FROM transmissions")->fetchColumn();
+    $maxId = (int)$db->query("SELECT COALESCE(MAX(id), 0) FROM transmissions WHERE 1$hiddenFilter")->fetchColumn();   // not even the activity of a hidden room shows
+    $deleted = $db->query('SELECT id, room_id FROM transmissions WHERE is_deleted = 1 AND id > ' . ($maxId - 200) . $hiddenFilter)->fetchAll();
 } catch (Throwable $e) {
     $maxId = 0;
 }
@@ -63,9 +66,10 @@ if ($lastId <= 0 || $lastId > $maxId) {
 echo "retry: 1500\n";
 // Tell the client where we are, so its first reconnect has a Last-Event-ID too
 echo "id: {$lastId}\nevent: ready\ndata: {}\n\n";
+// What an administrator removed lately: said again at every cycle (no id: it is not a resume point), so it leaves every screen within 20 s
+foreach ($deleted as $d) echo "event: delete\ndata: " . json_encode(['id' => (int)$d['id'], 'room_id' => $d['room_id'] ?: 'general']) . "\n\n";
 @flush();
 
-$hiddenFilter = $isAdmin ? '' : ' AND room_id NOT IN (SELECT id FROM rooms WHERE is_hidden = 1)';
 $stmt = $db->prepare("SELECT id, room_id, username, message, created_at
                       FROM transmissions
                       WHERE id > :last_id AND (is_deleted = 0 OR is_deleted IS NULL)" . $hiddenFilter . "

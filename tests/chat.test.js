@@ -94,6 +94,14 @@ test('delete: admin only, with CSRF', async () => {
     assert.equal((await admin.post('/api/delete_message.php', { id })).json.success, true);
     const feed = await user.get('/api/get_feed.php?room_id=general&limit=50');
     assert.ok(!feed.json.messages.some((m) => m.id === id));
+    // who has the chat open is told by the stream; about a hidden room only the admin is, and its activity does not show in the first id either
+    await admin.send('admin', 'hidden-gone');
+    const hidden = (await admin.get('/api/get_feed.php?room_id=admin&limit=1')).json.messages[0].id;
+    await admin.post('/api/delete_message.php', { id: hidden });
+    const gone = async (c) => { const s = await c.stream('/api/uplink_stream.php'); return [s.events.filter((e) => e.event === 'delete').map((e) => e.json.id), Number(s.events.find((e) => e.event === 'ready').id)]; };
+    const [forUser, ready] = await gone(user), [forAdmin] = await gone(admin);
+    assert.ok(forUser.includes(id) && !forUser.includes(hidden) && ready < hidden);
+    assert.ok(forAdmin.includes(id) && forAdmin.includes(hidden));
 });
 
 test('moderation commands: admin gets a success notice, users are refused', async () => {
