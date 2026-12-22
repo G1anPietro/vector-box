@@ -306,17 +306,55 @@ function secureShuffle(array &$items): void {
     }
 }
 
-/** Read-only check, so plain state polling doesn't need the write lock. */
-function botTurnPending($db, $tableId): bool {
+// A person whose page has not asked for the table for this long (seconds): folded when it is their turn, then taken off the table.
+// A hidden tab does not ask, so a quick look at another page must fit in the first one.
+const POKER_AWAY_FOLD = 90;
+const POKER_AWAY_LEAVE = 300;
+
+/** A person gets up. In the middle of a hand the pot goes on (or to the last one left); with no people left the table is cleared. */
+function pokerLeave(PDO $db, string $tid, array $player): void {
+    $db->prepare("DELETE FROM poker_players WHERE id = :id")->execute([':id' => $player['id']]);
+    $table = $db->prepare("SELECT * FROM poker_tables WHERE id = :id");
+    $table->execute([':id' => $tid]);
+    $t = $table->fetch();
+    if (!in_array($t['game_stage'], ['waiting', 'showdown'], true)) {
+        $live = $db->prepare("SELECT COUNT(*) FROM poker_players WHERE table_id = :tid AND is_folded = 0");
+        $live->execute([':tid' => $tid]);
+        // next player, or the next street if everyone else had already acted
+        if ((int)$t['current_turn_seat'] === (int)$player['seat'] || (int)$live->fetchColumn() <= 1) pokerProgress($db, $tid, (int)$player['seat']);
+    }
+    $humans = $db->prepare("SELECT COUNT(*) FROM poker_players WHERE table_id = :tid AND is_bot = 0");
+    $humans->execute([':tid' => $tid]);
+    if ((int)$humans->fetchColumn() === 0) {
+        $db->prepare("DELETE FROM poker_players WHERE table_id = :tid")->execute([':tid' => $tid]);
+        $db->prepare("UPDATE poker_tables SET pot = 0, current_bet = 0, community_cards = '[]', game_stage = 'waiting', last_winner_msg = '' WHERE id = :tid")->execute([':tid' => $tid]);
+    } else {
+        $table->execute([':id' => $tid]);
+        rebalanceBots($db, $table->fetch());   // the seat that opened up goes back to a bot, between hands
+    }
+}
+
+/** Takes off the table who went away without pressing Leave (tab closed, phone off). Call inside the poker transaction. */
+function pokerDropAway(PDO $db, string $tid): void {
+    $q = $db->prepare("SELECT id, seat FROM poker_players WHERE table_id = :t AND last_seen < CAST(:x AS INTEGER)");
+    $q->execute([':t' => $tid, ':x' => time() - POKER_AWAY_LEAVE]);
+    foreach ($q->fetchAll() as $p) pokerLeave($db, $tid, $p);
+}
+
+/** Read-only check, so plain state polling doesn't need the write lock: a bot has to play, or somebody went away. */
+function tableWorkPending($db, $tableId): bool {
+    $stmt = $db->prepare("SELECT 1 FROM poker_players WHERE table_id = :t AND last_seen < CAST(:x AS INTEGER)");
+    $stmt->execute([':t' => $tableId, ':x' => time() - POKER_AWAY_LEAVE]);
+    if ($stmt->fetchColumn()) return true;
     $stmt = $db->prepare("SELECT game_stage, current_turn_seat FROM poker_tables WHERE id = :id");
     $stmt->execute([':id' => $tableId]);
     $table = $stmt->fetch();
     if (!$table || in_array($table['game_stage'], ['waiting', 'showdown'], true)) return false;
 
-    $stmt = $db->prepare("SELECT is_bot, is_folded FROM poker_players WHERE table_id = :tid AND seat = :s");
-    $stmt->execute([':tid' => $tableId, ':s' => $table['current_turn_seat']]);
+    $stmt = $db->prepare("SELECT is_bot, last_seen < CAST(:x AS INTEGER) AS away FROM poker_players WHERE table_id = :tid AND seat = :s AND is_folded = 0");
+    $stmt->execute([':x' => time() - POKER_AWAY_FOLD, ':tid' => $tableId, ':s' => $table['current_turn_seat']]);
     $p = $stmt->fetch();
-    return $p && (int)$p['is_bot'] === 1 && (int)$p['is_folded'] === 0;
+    return !$p || (int)$p['is_bot'] === 1 || (int)$p['away'] === 1;
 }
 
 /**
@@ -345,6 +383,7 @@ function rebalanceBots(PDO $db, array $table): void {
     }
 }
 
+/** Plays the bots; folds a person on the move who went away; moves on from an empty seat (a deleted account). */
 function processBotTurn($db, $tableId) {
     for ($i = 0; $i < 12; $i++) {
         $stmt = $db->prepare("SELECT * FROM poker_tables WHERE id = :id");
@@ -352,10 +391,15 @@ function processBotTurn($db, $tableId) {
         $table = $stmt->fetch();
         if (!$table || in_array($table['game_stage'], ['waiting', 'showdown'], true)) break;
 
-        $stmt = $db->prepare("SELECT * FROM poker_players WHERE table_id = :tid AND seat = :s AND is_bot = 1 AND is_folded = 0");
-        $stmt->execute([':tid' => $tableId, ':s' => $table['current_turn_seat']]);
+        $stmt = $db->prepare("SELECT *, last_seen < CAST(:x AS INTEGER) AS away FROM poker_players WHERE table_id = :tid AND seat = :s AND is_folded = 0");
+        $stmt->execute([':x' => time() - POKER_AWAY_FOLD, ':tid' => $tableId, ':s' => $table['current_turn_seat']]);
         $bot = $stmt->fetch();
-        if (!$bot) break;
+        if (!$bot) { pokerProgress($db, $tableId, (int)$table['current_turn_seat']); continue; }
+        if (!(int)$bot['is_bot']) {
+            if (!(int)$bot['away']) break;
+            pokerAct($db, $tableId, $bot, 'fold', 0);
+            continue;
+        }
 
         $toCall = max(0, min((int)$bot['chips'], (int)$table['current_bet'] - (int)$bot['current_bet']));
         $room = max(0, pokerCap($db, $tableId) - (int)$table['current_bet']);
@@ -410,7 +454,7 @@ try {
     if ($action === 'rooms') {
         if (!checkRateLimit('poker_rooms', 30, 60, $username)) jsonFail('rate_limited', 'Too many requests.', 429);
         $rows = $db->query("SELECT t.id, t.creator_username AS creator, t.game_stage AS stage, t.max_players, t.bot_count,
-                                   (SELECT COUNT(*) FROM poker_players p WHERE p.table_id = t.id AND p.is_bot = 0) AS humans
+                                   (SELECT COUNT(*) FROM poker_players p WHERE p.table_id = t.id AND p.last_seen >= " . (time() - POKER_AWAY_LEAVE) . ") AS humans
                             FROM poker_tables t WHERE t.room_code IS NULL OR t.room_code = '' OR t.id = 'general'
                             ORDER BY humans DESC, t.rowid DESC LIMIT 30")->fetchAll();
         jsonResponse(['success' => true, 'rooms' => array_map(fn($r) => [
@@ -419,9 +463,14 @@ try {
         ], $rows)]);
     }
 
+    // The page of a seated person asks every 2 seconds: written at most every 10
+    $seen = $db->prepare("SELECT id FROM poker_players WHERE table_id = :t AND username = :u AND is_bot = 0 AND last_seen < CAST(:x AS INTEGER)");
+    $seen->execute([':t' => $tableId, ':u' => $username, ':x' => time() - 10]);
+    if ($mine = $seen->fetchColumn()) $db->prepare("UPDATE poker_players SET last_seen = :n WHERE id = :id")->execute([':n' => time(), ':id' => $mine]);
+
     // All mutations run in one exclusive transaction: two concurrent requests can no longer
     // advance the same bot turn twice or double-submit a play. It is committed when the script exits.
-    if ($action !== 'state' || botTurnPending($db, $tableId)) {
+    if ($action !== 'state' || tableWorkPending($db, $tableId)) {
         $stmt = null;   // the table lookup above left a read open: with it, BEGIN IMMEDIATE fails "database is locked" whenever another request committed meanwhile
         $db->exec('BEGIN IMMEDIATE');
         $GLOBALS['pokerTxOpen'] = true;
@@ -432,9 +481,9 @@ try {
                 try { $db->exec('COMMIT'); } catch (Throwable $e) { /* nothing to commit */ }
             }
         });
+        pokerDropAway($db, $tableId);
+        processBotTurn($db, $tableId);
     }
-
-    processBotTurn($db, $tableId);
 
     $stmt = $db->prepare("SELECT * FROM poker_tables WHERE id = :id");
     $stmt->execute([':id' => $tableId]);
@@ -448,7 +497,7 @@ try {
         $isShowdown = ($table['game_stage'] === 'showdown');
 
         $sanitizedPlayers = array_map(function($p) use ($username, $isShowdown) {
-            $isOwner = ($p['username'] === $username);
+            $isOwner = $p['username'] === $username && !(int)$p['is_bot'];   // an account can have the name of a bot
             return [
                 'seat' => (int)$p['seat'],
                 'username' => $p['username'],
@@ -481,42 +530,16 @@ try {
     }
 
     if ($action === 'leave') {
-        // Remove current user seat
-        $me = $db->prepare("SELECT seat FROM poker_players WHERE table_id = :tid AND username = :u");
+        $me = $db->prepare("SELECT id, seat FROM poker_players WHERE table_id = :tid AND username = :u AND is_bot = 0");
         $me->execute([':tid' => $tableId, ':u' => $username]);
-        $leftSeat = $me->fetchColumn();
-        $stmt = $db->prepare("DELETE FROM poker_players WHERE table_id = :tid AND username = :u");
-        $stmt->execute([':tid' => $tableId, ':u' => $username]);
-
-        // Leaving in the middle of a hand must not freeze the table: the pot goes on (or to the last one left)
-        if ($leftSeat !== false && !in_array($table['game_stage'], ['waiting', 'showdown'], true)
-            && (int)$table['current_turn_seat'] === (int)$leftSeat) {
-            pokerProgress($db, $tableId, (int)$leftSeat);   // next player, or the next street if everyone else had already acted
-        } elseif ($leftSeat !== false && !in_array($table['game_stage'], ['waiting', 'showdown'], true)) {
-            $live = $db->prepare("SELECT COUNT(*) FROM poker_players WHERE table_id = :tid AND is_folded = 0");
-            $live->execute([':tid' => $tableId]);
-            if ((int)$live->fetchColumn() <= 1) pokerProgress($db, $tableId, (int)$leftSeat);
-        }
-
-        // If no non-bot human players remain, clear table state & bots
-        $stmtHumans = $db->prepare("SELECT COUNT(*) FROM poker_players WHERE table_id = :tid AND is_folded = 0 AND is_bot = 0");
-        $stmtHumans->execute([':tid' => $tableId]);
-        if ((int)$stmtHumans->fetchColumn() === 0) {
-            $db->prepare("DELETE FROM poker_players WHERE table_id = :tid")->execute([':tid' => $tableId]);
-            $db->prepare("UPDATE poker_tables SET pot = 0, current_bet = 0, community_cards = '[]', game_stage = 'waiting', last_winner_msg = '' WHERE id = :tid")
-            ->execute([':tid' => $tableId]);
-        } else {
-            $fresh = $db->prepare("SELECT * FROM poker_tables WHERE id = :id");
-            $fresh->execute([':id' => $tableId]);
-            rebalanceBots($db, $fresh->fetch());   // the seat that opened up goes back to a bot, between hands
-        }
+        if ($row = $me->fetch()) pokerLeave($db, $tableId, $row);
 
         echo json_encode(['success' => true]);
         exit();
     }
 
     if ($action === 'join') {
-        $stmt = $db->prepare("SELECT COUNT(*) FROM poker_players WHERE table_id = :tid AND username = :u");
+        $stmt = $db->prepare("SELECT COUNT(*) FROM poker_players WHERE table_id = :tid AND username = :u AND is_bot = 0");
         $stmt->execute([':tid' => $tableId, ':u' => $username]);
         if ($stmt->fetchColumn() > 0) {
             echo json_encode(['success' => true, 'table_id' => $tableId, 'message' => 'Already seated.']);
@@ -554,8 +577,8 @@ try {
         }
 
         // sitting down in the middle of a hand: wait for the next deal (no cards, no turn, no say in this pot)
-        $stmt = $db->prepare("INSERT INTO poker_players (table_id, user_id, username, seat, chips, is_bot, is_folded) VALUES (:tid, :uid, :u, :seat, 1000, 0, :f)");
-        $stmt->execute([':tid' => $tableId, ':uid' => $userId, ':u' => $username, ':seat' => $assignedSeat, ':f' => $idle ? 0 : 1]);
+        $stmt = $db->prepare("INSERT INTO poker_players (table_id, user_id, username, seat, chips, is_bot, is_folded, last_seen) VALUES (:tid, :uid, :u, :seat, 1000, 0, :f, :now)");
+        $stmt->execute([':tid' => $tableId, ':uid' => $userId, ':u' => $username, ':seat' => $assignedSeat, ':f' => $idle ? 0 : 1, ':now' => time()]);
 
         rebalanceBots($db, $table);
 
@@ -616,7 +639,7 @@ try {
         $userAction = $_POST['user_action'] ?? 'call';
         $raiseAmount = max(10, (int)($_POST['raise_amount'] ?? 40));
 
-        $stmt = $db->prepare("SELECT * FROM poker_players WHERE table_id = :tid AND username = :u");
+        $stmt = $db->prepare("SELECT * FROM poker_players WHERE table_id = :tid AND username = :u AND is_bot = 0");
         $stmt->execute([':tid' => $tableId, ':u' => $username]);
         $player = $stmt->fetch();
 

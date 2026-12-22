@@ -398,6 +398,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V19 | `quiz_answers`, `quiz_seen`, `score_events` (classifica, risposte giudicate dal server) |
 | V20 | `notes_fts` (ricerca a testo pieno FTS5, tenuta aggiornata da trigger) |
 | V81 | `notes_fts` rifatto: numero di riga noto (id*3 materiale, +1 file, +2 documento), materia e giorno letti dalle tabelle vere |
+| V82 | `poker_players.last_seen` (chi chiude la scheda: passa dopo 90 s se tocca a lui, lascia il posto dopo 5 minuti) |
 | V21 | `custom_quizzes` (quiz su misura) |
 | V22 | `class_log` (registro delle modifiche di una classe) |
 | V23 | `review_cards.fails` |

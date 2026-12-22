@@ -93,17 +93,19 @@
 
     // ---- entering and leaving a room -----------------------------------------
     const show = (inGame) => { $('pk-lobby').hidden = inGame; $('pk-game').hidden = !inGame; };
+    let seated = false;
+    const sit = async () => {
+        const j = await api('join', {});
+        // a full table is still worth watching, but sitting failed: say so
+        if (!j.data.success) say(j.data.error || t('fail'));
+    };
     const enter = async (target) => {
         say('');
         room = target;
         const st = await api('state');
         if (!st.data.success) { room = null; say(st.status === 404 ? t('notfound') : t('fail')); return; }
         room = st.data.table.id;
-        const j = await api('join', {});
-        if (!j.data.success && j.data.error !== 'Already seated.') {
-            // a full table is still worth watching, but sitting failed: say so
-            say(j.data.error || t('fail'));
-        }
+        await sit();
         shareKey = st.data.table.room_code || room;   // a private room is shared by its code, never by its id
         history.replaceState(null, '', '?room=' + encodeURIComponent(shareKey));
         show(true);
@@ -111,7 +113,7 @@
     };
     const exit = async () => {
         if (room) await api('leave', {});
-        room = null;
+        room = null; seated = false;
         history.replaceState(null, '', location.pathname);
         show(false);
         loadRooms(); loadBoard();
@@ -119,7 +121,7 @@
 
     // ---- table ---------------------------------------------------------------
     const draw = (d) => {
-        const tb = d.table, me = d.players.find((p) => p.username === d.you);
+        const tb = d.table, me = d.players.find((p) => p.username === d.you && !p.is_bot);
         $('pk-title').textContent = `${t('room')} #${tb.id}` + (tb.room_code ? ` · ${t('code')}: ${tb.room_code}` : '') + ` · ${t(tb.game_stage)}`;
         $('pk-pot').textContent = tb.pot;
         const w = $('pk-winner');
@@ -137,11 +139,11 @@
         if (!d.players.length) seats.append(el('p', 'pk-dim', t('empty')));
         d.players.forEach((p) => {
             const turn = live && p.seat === tb.current_turn_seat && !p.is_folded;
-            const box = el('div', 'pk-seat' + (turn ? ' turn' : '') + (p.is_folded ? ' folded' : '') + (p.username === d.you ? ' mine' : ''));
+            const box = el('div', 'pk-seat' + (turn ? ' turn' : '') + (p.is_folded ? ' folded' : '') + (p === me ? ' mine' : ''));
             const head = el('div', 'pk-seathead');
             const name = el('span', 'pk-name', p.username);
             if (p.is_bot) name.append(el('small', '', ' ' + t('bot')));
-            if (p.username === d.you) name.append(el('small', '', ' (' + t('you') + ')'));
+            if (p === me) name.append(el('small', '', ' (' + t('you') + ')'));
             if (p.is_folded) name.append(el('small', '', ' · ' + t('folded')));
             head.append(name, el('span', 'pk-chips', String(Number(p.chips) || 0) + (p.current_bet ? ` (+${p.current_bet})` : '')));
             const row = el('div', 'pk-cards');
@@ -164,7 +166,12 @@
         busy = true;
         try {
             const r = await api('state');
-            if (r.data.success) draw(r.data);
+            if (r.data.success) {
+                draw(r.data);
+                const here = r.data.players.some((p) => p.username === r.data.you && !p.is_bot);
+                if (seated && !here) await sit();   // the seat was given up while the tab was hidden: sit down again
+                seated = here;
+            }
             else if (r.status === 404) { room = null; show(false); }
         } catch (e) { if (!leaving && e.name !== 'AbortError') console.error(e); }
         busy = false;
