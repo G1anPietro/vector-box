@@ -96,6 +96,14 @@ test('a backup code works once; the code attempts are limited', async () => {
     assert.match(last.text, /Too many|Troppi/);
 });
 
+test('adding a passkey (which signs in without a code) needs the code too', async () => {
+    site.db('DELETE FROM rate_limits');
+    assert.equal((await admin.get('/api/passkeys.php')).json.needs_code, true);
+    const no = await admin.post('/api/passkeys.php', { action: 'register_begin', password: 'password123' });
+    assert.deepEqual([no.status, no.json.code], [403, 'BAD_CODE']);
+    assert.equal((await admin.post('/api/passkeys.php', { action: 'register_begin', password: 'password123', code: backup[2] })).json.success, true);
+});
+
 test('switching off needs the password AND a code; then the password alone logs in again', async () => {
     assert.equal((await admin.post('/api/totp.php', { action: 'disable', password: 'password123', code: '000000' })).status, 403);
     assert.equal((await admin.post('/api/totp.php', { action: 'disable', password: 'wrong-password', code: backup[1] })).status, 403);

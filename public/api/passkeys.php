@@ -1,7 +1,7 @@
 <?php
 // public/api/passkeys.php — sign in with a passkey (fingerprint, face, PIN or a security key) instead of a password.
-//   GET                                  -> {passkeys:[{id,name,created_at,last_used}]}           (signed in)
-//   POST {action:'register_begin', password}   -> options for navigator.credentials.create        (signed in + CSRF; the password stops a stolen cookie from enrolling its own device)
+//   GET                                  -> {passkeys:[{id,name,created_at,last_used}], needs_code}   (signed in; needs_code: adding one also wants the two-step code)
+//   POST {action:'register_begin', password, code?}   -> options for navigator.credentials.create        (signed in + CSRF; the password stops a stolen cookie from enrolling its own device)
 //   POST {action:'register_finish', credential, name} -> stores the new key                        (signed in + CSRF)
 //   POST {action:'delete', id}                 -> removes one passkey                              (signed in + CSRF)
 //   POST {action:'login_begin'}                -> options for navigator.credentials.get            (anyone: no account is named, so nothing leaks)
@@ -11,6 +11,7 @@
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/rate_limiter.php';
 require_once __DIR__ . '/webauthn_lib.php';
+require_once __DIR__ . '/totp_lib.php';
 
 initSession(true);
 header('Content-Type: application/json');
@@ -63,21 +64,25 @@ try {
     $me = (int)$_SESSION['user_id'];
     if (!checkRateLimit('passkey_manage', 60, 600, (string)$me, true, true)) jsonFail('RATE', 'Too many tries, wait a few minutes', 429);
 
-    if (!$isPost) {
-        $st = $db->prepare('SELECT id, name, created_at, last_used FROM passkeys WHERE user_id = :u ORDER BY id');
-        $st->execute([':u' => $me]);
-        $out = [];
-        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $out[] = ['id' => (int)$r['id'], 'name' => (string)$r['name'], 'created_at' => (int)$r['created_at'], 'last_used' => (int)$r['last_used']];
-        jsonResponse(['success' => true, 'passkeys' => $out]);
-    }
-
     $acc = $db->prepare('SELECT * FROM accounts WHERE id = :i');
     $acc->execute([':i' => $me]);
     $acc = $acc->fetch(PDO::FETCH_ASSOC);
     if (!$acc) jsonFail('UNAUTHENTICATED', 'Login required', 401);
 
+    if (!$isPost) {
+        $st = $db->prepare('SELECT id, name, created_at, last_used FROM passkeys WHERE user_id = :u ORDER BY id');
+        $st->execute([':u' => $me]);
+        $out = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $out[] = ['id' => (int)$r['id'], 'name' => (string)$r['name'], 'created_at' => (int)$r['created_at'], 'last_used' => (int)$r['last_used']];
+        jsonResponse(['success' => true, 'passkeys' => $out, 'needs_code' => totpEnabled($acc)]);
+    }
+
     if ($action === 'register_begin') {
         if (!password_verify(trim((string)($in['password'] ?? '')), (string)$acc['password_hash'])) jsonFail('BAD_CREDENTIALS', 'Password not right', 403);
+        if (totpEnabled($acc)) {   // a passkey signs in without the code: adding one needs both proofs, like turning the two-step login off
+            if (!checkRateLimit('totp_login', 5, 300, (string)$me, true, true)) jsonFail('RATE', 'Too many tries, wait a few minutes', 429);
+            if (!totpVerifyLogin($db, $acc, trim((string)($in['code'] ?? '')))) jsonFail('BAD_CODE', 'The two-step code is not right', 403);
+        }
         $have = $db->prepare('SELECT cred_id FROM passkeys WHERE user_id = :u');
         $have->execute([':u' => $me]);
         $ids = $have->fetchAll(PDO::FETCH_COLUMN);

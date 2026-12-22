@@ -43,6 +43,7 @@ test.describe('password reset', () => {
 
     test('the link sets a new password once; the old one stops working; bad links and CSRF are refused', async () => {
         const stolen = new Client(site); assert.equal((await stolen.login('pr_ann', 'password123')).json.success, true);   // a session someone else holds
+        site.db("INSERT INTO passkeys (user_id, cred_id, public_key, name, created_at) SELECT id, 'thief', 'x', 'Key', 1 FROM accounts WHERE username = 'pr_ann'");   // and the passkey they added
         await ask('pr_ann'); const t = await lastLink();
         const c = new Client(site); await c.init();
         const page = await c.get('/pages/password_reset.php?t=' + t); assert.match(page.text, /name="password2"/);
@@ -54,6 +55,7 @@ test.describe('password reset', () => {
         assert.match((await form(c, url, { csrf, t, password: ' newpassword1 ', password2: ' newpassword1 ' })).text, /changed|cambiata/);
         assert.equal((await new Client(site).login('pr_ann', 'newpassword1')).json.success, true, 'stored trimmed, like login reads it');
         assert.notEqual((await stolen.get('/api/check_session.php')).json.username, 'pr_ann', 'the reset signs out every other session');
+        assert.equal(site.db('SELECT COUNT(*) n FROM passkeys')[0].n, 0, 'and removes the passkeys');
         assert.notEqual((await new Client(site).login('pr_ann', 'password123')).json.success, true);
         assert.match((await c.get('/pages/password_reset.php?t=' + t)).text, /not valid|non è valido/, 'the link works once');
         for (const bad of ['1.2.3', t.replace(/.$/, (d) => (d === '0' ? '1' : '0')), '1.9999999999.' + '0'.repeat(40)]) assert.match((await c.get('/pages/password_reset.php?t=' + bad)).text, /not valid|non è valido/);

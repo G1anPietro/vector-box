@@ -233,6 +233,7 @@ app.get('/api/session', (req, res) => {
 });
 
 app.post('/api/logout', requireSameOrigin, (req, res) => {
+    for (const client of activeWebClients) if (client.sid === req.sessionID) client.end();   // another tab may still be listening
     req.session.destroy(() => {
         res.clearCookie('vb.sid');
         res.json({ success: true });
@@ -434,6 +435,7 @@ app.get('/api/stream', (req, res) => {
 
     // Only admins receive the Minecraft console; everyone logged in gets telemetry/players
     res.isAdminStream = req.session.user.role === 'admin';
+    res.sid = req.sessionID;
     activeWebClients.add(res);
     sseSend(res, 'players', JSON.stringify(activePlayers));
 

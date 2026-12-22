@@ -6,7 +6,7 @@ require_once __DIR__ . '/account_data_lib.php';
 require_once __DIR__ . '/rate_limiter.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-if ($method === 'POST') startWritableSession(); else initSession();
+initSession($method === 'POST');   // also refuses a device that was signed out from the list
 requireLogin();
 $userId = (int)$_SESSION['user_id'];
 $db = getDbConnection();

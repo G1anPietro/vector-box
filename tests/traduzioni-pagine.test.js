@@ -78,7 +78,7 @@ test('the confirmation e-mail is in the language of the person', async () => {
         const token = /name="csrf_token" value="([0-9a-f]+)"/.exec(page)[1];
         const res = await fetch(`${site.base}/pages/account.php`, {
             method: 'POST', headers: { Cookie: c.cookieHeader(), 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: new URLSearchParams({ csrf_token: token, action: 'save_email', email: `${lang}@example.com` }),
+            body: new URLSearchParams({ csrf_token: token, action: 'save_email', email: `${lang}@example.com`, password: 'password123' }),
         });
         assert.equal(res.status, 200);
         const row = site.db('SELECT subject, body FROM mail_queue WHERE to_email = ?', [`${lang}@example.com`])[0];
