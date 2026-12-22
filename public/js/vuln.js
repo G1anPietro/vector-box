@@ -195,7 +195,7 @@
             next.textContent = VBLang.t(g.done ? 'new' : 'next');
             next.hidden = false; next.focus();
             busy = false;
-            if (g.done) VBFx.end($('vu-new'));
+            if (g.done) VBFx.end(null, false, $('vu-next'));
         }
 
         function start(lv) { VBFx.endClear(); if (lv) level = lv; g = newGame(level); load(); }

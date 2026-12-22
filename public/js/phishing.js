@@ -274,7 +274,7 @@
             }
             draw();
             $('ph-next').focus();
-            if (g.done) VBFx.end($('ph-new'));
+            if (g.done) VBFx.end(null, false, $('ph-next'));
         }
 
         function start(lv) { VBFx.endClear(); if (lv) level = lv; g = newGame(BANK, level); last = null; draw(); }

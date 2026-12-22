@@ -70,11 +70,12 @@
     const T = (k) => (root.VBLang ? root.VBLang.t(k) : k);
 
     /** End of a game: a row under the result (.ar-msg) with Play again (clicks the page's New button), Leaderboard (only if `top`: the page has #vb-top) and Other games.
+     *  `after`: put the row under this element instead (pages whose own replay button is at the bottom pass null as newBtn).
      *  Call it at every real end and endClear() at every new game. Never moves the focus. */
     api.endClear = function () { const r = document.getElementById('ar-end'); if (r) r.remove(); };
-    api.end = function (newBtn, top) {
+    api.end = function (newBtn, top, after) {
         api.endClear();
-        const msg = document.querySelector('.ar-msg');
+        const msg = after || document.querySelector('.ar-msg');
         if (!msg) return;
         const row = document.createElement('div'); row.id = 'ar-end'; row.className = 'ar-end';
         const add = (el, key, cls) => { el.textContent = T(key); el.dataset.i18n = key; if (cls) el.className = cls; row.append(el); return el; };
