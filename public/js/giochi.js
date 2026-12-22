@@ -50,7 +50,7 @@
     function apply() {
         let shown = 0;
         cells.forEach((c) => { const ok = matches(c); c.classList.toggle('hide', !ok); if (ok) shown++; });
-        document.querySelectorAll('section.group[data-kind]').forEach((s) => { s.hidden = !s.querySelector('.cell:not(.hide)'); });
+        document.querySelectorAll('section.group[data-kind]').forEach((s) => { s.hidden = !s.querySelector('.cell:not(.hide)'); document.querySelector(`.kinds a[href="#${s.id}"]`).hidden = s.hidden; });
         $('none').hidden = shown > 0;
         mineShelf(); paintFavs();
     }
@@ -70,6 +70,11 @@
     });
     $('q').addEventListener('input', (e) => { state.q = e.target.value.trim().toLowerCase(); apply(); });
     $('n').addEventListener('input', (e) => { state.n = Math.max(0, Math.min(20, parseInt(e.target.value, 10) || 0)); apply(); });
+    document.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => {   // below 1 = any number again
+        const n = Math.min(20, state.n + Number(b.dataset.step));
+        $('n').value = n > 0 ? n : '';
+        $('n').dispatchEvent(new Event('input'));
+    }));
     document.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => {
         state.g = b.dataset.g;
         document.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
@@ -93,7 +98,7 @@
         document.querySelectorAll('.box .name').forEach((n) => {
             n.style.fontSize = '';
             let size = parseFloat(getComputedStyle(n).fontSize);
-            const room = n.parentElement.clientHeight;   // the name may use the height of its lid
+            const room = n.parentElement.clientHeight || Infinity;   // (on a phone the lid is not a box of its own) the name may use the height of its lid
             while ((n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > room) && size > 14) { size -= 1; n.style.fontSize = size + 'px'; }
         });
     }

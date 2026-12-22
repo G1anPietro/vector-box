@@ -6,7 +6,7 @@
 
 @font-face { font-family: "Alegreya"; src: url("../assets/lupus/fonts/alegreya.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
 @font-face { font-family: "Fraktur"; src: url("../assets/lupus/fonts/unifraktur-cook-700.woff2?v=2") format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "Stencil"; src: url("../assets/spia/fonts/stencil-800.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Shrikhand"; src: url("../assets/spia/fonts/shrikhand-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Caveat"; src: url("../assets/nonhomai/fonts/caveat-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 @font-face { font-family: "Courier Prime"; src: url("../assets/spia/fonts/courier-prime-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
@@ -94,11 +94,6 @@ h1 { font-size: clamp(48px, 11vw, 88px); line-height: 0.95; font-weight: 800; le
 .facts b { font-weight: 800; }
 
 /* each box in its own game's clothes */
-.box.spia {
-    --lid: #e9dfc7; --edge: #b9a77e; --ink: #1d2a44;
-    background: linear-gradient(#b3261e, #b3261e) 0 0 / 100% 6px no-repeat, var(--lid);
-}
-.box.spia .name { font-family: "Stencil", Impact, sans-serif; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; font-size: 28px; }
 .box.lupus { --lid: #2a1312; --edge: #12070a; --ink: #f1e6d4; background: radial-gradient(circle at 85% 0%, rgba(240, 220, 170, 0.14), transparent 55%), var(--lid); }
 .box.lupus .name { font-family: "Fraktur", Georgia, serif; font-weight: 700; font-size: 38px; }
 .box.nonhomai { --lid: #1f2b26; --edge: #111916; --ink: #efeee6; }
@@ -237,6 +232,64 @@ h1 { font-size: clamp(48px, 11vw, 88px); line-height: 0.95; font-weight: 800; le
 @media (max-width: 520px) {
     .boxes { grid-template-columns: minmax(0, 1fr); }
     .box .line { height: calc(4 * 1.4em); -webkit-line-clamp: 4; line-clamp: 4; }
+}
+
+/* ======================= the shelf page (pages/giochi.php) ======================= */
+/* the solo games: one colour each (lid, side, name, text), so the black wall of boxes becomes a shelf */
+.cell[data-id="blackjack"] .box { --lid: #0f4d33; --edge: #062a1b; --ink: #f4f1ea; background: var(--lid); } .cell[data-id="blackjack"] .name { color: #ffe08a; }
+.cell[data-id="subnet"] .box { --lid: #0c2b3a; --edge: #04141c; --ink: #f4f1ea; background: var(--lid); } .cell[data-id="subnet"] .name { color: #6fe0ff; }
+.cell[data-id="parola"] .box { --lid: #f2c66d; --edge: #a67c22; --ink: #231a08; background: var(--lid); } .cell[data-id="parola"] .name { color: #231a08; }
+.cell[data-id="dungeon"] .box { --lid: #2b1d14; --edge: #130b06; --ink: #f4f1ea; background: var(--lid); } .cell[data-id="dungeon"] .name { color: #ff9d5c; }
+.cell[data-id="tetris"] .box { --lid: #1f2f7a; --edge: #0d1640; --ink: #f4f1ea; background: var(--lid); } .cell[data-id="tetris"] .name { color: #ffe14d; }
+.cell[data-id="forza4"] .box { --lid: #2a3a9a; --edge: #141d56; --ink: #f4f1ea; background: var(--lid); } .cell[data-id="forza4"] .name { color: #ffb74d; }
+.cell[data-id="impiccato"] .box { --lid: #26382f; --edge: #111b16; --ink: #f4f1ea; background: var(--lid); } .cell[data-id="impiccato"] .name { color: #f4efe0; }
+.cell[data-id="simon"] .box { --lid: #7a1f2b; --edge: #3d0c13; --ink: #f4f1ea; background: var(--lid); } .cell[data-id="simon"] .name { color: #ffd1a6; }
+.cell[data-id="memory"] .box { --lid: #4b3a86; --edge: #251b4a; --ink: #f4f1ea; background: var(--lid); } .cell[data-id="memory"] .name { color: #ffd7f0; }
+.cell[data-id="dogana"] .box { --lid: #e8e0c8; --edge: #a89a6c; --ink: #1b3a63; background: var(--lid); } .cell[data-id="dogana"] .name { color: #1b3a63; }
+.cell[data-id="catena"] .box { --lid: #f4f4f1; --edge: #a9a9a2; --ink: #16181d; background: var(--lid); } .cell[data-id="catena"] .name { color: #16181d; }
+.cell[data-id="tris"] .box { --lid: #ff8a3d; --edge: #a84c12; --ink: #1d1108; background: var(--lid); } .cell[data-id="tris"] .name { color: #1d1108; }
+.cell[data-id="snake"] .box { --lid: #9bd35a; --edge: #4f7f1f; --ink: #13250a; background: var(--lid); } .cell[data-id="snake"] .name { color: #13250a; }
+.cell[data-id="difesa"] .box { --lid: #3a1d5c; --edge: #1b0b30; --ink: #f4f1ea; background: var(--lid); } .cell[data-id="difesa"] .name { color: #c9f26b; }
+.cell[data-id="vuln"] .box { --lid: #5a1414; --edge: #2b0707; --ink: #f4f1ea; background: var(--lid); } .cell[data-id="vuln"] .name { color: #ffb3a6; }
+.cell[data-id="phishing"] .box { --lid: #0f6a7a; --edge: #06353e; --ink: #f4f1ea; background: var(--lid); } .cell[data-id="phishing"] .name { color: #ffffff; }
+.cell[data-id="vita"] .box { --lid: #dfe8f2; --edge: #8fa3b8; --ink: #14304f; background: var(--lid); } .cell[data-id="vita"] .name { color: #14304f; }
+.cell[data-id="dueamila"] .box { --lid: #c9651f; --edge: #6d310a; --ink: #1d0f04; background: var(--lid); } .cell[data-id="dueamila"] .name { color: #1d0f04; }
+.cell[data-id="minato"] .box { --lid: #b9bdc6; --edge: #6c717c; --ink: #1a1c22; background: var(--lid); } .cell[data-id="minato"] .name { color: #a31515; }
+.cell .box.breach .name, .cell .box.vault .name { font-family: var(--serif); font-weight: 800; font-size: 30px; text-transform: none; }
+.cell .box.spia { --lid: #ffd766; --edge: #c99416; --ink: #0a2f3d; background: radial-gradient(circle 74px at 92% 100%, #f2703d 98%, transparent), var(--lid); }
+.cell .box.spia .name { font-family: "Shrikhand", Georgia, serif; font-weight: 400; font-size: 32px; letter-spacing: 0; text-transform: none; color: #b3261e; }
+
+.games-page .fav { background: rgba(0, 0, 0, 0.72); }
+.games-page h1 { font-size: clamp(44px, 9vw, 72px); }
+.games-page .lead { margin-top: 10px; }
+.games-page .pick:empty { min-height: 0; margin-top: -14px; }
+.games-page .tools { gap: 14px; padding-block: 4px; }
+.games-page .tools .num { gap: 4px; font-size: 16px; }
+.games-page .step { display: flex; border: 1px solid var(--plank); border-radius: 8px; background: var(--dusk-2); }
+.games-page .tools .step input { width: 52px; border: 0; background: none; padding: 0; text-align: center; font-weight: 800; font-size: 20px; -moz-appearance: textfield; appearance: textfield; }
+.games-page .step input::-webkit-inner-spin-button { display: none; }
+.games-page .step button { width: 46px; min-height: 44px; border: 0; background: none; color: var(--link); font: 800 24px/1 var(--serif); cursor: pointer; }
+
+/* the kinds of game: always at hand while you scroll 47 boxes */
+.games-page .kinds { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px 22px; margin: 20px -20px 0; padding: 0 20px; overflow-x: auto; background: var(--dusk); border-bottom: 1px solid var(--plank); scrollbar-width: none; }
+.games-page .kinds a { flex: none; padding: 12px 0; min-height: 48px; color: var(--text); text-decoration: none; font-weight: 700; font-size: 17px; }
+.games-page .kinds a:hover { color: var(--link); }
+.games-page .kinds a[hidden] { display: none; }
+.games-page .group { scroll-margin-top: 52px; }
+@media (prefers-reduced-motion: no-preference) { html:has(.games-page) { scroll-behavior: smooth; } }
+
+/* on a phone a box lies flat: icon, name, two lines, how many players (three or four times as many games on a screen) */
+@media (max-width: 520px) {
+    .games-page .group { margin-top: 30px; }
+    .games-page .boxes { gap: 14px; }
+    .games-page .cell .box { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; row-gap: 3px; padding: 12px 54px 12px 12px; align-content: center; box-shadow: 0 5px 0 var(--edge); }
+    .games-page .lid { display: contents; }
+    .games-page .box .icon { width: 52px; height: 52px; grid-row: 1 / span 3; align-self: start; margin-top: 2px; }
+    .games-page .cell .box .name { font-size: 23px; line-height: 1.1; -webkit-line-clamp: 2; line-clamp: 2; }
+    .games-page .box .line { height: auto; font-size: 16px; line-height: 1.3; -webkit-line-clamp: 2; line-clamp: 2; }
+    .games-page .facts { height: auto; padding: 0; }
+    .games-page .facts span { display: none; }
+    .games-page .fav { top: 8px; bottom: auto; right: 6px; }
 }
 
 /* Game guide under each game (rules, tips, curiosities): both languages are in the HTML, the page language picks one */

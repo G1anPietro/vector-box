@@ -1,6 +1,5 @@
 /* Subnetting rush (pages/subnet.html); bars, boxes and buttons come from arcade.css */
 .sn-card [hidden], .sn-last[hidden] { display: none; }   /* the display:flex below would beat the hidden attribute */
-.sn-levels { display: flex; gap: 6px; justify-content: center; margin-bottom: 10px; flex-wrap: wrap; }
 .sn-card, .sn-last { width: 100%; max-width: 520px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
 .sn-prompt { margin: 0 0 10px; font-size: 1.05rem; line-height: 1.45; overflow-wrap: anywhere; }
 .sn-form { display: flex; gap: 6px; flex-wrap: wrap; }

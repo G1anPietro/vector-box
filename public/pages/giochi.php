@@ -459,7 +459,7 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
     <?= adsScriptTag() ?>
     <script src="../js/giochi.js?v=<?= filemtime(__DIR__ . '/../js/giochi.js') ?>" defer></script>
 </head>
-<body class="shelf-page">
+<body class="shelf-page games-page">
     <header class="top">
         <a class="home" href="../index.php">vector-box</a>
         <a class="lang" href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a>
@@ -477,8 +477,8 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
         <form class="tools" id="tools" hidden role="search">
             <label class="srch"><span class="sr"><?= $it ? 'Cerca un gioco' : 'Search a game' ?></span>
                 <input type="search" id="q" placeholder="<?= $it ? 'Cerca un gioco…' : 'Search a game…' ?>" autocomplete="off"></label>
-            <label class="num"><span><?= $it ? 'Quanti siete?' : 'How many of you?' ?></span>
-                <input type="number" id="n" min="1" max="20" inputmode="numeric" placeholder="–"></label>
+            <div class="num"><label for="n"><?= $it ? 'Quanti siete?' : 'How many of you?' ?></label>
+                <div class="step"><button type="button" data-step="-1" aria-label="<?= $it ? 'Uno in meno' : 'One less' ?>">−</button><input type="number" id="n" min="1" max="20" inputmode="numeric" placeholder="–"><button type="button" data-step="1" aria-label="<?= $it ? 'Uno in più' : 'One more' ?>">+</button></div></div>
             <div class="chips" role="group" aria-label="<?= $it ? 'Tipo di gioco' : 'Kind of game' ?>">
                 <button type="button" class="chip" data-g="" aria-pressed="true"><?= $it ? 'Tutti' : 'All' ?></button>
                 <?php foreach ($GROUPS as $k => $t): ?><button type="button" class="chip" data-g="<?= $k ?>" aria-pressed="false"><?= $T($t) ?></button><?php endforeach; ?>
@@ -486,13 +486,17 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
             <button type="button" class="surprise" id="surprise">🎲 <?= $it ? 'Sorprendimi' : 'Surprise me' ?></button>
             <p class="pick" id="pick" role="status" aria-live="polite"></p>
         </form>
+        <nav class="kinds" aria-label="<?= $it ? 'Tipi di gioco' : 'Kinds of game' ?>">
+            <?php $used = array_unique(array_map(fn($g) => gameMeta($g, $KIND_OF)['kind'], $GAMES));
+            foreach ($KINDS as $key => $title): if (in_array($key, $used, true)): ?><a href="#k-<?= $key ?>"><?= $T($title) ?></a><?php endif; endforeach; ?>
+        </nav>
         <div id="mine"></div>
         <?php $first = true; foreach ($KINDS as $key => $title):
             $mine = [];
             foreach ($GAMES as $g) { $mt = gameMeta($g, $KIND_OF); if ($mt['kind'] === $key) $mine[] = [$g, $mt]; }
             if (!$mine) continue; ?>
             <?php if (!$first) echo adsSlot('ADSENSE_SLOT_GAMES', $lang); $first = false; ?>
-            <section class="group" data-kind="<?= $key ?>">
+            <section class="group" id="k-<?= $key ?>" data-kind="<?= $key ?>">
                 <h2><?= $T($title) ?></h2>
                 <div class="boxes">
                     <?php foreach ($mine as [$g, $mt]) gameBox($g, $T, $mt); ?>
