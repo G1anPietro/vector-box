@@ -92,6 +92,7 @@ test('swap with the next player; the King stops it ("Cucù"); dealer swaps with 
     assert.equal(g.events.at(-1).t, 'cucu');
     assert.equal(g.turn, r.id.P3);
     assert.equal((await r.b.post({ action: 'keep' })).status, 403, 'not P2 turn any more');
+    assert.equal((await r.c.post({ action: 'keep', player_id: r.id.P2 })).status, 403, 'the second tap of P2 on a shared phone does not play for P3');
     // P3 keeps; the dealer takes from the deck (top = last: ['d', 10])
     await r.c.post({ action: 'keep' });
     assert.equal((await r.a.post({ action: 'deck' })).status, 200);

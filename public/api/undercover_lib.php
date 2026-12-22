@@ -302,6 +302,7 @@ function undercoverHandle(PDO $db, array $room, array $device, bool $isHost, arr
             if (!$playing || $g['phase'] !== 'clue') return 'not_now';
             $cur = $g['speakers'][$g['turn']] ?? null;
             if ($cur === null) return 'not_now';
+            if (isset($in['turn']) && (int)$in['turn'] !== $g['turn']) break;   // the speaker and the host pressed together: one step only
             if (!$isHost && $own($cur) === null) return 'not_your_player';
             $g['turn']++;
             break;

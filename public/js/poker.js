@@ -161,6 +161,8 @@
         $('pk-deal').disabled = !me || live;
     };
 
+    let wasHidden = false;
+    document.addEventListener('visibilitychange', () => { if (document.hidden) wasHidden = true; });
     const poll = async () => {
         if (!room || busy) return;
         busy = true;
@@ -169,7 +171,8 @@
             if (r.data.success) {
                 draw(r.data);
                 const here = r.data.players.some((p) => p.username === r.data.you && !p.is_bot);
-                if (seated && !here) await sit();   // the seat was given up while the tab was hidden: sit down again
+                if (seated && !here && wasHidden) await sit();   // the seat was given up while the tab was hidden: sit down again (not when I left from another window)
+                wasHidden = document.hidden;
                 seated = here;
             }
             else if (r.status === 404) { room = null; show(false); }

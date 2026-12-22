@@ -155,6 +155,7 @@ test('clues: only the speaker (or the host) moves on; after the last one the vot
     const other = P.speakers.find((p) => who(r, p) !== r.a && p !== s1);
     assert.equal((await who(r, other).post({ action: 'clue_done' })).status, 403, 'not their turn');
     assert.equal((await who(r, s1).post({ action: 'clue_done' })).status, 200);
+    assert.equal((await r.a.post({ action: 'clue_done', turn: 0 })).status, 200, 'the host pressed "skip" for the same speaker at the same moment');
     P = await U(r); assert.equal(P.speaker, s2); assert.equal(P.turn, 1);
     await toVote(r);
     P = await U(r); assert.equal(P.phase, 'vote'); assert.deepEqual(P.voted, []); assert.equal(P.cands, null);

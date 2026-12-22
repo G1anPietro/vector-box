@@ -313,7 +313,7 @@ function cucuHandle(PDO $db, array $room, array $device, bool $isHost, array $in
         case 'deck':
             if (!$playing || $g['phase'] !== 'swap') return 'not_now';
             $pid = $g['turn'];
-            if ($pid === null || $own($pid) === null) return 'not_your_turn';
+            if ($pid === null || $own($pid) === null || (isset($in['player_id']) && (int)$in['player_id'] !== $pid)) return 'not_your_turn';   // a double tap on a shared phone is not the next player's
             $isDealer = $pid === $g['dealer'];
             if ($action === 'keep') {
                 cucuEvent($g, ['t' => 'keep', 'p' => $pid]);

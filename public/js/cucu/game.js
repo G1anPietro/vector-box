@@ -124,10 +124,10 @@ window.CucuGame = (() => {
                 const isDealer = turn === dealer;
                 parts.push(h('p', { class: 'cu-turn' }, mine().length > 1 ? t('cu_your_turn_named', { p: name(turn) }) : t('cu_your_turn')));
                 parts.push(h('div', { class: 'row2' },
-                    h('button', { class: 'btn ghost big', onclick: () => C.run('keep') }, t('cu_keep')),
+                    h('button', { class: 'btn ghost big', onclick: () => C.run('keep', { player_id: turn }) }, t('cu_keep')),
                     isDealer
-                        ? h('button', { class: 'btn primary big', onclick: () => C.run('deck') }, t('cu_deck'))
-                        : h('button', { class: 'btn primary big', onclick: () => C.run('swap') }, t('cu_swap_with', { p: name(nextAlive(turn)) }))));
+                        ? h('button', { class: 'btn primary big', onclick: () => C.run('deck', { player_id: turn }) }, t('cu_deck'))
+                        : h('button', { class: 'btn primary big', onclick: () => C.run('swap', { player_id: turn }) }, t('cu_swap_with', { p: name(nextAlive(turn)) }))));
             } else if (turn) {
                 parts.push(h('p', { class: 'muted' }, turn === dealer ? t('cu_turn_dealer', { p: name(turn) }) : t('cu_turn_other', { p: name(turn), q: name(nextAlive(turn)) })));
             }

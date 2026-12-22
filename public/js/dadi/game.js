@@ -133,6 +133,7 @@ window.DadiGame = (() => {
         } else {
             parts.push(h('p', { class: 'db-turn wait' }, t('db_turn_of', { p: name(g.turn) })));
             if (g.me.length === 1 && g.me[0].dice.length) parts.push(hand(g.me[0]));
+            if (mine().length && !mine().some((id) => g.order.includes(id))) parts.push(h('p', { class: 'small muted' }, t('db_watch')));   // came in during the match
         }
         return h('section', { class: 'db-round' }, parts);
     }

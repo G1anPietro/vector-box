@@ -99,13 +99,15 @@ window.NavaleGame = (() => {
 
     const pass = (pid, title, key) => C.passView(pid, title, () => { ui().passed = key; C.scheduleRender(true); });
 
+    const watching = () => !G().me.length && C.myPlayers().length ? h('p', { class: 'small' }, t('bn_watch')) : null;   // came in during the battle
+
     function setupView() {
         const g = G(), u = ui(), teams = myTeams();
         const team = teams.find((x) => !g.ready[x]);
         if (team === undefined) {
             const wait = [0, 1].filter((x) => !g.ready[x]);
             return h('section', { class: 'bn-step' }, h('p', { class: 'bn-say', role: 'status' }, t('bn_waiting', { p: wait.map(teamName).join(', ') })),
-                teams.length === 1 ? board('bn-own', teams[0], { open: true, label: t('bn_own') }) : null);
+                teams.length === 1 ? board('bn-own', teams[0], { open: true, label: t('bn_own') }) : watching());
         }
         const pid = mineIn(team)[0], key = 'setup:' + team;
         if (teams.length > 1 && u.passed !== key) return pass(pid, t('pass_phone_to'), key);
@@ -145,7 +147,7 @@ window.NavaleGame = (() => {
         const g = G(), u = ui(), teams = myTeams();
         const shooting = g.me.some((m) => m.player_id === g.shooter);
         if (!teams.length) {   // somebody watching
-            return h('section', { class: 'bn-step' }, lastShot(), h('p', { class: 'bn-say' }, t('bn_turn_of', { p: name(g.shooter) })),
+            return h('section', { class: 'bn-step' }, lastShot(), h('p', { class: 'bn-say' }, t('bn_turn_of', { p: name(g.shooter) })), watching(),
                 [0, 1].map((x) => [h('h2', { class: 'bn-title' }, t('bn_sea_of', { p: teamName(x) })), afloat(x), board('bn-w' + x, x, { label: t('bn_sea_of', { p: teamName(x) }) })]));
         }
         const both = teams.length > 1;

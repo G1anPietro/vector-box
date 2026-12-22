@@ -89,6 +89,7 @@ body {
 
 /* ---------- the reveal ---------- */
 .db-round.show { text-align: center; }
+.db-round .pass { padding-top: 0; }   /* the last bid is above: on a small phone the name would go under the button */
 .db-verdict { margin: 0; font-size: clamp(34px, 11vw, 52px); line-height: 1.05; }
 .db-verdict.true { color: var(--brass); }
 .db-verdict.lie { color: var(--coral); }

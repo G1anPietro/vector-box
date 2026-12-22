@@ -156,7 +156,7 @@ window.UndercoverGame = (() => {
             h('p', { class: 'uc-hint' }, t('uc_clue_rule')),
             h('ol', { class: 'uc-order', 'aria-label': t('uc_order') }, g.speakers.filter((id) => C.playerById(id)).map((id, i) => h('li', { class: i < g.turn ? 'spoken' : (id === cur ? 'now' : '') },
                 h('span', null, name(id)), i < g.turn ? h('span', { class: 'sr-only' }, ' ' + t('uc_spoken')) : null))),
-            can ? h('button', { class: 'btn primary big', disabled: ui().busy, onclick: async () => { ui().busy = true; C.vibrate(20); try { await C.run('clue_done'); } finally { ui().busy = false; } } },
+            can ? h('button', { class: 'btn primary big', disabled: ui().busy, onclick: async () => { ui().busy = true; C.vibrate(20); try { await C.run('clue_done', { turn: g.turn }); } finally { ui().busy = false; } } },
                 t(isMine(cur) ? 'uc_clue_done' : 'uc_clue_skip')) : h('p', { class: 'uc-wait' }, t('uc_clue_wait', { p: cur !== null ? name(cur) : '' })),
             reviewButton());
     }
