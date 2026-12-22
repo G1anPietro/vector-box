@@ -123,7 +123,7 @@ $weekLine = $atk && time() - (int)$atk['generated_at'] < 2 * 86400
         <h2>I limiti, detti onestamente</h2>
         <ul>
             <li>È il progetto di <strong>una persona sola</strong>, non di un'azienda. Ci sono centinaia di test automatici e più giri di revisione, ma <strong>nessun controllo di sicurezza fatto da professionisti esterni</strong>.</li>
-            <li><strong>Non c'è l'accesso in due passaggi</strong> (2FA) e non c'è il recupero automatico della password dimenticata: usa una password lunga e solo per questo sito.</li>
+            <li><strong>L'accesso in due passaggi</strong> (2FA) per ora c'è solo per gli amministratori; tutti possono entrare con una passkey. La password dimenticata si recupera solo se hai confermato un indirizzo e-mail: usa comunque una password lunga e solo per questo sito.</li>
             <li>Il database <strong>non è cifrato sul disco</strong>: chi gestisce il server può tecnicamente leggere quello che c'è salvato, messaggi privati compresi (le password no: ci sono solo le impronte).</li>
             <li>Le copie di sicurezza <strong>non sono cifrate</strong> e stanno nella stessa casa del server: un furto o un incendio colpirebbero tutti e due.</li>
             <li>I link temporanei e quelli nelle e-mail portano il codice nell'indirizzo, che resta nei registri del server: trattali come una chiave.</li>
@@ -225,7 +225,7 @@ $weekLine = $atk && time() - (int)$atk['generated_at'] < 2 * 86400
         <h2>The limits, honestly</h2>
         <ul>
             <li>This is <strong>one person's</strong> project, not a company's. There are hundreds of automated tests and several review passes, but <strong>no security audit by outside professionals</strong>.</li>
-            <li>There is <strong>no two-step login</strong> (2FA) and no automatic recovery of a forgotten password: use a long password, for this site only.</li>
+            <li><strong>Two-step login</strong> (2FA) is only for administrators for now; everybody can sign in with a passkey. A forgotten password can be recovered only if you confirmed an e-mail address: use a long password anyway, for this site only.</li>
             <li>The database is <strong>not encrypted on disk</strong>: whoever runs the server can technically read what is stored, private messages included (not passwords: only their fingerprints are there).</li>
             <li>Backups are <strong>not encrypted</strong> and are kept in the same house as the server: a theft or a fire would hit both.</li>
             <li>Temporary links and the links in e-mails carry their code in the address, which stays in the server's logs: treat them like a key.</li>
