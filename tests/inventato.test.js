@@ -310,7 +310,7 @@ test('the page is served in English with its files, loads the records script, is
     assert.match(html, /<html lang="en" data-game="inventato">/);
     assert.ok(html.indexOf('/js/records.js') > 0 && html.indexOf('/js/records.js') < html.indexOf('/js/inventato/game.js'));
     for (const f of ['/js/inventato/game.js', '/js/inventato/texts.js', '/css/inventato.css', '/assets/inventato/icon.svg', '/assets/inventato/manifest.json']) assert.equal((await fetch(site.base + f)).status, 200, f);
-    const games = await (await fetch(`${site.base}/pages/giochi.php`)).text();
+    const games = await (await fetch(`${site.base}/pages/giochi.php?g=friends`)).text();
     const map = await (await fetch(`${site.base}/sitemap.php`)).text();
     assert.ok(games.includes('inventato.html') && map.includes('pages/inventato.html'));
     assert.match(games, /data-id="inventato" data-kind="quiz"/);

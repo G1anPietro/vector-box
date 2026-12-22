@@ -1,46 +1,40 @@
-// js/giochi.js — the games shelf: search, filters, "how many of you", favourites, recently played, "surprise me".
-// The page already lists every game without this script; it only adds the controls (kept on this phone, localStorage).
+// js/giochi.js — pages/giochi.php. Start page: "I have a code", keep playing (favourites + recently opened), search in the A-Z list.
+// The two shelves (?g=friends, ?g=solo): how many of you, only one phone, search, favourites, "pick for me".
+// Every game is already in the page without this script; what it remembers stays on this phone (localStorage).
 (() => {
     'use strict';
     const it = document.documentElement.lang === 'it';
     const $ = (id) => document.getElementById(id);
-    const cells = [...document.querySelectorAll('.boxes .cell')];
+    const cells = [...document.querySelectorAll('.group[data-kind] .cell, #az li')];   // what the search and the filters act on
     if (!cells.length) return;
     const store = {
         get(k) { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch (e) { return []; } },
         set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
     };
     let favs = store.get('vb_game_favs'), recent = store.get('vb_game_recent');
-    const state = { q: '', n: 0, g: '' };
-    const byId = new Map(cells.map((c) => [c.dataset.id, c]));
+    const state = { q: '', n: 0, one: false };
 
     $('tools').hidden = false;
     $('tools').addEventListener('submit', (e) => e.preventDefault());   // Enter in the search box must not reload the page
     document.querySelectorAll('.fav').forEach((b) => { b.hidden = false; });
 
     const matches = (c) => {
-        if (state.g && c.dataset.group !== state.g) return false;
+        if (state.one && c.dataset.one !== '1') return false;
         if (state.n && !(state.n >= +c.dataset.min && state.n <= +c.dataset.max)) return false;
         if (state.q && !c.dataset.name.includes(state.q)) return false;
         return true;
     };
 
-    // "Your games" shelf (favourites, then recently played) is rebuilt from clones so the real shelves stay intact.
+    // Start page: favourites, then recently opened, as rows copied from the A-Z list.
     function mineShelf() {
-        const host = $('mine');
-        host.replaceChildren();
-        const ids = [...favs, ...recent.filter((r) => !favs.includes(r))].filter((id) => byId.has(id)).slice(0, 8);
-        if (!ids.length || state.q || state.n || state.g) return;
-        const sec = document.createElement('section'); sec.className = 'group mine';
-        const h = document.createElement('h2'); h.textContent = it ? 'I tuoi giochi' : 'Your games';
-        const wrap = document.createElement('div'); wrap.className = 'boxes';
-        for (const id of ids) { const c = byId.get(id).cloneNode(true); c.classList.remove('hide'); wrap.append(c); }
-        sec.append(h, wrap); host.append(sec);
-        fitNames();
-        paintFavs();
+        if (!$('mine')) return;
+        const ids = [...favs, ...recent.filter((r) => !favs.includes(r))];
+        const rows = ids.map((id) => cells.find((c) => c.dataset.id === id)).filter(Boolean).slice(0, 8);
+        $('mine').querySelector('ul').replaceChildren(...rows.map((c) => { const r = c.cloneNode(true); r.classList.remove('hide'); return r; }));
+        $('mine').hidden = !rows.length;
     }
     function paintFavs() {
-        document.querySelectorAll('.cell').forEach((c) => {
+        document.querySelectorAll('.cell').forEach((c) => {   // (the A-Z rows have no star)
             const on = favs.includes(c.dataset.id), b = c.querySelector('.fav');
             b.setAttribute('aria-pressed', String(on));
             b.textContent = on ? '★' : '☆';
@@ -52,7 +46,6 @@
         cells.forEach((c) => { const ok = matches(c); c.classList.toggle('hide', !ok); if (ok) shown++; });
         document.querySelectorAll('section.group[data-kind]').forEach((s) => { s.hidden = !s.querySelector('.cell:not(.hide)'); document.querySelector(`.kinds a[href="#${s.id}"]`).hidden = s.hidden; });
         $('none').hidden = shown > 0;
-        mineShelf(); paintFavs();
     }
 
     document.addEventListener('click', (e) => {
@@ -62,25 +55,43 @@
             favs = favs.includes(id) ? favs.filter((x) => x !== id) : [id, ...favs].slice(0, 20);
             store.set('vb_game_favs', favs); mineShelf(); paintFavs(); return;
         }
-        const box = e.target.closest('a.box');
+        const box = e.target.closest('a.box, .az a');
         if (box) {   // remembered when opened; the page then changes, so no re-render
-            const id = box.closest('.cell').dataset.id;
+            const id = box.closest('[data-id]').dataset.id;
             store.set('vb_game_recent', [id, ...recent.filter((x) => x !== id)].slice(0, 6));
         }
     });
     $('q').addEventListener('input', (e) => { state.q = e.target.value.trim().toLowerCase(); apply(); });
-    $('n').addEventListener('input', (e) => { state.n = Math.max(0, Math.min(20, parseInt(e.target.value, 10) || 0)); apply(); });
+    if ($('n')) $('n').addEventListener('input', (e) => { state.n = Math.max(0, Math.min(20, parseInt(e.target.value, 10) || 0)); apply(); });
     document.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => {   // below 1 = any number again
         const n = Math.min(20, state.n + Number(b.dataset.step));
         $('n').value = n > 0 ? n : '';
         $('n').dispatchEvent(new Event('input'));
     }));
-    document.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => {
-        state.g = b.dataset.g;
-        document.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-        apply();
-    }));
-    $('surprise').addEventListener('click', () => {
+    if ($('one')) $('one').addEventListener('click', () => { state.one = !state.one; $('one').setAttribute('aria-pressed', String(state.one)); apply(); });
+
+    // "I have a code": the server says which game the room is, and that page finds the phone already inside (same keys as js/spia/app.js).
+    if ($('code')) $('code').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = $('code').querySelector('button'), msg = $('code-msg');
+        btn.disabled = true; msg.textContent = '';
+        try {
+            const r = await fetch('../api/spia.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'join', code: $('room').value }) });
+            const d = await r.json();
+            if (d.success) {
+                localStorage.setItem(d.game + '_token', JSON.stringify(d.token));
+                localStorage.setItem(d.game + '_mode', '"online"');
+                localStorage.removeItem(d.game + '_state');   // the copy of an older room
+                location.href = d.game + '.html';
+                return;
+            }
+            msg.textContent = { room_not_found: it ? 'Nessuna stanza con questo codice: ricontrolla le 4 lettere.' : 'No room with this code: check the 4 letters.',
+                room_full: it ? 'La stanza è piena.' : 'The room is full.',
+                slow_down: it ? 'Troppi tentativi: aspetta qualche minuto.' : 'Too many tries: wait a few minutes.' }[d.error] || (it ? 'Non riesco a entrare: riprova.' : 'Could not join: try again.');
+        } catch (err) { msg.textContent = it ? 'Niente connessione: riprova.' : 'No connection: try again.'; }
+        btn.disabled = false;
+    });
+    if ($('surprise')) $('surprise').addEventListener('click', () => {
         const pool = cells.filter(matches);
         const pick = $('pick');
         pick.replaceChildren();

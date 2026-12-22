@@ -369,7 +369,7 @@ test('records: Bandiere is a personal record per level (points), merged with the
 });
 
 test('the Flags page and its files are served, in the game list and the sitemap; no inline script; the page loads the records script', async () => {
-    const games = await (await fetch(`${site.base}/pages/giochi.php`)).text();
+    const games = await (await fetch(`${site.base}/pages/giochi.php?g=friends`)).text();
     const map = await (await fetch(`${site.base}/sitemap.php`)).text();
     const html = await (await fetch(`${site.base}/pages/bandiere.html`)).text();
     assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(html), 'no inline scripts');

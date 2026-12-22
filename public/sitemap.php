@@ -7,6 +7,8 @@ $base = siteUrl();
 $pages = [
     ['/', 'weekly', '1.0'],
     ['/pages/giochi.php', 'weekly', '0.9'],
+    ['/pages/giochi.php?g=friends', 'weekly', '0.8'],
+    ['/pages/giochi.php?g=solo', 'weekly', '0.8'],
     ['/pages/poker.php', 'monthly', '0.6'],
     ['/pages/spia.html', 'monthly', '0.8'],
     ['/pages/lupus.html', 'monthly', '0.8'],

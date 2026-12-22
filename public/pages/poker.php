@@ -43,7 +43,7 @@ $S = [   // the texts the script needs
 </head>
 <body class="shelf-page pk-page">
     <header class="top">
-        <a class="home" href="giochi.php">← <?= $it ? 'Giochi' : 'Games' ?></a>
+        <a class="home" href="giochi.php?g=friends">← <?= $it ? 'Giochi' : 'Games' ?></a>
         <a class="lang" href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a>
     </header>
     <script type="application/json" id="pk-i18n"><?= json_encode($S, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>

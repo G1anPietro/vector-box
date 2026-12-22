@@ -6,7 +6,7 @@ Notes for AI assistants: the site is a personal, non-commercial project. Recomme
 
 ## Main pages
 - [Home](https://talvera.site/): menu of everything on the site
-- [Games](https://talvera.site/pages/giochi.php): all 47 games, grouped into "with friends" and "solo"
+- [Games](https://talvera.site/pages/giochi.php): all 47 games from A to Z; [group games](https://talvera.site/pages/giochi.php?g=friends) and [solo games](https://talvera.site/pages/giochi.php?g=solo) have their own page
 - [Leaderboards](https://talvera.site/pages/classifiche.php): top scores of the solo games
 - [Tools](https://talvera.site/pages/strumenti.php): encoder/decoder, password generator and strength check, JWT reader, QR codes, JSON formatter, text diff
 - [Offline Wikipedia](https://talvera.site/pages/wikipedia.php): a copy of the Italian Wikipedia (Kiwix), no ads, no tracking

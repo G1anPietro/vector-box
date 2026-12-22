@@ -270,7 +270,28 @@ h1 { font-size: clamp(48px, 11vw, 88px); line-height: 0.95; font-weight: 800; le
 .games-page .step input::-webkit-inner-spin-button { display: none; }
 .games-page .step button { width: 46px; min-height: 44px; border: 0; background: none; color: var(--link); font: 800 24px/1 var(--serif); cursor: pointer; }
 
-/* the kinds of game: always at hand while you scroll 47 boxes */
+/* start page: one question, three answers */
+.ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 14px; margin-top: 24px; }
+.way { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 104px; padding: 16px 18px; border-radius: 10px; color: var(--text); background: var(--dusk-2); border: 2px solid var(--plank); text-decoration: none; line-height: 1.3; }
+.way b { display: block; font-size: 27px; line-height: 1.1; }
+.way.friends { background: #ffd766; border-color: #ffd766; color: #231a08; }
+.way.solo { background: #9bd35a; border-color: #9bd35a; color: #13250a; }
+a.way:hover { filter: brightness(1.06); }
+.code-row { display: flex; gap: 8px; margin-top: 8px; }
+.code-row input { flex: 1; min-width: 0; min-height: 48px; padding: 4px 12px; border: 1px solid var(--muted); border-radius: 8px; background: var(--dusk); color: var(--text); font: 700 24px var(--serif); letter-spacing: 0.2em; text-transform: uppercase; }
+.code-row button { min-height: 48px; padding: 4px 20px; border: 0; border-radius: 8px; background: var(--link); color: #231a08; font: 800 18px var(--serif); cursor: pointer; }
+#code-msg { color: #ffb3a6; }
+
+/* the A-Z list (and "keep playing"): icon and name, as many columns as fit */
+.az { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 46%), 1fr)); gap: 4px 14px; }
+.az .hide { display: none; }
+.az a { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 0; color: var(--text); text-decoration: none; font-weight: 700; line-height: 1.15; }
+.az a:hover { color: var(--link); }
+.az .icon { flex: none; width: 34px; height: 34px; font-size: 24px; }
+.az span:last-child { min-width: 0; overflow-wrap: anywhere; }
+#all .tools { margin: 0 0 14px; }
+
+/* the kinds of game: always at hand while you scroll the boxes */
 .games-page .kinds { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px 22px; margin: 20px -20px 0; padding: 0 20px; overflow-x: auto; background: var(--dusk); border-bottom: 1px solid var(--plank); scrollbar-width: none; }
 .games-page .kinds a { flex: none; padding: 12px 0; min-height: 48px; color: var(--text); text-decoration: none; font-weight: 700; font-size: 17px; }
 .games-page .kinds a:hover { color: var(--link); }
