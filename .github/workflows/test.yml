@@ -19,6 +19,8 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci --ignore-scripts
+      # the upload limits of the server (public/.user.ini), which php -S does not read
+      - run: sudo cp public/.user.ini "$(php --ini | sed -n 's/^Scan for additional .ini files in: //p')/99-vector-box.ini"
       - run: php -v && php -m | tr '\n' ' '
       - name: checks
         run: |

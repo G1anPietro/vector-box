@@ -4,6 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
+const { spawnSync } = require('node:child_process');
 const { startSite } = require('./helpers');
 const PUB = path.join(__dirname, '..', 'public');
 
@@ -40,6 +42,15 @@ test('only pages of the list are read', async () => {
 test('the CSP written for nginx (docs/DEPLOY.md) is the one the PHP pages send', async () => {
     const nginx = /add_header Content-Security-Policy "([^"]*)"/.exec(fs.readFileSync(path.join(__dirname, '../docs/DEPLOY.md'), 'utf8'))[1];
     assert.equal((await get('/pages/pagina-it.php?p=tris')).headers.get('content-security-policy'), nginx);
+});
+
+test('the nginx block of docs/DEPLOY.md for the game pages is valid (when nginx is installed)', (t) => {
+    if (spawnSync('which', ['nginx']).status !== 0) return t.skip('nginx not installed');
+    const block = /location ~ \\\.html\$ \{[\s\S]*?\n\}/.exec(fs.readFileSync(path.join(__dirname, '../docs/DEPLOY.md'), 'utf8'))[0];
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ngx-'));
+    fs.writeFileSync(dir + '/n.conf', `pid ${dir}/n.pid; error_log ${dir}/e.log; events {} http { access_log off; client_body_temp_path ${dir}; proxy_temp_path ${dir}; fastcgi_temp_path ${dir}; uwsgi_temp_path ${dir}; scgi_temp_path ${dir};\nserver { listen 18081; root ${PUB};\n${block}\n} }`);
+    const r = spawnSync('nginx', ['-t', '-c', dir + '/n.conf', '-p', dir]);
+    assert.equal(r.status, 0, String(r.stderr));
 });
 
 test('terms of use: a draft is noindex and nobody links to it', async () => {

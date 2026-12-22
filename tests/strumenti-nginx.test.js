@@ -74,7 +74,7 @@ test('nginx -t on generated files when nginx is installed', (t) => {
     if (spawnSync('which', ['nginx']).status !== 0) return t.skip('nginx not installed');
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ngx-'));
     const r = gen({ type: 'proxy', https: false, websocket: true, rate: true, accessLog: path.join(dir, 'a.log'), errorLog: path.join(dir, 'e.log') });
-    const conf = `pid ${dir}/n.pid; error_log ${dir}/main.log; events {} http { access_log off; client_body_temp_path ${dir}; proxy_temp_path ${dir}; fastcgi_temp_path ${dir}; uwsgi_temp_path ${dir}; scgi_temp_path ${dir};\n${r.http}\n${r.main}\n}`;
+    const conf = `pid ${dir}/n.pid; error_log ${dir}/main.log; events {} http { access_log off; client_body_temp_path ${dir}; proxy_temp_path ${dir}; fastcgi_temp_path ${dir}; uwsgi_temp_path ${dir}; scgi_temp_path ${dir};\n${r.http}\n${r.main.replace(/(listen (?:\[::\]:)?)80\b/g, '$118080')}\n}`;   // a port that needs no root: nginx -t opens it
     fs.writeFileSync(dir + '/nginx.conf', conf);
     execFileSync('nginx', ['-t', '-c', dir + '/nginx.conf', '-p', dir]);
 });
