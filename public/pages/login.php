@@ -80,6 +80,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$step2) {
                     $errorMessage = trMsg($err);
                 } elseif (empty($_POST['accept_terms'])) {
                     $errorMessage = trMsg(REGISTER_TERMS_ERROR);
+                } elseif (!checkRateLimit('register_try', 40, 3600, null, true, true)) {   // wide: only stops trying names one after the other to see which exist
+                    $errorMessage = tt('Too many registrations from this address. Try again later.', 'Troppe registrazioni da questo indirizzo. Riprova più tardi.');
                 } elseif (($same = $db->prepare('SELECT 1 FROM accounts WHERE LOWER(username) = LOWER(:u)')) && $same->execute([':u' => $username]) && $same->fetchColumn()) {
                     $errorMessage = tt('Username is already taken.', 'Nome utente già in uso.');
                 } elseif (!checkRateLimit('register', 5, 3600, null, true, true)) {   // after the checks above: a mistake in the form does not count

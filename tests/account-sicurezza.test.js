@@ -92,6 +92,16 @@ test('a short timeout never shortens a longer block of the same connection, and 
     assert.equal(until(), null);
 });
 
+test('the sign-up form cannot be used to try names one after the other', async () => {
+    clear();
+    const c = await new Client(site).init();
+    await new Client(site).register('as_taken');
+    const seen = [];
+    for (let i = 0; i < 45; i++) seen.push((await c.post('/api/login.php', { action: 'register', username: 'as_taken', password: 'password123', accept_terms: true })).status);
+    assert.deepEqual([seen[0], seen[44]], [409, 429]);
+    clear();
+});
+
 test('mistakes in the sign-up form do not use up the sign-ups of the address', async () => {
     clear();
     const c = await new Client(site).init();

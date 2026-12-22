@@ -912,9 +912,11 @@ document.addEventListener('DOMContentLoaded', () => {
             await epubRendition.display(savedCfi || undefined);
             document.dispatchEvent(new CustomEvent('reader:ready'));
 
-            epubBook.ready.then(() => {
-                return epubBook.locations.generate(1024);
+            const book = epubBook;
+            book.ready.then(() => {
+                return book.locations.generate(1024);
             }).then(() => {
+                if (epubBook !== book) return;   // a big book is counted for minutes: closed meanwhile, and maybe another one is open
                 epubTotalPages = epubBook.locations.total || 1;
                 pageTotalLabel.textContent = `/ ${epubTotalPages}`;
                 pageJumpInput.max = epubTotalPages;
@@ -1194,7 +1196,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         percentage: percentage
                     })
                 });
-                if (res.ok) localStorage.setItem(progressKey(bookId), JSON.stringify({ ...progressData, sent: true }));
+                // a page turned while this one was travelling is newer: leave it "not sent"
+                if (res.ok && localStorage.getItem(progressKey(bookId)) === JSON.stringify(progressData)) localStorage.setItem(progressKey(bookId), JSON.stringify({ ...progressData, sent: true }));
             } catch (e) {}
         }, 1500);
     }

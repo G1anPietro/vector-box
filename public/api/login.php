@@ -32,6 +32,10 @@ try {
             jsonResponse(['success' => false, 'error' => REGISTER_TERMS_ERROR], 400);
         }
 
+        // wide: only stops trying names one after the other to see which exist
+        if (!checkRateLimit('register_try', 40, 3600, null, true, true)) {
+            jsonResponse(['success' => false, 'error' => 'Too many registrations from this address, try later'], 429);
+        }
         $same = $db->prepare('SELECT 1 FROM accounts WHERE LOWER(username) = LOWER(:u)');
         $same->execute([':u' => $username]);
         if ($same->fetchColumn()) jsonResponse(['success' => false, 'error' => 'Username already taken'], 409);
