@@ -60,8 +60,9 @@ function notesUsedBytes(PDO $db, int $classId): int {
 /**
  * The lessons of a day, with consecutive hours of the same subject merged into one lesson
  * (e.g. a two-hour lab). Each: {period, period_to, subject_id, label, room, start, end}.
+ * Who asks for many days gives the timetable of that day, already read.
  */
-function notesLessonsOn(PDO $db, array $class, string $date): array {
+function notesLessonsOn(PDO $db, array $class, string $date, ?array $timetable = null): array {
     $weekday = (int)(new DateTimeImmutable($date))->format('N');
     if ($weekday > CLASS_MAX_DAYS) return [];
     // Days (or single hours) without lessons: holidays, strikes, trips, absent teacher
@@ -72,7 +73,7 @@ function notesLessonsOn(PDO $db, array $class, string $date): array {
         if ($p === null) return [];
         $offPeriods[(int)$p] = true;
     }
-    $timetable = classTimetableFor($db, (int)$class['id'], $date);
+    $timetable ??= classTimetableFor($db, (int)$class['id'], $date);
     if (!$timetable) return [];
     $bells = classPeriods($class)[(string)$weekday] ?? [];
 
@@ -530,10 +531,13 @@ function notesMissing(PDO $db, array $class): array {
     foreach ($st->fetchAll() as $r) $have[$r['lesson_date'] . ':' . $r['subject_id']] = true;
     $names = array_column(classSubjects($db, (int)$class['id']), 'name', 'id');
     $out = [];
+    $timetable = null;
     for ($d = new DateTimeImmutable($last); $d->format('Y-m-d') >= $first; $d = $d->modify('-1 day')) {
         $date = $d->format('Y-m-d');
+        if (!$timetable || $date < $timetable['valid_from']) $timetable = classTimetableFor($db, (int)$class['id'], $date);
+        if (!$timetable) break;   // before the first timetable of the class
         $seen = [];
-        foreach (notesLessonsOn($db, $class, $date) as $l) {
+        foreach (notesLessonsOn($db, $class, $date, $timetable) as $l) {
             $sid = (int)$l['subject_id'];
             if (isset($seen[$sid]) || in_array($sid, $set['subjects_off'], true) || in_array("$date:$sid", $set['skip'], true) || isset($have["$date:$sid"])) continue;
             $seen[$sid] = true;
