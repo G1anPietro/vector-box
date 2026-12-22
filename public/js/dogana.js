@@ -402,6 +402,7 @@
 
     async function choose(c) {
         if (!st || st.over || busy) return;
+        const mine = st;   // New pressed during the pauses below: the rest belongs to the old trip
         busy = true;
         const left = timer ? Math.max(0, (deadline - Date.now()) / 1000) : 0;
         stopTimer();
@@ -414,8 +415,10 @@
         $('dg-track').dataset.kick = r.delta > 0 ? 'up' : 'down';
         if (['contra', 'caught', 'stale', 'wrong'].includes(r.kind)) shake();
         await wait(r.doc ? 900 : 500);
+        if (st !== mine) return;
         say('officer', r.reaction, true);
         await wait(r.doc ? 1700 : 1300);
+        if (st !== mine) return;
         busy = false;
         if (st.over) return finish();
         say('you', null);

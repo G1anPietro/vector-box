@@ -114,7 +114,7 @@
         kb.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) press(b.dataset.l); });
         document.addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (/^[a-zA-Z]$/.test(e.key)) press(e.key); });
         $('im-new').addEventListener('click', start);
-        $('im-category').addEventListener('change', (e) => { category = e.target.value; start(); });
+        $('im-category').addEventListener('change', (e) => { category = e.target.value; e.target.blur(); start(); });   // blur: the letters typed next are guesses, not a search in the list
         // the word list follows the language: a new word when it changes (the old one would be in the wrong language)
         window.addEventListener('vb-lang', () => { if ((VBLang.lang === 'en' ? 'en' : 'it') !== wordLang) start(); else paint(); });
         start();

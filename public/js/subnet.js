@@ -58,10 +58,11 @@
             if (q && !yn) input.focus();
         }
 
+        let retryAt = 0;
         function clock() {
             const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
             $('sn-time').textContent = String(left);
-            if (left === 0 && playing && !busy) finish();
+            if (left === 0 && playing && !busy && Date.now() >= retryAt) finish();
         }
 
         function over(f) {
@@ -76,7 +77,8 @@
 
         async function finish() {
             busy = true;
-            try { const { j } = await call({ action: 'finish' }); if (j && j.success) over(j.final); }
+            retryAt = Date.now() + 5000;   // no answer: again in 5 seconds
+            try { const { j } = await call({ action: 'finish' }); if (!j || !j.success) throw new Error('finish'); over(j.final); }
             catch (e) { say('m_err'); }
             busy = false;
         }
@@ -89,7 +91,7 @@
             try {
                 const { j } = await call({ action: 'start', level, lang: VBLang.lang });
                 if (!j || !j.success) throw new Error('start');
-                playing = true; endAt = Date.now() + j.left * 1000;
+                playing = true; retryAt = 0; endAt = Date.now() + j.left * 1000;
                 paint(j); show(j.question); say('m_start');
                 tick = setInterval(clock, 250); clock();
             } catch (e) { say('m_err'); }

@@ -57,6 +57,7 @@
         const say = (k, v) => { lastMsg = k ? [k, v] : null; msg.textContent = k ? VBLang.t(k, v) : ''; };
         const paint = () => { $('sc-score').textContent = score; $('sc-best').textContent = best; $('sc-lives').textContent = endless ? T('streak') + ' ' + streak : '♥'.repeat(lives) + '·'.repeat(LIVES - lives); $('sc-lives-l').textContent = endless ? '' : T('lives'); };
 
+        let pause = 0;
         function next() {
             const lv = levelFor(score, diff);
             // endless: the needle never stops or goes back, only the zone moves; otherwise every check starts from 0°
@@ -65,7 +66,7 @@
             if (!endless) { angle = 0; needle.style.transform = 'rotate(0deg)'; last = performance.now(); raf = requestAnimationFrame(step); }
         }
         function finish() {
-            running = false; cancelAnimationFrame(raf);
+            running = false; zone = null; cancelAnimationFrame(raf);
             const rec = score > best; if (rec) { best = score; try { localStorage.setItem(key(), String(best)); } catch (e) { /* private mode */ } submitRecord(); }
             say('over', { n: score }); if (rec) msg.textContent += ' ' + VBLang.t('record');
             go.hidden = false; $('sc-tap').disabled = true; paint(); VBFx.end($('sc-new'));
@@ -77,7 +78,8 @@
             paint();
             if (endless) { if (r === 'hit') next(); return; }   // a miss keeps the same zone, the needle goes on
             if (lives <= 0) return finish();
-            setTimeout(() => { if (running) next(); }, 450);
+            zone = null;   // the pause: another tap does not count
+            pause = setTimeout(next, 450);
         }
         function step(now) {
             angle += zone.speed * (now - last) / 1000; last = now;
@@ -86,13 +88,13 @@
             raf = requestAnimationFrame(step);
         }
         const press = () => { if (running && zone) result(tap(angle, zone.start, zone.size)); };
-        function start() { VBFx.endClear(); score = 0; streak = 0; lives = LIVES; best = loadBest(); zone = null; cancelAnimationFrame(raf); running = true; go.hidden = true; $('sc-tap').disabled = false; say(null); paint(); angle = 0; last = performance.now(); next(); if (endless) raf = requestAnimationFrame(step); }
+        function start() { VBFx.endClear(); score = 0; streak = 0; lives = LIVES; best = loadBest(); zone = null; clearTimeout(pause); cancelAnimationFrame(raf); running = true; go.hidden = true; $('sc-tap').disabled = false; say(null); paint(); angle = 0; last = performance.now(); next(); if (endless) raf = requestAnimationFrame(step); }
 
         $('sc-tap').addEventListener('click', press);
         document.addEventListener('keydown', (e) => { if (e.code === 'Space' && running) { e.preventDefault(); press(); } });
         const pick = (attr, set) => document.querySelectorAll('[data-' + attr + ']').forEach((b) => b.addEventListener('click', () => {
             set(b.dataset[attr]); document.querySelectorAll('[data-' + attr + ']').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-            VBFx.endClear(); running = false; zone = null; cancelAnimationFrame(raf); go.hidden = false; $('sc-tap').disabled = true; say(null); score = 0; streak = 0; lives = LIVES; best = loadBest(); paint();
+            VBFx.endClear(); running = false; zone = null; clearTimeout(pause); cancelAnimationFrame(raf); go.hidden = false; $('sc-tap').disabled = true; say(null); score = 0; streak = 0; lives = LIVES; best = loadBest(); paint();
         }));
         pick('diff', (v) => { diff = v; }); pick('mode', (v) => { endless = v === 'endless'; });
         go.addEventListener('click', start); $('sc-new').addEventListener('click', start);

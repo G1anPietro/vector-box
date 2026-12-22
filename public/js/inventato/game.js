@@ -238,6 +238,8 @@ window.InventatoGame = (() => {
     }
     function leaveSolo() { soloStop(); solo = null; render(); }
 
+    /** No claim arrived: before the first one back to the setup, later the player presses Next again. */
+    const backFromLoad = () => { if (solo.screen !== 'reveal') return go('setup'); solo.round--; render(); };
     async function fetchClaim() {
         solo.busy = true; render();
         try {
@@ -245,7 +247,7 @@ window.InventatoGame = (() => {
             const j = await r.json();
             if (!j.success) throw new Error(j.error || 'x');
             solo.q = j; solo.seen.push(j.sid);
-        } catch (e) { solo.busy = false; C.toast(t('vi_load_error')); go('setup'); return false; }
+        } catch (e) { solo.busy = false; C.toast(t('vi_load_error')); backFromLoad(); return false; }
         solo.busy = false;
         return true;
     }
@@ -269,7 +271,12 @@ window.InventatoGame = (() => {
         solo.locked = true;
         clearTimeout(solo.timer);
         const j = await checkAnswer(choice);
-        if (!j) { C.toast(t('vi_load_error')); go('setup'); return; }
+        if (!j) {   // the check did not arrive: the claim stays there, a tap (or the timer) sends the answer again
+            C.toast(t('vi_load_error'));
+            solo.locked = false;
+            solo.timer = setTimeout(() => answerSolo(null), Math.max(4000, solo.deadline - Date.now()));
+            return;
+        }
         if (j.right) { solo.right++; solo.points += j.points; C.vibrate(25); } else { solo.lives--; C.vibrate([200, 60, 200]); }
         if (solo.right > store.get(bestKey(solo.level), 0)) { store.set(bestKey(solo.level), solo.right); if (window.VBRecords) VBRecords.submit('inventato', solo.level, solo.right); }
         go('reveal', { reveal: j, timeup: choice === null });

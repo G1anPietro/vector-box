@@ -159,27 +159,32 @@
             $('vu-fix').replaceChildren(...colourLines(result.fix, snippet.lang).flatMap((l, k) => (k ? [document.createTextNode('\n'), ...l] : l)));
         }
 
+        let turn = 0;
         async function load() {
+            const mine = ++turn;   // New pressed while an answer is on its way: that answer is of the old game
             busy = true; result = null; snippet = null; drawCode(); drawInfo(); say('m_load');
             $('vu-next').hidden = true;
             try {
                 const r = await fetch('/api/vuln.php?action=question&level=' + level + '&exclude=' + g.seen.join(','));
                 const j = await r.json();
+                if (mine !== turn) return;
                 if (!j || !j.success) throw new Error('bad answer');
                 snippet = j; drawCode(); say('m_pick');
-            } catch (e) { say('m_error'); $('vu-next').textContent = VBLang.t('next'); $('vu-next').hidden = false; }
+            } catch (e) { if (mine !== turn) return; say('m_error'); $('vu-next').textContent = VBLang.t('next'); $('vu-next').hidden = false; }
             busy = false; paint();
         }
 
         async function pick(i) {
             if (busy || result || !snippet) return;
+            const mine = turn;
             busy = true;
             try {
                 const r = await fetch('/api/vuln.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: snippet.id, line: i }) });
                 const j = await r.json();
+                if (mine !== turn) return;
                 if (!j || !j.success) throw new Error('bad answer');
                 result = Object.assign(j, { picked: i });
-            } catch (e) { busy = false; say('m_error'); return; }
+            } catch (e) { if (mine === turn) { busy = false; say('m_error'); } return; }
             answer(g, snippet.id, result.right);
             if (window.VBFx) VBFx.play(result.right ? 'good' : 'bad');
             const parts = [result.right ? ['m_right'] : ['m_wrong', { n: result.bad + 1 }]];

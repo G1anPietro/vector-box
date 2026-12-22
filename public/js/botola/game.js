@@ -234,6 +234,14 @@ window.BotolaGame = (() => {
     }
     function leaveSolo() { soloStop(); solo = null; render(); }
 
+    /** No question arrived: before the first one back to the setup, later the player presses Next again. */
+    const backFromLoad = () => { if (solo.screen !== 'reveal') return go('setup'); solo.round--; render(); };
+    /** The check did not arrive: the question stays there, a tap (or the timer) sends the answer again. */
+    function answerAgain() {
+        C.toast(t('bo_load_error'));
+        solo.locked = false;
+        solo.timer = setTimeout(() => answerSolo(null), Math.max(4000, solo.deadline - Date.now()));
+    }
     async function fetchQuestion() {
         solo.busy = true; render();
         try {
@@ -241,7 +249,7 @@ window.BotolaGame = (() => {
             const j = await r.json();
             if (!j.success) throw new Error(j.error || 'x');
             solo.q = j; solo.seen.push(j.id);
-        } catch (e) { solo.busy = false; C.toast(t('bo_load_error')); go('setup'); return false; }
+        } catch (e) { solo.busy = false; C.toast(t('bo_load_error')); backFromLoad(); return false; }
         solo.busy = false;
         return true;
     }
@@ -298,6 +306,7 @@ window.BotolaGame = (() => {
         const q = solo.q;
         solo.started = Date.now();
         solo.deadline = solo.started + q.time * 1000;
+        solo.locked = false;
         go('question');
         solo.timer = setTimeout(() => answerSolo(null), q.time * 1000 + 50);
     }
@@ -310,19 +319,17 @@ window.BotolaGame = (() => {
         const text = i === null ? '' : qOptions(solo.q)[i];
         if (solo.kind === 'single') {
             const j = await checkAnswer(text);
-            solo.locked = false;
-            if (!j) { C.toast(t('bo_load_error')); go('setup'); return; }
+            if (!j) return answerAgain();
             if (j.right) { solo.score++; C.vibrate(25); } else { solo.players[0].lives--; C.vibrate([200, 60, 200]); }
             const best = store.get('vb_botola_best_' + solo.level, 0);
             if (solo.score > best) { store.set('vb_botola_best_' + solo.level, solo.score); if (window.VBRecords) VBRecords.submit('botola', solo.level, solo.score); }
             return go('reveal', { reveal: { answer: j.answer, picked: text, right: j.right, timeup: i === null } });
         }
-        solo.locked = false;
-        solo.answers[solo.who] = { text, ms };
+        solo.answers[solo.who] = solo.answers[solo.who] || { text, ms };   // sent again after an error: the first answer counts
         const next = solo.players.findIndex((p, k) => k > solo.who && p.lives > 0);
         if (next >= 0) { solo.who = next; return go('turn'); }
         const j = await checkAnswer('');   // the round is over: now the right answer may be shown
-        if (!j) { C.toast(t('bo_load_error')); go('setup'); return; }
+        if (!j) return answerAgain();
         // same rules as the rooms: wrong -> loses a life; all right -> the slowest does; all wrong -> nobody
         const alive = solo.players.map((p, k) => k).filter((k) => solo.players[k].lives > 0);
         const ok = alive.filter((k) => solo.answers[k] && solo.answers[k].text === j.answer);

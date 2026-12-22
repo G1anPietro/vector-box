@@ -72,7 +72,7 @@
         let best = -Infinity, pick = [];
         for (const c of cols) {
             drop(b, c, me);
-            const v = search(b, depth - 1, -Infinity, Infinity, other(me), me);
+            const v = search(b, depth - 1, best, Infinity, other(me), me);   // from the best so far: a column that cannot beat it is dropped early
             undrop(b, c);
             if (v > best) { best = v; pick = [c]; } else if (v === best) pick.push(c);
         }
@@ -129,9 +129,10 @@
             else { s.l++; msg('m_lost'); VBFx.play('lose'); }
             save(); paint(); VBFx.end($('f4-new'));
         }
+        let cpu = 0;
         function computerTurn() {
             busy = true;
-            setTimeout(() => { busy = false; if (over) return; drop(b, bestMove(b, turn, mode), turn); turn = other(turn); VBFx.play('click'); paint(); say(); }, 450);
+            cpu = setTimeout(() => { busy = false; if (over) return; drop(b, bestMove(b, turn, mode), turn); turn = other(turn); VBFx.play('click'); paint(); say(); }, 450);
         }
         function play(c) {
             if (over || busy || b[0][c]) return;
@@ -140,7 +141,7 @@
             if (!over && mode !== 'two') computerTurn();
         }
         function start(m, next) {
-            VBFx.endClear(); if (!next) { mode = m; human = 1; } else if (mode !== 'two') human = other(human);
+            clearTimeout(cpu); VBFx.endClear(); if (!next) { mode = m; human = 1; } else if (mode !== 'two') human = other(human);
             b = newBoard(); turn = 1; over = false; busy = false;
             document.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.mode === mode)));
             paint(); say();

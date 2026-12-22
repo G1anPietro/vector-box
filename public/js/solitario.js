@@ -733,7 +733,11 @@
     board.addEventListener('click', () => { if (selected && !suppressed()) { selected = null; render(); } });
     window.addEventListener('resize', () => render());
     [deskMQ, coarseMQ].forEach((mq) => mq.addEventListener('change', () => { buildChrome(); render(); }));
-    document.addEventListener('visibilitychange', () => { if (g && document.hidden) saveAll(); });
+    let away = false;   // the time with the page hidden is not playing time
+    document.addEventListener('visibilitychange', () => {
+        if (!g) return;
+        if (document.hidden) { saveAll(); away = !!g.startedAt; g.startedAt = null; } else if (away) { away = false; if (!g.won) g.startedAt = Date.now(); }
+    });
     setInterval(() => { if (g && g.startedAt && !g.won && !document.hidden) $('sol-time').textContent = $('sol-time2').textContent = fmtTime(elapsed()); }, 1000);
 
     document.documentElement.lang = lang;

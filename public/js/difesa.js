@@ -144,7 +144,7 @@
         title: 'Difendi il server — Talvera · vector-box', title_h: 'Difendi il server', desc: 'Tower defense gratis nel browser: costruisci firewall, antivirus e IDS per fermare i virus prima che arrivino al nucleo. Nessun account.',
         back: '← Giochi', bytes: 'Byte', integrity: 'Integrità', wave: 'Ondata', best: 'Record', field: 'Campo di gioco',
         firewall: 'Firewall', antivirus: 'Antivirus', ids: 'IDS', upgrade: 'Potenzia', sell: 'Vendi', pause: 'Pausa', new: 'Nuova',
-        help: 'Scegli una torre e tocca una casella libera per costruirla. Il firewall rallenta, l\'antivirus colpisce forte un bersaglio, l\'IDS colpisce più virus vicini. Tocca una torre per potenziarla o venderla. Premi Ondata per lanciare i virus: se arrivano al nucleo perdi integrità. Spazio fa partire l\'ondata, P mette in pausa.',
+        help: 'Scegli una torre e tocca una casella libera per costruirla. Il firewall rallenta, l\'antivirus colpisce forte un bersaglio, l\'IDS colpisce più virus vicini. Tocca una torre per potenziarla o venderla. Premi Ondata per lanciare i virus: se arrivano al nucleo perdi integrità. Con la tastiera: frecce e Invio sul campo; Spazio fa partire l\'ondata, P mette in pausa.',
     });
     VBI18N.add('en', {
         next: 'Wave',
@@ -166,7 +166,7 @@
         const ctx = canvas.getContext('2d');
         const KEY = 'vb_difesa_best', COLORS = { firewall: '#4cc9f0', antivirus: '#ff8a3d', ids: '#f2c66d' };
         const ECOLORS = { packet: '#ffd166', worm: '#c77dff', trojan: '#ff5e5e', boss: '#ff2e63' };
-        let g = newGame(), build = 'antivirus', sel = -1, hover = null, paused = false, fast = false, best = 0, raf = 0, last = 0, acc = 0, msgKey = null;
+        let g = newGame(), build = 'antivirus', sel = -1, hover = null, cursor = null, paused = false, fast = false, best = 0, raf = 0, last = 0, acc = 0, msgKey = null;
         try { best = +localStorage.getItem(KEY) || 0; } catch (e) { /* private mode */ }
         if (window.VBRecords) VBRecords.sync('difesa', best > 0 ? { '': best } : {}).then((m) => { if (m && m[''] > best) { best = m['']; try { localStorage.setItem(KEY, String(best)); } catch (e) { /* private mode */ } $('df-best').textContent = String(best); } });
 
@@ -194,6 +194,7 @@
                 if (i === sel) ring(t.x + 0.5, t.y + 0.5, stats(t).range, '#ffffff');
             });
             if (hover && build && sel < 0 && !PATH.cells.has(hover[1] * W + hover[0])) ring(hover[0] + 0.5, hover[1] + 0.5, TOWERS[build].range, COLORS[build]);
+            if (cursor) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.strokeRect(cursor[0] * c + 2, cursor[1] * c + 2, c - 4, c - 4); }
             g.shots.forEach((s) => { ctx.strokeStyle = COLORS[s.type]; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(s.x1 * c, s.y1 * c); ctx.lineTo(s.x2 * c, s.y2 * c); ctx.stroke(); });
             g.enemies.forEach((e) => {
                 const [x, y] = posOf(e.d), r = c * (e.type === 'boss' ? 0.38 : 0.22);
@@ -240,9 +241,11 @@
         };
         canvas.addEventListener('pointermove', (e) => { hover = cellAt(e); if (!raf) draw(); });
         canvas.addEventListener('pointerleave', () => { hover = null; if (!raf) draw(); });
-        canvas.addEventListener('pointerdown', (e) => {
+        // a click, not a pointerdown: a swipe that starts here scrolls the page and builds nothing
+        canvas.addEventListener('click', (e) => pick(...cellAt(e)));
+        function pick(x, y) {
             if (paused || g.status === 'over' || g.status === 'won') return;
-            const [x, y] = cellAt(e), i = g.towers.findIndex((t) => t.x === x && t.y === y);
+            const i = g.towers.findIndex((t) => t.x === x && t.y === y);
             if (i >= 0) sel = i;
             else {
                 sel = -1;
@@ -250,7 +253,17 @@
                 if (why) say({ cost: 'm_cost', path: 'm_path', taken: 'm_taken' }[why] || null); else say(g.status === 'wave' ? 'm_wave' : 'm_start');
             }
             draw();
+        }
+        // keyboard: the arrows move a square on the map, Enter builds there or selects the tower
+        const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+        canvas.addEventListener('keydown', (e) => {
+            const d = ARROWS[e.key];
+            if (!d && e.key !== 'Enter') return;
+            e.preventDefault();
+            const [x, y] = cursor || [Math.floor(W / 2), Math.floor(H / 2)];
+            if (d) { cursor = hover = [Math.max(0, Math.min(W - 1, x + d[0])), Math.max(0, Math.min(H - 1, y + d[1]))]; sel = -1; draw(); } else if (cursor) pick(x, y);
         });
+        canvas.addEventListener('blur', () => { cursor = hover = null; draw(); });
         document.querySelectorAll('[data-tower]').forEach((b) => b.addEventListener('click', () => { build = b.dataset.tower; sel = -1; draw(); }));
         $('df-up').addEventListener('click', () => { const why = upgradeTower(g, sel); if (why) say(why === 'max' ? 'm_max' : 'm_cost'); draw(); });
         $('df-sell').addEventListener('click', () => { sellTower(g, sel); sel = -1; draw(); });

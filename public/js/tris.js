@@ -92,18 +92,22 @@
             save(); paint(); VBFx.end($('tr-new'));
         }
         function play(i) {
-            if (over || b[i]) return;
+            if (over || b[i] || (mode !== 'two' && turn !== human)) return;
             b[i] = turn; turn = other(turn); VBFx.play('click'); paint(); say();
-            if (!over && mode !== 'two' && turn !== human) setTimeout(() => { if (over) return; const m = bestMove(b, turn, mode); b[m] = turn; turn = other(turn); paint(); say(); }, 350);
+            if (!over) computerTurn();
+        }
+        let cpu = 0;
+        function computerTurn() {
+            if (mode !== 'two' && turn !== human) cpu = setTimeout(() => { b[bestMove(b, turn, mode)] = turn; turn = other(turn); paint(); say(); }, 350);
         }
         function start(m, keepMode) {
-            VBFx.endClear(); if (!keepMode) mode = m;
+            clearTimeout(cpu); VBFx.endClear(); if (!keepMode) mode = m;
             b = new Array(9).fill(null); turn = 'X'; over = false;
             // against the computer the human starts as X; after each game the sides swap so the computer also starts
             if (mode !== 'two') { human = (human === 'X' && keepMode) ? 'O' : 'X'; }
             document.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.mode === mode)));
             paint(); say();
-            if (mode !== 'two' && turn !== human) setTimeout(() => { const mv = bestMove(b, turn, mode); b[mv] = turn; turn = other(turn); paint(); say(); }, 350);
+            computerTurn();
         }
         board.addEventListener('click', (e) => { const c = e.target.closest('button'); if (c) play(+c.dataset.i); });
         document.querySelectorAll('[data-mode]').forEach((x) => x.addEventListener('click', () => { human = 'O'; start(x.dataset.mode); }));

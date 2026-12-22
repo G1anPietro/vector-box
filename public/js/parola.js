@@ -135,12 +135,14 @@
             say(null); paint();
         }
 
+        let startedOn = new Date();   // the day of the word on screen: a page left open over midnight keeps its own number
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && mode !== 'free' && L.dayNumber(new Date()) !== today) start(mode); });
         function start(m) {
             mode = m; cur = ''; say(null); window.VBFx && VBFx.endClear();
             len = m === 'six' ? 6 : 5; accepted = len === 6 ? accepted6 : accepted5; buildBoard();
-            today = L.dayNumber(new Date());
+            startedOn = new Date(); today = L.dayNumber(startedOn);
             if (m !== 'free') {
-                answer = len === 6 ? L.dailyWord(new Date(), W6.ANSWERS6, W6.BASE6) : L.dailyWord(new Date(), W.ANSWERS, W.BASE);
+                answer = len === 6 ? L.dailyWord(startedOn, W6.ANSWERS6, W6.BASE6) : L.dailyWord(startedOn, W.ANSWERS, W.BASE);
                 const s = load(len === 6 ? DAILY6_KEY : DAILY_KEY);
                 // a saved game counts only if it is today's and every word in it is still valid (a tampered value is ignored)
                 const ok = s && s.day === today && Array.isArray(s.guesses) && s.guesses.length <= L.TRIES && s.guesses.every((g) => typeof g === 'string' && new RegExp('^[a-z]{' + len + '}$').test(g));
@@ -157,7 +159,7 @@
 
         async function share() {
             const won = guesses[guesses.length - 1] === answer;
-            const text = L.shareText(T(mode === 'daily' ? 'share_title' : mode === 'six' ? 'six_title' : 'free_title'), mode !== 'free' ? L.puzzleNumber(new Date()) : 0, scores(), won);
+            const text = L.shareText(T(mode === 'daily' ? 'share_title' : mode === 'six' ? 'six_title' : 'free_title'), mode !== 'free' ? L.puzzleNumber(startedOn) : 0, scores(), won);
             try {
                 if (navigator.share) { await navigator.share({ text }); return; }
             } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -167,7 +169,7 @@
 
         async function copyResult() {
             const won = guesses[guesses.length - 1] === answer;
-            const text = L.copyText(mode !== 'free' ? L.puzzleNumber(new Date()) : 0, scores(), won, 'https://talvera.site/');
+            const text = L.copyText(mode !== 'free' ? L.puzzleNumber(startedOn) : 0, scores(), won, 'https://talvera.site/');
             let ok = false;
             try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
                 const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
@@ -204,7 +206,8 @@
                     const m5 = L.mergeDaily(load(DAILY_KEY), d.daily), m6 = L.mergeDaily(load(DAILY6_KEY), d.daily.d6);
                     if (m5 && Array.isArray(m5.guesses)) save(DAILY_KEY, { day: m5.day, guesses: m5.guesses, over: !!m5.over });
                     if (m6 && Array.isArray(m6.guesses)) save(DAILY6_KEY, { day: m6.day, guesses: m6.guesses, over: !!m6.over });
-                    if (mode !== 'free' && guesses.length === 0 && !over) start(mode);   // today's game may have been played on another device
+                    const now = mode === 'six' ? m6 : m5;   // today's game may have been played, or gone further, on another device
+                    if (mode !== 'free' && now && now.day === today && Array.isArray(now.guesses) && now.guesses.length > guesses.length) start(mode);
                 }
                 push(); paint();
             } catch (e) { /* offline: stay on localStorage */ }

@@ -269,6 +269,14 @@ window.BandiereGame = (() => {
     }
     function leaveSolo() { soloStop(); solo = null; render(); }
 
+    /** No question arrived: before the first one back to the setup, later the player presses Next again. */
+    const backFromLoad = () => { if (solo.screen !== 'reveal') return go('setup'); solo.round--; render(); };
+    /** The check did not arrive: the question stays there, a tap (or the timer) sends the answer again. */
+    function answerAgain() {
+        C.toast(t('bd_load_error'));
+        solo.locked = false;
+        solo.timer = setTimeout(() => answerSolo(null), Math.max(4000, solo.deadline - Date.now()));
+    }
     async function fetchQuestion() {
         solo.busy = true; render();
         try {
@@ -276,7 +284,7 @@ window.BandiereGame = (() => {
             const j = await r.json();
             if (!j.success) throw new Error(j.error || 'x');
             solo.q = j; solo.seen.push(j.sid);
-        } catch (e) { solo.busy = false; C.toast(t('bd_load_error')); go('setup'); return false; }
+        } catch (e) { solo.busy = false; C.toast(t('bd_load_error')); backFromLoad(); return false; }
         solo.busy = false;
         return true;
     }
@@ -350,7 +358,7 @@ window.BandiereGame = (() => {
         clearTimeout(solo.timer);
         if (solo.kind === 'single') {
             const j = await checkAnswers([i]);
-            if (!j) { C.toast(t('bd_load_error')); go('setup'); return; }
+            if (!j) return answerAgain();
             const ok = j.results[0];
             const p = solo.players[0];
             if (ok) { p.points += j.points[0]; C.vibrate(25); } else { p.lives--; C.vibrate([200, 60, 200]); }
@@ -358,10 +366,10 @@ window.BandiereGame = (() => {
             if (p.points > best) { store.set('vb_bandiere_best_' + solo.level, p.points); if (window.VBRecords) VBRecords.submit('bandiere', solo.level, p.points); }
             return go('reveal', { reveal: j, picks: i === null ? [] : [i], timeup: i === null });
         }
-        solo.answers[solo.who] = i;
+        if (solo.answers[solo.who] === undefined) solo.answers[solo.who] = i;   // sent again after an error: the first answer counts
         if (solo.who + 1 < solo.players.length) { solo.who++; return go('turn'); }
         const j = await checkAnswers(solo.answers);   // the round is over: now the right answer may be shown
-        if (!j) { C.toast(t('bd_load_error')); go('setup'); return; }
+        if (!j) return answerAgain();
         j.results.forEach((ok, k) => { if (ok) solo.players[k].points += j.points[k]; });
         go('reveal', { reveal: j, picks: solo.answers.filter((x) => x !== null) });
     }

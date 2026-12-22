@@ -212,15 +212,15 @@
         // ---------- solo game ----------
         function startSolo(mode) {
             const rules = rulesFor(mode, cfg);
+            const day = dayKey(new Date());
             let list;
             if (mode === 'daily') {
-                const day = dayKey(new Date()), d = get('vb_catena_daily', null);
+                const d = get('vb_catena_daily', null);
                 if (d && d.day === day) { msg('daily_done', { n: d.score }); return; }
-                put('vb_catena_daily', { day, score: 0 });   // the try counts from the start: reloading does not give a second one
                 list = [SFIDE[dailyIndex(day, SFIDE.length)]];
             } else list = pickRounds(SFIDE, Math.min(rules.rounds, SFIDE.length));
             msg('');
-            run = { mode, rules, list, idx: -1, total: 0, solved: 0, left: rules.total };
+            run = { mode, day, rules, list, idx: -1, total: 0, solved: 0, left: rules.total };
             next();
         }
         function newChallenge(c, rules) {
@@ -303,6 +303,8 @@
             } catch (e) { if (my === loadId) msg('load_err'); return; }
             if (my !== loadId || !s || s.done) return;
             msg('');
+            // today's try counts from the first article on screen: a reload does not give a second one, a page that did not open does not use it up
+            if (!counted && !mp && run.mode === 'daily') put('vb_catena_daily', { day: run.day, score: 0 });
             if (counted) { s.clicks++; fx('click'); }
             if (counted === 'back') s.history.pop(); else s.history.push(final);
             if (counted && mp) mpMove(final, final === s.target);

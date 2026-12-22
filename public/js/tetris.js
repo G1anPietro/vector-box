@@ -204,7 +204,7 @@
         document.addEventListener('keydown', (e) => {
             if (e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === 'p' || e.key === 'P') { e.preventDefault(); if (!e.repeat) (paused ? resume : pause)(); return; }
-            const f = keys[e.key]; if (!f) return; e.preventDefault(); act(f);
+            const f = keys[e.key]; if (!f) return; e.preventDefault(); if (e.key === ' ' && e.repeat) return; act(f);   // Space held down drops one piece only
         });
         $('tt-pause').addEventListener('click', (e) => { (paused ? resume : pause)(); e.currentTarget.blur(); });
         document.querySelectorAll('[data-act]').forEach((b) => {

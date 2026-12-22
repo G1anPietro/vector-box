@@ -109,7 +109,7 @@
         const dirOf = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
         document.addEventListener('keydown', (e) => {
             const d = dirOf[e.key];
-            if (!d) return;
+            if (!d || e.ctrlKey || e.metaKey || e.altKey) return;
             e.preventDefault();
             if (g.status === 'play' && !pz.paused) { turn(g, d); begin(); }
         });
