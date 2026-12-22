@@ -59,6 +59,7 @@ select, .ar-select { background: var(--well); color: var(--ink); border: 1px sol
 .ar-bar:has(> .ar-box) { gap: 0; background: var(--well); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; flex-wrap: nowrap; max-width: 100%; }
 .ar-bar > .ar-box { flex: 1 1 auto; min-width: 0; padding-inline: clamp(10px, 4vw, 22px); background: none; border-width: 0 0 0 1px; border-radius: 0; }
 .ar-bar > .ar-box:first-child { border-left: 0; }
+.ar-bar > .ar-box:only-child strong { white-space: normal; font-size: 1.2rem; text-wrap: balance; }   /* "Red 1 · draws 0 · Yellow 0" goes on two lines on a phone */
 
 /* the result line: empty while playing, a ticket on the table when there is something to say */
 .ar-msg { min-height: 44px; margin-top: 12px; padding: 8px 16px; font-weight: 700; font-size: 1.1rem; text-align: center; }   /* the room is there even when empty: the page does not jump */
@@ -87,3 +88,9 @@ select, .ar-select { background: var(--well); color: var(--ink); border: 1px sol
 .vb-guide .g-it { display: none; }
 html[lang="it"] .vb-guide .g-it { display: block; }
 html[lang="it"] .vb-guide .g-en { display: none; }
+/* end of a game (VBFx.end): under the result, never above the board, so nothing jumps */
+.ar-end { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; }
+.ar-end > * { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; box-sizing: border-box; }
+.ar-end a { color: var(--gold); font-weight: 700; text-decoration: none; border: 1px solid var(--line); border-radius: 6px; }
+.ar-end a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.ar-end-main { background: var(--accent); border-color: var(--accent); color: #1d1108; }

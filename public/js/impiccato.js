@@ -103,8 +103,9 @@
             else { stat.l++; stat.streak = 0; msg = ['m_was', { w: g.word }]; }
             save();
         }
-        function press(L) { const r = guess(g, L); if (r === 'ignored' || r === 'again') return; if (g.status === 'play') VBFx.play(r === 'miss' ? 'bad' : 'good'); paint(); if (g.status !== 'play') { end(); paint(); } }
+        function press(L) { const r = guess(g, L); if (r === 'ignored' || r === 'again') return; if (g.status === 'play') VBFx.play(r === 'miss' ? 'bad' : 'good'); paint(); if (g.status !== 'play') { end(); paint(); VBFx.end($('im-new')); } }
         function start() {
+            VBFx.endClear();
             wordLang = VBLang.lang === 'en' ? 'en' : 'it';
             const p = pick(category, null, last, wordLang);
             last = p.word; g = newGame(p.word, p.category);

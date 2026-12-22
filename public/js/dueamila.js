@@ -72,7 +72,7 @@
             $('db-msg').textContent = over ? VBLang.t('over') : won ? VBLang.t('won') : '';
         }
 
-        function restart() { VS.reset(); board = addTile(addTile(new Array(N * N).fill(0), Math.random), Math.random); score = 0; won = false; over = false; paint(); }
+        function restart() { VBFx.endClear(); VS.reset(); board = addTile(addTile(new Array(N * N).fill(0), Math.random), Math.random); score = 0; won = false; over = false; paint(); }
 
         function play(dir) {
             if (over) return;
@@ -86,6 +86,7 @@
             if (board.includes(2048) && !won) { won = true; VBFx.play('win'); }
             if (!canMove(board)) { over = true; VBFx.play('lose'); VS.submit('dueamila', '', score); }
             paint();
+            if (over) VBFx.end($('db-new'), true);
         }
 
         document.addEventListener('keydown', (e) => {

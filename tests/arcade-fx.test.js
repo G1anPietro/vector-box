@@ -138,7 +138,7 @@ test('sound: every wired page loads arcade-fx.js with a stamp, has the toggle sp
     }
     // parola: the smallest wiring, every call guarded
     const pa = read('js/parola.js');
-    for (const line of pa.split('\n').filter((l) => /VBFx/.test(l))) assert.match(line, /window\.VBFx && VBFx\.play/);
+    for (const line of pa.split('\n').filter((l) => /VBFx/.test(l))) assert.match(line, /window\.VBFx && VBFx\.(play|end|endClear)/);
     // simon: four different tones
     assert.match(read('js/simon.js'), /VBFx\.play\('pad' \+ i/);
 });

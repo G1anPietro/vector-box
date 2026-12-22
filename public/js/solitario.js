@@ -455,7 +455,7 @@
         full: () => {
             try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { /* unsupported */ }
         },
-        exit: () => { location.href = '../index.php'; },
+        exit: () => { location.href = 'giochi.php?g=solo'; },
     };
 
     // Desktop menus, with the keyboard shortcut next to each command

@@ -60,7 +60,7 @@
             timers.push(setTimeout(() => { busy = false; say('m_you'); }, 500 + g.seq.length * gap));
         }
         function round() { nextRound(g); paint(); show(); }
-        function start() { timers.forEach(clearTimeout); timers = []; pz.reset(); pads.forEach((p) => p.classList.remove('on')); g = newGame(); paint(); round(); }
+        function start() { VBFx.endClear(); timers.forEach(clearTimeout); timers = []; pz.reset(); pads.forEach((p) => p.classList.remove('on')); g = newGame(); paint(); round(); }
         pads.forEach((p, i) => p.addEventListener('click', () => {
             if (pz.paused || busy || g.status !== 'input') return;
             light(i, 180);
@@ -68,7 +68,7 @@
             if (r === 'lost') {
                 if (g.seq.length - 1 > best) { best = g.seq.length - 1; try { localStorage.setItem(KEY, String(best)); } catch (e) { /* private mode */ } if (window.VBRecords && best > 0) VBRecords.submit('simon', '', best); }
                 g.score = g.seq.length - 1; paint();
-                VBFx.play('lose'); say('m_lost', { n: g.seq.length - 1 });
+                VBFx.play('lose'); say('m_lost', { n: g.seq.length - 1 }); VBFx.end($('sm-start'));
             } else if (r === 'round') { paint(); busy = true; say('m_ok'); timers.push(setTimeout(round, 700)); }
         }));
         document.addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; const i = { '1': 0, '2': 1, '3': 2, '4': 3 }[e.key]; if (i !== undefined) pads[i].click(); });

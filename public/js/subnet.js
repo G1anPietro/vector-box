@@ -71,6 +71,7 @@
             paint();
             say('m_over', { s: f.score, r: f.right, t: f.total }, f.improved ? 'm_saved' : (f.saved || !f.score ? '' : 'm_guest'));
             if (window.VBScores) VBScores.show('subnet', level);
+            VBFx.end($('sn-new'), true);
         }
 
         async function finish() {
@@ -82,6 +83,7 @@
 
         async function start() {
             if (busy) return;
+            VBFx.endClear();
             busy = true; clearInterval(tick);
             $('sn-last').hidden = true; say(null);
             try {

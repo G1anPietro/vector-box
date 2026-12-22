@@ -98,13 +98,13 @@
                 if (g.score > best) { best = g.score; try { localStorage.setItem(KEY, String(best)); } catch (e) { /* private mode */ } draw(); }
                 VBFx.play(g.status === 'won' ? 'win' : 'lose');
                 if (g.score > 0) VS.submit('snake', '', g.score);
-                say(g.status === 'won' ? 'm_won' : 'm_over');
+                say(g.status === 'won' ? 'm_won' : 'm_over'); VBFx.end($('sn-new'), true);
                 return;
             }
             timer = setTimeout(loop, speed());
         }
         function begin() { if (!started) { started = true; VS.begin(); say(null); timer = setTimeout(loop, speed()); } }
-        function restart() { clearTimeout(timer); VS.reset(); g = newGame(); started = false; pz.reset(); say('m_start'); draw(); }
+        function restart() { VBFx.endClear(); clearTimeout(timer); VS.reset(); g = newGame(); started = false; pz.reset(); say('m_start'); draw(); }
 
         const dirOf = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
         document.addEventListener('keydown', (e) => {

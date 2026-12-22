@@ -140,6 +140,7 @@
             } else if (g.status === 'lost') {
                 showMsg('lost'); VBFx.play('boom');
             }
+            VBFx.end($('mn-face'), true);
         }
 
         function after() {
@@ -158,6 +159,7 @@
 
         function start(lv) {
             level = lv in LEVELS ? lv : 'easy';
+            VBFx.endClear();
             clearInterval(timer); timer = null; clock.reset(); cursor = 0; if (pz) pz.reset();
             g = newGame(level);
             board.style.setProperty('--cols', String(g.w));

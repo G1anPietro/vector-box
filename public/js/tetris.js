@@ -190,13 +190,13 @@
             if (g.score > 0) VS.submit('tetris', '', g.score);
             running = false; clearTimeout(timer);
             if (g.score > best) { best = g.score; try { localStorage.setItem(KEY, String(best)); } catch (e) { /* private mode */ } }
-            draw(); say('m_over');
+            draw(); say('m_over'); if (window.VBFx) VBFx.end($('tt-new'), true);
         }
         function begin() { if (!running && g.status === 'play') { running = true; if (!began) { began = true; VS.begin(); } say(null); timer = setTimeout(tick, speed(g.level)); } }
         const paintPause = () => { const b = $('tt-pause'); b.textContent = VBLang.t(paused ? 'resume' : 'pause'); b.setAttribute('aria-pressed', String(paused)); };
         function pause() { if (!running || paused) return; clearTimeout(timer); running = false; paused = true; paintPause(); say('m_pause'); draw(); }
         function resume() { if (!paused) return; paused = false; paintPause(); draw(); begin(); }
-        function restart() { clearTimeout(timer); running = false; began = false; VS.reset(); paused = false; paintPause(); g = newGame(); seenLines = 0; say('m_start'); draw(); }
+        function restart() { if (window.VBFx) VBFx.endClear(); clearTimeout(timer); running = false; began = false; VS.reset(); paused = false; paintPause(); g = newGame(); seenLines = 0; say('m_start'); draw(); }
         function act(fn) { if (g.status !== 'play' || paused) return; begin(); fn(); fxLines(); draw(); if (g.status === 'over') over(); }
 
         const keys = { ArrowLeft: () => move(g, -1), ArrowRight: () => move(g, 1), ArrowUp: () => rotate(g, 1), ArrowDown: () => down(g, true), ' ': () => hardDrop(g),

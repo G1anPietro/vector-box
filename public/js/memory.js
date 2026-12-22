@@ -79,6 +79,7 @@
 
         function start(lv) {
             level = lv in LEVELS ? lv : 'easy';
+            VBFx.endClear();
             clearInterval(timer); clearTimeout(hideTimer); timer = null; clock.reset(); if (pz) pz.reset();
             g = newGame(level);
             board.style.setProperty('--cols', String(g.cols));
@@ -100,7 +101,7 @@
             if (g.status === 'won') {
                 clearInterval(timer); clock.stop(); VBFx.play('win');
                 if (!best[level] || g.moves < best[level]) { best[level] = g.moves; try { localStorage.setItem(KEY, JSON.stringify(best)); } catch (x) { /* private mode */ } if (window.VBRecords) VBRecords.submit('memory', level, g.moves); }
-                wonSecs = secs(); paint();
+                wonSecs = secs(); paint(); VBFx.end($('ar-new'));
             }
         });
         document.querySelectorAll('[data-level]').forEach((b) => b.addEventListener('click', () => start(b.dataset.level)));

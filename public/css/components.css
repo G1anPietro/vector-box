@@ -530,3 +530,6 @@ body.home.scanlines-active::before {
 /* "Frosted glass" off: solid windows, nothing blurred or see-through over the background */
 body.home.no-glass .cyber-panel { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg-color); }
 body.home.no-glass .cyber-header { background: var(--bg-color); }
+
+/* the two hacking games: on a phone there is room for one way out, back to the games */
+@media (max-width: 600px) { .cyber-header .to-desktop { display: none; } }

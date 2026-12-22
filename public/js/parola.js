@@ -105,6 +105,7 @@
             if (mode === 'daily') { stats = L.addResult(stats, today, won, guesses.length); save(STATS_KEY, stats); }
             if (mode === 'six') { stats6 = L.addResult(stats6, today, won, guesses.length); save(STATS6_KEY, stats6); }
             if (won) say('won', { n: guesses.length }); else say('lost', { w: answer.toUpperCase() });
+            window.VBFx && VBFx.end(mode === 'free' ? $('pa-new') : null);   // the daily words have no replay: only the way to the other games (+ Share on the page)
         }
 
         function persist() {
@@ -135,7 +136,7 @@
         }
 
         function start(m) {
-            mode = m; cur = ''; say(null);
+            mode = m; cur = ''; say(null); window.VBFx && VBFx.endClear();
             len = m === 'six' ? 6 : 5; accepted = len === 6 ? accepted6 : accepted5; buildBoard();
             today = L.dayNumber(new Date());
             if (m !== 'free') {
@@ -151,6 +152,7 @@
                 guesses = []; over = false;
             }
             paint();
+            if (over) window.VBFx && VBFx.end(mode === 'free' ? $('pa-new') : null);
         }
 
         async function share() {

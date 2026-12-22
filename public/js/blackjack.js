@@ -193,11 +193,12 @@
             else msg(r.results.length > 1 ? 'm_even' : 'm_push');
             VBFx.play(net > 0 ? 'win' : net < 0 ? 'lose' : 'bad');
             stake = Math.min(stake, chips);
-            if (chips < BETS[0]) { stake = 0; msg('m_broke'); }
+            if (chips < BETS[0]) { stake = 0; msg('m_broke'); VBFx.end($('bj-new')); }
         }
         function after() { paint(); if (r.phase === 'done') settle(); else msg('m_play'); persist(); paint(); }
 
         function deal() {
+            VBFx.endClear();
             if (stake <= 0 || stake > chips) return;
             if (shoe.length < 52 * DECKS * 0.25) shoe = newShoe();   // a fresh shoe when a quarter is left
             chips -= stake; persist();
@@ -212,7 +213,7 @@
         $('bj-stand').addEventListener('click', () => { stand(r); VBFx.play('click'); after(); });
         $('bj-double').addEventListener('click', () => { const extra = hand(r).bet; if (double(r, chips)) { chips -= extra; persist(); VBFx.play('click'); after(); } });
         $('bj-split').addEventListener('click', () => { const extra = hand(r).bet; if (split(r, chips)) { chips -= extra; persist(); VBFx.play('click'); after(); } });
-        $('bj-new').addEventListener('click', () => { chips = START; stake = 0; r = null; persist(); msg('m_bet'); paint(); });
+        $('bj-new').addEventListener('click', () => { VBFx.endClear(); chips = START; stake = 0; r = null; persist(); msg('m_bet'); paint(); });
         window.addEventListener('vb-lang', () => { paint(); if (last) msg(last[0], last[1]); });
         if (r) { msg('m_play'); paint(); return; }
         if (chips < BETS[0]) { chips = START; persist(); }

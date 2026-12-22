@@ -195,9 +195,10 @@
             next.textContent = VBLang.t(g.done ? 'new' : 'next');
             next.hidden = false; next.focus();
             busy = false;
+            if (g.done) VBFx.end($('vu-new'));
         }
 
-        function start(lv) { if (lv) level = lv; g = newGame(level); load(); }
+        function start(lv) { VBFx.endClear(); if (lv) level = lv; g = newGame(level); load(); }
 
         codeBox.addEventListener('click', (e) => { const b = e.target.closest('.vu-line'); if (b && !b.disabled) pick(+b.dataset.i); });
         codeBox.addEventListener('keydown', (e) => {

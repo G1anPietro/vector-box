@@ -127,7 +127,7 @@
             else if (mode === 'two') { (w === 1 ? s.w++ : s.l++); msg(w === 1 ? 'm_wred' : 'm_wyellow'); VBFx.play('win'); }
             else if (w === human) { s.w++; msg('m_won'); VBFx.play('win'); }
             else { s.l++; msg('m_lost'); VBFx.play('lose'); }
-            save(); paint();
+            save(); paint(); VBFx.end($('f4-new'));
         }
         function computerTurn() {
             busy = true;
@@ -140,7 +140,7 @@
             if (!over && mode !== 'two') computerTurn();
         }
         function start(m, next) {
-            if (!next) { mode = m; human = 1; } else if (mode !== 'two') human = other(human);
+            VBFx.endClear(); if (!next) { mode = m; human = 1; } else if (mode !== 'two') human = other(human);
             b = newBoard(); turn = 1; over = false; busy = false;
             document.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.mode === mode)));
             paint(); say();

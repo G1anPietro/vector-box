@@ -225,10 +225,10 @@
         function finish() {
             stop();
             if (g.wave > best) { best = g.wave; try { localStorage.setItem(KEY, String(best)); } catch (e) { /* private mode */ } if (window.VBRecords) VBRecords.submit('difesa', '', best); }
-            say(g.status === 'won' ? 'm_won' : 'm_over');
+            say(g.status === 'won' ? 'm_won' : 'm_over'); VBFx.end($('df-new'));
         }
         function go() { if (startWave(g)) { say('m_wave'); sel = -1; run(); draw(); } }
-        function restart() { stop(); g = newGame(); sel = -1; paused = false; $('df-pause').setAttribute('aria-pressed', 'false'); say('m_start'); draw(); }
+        function restart() { VBFx.endClear(); stop(); g = newGame(); sel = -1; paused = false; $('df-pause').setAttribute('aria-pressed', 'false'); say('m_start'); draw(); }
         function togglePause() {
             if (g.status !== 'wave') return;
             paused = !paused; $('df-pause').setAttribute('aria-pressed', paused ? 'true' : 'false');

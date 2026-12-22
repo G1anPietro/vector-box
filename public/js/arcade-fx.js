@@ -67,13 +67,28 @@
     }
 
     const api = { KEY, EFFECTS, parseState, enabled, setEnabled, play, vibrate, clock };
+    const T = (k) => (root.VBLang ? root.VBLang.t(k) : k);
+
+    /** End of a game: a row under the result (.ar-msg) with Play again (clicks the page's New button), Leaderboard (only if `top`: the page has #vb-top) and Other games.
+     *  Call it at every real end and endClear() at every new game. Never moves the focus. */
+    api.endClear = function () { const r = document.getElementById('ar-end'); if (r) r.remove(); };
+    api.end = function (newBtn, top) {
+        api.endClear();
+        const msg = document.querySelector('.ar-msg');
+        if (!msg) return;
+        const row = document.createElement('div'); row.id = 'ar-end'; row.className = 'ar-end';
+        const add = (el, key, cls) => { el.textContent = T(key); el.dataset.i18n = key; if (cls) el.className = cls; row.append(el); return el; };
+        if (newBtn) { const b = document.createElement('button'); b.type = 'button'; add(b, 'end_again', 'ar-end-main').addEventListener('click', () => { api.endClear(); newBtn.click(); }); }
+        if (top) { const b = document.createElement('button'); b.type = 'button'; add(b, 'end_top').addEventListener('click', () => { const t = document.getElementById('vb-top'); if (t) t.scrollIntoView(); }); }
+        const a = document.createElement('a'); a.href = 'giochi.php?g=solo'; add(a, 'end_more');
+        msg.after(row);
+    };
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     root.VBFx = api;
 
-    const T = (k) => (root.VBLang ? root.VBLang.t(k) : k);
     if (root.VBI18N) {
-        root.VBI18N.add('it', { fx_label: 'Suoni e vibrazione', pause: 'Pausa', resume: 'Riprendi', paused: 'IN PAUSA' });
-        root.VBI18N.add('en', { fx_label: 'Sound and vibration', pause: 'Pause', resume: 'Resume', paused: 'PAUSED' });
+        root.VBI18N.add('it', { fx_label: 'Suoni e vibrazione', pause: 'Pausa', resume: 'Riprendi', paused: 'IN PAUSA', end_again: 'Rigioca', end_top: 'Classifica', end_more: 'Altri giochi' });
+        root.VBI18N.add('en', { fx_label: 'Sound and vibration', pause: 'Pause', resume: 'Resume', paused: 'PAUSED', end_again: 'Play again', end_top: 'Leaderboard', end_more: 'Other games' });
     }
 
     /** Pause for a game: button + P key + automatic when the tab is hidden. The game gives can() (is something running?), onPause(), onResume().

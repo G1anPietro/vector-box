@@ -89,7 +89,7 @@
             else if (mode === 'two') { (w === 'X' ? s.w++ : s.l++); msg('m_win', { p: w }); VBFx.play('win'); }
             else if (w === human) { s.w++; msg('m_won'); VBFx.play('win'); }
             else { s.l++; msg('m_lost'); VBFx.play('lose'); }
-            save(); paint();
+            save(); paint(); VBFx.end($('tr-new'));
         }
         function play(i) {
             if (over || b[i]) return;
@@ -97,7 +97,7 @@
             if (!over && mode !== 'two' && turn !== human) setTimeout(() => { if (over) return; const m = bestMove(b, turn, mode); b[m] = turn; turn = other(turn); paint(); say(); }, 350);
         }
         function start(m, keepMode) {
-            if (!keepMode) mode = m;
+            VBFx.endClear(); if (!keepMode) mode = m;
             b = new Array(9).fill(null); turn = 'X'; over = false;
             // against the computer the human starts as X; after each game the sides swap so the computer also starts
             if (mode !== 'two') { human = (human === 'X' && keepMode) ? 'O' : 'X'; }
