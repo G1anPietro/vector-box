@@ -55,7 +55,7 @@ test.describe('tempmail', () => {
         const msg = (await a.get('/api/tempmail.php?action=get&id=' + list.messages[0].id, auth(A.token))).json.message;
         assert.match(msg.body, /4821 <script>alert\(1\)<\/script>/, 'kept as plain text (the page uses textContent)');
         assert.equal((await b.get('/api/tempmail.php?action=get&id=' + list.messages[0].id, auth(B.token))).status, 404, 'another box cannot read it');
-        assert.equal((await b.get('/api/tempmail.php?action=list', auth(A.token.replace(/.$/, '0') ))).status, 404, 'a wrong token');
+        assert.equal((await b.get('/api/tempmail.php?action=list', auth(A.token.replace(/.$/, (c) => (c === '0' ? '1' : '0'))))).status, 404, 'a wrong token');
         assert.equal((await b.get('/api/tempmail.php?action=list')).status, 404, 'no token');
         assert.equal((await inbound({ to: 'tmp-zzzzzzzzzz@talvera.site', from: 'x@y.z', subject: 's', text: 't' })).status, 404, 'no such box');
         assert.equal((await inbound({ to: A.address, from: 'x@y.z', subject: 's', text: 't' }, 'wrong')).status, 401, 'the secret is still needed');
