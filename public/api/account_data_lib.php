@@ -14,6 +14,7 @@
 // they expire by themselves (see retention.php).
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/appunti_lib.php';
+require_once __DIR__ . '/news_lib.php';
 
 const ACCOUNT_ERASED_AUTHOR = 0;
 
@@ -131,6 +132,8 @@ function accountErase(PDO $db, int $userId, bool $deleteMaterials): array {
         $run('DELETE FROM parola_stats WHERE user_id = :i', $u);
         $run('DELETE FROM class_board WHERE user_id = :i', $u);
         $run('DELETE FROM news_idea_votes WHERE user_id = :i OR idea_id IN (SELECT id FROM news_ideas WHERE user_id = :i)', $u);
+        $ideas = $db->prepare('SELECT id FROM news_ideas WHERE user_id = :i'); $ideas->execute($u);
+        foreach ($ideas->fetchAll(PDO::FETCH_COLUMN) as $id) newsDelete($db, "idea-$id");   // the copy on the public board too
         $run('DELETE FROM news_ideas WHERE user_id = :i', $u);
         $run("UPDATE admin_log SET target_user_id = NULL, target_name = 'deleted' WHERE target_user_id = :i OR (target_user_id IS NULL AND target_name = :n)", $name);
         $run("DELETE FROM notifications WHERE kind = 'segnalazione' AND instr(body, ' · ' || :n || ': ') > 0", [':n' => $username]);   // a reported message is quoted in the admins' notifications (report.php)

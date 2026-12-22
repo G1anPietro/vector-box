@@ -28,8 +28,7 @@ $in = json_decode((string)file_get_contents('php://input'), true);
 if (!is_array($in) || !isset($in['slug'])) jsonFail('BAD_INPUT', 'slug is required');
 try {
     if (($in['action'] ?? '') === 'delete') {
-        $db->prepare('DELETE FROM news_updates WHERE item_id IN (SELECT id FROM news_items WHERE slug = :s)')->execute([':s' => (string)$in['slug']]);
-        $db->prepare('DELETE FROM news_items WHERE slug = :s')->execute([':s' => (string)$in['slug']]);
+        newsDelete($db, (string)$in['slug']);
         jsonResponse(['success' => true]);
     }
     jsonResponse(['success' => true, 'slug' => newsSave($db, (string)$in['slug'], $in)]);

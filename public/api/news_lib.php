@@ -30,6 +30,12 @@ function newsBoard(PDO $db): array {
     return $out;
 }
 
+/** Takes an item off the board, with its updates. */
+function newsDelete(PDO $db, string $slug): void {
+    $db->prepare('DELETE FROM news_updates WHERE item_id IN (SELECT id FROM news_items WHERE slug = :s)')->execute([':s' => $slug]);
+    $db->prepare('DELETE FROM news_items WHERE slug = :s')->execute([':s' => $slug]);
+}
+
 /** Create or change one item by slug. Only the fields present in $f change. A note in $f['note_en'/'note_it'] is added to its log.
  *  Finishing an item (status done) stamps done_at; progress is clamped to 0-100. Returns the item's slug. */
 function newsSave(PDO $db, string $slug, array $f): string {

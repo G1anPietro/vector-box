@@ -78,7 +78,17 @@ try {
     $raw = @file_get_contents($cache);
     $data = $raw !== false ? json_decode($raw, true) : null;
 
-    if (!is_array($data) || ($data['generated_at'] ?? 0) < time() - STATUS_CACHE_TTL) {
+    $old = fn($d) => !is_array($d) || ($d['generated_at'] ?? 0) < time() - STATUS_CACHE_TTL;
+    // One visitor at a time runs the checks (seconds, when a service is down): the others get the last result, or wait if there is none yet
+    if ($old($data) && ($lock = @fopen($cache . '.lock', 'c')) && !flock($lock, LOCK_EX | LOCK_NB)) {
+        if (is_array($data)) {
+            echo json_encode($data);
+            exit();
+        }
+        flock($lock, LOCK_EX);
+        $data = json_decode((string)@file_get_contents($cache), true);
+    }
+    if ($old($data)) {
         $data = collectStatus();
         // Atomic replace so concurrent readers never see a half-written file
         $tmp = $cache . '.' . bin2hex(random_bytes(4)) . '.tmp';

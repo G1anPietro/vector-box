@@ -270,8 +270,9 @@ function handleMinecraftLine(line) {
     if (!line) return;
     broadcast('log', line, true); // console output: admins only
 
-    const joinMatch = line.match(/:\s([a-zA-Z0-9_]{2,16})\sjoined the game/);
-    const leaveMatch = line.match(/:\s([a-zA-Z0-9_]{2,16})\sleft the game/);
+    // only the server's own line "[time] [thread]: Name joined the game": a player can write the same words in the chat
+    const joinMatch = line.match(/^(?:\[[^\]]*\]\s*)+:\s([a-zA-Z0-9_]{2,16})\sjoined the game\s*$/);
+    const leaveMatch = line.match(/^(?:\[[^\]]*\]\s*)+:\s([a-zA-Z0-9_]{2,16})\sleft the game\s*$/);
 
     if (joinMatch && !activePlayers.includes(joinMatch[1])) {
         activePlayers.push(joinMatch[1]);
@@ -287,6 +288,7 @@ function startMinecraft() {
     mcProcess = spawn('bash', ['start.sh'], { cwd: MC_DIR });
     attachLineReader(mcProcess.stdout, handleMinecraftLine);
     attachLineReader(mcProcess.stderr, handleMinecraftLine);
+    mcProcess.stdin.on('error', (err) => console.error('Minecraft stdin:', err.message));   // EPIPE from a dying server must not stop the panel
     mcProcess.on('error', (err) => {
         console.error('Minecraft spawn error:', err.message);
         mcProcess = null;

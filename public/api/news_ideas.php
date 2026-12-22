@@ -113,6 +113,7 @@ try {
     if ($action === 'delete') {
         $own = $isAdmin ? null : $db->prepare('SELECT 1 FROM news_ideas WHERE id = :i AND user_id = :u');
         if ($own) { $own->execute([':i' => (int)($in['id'] ?? 0), ':u' => $me]); if (!$own->fetchColumn()) jsonResponse(['success' => true]); $own->closeCursor(); }
+        newsDelete($db, 'idea-' . (int)($in['id'] ?? 0));   // the copy on the public board too
         $db->prepare('DELETE FROM news_idea_votes WHERE idea_id = :i')->execute([':i' => (int)($in['id'] ?? 0)]);
         $db->prepare('DELETE FROM news_ideas WHERE id = :i' . ($isAdmin ? '' : ' AND user_id = :u'))
            ->execute($isAdmin ? [':i' => (int)($in['id'] ?? 0)] : [':i' => (int)($in['id'] ?? 0), ':u' => $me]);

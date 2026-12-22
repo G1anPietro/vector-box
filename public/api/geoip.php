@@ -17,32 +17,31 @@ function geoipFile(): string { return dirname(__DIR__, 2) . '/data/geoip-country
 
 /** ISO country code ("IT") of an address, or null when unknown / private / no database yet. */
 function geoipLookup(string $ip, ?string $file = null): ?string {
-    static $cache = [];
+    static $cache = [], $open = [];   // the statistics ask for thousands of addresses: the file is opened once
     $file ??= geoipFile();
     $key = $file . '|' . $ip;
     if (array_key_exists($key, $cache)) return $cache[$key];
     $bin = @inet_pton($ip);
-    if ($bin === false || !is_file($file) || ($fh = @fopen($file, 'rb')) === false) return $cache[$key] = null;
+    if ($bin === false || !is_file($file) || !($fh = $open[$file] ??= @fopen($file, 'rb'))) return $cache[$key] = null;
     $cc = null;
-    try {
-        $head = fread($fh, 12);
-        if (strlen($head) < 12 || substr($head, 0, 4) !== GEOIP_MAGIC) return $cache[$key] = null;
-        [, $n4, $n6] = unpack('N2', substr($head, 4));
-        if (strlen($bin) === 4) { $n = $n4; $rec = 6; $base = 12; $needle = $bin; $klen = 4; }
-        else { $n = $n6; $rec = 10; $base = 12 + $n4 * 6; $needle = substr($bin, 0, 8); $klen = 8; }
-        $lo = 0; $hi = $n - 1; $found = -1;
-        while ($lo <= $hi) {                                   // the last record whose start <= the address
-            $mid = ($lo + $hi) >> 1;
-            fseek($fh, $base + $mid * $rec);
-            $r = fread($fh, $rec);
-            if (strcmp(substr($r, 0, $klen), $needle) <= 0) { $found = $mid; $lo = $mid + 1; } else { $hi = $mid - 1; }
-        }
-        if ($found >= 0) {
-            fseek($fh, $base + $found * $rec + $klen);
-            $code = fread($fh, 2);
-            $cc = ($code !== false && preg_match('/^[A-Z]{2}$/', $code) && $code !== 'ZZ') ? $code : null;
-        }
-    } finally { fclose($fh); }
+    rewind($fh);
+    $head = fread($fh, 12);
+    if (strlen($head) < 12 || substr($head, 0, 4) !== GEOIP_MAGIC) return $cache[$key] = null;
+    [, $n4, $n6] = unpack('N2', substr($head, 4));
+    if (strlen($bin) === 4) { $n = $n4; $rec = 6; $base = 12; $needle = $bin; $klen = 4; }
+    else { $n = $n6; $rec = 10; $base = 12 + $n4 * 6; $needle = substr($bin, 0, 8); $klen = 8; }
+    $lo = 0; $hi = $n - 1; $found = -1;
+    while ($lo <= $hi) {                                   // the last record whose start <= the address
+        $mid = ($lo + $hi) >> 1;
+        fseek($fh, $base + $mid * $rec);
+        $r = fread($fh, $rec);
+        if (strcmp(substr($r, 0, $klen), $needle) <= 0) { $found = $mid; $lo = $mid + 1; } else { $hi = $mid - 1; }
+    }
+    if ($found >= 0) {
+        fseek($fh, $base + $found * $rec + $klen);
+        $code = fread($fh, 2);
+        $cc = ($code !== false && preg_match('/^[A-Z]{2}$/', $code) && $code !== 'ZZ') ? $code : null;
+    }
     return $cache[$key] = $cc;
 }
 

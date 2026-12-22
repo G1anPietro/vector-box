@@ -79,3 +79,19 @@ test('a short idea fills the title only: no identical second line on the board',
     assert.equal(it.title.en, 'Add dark mode');
     assert.ok(!it.body.en && !it.body.it);
 });
+
+test('an idea deleted by its author, or gone with the account, leaves the board too', async () => {
+    site.db('DELETE FROM rate_limits');
+    const make = async (text) => {
+        const id = await idea(text);
+        await admin.post('/api/news_ideas.php', { action: 'set', id, status: 'planned' });
+        await admin.post('/api/news_ideas.php', { action: 'to_board', id });
+        assert.ok((await board()).some((i) => i.slug === 'idea-' + id));
+        return id;
+    };
+    const one = await make('An idea that its author takes back after a while'), two = await make('An idea of somebody who then deletes the account');
+    await ann.post('/api/news_ideas.php', { action: 'delete', id: one });
+    assert.ok(!(await board()).some((i) => i.slug === 'idea-' + one));
+    assert.equal((await ann.post('/api/account_data.php', { action: 'delete', password: 'password123' })).status, 200);
+    assert.ok(!(await board()).some((i) => i.slug === 'idea-' + two));
+});

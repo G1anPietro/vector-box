@@ -3,6 +3,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const net = require('net');
+const fs = require('fs');
+const path = require('path');
+const { spawn } = require('child_process');
 const { startSite, Client, freePort } = require('./helpers');
 
 let site, upServer, upPort, downPort;
@@ -32,4 +35,16 @@ test('status: cached between calls', async () => {
     const b = await new Client(site).get('/api/status.php');
     assert.equal(a.json.generated_at, b.json.generated_at);
     assert.equal(b.json.services[0].up, true, 'served from cache, not re-checked');
+});
+
+test('status: while one visitor waits for the checks, the others get the last result at once', async () => {
+    const cache = path.join(site.root, 'data', 'status_cache.json');
+    fs.writeFileSync(cache, JSON.stringify({ ...JSON.parse(fs.readFileSync(cache, 'utf8')), generated_at: 1 }));
+    const busy = spawn('php', ['-r', '$f = fopen($argv[1], "c"); flock($f, LOCK_EX); echo "ok"; sleep(20);', cache + '.lock']);   // somebody is running the checks
+    try {
+        await new Promise((r) => busy.stdout.once('data', r));
+        assert.equal((await new Client(site).get('/api/status.php')).json.generated_at, 1);
+    } finally { busy.kill(); }
+    await new Promise((r) => (busy.exitCode === null && busy.signalCode === null ? busy.once('exit', r) : r()));
+    assert.ok((await new Client(site).get('/api/status.php')).json.generated_at > 1);
 });
