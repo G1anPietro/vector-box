@@ -83,6 +83,8 @@
     const POLL_HIDDEN_MS = 8000;
     const LANGS = { it: 'Italiano', en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch' };
 
+    const GAMES_PAGE = 'giochi.php?g=friends';
+
     const store = {
         get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
         set(k, v) { try { if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
@@ -120,6 +122,7 @@
         holding: false,
         draft: null,        // settings being edited (host)
         introStep: 0,
+        rules: false,       // "how to play" open in the room
         helpOpen: 0,
     };
     let confirmFn = null;
@@ -312,6 +315,8 @@
         if (pending.length && s.cards) s.cards.forEach((c) => { if (isPending(c.player_id)) c.seen = true; });
         state = s;
         if (mode === 'online') store.set(K('state'), s);
+        const names = myPlayers().map((p) => p.name);
+        if (names.length) store.set('party_names', names);   // offered again in the next game
         if (ui.draft && JSON.stringify(ui.draft) === JSON.stringify(s.settings)) ui.draft = null;
         scheduleRender();
     }
@@ -397,6 +402,7 @@
             if (r.game && r.game !== GAME && PAGES[r.game]) {
                 store.set(`${r.game}_token`, r.token);
                 store.set(`${r.game}_mode`, 'online');
+                store.set(`${r.game}_state`, null);   // the copy of an older room
                 location.href = PAGES[r.game];
                 return;
             }
@@ -501,14 +507,24 @@
         if (mode === 'online' && !netOk) chips.push(h('span', { class: 'chip warn' }, t('offline')));
         document.title = gameTitle();   // the tab title follows the chosen language too
         return h('header', { class: 'topbar' + (state && state.code ? ' in-room' : '') },
-            !mode ? h('a', { class: 'icon-btn back-btn', href: 'giochi.php', 'aria-label': t('back_to_games'), title: t('back_to_games') }, '←') : null,
+            mode || soloOn()
+                ? h('button', { class: 'icon-btn back-btn', onclick: goBack, 'aria-label': t('back') }, '←')
+                : h('a', { class: 'icon-btn back-btn', href: GAMES_PAGE, 'aria-label': t('back_to_games'), title: t('back_to_games') }, '←'),
             h('div', { class: 'brand', id: 'spia-title' },
                 h('img', { src: `../assets/${GAME}/icon.svg?v=4`, alt: '', class: 'brand-icon', draggable: 'false' }),
                 h('span', null, gameTitle())),
             h('div', { class: 'top-chips' }, chips),
-            h('button', { class: 'icon-btn', onclick: () => openSheet('lang'), 'aria-label': lang.toUpperCase() + ' – ' + t('language') }, lang.toUpperCase()),
+            mode ? null : h('button', { class: 'icon-btn', onclick: () => openSheet('lang'), 'aria-label': lang.toUpperCase() + ' – ' + t('language') }, lang.toUpperCase()),
             h('button', { class: 'icon-btn', onclick: () => openSheet('help'), 'aria-label': t('help') }, '?'),
             mode ? h('button', { class: 'icon-btn', onclick: () => openSheet('menu'), 'aria-label': t('menu') }, '⋯') : null);
+    }
+
+    const soloOn = () => !!(!mode && LG && LG.soloActive && LG.soloActive());
+    /** The arrow goes back one step: out of a side screen, out of the room (after asking), then to the list of games. */
+    function goBack() {
+        if (ui.flow) { ui.flow = null; scheduleRender(); return; }
+        if (soloOn()) { LG.leaveSolo(); return; }
+        askConfirm(mode === 'local' ? t('leave_local_q') : t('leave_q'), t('leave'), () => run('leave'), true);
     }
 
     function openSheet(name) {
@@ -522,7 +538,7 @@
     function gameTitle() { return M ? t(M.title) : t('title'); }
 
     function mainView() {
-        if (!mode && LG && LG.soloActive && LG.soloActive()) return LG.soloView();   // Botola: alone / one phone, no room
+        if (soloOn()) return LG.soloView();   // Botola: alone / one phone, no room
         if (!mode) return lobbyView();
         if (!state) return h('div', { class: 'center muted' }, t('loading'));
         if (M) return state[M.key] && state[M.key].status === 'play' ? LG.playView() : roomView();
@@ -540,31 +556,34 @@
     }
 
     function lobbyView() {
-        const prefill = new URLSearchParams(location.search).get('room') || '';
         return h('div', { class: 'lobby' },
             h('div', { class: 'hero' },
                 h('h1', { class: 'stencil' }, gameTitle()),
                 h('p', null, M ? t(M.tagline) : t('tagline'))),
             h('div', { class: 'lobby-actions' },
-            h('button', { class: 'btn primary big', onclick: createRoom }, t('create_room')),
-            h('form', {
-                class: 'join', onsubmit: (e) => { e.preventDefault(); joinRoom(document.getElementById('join-code').value); },
-            },
-            h('input', {
-                id: 'join-code', class: 'code-input', maxlength: '4', autocomplete: 'off', autocapitalize: 'characters',
-                spellcheck: 'false', placeholder: 'ABCD', value: prefill, 'aria-label': t('room_code'),
-                oninput: (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ''); },
-            }),
-            h('button', { class: 'btn', type: 'submit' }, t('join'))),
-            GAME === 'spia' ? [
-                h('div', { class: 'divider' }, h('span', null, t('or'))),
-                h('button', { class: 'btn ghost big', onclick: () => enterLocal() }, t('play_offline')),
-                h('p', { class: 'muted small center' }, t('offline_note')),
-            ] : [h('p', { class: 'muted small center' }, t(M.note)), LG && LG.lobbyExtra ? LG.lobbyExtra() : null],
-            h('div', { class: 'lobby-links' },
-                h('button', { class: 'link', onclick: () => { ui.introStep = 0; openSheet('intro'); } }, t('how_to_play')),
-                GAME === 'spia' ? h('button', { class: 'link', onclick: () => openSheet('allloc') }, t('all_locations')) : null,
-                h('a', { class: 'link', href: 'giochi.php' }, t('back_to_games')))));
+                h('button', { class: 'btn primary big', onclick: createRoom }, t('create_room')),
+                GAME === 'spia' ? [
+                    h('button', { class: 'btn big', onclick: () => enterLocal() }, t('play_offline')),
+                    h('p', { class: 'muted small center' }, t('offline_note')),
+                ] : [h('p', { class: 'muted small center' }, t(M.note)), LG && LG.lobbyExtra ? LG.lobbyExtra() : null],
+                h('form', {
+                    class: 'join', onsubmit: (e) => { e.preventDefault(); joinRoom(document.getElementById('join-code').value); },
+                },
+                h('label', { for: 'join-code' }, t('have_code')),
+                h('input', {
+                    id: 'join-code', class: 'code-input', maxlength: '4', autocomplete: 'off', autocapitalize: 'characters',
+                    spellcheck: 'false', placeholder: 'ABCD',
+                    oninput: (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ''); },
+                }),
+                h('button', { class: 'btn', type: 'submit' }, t('join')))),
+            h('section', { class: 'how' }, h('h2', null, t('how_to_play')), howSteps(),
+                GAME === 'spia' ? h('button', { class: 'link', onclick: () => openSheet('allloc') }, t('all_locations')) : null));
+    }
+
+    /** The game in three steps (the same texts as the "how to play" sheet). */
+    function howSteps() {
+        const pre = M ? M.intro : 'intro_';
+        return h('ol', { class: 'steps' }, [1, 2, 3].map((i) => h('li', null, h('strong', null, t(`${pre}${i}_t`)), h('span', null, t(pre + i)))));
     }
 
     // ----- room (between rounds) -----
@@ -584,10 +603,13 @@
 
         parts.push(section(t('on_this_phone'), myPlayersEditor()));
 
-        if (mode === 'online') parts.push(section(t('players_count', { n: s.players.length }), phonesList()));
+        if (mode === 'online' && s.devices.length > 1) parts.push(section(t('players_count', { n: s.players.length }), phonesList()));
         if (s.settings.scores && s.players.length) parts.push(section(t('scores'), scoreList()));
         parts.push(plainSection(t('settings'), M ? LG.summary() : settingsSummary(),
             h('button', { class: 'btn ghost', onclick: () => openSheet('settings') }, host ? t('edit_settings') : t('view_settings'))));
+
+        // whoever came in with a link has not seen the start screen
+        if (!again) parts.push(h('details', { class: 'how', open: !!ui.rules, ontoggle: (e) => { ui.rules = e.target.open; } }, h('summary', null, t('how_to_play')), howSteps()));
 
         const enough = s.players.length >= MIN_PLAYERS;
         const bottom = host
@@ -595,7 +617,8 @@
                 M ? (again ? t(M.again) : t(M.start)) : (again ? t('new_round') : t('start_round')))
             : h('div', { class: 'waiting' }, t('waiting_host'));
         return [h('div', { class: 'stack room' }, parts),
-            h('div', { class: 'bottom-bar' }, !enough ? h('div', { class: 'muted small center' }, M ? t(M.need) : t('need_three')) : null, bottom)];
+            h('div', { class: 'bottom-bar' }, !enough ? h('div', { class: 'muted small center' }, M ? t(M.need) : t('need_three')) : null, bottom,
+                again ? h('a', { class: 'link', href: GAMES_PAGE }, t('change_game')) : null)];
     }
 
     /** The code, big enough to read across the table, until the first round starts. */
@@ -640,6 +663,7 @@
             if (!r && fresh) fresh.value = name;                 // keep the text if it failed
             if (fresh) fresh.focus();
         };
+        const last = mine.length ? [] : store.get('party_names', []);   // the names of the last party game played on this phone
         return [
             mine.length ? h('ul', { class: 'names', id: 'my-players' }, mine.map((p) => h('li', { class: 'name-chip', dataset: { playerId: p.id } },
                 GAME === 'spia' ? stampOf(p.id, 'xs') : null,
@@ -649,6 +673,7 @@
             h('form', { class: 'add-row', onsubmit: (e) => { e.preventDefault(); add(); } },
                 h('input', { id: 'add-player', maxlength: '24', autocomplete: 'off', enterkeyhint: 'done', placeholder: t('player_name'), 'aria-label': t('player_name') }),
                 h('button', { class: 'btn', type: 'submit', 'aria-label': t('add') }, '+')),
+            last.length ? h('button', { class: 'btn small ghost', onclick: async () => { for (const name of last) if (!await run('player_add', { name })) break; } }, t('same_players', { names: last.join(', ') })) : null,
         ];
     }
 
@@ -880,25 +905,19 @@
         const events = r.log.slice().reverse().map(logLine).filter(Boolean).slice(0, 6);
         if (events.length) parts.push(plainSection(t('what_happened'), h('ul', { class: 'log' }, events.map((e) => h('li', null, e)))));
 
-        const links = [];
-        if (r.rules.spy_list) links.push(h('button', { class: 'link', onclick: () => openSheet('locations') }, t('possible_locations')));
-        if (state.is_host) {
-            links.push(h('button', { class: 'link danger', onclick: () => askConfirm(t('end_round_q'), t('end_round'), () => run('end'), true) }, t('end_round')));
-        }
-        if (links.length) parts.push(h('div', { class: 'lobby-links' }, links));
-
-        // What you do during a round stays under the thumb, however long the list of players is
-        const second = [h('button', { class: 'btn', onclick: () => { ui.flow = { kind: 'review', pid: null }; scheduleRender(); } }, t('see_role_again'))];
-        if (r.rules.guess) {
-            second.push(h('button', { class: 'btn', onclick: () => { ui.flow = { kind: 'guess', pid: null, phase: 'who', loc: null }; scheduleRender(); } }, t('guess_location')));
-        }
+        // What you do during a round stays under the thumb, however long the list of players is. The main button is the vote;
+        // with the vote switched off only the host can close the round, so that takes its place (otherwise it is in the menu).
+        const side = (key, onclick) => h('button', { class: 'btn', onclick }, t(key));
+        const second = [side('see_role_again', () => { ui.flow = { kind: 'review', pid: null }; scheduleRender(); })];
+        if (r.rules.spy_list) second.push(side('possible_locations', () => openSheet('locations')));
+        if (r.rules.guess) second.push(side('guess_location', () => { ui.flow = { kind: 'guess', pid: null, phase: 'who', loc: null }; scheduleRender(); }));
+        const main = r.rules.vote
+            ? (r.vote.open ? null : h('button', { class: 'btn primary big', onclick: () => askConfirm(t('call_vote_q'), t('call_vote'), () => run('vote_call')) }, t('call_vote')))
+            : (state.is_host ? h('button', { class: 'btn primary big', onclick: askEndRound }, t('end_round')) : null);
         return [h('div', { class: 'stack game' }, parts),
-            h('div', { class: 'bottom-bar' },
-                r.rules.vote && !r.vote.open ? h('button', {
-                    class: 'btn primary big', onclick: () => askConfirm(t('call_vote_q'), t('call_vote'), () => run('vote_call')),
-                }, t('call_vote')) : null,
-                h('div', { class: second.length > 1 ? 'row2' : 'row1' }, second))];
+            h('div', { class: 'bottom-bar' }, main, h('div', { class: 'row' + second.length }, second))];
     }
+    const askEndRound = () => askConfirm(t('end_round_q'), t('end_round'), () => run('end'), true);
 
     function logLine(e) {
         const custom = state.round.custom_locations;
@@ -1062,11 +1081,15 @@
         if (mode === 'online' && state && state.code) items.push(h('button', { class: 'btn big', onclick: () => { closeSheet(); shareRoom(); } }, t('invite_code', { code: state.code })));
         items.push(h('button', { class: 'btn big', onclick: () => openSheet('settings') }, t('settings')));
         items.push(h('button', { class: 'btn big', onclick: () => { ui.introStep = 0; openSheet('intro'); } }, t('how_to_play')));
+        items.push(h('button', { class: 'btn big', onclick: () => openSheet('lang') }, `${t('language')}: ${LANGS[lang]}`));
+        if (GAME === 'spia' && state && state.is_host && state.round && state.round.status === 'play') {
+            items.push(h('button', { class: 'btn big danger', onclick: () => { closeSheet(); askEndRound(); } }, t('end_round')));
+        }
         items.push(h('button', {
             class: 'btn big danger',
             onclick: () => { closeSheet(); askConfirm(mode === 'local' ? t('leave_local_q') : t('leave_q'), t('leave'), () => run('leave'), true); },
         }, mode === 'local' ? t('end_local') : t('leave_room')));
-        items.push(h('a', { class: 'btn big ghost', href: 'giochi.php' }, t('back_to_games')));
+        items.push(h('a', { class: 'btn big ghost', href: GAMES_PAGE }, t('back_to_games')));
         return h('div', { class: 'pick-list' }, items);
     }
 
@@ -1108,7 +1131,7 @@
         const steps = [1, 2, 3];
         const i = Math.min(ui.introStep, steps.length - 1);
         const last = i === steps.length - 1;
-        const finish = () => { store.set(K('intro_done'), true); closeSheet(); };
+        const finish = closeSheet;
         const pre = M ? M.intro : 'intro_';
         return h('div', { class: 'intro' },
             h('div', { class: 'intro-num' }, `${i + 1} / ${steps.length}`),
@@ -1236,7 +1259,6 @@
 
         if (mode === 'local' && (GAME !== 'spia' || !Local.active())) mode = null;
         if (mode === 'online' && !token) mode = null;
-        if (!store.get(K('intro_done'))) ui.sheet = 'intro';
         if (GAME === 'lupus') LG = window.LupusGame.init(core());
         if (GAME === 'cucu') LG = window.CucuGame.init(core());
         if (GAME === 'botola') LG = window.BotolaGame.init(core());
@@ -1262,6 +1284,13 @@
         scheduleRender(true);
         const session = await loadSession();
         if (mode) poll();
+        // An invitation link goes straight in (the code leaves the address: a reload must not join again)
+        const invited = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
+        if (invited) {
+            history.replaceState(null, '', location.pathname);
+            if (!mode) joinRoom(invited);
+            else if (!state || state.code !== invited) askConfirm(t('leave_q'), t('join'), async () => { if (await run('leave')) joinRoom(invited); });
+        }
 
         if (session && session.is_admin) {
             const s = document.createElement('script');

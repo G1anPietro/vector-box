@@ -280,7 +280,21 @@ h2 { font-size: 17px; font-weight: 700; }
     margin-bottom: 14px;
 }
 .hero p { font-size: 17px; max-width: 30ch; }
-.join { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.join { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; margin-top: 10px; }
+.join label { grid-column: 1 / -1; font-weight: 700; }
+
+/* how to play in three steps: on the start screen, and folded in the room before the first round */
+.how { padding-block: 8px; }
+.how h2, .how summary { font-size: 20px; font-weight: 700; }
+.how summary { min-height: var(--tap); display: flex; align-items: center; cursor: pointer; }
+.how summary::before { content: "+" / ""; width: 1.2em; }
+.how[open] summary::before { content: "−" / ""; }
+.steps { list-style: none; counter-reset: s; display: grid; gap: 14px; margin: 10px 0; padding: 0; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; line-height: 1.4; }
+.steps li::before { content: counter(s); grid-row: 1 / span 2; font-size: 28px; font-weight: 700; line-height: 1; }
+.bottom-bar > .link { align-self: center; text-align: center; }
+.row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.row3 .btn { padding-inline: 6px; font-size: 15px; line-height: 1.15; }
 .code-input {
     min-height: var(--tap);
     border-radius: 6px;
@@ -320,6 +334,8 @@ h2 { font-size: 17px; font-weight: 700; }
     #app:has(.lobby, .room, .game) { max-width: 1040px; }
     .lobby { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center; flex: 1; }
     .lobby .hero { margin-block: 22px; }
+    .lobby .how { grid-column: 1 / -1; }
+    .lobby .steps { grid-template-columns: repeat(3, 1fr); gap: 28px; }
     .view:has(> .room, > .game) { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; align-items: start; align-content: start; padding-top: 28px; padding-bottom: 28px; }
     .view:has(> .room, > .game) > .bottom-bar { top: 90px; bottom: auto; margin: 0; padding: 0; background: none; }
 }

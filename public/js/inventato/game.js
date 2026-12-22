@@ -325,6 +325,6 @@ window.InventatoGame = (() => {
     }
 
     return {
-        init(core) { C = core; return { playView, resultCard, summary, settings, lobbyExtra, soloActive: () => !!solo, soloView }; },
+        init(core) { C = core; return { playView, resultCard, summary, settings, lobbyExtra, soloActive: () => !!solo, soloView, leaveSolo }; },
     };
 })();

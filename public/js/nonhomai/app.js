@@ -141,7 +141,10 @@
     // ---------- screens ----------
     function topBar() {
         return h('header', { class: 'topbar' },
-            h('a', { class: 'brand', href: 'giochi.php', title: t('back_to_games') },
+            game
+                ? h('button', { class: 'icon-btn back-btn', onclick: () => { ui.sheet = 'end'; render(); }, 'aria-label': t('back') }, '←')
+                : h('a', { class: 'icon-btn back-btn', href: 'giochi.php?g=friends', 'aria-label': t('back_to_games'), title: t('back_to_games') }, '←'),
+            h('div', { class: 'brand' },
                 h('img', { src: '../assets/nonhomai/icon.svg?v=1', alt: '', class: 'brand-icon' }),
                 h('span', null, t('nh_title'))),
             h('button', { class: 'icon-btn', onclick: () => { ui.sheet = 'lang'; render(); }, 'aria-label': lang.toUpperCase() + ' – ' + t('language') }, lang.toUpperCase()),
@@ -271,7 +274,8 @@
                     h('span', { class: 'coaster-text' }, winner ? t('nh_winner', { name: winner.name }) : t('nh_nobody_left')))),
             h('div', { class: 'bottom-bar' },
                 h('button', { class: 'btn primary big', onclick: start }, t('nh_again')),
-                h('button', { class: 'btn ghost big', onclick: endGame }, t('nh_back_setup'))),
+                h('button', { class: 'btn ghost big', onclick: endGame }, t('nh_back_setup')),
+                h('a', { class: 'link', href: 'giochi.php?g=friends' }, t('change_game'))),
         ];
     }
 
