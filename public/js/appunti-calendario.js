@@ -181,7 +181,7 @@
                 } }),
                 el('button', { type: 'button', class: 'ghost', text: VBLang.t('close'), onclick: () => dlg.close() }))));
         dlg.addEventListener('close', () => dlg.remove());
-        dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); });
+        C.closeOutside(dlg);
         document.body.append(dlg);
         draw();
         dlg.showModal();
@@ -240,7 +240,7 @@
     }
     const turnRow = (t) => el('div', { class: 'ag-item' + (t.user_ids.includes(P().me()) ? ' mine' : '') },
         el('div', { class: 'what' }, el('span', { class: 'badge turn', text: VBLang.t('oral_exam_2') }), t.subject, t.note ? ` · ${t.note}` : ''),
-        el('div', { class: 'topics', text: t.user_ids.length ? t.user_ids.map(nameOf).join(', ') : 'nessuno' }),
+        el('div', { class: 'topics', text: t.user_ids.length ? t.user_ids.map(nameOf).join(', ') : VBLang.t('nobody') }),
         programOf(t),
         el('div', { class: 'muted small event-actions' },
             el('a', { class: 'ghost-link mini-link', href: `appunti-archivio.php?class=${P().current.id}&subject=${t.subject_id}`, text: VBLang.t('open_the_subject') }),
@@ -352,9 +352,14 @@
     function topicsOff() {
         return [...document.querySelectorAll('#event-topics input[name=topic_on]:not(:checked)')].map((x) => Number(x.value));
     }
+    /** Before the boxes are drawn again: what was unticked stays unticked (also while its box is not shown). */
+    function redrawTopics() {
+        const shown = [...document.querySelectorAll('#event-topics input[name=topic_on]')].map((x) => Number(x.value));
+        setEventTopics(offNow.filter((id) => !shown.includes(id)).concat(topicsOff()));
+    }
     function setEventTopics(off) { offNow = off || []; drawEventTopics(); }
     ['change', 'input'].forEach((evName) => $('#event-form').addEventListener(evName, (ev) => {
-        if (['subject_id', 'date', 'kind', 'period_from'].includes(ev.target.name)) drawEventTopics();
+        if (['subject_id', 'date', 'kind', 'period_from'].includes(ev.target.name)) redrawTopics();
     }));
 
     function render() {
@@ -363,7 +368,7 @@
         renderTools();
         renderTopics();
         renderAgenda();
-        drawEventTopics();
+        redrawTopics();
     }
 
     window.AppuntiCalendar = { load, topicsOff, setEventTopics };

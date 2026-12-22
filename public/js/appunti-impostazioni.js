@@ -113,12 +113,12 @@
             const d = el('details', { class: 'n-group', open: open.has(kind) },
                 el('summary', {}, el('span', { class: 'n-title', text: KINDS[kind] || VBLang.t('other') }), el('span', { class: 'n-count', text: String(items.length) }),
                     el('button', { type: 'button', class: 'ghost mini', text: VBLang.t('delete_2'), onclick: (ev) => { ev.preventDefault(); remove({ kind }); } })),
-                ...items.map((n) => el('div', { class: 'n-item' + (n.read ? '' : ' unread'), onclick: () => {
+                ...items.map((n) => el('div', { class: 'n-item' + (n.read ? '' : ' unread') }, el('button', { type: 'button', class: 'n-text', onclick: () => {
                     const u = new URL(n.url || '/pages/appunti.php', location.origin);
                     if (u.origin === location.origin) location.href = u.href;
-                } }, el('div', { class: 'n-text' }, el('b', { text: n.title }), n.body ? el('span', { text: n.body }) : null, el('span', { class: 'when', text: when(n.created_at) })),
+                } }, el('b', { text: n.title }), n.body ? el('span', { text: n.body }) : null, el('span', { class: 'when', text: when(n.created_at) })),
                     el('button', { type: 'button', class: 'ghost mini n-x', text: '✕', title: VBLang.t('remove_this_notification'), 'aria-label': VBLang.t('remove_this_notification'),
-                        onclick: (ev) => { ev.stopPropagation(); remove({ ids: [n.id] }); } }))));
+                        onclick: () => remove({ ids: [n.id] }) }))));
             d.addEventListener('toggle', () => { d.open ? open.add(kind) : open.delete(kind); C.store('vb_notif_open', JSON.stringify([...open])); });
             return d;
         }) : [el('p', { class: 'muted', text: VBLang.t('no_notifications_yet') })]));
@@ -173,7 +173,7 @@
             el('option', { value: 'all', text: VBLang.t('the_whole_class') }), el('option', { value: 'perm', text: VBLang.t('only_the_class_representative_and_people') }));
         who.value = sc.who || 'all';
         let on = sc.on;
-        const saveClass = async () => { try { await post('../api/classifica.php', { action: 'settings', class_id: classId, on, who: who.value }); saved(); } catch (e) { fail(e); } };
+        const saveClass = async () => { try { await post('../api/classifica.php', { action: 'settings', class_id: classId, on, who: who.value }); Object.assign(sc, { on, who: who.value }); saved(); } catch (e) { undo(e); } };
         return section(VBLang.t('leaderboard'), VBLang.t('points_for_right_answers_on_the'),
             me,
             el('div', { class: 'set-sub-block' },
@@ -221,14 +221,21 @@
             [cls, prefs, sc] = await Promise.all([getJson(`../api/classi.php?action=class&id=${classId}`), getJson(`../api/notifiche.php?action=prefs&class_id=${classId}`),
                 getJson(`../api/classifica.php?action=board&class_id=${classId}`).catch(() => null)]);
         } catch (e) {
-            root.replaceChildren(section(VBLang.t('settings'), VBLang.t('to_change_the_settings_you_have'), el('a', { class: 'ghost-link', href: 'appunti.php', text: VBLang.t('back_to_notes') })));
+            root.replaceChildren(section(VBLang.t('settings'), [403, 404].includes(e.status) ? VBLang.t('to_change_the_settings_you_have') : e.message, el('a', { class: 'ghost-link', href: 'appunti.php', text: VBLang.t('back_to_notes') })));
             return;
         }
+        paint(cls, prefs, sc);
+    }
+
+    let undo = fail;   // a choice that was not saved: the page is drawn again with what the server has
+    /** Draws the page from the three answers of the server; every successful save is written back in them. */
+    function paint(cls, prefs, sc) {
+        undo = (e) => { paint(cls, prefs, sc); drawNotifs(); fail(e); };
         const c = cls.class;
         const me = c.members.find((m) => m.is_me);
-        const p = prefs.prefs;
+        const p = structuredClone(prefs.prefs);
         const sendPrefs = async () => {
-            try { await post('../api/notifiche.php', { action: 'save_prefs', class_id: classId, prefs: p }); saved(); } catch (e) { fail(e); }
+            try { await post('../api/notifiche.php', { action: 'save_prefs', class_id: classId, prefs: p }); prefs.prefs = structuredClone(p); saved(); } catch (e) { undo(e); }
         };
         let digestRow = null;
         let hourRow = null;
@@ -306,7 +313,8 @@
         const toIn = el('input', { type: 'date', value: mi.to, disabled: !canSettings });
         const offs = new Set(mi.subjects_off);
         const sendMissing = async () => {
-            try { await post('../api/classi.php', { action: 'settings', id: classId, summary_time: c.summary_time, timezone: c.timezone, missing_on: missingOn, missing_from: fromIn.value, missing_to: toIn.value, missing_subjects_off: [...offs] }); saved(); } catch (e) { fail(e); }
+            try { await post('../api/classi.php', { action: 'settings', id: classId, summary_time: c.summary_time, timezone: c.timezone, missing_on: missingOn, missing_from: fromIn.value, missing_to: toIn.value, missing_subjects_off: [...offs] });
+                c.missing = { on: missingOn, from: fromIn.value, to: toIn.value, subjects_off: [...offs] }; saved(); } catch (e) { undo(e); }
         };
         fromIn.addEventListener('change', sendMissing); toIn.addEventListener('change', sendMissing);
         const missingBody = el('div', { class: 'set-sub-block' },
@@ -329,7 +337,8 @@
             ...Array.from({ length: 24 }, (_, h) => el('option', { value: h, text: `${String(h).padStart(2, '0')}:00` })));
         hourPick.value = String(dg.hour);
         const sendDigest = async () => {
-            try { await post('../api/classi.php', { action: 'settings', id: classId, summary_time: c.summary_time, timezone: c.timezone, digest_on: digestOn, digest_day: Number(dayPick.value), digest_hour: Number(hourPick.value) }); saved(); } catch (e) { fail(e); }
+            try { await post('../api/classi.php', { action: 'settings', id: classId, summary_time: c.summary_time, timezone: c.timezone, digest_on: digestOn, digest_day: Number(dayPick.value), digest_hour: Number(hourPick.value) });
+                c.digest = { on: digestOn, day: Number(dayPick.value), hour: Number(hourPick.value) }; saved(); } catch (e) { undo(e); }
         };
         const digestBox = el('div', {},
             sw(VBLang.t('weekly_summary_to_the_whole_class'), digestOn, (on) => { digestOn = on; digestRow.hidden = !on; sendDigest(); }, !canSettings),

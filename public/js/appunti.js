@@ -27,68 +27,19 @@
             return open === 'last' ? localStorage.getItem('vb_appunti_tab') : open;
         } catch (e) { return null; }
     })();
-    let currentTab = 'board';
+    const TABS = ['board', 'material', 'study', 'calendar', 'class', 'score'];
+    let currentTab = [new URLSearchParams(location.search).get('tab'), startTab].find((t) => TABS.includes(t)) || 'board';
 
     /* ---------- helpers ---------- */
     const C = window.AppuntiCommon;
 
-    function el(tag, props = {}, ...children) {
-        const n = document.createElement(tag);
-        let value = null;
-        for (const [k, v] of Object.entries(props)) {
-            if (v === undefined || v === null || v === false) continue;
-            if (k === 'value') value = v;            // set after the children (textarea, select)
-            else if (k === 'text') n.textContent = v;
-            else if (k === 'class') n.className = v;
-            else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
-            else if (k in n && typeof v !== 'string') n[k] = v;
-            else n.setAttribute(k, v === true ? '' : v);
-        }
-        for (const c of children.flat()) if (c !== null && c !== undefined && c !== false) n.append(c);
-        if (value !== null) {
-            if (tag === 'option') n.setAttribute('value', value);
-            else n.value = value;
-        }
-        return n;
-    }
+    const { el, errText, getJson, post } = C;
 
     // Messages go in a toast at the bottom of the screen (visible wherever the page is scrolled)
     function status(msg, kind = '') {
         if (msg) window.AppuntiCommon.toast(msg, kind);
     }
 
-    const ERRORS = {
-        bad_code: VBLang.t('invalid_code'), requests_closed: VBLang.t('requests_for_new_classes_are_closed_2'),
-        too_many: VBLang.t('you_already_have_pending_requests'), slow_down: VBLang.t('too_many_attempts_try_again_shortly'),
-        empty: VBLang.t('add_a_file_or_write_some'), bad_subject: VBLang.t('choose_the_subject'), file_too_large: null,
-        class_full: VBLang.t('the_class_has_run_out_of'), bad_type: null, too_large: VBLang.t('the_upload_is_too_big'),
-        manager_cannot_leave: VBLang.t('first_hand_the_class_over_to'), forbidden: VBLang.t('you_cannot_edit_it'),
-        not_manager: VBLang.t('you_do_not_have_permission_to'),
-    };
-    function errText(json, fallback = VBLang.t('something_went_wrong')) {
-        if (!json) return fallback;
-        return ERRORS[json.code] || json.error || fallback;
-    }
-
-    async function getJson(url) {
-        const r = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
-        const j = await r.json().catch(() => null);
-        if (!r.ok || !j || !j.success) throw Object.assign(new Error(errText(j)), { json: j, status: r.status });
-        return j;
-    }
-    // The pressed button stays disabled ("…") until the answer arrives: no double submissions
-    function post(url, body) { return window.AppuntiCommon.busy(null, () => rawPost(url, body)); }
-    async function rawPost(url, body) {
-        const isForm = body instanceof FormData;
-        const r = await fetch(url, {
-            method: 'POST', credentials: 'same-origin',
-            headers: isForm ? {} : { 'Content-Type': 'application/json' },
-            body: isForm ? body : JSON.stringify(body),
-        });
-        const j = await r.json().catch(() => null);
-        if (!r.ok || !j || !j.success) throw Object.assign(new Error(errText(j)), { json: j, status: r.status });
-        return j;
-    }
     const classes_ = (body) => post('../api/classi.php', body);
     const notes_ = (body) => post('../api/appunti.php', body);
 
@@ -172,6 +123,7 @@
         if (name !== 'admin') store(TAB_KEY, name);
         $$('#tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
         $$('.tab').forEach((t) => { t.hidden = t.id !== 'tab-' + name; });
+        $(`#tabs [data-tab="${name}"]`).scrollIntoView({ inline: 'nearest', block: 'nearest' });   // on a phone the bar scrolls sideways
         status('');
         if (name === 'board' && current && window.AppuntiBoard) window.AppuntiBoard.load();
         if (name === 'material' && current) { $('#upload-link').href = caricaUrl(); loadItems(); }
@@ -396,7 +348,7 @@
             $('#doc-view').hidden = false;
             $('#doc-title').textContent = VBLang.t('custom_quiz');
             $('#doc-meta').textContent = VBLang.t('n_questions_avail', { n: r.questions.length, extra: r.questions.length < Number(choice.n) ? VBLang.t('all_available', { n: r.pool }) : '' });
-            $('#doc-download').hidden = true;
+            $('#doc-download').hidden = $('#doc-share').hidden = true;
             $('#doc-sources').hidden = true;
             $('#doc-body').replaceChildren(renderQuiz({ questions: r.questions }, (n, k) => C.rawPost('../api/appunti.php', { action: 'custom_quiz_answer', id: r.id, i: n, choice: k }), { practice: true, noRestart: true }));
             window.scrollTo(0, 0);
@@ -445,7 +397,7 @@
         $('#doc-view').hidden = false;
         $('#doc-title').textContent = VBLang.t('cards_to_review');
         $('#doc-meta').textContent = cards.length ? VBLang.t('cards_today_think_of_the_answer', { n: cards.length }) : VBLang.t('you_are_done_for_today_the');
-        $('#doc-download').hidden = true;
+        $('#doc-download').hidden = $('#doc-share').hidden = true;
         $('#doc-sources').hidden = true;
         const body = $('#doc-body');
         let i = 0;
@@ -573,7 +525,7 @@
         $('#doc-view').hidden = false;
         $('#doc-title').textContent = VBLang.t('today_s_review');
         $('#doc-meta').textContent = VBLang.t('the_questions_you_got_wrong_in');
-        $('#doc-download').hidden = true;
+        $('#doc-download').hidden = $('#doc-share').hidden = true;
         $('#doc-sources').hidden = true;
         $('#doc-body').replaceChildren(renderQuiz({ questions: due.map((q) => ({ ...q, topic: q.topic || q.from })) },
             (n, choice) => C.rawPost('../api/appunti.php', { action: 'review_answer', doc_id: due[n].doc_id, q: due[n].q, choice })));
@@ -589,7 +541,7 @@
             const docs = DOC_ORDER.map((k) => studyDocs.find((d) => d.event_id === e.id && d.kind === k && !d.manual)).filter(Boolean)
                 .concat(studyDocs.filter((d) => d.event_id === e.id && d.manual));
             const d = parseDate(e.date);
-            const docItems = docs.map((doc) => ({ label: DOC_KINDS[doc.kind] + (doc.manual ? VBLang.t('by_author', { name: doc.author || '?' }) : '') + (doc.status === 'ok' ? '' : ' (errore)'),
+            const docItems = docs.map((doc) => ({ label: DOC_KINDS[doc.kind] + (doc.manual ? VBLang.t('by_author', { name: doc.author || '?' }) : '') + (doc.status === 'ok' ? '' : ` (${VBLang.t('failed')})`),
                 accent: true, onclick: () => { if (doc.status === 'ok') showDoc(doc.id); else status(VBLang.t('this_document_failed_it_is_redone'), 'err'); } }));
             const delItems = docs.filter((doc) => doc.can_delete).map((doc) => ({ label: VBLang.t('delete_3', { name: DOC_KINDS[doc.kind] }), danger: true, onclick: () => deleteDoc(doc) }));
             return el('div', { class: 'test-card' },
@@ -871,7 +823,7 @@
         $('#leave-btn').hidden = c.is_manager || !c.is_member || c.demo;
 
         $$('.tt-manage').forEach((x) => { x.hidden = !can('timetable'); });
-        if (can('timetable')) $('#tt-from').value = c.timetable ? c.timetable.valid_from : todayStr();
+        if (can('timetable') && ttEdited !== c.id) $('#tt-from').value = c.timetable ? c.timetable.valid_from : todayStr();
         renderTimetable();
     }
 
@@ -1020,6 +972,9 @@
 
     /* Timetable editor: a grid like the printed timetable (days in columns, hours in rows); a cell opens a small editor */
     let tt = {};   // day ("1".."6") -> [{start, end, subject, room}]
+    let ttEdited = 0;   // the class whose timetable has changes not saved yet: they stay while you move between the tabs
+    const ttChanged = () => { ttEdited = current.id; drawTimetable(); };
+    window.addEventListener('beforeunload', (ev) => { if (ttEdited) { ev.preventDefault(); ev.returnValue = ''; } });
 
     function ttFrom(periods, slots) {
         tt = {};
@@ -1060,7 +1015,7 @@
     }
 
     function renderTimetable(periods = current.periods, slots = (current.timetable && current.timetable.slots) || []) {
-        if (periods) ttFrom(periods, slots);
+        if (periods && ttEdited !== current.id) { ttFrom(periods, slots); ttEdited = 0; }
         drawTimetable();
     }
 
@@ -1079,12 +1034,12 @@
                     el('button', { type: 'button', class: 'ghost mini', text: VBLang.t('period_2'), title: VBLang.t('add_a_period_at_the_bottom'), onclick: () => {
                         const last = tt[d][tt[d].length - 1];
                         tt[d].push({ start: last ? last.end : '08:00', end: addMinutes(last ? last.end : '08:00', 60), subject: '', room: '' });
-                        drawTimetable();
+                        ttChanged();
                     } }),
                     el('button', { type: 'button', class: 'ghost mini', text: '✕', title: VBLang.t('remove_2', { name: DAYS[d - 1] }), 'aria-label': VBLang.t('remove_2', { name: DAYS[d - 1] }), onclick: () => {
                         if (!confirm(VBLang.t('remove_from_the_timetable_the_hours', { name: DAYS[d - 1] }))) return;
                         delete tt[d];
-                        drawTimetable();
+                        ttChanged();
                     } }))));
         });
         grid.append(el('div', { class: 'tt-corner', style: at(1, days.length + 2) }));
@@ -1114,7 +1069,7 @@
                 const d = ev.target.previousElementSibling.value;
                 const copy = tt['1'] || tt[Object.keys(tt)[0]] || [{ start: '08:00', end: '09:00' }];
                 tt[d] = copy.map((h) => ({ start: h.start, end: h.end, subject: '', room: '' }));
-                drawTimetable();
+                ttChanged();
             } })) : null;
         box.replaceChildren(
             el('datalist', { id: 'tt-subjects' }, ...current.subjects.map((s) => el('option', { value: s.name }))),
@@ -1159,18 +1114,18 @@
                     tt[day].splice(idx, n);
                     if (!tt[day].length) delete tt[day];
                     dlg.close();
-                    drawTimetable();
+                    ttChanged();
                 } })));
         form.addEventListener('submit', (ev) => {
             if (!form.start.value || !form.end.value || form.start.value >= form.end.value) { ev.preventDefault(); status(VBLang.t('the_hour_must_end_after_it'), 'err'); return; }
             Object.assign(h, { subject: form.subject.value.trim(), room: form.room.value.trim(), start: form.start.value, end: form.end.value });
             for (let k = 1; k < n; k++) Object.assign(tt[day][idx + k], { subject: h.subject, room: h.room });
             if (form.all.checked) Object.values(tt).forEach((list) => { if (list[idx]) Object.assign(list[idx], { start: h.start, end: h.end }); });
-            drawTimetable();
+            ttChanged();
         });
         dlg.append(form);
         dlg.addEventListener('close', () => dlg.remove());
-        dlg.addEventListener('click', (ev) => { if (ev.target === dlg) dlg.close(); });   // tap outside closes
+        C.closeOutside(dlg);
         document.body.append(dlg);
         dlg.showModal();
         if (!window.matchMedia('(pointer: coarse)').matches) form.subject.focus();
@@ -1188,7 +1143,8 @@
         status(VBLang.t('reading_the_timetable_it_can_take'));
         try {
             const r = await post('../api/classi.php', fd);
-            renderTimetable(r.periods, r.slots);
+            ttFrom(r.periods, r.slots);
+            ttChanged();
             status(VBLang.t('timetable_read', { model: r.model ? VBLang.t('with_model', { model: r.model }) : '', n: r.slots.length, bells: r.bells_read ? VBLang.t('bells_read') : VBLang.t('bells_missing') })
                 + VBLang.t('check_the_table_and_press_save') + (r.notes ? VBLang.t('note_from_the_ai', { note: r.notes }) : ''), 'ok');
             $('#tt-days').scrollIntoView({ behavior: 'smooth' });
@@ -1214,6 +1170,7 @@
         }
         try {
             await classes_({ action: 'save_timetable', id: current.id, valid_from: $('#tt-from').value, periods, slots });
+            ttEdited = 0;
             await openClass(current.id);
             status(VBLang.t('timetable_saved'), 'ok');
         } catch (e) { status(e.message, 'err'); }
@@ -1264,7 +1221,7 @@
                     el('button', { class: 'mini', text: VBLang.t('approve'), onclick: () => decide(c, true) }), ' ',
                     el('button', { class: 'danger mini', text: VBLang.t('reject'), onclick: () => decide(c, false) }))))
                 : [el('li', { class: 'muted', text: VBLang.t('no_pending_requests') })]));
-            const stLabel = { active: 'attiva', pending: 'in attesa', rejected: 'rifiutata' };
+            const stLabel = { active: VBLang.t('state_active'), pending: VBLang.t('waiting_for_approval'), rejected: VBLang.t('req_rejected') };
             $('#admin-classes').replaceChildren(...all.classes.filter((c) => c.status !== 'pending').map((c) => el('li', {},
                 el('span', {}, el('b', { text: `${c.name} · ${c.school}` }), el('br'),
                     el('span', { class: 'muted small', text: VBLang.t('members_representative_mb_file_mb', { school: stLabel[c.status] || c.status, n: c.members, manager: c.manager || '?', file: c.limits_mb.file, total: c.limits_mb.class }) })),
@@ -1302,7 +1259,7 @@
             $('#class-select').value = String(cid);
             await openClass(cid);
         }
-        if (tab && ['board', 'material', 'study', 'calendar', 'class', 'score'].includes(tab) && current) showTab(tab);
+        if (TABS.includes(tab) && current && tab !== currentTab) showTab(tab);
         // a reload (or coming back from another page) reopens the document you were reading
         const lastDoc = Number(stored(DOC_KEY));
         if (!params.get('tab') && tab === 'study' && lastDoc && current) {

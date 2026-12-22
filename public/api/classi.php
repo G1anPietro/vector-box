@@ -194,7 +194,7 @@ try {
 
         $st = $db->prepare("SELECT COUNT(*) FROM school_classes WHERE manager_id = :me AND status = 'pending'");
         $st->execute([':me' => $me]);
-        if ((int)$st->fetchColumn() >= CLASS_MAX_PENDING) jsonFail('too_many', 'You already have requests waiting');
+        if ((int)$st->fetchColumn() >= CLASS_MAX_PENDING) jsonFail('requests_waiting', 'You already have requests waiting');
         $dup = $db->prepare("SELECT 1 FROM school_classes WHERE status = 'pending' AND LOWER(name) = LOWER(:n) AND LOWER(school) = LOWER(:s)");
         $dup->execute([':n' => $name, ':s' => $school]);
         if ($dup->fetchColumn()) jsonFail('duplicate', 'This class was already requested and is waiting for approval');

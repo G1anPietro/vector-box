@@ -250,7 +250,7 @@
             renderYou(rv, ov);
             renderFix(ov);
             // keep "Adesso" true while the tab stays open
-            timer = setInterval(() => { if ($('#tab-board').hidden) clearInterval(timer); else renderNow(); }, 20000);
+            timer = setInterval(() => { if ($('#tab-board').hidden) clearInterval(timer); else if (nowSec() >= 86400) load(); else renderNow(); }, 20000);
         } catch (e) {
             set($('#bb-now'), el('p', { class: 'bb-empty', text: e.message }));
         }

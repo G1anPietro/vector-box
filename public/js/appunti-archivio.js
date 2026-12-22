@@ -92,9 +92,10 @@
 
     /* ---------- columns ---------- */
 
+    let failed = '';   // why the class could not be loaded
     function renderSubjects() {
         const col = $('#col-subjects');
-        if (!tree.length) { col.replaceChildren(el('p', { class: 'empty', text: VBLang.t('no_subjects_yet_the_class_representative') })); return; }
+        if (!tree.length) { col.replaceChildren(el('p', { class: 'empty', text: failed || VBLang.t('no_subjects_yet_the_class_representative') })); return; }
         col.replaceChildren(el('h3', { class: 'col-h', text: VBLang.t('subjects') }), ...tree.map((s) => row({
             icon: '📁', label: s.name, active: s.id === sel.subject,
             meta: s.days.length ? plural(s.days.length, VBLang.t('day'), VBLang.t('days')) : VBLang.t('empty_f'),
@@ -181,6 +182,9 @@
         const col = $('#col-files');
         col.replaceChildren(el('p', { class: 'empty', text: VBLang.t('loading') }));
         entries = [];
+        const out = [];
+        const subject = sel.subject;
+        const left = () => sel.folder !== folder || sel.subject !== subject;   // another folder was opened while this one was loading
         try {
             const cat = folder.startsWith('cat:') ? folder.slice(4) : null;
             const subjDocs = docs.filter((x) => x.subject_id === sel.subject);
@@ -188,11 +192,11 @@
                 const tid = Number(folder.slice(6));
                 const mine = subjDocs.filter((d) => d.topic_id === tid && !d.event_id);
                 const kinds = [['lezione', VBLang.t('lesson_notes')], ['schema', VBLang.t('lesson_diagram')], ['domande', VBLang.t('lesson_questions')]];
-                for (const [k, label] of kinds) for (const d of mine.filter((x) => x.kind === k)) entries.push(docEntry(d, `${label}${d.lesson_date ? ' · ' + shortDay.format(C.parseDate(d.lesson_date)) : ''}`));
+                for (const [k, label] of kinds) for (const d of mine.filter((x) => x.kind === k)) out.push(docEntry(d, `${label}${d.lesson_date ? ' · ' + shortDay.format(C.parseDate(d.lesson_date)) : ''}`));
                 const q = new URLSearchParams({ action: 'items', class_id: classId, subject_id: sel.subject, topic_id: tid, limit: 2000 });
                 const { items } = await getJson('../api/appunti.php?' + q);
-                if (entries.length && items.length) entries.push({ group: VBLang.t('uploaded_material') });
-                for (const it of items) entries.push(...itemEntries(it, true));
+                if (out.length && items.length) out.push({ group: VBLang.t('uploaded_material') });
+                for (const it of items) out.push(...itemEntries(it, true));
             } else if (cat === 'tests') {
                 const byEvent = new Map();
                 for (const d of subjDocs.filter((x) => x.event_id && x.kind !== 'schema')) {
@@ -201,37 +205,39 @@
                 }
                 for (const [eid, list] of byEvent) {
                     const ev = events.find((e) => e.id === eid);
-                    entries.push({ group: ev ? VBLang.t('kind_on_date', { kind: ev.kind === 'interrogazione' ? VBLang.t('oral_exam') : VBLang.t('written_test'), date: C.parseDate(ev.date).toLocaleDateString(VBLang.t('locale')) }) + (ev.title ? ' · ' + ev.title : '')
+                    out.push({ group: ev ? VBLang.t('kind_on_date', { kind: ev.kind === 'interrogazione' ? VBLang.t('oral_exam') : VBLang.t('written_test'), date: C.parseDate(ev.date).toLocaleDateString(VBLang.t('locale')) }) + (ev.title ? ' · ' + ev.title : '')
                         : (list[0].title || VBLang.t('written_test')) });
-                    for (const d of list) entries.push(docEntry(d, C.DOC_KINDS[d.kind] || d.kind));
+                    for (const d of list) out.push(docEntry(d, C.DOC_KINDS[d.kind] || d.kind));
                 }
             } else if (cat === 'ai') {
-                for (const d of subjDocs.filter((x) => x.kind === 'lezione')) entries.push(docEntry(d, VBLang.t('lesson_notes')));
+                for (const d of subjDocs.filter((x) => x.kind === 'lezione')) out.push(docEntry(d, VBLang.t('lesson_notes')));
             } else if (cat === 'schemi') {
                 for (const d of subjDocs.filter((x) => x.kind === 'schema')) {
                     const ev = d.event_id ? events.find((e) => e.id === d.event_id) : null;
-                    entries.push(docEntry(d, ev ? VBLang.t('diagram_for_exam', { kind: ev.kind === 'interrogazione' ? VBLang.t('oral_exam_lc') : VBLang.t('written_test_lc') }) + (ev.title ? ' · ' + ev.title : '') : VBLang.t('lesson_diagram')));
+                    out.push(docEntry(d, ev ? VBLang.t('diagram_for_exam', { kind: ev.kind === 'interrogazione' ? VBLang.t('oral_exam_lc') : VBLang.t('written_test_lc') }) + (ev.title ? ' · ' + ev.title : '') : VBLang.t('lesson_diagram')));
                 }
             } else if (cat === 'domande') {
                 // the lesson questions written by the AI (teacher's questions first), then those uploaded by classmates
-                for (const d of subjDocs.filter((x) => x.kind === 'domande')) entries.push(docEntry(d, VBLang.t('lesson_questions')));
-                for (const it of await itemsOfSubject()) if (it.kind === 'domande') entries.push(...itemEntries(it, true));
+                for (const d of subjDocs.filter((x) => x.kind === 'domande')) out.push(docEntry(d, VBLang.t('lesson_questions')));
+                for (const it of await itemsOfSubject()) if (it.kind === 'domande') out.push(...itemEntries(it, true));
             } else if (cat) {
                 const items = await itemsOfSubject();
                 for (const it of items) {
-                    if (cat === 'foto') entries.push(...itemEntries(it, true, (f) => f.mime.startsWith('image/'), false));
-                    else if (cat === 'audio') entries.push(...itemEntries(it, true, (f) => f.mime.startsWith('audio/'), false));
-                    else if (it.kind === cat) entries.push(...itemEntries(it, true));
+                    if (cat === 'foto') out.push(...itemEntries(it, true, (f) => f.mime.startsWith('image/'), false));
+                    else if (cat === 'audio') out.push(...itemEntries(it, true, (f) => f.mime.startsWith('audio/'), false));
+                    else if (it.kind === cat) out.push(...itemEntries(it, true));
                 }
             } else {
                 const q = new URLSearchParams({ action: 'items', class_id: classId, subject_id: sel.subject, from: folder, to: folder });
                 const { items } = await getJson('../api/appunti.php?' + q);
-                for (const d of subjDocs.filter((x) => x.kind === 'lezione' && x.lesson_date === folder)) entries.push(docEntry(d, d.manual ? VBLang.t('lesson_notes') : VBLang.t('lesson_notes_ai')));
-                for (const d of subjDocs.filter((x) => x.kind === 'schema' && !x.event_id && x.lesson_date === folder)) entries.push(docEntry(d, VBLang.t('lesson_diagram')));
-                for (const d of subjDocs.filter((x) => x.kind === 'domande' && x.lesson_date === folder)) entries.push(docEntry(d, VBLang.t('lesson_questions')));
-                for (const it of items.slice().reverse()) entries.push(...itemEntries(it, false));
+                for (const d of subjDocs.filter((x) => x.kind === 'lezione' && x.lesson_date === folder)) out.push(docEntry(d, d.manual ? VBLang.t('lesson_notes') : VBLang.t('lesson_notes_ai')));
+                for (const d of subjDocs.filter((x) => x.kind === 'schema' && !x.event_id && x.lesson_date === folder)) out.push(docEntry(d, VBLang.t('lesson_diagram')));
+                for (const d of subjDocs.filter((x) => x.kind === 'domande' && x.lesson_date === folder)) out.push(docEntry(d, VBLang.t('lesson_questions')));
+                for (const it of items.slice().reverse()) out.push(...itemEntries(it, false));
             }
-        } catch (e) { status(e.message, 'err'); }
+        } catch (e) { if (!left()) status(e.message, 'err'); }
+        if (left()) return;
+        entries = out;
         renderFiles();
     }
 
@@ -334,8 +340,8 @@
             el('span', { class: 'muted small', text: VBLang.t('selected', { n: picked.size }) }),
             el('button', { type: 'button', class: 'ghost mini', text: VBLang.t('all'), onclick: () => { entries.filter(selectable).forEach((e) => picked.add(entryKey(e))); renderFiles(); } }),
             el('button', { type: 'button', class: 'ghost mini', text: VBLang.t('none'), onclick: () => { picked.clear(); renderFiles(); } }),
-            el('button', { type: 'button', class: 'mini', text: VBLang.t('move_to_day_2'), disabled: !ids.length, onclick: () => moveToDay(ids, plural(ids.length, 'invio', 'invii')) }),
-            el('button', { type: 'button', class: 'ghost mini', text: VBLang.t('topic_2'), disabled: !ids.length, onclick: () => moveToTopic(ids, plural(ids.length, 'invio', 'invii')) }),
+            el('button', { type: 'button', class: 'mini', text: VBLang.t('move_to_day_2'), disabled: !ids.length, onclick: () => moveToDay(ids, plural(ids.length, VBLang.t('submission'), VBLang.t('submissions'))) }),
+            el('button', { type: 'button', class: 'ghost mini', text: VBLang.t('topic_2'), disabled: !ids.length, onclick: () => moveToTopic(ids, plural(ids.length, VBLang.t('submission'), VBLang.t('submissions'))) }),
             el('button', { type: 'button', class: 'danger mini', text: VBLang.t('delete'), disabled: !files.length && !docsDel.length, onclick: async () => {
                 if (!confirm(VBLang.t('confirm_delete_what', { what: plural(files.length, VBLang.t('file_lc'), VBLang.t('files_lc')) + (docsDel.length ? VBLang.t('and_join') + plural(docsDel.length, VBLang.t('document_lc'), VBLang.t('documents_lc')) : '') }))) return;
                 try {
@@ -438,6 +444,7 @@
             pv.querySelector('.pv-head').after(bar);
             input.focus();
         }
+        const show = (...parts) => { if (sel.entry === en) pv.replaceChildren(...parts); };   // a late answer never covers the file opened after it
         try {
             if (en.type === 'file') {
                 const f = en.file;
@@ -445,38 +452,39 @@
                 const open = el('a', { class: 'ghost-link', href: fileUrl(f.id), target: '_blank', rel: 'noopener', text: VBLang.t('open') });
                 const meta = el('p', { class: 'muted small', text: `${en.meta}${f.text_status === 'pending' ? VBLang.t('transcript_coming') : ''}` });
                 if (f.mime.startsWith('image/') && !/heic|heif/.test(f.mime)) {
-                    pv.replaceChildren(head(f.name, open, dl), meta, imageBox(fileUrl(f.id), f.name), await textBlock(f, true));
+                    show(head(f.name, open, dl), meta, imageBox(fileUrl(f.id), f.name), await textBlock(f, true));
                 } else if (f.mime.startsWith('audio/')) {
-                    pv.replaceChildren(head(f.name, dl), meta, el('audio', { class: 'pv-audio', controls: true, preload: 'metadata', src: fileUrl(f.id) }), await textBlock(f, true));
+                    show(head(f.name, dl), meta, el('audio', { class: 'pv-audio', controls: true, preload: 'metadata', src: fileUrl(f.id) }), await textBlock(f, true));
                 } else if (f.mime === 'application/pdf') {
-                    pv.replaceChildren(head(f.name, open, dl), meta, window.AppuntiPdf.view(fileUrl(f.id), f.name));
+                    show(head(f.name, open, dl), meta, window.AppuntiPdf.view(fileUrl(f.id), f.name));
                 } else if (/presentationml\.presentation$/.test(f.mime)) {
                     // slides drawn by the server as sandboxed HTML; the extracted text stays below as a fallback
                     const frame = el('iframe', { class: 'pv-html pv-slides', src: fileUrl(f.id) + '&view=1', sandbox: '', referrerpolicy: 'no-referrer', title: f.name, loading: 'lazy' });
-                    pv.replaceChildren(head(f.name, el('a', { class: 'ghost-link', href: fileUrl(f.id) + '&view=1', target: '_blank', rel: 'noopener', text: VBLang.t('open') }), dl), meta, frame, el('details', {}, el('summary', { text: VBLang.t('text_only') }), await textBlock(f, false)));
+                    show(head(f.name, el('a', { class: 'ghost-link', href: fileUrl(f.id) + '&view=1', target: '_blank', rel: 'noopener', text: VBLang.t('open') }), dl), meta, frame, el('details', {}, el('summary', { text: VBLang.t('text_only') }), await textBlock(f, false)));
                 } else if (f.mime === 'text/html') {
                     // sandbox="" : no script, no forms, not even the site's origin (the server adds the same limits)
                     const frame = el('iframe', { class: 'pv-html', src: fileUrl(f.id), sandbox: '', referrerpolicy: 'no-referrer', title: f.name, loading: 'lazy' });
-                    pv.replaceChildren(head(f.name, open, dl), meta, frame);
+                    show(head(f.name, open, dl), meta, frame);
                 } else {
-                    pv.replaceChildren(head(f.name, dl), meta, await textBlock(f, false));
+                    show(head(f.name, dl), meta, await textBlock(f, false));
                 }
             } else if (en.type === 'text') {
                 const it = en.item;
-                pv.replaceChildren(head(en.label), el('p', { class: 'muted small', text: en.meta }),
+                show(head(en.label), el('p', { class: 'muted small', text: en.meta }),
                     C.looksLikeMarkdown(it.body) ? el('div', { class: 'md' }, md(it.body)) : el('div', { class: 'pv-text', text: it.body }));
             } else {
                 const { doc } = await getJson(`../api/appunti.php?action=doc&id=${en.id}`);
+                if (sel.entry !== en) return;
                 const body = doc.kind === 'quiz' ? quizList(doc.content) : doc.kind === 'schema' ? C.renderSchema(doc.content, { ref: { kind: 'doc', id: doc.id } })
                     : doc.kind === 'domande' ? C.renderQuestions(doc.content) : el('div', { class: 'md' }, md(doc.content));
-                pv.replaceChildren(head(doc.title, el('a', { class: 'ghost-link', href: `appunti.php?class=${classId}&tab=study`, text: VBLang.t('open_in_study') })),
+                show(head(doc.title, el('a', { class: 'ghost-link', href: `appunti.php?class=${classId}&tab=study`, text: VBLang.t('open_in_study') })),
                     el('p', { class: 'muted small', text: doc.manual ? VBLang.t('made_with_another_ai_uploaded_by', { name: doc.author || '?' }) : VBLang.t('written_by_the_ai_from_the') }),
                     body);
                 const mdBox = pv.querySelector('.md');
                 if (mdBox && doc.kind !== 'quiz') C.addIndex(mdBox, 'doc' + doc.id);
             }
             pv.scrollTop = 0;
-        } catch (e) { pv.replaceChildren(el('p', { class: 'empty', text: e.message })); }
+        } catch (e) { show(el('p', { class: 'empty', text: e.message })); }
     }
 
     /** A picture in a frame: two-finger zoom and double tap on a phone. */
@@ -518,6 +526,8 @@
         C.store(C.CLASS_KEY, String(id));
         sel.subject = sel.folder = sel.entry = null;
         subjectItems = { id: null, items: [] };
+        tree = []; docs = []; events = []; failed = '';
+        closeSearch();
         status('');
         try {
             const [t, d, ev] = await Promise.all([
@@ -528,7 +538,7 @@
             tree = t.subjects;
             docs = d.docs;
             events = ev.events;
-        } catch (e) { status(e.message, 'err'); }
+        } catch (e) { failed = e.message; status(e.message, 'err'); }
         renderAll();
         renderPreview(null);
         setLevel(0);
