@@ -1,0 +1,222 @@
+/* public/css/spia-cartolina.css — "Who's the Spy", loaded after spia.css on pages/spia.html only.
+ * Direction: the game is about a place, so everybody gets a postcard from it, and the spy's one has the place
+ * blacked out. Deep sea page, white cards, a sunny two-ink travel-poster picture. Shrikhand (the lettering of
+ * "Greetings from") only for the title, the places and the questions; Jost for everything else, names included.
+ * Players are postage stamps; a vote is a red postmark. */
+
+@font-face { font-family: "Shrikhand"; src: url("../assets/spia/fonts/shrikhand-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Jost"; src: url("../assets/spia/fonts/jost.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root {
+    --desk: #0b4457;        /* the sea */
+    --desk-2: #12566c;
+    --desk-line: #3b8297;
+    --chalk: #f3fbfb;
+    --faded: #b0d6dc;
+    --paper: #f7fbfb;       /* the card: cool white */
+    --sheet: #ffffff;
+    --paper-edge: #b9d2d6;
+    --ink: #0a2f3d;
+    --ink-soft: #48646e;
+    --rule: rgba(10, 47, 61, 0.16);
+    --stamp: #c02f1c;       /* postmark red: spies, danger */
+    --archive: #1b7752;
+    --sun: #ffc531;         /* the main action */
+    --sun-edge: #d39710;
+    --sky: #ffd766;
+    --type: "Jost", "Century Gothic", system-ui, sans-serif;
+    --stencil: "Shrikhand", "Jost", Georgia, serif;
+    --shade: 0 4px 0 #062e3c;
+}
+
+body { font-size: 17px; font-weight: 450; }
+.brand { font: 400 23px/1.1 var(--stencil); letter-spacing: 0; }
+.brand-icon { border-radius: 50%; }
+.topbar { border-bottom: none; }
+.icon-btn { border-radius: 50%; min-width: 42px; height: 42px; border-width: 1.5px; font-weight: 600; }
+.icon-btn:focus-visible, .btn:focus-visible, .link:focus-visible, .chip:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.sheet :focus-visible, .modal :focus-visible, .panel :focus-visible { outline-color: var(--archive); }
+
+.btn, .loc { font-weight: 600; border-radius: 8px; }
+.btn.primary { background: var(--sun); border-bottom-color: var(--sun-edge); font-weight: 700; }
+.btn.primary:active:not(:disabled) { background: var(--sun); }
+.btn.primary:disabled { border-style: solid; }
+.btn.ghost, .chip.soft, .waiting, .banner { border-style: solid; }
+.btn.danger, .link.danger { color: #ffb3a6; }
+.link { color: var(--chalk); font-weight: 500; }
+.sheet .btn.primary, .modal .btn.primary { background: var(--sun); color: var(--ink); border-bottom: 4px solid var(--sun-edge); }
+.chip { border-radius: 6px; font-weight: 600; }
+.chip.code { background: var(--sheet); letter-spacing: 0.14em; }
+.panel { border-radius: 6px; padding: 18px; box-shadow: var(--shade); }
+.panel h2, .plain h2 { font-size: 18px; font-weight: 650; }
+.plain h2 { color: var(--chalk); }
+.name-chip { border-width: 0; padding-left: 0; gap: 8px; border-radius: 6px; font-weight: 600; }
+.add-row input, .custom-add input, .custom-add textarea { border-bottom-width: 1.5px; }
+.sheet, .modal { border-radius: 10px 10px 0 0; }
+.modal { border-radius: 8px; box-shadow: none; }
+.sheet-head { border-bottom: 1px solid var(--rule); }
+.sheet-head h2, .intro h3 { font: 400 27px/1.1 var(--stencil); }
+.intro h3 { font-size: 32px; }
+.set-group { font: 650 20px/1.2 var(--type); }
+.set-title, .acc-head { font-weight: 600; }
+.set-desc { font-size: 15px; }
+.switch { border-radius: 6px; }
+.toast { border-radius: 8px; box-shadow: var(--shade); font-weight: 600; }
+.bottom-bar { background: linear-gradient(to bottom, rgba(11, 68, 87, 0), var(--desk) 24%); }
+.ask { font: 400 32px/1.1 var(--stencil); margin: 2px 0 4px; }
+
+/* ---------- a player is a stamp: a perforated edge, an initial, a colour ---------- */
+.pstamp {
+    --s: 48px;
+    --p: calc(var(--s) / 8);
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: var(--s);
+    height: var(--s);
+    font: 700 calc(var(--s) * 0.5)/1 var(--type);
+    color: #fff;
+    background: linear-gradient(var(--c), var(--c)) center / calc(100% - var(--p) * 1.5) calc(100% - var(--p) * 1.5) no-repeat, #fff;
+    -webkit-mask: linear-gradient(#000 0 0) center / calc(100% - var(--p)) calc(100% - var(--p)) no-repeat, radial-gradient(circle closest-side, transparent 58%, #000 64%) calc(var(--p) / -2) calc(var(--p) / -2) / var(--p) var(--p);
+    mask: linear-gradient(#000 0 0) center / calc(100% - var(--p)) calc(100% - var(--p)) no-repeat, radial-gradient(circle closest-side, transparent 58%, #000 64%) calc(var(--p) / -2) calc(var(--p) / -2) / var(--p) var(--p);
+}
+.pstamp.xs { --s: 40px; }
+.pstamp.lg { --s: 64px; }
+.pstamp.xl { --s: 128px; }
+.c0 { --c: #c5402b; } .c1 { --c: #0f7686; } .c2 { --c: #ffc531; color: var(--ink); } .c3 { --c: #6a4ea0; }
+.c4 { --c: #2a7a4b; } .c5 { --c: #f39a4a; color: var(--ink); } .c6 { --c: #2b5ea8; } .c7 { --c: #f3a9bb; color: var(--ink); }
+/* on white paper the white edge of a stamp needs a line of shade to be seen */
+.panel .pstamp, .card-front .pstamp, .btn.pick .pstamp { background-color: #cfe0e3; }
+
+/* ---------- the start screen: a travel poster ---------- */
+.lobby { padding-top: 2px; }
+.hero { margin: 0; padding: 0; min-height: clamp(300px, 46vh, 420px); overflow: hidden; border: 8px solid var(--sheet); border-radius: 6px; box-shadow: var(--shade); background: var(--sky) url("../assets/spia/poster.svg") center bottom / cover no-repeat; }
+.hero::before { display: none; }
+.hero h1 { font: 400 clamp(56px, 17vw, 84px)/0.88 var(--stencil); letter-spacing: 0; color: var(--stamp); margin: 18px 18px 0; max-width: 6em; text-shadow: 3px 3px 0 var(--sheet); }
+html:not([lang="it"]) .hero h1 { font-size: clamp(40px, 13vw, 84px); }   /* longer titles in the other languages */
+.hero p { position: absolute; left: 0; right: 0; bottom: 0; max-width: none; padding: 12px 16px; background: var(--sheet); font-size: 17px; font-weight: 500; line-height: 1.35; }
+.code-input { border-radius: 8px; font-weight: 600; background: var(--desk-2); }
+.code-input::placeholder { color: #7fb4c1; }
+.code-input:focus { border-color: var(--sun); }
+.divider::before, .divider::after { border-top-style: solid; border-top-width: 1px; }
+@media (min-width: 900px) {
+    .hero { min-height: 540px; }
+    .hero h1, html:not([lang="it"]) .hero h1 { font-size: clamp(64px, 7.4vw, 100px); margin: 30px 28px 0; }
+    .hero p { font-size: 19px; padding: 16px 24px; }
+}
+
+.invite-code span { border: none; border-radius: 4px; background: var(--ink); color: var(--sheet); font-weight: 600; }
+.panel.invite .btn { border-color: var(--ink); }
+
+/* ---------- the postcard ---------- */
+.pc-picture { position: relative; overflow: hidden; background: var(--sky); color: var(--ink); min-height: 190px; display: flex; flex-direction: column; }
+.pc-scene { position: absolute; inset: auto 0 0; width: 100%; height: auto; aspect-ratio: 2; }
+.pc-scene .sun { fill: #f2703d; }
+.pc-scene .far { fill: #3b98a2; }
+.pc-scene .near { fill: var(--ink); }
+.pc-title { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px 16px; text-align: left; }
+.pc-from { font-size: 16px; font-weight: 600; }
+.card-loc { font: 400 34px/1 var(--stencil); margin: 0; color: var(--ink); text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.75); overflow-wrap: break-word; max-width: 100%; }
+.card-loc.long { font-size: 27px; }
+.pc-censored { width: 210px; max-width: 100%; height: 34px; background: var(--ink); }
+.pc-hint { font-weight: 600; font-size: 15px; margin-top: 4px; }
+
+/* pass the phone */
+.pass { padding-top: 5vh; }
+.pass-name { font: 700 clamp(44px, 14vw, 64px)/1 var(--type); color: var(--chalk); letter-spacing: -0.02em; margin-top: 4px; }
+.pass-name.small-name { font: 400 38px/1.1 var(--stencil); }
+.pass .muted { font-size: 18px; }
+
+/* your card: the address side; hold it and it turns over */
+.card { margin-top: 0; width: min(88vw, 360px); max-height: 62vh; }
+.card-inner { transition: transform 0.18s ease-in; }
+.card.revealed .card-inner { transform: rotateY(180deg); transition: transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.card-front, .card-back { border-radius: 8px; box-shadow: var(--shade); background: var(--sheet); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.card-front::before { display: none; }
+.card-front, .card.revealed .card-front { transform: none; visibility: visible; transition: none; }
+.card-back { transform: rotateY(180deg); padding: 10px; gap: 0; align-items: stretch; justify-content: flex-start; }
+.card-front { align-items: flex-start; justify-content: flex-end; text-align: left; gap: 6px; padding: 20px;
+    background: url("../assets/spia/timbro.svg") right 62px top 14px / 150px no-repeat, var(--sheet); }
+.card-front .pstamp { position: absolute; top: 18px; right: 18px; }
+.card-name { order: 0; width: 100%; padding: 0 0 6px; border: none; border-bottom: 1.5px solid var(--ink-soft); background: none; font-size: 32px; line-height: 1.1; font-weight: 650; }
+.card-name::after { content: ""; display: block; }
+.card-front .fp { width: 84px; height: 84px; margin: 26px auto 0; color: var(--archive); opacity: 1; }
+.card-hint { align-self: center; text-align: center; font-size: 17px; font-weight: 500; }
+.card-back .pc-picture { flex: 1; min-height: 0; }
+.pc-caption { padding: 12px 8px 6px; text-align: left; min-height: 38%; }
+.card-sub { font-size: 15px; }
+.card-role { font-size: 25px; font-weight: 700; }
+.card-text { max-width: none; margin-top: 6px; font-size: 15.5px; line-height: 1.35; color: var(--ink); }
+
+/* ---------- the round ---------- */
+.round-line { font-size: 17px; }
+.round-now { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 64px; }
+.starter { flex-direction: row; align-items: center; gap: 12px; min-width: 0; }
+.starter > div { display: flex; flex-direction: column; min-width: 0; }
+.starter .muted { font-size: 16px; line-height: 1.25; }
+.starter strong { font: 700 28px/1.1 var(--type); color: var(--chalk); overflow-wrap: anywhere; }
+.timer { font: 700 46px/1 var(--type); padding: 0; letter-spacing: -0.02em; }
+.timer.urgent { color: #ffb3a6; }
+.vote-status { border: none; border-radius: 6px; background: var(--desk-2); }
+.roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 18px 6px; padding: 8px 0; }
+.roster li { position: relative; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 0; border: none; font-size: 16px; font-weight: 600; line-height: 1.15; text-align: center; overflow-wrap: break-word; }
+.roster .pstamp { --s: 56px; }
+.roster li > span { max-width: 100%; }
+.roster li.out > span:first-child { opacity: 1; text-decoration: none; filter: grayscale(1) brightness(0.75); }
+.roster li.out > span:nth-child(2) { text-decoration: line-through; color: var(--faded); }
+.roster .tag { color: #ffcabf; font-weight: 500; }
+.roster li.voted .tag { position: absolute; top: -8px; left: calc(50% + 14px); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--sun); color: var(--ink); font-weight: 800; }
+.log { font-size: 16px; }
+.log li { padding-left: 0; }
+.log li::before { content: none; }
+.row1 { display: grid; }
+
+/* ---------- who are you / vote: pick a stamp; the choice gets postmarked ---------- */
+.pick-list.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.people .btn { position: relative; justify-content: flex-start; gap: 10px; min-height: 64px; padding: 10px 12px; background: var(--sheet); color: var(--ink); border: none; box-shadow: var(--shade); text-align: left; overflow-wrap: anywhere; }
+.people .btn span { min-width: 0; }
+.people .btn .pstamp { background-color: #cfe0e3; }
+.people .btn:active:not(:disabled) { background: #e3eff1; }
+.people .btn.nospy { grid-column: 1 / -1; justify-content: center; background: transparent; color: var(--chalk); border: 1.5px solid var(--desk-line); box-shadow: none; }
+.people .btn.selected { outline: 4px solid var(--sun); outline-offset: 0; background: var(--sheet); }
+.people .btn.selected:not(.nospy) { padding-right: 58px; }
+.people .btn.nospy.selected { background: var(--sheet); color: var(--ink); }
+.people .btn.selected::after { content: ""; position: absolute; right: 8px; top: 50%; width: 46px; height: 46px; margin-top: -23px; background: url("../assets/spia/timbro-voto.svg") center / contain no-repeat; animation: postmark 0.2s cubic-bezier(0.3, 1.5, 0.6, 1) both; pointer-events: none; }
+@keyframes postmark { from { transform: scale(1.8) rotate(6deg); opacity: 0; } to { transform: rotate(-8deg); opacity: 0.9; } }
+
+/* ---------- the places ---------- */
+.loc-finder { display: flex; flex-direction: column; gap: 12px; }
+.loc-find { min-height: 50px; padding: 8px 14px; border-radius: 8px; border: 1.5px solid var(--desk-line); background: var(--desk-2); font-size: 17px; }
+.loc-find::placeholder { color: var(--faded); opacity: 1; }
+.loc-find:focus { outline: none; border-color: var(--sun); }
+.sheet .loc-find { background: var(--sheet); border-color: var(--ink-soft); }
+.sheet .loc-find::placeholder { color: var(--ink-soft); }
+.loc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.loc { font-size: 16px; overflow-wrap: break-word; hyphens: auto; }
+.loc.selected { background: var(--sun); border-color: var(--sun); }
+.loc-list li, .roster li, .scores li, .result-list li, .custom-list li { border-bottom-style: solid; border-bottom-color: var(--rule); }
+.roster li { border: none; }
+@media (min-width: 640px) { .loc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ---------- how it ended ---------- */
+.result { padding: 10px 10px 16px; gap: 10px; text-align: left; }
+.result > :not(.pc-picture) { margin-inline: 8px; }
+.result-win { order: 1; font: 400 34px/1.05 var(--stencil) !important; margin-top: 6px; color: var(--ink); }
+.result.spies .result-win { color: var(--stamp); }
+.result.civilians .result-win { color: var(--archive); }
+.result > .muted { order: 2; }
+.result .pc-picture { order: 0; min-height: 230px; aspect-ratio: 3 / 2; border-radius: 2px; }
+.result .card-loc { font-size: 38px; }
+.result-list { order: 3; }
+.result-list li { align-items: center; padding: 7px 0; }
+.result-list .who { flex: 0 1 auto; min-width: min(50%, max-content); display: flex; align-items: center; gap: 10px; font-weight: 600; overflow-wrap: break-word; }
+.result-list .role { min-width: 0; }
+.result-list li.is-spy .role { padding: 3px 12px; border: 2px solid var(--stamp); border-radius: 50%; transform: rotate(-5deg); }
+
+/* the guide under the game */
+.vb-guide { max-width: 1008px; margin: 40px auto; padding: 8px calc(16px + var(--safe-right)) 24px calc(16px + var(--safe-left)); border: none; border-radius: 0; background: none; color: #d5ebee; font: 450 17px/1.55 var(--type); }
+.vb-guide h2 { font: 400 28px/1.15 var(--stencil); color: var(--chalk); }
+.vb-guide h3 { font-size: 19px; font-weight: 650; color: var(--chalk); }
+.vb-guide p, .vb-guide li { max-width: 72ch; }
+
+@media (prefers-reduced-motion: reduce) { .card-inner, .card.revealed .card-inner { transition: none; } }

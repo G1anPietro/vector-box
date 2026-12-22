@@ -104,6 +104,7 @@
     let pollTimer = null;
     let renderDeferred = false;
     let lastSig = '';
+    let lastScreen = null;
     let wakeLock = null;
     const allOpen = new Set();   // categories left open in the "all locations and roles" sheet (kept outside ui: opening one must not redraw the page)
 
@@ -167,6 +168,38 @@
     }
     const ICON_FP = { cls: 'fp', stroke: true, d: 'M12 4.5a7.5 7.5 0 0 1 7.5 7.5v1.5M4.5 13.5V12A7.5 7.5 0 0 1 8 5.6M12 8a4 4 0 0 1 4 4v2.5a8 8 0 0 1-1.2 4.2M8 12a4 4 0 0 1 1.2-2.9M8 12v2.5a11 11 0 0 1-1.5 5.5M12 12v2.5a12 12 0 0 1-2 6.5' };
     const ICON_CROWN = { cls: 'ico', stroke: false, d: 'M3 7l4.5 4L12 4l4.5 7L21 7l-2 11H5z' };
+
+    // ---------- the postcard (spy game only): a scene per kind of place, a stamp per player ----------
+    // `custom` (a signpost that says nothing) is also the picture of the spy's card.
+    // Each scene is two flat silhouettes on a 320x160 picture: [far, near]. The sun is the same everywhere, so two cards look alike from across the table.
+    const SCENES = {
+        travel: ['M0 118Q40 96 84 112T170 104T260 110T320 98V160H0Z', 'M0 134q10-7 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0V160H0ZM258 136q6-36 0-62l6-1q9 30 6 63ZM262 76q-22-18-38 0q18-6 38 0q-14-26-34-20q20 2 34 20q2-26 24-26q-16 8-24 26q22-14 38 4q-18-6-38-4q14 10 14 28q-8-16-14-28ZM34 58l44-10l-22-26h9l34 22l26-6q12-1 12 5q0 4-10 6l-64 16l-14 0l-12-12h7l8 6Z'],
+        adventure: ['M0 124L58 58L84 88L128 34L190 110L226 72L320 134V160H0Z', 'M0 140Q90 122 180 136T320 130V160H0ZM196 136l28-46l28 46h-22l-6-22l-6 22ZM40 136v-8H22l14-18h-8l14-18h-7l13-20l13 20h-7l14 18h-8l14 18H52v8ZM88 138v-6H74l11-14h-6l14-20l14 20h-6l11 14H98v6Z'],
+        show: ['M0 122H320V160H0ZM236 52a40 40 0 1 0 .1 0ZM236 60a32 32 0 1 1-.1 0ZM233 56h6v72h-6ZM200 89h72v6h-72ZM209 63l4-4l52 52l-4 4ZM261 59l4 4l-52 52l-4-4ZM236 92l22 40h-7l-15-28l-15 28h-7Z', 'M0 136H320V160H0ZM28 136V100L98 54V40l20 6l-16 7v1l70 46v36h-54q0-24-20-28q-20 4-20 28Z'],
+        city: ['M0 160V92H26V70H54V100H72V52H98V88H122V64H150V96H176V44H200V84H224V66H250V98H278V74H304V90H320V160Z', 'M0 160V122H20V104H52V160ZM60 160V84H64V74H88V84H92V160ZM100 160V112H140V160ZM148 160V70H158V54H166V70H176V160ZM184 160V106H222V160ZM230 160V90L250 78V160ZM258 160V118H290V102H320V160ZM70 94h6v8h-6ZM78 94h6v8h-6ZM70 110h6v8h-6ZM78 126h6v8h-6ZM156 84h5v8h-5ZM164 100h5v8h-5ZM156 116h5v8h-5ZM110 122h8v8h-8ZM124 136h8v8h-8ZM194 116h8v8h-8ZM206 132h8v8h-8ZM296 112h7v8h-7ZM308 128h6v8h-6Z'],
+        monsters: ['M0 116Q60 78 120 108T230 96T320 114V160H0Z', 'M0 142Q80 118 160 122T320 142V160H0ZM116 130V74l-6 0L122 44L134 74h-4V88h8v-8h8v8h8V60h-6L162 22L176 60h-6V88h8v-8h8v8h8V70h-5L200 46L211 70h-5V130ZM158 66h8v12h-8ZM156 128v-14q6-10 12 0v14ZM36 60q8-10 14-2q2-5 4 0q6-8 14 2q-9-2-11 5q-5-5-10 0q-2-7-11-5ZM250 40q7-9 12-2q2-4 4 0q5-7 12 2q-8-2-10 4q-4-4-8 0q-2-6-10-4ZM56 138l4-30l-16-14l2-2l14 10l2-22h4l1 26l14-12l2 3l-15 16l2 25Z'],
+        adult: ['M0 160V108H30V86H62V112H92V74H118V104H206V80H236V108H262V90H292V112H320V160Z', 'M0 140H320V160H0ZM112 44H208L164 96V134H188V140H132V134H156V96ZM126 51L139 66H181L194 51ZM196 24l5 3l-34 40h-7ZM166 58a8 8 0 1 0 .1 0ZM40 140V104q0-8 6-12V72h14v20q6 4 6 12v36ZM246 140v-30h38v30ZM252 116v18h26v-18Z'],
+        custom: ['M0 120Q70 84 150 112T320 100V160H0Z', 'M0 140Q90 124 180 138T320 134V160H0ZM154 138V34h10v10h60l16 13l-16 13h-60v10h-52l-16 13l16 13h42v32Z'],
+    };
+    function shape(d, cls) { const el = document.createElementNS('http://www.w3.org/2000/svg', 'path'); el.setAttribute('d', d); el.setAttribute('class', cls); el.setAttribute('fill-rule', 'evenodd'); return el; }
+    /** The picture side of a postcard: "Greetings from" + the place (null = blacked out, the spy's card). */
+    function postcardPicture(cat, place, ...more) {
+        const pic = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        pic.setAttribute('viewBox', '0 0 320 160');
+        pic.setAttribute('preserveAspectRatio', 'xMidYMax slice');
+        pic.setAttribute('class', 'pc-scene');
+        pic.setAttribute('aria-hidden', 'true');
+        const [far, near] = SCENES[cat] || SCENES.custom;
+        pic.append(shape('M160 30a52 52 0 1 0 .1 0Z', 'sun'), shape(far, 'far'), shape(near, 'near'));
+        return h('div', { class: 'pc-picture' }, pic,
+            h('div', { class: 'pc-title' },
+                h('span', { class: 'pc-from' }, t('greetings_from')),
+                place === null ? h('span', { class: 'pc-censored', role: 'img', 'aria-label': '?' }) : h('strong', { class: 'card-loc' + (place.length > 18 ? ' long' : '') }, place),
+                more));
+    }
+    const locCat = (id) => (/^c\d+$/.test(id || '') ? 'custom' : (locById[id] || {}).cat);
+    /** A player as a postage stamp: initial + a colour that stays the same for the whole game. */
+    const stampOf = (pid, cls = '') => h('span', { class: `pstamp c${pid % 8} ${cls}`, 'aria-hidden': 'true' }, [...pname(pid)][0].toUpperCase());
 
     // ---------- names ----------
     const lname = (obj) => (obj && (obj[lang] || obj.it || obj.en)) || '?';
@@ -433,9 +466,15 @@
         app.querySelectorAll('input[id], textarea[id]').forEach((el) => { if (el.type !== 'checkbox') values[el.id] = el.value; });
         const scroll = (app.querySelector('.sheet-body') || {}).scrollTop;
 
-        app.replaceChildren(topBar(), h('main', { class: 'view' }, mainView()), ...overlays());
+        const view = h('main', { class: 'view' }, mainView());
+        app.replaceChildren(topBar(), view, ...overlays());
+        document.body.classList.toggle('in-play', !!mode);   // the guide under the game is for the start screen
+        // A new screen starts from its top (the page may have been scrolled on the previous one)
+        const screen = (view.firstElementChild || {}).className;
+        if (screen !== lastScreen) { lastScreen = screen; window.scrollTo(0, 0); }
 
         for (const [id, v] of Object.entries(values)) { const el = document.getElementById(id); if (el) el.value = v; }
+        filterLocs();
         if (active) { const el = document.getElementById(active); if (el && el.focus) el.focus({ preventScroll: true }); }
         const sb = app.querySelector('.sheet-body');
         if (sb && scroll) sb.scrollTop = scroll;
@@ -457,11 +496,12 @@
         if (mode === 'online' && state && state.code) {
             chips.push(h('button', { class: 'chip code', onclick: shareRoom, 'aria-label': t('invite') }, state.code));
         } else if (mode === 'local') {
-            chips.push(h('span', { class: 'chip' }, t('one_phone')));
+            chips.push(h('span', { class: 'chip one-phone' }, t('one_phone')));
         }
         if (mode === 'online' && !netOk) chips.push(h('span', { class: 'chip warn' }, t('offline')));
         document.title = gameTitle();   // the tab title follows the chosen language too
-        return h('header', { class: 'topbar' },
+        return h('header', { class: 'topbar' + (state && state.code ? ' in-room' : '') },
+            !mode ? h('a', { class: 'icon-btn back-btn', href: 'giochi.php', 'aria-label': t('back_to_games'), title: t('back_to_games') }, '←') : null,
             h('div', { class: 'brand', id: 'spia-title' },
                 h('img', { src: `../assets/${GAME}/icon.svg?v=4`, alt: '', class: 'brand-icon', draggable: 'false' }),
                 h('span', null, gameTitle())),
@@ -505,6 +545,7 @@
             h('div', { class: 'hero' },
                 h('h1', { class: 'stencil' }, gameTitle()),
                 h('p', null, M ? t(M.tagline) : t('tagline'))),
+            h('div', { class: 'lobby-actions' },
             h('button', { class: 'btn primary big', onclick: createRoom }, t('create_room')),
             h('form', {
                 class: 'join', onsubmit: (e) => { e.preventDefault(); joinRoom(document.getElementById('join-code').value); },
@@ -523,7 +564,7 @@
             h('div', { class: 'lobby-links' },
                 h('button', { class: 'link', onclick: () => { ui.introStep = 0; openSheet('intro'); } }, t('how_to_play')),
                 GAME === 'spia' ? h('button', { class: 'link', onclick: () => openSheet('allloc') }, t('all_locations')) : null,
-                h('a', { class: 'link', href: '../index.php' }, t('back_to_site'))));
+                h('a', { class: 'link', href: 'giochi.php' }, t('back_to_games')))));
     }
 
     // ----- room (between rounds) -----
@@ -538,6 +579,9 @@
         if (M && s[M.key] && s[M.key].status === 'ended') parts.push(LG.resultCard());
         if (M && LG.roomTop && !(s[M.key] && s[M.key].status === 'ended')) parts.push(LG.roomTop());   // Quiz live: the code and the QR to show on the screen
 
+        const again = M ? !!s[M.key] : !!(r && r.status === 'ended');
+        if (mode === 'online' && !again && !(M && LG.roomTop)) parts.push(invitePanel());
+
         parts.push(section(t('on_this_phone'), myPlayersEditor()));
 
         if (mode === 'online') parts.push(section(t('players_count', { n: s.players.length }), phonesList()));
@@ -546,13 +590,20 @@
             h('button', { class: 'btn ghost', onclick: () => openSheet('settings') }, host ? t('edit_settings') : t('view_settings'))));
 
         const enough = s.players.length >= MIN_PLAYERS;
-        const again = M ? !!s[M.key] : !!(r && r.status === 'ended');
         const bottom = host
             ? h('button', { class: 'btn primary big', disabled: !enough, onclick: () => { resetFlow(); run('start'); } },
                 M ? (again ? t(M.again) : t(M.start)) : (again ? t('new_round') : t('start_round')))
             : h('div', { class: 'waiting' }, t('waiting_host'));
-        return [h('div', { class: 'stack' }, parts),
+        return [h('div', { class: 'stack room' }, parts),
             h('div', { class: 'bottom-bar' }, !enough ? h('div', { class: 'muted small center' }, M ? t(M.need) : t('need_three')) : null, bottom)];
+    }
+
+    /** The code, big enough to read across the table, until the first round starts. */
+    function invitePanel() {
+        return h('section', { class: 'panel invite' },
+            h('h2', null, t('room_code')),
+            h('div', { class: 'invite-code', role: 'img', 'aria-label': state.code.split('').join(' ') }, state.code.split('').map((c) => h('span', null, c))),
+            h('button', { class: 'btn', onclick: shareRoom }, t('invite')));
     }
 
     function section(title, ...body) {
@@ -591,6 +642,7 @@
         };
         return [
             mine.length ? h('ul', { class: 'names', id: 'my-players' }, mine.map((p) => h('li', { class: 'name-chip', dataset: { playerId: p.id } },
+                GAME === 'spia' ? stampOf(p.id, 'xs') : null,
                 h('span', null, p.name),
                 h('button', { class: 'x', 'aria-label': t('remove'), onclick: () => run('player_remove', { player_id: p.id }) }, '×'))))
                 : h('p', { class: 'muted small' }, mode === 'local' ? t('add_everyone') : t('add_who_uses')),
@@ -653,18 +705,18 @@
         const res = r.result;
         const custom = r.custom_locations;
         const win = { spies: t('win_spies'), civilians: t('win_civilians'), none: t('win_none'), host: t('win_host') }[res.winner] || '';
-        const rows = Object.keys(res.roles).map(Number).filter((id) => playerById(id)).map((id) => {
+        const rows = Object.keys(res.roles).map(Number).filter((id) => playerById(id)).sort((a, b) => res.spies.includes(b) - res.spies.includes(a)).map((id) => {
             const spy = res.spies.includes(id);
             return h('li', { class: spy ? 'is-spy' : '' },
-                h('span', null, pname(id)),
+                h('span', { class: 'who' }, stampOf(id, 'xs'), pname(id)),
                 h('span', { class: 'role' }, spy ? t('spy') : roleName(res.location_id, res.roles[id], custom)));
         });
         return h('section', { class: 'panel result ' + res.winner },
-            h('div', { class: 'stamp result-stamp' }, win),
-            h('div', { class: 'muted' }, t('reason_' + res.reason, {
+            h('h2', { class: 'result-win' }, win),
+            h('p', { class: 'muted' }, t('reason_' + res.reason, {
                 name: res.out ? pname(res.out) : (res.guesser ? pname(res.guesser) : ''),
             })),
-            h('div', { class: 'result-loc' }, h('span', { class: 'muted small' }, t('location_was')), h('strong', null, locName(res.location_id, custom))),
+            postcardPicture(locCat(res.location_id), locName(res.location_id, custom)),
             h('ul', { class: 'result-list' }, rows));
     }
 
@@ -677,6 +729,7 @@
     function passView(pid, title, onReady) {
         return h('div', { class: 'pass' },
             h('div', { class: 'muted' }, title),
+            GAME === 'spia' ? stampOf(pid, 'xl') : null,
             h('div', { class: 'pass-name' }, pname(pid)),
             h('p', { class: 'muted small center' }, t('nobody_looking')),
             h('div', { class: 'bottom-bar' }, h('button', { class: 'btn primary big', onclick: onReady }, t('i_am', { name: pname(pid) }))));
@@ -719,6 +772,7 @@
             h('div', { class: 'card-inner' },
                 cardBack(card),
                 h('div', { class: 'card-face card-front' },
+                    GAME === 'spia' ? stampOf(card.player_id, 'lg') : null,
                     h('div', { class: 'card-name' }, pname(card.player_id)),
                     svg(ICON_FP),
                     h('div', { class: 'card-hint' }, t('hold_to_reveal')))));
@@ -749,19 +803,15 @@
     }
 
     function cardBack(card) {
-        if (card.spy) {
-            return h('div', { class: 'card-face card-back spy', dataset: { player: card.player_id } },
-                h('div', { class: 'card-label' }, pname(card.player_id)),
-                h('div', { class: 'stamp' }, t('you_are_spy')),
-                card.hint ? h('div', { class: 'card-sub' }, t('hint_is', { cat: catName(card.hint) })) : null,
-                h('p', { class: 'card-text' }, t('spy_goal')));
-        }
+        // Both cards have the same layout and colours: a glance from the side must not tell who the spy is.
+        const place = card.spy ? null : locName(card.location_id);
         return h('div', { class: 'card-face card-back', dataset: { player: card.player_id } },
-            h('div', { class: 'card-label' }, pname(card.player_id)),
-            h('div', { class: 'card-sub' }, t('secret_location')),
-            h('div', { class: 'card-loc' }, locName(card.location_id)),
-            h('div', { class: 'card-sub' }, t('your_role')),
-            h('div', { class: 'card-role' }, roleName(card.location_id, card.role)));
+            postcardPicture(card.spy ? card.hint || 'custom' : locCat(card.location_id), place,
+                card.hint ? h('span', { class: 'pc-hint' }, t('hint_is', { cat: catName(card.hint) })) : null),
+            h('div', { class: 'pc-caption' },
+                h('div', { class: 'card-sub' }, t('your_role')),
+                h('div', { class: 'card-role' }, card.spy ? t('you_are_spy') : roleName(card.location_id, card.role)),
+                card.spy ? h('p', { class: 'card-text' }, t('spy_goal')) : null));
     }
 
     function reviewView() {
@@ -771,8 +821,8 @@
         if (!f.pid) {
             if (mine.length === 1) { f.pid = mine[0].id; } else {
                 return h('div', { class: 'stack' },
-                    h('h2', { class: 'center' }, t('who_are_you')),
-                    h('div', { class: 'pick-list' }, mine.map((p) => h('button', { class: 'btn big', onclick: () => { f.pid = p.id; scheduleRender(true); } }, p.name))),
+                    h('h2', { class: 'center ask' }, t('who_are_you')),
+                    h('div', { class: 'pick-list people' }, mine.map((p) => h('button', { class: 'btn big', onclick: () => { f.pid = p.id; scheduleRender(true); } }, stampOf(p.id, 'xs'), p.name))),
                     h('div', { class: 'bottom-bar' }, h('button', { class: 'btn ghost big', onclick: cancel }, t('cancel'))));
             }
         }
@@ -803,10 +853,11 @@
             h('div', { class: 'round-line' },
                 h('strong', null, t('round_n', { n: r.number })),
                 h('span', { class: 'chip soft' }, t('spies_n', { n: r.spy_count === null ? '?' : r.spy_count }))),
-            r.all_seen
-                ? (r.starter ? h('div', { class: 'starter' }, h('span', { class: 'muted small' }, t('first_asks')), h('strong', null, pname(r.starter))) : null)
-                : h('div', { class: 'muted' }, t('waiting_reveal', { n: r.seen.filter((id) => playerById(id)).length, total: al.length })),
-            r.rules.timer && r.timer_ends ? h('div', { class: 'timer', dataset: { ends: r.timer_ends } }, '') : null);
+            h('div', { class: 'round-now' },
+                r.all_seen
+                    ? (r.starter ? h('div', { class: 'starter' }, stampOf(r.starter, 'lg'), h('div', null, h('span', { class: 'muted' }, t('first_asks')), h('strong', null, pname(r.starter)))) : null)
+                    : h('div', { class: 'muted' }, t('waiting_reveal', { n: r.seen.filter((id) => playerById(id)).length, total: al.length })),
+                r.rules.timer && r.timer_ends ? h('div', { class: 'timer', role: 'timer', dataset: { ends: r.timer_ends } }, '') : null));
         parts.push(head);
 
         if (r.vote.open) {
@@ -819,34 +870,34 @@
                 }, t('close_vote')) : null));
         }
 
-        parts.push(section(t('players'), h('ul', { class: 'roster' }, r.in_round.filter((id) => playerById(id)).map((id) => {
+        parts.push(h('section', { class: 'people-row' }, h('h2', { class: 'sr-only' }, t('players')), h('ul', { class: 'roster' }, r.in_round.filter((id) => playerById(id)).map((id) => {
             const out = r.out.includes(id);
             const ev = r.log.find((e) => e.t === 'out' && e.p === id) || r.log.find((e) => e.t === 'guess' && e.p === id && !e.ok);
             const tag = out ? (ev && (ev.spy || ev.t === 'guess') ? t('was_spy') : t('was_innocent')) : (r.vote.open && r.vote.voted.includes(id) ? '✓' : '');
-            return h('li', { class: out ? 'out' : '' }, h('span', null, pname(id)), tag ? h('span', { class: 'tag' }, tag) : null);
+            return h('li', { class: out ? 'out' : (tag ? 'voted' : '') }, stampOf(id), h('span', null, pname(id)), tag ? h('span', { class: 'tag' }, tag) : null);
         }))));
 
         const events = r.log.slice().reverse().map(logLine).filter(Boolean).slice(0, 6);
         if (events.length) parts.push(plainSection(t('what_happened'), h('ul', { class: 'log' }, events.map((e) => h('li', null, e)))));
 
-        const buttons = [];
-        buttons.push(h('button', { class: 'btn big', onclick: () => { ui.flow = { kind: 'review', pid: null }; scheduleRender(); } }, t('see_role_again')));
-        if (r.rules.vote && !r.vote.open) {
-            buttons.push(h('button', {
-                class: 'btn primary big', onclick: () => askConfirm(t('call_vote_q'), t('call_vote'), () => run('vote_call')),
-            }, t('call_vote')));
-        }
-        if (r.rules.guess) {
-            buttons.push(h('button', { class: 'btn big', onclick: () => { ui.flow = { kind: 'guess', pid: null, phase: 'who', loc: null }; scheduleRender(); } }, t('guess_location')));
-        }
-        if (r.rules.spy_list) buttons.push(h('button', { class: 'btn ghost big', onclick: () => openSheet('locations') }, t('possible_locations')));
+        const links = [];
+        if (r.rules.spy_list) links.push(h('button', { class: 'link', onclick: () => openSheet('locations') }, t('possible_locations')));
         if (state.is_host) {
-            buttons.push(h('button', {
-                class: 'btn ghost big danger', onclick: () => askConfirm(t('end_round_q'), t('end_round'), () => run('end'), true),
-            }, t('end_round')));
+            links.push(h('button', { class: 'link danger', onclick: () => askConfirm(t('end_round_q'), t('end_round'), () => run('end'), true) }, t('end_round')));
         }
-        parts.push(h('div', { class: 'actions' }, buttons));
-        return h('div', { class: 'stack' }, parts);
+        if (links.length) parts.push(h('div', { class: 'lobby-links' }, links));
+
+        // What you do during a round stays under the thumb, however long the list of players is
+        const second = [h('button', { class: 'btn', onclick: () => { ui.flow = { kind: 'review', pid: null }; scheduleRender(); } }, t('see_role_again'))];
+        if (r.rules.guess) {
+            second.push(h('button', { class: 'btn', onclick: () => { ui.flow = { kind: 'guess', pid: null, phase: 'who', loc: null }; scheduleRender(); } }, t('guess_location')));
+        }
+        return [h('div', { class: 'stack game' }, parts),
+            h('div', { class: 'bottom-bar' },
+                r.rules.vote && !r.vote.open ? h('button', {
+                    class: 'btn primary big', onclick: () => askConfirm(t('call_vote_q'), t('call_vote'), () => run('vote_call')),
+                }, t('call_vote')) : null,
+                h('div', { class: second.length > 1 ? 'row2' : 'row1' }, second))];
     }
 
     function logLine(e) {
@@ -894,11 +945,11 @@
         return h('div', { class: 'stack' },
             h('div', { class: 'center' },
                 h('div', { class: 'muted small' }, t('voting_as', { name: pname(pid) })),
-                h('h2', null, t('who_is_spy')),
+                h('h2', { class: 'ask' }, t('who_is_spy')),
                 r.vote.forced ? h('div', { class: 'chip warn' }, t('final_vote')) : null),
-            h('div', { class: 'pick-list' },
-                options.map((id) => h('button', { class: 'btn big pick' + (ui.votePick === id ? ' selected' : ''), onclick: () => pick(id) }, pname(id))),
-                h('button', { class: 'btn big pick nospy' + (ui.votePick === 0 ? ' selected' : ''), onclick: () => pick(0) }, t('no_spies_left'))),
+            h('div', { class: 'pick-list people' },
+                options.map((id) => h('button', { class: 'btn big pick' + (ui.votePick === id ? ' selected' : ''), 'aria-pressed': ui.votePick === id ? 'true' : 'false', onclick: () => pick(id) }, stampOf(id, 'xs'), h('span', null, pname(id)))),
+                h('button', { class: 'btn big pick nospy' + (ui.votePick === 0 ? ' selected' : ''), 'aria-pressed': ui.votePick === 0 ? 'true' : 'false', onclick: () => pick(0) }, t('no_spies_left'))),
             h('div', { class: 'bottom-bar' }, h('button', { class: 'btn primary big', disabled: ui.votePick === null, onclick: send }, t('confirm_vote'))));
     }
 
@@ -906,6 +957,22 @@
     function poolSorted() {
         const r = state.round;
         return r.pool.map((id) => ({ id, name: locName(id, r.custom_locations) })).sort((a, b) => a.name.localeCompare(b.name, lang));
+    }
+
+    const plain = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+    /** Hide the places whose name does not contain what is typed (accents and case do not matter). */
+    function filterLocs() {
+        const input = document.getElementById('loc-find');
+        if (!input) return;
+        const q = plain(input.value.trim());
+        let shown = 0;
+        input.closest('.loc-finder').querySelectorAll('.loc, .loc-list li').forEach((el) => { el.hidden = !plain(el.textContent).includes(q); if (!el.hidden) shown++; });
+        input.closest('.loc-finder').querySelector('.loc-none').hidden = shown > 0;
+    }
+    function locFinder(list) {
+        return h('div', { class: 'loc-finder' },
+            h('input', { id: 'loc-find', type: 'search', class: 'loc-find', autocomplete: 'off', enterkeyhint: 'search', placeholder: t('find_location'), 'aria-label': t('find_location'), oninput: filterLocs }),
+            list, h('p', { class: 'muted loc-none', role: 'status', hidden: true }, t('find_location_none')));
     }
 
     function guessView() {
@@ -918,8 +985,8 @@
         if (!f.pid && mine.length === 1) f.pid = mine[0].id;
         if (!f.pid) {
             return h('div', { class: 'stack' },
-                h('h2', { class: 'center' }, t('who_guesses')),
-                h('div', { class: 'pick-list' }, mine.map((p) => h('button', { class: 'btn big', onclick: () => { f.pid = p.id; scheduleRender(true); } }, p.name))),
+                h('h2', { class: 'center ask' }, t('who_guesses')),
+                h('div', { class: 'pick-list people' }, mine.map((p) => h('button', { class: 'btn big', onclick: () => { f.pid = p.id; scheduleRender(true); } }, stampOf(p.id, 'xs'), p.name))),
                 h('div', { class: 'bottom-bar' }, h('button', { class: 'btn ghost big', onclick: cancel }, t('cancel'))));
         }
         if (f.phase === 'not_spy') {
@@ -936,11 +1003,11 @@
         return h('div', { class: 'stack' },
             h('div', { class: 'center' },
                 h('div', { class: 'muted small' }, t('guessing_as', { name: pname(f.pid) })),
-                h('h2', null, t('where_are_we')),
+                h('h2', { class: 'ask' }, t('where_are_we')),
                 h('p', { class: 'muted small' }, t('guess_warning'))),
-            h('div', { class: 'loc-grid' }, poolSorted().map((l) => h('button', {
-                class: 'loc' + (f.loc === l.id ? ' selected' : ''), onclick: () => { f.loc = l.id; scheduleRender(true); },
-            }, l.name))),
+            locFinder(h('div', { class: 'loc-grid' }, poolSorted().map((l) => h('button', {
+                class: 'loc' + (f.loc === l.id ? ' selected' : ''), 'aria-pressed': f.loc === l.id ? 'true' : 'false', onclick: () => { f.loc = l.id; scheduleRender(true); },
+            }, l.name)))),
             h('div', { class: 'bottom-bar row2' },
                 h('button', { class: 'btn ghost big', onclick: cancel }, t('cancel')),
                 h('button', { class: 'btn primary big', disabled: !f.loc, onclick: send }, t('confirm_guess'))));
@@ -999,13 +1066,13 @@
             class: 'btn big danger',
             onclick: () => { closeSheet(); askConfirm(mode === 'local' ? t('leave_local_q') : t('leave_q'), t('leave'), () => run('leave'), true); },
         }, mode === 'local' ? t('end_local') : t('leave_room')));
-        items.push(h('a', { class: 'btn big ghost', href: '../index.php' }, t('back_to_site')));
+        items.push(h('a', { class: 'btn big ghost', href: 'giochi.php' }, t('back_to_games')));
         return h('div', { class: 'pick-list' }, items);
     }
 
     function locationsSheet() {
         if (!state || !state.round) return null;
-        return h('ul', { class: 'loc-list' }, poolSorted().map((l) => h('li', null, l.name)));
+        return locFinder(h('ul', { class: 'loc-list' }, poolSorted().map((l) => h('li', null, l.name))));
     }
 
     /** Every location with its roles, by category (the start screen of "Who's the spy?"; the categories start closed). */

@@ -1,3 +1,6 @@
 Courier Prime (Alan Dague-Greene / Quote-Unquote Apps) and Big Shoulders Stencil (Patric King / Chicago Design System)
 are licensed under the SIL Open Font License 1.1: https://openfontlicense.org
 Latin subsets downloaded from Google Fonts.
+
+Shrikhand (Jonny Pinhorn) and Jost (Owen Earl / indestructible type*) are licensed under the SIL Open Font License 1.1 too.
+Latin subsets from the Fontsource packages.

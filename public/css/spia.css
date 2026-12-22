@@ -1,5 +1,5 @@
-/* public/css/spia.css — "Who's the Spy"
- * Direction: an intelligence file on a night desk. Navy desk, manila paper for anything that is a
+/* public/css/spia.css — the frame of every party game (js/spia/app.js); each game's own css is loaded after it
+ * ("Who's the Spy" wears css/spia-cartolina.css). The plain look, kept by Codenames, is an intelligence file on a night desk. Navy desk, manila paper for anything that is a
  * document (players, your card, the final report, the settings form), typewriter text, and one
  * loud thing: the red stamp. Built for phones first. */
 
@@ -162,7 +162,7 @@ h2 { font-size: 17px; font-weight: 700; }
 .link {
     background: none;
     border: none;
-    color: var(--paper);
+    color: var(--chalk);   /* not --paper: in the games with dark panels it was dark on dark */
     text-decoration: underline;
     text-underline-offset: 3px;
     padding: 10px 2px;
@@ -192,7 +192,7 @@ h2 { font-size: 17px; font-weight: 700; }
     padding: 0 9px 0 11px;
 }
 .chip.warn { background: var(--stamp); border-color: transparent; color: #fff; }
-.chip.soft { border-style: dashed; font-weight: 400; }
+.chip.soft { border-style: dashed; font-weight: 400; height: auto; min-height: 32px; padding-block: 4px; white-space: normal; }   /* a long one wraps, it does not widen the page */
 .chip.toggle { height: 40px; padding: 0 12px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -300,6 +300,29 @@ h2 { font-size: 17px; font-weight: 700; }
 .divider { display: flex; align-items: center; gap: 12px; color: var(--faded); font-size: 14px; }
 .divider::before, .divider::after { content: ""; flex: 1; border-top: 1.5px dashed var(--desk-line); }
 .lobby-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+/* the room code, readable across the table, until the first round */
+.invite-code { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.invite-code span { display: grid; place-items: center; min-height: 72px; border: 2px solid currentColor; border-radius: 4px; font-size: 40px; font-weight: 700; line-height: 1; }
+
+/* in a room on a narrow phone the code matters more than the name of the game (still read by screen readers) */
+.back-btn { display: grid; place-items: center; color: inherit; text-decoration: none; font-size: 20px; }
+@media (max-width: 480px) {
+    .in-room .brand { flex: 1 0 28px; }
+    .in-room .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .chip.one-phone { display: none; }
+}
+.lobby-actions { display: flex; flex-direction: column; gap: 14px; }
+
+/* a wide screen: the poster beside the buttons; in a room the main action beside the panels */
+@media (min-width: 900px) {
+    .topbar { border-image: conic-gradient(var(--desk) 0 0) fill 0 // 0 100vmax; }   /* the bar reaches the edges of the window */
+    #app:has(.lobby, .room, .game) { max-width: 1040px; }
+    .lobby { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center; flex: 1; }
+    .lobby .hero { margin-block: 22px; }
+    .view:has(> .room, > .game) { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; align-items: start; align-content: start; padding-top: 28px; padding-bottom: 28px; }
+    .view:has(> .room, > .game) > .bottom-bar { top: 90px; bottom: auto; margin: 0; padding: 0; background: none; }
+}
 
 /* ---------- players (on paper) ---------- */
 .names { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -514,6 +537,8 @@ h2 { font-size: 17px; font-weight: 700; }
 }
 .roster li.out > span:first-child { text-decoration: line-through; text-decoration-color: var(--stamp); text-decoration-thickness: 2px; opacity: 0.6; }
 .roster .tag { font-size: 14px; font-weight: 400; color: var(--ink-soft); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }
 .log { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
 .log li { padding-left: 16px; position: relative; }
 .log li::before { content: "–"; position: absolute; left: 0; color: var(--faded); }
@@ -729,3 +754,4 @@ h2 { font-size: 17px; font-weight: 700; }
 .vb-guide .g-it { display: none; }
 html[lang="it"] .vb-guide .g-it { display: block; }
 html[lang="it"] .vb-guide .g-en { display: none; }
+.in-play .vb-guide { display: none; }
