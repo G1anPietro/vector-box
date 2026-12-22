@@ -24,6 +24,6 @@ jobs:
         run: |
           bash tools/check.sh | tee check.out && exit 0
           # the reasons of the failure, readable on the run's page
-          log=$(grep -oE '/tmp/tmp\.[A-Za-z0-9]+' check.out | tail -1)
-          { grep -E '^(PHP|JS) ' check.out; [ -n "$log" ] && sed -n '/failing tests/,$p' "$log" | grep -vE '^ +at |^$'; } | head -c 6000 | awk '{printf "%s%%0A", $0}' | sed 's/^/::error::/'
+          log=$(grep -oE '/tmp/tmp\.[A-Za-z0-9]+' check.out | tail -1 || true)
+          { grep -A4 -E '^(PHP|JS) ' check.out || true; [ -n "$log" ] && sed -n '/failing tests/,$p' "$log" | grep -vE '^ +at |^$' || true; } | head -c 6000 | awk '{printf "%s%%0A", $0}' | sed 's/^/::error::/'
           exit 1
