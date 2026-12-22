@@ -76,6 +76,14 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
+        'group' => 'friends', 'look' => 'navale', 'href' => 'navale.html', 'icon' => '../assets/navale/icon.svg',
+        'name' => ['it' => 'Battaglia navale', 'en' => 'Battleship'],
+        'line' => ['it' => 'Due squadre, due flotte nascoste: spara a turno e affonda tutte le navi avversarie.',
+                   'en' => 'Two teams, two hidden fleets: shoot in turn and sink every enemy ship.'],
+        'who'  => ['it' => '2–20 giocatori', 'en' => '2–20 players'],
+        'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
+    ],
+    [
         'group' => 'friends', 'look' => 'bomba', 'href' => 'bomba.html', 'icon' => '../assets/bomba/icon.svg',
         'name' => ['it' => 'La bomba', 'en' => 'The bomb'],
         'line' => ['it' => 'Una miccia nascosta e una categoria: dì una risposta e passa la bomba. Chi la tiene quando esplode perde una vita.',

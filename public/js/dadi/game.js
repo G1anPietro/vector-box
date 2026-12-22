@@ -76,7 +76,7 @@ window.DadiGame = (() => {
         return h('div', { class: 'db-hand' },
             h('div', { class: 'db-dice' + (u.covered ? ' covered' : '') }, u.covered ? h('span', { class: 'db-cup' }, t('db_covered'))
                 : [m.dice.map((d) => die(d, G().rules.jokers && d === 1 ? 'joker' : '')), h('span', { class: 'sr-only' }, t('db_your_dice') + ': ' + m.dice.join(', '))]),
-            h('button', { class: 'link', 'aria-pressed': String(u.covered), onclick: () => { u.covered = !u.covered; C.scheduleRender(true); } }, t(u.covered ? 'db_uncover' : 'db_cover')));
+            h('button', { id: 'db-cover', class: 'link', 'aria-pressed': String(u.covered), onclick: () => { u.covered = !u.covered; C.scheduleRender(true); } }, t(u.covered ? 'db_uncover' : 'db_cover')));
     }
 
     function send(action, body) {
@@ -102,15 +102,16 @@ window.DadiGame = (() => {
         const faces = [];
         for (let f = minFace(); f <= 6; f++) {
             faces.push(h('button', {
+                id: 'db-face-' + f,   // the page keeps the focus of what has an id when it is drawn again
                 class: 'db-face' + (u.f === f ? ' on' : ''), 'aria-pressed': String(u.f === f), 'aria-label': String(f), disabled: minN(f) > g.total,
                 onclick: () => { u.f = f; u.n = Math.max(u.n, minN(f)); C.vibrate(12); C.scheduleRender(true); },
             }, die(f)));
         }
         return h('div', { class: 'db-maker' },
             h('div', { class: 'db-count', role: 'group', 'aria-label': t('db_how_many') },
-                h('button', { class: 'db-step', 'aria-label': t('db_less'), disabled: u.n <= low, onclick: () => step(-1) }, '−'),
+                h('button', { id: 'db-less', class: 'db-step', 'aria-label': t('db_less'), disabled: u.n <= low, onclick: () => step(-1) }, '−'),
                 h('output', { class: 'db-n' }, String(top ? '–' : u.n)),
-                h('button', { class: 'db-step', 'aria-label': t('db_more'), disabled: u.n >= g.total, onclick: () => step(1) }, '+')),
+                h('button', { id: 'db-more', class: 'db-step', 'aria-label': t('db_more'), disabled: u.n >= g.total, onclick: () => step(1) }, '+')),
             h('div', { class: 'db-faces', role: 'group', 'aria-label': t('db_which_face') }, faces),
             h('button', { class: 'btn primary big db-say', disabled: top, onclick: () => send('bid', { player_id: pid, n: u.n, f: u.f }) }, t('db_say'), ' ', top ? null : says(u.n, u.f)),
             g.bid ? h('button', { class: 'btn big db-doubt', onclick: () => send('doubt', { player_id: pid }) }, t('db_doubt')) : null);

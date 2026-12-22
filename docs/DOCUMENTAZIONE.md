@@ -137,7 +137,7 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano e ing
   in caso di parità); chi esce a metà mano passa il turno senza bloccare il tavolo.
 - **Altri giochi da festa** (stanze con codice, un telefono a testa o uno da passare, vista LIVE dell'admin): Chi è più
   probabile che…, Obbligo o verità, Scommessa tra amici, Storia a catena, Undercover, Mimo, La bomba, Parola proibita,
-  Preferiresti…?, **Codenames**, 10 su 10 ma…, Chi è il bugiardo, **Dadi bugiardi**, **Nomi, cose, città**, **Quiz live** (domande scritte da
+  Preferiresti…?, **Codenames**, 10 su 10 ma…, Chi è il bugiardo, **Dadi bugiardi**, **Battaglia navale**, **Nomi, cose, città**, **Quiz live** (domande scritte da
   chi ospita, su uno schermo), Indovina cosa, Bingo della lezione, **Botola** (quiz a eliminazione, 961 domande scritte per
   il sito, facili/medie/difficili, in italiano e inglese; anche da soli), Vero o inventato, Bandiere. Elenco completo e
   testi in `$GAMES` di `pages/giochi.php`.
@@ -400,6 +400,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V81 | `notes_fts` rifatto: numero di riga noto (id*3 materiale, +1 file, +2 documento), materia e giorno letti dalle tabelle vere |
 | V82 | `poker_players.last_seen` (chi chiude la scheda: passa dopo 90 s se tocca a lui, lascia il posto dopo 5 minuti) |
 | V83 | `dadi_games` (Dadi bugiardi: stato della partita in JSON, come gli altri giochi da festa) |
+| V84 | `navale_games` (Battaglia navale: stato della partita in JSON) |
 | V21 | `custom_quizzes` (quiz su misura) |
 | V22 | `class_log` (registro delle modifiche di una classe) |
 | V23 | `review_cards.fails` |
