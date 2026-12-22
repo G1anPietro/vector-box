@@ -11,9 +11,7 @@ require_once __DIR__ . '/../api/traceroute_lib.php';
 
 initSession();
 if (empty($_SESSION['is_admin'])) {
-    http_response_code(403);
-    header('X-Robots-Tag: noindex');
-    exit('Admin only.');
+    denyPage('Questa pagina è solo per chi gestisce il sito.', 'This page is only for whoever runs the site.');
 }
 
 $days = (int)($_GET['days'] ?? 30);

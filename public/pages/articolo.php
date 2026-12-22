@@ -5,7 +5,7 @@ require_once __DIR__ . '/../includes/articoli.php';
 
 $slug = (string)($_GET['slug'] ?? '');
 $a = articleGet($slug);
-if ($a === null) { http_response_code(404); header('X-Robots-Tag: noindex'); echo '<!DOCTYPE html><meta charset="UTF-8"><title>404</title><p>404 — <a href="articoli.php">Articoli</a>'; exit; }
+if ($a === null) denyPage('Questo articolo non esiste, o è stato tolto.', 'This article does not exist, or was removed.', 404);
 if (ARTICLES_DRAFT) header('X-Robots-Tag: noindex');
 
 $lang = pageLang();

@@ -23,6 +23,35 @@ if (!defined('APP_VERSION')) define('APP_VERSION', 'v2.4.0');
 if (!defined('BUILD_DATE')) define('BUILD_DATE', date('Y-m-d'));
 if (!defined('BUILD_HASH')) define('BUILD_HASH', 'dev');
 
+/** A page of public/pages/ that this visitor may not open (or that does not exist): says so in their language, with the way out. Ends the request. */
+function denyPage(string $it, string $en, int $code = 403): never {
+    http_response_code($code);
+    header('X-Robots-Tag: noindex');
+    $lang = pageLang();
+    $isIt = $lang === 'it';
+    $title = $code === 404 ? ($isIt ? 'Pagina non trovata' : 'Page not found') : ($isIt ? 'Pagina privata' : 'Private page');
+    $guest = $code !== 404 && empty($_SESSION['user_id']);
+    $self = basename((string)parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH));
+    ?><!DOCTYPE html>
+<html lang="<?= $lang ?>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title><?= $title ?></title>
+    <link rel="stylesheet" href="../css/giochi.css?v=<?= filemtime(__DIR__ . '/../css/giochi.css') ?>">
+</head>
+<body><main class="doc">
+    <h1><?= $title ?></h1>
+    <p><?= htmlspecialchars($isIt ? $it : $en) ?></p>
+    <?php if ($guest): ?><a class="cta" href="login.php?next=<?= rawurlencode($self) ?>"><?= $isIt ? 'Accedi' : 'Log in' ?></a><?php endif; ?>
+    <a class="cta<?= $guest ? ' secondary' : '' ?>" href="../index.php"><?= $isIt ? 'Torna al sito' : 'Back to the site' ?></a>
+</main></body>
+</html>
+<?php
+    exit();
+}
+
 function renderHead($title = "Node // Vector-Box", $isSubpage = false, $customScripts = [], $isLightPage = false) {
     $pathPrefix = $isSubpage ? '../' : '';
     $ver = APP_VERSION;

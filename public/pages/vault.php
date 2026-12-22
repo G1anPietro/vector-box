@@ -18,7 +18,7 @@ require_once __DIR__ . '/../includes/head.php';
 
     <main class="page-container-centered">
         <div class="cyber-panel hack-container vault-container">
-            <h2 class="hack-title">>_ <?= tt('CIPHER_DECRYPTION_TERMINAL', 'TERMINALE_DECIFRATURA') ?></h2>
+            <h1 class="hack-title">>_ <?= tt('CIPHER_DECRYPTION_TERMINAL', 'TERMINALE_DECIFRATURA') ?></h1>
             <p class="term-muted"><?= tt('Enter a decrypted key string discovered across the network logs to access classified system files.', 'Inserisci una chiave decifrata trovata nei log di rete per accedere ai file riservati del sistema.') ?></p>
             
             <div class="terminal-input-line">

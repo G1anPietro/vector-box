@@ -24,13 +24,7 @@ if ($userId && !$isAdmin) {
 }
 
 if (!$canRead) {
-    http_response_code(403);
-    echo "<div style='padding: 2rem; font-family: sans-serif; text-align: center; color: #721c24; background-color: #f8d7da;'>";
-    echo "<h2>Accesso Negato</h2>";
-    echo "<p>Non disponi dei permessi necessari per accedere alla biblioteca ed al lettore di libri.</p>";
-    echo "<a href='../index.php' style='color: #721c24; font-weight: bold;'>Torna alla Home</a>";
-    echo "</div>";
-    exit();
+    denyPage('La biblioteca è solo per gli account autorizzati. Se ti serve, chiedi a chi gestisce il sito.', 'The library is only for authorised accounts. If you need it, ask whoever runs the site.');
 }
 ?>
 <!DOCTYPE html>

@@ -15,18 +15,7 @@ if (!$canView && !empty($_SESSION['user_id'])) {
     $canView = (int)$stmt->fetchColumn() === 1;
 }
 if (!$canView) {
-    http_response_code(403);
-    header('X-Robots-Tag: noindex');
-    $it = $lang === 'it';
-    echo '<!DOCTYPE html><html lang="' . $lang . '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-       . '<meta name="robots" content="noindex"><title>' . ($it ? 'Pagina privata' : 'Private page') . '</title>'
-       . '<link rel="stylesheet" href="../css/giochi.css?v=5"></head><body><main class="doc">'
-       . '<h1>' . ($it ? 'Pagina privata' : 'Private page') . '</h1><p>'
-       . ($it ? 'Il curriculum è visibile solo agli account autorizzati. Se ti serve, chiedilo a chi gestisce il sito.'
-              : 'The CV is only visible to authorised accounts. If you need it, ask whoever runs the site.')
-       . '</p><a class="cta" href="' . (empty($_SESSION['user_id']) ? 'login.php' : '../index.php') . '">'
-       . (empty($_SESSION['user_id']) ? ($it ? 'Accedi' : 'Log in') : ($it ? 'Torna al sito' : 'Back to the site')) . '</a></main></body></html>';
-    exit();
+    denyPage('Il curriculum è visibile solo agli account autorizzati. Se ti serve, chiedilo a chi gestisce il sito.', 'The CV is only visible to authorised accounts. If you need it, ask whoever runs the site.');
 }
 $it = $lang === 'it';
 $other = $it ? 'en' : 'it';

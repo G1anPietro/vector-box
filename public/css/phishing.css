@@ -18,7 +18,7 @@
 .ph-body p { margin: 8px 0; overflow-wrap: anywhere; }
 .ph-bubbles { padding: 12px 10px 4px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .ph-bubble { margin: 0; max-width: 88%; background: #fff; border: 1px solid #e2dfea; border-radius: 4px 14px 14px 14px; padding: 8px 11px; font-size: 0.9rem; line-height: 1.4; overflow-wrap: anywhere; }
-.ph-time { font-size: 0.7rem; color: #8f8aa3; margin-left: 4px; }
+.ph-time { font-size: 0.7rem; color: #6f6a82; margin-left: 4px; }
 /* links look like links, but are buttons: they only reveal where they go */
 .ph-link { display: inline; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: #1f5fd1; text-decoration: underline; font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
 .ph-link:hover, .ph-link:focus-visible { color: #0b3f9e; background: #e3ebfb; outline: 2px solid #1f5fd1; outline-offset: 1px; }

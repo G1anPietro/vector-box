@@ -1,6 +1,7 @@
 /* Mail, Gmail-like layout in the look of the rest of the site (giochi.css palette). */
 .wm { margin: 0; }
 .muted { color: var(--muted); }
+.wm-h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .wm-top { display: flex; align-items: center; gap: 14px; padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; border-bottom: 1px solid var(--plank); }
 .wm-home { font-weight: 800; text-decoration: none; color: var(--text); white-space: nowrap; }
 .wm-search { flex: 1 1 auto; max-width: 720px; }

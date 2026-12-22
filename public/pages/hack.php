@@ -18,7 +18,7 @@ require_once __DIR__ . '/../includes/head.php';
 
     <main class="page-container-centered">
         <div class="cyber-panel hack-container">
-            <h2 class="hack-title">>_ <?= tt('SYSTEM_NODE_BREACH', 'INTRUSIONE_NEL_NODO') ?></h2>
+            <h1 class="hack-title">>_ <?= tt('SYSTEM_NODE_BREACH', 'INTRUSIONE_NEL_NODO') ?></h1>
             
             <div class="hack-status-bar">
                 <span><?= tt('BUFFER_TIME', 'TEMPO_BUFFER') ?>: <b id="timer-val" class="hack-timer-text">15s</b></span>

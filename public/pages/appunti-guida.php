@@ -59,9 +59,9 @@ $login = 'login.php?next=appunti.php';
         </section>
 
         <section class="steps">
-            <div class="step"><b>1</b><h3>Entra nella classe</h3><p>Con il codice d'invito che ti dà il rappresentante. Ogni classe vede solo i suoi appunti.</p></div>
-            <div class="step"><b>2</b><h3>Carica quello che hai</h3><p>Una foto a fine lezione basta: il sito capisce da solo di che lezione è, guardando l'orario.</p></div>
-            <div class="step"><b>3</b><h3>Studia dai documenti</h3><p>Dispense, riassunti, domande e quiz arrivano da soli ogni sera e prima di ogni verifica.</p></div>
+            <div class="step"><b>1</b><h2>Entra nella classe</h2><p>Con il codice d'invito che ti dà il rappresentante. Ogni classe vede solo i suoi appunti.</p></div>
+            <div class="step"><b>2</b><h2>Carica quello che hai</h2><p>Una foto a fine lezione basta: il sito capisce da solo di che lezione è, guardando l'orario.</p></div>
+            <div class="step"><b>3</b><h2>Studia dai documenti</h2><p>Dispense, riassunti, domande e quiz arrivano da soli ogni sera e prima di ogni verifica.</p></div>
         </section>
 
         <nav class="toc card">

@@ -305,6 +305,7 @@ input:checked + .switch-slider:before { transform: translateX(18px); background-
 }
 
 .hack-title {
+    font-size: 1.5em;
     color: var(--accent-color);
     margin-top: 0;
 }

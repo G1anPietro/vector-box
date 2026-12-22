@@ -5,9 +5,7 @@ require_once __DIR__ . '/../api/database.php';
 
 initSession();
 if (!sessionIsAdmin()) {
-    http_response_code(403);
-    header('X-Robots-Tag: noindex');
-    exit('Admin only.');
+    denyPage('Questa pagina è solo per chi gestisce il sito.', 'This page is only for whoever runs the site.');
 }
 header('X-Robots-Tag: noindex');
 $v = max(filemtime(__DIR__ . '/../js/admin_users.js'), filemtime(__DIR__ . '/../css/admin_users.css'), filemtime(__DIR__ . '/../js/i18n-ui.js'), filemtime(__DIR__ . '/../js/csrf.js'));

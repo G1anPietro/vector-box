@@ -6,9 +6,7 @@ require_once __DIR__ . '/../api/database.php';
 
 initSession();
 if (!userCanUseMail(getDbConnection(), (int)($_SESSION['user_id'] ?? 0), sessionIsAdmin())) {
-    http_response_code(403);
-    header('X-Robots-Tag: noindex');
-    exit('Not allowed.');
+    denyPage('La posta è solo per gli account autorizzati. Se ti serve, chiedi a chi gestisce il sito.', 'The mail is only for authorised accounts. If you need it, ask whoever runs the site.');
 }
 header('X-Robots-Tag: noindex');
 $v = max(filemtime(__DIR__ . '/../js/webmail.js'), filemtime(__DIR__ . '/../js/window_manager.js'), filemtime(__DIR__ . '/../css/mail.css'), filemtime(__DIR__ . '/../js/csrf.js'));
@@ -32,6 +30,7 @@ $other = pageLang() === 'it' ? 'en' : 'it';
     <header class="wm-top">
         <button type="button" class="wm-burger" id="wm-burger" aria-label="<?= tt('Menu', 'Menu') ?>" aria-expanded="false">☰</button>
         <a class="wm-home" href="../index.php">vector-box</a>
+        <h1 class="wm-h1"><?= tt('Mail', 'Posta') ?></h1>
         <form id="wm-search" class="wm-search" role="search">
             <input id="wm-q" type="search" placeholder="<?= tt('Search mail', 'Cerca nella posta') ?>" aria-label="<?= tt('Search mail', 'Cerca nella posta') ?>" autocomplete="off">
         </form>

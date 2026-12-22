@@ -8,9 +8,7 @@ $isAdmin = sessionIsAdmin();
 // admin, or accounts allowed in the users panel (can_use_hunter); each one hides and saves in their own lists
 $uid = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
 if (!userCanUseHunter(getDbConnection(), $uid, $isAdmin)) {
-    http_response_code(403);
-    header('X-Robots-Tag: noindex');
-    exit('Not allowed.');
+    denyPage('Questa pagina è solo per gli account autorizzati. Se ti serve, chiedi a chi gestisce il sito.', 'This page is only for authorised accounts. If you need it, ask whoever runs the site.');
 }
 header('X-Robots-Tag: noindex');
 $v = max(filemtime(__DIR__ . '/../js/hunter.js'), filemtime(__DIR__ . '/../css/admin_users.css'), filemtime(__DIR__ . '/../css/hunter.css'), filemtime(__DIR__ . '/../js/csrf.js'));

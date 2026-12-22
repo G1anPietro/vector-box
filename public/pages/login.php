@@ -9,7 +9,7 @@ initSession();
 
 // Where to go after logging in: only pages on this list (no open redirects)
 $next = (string)($_POST['next'] ?? $_GET['next'] ?? '');
-$next = in_array($next, ['appunti.php'], true) ? $next : '';
+$next = in_array($next, ['appunti.php', 'mail.php', 'reader.php', 'resume.php'], true) ? $next : '';
 $afterLogin = $next !== '' ? $next : '../index.php';   // the menu shows who you are and where to go
 
 // Redirect to desktop if already authenticated
