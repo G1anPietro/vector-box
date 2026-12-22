@@ -47,13 +47,14 @@
             ['Wh', 'watt-hour', 'wattora', '3600', ['wh']], ['kWh', 'kilowatt-hour', 'kilowattora', '3.6e6', ['kwh']], ['eV', 'electronvolt', 'elettronvolt', '1.602176634e-19', ['ev']],
             ['BTU', 'BTU (IT)', 'BTU (IT)', '1055.05585262', ['btu']], ['ftlbf', 'foot-pound force', 'piede-libbra forza', '1.3558179483314004', ['ft lbf', 'ftlbf', 'ft-lb']]] },
         { id: 'power', base: 'W', units: [
-            ['W', 'watt', 'watt', '1', ['w', 'watt']], ['kW', 'kilowatt', 'kilowatt', '1000', ['kw']], ['MW', 'megawatt', 'megawatt', '1e6', ['mw']], ['hp', 'horsepower (mechanical)', 'cavallo vapore (mecc.)', '745.69987158227022', ['hp']],
+            ['W', 'watt', 'watt', '1', ['w', 'watt']], ['kW', 'kilowatt', 'kilowatt', '1000', ['kw']], ['MW', 'megawatt', 'megawatt', '1e6', ['mw']], ['mW', 'milliwatt', 'milliwatt', '0.001', ['milliwatt']], ['hp', 'horsepower (mechanical)', 'cavallo vapore (mecc.)', '745.69987158227022', ['hp']],
             ['PS', 'horsepower (metric)', 'cavallo vapore (CV)', '735.49875', ['ps', 'cv']], ['BTUh', 'BTU/h', 'BTU/h', '1055.05585262/3600', ['btu/h', 'btuh']]] },
         { id: 'angle', base: 'deg', units: [
             ['deg', 'degree', 'grado', '1', ['deg', '°', 'degree', 'degrees', 'grado', 'gradi']], ['rad', 'radian', 'radiante', '57.29577951308232', ['rad', 'radian', 'radians', 'radiante', 'radianti']], ['grad', 'gradian', 'gon', '0.9', ['grad', 'gon', 'gradian']],
             ['turn', 'turn', 'giro', '360', ['turn', 'turns', 'rev', 'giro', 'giri']], ['arcmin', 'arcminute', 'primo', '1/60', ['arcmin', 'arcminute', "′"]], ['arcsec', 'arcsecond', 'secondo d\'arco', '1/3600', ['arcsec', 'arcsecond', '″']]] },
         { id: 'data', base: 'B', units: [
             ['bit', 'bit', 'bit', '1/8', ['bit', 'bits']], ['B', 'byte', 'byte', '1', ['b', 'byte', 'bytes']],
+            ['kbit', 'kilobit', 'kilobit', '125', ['kilobit']], ['Mbit', 'megabit', 'megabit', '125000', ['megabit']], ['Gbit', 'gigabit', 'gigabit', '1.25e8', ['gigabit']],
             ['kB', 'kilobyte (1000 B)', 'kilobyte (1000 B)', '1e3', ['kb', 'kilobyte'], 'dec'], ['MB', 'megabyte (10^6 B)', 'megabyte (10^6 B)', '1e6', ['mb', 'megabyte'], 'dec'], ['GB', 'gigabyte (10^9 B)', 'gigabyte (10^9 B)', '1e9', ['gb', 'gigabyte'], 'dec'],
             ['TB', 'terabyte (10^12 B)', 'terabyte (10^12 B)', '1e12', ['tb', 'terabyte'], 'dec'], ['PB', 'petabyte (10^15 B)', 'petabyte (10^15 B)', '1e15', ['pb', 'petabyte'], 'dec'],
             ['KiB', 'kibibyte (1024 B)', 'kibibyte (1024 B)', '1024', ['kib', 'kibibyte'], 'bin'], ['MiB', 'mebibyte (1024² B)', 'mebibyte (1024² B)', '1048576', ['mib', 'mebibyte'], 'bin'], ['GiB', 'gibibyte (1024³ B)', 'gibibyte (1024³ B)', '1073741824', ['gib', 'gibibyte'], 'bin'],
@@ -128,17 +129,22 @@
     // ---- smart box ----
     const ALIAS = {};
     CATS.forEach((c) => c.units.forEach((u) => u.aliases.forEach((a) => { const k = a.toLowerCase(); if (!ALIAS[k]) ALIAS[k] = []; if (!ALIAS[k].some((e) => e.cat === c.id && e.id === u.id)) ALIAS[k].push({ cat: c.id, id: u.id }); })));
+    // spellings where capital letters change the meaning (null = a unit this tool does not have)
+    const CASED = { mW: { cat: 'power', id: 'mW' }, Mb: { cat: 'data', id: 'Mbit' }, Gb: { cat: 'data', id: 'Gbit' }, mPa: null };
     function unitLookup(s, prefCat) {
+        if (Object.hasOwn(CASED, s.trim())) return CASED[s.trim()];
         const k = s.trim().toLowerCase().replace(/\s+/g, ' ').replace(/^°(?=[a-z])/, '°');
         const h = ALIAS[k] || ALIAS[k.replace(/\.$/, '')];
         if (!h) return null;
         return (prefCat && h.find((e) => e.cat === prefCat)) || h[0];
     }
-    function parseNumber(s) {
+    // "1,609": a thousand and more in English, one and something in Italian (it is also how this page writes 1.609)
+    const IT = typeof document !== 'undefined' && document.documentElement.lang === 'it';
+    function parseNumber(s, it = IT) {
         s = s.replace(/\s/g, '');
         if (!s) return NaN;
         if (s.includes(',') && s.includes('.')) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
-        else if (s.includes(',')) s = /^[+-]?\d{1,3}(,\d{3})+$/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
+        else if (s.includes(',')) s = (it ? /^[+-]?\d{1,3}(,\d{3}){2,}$/ : /^[+-]?\d{1,3}(,\d{3})+$/).test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
         return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) ? Number(s) : NaN;
     }
     function parseQuery(q) {

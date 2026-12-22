@@ -94,3 +94,9 @@ test('nextRuns local time uses the local clock', () => {
     const r = c.nextRuns('30 3 * * *', new Date(2026, 5, 10, 12, 0, 0), 2, false);
     assert.deepEqual(r.map((d) => [d.getDate(), d.getHours(), d.getMinutes()]), [[11, 3, 30], [12, 3, 30]]);
 });
+test('a step that does not divide the hour or the day is told minute by minute', () => {
+    assert.equal(c.explain('*/45 * * * *', 'en').text, 'At minutes 0 and 45 of every hour');
+    assert.equal(c.explain('*/90 * * * *', 'en').text, c.explain('0 * * * *', 'en').text);
+    assert.doesNotMatch(c.explain('0 */5 * * *', 'en').text, /Every 5 hours/);
+    assert.equal(c.explain('*/15 * * * *', 'en').text, 'Every 15 minutes');
+});

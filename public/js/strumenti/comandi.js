@@ -1022,7 +1022,7 @@
         const host = document.getElementById('tool-comandi');
         if (!host) return;
         let cat = '';
-        const input = el('input', { type: 'text', class: 'cmd-q', placeholder: T.ph, 'aria-label': T.label, autocomplete: 'off', spellcheck: 'false' });
+        const input = el('input', { type: 'text', class: 'input cmd-q', placeholder: T.ph, 'aria-label': T.label, autocomplete: 'off', spellcheck: 'false' });
         const cats = el('div', { class: 'cmd-chips', role: 'group', 'aria-label': T.pick });
         const pops = el('div', { class: 'cmd-chips cmd-pop' });
         const res = el('div', { class: 'cmd-res', 'aria-live': 'polite' });

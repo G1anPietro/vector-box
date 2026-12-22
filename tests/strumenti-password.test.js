@@ -74,3 +74,7 @@ test('check: common, repeats, sequences, keyboard walks, strong', () => {
     assert.ok(p.check('aaaaaaaaaaaaaaaa').bits < p.check('Tq7!vB2#nL9@xR4$').bits);
     assert.deepEqual(p.check('').notes, ['empty']);
 });
+test('a common password with a tail is still common', () => {
+    for (const w of ['Password1!', 'Password123!', 'P@ssw0rd!']) assert.deepEqual([p.check(w).label, p.check(w).notes], ['veryWeak', ['common']], w);
+    assert.equal(p.check('xK9!mPq2Lw#z').label, 'strong');
+});

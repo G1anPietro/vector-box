@@ -221,16 +221,25 @@
     try { const s = JSON.parse(localStorage.getItem('vb-tempo-zones') || 'null'); if (Array.isArray(s)) wc = s.filter((z) => typeof z === 'string' && validZone(z)).slice(0, 24); } catch (e) { /* default list */ }
     const saveWc = () => { try { localStorage.setItem('vb-tempo-zones', JSON.stringify(wc)); } catch (e) { /* not saved */ } };
     function drawWc() {
-        wcList.textContent = ''; const n = Date.now();
+        wcList.textContent = '';
         wc.forEach((z) => {
-            const w = wall(n, z), off = Math.round(offsetMs(n, z) / 60000), x = el('button', { type: 'button', className: 'btn ghost small tp-copy', textContent: T.remove }); x.setAttribute('aria-label', T.remove + ' ' + z);
+            const x = el('button', { type: 'button', className: 'btn ghost small tp-copy', textContent: T.remove }); x.setAttribute('aria-label', T.remove + ' ' + z);
             x.addEventListener('click', () => { wc = wc.filter((q) => q !== z); saveWc(); drawWc(); });
-            wcList.appendChild(el('div', { className: 'tp-row' }, [el('span', { className: 'tp-k', textContent: z }), el('code', { className: 'tp-v', textContent: p2(w.h) + ':' + p2(w.mi) + ':' + p2(w.s) + '  ' + p2(w.d) + '/' + p2(w.mo) + '  UTC' + offsetLabel(off, true) }), x]));
+            wcList.appendChild(el('div', { className: 'tp-row' }, [el('span', { className: 'tp-k', textContent: z }), el('code', { className: 'tp-v' }), x]));
+        });
+        tickWc();
+    }
+    /** Every second only the times change: the buttons stay, and so does the keyboard focus. */
+    function tickWc() {
+        const n = Date.now();
+        wcList.querySelectorAll('.tp-v').forEach((c, i) => {
+            const w = wall(n, wc[i]), off = Math.round(offsetMs(n, wc[i]) / 60000);
+            c.textContent = p2(w.h) + ':' + p2(w.mi) + ':' + p2(w.s) + '  ' + p2(w.d) + '/' + p2(w.mo) + '  UTC' + offsetLabel(off, true);
         });
     }
     wcAdd.addEventListener('click', () => { const z = wcIn.value.trim(); if (!validZone(z)) { tzMsg.textContent = T.tzBad; return; } tzMsg.textContent = ''; if (!wc.includes(z)) { wc.push(z); saveWc(); } wcIn.value = ''; drawWc(); });
     s5.append(wcList, field(T.zoneIn, wcIn), wcAdd);
-    drawWc(); setInterval(drawWc, 1000);
+    drawWc(); setInterval(tickWc, 1000);
 
     // 7. countdown
     const s6 = sect(T.h6), cdIn = el('input', { type: 'datetime-local', className: 'input', step: 1 }), cdOut = el('p', { className: 'tp-count' });

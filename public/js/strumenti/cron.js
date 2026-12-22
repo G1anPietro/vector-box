@@ -135,7 +135,9 @@
         }).join(', ');
     }
     const unit = (l, k, n) => l.units[k][n === 1 ? 0 : 1];
-    const pureStep = (f) => f.items.length === 1 && f.items[0].pure ? f.items[0].step : 0;
+    // "every N" is true only when N divides the hour (or the day): */45 runs at minutes 0 and 45, not every 45 minutes
+    const SPAN = { sec: 60, min: 60, hour: 24 };
+    const pureStep = (f) => f.items.length === 1 && f.items[0].pure && !((SPAN[f.key] || 0) % f.items[0].step) ? f.items[0].step : 0;
     const allSingle = (f) => f.items.every((i) => i.kind === 'single');
 
     function timePart(l, p) {
@@ -153,7 +155,7 @@
         }
         const ss = r ? ':' + pad(Number(r.slice(3))) : '';
         let t = null;
-        const mStep = pureStep(min), hStep = pureStep(hour), mSingle = min.items.length === 1 && min.items[0].kind === 'single';
+        const mStep = pureStep(min), hStep = pureStep(hour), mSingle = min.values.length === 1;
         if (min.any && hour.any) t = { text: l.everyMin, fixed: false };
         else if (mStep && hour.any) t = { text: l.everyN(mStep, unit(l, 'min', mStep)), fixed: false };
         else if (allSingle(min) && allSingle(hour) && min.values.length * hour.values.length <= 8) {

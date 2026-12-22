@@ -37,3 +37,7 @@ test('binary round-trip, UTF-8', async () => {
 test('banner', async () => {
     assert.equal((await c('banner', 'a')).split('\n').length, 5);
 });
+test('Base64 of a long text', async () => {
+    const long = 'è'.repeat(300000);
+    assert.equal(await c('b64-dec', await c('b64-enc', long)), long);
+});

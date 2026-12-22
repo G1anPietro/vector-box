@@ -386,6 +386,7 @@ pizza pasta caffe birra vino cioccolato nutella gelato
 
     const api = { estimate, findMatches, upperVariations, spatialGuesses, label, SCENARIOS, crackLog10, MILESTONES, timelinePos, T_MIN, T_MAX, LANDAUER_J, landauerLog10, duration, sci, DICT, TOP, ITA };
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
+    window.VBCrack = api;   // the checker of password.js uses the estimate
 
     // ---- UI
     const root = document.getElementById('tool-crack');

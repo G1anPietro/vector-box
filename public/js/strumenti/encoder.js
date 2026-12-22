@@ -58,7 +58,7 @@
             const b = str.replace(/[^01]/g, '').match(/.{8}/g) || [];
             return new TextDecoder().decode(new Uint8Array(b.map((x) => parseInt(x, 2))));
         },
-        b64Encode: (s) => btoa(String.fromCharCode(...bytes(s))),
+        b64Encode: (s) => btoa(Array.from(bytes(s), (b) => String.fromCharCode(b)).join('')),
         b64Decode: (s) => new TextDecoder().decode(Uint8Array.from(atob(s.trim()), (c) => c.charCodeAt(0))),
         hexEncode: (s) => bytes(s).map(hex).join(' '),
         sha256: async (s) => Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))).map(hex).join(''),

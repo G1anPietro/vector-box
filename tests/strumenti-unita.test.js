@@ -110,3 +110,14 @@ test('number formatting', () => {
     assert.equal(u.format(Infinity), '—');
     assert.equal(u.format(0), '0');
 });
+test('capital letters that change the unit; the Italian comma', () => {
+    const go = (s) => { const q = u.parseQuery(s); return q && u.convert(q.value, q.cat, q.from, q.to); };
+    assert.equal(go('1 mW in W'), 0.001);
+    assert.equal(go('1 MW in kW'), 1000);
+    assert.equal(go('8 Mb in MB'), 1);
+    assert.equal(go('8 mb in MB'), 8, 'small letters stay bytes');
+    assert.equal(go('1 mPa in Pa'), null, 'not taken for a megapascal');
+    assert.equal(u.parseNumber('1,609', true), 1.609);
+    assert.equal(u.parseNumber('1,609', false), 1609);
+    assert.equal(u.parseNumber('1,234,567', true), 1234567);
+});

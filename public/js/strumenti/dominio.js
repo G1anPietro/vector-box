@@ -362,7 +362,7 @@
     if (!root) return;
 
     const form = el('form', { class: 'dom-form', autocomplete: 'off' });
-    const input = el('input', { type: 'text', id: 'dom-host', placeholder: T.ph, maxlength: '300', autocapitalize: 'off', spellcheck: 'false', 'aria-label': T.label });
+    const input = el('input', { type: 'text', class: 'input', id: 'dom-host', placeholder: T.ph, maxlength: '300', autocapitalize: 'off', spellcheck: 'false', 'aria-label': T.label });
     const btn = el('button', { type: 'submit', class: 'btn', text: T.go });
     form.append(input, btn);
     const out = el('div', { class: 'dom-out', 'aria-live': 'polite' });
