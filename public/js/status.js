@@ -10,18 +10,17 @@ document.addEventListener("DOMContentLoaded", () => {
         const d = Math.floor(s / 86400);
         const h = Math.floor((s % 86400) / 3600);
         const m = Math.floor((s % 3600) / 60);
-        return `${d}d ${h}h ${m}m`;
+        return `${d}${VBLang.lang === 'it' ? 'g' : 'd'} ${h}h ${m}m`;
     };
 
     const bar = (pct) => {
         if (pct === null || pct === undefined) return 'n/a';
-        const filled = Math.round(Math.min(100, Math.max(0, pct)) / 10);
-        return `[${'#'.repeat(filled)}${'.'.repeat(10 - filled)}] ${pct}%`;
+        return `${pct}%`;
     };
 
     const row = (label, value, color) => {
         const line = document.createElement('div');
-        line.style.cssText = 'display:flex; justify-content:space-between; gap:12px; padding:2px 0; font-family:monospace; font-size:0.82rem;';
+        line.style.cssText = 'display:flex; justify-content:space-between; gap:12px; padding:5px 0;';
         const l = document.createElement('span');
         l.className = 'term-muted';
         l.textContent = label;
@@ -35,31 +34,31 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const render = (data, pingMs) => {
         body.replaceChildren();
-        body.appendChild(row(VBLang.t('st_link'), pingMs !== null ? `${VBLang.t('st_online')} // ${pingMs} ms` : VBLang.t('st_offline'), pingMs !== null ? '#33ff77' : '#ff3333'));
+        body.appendChild(row(VBLang.t('st_link'), pingMs !== null ? `${VBLang.t('st_online')}, ${pingMs} ms` : VBLang.t('st_offline'), pingMs !== null ? 'var(--ok, #33ff77)' : 'var(--no, #ff3333)'));
         if (!data) return;
 
         body.appendChild(row(VBLang.t('st_uptime'), fmtUptime(data.uptime_seconds)));
         if (Array.isArray(data.load)) {
             const perCpu = data.cpus ? ` (${data.cpus} cpu)` : '';
-            body.appendChild(row('LOAD 1/5/15', `${data.load.join(' / ')}${perCpu}`));
+            body.appendChild(row(VBLang.t('st_load'), `${data.load.join(' / ')}${perCpu}`));
         }
         body.appendChild(row(VBLang.t('st_memory'), bar(data.mem_used_pct)));
 
         if (Array.isArray(data.services) && data.services.length) {
             const hdr = document.createElement('div');
             hdr.className = 'term-muted';
-            hdr.style.cssText = 'margin-top:8px; font-size:0.75rem; letter-spacing:1px;';
-            hdr.textContent = '-- ' + VBLang.t('st_services') + ' --';
+            hdr.style.cssText = 'margin-top:14px; font-weight:700;';
+            hdr.textContent = VBLang.t('st_services');
             body.appendChild(hdr);
             data.services.forEach((s) => {
-                body.appendChild(row(String(s.name), s.up ? `${VBLang.t('st_up')} // ${s.ms} ms` : VBLang.t('st_down'), s.up ? '#33ff77' : '#ff3333'));
+                body.appendChild(row(String(s.name), s.up ? `${VBLang.t('st_up')}, ${s.ms} ms` : VBLang.t('st_down'), s.up ? 'var(--ok, #33ff77)' : 'var(--no, #ff3333)'));
             });
         }
 
         const age = Math.max(0, Math.round(Date.now() / 1000 - (data.generated_at || 0)));
         const foot = document.createElement('div');
         foot.className = 'term-muted';
-        foot.style.cssText = 'margin-top:8px; font-size:0.7rem; opacity:0.7;';
+        foot.style.cssText = 'margin-top:14px; font-size:0.85em;';
         foot.textContent = VBLang.t('st_sampled', { n: age }); foot.dataset.sampled = '1';
         body.appendChild(foot);
     };
@@ -68,7 +67,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const section = (title) => {
         const hdr = document.createElement('div');
         hdr.className = 'term-muted';
-        hdr.style.cssText = 'margin-top:8px; font-size:0.75rem; letter-spacing:1px;';
+        hdr.style.cssText = 'margin-top:14px; font-weight:700;';
         hdr.textContent = title;
         return hdr;
     };
@@ -81,12 +80,12 @@ document.addEventListener("DOMContentLoaded", () => {
             p = await res.json();
         } catch (err) { p = null; }
         const box = document.createElement('div');
-        box.appendChild(section('-- PI-HOLE (ADMIN) --'));
+        box.appendChild(section('Pi-hole (admin)'));
         if (!p || !p.success) {
-            box.appendChild(row('DNS', 'NO ANSWER', '#ff3333'));
+            box.appendChild(row('DNS', 'NO ANSWER', 'var(--no, #ff3333)'));
         } else {
             box.appendChild(row('QUERIES TODAY', p.queries.toLocaleString()));
-            box.appendChild(row('BLOCKED', `${p.blocked.toLocaleString()} (${p.percent}%)`, '#ff2e88'));
+            box.appendChild(row('BLOCKED', `${p.blocked.toLocaleString()} (${p.percent}%)`, 'var(--no, #ff3333)'));
             box.appendChild(row('BLOCKLIST', `${p.domains_blocked.toLocaleString()} domains`));
             box.appendChild(row('CLIENTS', String(p.clients)));
             (p.top_blocked || []).forEach((d, i) => box.appendChild(row(i === 0 ? 'TOP BLOCKED' : '', `${d.domain} (${d.count})`)));

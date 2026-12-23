@@ -64,9 +64,8 @@ test('the account page has no theme choice any more (the desktop menu is where i
     assert.ok(!/id="rice-selector"|save_theme|<option value="monochrome"/.test(html));
 });
 
-test('the desktop menu: no night mode and no high contrast; matrix switch and theme list; scanlines only on the desktop', async () => {
+test('the Appearance window of the desktop: matrix switch and theme list; scanlines only on the desktop', async () => {
     const html = await (await fetch(`${site.base}/desktop.php`)).text();
-    assert.doesNotMatch(html, /MODE: NIGHT|theme-toggle|contrast-toggle|HIGH CONTRAST/);
     assert.match(html, /id="matrix-toggle"/);
     assert.match(html, /id="glass-toggle"/);
     assert.match(html, /Monochrome \(default\)/);
@@ -74,8 +73,8 @@ test('the desktop menu: no night mode and no high contrast; matrix switch and th
     assert.match(html, /id="scanline-toggle"/);
     assert.match(html, /<body class="home">/);
     const css = fs.readFileSync(path.join(REPO, 'public/css/components.css'), 'utf8');
-    assert.match(css, /body\.home\.scanlines-active::before/);
-    assert.doesNotMatch(css, /(^|\n)body\.scanlines-active::before/);
+    assert.match(css, /body\.home\.scanlines-active::after/);
+    assert.doesNotMatch(css, /(^|\n)body\.scanlines-active::after/);
     const base = fs.readFileSync(path.join(REPO, 'public/css/base.css'), 'utf8');
     assert.doesNotMatch(base, /high-contrast/);
 });

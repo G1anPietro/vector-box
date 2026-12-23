@@ -2,8 +2,7 @@
 
 > Aggiornata al 2026-12-06 (schema del database **v76**, circa 1.200 test in 165 file). Mappa del codice: [`ARCHITETTURA.md`](ARCHITETTURA.md). Codice: <https://github.com/G1anPietro/vector-box>
 
-vector-box è un sito personale: una home a schede e un desktop cyberpunk nel browser (finestre, terminale e barra delle
-applicazioni). Dentro ci sono una chat con stanze e messaggi privati, un lettore di libri privato, giochi da festa per
+vector-box è un sito personale: una home a schede e un piccolo sistema operativo nel browser (app, finestre e terminale). Dentro ci sono una chat con stanze e messaggi privati, un lettore di libri privato, giochi da festa per
 telefono e giochi da soli, gli **Appunti di classe** (appunti condivisi per classe, riassunti e dispense scritti da un'AI,
 calendario delle verifiche con promemoria), una pagina di **strumenti**, un dizionario dei dialetti, la mail temporanea,
 la posta personale e una copia offline di Wikipedia. Gira su un piccolo server di casa (Ubuntu, nginx, PHP-FPM, Node.js).
@@ -28,33 +27,32 @@ sicurezza e **Sotto il cofano** (`pages/cofano.php`: la strada di una richiesta 
 
 ## Il desktop
 
-Il desktop (`desktop.php`, scheda "Sistema operativo" della home): ogni funzione è una **finestra** che si apre dalla barra in basso, si trascina, si riduce, si
-ingrandisce e si chiude. Il **MENU** in alto a destra porta alle altre pagine (Giochi, Supporta, accesso, impostazioni
-dell'account) e ai temi grafici. Nel menu: **interruttore del Matrix** (sfondo a pioggia; si può spegnere, anche con `matrix off` dal terminale), scanlines
-(effetto CRT, solo qui, sopra tutto lo schermo) e il **tema**. Niente più modalità "night" né "high contrast". Il tema predefinito è il **monocromatico**.
-I temi sono un elenco solo, in `js/theme.js` (`THEMES`) e in `api/helpers.php` (`SYSTEM_THEMES`; `tests/temi.test.js` controlla che coincidano): menu, terminale
-(`theme`, `rice`) e Impostazioni dell'account usano lo stesso `setSystemTheme`, che salva la scelta sull'account (`api/save_theme.php`); le pagine scrivono il tema
-dell'account in `<meta name="vb-theme">` e `theme.js` lo applica, così tutti i luoghi e tutti i dispositivi coincidono. I temi del lettore di libri (chiaro, seppia, scuro,
-nero) restano nel browser; le etichette sono in inglese come l'index. Nel menu c'è anche **FROSTED GLASS** (il vetro sfocato e semitrasparente delle finestre, che rende "nebbioso" lo sfondo: spento = finestre piene) e non toccano il tema del desktop.
+Il desktop (`desktop.php`, icona "Sistema operativo" della home) ha l'aspetto del resto del sito: la stessa barra in alto, l'**elenco delle app** a sinistra e le loro
+**finestre** a destra. Un clic nell'elenco apre l'app, porta avanti una finestra coperta o chiude quella davanti; l'icona piena vuol dire "aperta". Le finestre si trascinano,
+si allargano dai bordi, si ingrandiscono e si chiudono, e il browser ricorda dove erano (`js/window_manager.js`, `css/os.css`).
+
+La finestra **Aspetto** ha: lo sfondo Matrix (spento finché non lo si accende; anche `matrix on|off`), la sua velocità, i colori del terminale, il terminale trasparente, le righe da
+vecchio monitor e la modalità 1999. I temi valgono per il terminale e sono un elenco solo, in `js/theme.js` (`THEMES`) e in `api/helpers.php` (`SYSTEM_THEMES`; `tests/temi.test.js`
+controlla che coincidano): la finestra Aspetto e il terminale (`theme`, `rice`) usano lo stesso `setSystemTheme`, che salva la scelta sull'account (`api/save_theme.php`); le pagine scrivono il
+tema dell'account in `<meta name="vb-theme">` e `theme.js` lo applica. I temi del lettore di libri restano nel browser e non toccano questo. Per il resto vale la modalità notte del sito.
 
 | Finestra | A cosa serve |
 |---|---|
-| **TERMINAL** | Riga di comando: `help` mostra tutti i comandi (elenco più sotto). |
-| **CHAT_FEED** | La chat pubblica, divisa in stanze (le schede in alto). |
-| **UPLINK** | Lascia un messaggio privato a chi gestisce il sito: arriva come notifica sul suo telefono. |
-| **POKER** | Non è più una finestra: il comando `poker [stanza|codice]` apre la pagina `pages/poker.php`. |
-| **TOOLS** | Spostato nella pagina `pages/strumenti.php` (il comando `tools` apre la pagina). |
-| **VAULT** | Il caveau dell'ARG: inserisci le chiavi trovate in giro per il sito. |
-| **STATUS** | Stato del server: da quanto è acceso, carico, memoria, servizi. |
-| **WALL** | Il muro dei graffiti: lascia una frase visibile a tutti. |
-| **DM** | Messaggi privati con gli altri utenti registrati. |
-| **READER** | La biblioteca (solo per gli account autorizzati). |
+| **Terminale** | Riga di comando: `help` mostra tutti i comandi (elenco più sotto). |
+| **Chat** | La chat pubblica, divisa in stanze (in alto). |
+| **Scrivi all'admin** | Lascia un messaggio privato a chi gestisce il sito: arriva come notifica sul suo telefono. |
+| **Cassaforte** | Il caveau dell'ARG: inserisci le chiavi trovate in giro per il sito. |
+| **Stato del server** | Stato del server: da quanto è acceso, carico, memoria, servizi. |
+| **Bacheca** | Lascia una firma visibile a tutti. |
+| **Messaggi** | Messaggi privati con gli altri utenti registrati. |
 
-**Modalità 1999**: dall'interruttore nel menu o con il comando `1999` il desktop si mostra come in un browser del 1999
+Sotto le app ci sono i collegamenti alle pagine private (Dossier, Libri, Statistiche) per chi può vederle. I comandi `poker` e `tools` aprono le loro pagine.
+
+**Modalità 1999**: dalla finestra Aspetto o con il comando `1999` il desktop si mostra come in un browser del 1999
 (finestre grigie, contatore di visite, schermata di connessione con il suono del modem); la scelta resta nel browser.
 
-**Sul telefono** si vede un'app alla volta, e si cambia con la barra di schede in basso (scorre di lato). Mentre la tastiera
-è aperta la barra si nasconde, poi torna.
+**Sul telefono** la prima schermata è l'elenco delle app; un'app aperta occupa tutto lo schermo e si torna all'elenco con la freccia in alto o con
+"indietro" del telefono.
 
 <img src="img/desktop-telefono.png" alt="Il desktop sul telefono" width="300">
 
@@ -302,7 +300,7 @@ Si scrivono nella finestra TERMINAL. `help <comando>` spiega un comando.
 | Parte | Cosa fa |
 |---|---|
 | **Home** (`public/index.php`) | "Cosa vuoi fare?": quattro riquadri (`$DOORS`: studiare, giocare, strumenti, leggere) e sotto le icone del resto (`$CARDS`); le voci private le decide `includes/home-access.php`. |
-| **Desktop** (`public/desktop.php`) | Finestre trascinabili; su telefono un'app alla volta (`js/mobile.js`, `css/mobile.css`). |
+| **Desktop** (`public/desktop.php`) | Finestre trascinabili; su telefono un'app alla volta (`js/window_manager.js`, `css/os.css`). |
 | **Terminale** | `js/terminal.js`, `js/commands.js`, `js/admin_commands.js`. |
 | **Chat** | Stanze pubbliche, private (solo l'admin scrive) e nascoste (solo l'admin legge). |
 | **Messaggi privati** | `api/dm.php`, `js/dm.js`. Nessuna via di accesso per l'admin nelle API. |

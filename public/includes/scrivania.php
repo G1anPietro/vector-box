@@ -23,6 +23,10 @@ const DESK_ICONS = [
     'mail'     => '<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>',
     'hunter'   => '<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',
     'app'      => '<path d="M7 3h10v18H7zM11 18h2"/>',
+    'wall'     => '<path d="M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3M13 20h7"/>',
+    'send'     => '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
+    'lock'     => '<path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2"/>',
+    'look'     => '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
     'stats'    => '<path d="M4 20h16M7 16v-5M12 16V6M17 16V9"/>',
 ];
 

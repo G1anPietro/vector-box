@@ -32,13 +32,6 @@ div.cyber-panel.hidden {
 .term-muted { color: var(--text-muted, #8ab4f8); font-size: 0.9rem; }
 .term-white { color: #ffffff; font-size: 0.9rem; }
 
-.pulse {
-    width: 8px; height: 8px; background-color: var(--accent-color);
-    border-radius: 50%; display: inline-block; box-shadow: 0 0 8px var(--accent-color);
-    animation: blink 1.5s infinite;
-}
-.auth-pulse { width: 8px; height: 16px; border-radius: 0; animation: blink 1s step-end infinite; }
-
 @keyframes blink { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
 
 /* The themes themselves are in js/theme.js (one list for the menu, the terminal and the account settings) */

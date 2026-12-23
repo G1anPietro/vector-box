@@ -47,11 +47,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const isAdmin = !!(window.SESSION_STATE && window.SESSION_STATE.isAdmin);
         entries.forEach((e) => {
             const row = document.createElement('div');
-            row.style.cssText = 'padding:4px 0; border-bottom:1px dashed rgba(255,255,255,0.08); font-size:0.82rem; word-break:break-word;';
+            row.style.cssText = 'padding:6px 0; border-bottom:1px solid var(--border-color); word-break:break-word;';
 
             const meta = document.createElement('span');
             meta.className = 'term-muted';
-            meta.style.cssText = 'font-size:0.72rem; margin-right:6px;';
+            meta.style.cssText = 'font-size:0.8em; margin-right:6px;';
             meta.textContent = `[${vbLocalStamp(e.created_at).slice(0, 16)}]`;
 
             const who = document.createElement('span');
@@ -96,7 +96,7 @@ document.addEventListener("DOMContentLoaded", () => {
             renderList(data.entries);
             renderTicker(data.entries);
         } catch (err) {
-            say('>> ' + VBLang.t('gb_load_fail'), '#ff3333');
+            say(VBLang.t('gb_load_fail'), 'var(--no, #ff3333)');
         }
     };
 
@@ -113,13 +113,13 @@ document.addEventListener("DOMContentLoaded", () => {
             const data = await res.json();
             if (data.success) {
                 input.value = '';
-                say('>> ' + VBLang.t('gb_signed'), '#33ff77');
+                say(VBLang.t('gb_signed'), 'var(--ok, #33ff77)');
                 load(true);
             } else {
-                say(`>> ${data.error || VBLang.t('gb_sign_fail')}`, '#ff3333');
+                say(data.error || VBLang.t('gb_sign_fail'), 'var(--no, #ff3333)');
             }
         } catch (err) {
-            say('>> ' + VBLang.t('uplink_error'), '#ff3333');
+            say(VBLang.t('uplink_error'), 'var(--no, #ff3333)');
         }
     };
 

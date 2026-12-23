@@ -57,13 +57,48 @@ test('a window dropped under the top bar, or saved on a bigger screen, can still
     const p = await open(null);
     const box = await p.locator('#win-terminal .window-header').boundingBox();
     await p.mouse.move(box.x + 100, box.y + 10); await p.mouse.down(); await p.mouse.move(700, 5, { steps: 4 }); await p.mouse.up();
-    const bar = await p.evaluate(() => document.querySelector('.cyber-header').getBoundingClientRect().bottom);
+    const bar = await p.evaluate(() => document.querySelector('.deskbar').getBoundingClientRect().bottom);
     assert.ok((await p.locator('#win-terminal .window-header').boundingBox()).y >= bar - 2);
     await p.evaluate(() => { const s = JSON.stringify({ left: '1900px', top: '1500px', width: '500px', height: '300px', isOpen: true }); localStorage.setItem('win_state_win-terminal', s); if (window.setSystemCookie) window.setSystemCookie('win_state_win-terminal', s, 1); });
     await p.reload();
     const r = await p.locator('#win-terminal').boundingBox();
     assert.ok(r.x <= 1366 - 80 && r.y <= 768 - 40, JSON.stringify(r));
     await p.click('#win-terminal .window-header', { position: { x: 20, y: 10 }, timeout: 3000 });
+    await p.context().close();
+});
+
+test('the list of the apps: opens, brings up what is behind, closes what is in front; on a phone one app covers the list and "back" returns to it', opts, async () => {
+    const p = await open(null);
+    const shown = (id) => p.isVisible('#' + id);
+    await p.click('#tb-win-status');
+    assert.ok(await shown('win-status') && await p.getAttribute('#tb-win-status', 'aria-pressed') === 'true');
+    await p.click('#tb-win-terminal');
+    assert.ok(await shown('win-terminal') && await shown('win-status'), 'the terminal was behind: it comes up, nothing closes');
+    await p.click('#tb-win-terminal');
+    assert.ok(!await shown('win-terminal'), 'in front: it closes');
+    await p.click('#win-status .win-btn-close');
+    assert.ok(!await shown('win-status') && await p.getAttribute('#tb-win-status', 'aria-pressed') === 'false');
+    await p.reload();
+    assert.ok(!await shown('win-terminal') && await shown('win-chatfeed'), 'remembered');
+    await p.context().close();
+
+    const m = await open(null, { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
+    assert.ok(await m.isVisible('.launcher') && !await m.isVisible('#win-chatfeed'), 'the list comes first');
+    for (const back of [() => m.goBack(), () => m.tap('#win-chatfeed .win-btn-back')]) {
+        await m.tap('#tb-win-chatfeed');
+        assert.ok(await m.isVisible('#win-chatfeed') && !await m.isVisible('.launcher'));
+        await back();
+        await m.waitForSelector('.launcher', { state: 'visible', timeout: 3000 });
+        assert.ok(!await m.isVisible('#win-chatfeed') && m.url().endsWith('/desktop.php'));
+    }
+    await m.context().close();
+});
+
+test('the chat has a button to send', opts, async () => {
+    const p = await open(admin);
+    await p.fill('#chat-feed-input', 'mandato col bottone');
+    await p.click('#chat-send-btn');
+    await p.locator('#uplink-chat-log', { hasText: 'mandato col bottone' }).waitFor({ timeout: 5000 });
     await p.context().close();
 });
 

@@ -47,7 +47,7 @@ test('the terminal knows the 1999 command (completion, help, handler)', () => {
 test('the desktop loads the 1999 mode (not deferred, before the first paint) and has the toggle, in English and Italian', async () => {
     const site = await startSite();
     try {
-        for (const [lang, label] of [['en', '1999 MODE'], ['it', 'MODALITÀ 1999']]) {
+        for (const [lang, label] of [['en', '1999 mode'], ['it', 'Modalità 1999']]) {
             const r = await new Client(site).get('/desktop.php?lang=' + lang);
             assert.equal(r.status, 200);
             assert.match(r.text, /<link rel="stylesheet" href="css\/retro1999\.css\?v=[^"]+">/);

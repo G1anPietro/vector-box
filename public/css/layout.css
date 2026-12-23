@@ -75,93 +75,6 @@
     padding-top: 80px;
 }
 
-.monetize-container {
-    max-width: 800px;
-    margin: 110px auto 40px auto;
-    padding: 0 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 25px;
-    position: relative;
-    z-index: 10;
-}
-
-.display-slot-wide {
-    width: 100%;
-    max-width: 728px;
-    height: 90px;
-    background: rgba(255, 170, 0, 0.05);
-    border: 1px dashed #ffaa00;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #ffaa00;
-    font-family: monospace;
-    font-size: 0.85rem;
-    box-shadow: 0 0 10px rgba(255, 170, 0, 0.1);
-}
-
-.display-slot-square {
-    width: 300px;
-    height: 250px;
-    background: rgba(255, 170, 0, 0.05);
-    border: 1px dashed #ffaa00;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #ffaa00;
-    font-family: monospace;
-    font-size: 0.85rem;
-    box-shadow: 0 0 10px rgba(255, 170, 0, 0.1);
-}
-
-.slot-row {
-    display: flex;
-    gap: 20px;
-    width: 100%;
-    justify-content: center;
-    flex-wrap: wrap;
-}
-
-/* Resume Grid Styling */
-.resume-grid { 
-    max-width: 800px; 
-    margin: 100px auto 40px auto; 
-    padding: 0 20px; 
-    display: flex; 
-    flex-direction: column; 
-    gap: 20px; 
-    position: relative;
-    z-index: 10;
-}
-
-.skill-tag { 
-    background: rgba(0, 255, 102, 0.1); 
-    border: 1px solid var(--accent-color); 
-    color: var(--accent-color); 
-    padding: 6px 12px; 
-    font-size: 0.8rem; 
-    border-radius: 2px; 
-    display: inline-block; 
-    margin: 5px 5px 0 0; 
-    font-family: monospace;
-    font-weight: bold;
-}
-
-.timeline-item { 
-    border-left: 2px solid var(--accent-color); 
-    padding-left: 15px; 
-    margin-bottom: 20px; 
-}
-
-.timeline-date { 
-    color: var(--accent-color); 
-    font-weight: bold; 
-    font-size: 0.85rem; 
-    font-family: monospace;
-}
-
 .credits-box {
     text-align: center;
     animation: fadeUp 2s ease-out;
@@ -203,11 +116,5 @@
 
     .win-controls {
         gap: 2px;
-    }
-
-    .win-btn {
-        width: 20px;
-        height: 18px;
-        font-size: 0.7rem;
     }
 }

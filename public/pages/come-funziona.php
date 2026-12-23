@@ -44,8 +44,8 @@ require_once __DIR__ . '/../includes/scrivania.php';
             <li>
                 <h3><?= $it ? 'Scegli dove andare' : 'Pick where to go' ?></h3>
                 <p><?= $it
-                    ? 'La pagina iniziale ti chiede cosa vuoi fare: studiare, giocare, usare uno strumento, leggere e cercare. Sotto ci sono le icone di tutto il resto (il desktop cyberpunk, la mail temporanea, Il progetto…). Giochi, Appunti, Strumenti e Novità sono sempre in alto. La scritta «Talvera» riporta qui.'
-                    : 'The home page asks what you want to do: study, play, use a tool, read and look things up. Below are the icons of everything else (the cyberpunk desktop, temporary mail, The project…). Games, Notes, Tools and News are always at the top. The name “Talvera” brings you back here.' ?></p>
+                    ? 'La pagina iniziale ti chiede cosa vuoi fare: studiare, giocare, usare uno strumento, leggere e cercare. Sotto ci sono le icone di tutto il resto (il Sistema operativo con la chat, la mail temporanea, Il progetto…). Giochi, Appunti, Strumenti e Novità sono sempre in alto. La scritta «Talvera» riporta qui.'
+                    : 'The home page asks what you want to do: study, play, use a tool, read and look things up. Below are the icons of everything else (the Operating system with the chat, temporary mail, The project…). Games, Notes, Tools and News are always at the top. The name “Talvera” brings you back here.' ?></p>
             </li>
             <li>
                 <h3><?= $it ? 'Gioca o leggi subito' : 'Play or read right away' ?></h3>

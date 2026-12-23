@@ -1,6 +1,6 @@
 # vector-box
 
-A home menu and a cyberpunk desktop in the browser: windows, a terminal and a taskbar. Inside it there are a chat (rooms and private
+A home menu and a small operating system in the browser: apps, windows and a terminal. Inside it there are a chat (rooms and private
 messages), a private book reader, shared class notes with AI-written study documents, party games for phones and a shelf
 of solo games, a page of small developer tools, a dialect dictionary, temporary e-mail addresses and an offline copy of the Italian Wikipedia. It is self-hosted on a small home server and built by one student.
 
@@ -21,7 +21,7 @@ PHP + SQLite do the work; a small optional Node.js process delivers the chat in 
 | | |
 |---|---|
 | **Home menu** | The front page (`index.php`): "What do you want to do?", four panels (study, play, use a tool, read and look up) and an icon each for the desktop ("Operating system"), account, news, the project and temporary mail, plus the private book reader, mail, Hunter and statistics only for the accounts allowed to see them (`includes/home-access.php`). Every page outside the games and the cyberpunk desktop has the same look (`css/scrivania.css`): light windows on an evening landscape, a bar at the top, a dock at the bottom on phones. |
-| **Desktop** | `desktop.php`: draggable windows (terminal, chat, poker, tools, vault, status, guestbook wall, private messages, reader); on phones one app at a time with a tab bar. 18 themes, and a "1999 mode" (menu toggle or the `1999` command) with a dial-up screen. |
+| **Desktop** | `desktop.php`: a list of apps and their draggable windows (terminal, chat, private messages, wall, a note to the admin, server status, vault, appearance); on phones the list is the first screen and an app takes the whole screen. 18 terminal themes, and a "1999 mode" (Appearance window or the `1999` command) with a dial-up screen. |
 | **Terminal** | A fake filesystem, network toys, themes, chat commands and admin moderation (`help` lists everything). |
 | **Chat** | Rooms (announcement-only and admin-only ones too), @mentions, who's online, "is typing", real-time through the hub. |
 | **Private messages** | Between registered users, with blocking; no admin access path in the API. |

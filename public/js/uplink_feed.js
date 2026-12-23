@@ -11,7 +11,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const chatInput = document.getElementById('chat-feed-input');
     const feedTermBox = document.getElementById('feed-term-box');
     const tabsContainer = document.getElementById('chat-room-tabs');
-    const promptLabel = document.getElementById('chat-prompt-label');
 
     if (!chatLog) return;
 
@@ -244,7 +243,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const textSpan = document.createElement('span');
         textSpan.className = 'chat-msg-body';
         // isError: true = red warning, 'notice' = green confirmation (e.g. moderation commands)
-        if (isError) textSpan.style.color = isError === 'notice' ? '#33ff77' : '#ff3333';
+        if (isError) textSpan.style.color = isError === 'notice' ? 'var(--ok, #33ff77)' : 'var(--no, #ff3333)';
         appendTextWithLinks(textSpan, data.message || '');
 
         p.appendChild(prefixContainer);
@@ -274,8 +273,6 @@ document.addEventListener("DOMContentLoaded", () => {
             tabBtn.addEventListener('click', () => window.switchChatRoom(room.id));
             tabsContainer.appendChild(tabBtn);
         });
-
-        if (promptLabel) promptLabel.textContent = `#${window.activeRoomId}:$`;
     };
 
     const appendMessageToUI = (data, state, isError = false) => {
@@ -609,6 +606,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }).catch(() => {});
         });
 
+        document.getElementById('chat-send-btn')?.addEventListener('click', () => chatInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })));
         chatInput.addEventListener('keydown', async (e) => {
             // Tab: complete @name from online users / recent authors
             if (e.key === 'Tab') {

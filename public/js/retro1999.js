@@ -1,6 +1,6 @@
 // public/js/retro1999.js — "1999 mode" of the desktop: the page as a 1999 browser would have shown it (grey bevelled windows,
 // serif text, tiled background, blue links, a scrolling banner, an under-construction sign, a hit counter of THIS browser only).
-// Switched by the menu toggle (#retro-toggle) or the terminal command `1999`; remembered per visitor in localStorage.
+// Switched in the Appearance window (#retro-toggle) or the terminal command `1999`; remembered per visitor in localStorage.
 // Switching it ON shows a short dial-up screen with a modem sound synthesised by Web Audio (only after a click/keypress,
 // mute remembered, skippable; skipped entirely with prefers-reduced-motion). Styles: css/retro1999.css (all under html.retro1999).
 // Loaded WITHOUT defer by desktop.php so the class is on <html> before the first paint. Pure helpers are tested in tests/retro1999.test.js.
@@ -46,7 +46,7 @@
 
     if (root.VBI18N) {
         root.VBI18N.add('en', {
-            r99_back: '◄ Back to 2026', r99_title: 'Navigatore 4.0 — Talvera · vector-box', r99_build: 'Under construction',
+            r99_back: '◄ Back to 2026', r99_build: 'Under construction',
             r99_marquee: '*** Welcome to my homepage! *** You are online at 56k *** Sign the guestbook before you go *** New: the terminal! *** Updated every week (maybe) ***',
             r99_pause: 'Pause or resume the scrolling text', r99_guest: 'Sign my guestbook!',
             r99_hits: 'Visits from this browser:', r99_hits_note: 'Counted only in your browser, nothing is sent anywhere',
@@ -180,8 +180,7 @@
     // ---------- the 1999 decorations (built once, shown only under html.retro1999) ----------
     function buildChrome() {
         if (doc.getElementById('r99-strip')) return;
-        const header = doc.querySelector('.cyber-header');
-        if (header) header.insertBefore(el('span', 'r99-title', t('r99_title')), header.firstChild);
+        const header = doc.querySelector('.deskbar');
 
         const strip = el('div', 'r99-strip'); strip.id = 'r99-strip';
         strip.setAttribute('role', 'region'); strip.setAttribute('aria-label', t('r99_region'));
@@ -204,7 +203,7 @@
 
         const best = el('span', 'r99-best', t('r99_best'));
         strip.append(backBtn, sign, marquee, guest, counter, best);
-        doc.body.appendChild(strip);
+        header.after(strip);
     }
 
     function setMode(on, opts) {

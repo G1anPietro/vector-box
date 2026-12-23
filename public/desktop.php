@@ -1,14 +1,15 @@
 <?php
-// public/desktop.php — the desktop: terminal, chat and the other windows. The menu people land on is index.php.
+// public/desktop.php — the small operating system: the list of its apps on the left, their windows on the right (js/window_manager.js, css/os.css).
+// On a phone the list is the first screen and an app takes the whole screen. The menu people land on is index.php.
 require_once __DIR__ . '/includes/head.php';
 require_once __DIR__ . '/api/database.php';
 require_once __DIR__ . '/includes/home-access.php';
 
 initSession();
+require_once __DIR__ . '/includes/scrivania.php';
 
 $isLoggedIn = !empty($_SESSION['username']) && !str_starts_with($_SESSION['username'], 'guest_');
 $activeUsername = $_SESSION['username'] ?? 'GUEST';
-$userId = $_SESSION['user_id'] ?? null;
 $isAdmin = !empty($_SESSION['is_admin']);
 
 // Book Reader / dossier permissions (admin automatically granted access)
@@ -16,115 +17,63 @@ $access = homeAccess();
 $canReadBooks = $access['books'];
 $canViewResume = $access['resume'];
 // APP_VERSION, BUILD_DATE and BUILD_HASH come from includes/head.php (version.php in the project root).
+
+// The apps: id => [icon, name, what it is for (shown under the name on a phone)]. Each one has its window below; the "tb-" button opens it.
+$APPS = [
+    'win-terminal'  => ['os', tt('Terminal', 'Terminale'), tt('Commands, small games, secrets', 'Comandi, giochini, segreti')],
+    'win-chatfeed'  => ['dialect', 'Chat', tt('Talk with whoever is here', 'Parla con chi c’è')],
+    'win-dm'        => ['mail', tt('Messages', 'Messaggi'), tt('Private, one to one', 'Privati, a due')],
+    'win-guestbook' => ['wall', tt('Wall', 'Bacheca'), tt('Leave your signature', 'Lascia la tua firma')],
+    'win-msgbox'    => ['send', tt('Write to the admin', 'Scrivi all’admin'), tt('Only the admin reads it', 'Lo legge solo chi gestisce il sito')],
+    'win-status'    => ['stats', tt('Server status', 'Stato del server'), tt('Is everything working?', 'Funziona tutto?')],
+    'win-vault'     => ['lock', tt('Vault', 'Cassaforte'), tt('For whoever finds the keys', 'Per chi trova le chiavi')],
+    'win-look'      => ['look', tt('Appearance', 'Aspetto'), tt('Background, colours, 1999 mode', 'Sfondo, colori, modalità 1999')],
+];
+if (!$isLoggedIn) unset($APPS['win-dm']);
+
+$LINKS = array_filter([
+    $canViewResume ? ['pages/resume.php', 'project', 'Dossier'] : null,
+    $canReadBooks ? ['pages/reader.php', 'books', tt('Book reader', 'Libri')] : null,
+    $isAdmin ? ['pages/stats.php', 'stats', tt('Statistics', 'Statistiche')] : null,
+]);
+
+/** The opening of a window, up to its title bar: $style is where it opens. The JavaScript moves, resizes and remembers it. */
+function osWindow(string $id, string $style, bool $open = false): void {
+    global $APPS;
+    $name = $APPS[$id][1];
+    $btn = fn(string $class, string $label, string $path) => '<button type="button" class="win-btn ' . $class . '" aria-label="' . $label . ': ' . $name . '" title="' . $label . '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' . $path . '"/></svg></button>';
+    echo '<section id="' . $id . '" class="cyber-panel draggable-window' . ($open ? '' : ' hidden') . '" style="' . $style . '" aria-label="' . $name . '">'
+        . '<div class="window-header">' . $btn('win-btn-back', tt('Back', 'Indietro'), 'M15 5l-7 7 7 7') . '<span>' . $name . '</span><div class="win-controls">'
+        . $btn('win-btn-max', tt('Maximize', 'Ingrandisci'), 'M5 5h14v14H5z') . $btn('win-btn-close', tt('Close', 'Chiudi'), 'M6 6l12 12M18 6L6 18') . '</div></div>';
+}
 ?>
 <!DOCTYPE html>
 <html lang="<?= pageLang() ?>">
 <head>
-    <?php renderHead("Node // Vector-Box", false); ?>
+    <?= deskHead('') ?>
+    <?php renderHead(tt('Operating system — Talvera', 'Sistema operativo — Talvera'), false); ?>
+    <link rel="stylesheet" href="css/os.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="css/retro1999.css?v=<?= APP_VERSION ?>">
     <script src="js/retro1999.js?v=<?= APP_VERSION ?>"></script>
-    <?= socialMeta('vector-box', tt('A cyberpunk desktop in your browser: terminal, chat, party games for your phone and games to play alone.', 'Un desktop cyberpunk nel browser: terminale, chat, giochi da festa per il telefono e giochi da soli.'), '/desktop.php', '/assets/og/desktop.jpg') ?>
+    <?= socialMeta('vector-box', tt('A small operating system in your browser: terminal, chat, private messages, a wall to sign.', 'Un piccolo sistema operativo nel browser: terminale, chat, messaggi privati, una bacheca da firmare.'), '/desktop.php', '/assets/og/desktop.jpg') ?>
 </head>
 <body class="home">
     <canvas id="canvas" aria-hidden="true"></canvas>
+    <?= deskBar('', pageLang(), '') ?>
 
-    <header class="cyber-header">
-        <div class="glitch">// VECTOR-BOX // <?php echo $isLoggedIn ? tt('USER: ', 'UTENTE: ') . htmlspecialchars($activeUsername) : tt('AUTH_REQUIRED', 'ACCESSO_RICHIESTO'); ?></div>
-        <div class="menu-container">
-            <button id="menu-toggle-btn" class="nav-btn" type="button">// MENU</button>
-            
-            <div id="dropdown-menu" class="cyber-panel menu-dropdown hidden">
-                <a href="index.php" class="menu-item">// <?= tt('HOME', 'HOME') ?></a>
-                <?php if ($canViewResume): ?>
-                    <a href="pages/resume.php" class="menu-item btn-dossier">// <?= tt('VIEW DOSSIER', 'VEDI DOSSIER') ?></a>
-                <?php endif; ?>
-                <a href="pages/giochi.php" class="menu-item">// <?= tt('GAMES', 'GIOCHI') ?></a>
-                <a href="pages/appunti.php" class="menu-item">// <?= tt('CLASS NOTES', 'APPUNTI DI CLASSE') ?></a>
-                <a href="pages/ads.php" class="menu-item btn-adwall">// <?= tt('SUPPORT', 'SUPPORTA') ?></a>
-                <a href="pages/novita.php" class="menu-item">// <?= tt('NEWS', 'NOVITÀ') ?></a>
-                <a href="pages/progetto.php" class="menu-item">// <?= tt('THE PROJECT', 'IL PROGETTO') ?></a>
-                
-                <?php if ($canReadBooks): ?>
-                    <a href="pages/reader.php" class="menu-item" style="border-color: #00f3ff; color: #00f3ff;">// BOOK READER</a>
-                <?php endif; ?>
-                
-                <?php if ($isAdmin): ?>
-                    <a href="pages/stats.php" class="menu-item">// <?= tt('STATISTICS', 'STATISTICHE') ?></a>
-                <?php endif; ?>
-
-                <?php if ($isLoggedIn): ?>
-                    <a href="pages/account.php" class="menu-item">// <?= tt('ACCOUNT_SETTINGS', 'IMPOSTAZIONI_ACCOUNT') ?></a>
-                    <a href="api/logout.php" class="menu-item" style="border-color: #ff3333; color: #ff3333;">// LOGOUT</a>
-                <?php else: ?>
-                    <a href="pages/login.php" class="menu-item">// <?= tt('LOGIN / REGISTER', 'ACCEDI / REGISTRATI') ?></a>
-                <?php endif; ?>
-                
-                <div class="settings-section">
-                    <span class="settings-title">>_ <?= tt('OPTIONS', 'OPZIONI') ?></span>
-                    
-                    <div class="toggle-row">
-                        <span class="toggle-label"><?= tt('MATRIX BACKGROUND', 'SFONDO MATRIX') ?></span>
-                        <label class="cyber-switch">
-                            <input type="checkbox" id="matrix-toggle" checked>
-                            <span class="switch-slider"></span>
-                        </label>
-                    </div>
-
-                    <div class="toggle-row" style="margin-top: 8px;">
-                        <span class="toggle-label"><?= tt('FROSTED GLASS', 'VETRO SFOCATO') ?></span>
-                        <label class="cyber-switch">
-                            <input type="checkbox" id="glass-toggle" checked>
-                            <span class="switch-slider"></span>
-                        </label>
-                    </div>
-
-                    <div class="toggle-row" style="margin-top: 8px;">
-                        <span class="toggle-label"><?= tt('SCANLINES', 'LINEE DI SCANSIONE') ?></span>
-                        <label class="cyber-switch">
-                            <input type="checkbox" id="scanline-toggle">
-                            <span class="switch-slider"></span>
-                        </label>
-                    </div>
-
-                    <div class="toggle-row" style="margin-top: 8px;">
-                        <span class="toggle-label" id="retro-toggle-label"><?= tt('1999 MODE', 'MODALITÀ 1999') ?></span>
-                        <label class="cyber-switch">
-                            <input type="checkbox" id="retro-toggle" aria-labelledby="retro-toggle-label">
-                            <span class="switch-slider"></span>
-                        </label>
-                    </div>
-
-                    <div class="cyber-slider-row">
-                        <span class="toggle-label" style="font-size: 0.75rem; color: var(--text-muted);"><?= tt('MATRIX_SPEED', 'VELOCITA_MATRIX') ?></span>
-                        <input type="range" id="matrix-speed-slider" class="cyber-range" min="10" max="70" value="45">
-                    </div>
-
-                    <div class="cyber-slider-row" style="margin-top: 10px;">
-                        <span class="toggle-label" style="font-size: 0.75rem; color: var(--text-muted);"><?= tt('THEME', 'TEMA') ?></span>
-                        <select id="rice-selector" class="nav-btn" style="width: 100%; text-align: left; padding: 4px 8px; font-size: 0.8rem; background: #020304;"><?php echo systemThemeOptions(savedAccountTheme()); ?></select>
-                    </div>
-
-                    <div class="cyber-slider-row" style="margin-top: 10px;">
-                        <span class="toggle-label" style="font-size: 0.75rem; color: var(--text-muted);">LANGUAGE</span>
-                        <div id="vb-lang" role="group" aria-label="Language"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </header>
+    <nav class="launcher" aria-label="<?= tt('Apps', 'App') ?>">
+        <h1><?= tt('Operating system', 'Sistema operativo') ?></h1>
+        <?php foreach ($APPS as $id => [$icon, $name, $what]): $open = in_array($id, ['win-terminal', 'win-chatfeed'], true); ?>
+            <button type="button" class="taskbar-btn<?= $open ? ' active' : '' ?>" id="tb-<?= $id ?>" aria-pressed="<?= $open ? 'true' : 'false' ?>"><?= deskIcon($icon) ?><span><?= $name ?><small><?= $what ?></small></span></button>
+        <?php endforeach; ?>
+        <?php foreach ($LINKS as [$href, $icon, $name]): ?>
+            <a class="os-link" href="<?= $href ?>"><?= deskIcon($icon) ?><span><?= $name ?></span></a>
+        <?php endforeach; ?>
+        <p class="os-foot"><?= APP_VERSION ?>-<?= BUILD_HASH ?> (<?= BUILD_DATE ?>) <a href="pages/credits.php">ciao zuffi</a></p>
+    </nav>
 
     <main class="desktop-viewport">
-        <h1 class="sr-only">vector-box desktop</h1>
-        <!-- 1. SHELL TERMINAL -->
-        <div id="win-terminal" class="cyber-panel draggable-window" style="top: 90px; left: 40px; width: 580px; height: 380px;">
-            <div class="window-header">
-                <span>>_ TERMINAL</span>
-                <div class="win-controls">
-                    <button class="win-btn win-btn-min" title="<?= tt('Minimize', 'Riduci') ?>">_</button>
-                    <button class="win-btn win-btn-max" title="<?= tt('Maximize', 'Ingrandisci') ?>">□</button>
-                    <button class="win-btn win-btn-close" title="<?= tt('Close', 'Chiudi') ?>">X</button>
-                </div>
-            </div>
+        <?php osWindow('win-terminal', 'top: 20px; left: 20px; width: min(560px, 100% - 40px); height: 440px;', true); ?>
             <div class="terminal-box auth-terminal" id="guest-term-box">
                 <div id="guest-term-log">
                     <p class="term-accent">>_ <?= tt('public_node initialized...', 'public_node avviato...') ?></p>
@@ -133,163 +82,94 @@ $canViewResume = $access['resume'];
                 </div>
                 <div class="terminal-input-line clean-input-line">
                     <span class="prompt-symbol"><?php echo htmlspecialchars($activeUsername); ?>@vector-box:~$</span>
-                    <input type="text" id="guest-cmd-input" class="terminal-input" autocomplete="off" name="terminal_command_input" aria-label="<?= tt('Terminal command', 'Comando del terminale') ?>">
+                    <input type="text" id="guest-cmd-input" class="terminal-input" autocomplete="off" autocapitalize="off" spellcheck="false" name="terminal_command_input" aria-label="<?= tt('Terminal command', 'Comando del terminale') ?>">
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- 2. CHAT FEED -->
-        <div id="win-chatfeed" class="cyber-panel draggable-window" style="top: 90px; left: 640px; width: 480px; height: 380px;">
-            <div class="window-header">
-                <span>>_ CHAT_FEED</span>
-                <div class="win-controls">
-                    <button class="win-btn win-btn-min" title="<?= tt('Minimize', 'Riduci') ?>">_</button>
-                    <button class="win-btn win-btn-max" title="<?= tt('Maximize', 'Ingrandisci') ?>">□</button>
-                    <button class="win-btn win-btn-close" title="<?= tt('Close', 'Chiudi') ?>">X</button>
-                </div>
-            </div>
-            <div id="chat-room-tabs" class="chat-tab-bar"></div>
-            <div class="terminal-box auth-terminal" id="feed-term-box">
+        <?php osWindow('win-chatfeed', 'top: 20px; left: min(600px, 100% - 340px); width: max(320px, min(620px, 100% - 620px)); height: calc(100% - 44px);', true); ?>
+            <div class="chat-tab-bar" id="chat-room-tabs"></div>
+            <div class="window-content-inner" id="feed-term-box">
                 <div id="uplink-chat-log"></div>
-                <div class="terminal-input-line clean-input-line">
-                    <span class="prompt-symbol" id="chat-prompt-label">#general:$</span>
-                    <input type="text" id="chat-feed-input" class="terminal-input" placeholder="<?= tt('Type message to feed...', 'Scrivi un messaggio...') ?>" autocomplete="off">
+                <div class="os-row">
+                    <input type="text" id="chat-feed-input" placeholder="<?= tt('Write a message', 'Scrivi un messaggio') ?>" aria-label="<?= tt('Message for the chat', 'Messaggio per la chat') ?>" autocomplete="off">
+                    <button type="button" id="chat-send-btn" class="btn"><?= tt('Send', 'Invia') ?></button>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- 3. PUBLIC UPLINK TRANSMISSION -->
-        <div id="win-msgbox" class="cyber-panel draggable-window public-panel uplink-panel" style="top: 490px; left: 40px; width: 580px; height: 260px;">
-            <div class="window-header">
-                <span>>_ PUBLIC_UPLINK_TERMINAL</span>
-                <div class="win-controls">
-                    <button class="win-btn win-btn-min" title="<?= tt('Minimize', 'Riduci') ?>">_</button>
-                    <button class="win-btn win-btn-max" title="<?= tt('Maximize', 'Ingrandisci') ?>">□</button>
-                    <button class="win-btn win-btn-close" title="<?= tt('Close', 'Chiudi') ?>">X</button>
-                </div>
-            </div>
+        <?php osWindow('win-msgbox', 'top: 90px; left: 110px; width: 480px; height: 320px;'); ?>
             <div class="window-content-inner">
-                <p class="uplink-desc"><?= tt('Leave an encrypted transmission for the system administrator.', 'Lascia una trasmissione cifrata per l\'amministratore del sistema.') ?></p>
-                <textarea id="public-msg-input" class="uplink-textarea" placeholder="<?= tt('Enter transmission data...', 'Scrivi il messaggio...') ?>"></textarea>
-                <button id="public-send-btn" type="button" class="uplink-btn">>_ <?= tt('TRANSMIT MESSAGE', 'INVIA MESSAGGIO') ?></button>
-                <div id="public-msg-status" class="uplink-status"></div>
+                <label for="public-msg-input"><?= tt('Only the admin reads this message. If you want an answer, say how to reach you.', 'Questo messaggio lo legge solo chi gestisce il sito. Se vuoi una risposta, scrivi come contattarti.') ?></label>
+                <textarea id="public-msg-input"></textarea>
+                <button id="public-send-btn" type="button" class="btn"><?= tt('Send', 'Invia') ?></button>
+                <div id="public-msg-status" class="os-status" role="status"></div>
             </div>
-        </div>
+        </section>
 
-        <!-- 6. ARG CIPHER VAULT WINDOW -->
-        <div id="win-vault" class="cyber-panel draggable-window hidden" style="top: 200px; left: 320px; width: 520px; height: 320px;">
-            <div class="window-header">
-                <span>>_ SYSTEM // CIPHER_VAULT</span>
-                <div class="win-controls">
-                    <button class="win-btn win-btn-min" title="<?= tt('Minimize', 'Riduci') ?>">_</button>
-                    <button class="win-btn win-btn-max" title="<?= tt('Maximize', 'Ingrandisci') ?>">□</button>
-                    <button class="win-btn win-btn-close" title="<?= tt('Close', 'Chiudi') ?>">X</button>
-                </div>
-            </div>
+        <?php osWindow('win-vault', 'top: 110px; left: 130px; width: 460px; height: 300px;'); ?>
             <div class="window-content-inner">
-                <div class="vault-container" style="gap: 10px;">
-                    <p class="term-muted" style="margin: 0; font-size: 0.8rem;"><?= tt('ENTER DISCOVERED PASSPHRASE KEY:', 'INSERISCI LA CHIAVE SCOPERTA:') ?></p>
-                    <div class="terminal-input-line">
-                        <span class="prompt-symbol"><?= tt('KEY', 'CHIAVE') ?>:</span>
-                        <input type="text" id="vault-key-input" class="terminal-input" placeholder="<?= tt('Enter key...', 'Inserisci la chiave...') ?>" autocomplete="off">
-                    </div>
-                    <button id="vault-unlock-btn" class="nav-btn hack-reset-btn" style="max-width: 100%;">>_ <?= tt('SUBMIT KEY', 'INVIA CHIAVE') ?></button>
-                    <div id="vault-output" class="vault-output-box" style="min-height: 80px;"></div>
+                <label for="vault-key-input"><?= tt('There are keys hidden around the site. Found one? Try it here.', 'Nel sito sono nascoste delle chiavi. Ne hai trovata una? Provala qui.') ?></label>
+                <div class="os-row">
+                    <input type="text" id="vault-key-input" autocomplete="off" spellcheck="false">
+                    <button type="button" id="vault-unlock-btn" class="btn"><?= tt('Open', 'Apri') ?></button>
                 </div>
+                <div id="vault-output" class="os-status" role="status"></div>
             </div>
-        </div>
+        </section>
 
-        <!-- 7. PUBLIC SYSTEM STATUS WINDOW -->
-        <div id="win-status" class="cyber-panel draggable-window hidden" style="top: 120px; left: 760px; width: 360px; height: 300px;">
-            <div class="window-header">
-                <span>>_ SYSTEM // STATUS</span>
-                <div class="win-controls">
-                    <button class="win-btn win-btn-min" title="<?= tt('Minimize', 'Riduci') ?>">_</button>
-                    <button class="win-btn win-btn-max" title="<?= tt('Maximize', 'Ingrandisci') ?>">□</button>
-                    <button class="win-btn win-btn-close" title="<?= tt('Close', 'Chiudi') ?>">X</button>
-                </div>
+        <?php osWindow('win-status', 'top: 50px; left: 70px; width: 380px; height: 340px;'); ?>
+            <div class="window-content-inner">
+                <div id="status-body"><span class="term-muted"><?= tt('Asking the server…', 'Chiedo al server…') ?></span></div>
             </div>
-            <div class="window-content-inner" style="padding: 10px; overflow-y: auto;">
-                <div id="status-body"><span class="term-muted"><?= tt('Polling node...', 'Interrogo il nodo...') ?></span></div>
-            </div>
-        </div>
+        </section>
 
-        <!-- 8. GUESTBOOK / GRAFFITI WALL WINDOW -->
-        <div id="win-guestbook" class="cyber-panel draggable-window hidden" style="top: 160px; left: 280px; width: 520px; height: 380px;">
-            <div class="window-header">
-                <span>>_ GRAFFITI_WALL // GUESTBOOK</span>
-                <div class="win-controls">
-                    <button class="win-btn win-btn-min" title="<?= tt('Minimize', 'Riduci') ?>">_</button>
-                    <button class="win-btn win-btn-max" title="<?= tt('Maximize', 'Ingrandisci') ?>">□</button>
-                    <button class="win-btn win-btn-close" title="<?= tt('Close', 'Chiudi') ?>">X</button>
+        <?php osWindow('win-guestbook', 'top: 70px; left: 90px; width: 540px; height: 420px;'); ?>
+            <div class="window-content-inner">
+                <div id="guestbook-ticker" aria-hidden="true"></div>
+                <div id="guestbook-list"></div>
+                <div class="os-row">
+                    <input type="text" id="guestbook-input" maxlength="200" placeholder="<?= tt('Your signature, at most 200 characters', 'La tua firma, al massimo 200 caratteri') ?>" aria-label="<?= tt('Your signature', 'La tua firma') ?>" autocomplete="off">
+                    <button type="button" id="guestbook-sign-btn" class="btn"><?= tt('Sign', 'Firma') ?></button>
                 </div>
+                <div id="guestbook-status" class="os-status" role="status"></div>
             </div>
-            <div class="window-content-inner" style="padding: 8px; display: flex; flex-direction: column; gap: 6px; height: calc(100% - 30px); box-sizing: border-box;">
-                <div id="guestbook-ticker" style="overflow: hidden; white-space: nowrap; border: 1px solid var(--border-color); padding: 3px 0; font-size: 0.78rem; color: var(--accent-color, #00f3ff); min-height: 1.2em;"></div>
-                <div id="guestbook-list" style="flex: 1; overflow-y: auto; padding-right: 4px;"></div>
-                <div class="terminal-input-line clean-input-line">
-                    <span class="prompt-symbol">TAG:$</span>
-                    <input type="text" id="guestbook-input" class="terminal-input" maxlength="200" placeholder="<?= tt('Leave your mark (max 200 chars)...', 'Lascia il tuo segno (max 200 caratteri)...') ?>" autocomplete="off">
-                    <button id="guestbook-sign-btn" class="nav-btn" style="padding: 2px 10px;"><?= tt('SIGN', 'FIRMA') ?></button>
-                </div>
-                <div id="guestbook-status" style="font-size: 0.75rem; min-height: 1em;"></div>
-            </div>
-        </div>
-        <?php if ($isLoggedIn): ?>
-        <!-- 9. PRIVATE MESSAGES (registered users only) -->
-        <div id="win-dm" class="cyber-panel draggable-window hidden" style="top: 130px; left: 340px; width: 660px; height: 440px;">
-            <div class="window-header">
-                <span>>_ PRIVATE_MSG // DIRECT</span>
-                <div class="win-controls">
-                    <button class="win-btn win-btn-min" title="<?= tt('Minimize', 'Riduci') ?>">_</button>
-                    <button class="win-btn win-btn-max" title="<?= tt('Maximize', 'Ingrandisci') ?>">□</button>
-                    <button class="win-btn win-btn-close" title="<?= tt('Close', 'Chiudi') ?>">X</button>
-                </div>
-            </div>
+        </section>
+
+        <?php if ($isLoggedIn): osWindow('win-dm', 'top: 40px; left: 60px; width: 660px; height: 460px;'); ?>
             <div class="window-content-inner dm-layout">
                 <aside class="dm-side">
-                    <input type="text" id="dm-search" class="dm-input" placeholder="<?= tt('Find a user...', 'Cerca un utente...') ?>" autocomplete="off" maxlength="32">
+                    <input type="text" id="dm-search" class="dm-input" placeholder="<?= tt('Find a user...', 'Cerca un utente...') ?>" aria-label="<?= tt('Find a user', 'Cerca un utente') ?>" autocomplete="off" maxlength="32">
                     <div id="dm-search-results" class="dm-results"></div>
                     <div id="dm-convs" class="dm-convs"></div>
                 </aside>
                 <section class="dm-main">
                     <div class="dm-head">
-                        <button id="dm-back" class="nav-btn dm-back" title="<?= tt('Back', 'Indietro') ?>">&lt;</button>
+                        <button type="button" id="dm-back" class="btn quiet dm-back"><?= tt('All', 'Tutte') ?></button>
                         <span id="dm-with" class="term-muted"><?= tt('Select a conversation', 'Scegli una conversazione') ?></span>
-                        <button id="dm-block" class="nav-btn dm-block hidden"><?= tt('BLOCK', 'BLOCCA') ?></button>
+                        <button type="button" id="dm-block" class="btn quiet dm-block hidden"><?= tt('Block', 'Blocca') ?></button>
                     </div>
                     <div id="dm-thread" class="dm-thread"></div>
-                    <div id="dm-note" class="dm-note"></div>
+                    <div id="dm-note" class="dm-note" role="status"></div>
                     <form id="dm-form" class="dm-form hidden">
-                        <textarea id="dm-text" class="dm-input" rows="2" maxlength="1000" placeholder="<?= tt('Write a message (Enter to send, Shift+Enter for a new line)', 'Scrivi un messaggio (Invio per inviare, Maiusc+Invio per andare a capo)') ?>"></textarea>
-                        <button type="submit" class="nav-btn"><?= tt('SEND', 'INVIA') ?></button>
+                        <textarea id="dm-text" class="dm-input" rows="2" maxlength="1000" aria-label="<?= tt('Message', 'Messaggio') ?>" placeholder="<?= tt('Write a message', 'Scrivi un messaggio') ?>"></textarea>
+                        <button type="submit" class="btn"><?= tt('Send', 'Invia') ?></button>
                     </form>
                 </section>
             </div>
-        </div>
+        </section>
         <?php endif; ?>
-    </main>
 
-    <!-- CONSOLIDATED APPLICATION TASKBAR & FOOTER -->
-    <div class="cyber-taskbar" id="cyber-taskbar">
-        <div class="taskbar-apps">
-            <button class="taskbar-btn active" id="tb-win-terminal">>_ TERMINAL</button>
-            <button class="taskbar-btn active" id="tb-win-chatfeed">>_ CHAT_FEED</button>
-            <button class="taskbar-btn active" id="tb-win-msgbox">>_ UPLINK</button>
-            <button class="taskbar-btn" id="tb-win-vault">>_ VAULT</button>
-            <button class="taskbar-btn" id="tb-win-status">>_ STATUS</button>
-            <button class="taskbar-btn" id="tb-win-guestbook">>_ WALL</button>
-            <?php if ($isLoggedIn): ?>
-                <button class="taskbar-btn" id="tb-win-dm">>_ DM</button>
-            <?php endif; ?>
-            <?php if ($canReadBooks): ?>
-                <a href="pages/reader.php" class="taskbar-btn" style="text-decoration: none; border-color: #00f3ff; color: #00f3ff; display: inline-flex; align-items: center;">>_ <?= tt('READER', 'LETTORE') ?></a>
-            <?php endif; ?>
-        </div>
-        <div class="taskbar-info">
-            <span class="term-muted"><?= tt('BUILD', 'VERSIONE') ?> // <?php echo APP_VERSION; ?>-<?php echo BUILD_HASH; ?> (<?php echo BUILD_DATE; ?>)</span>
-            <a href="pages/credits.php" class="credits-link">ciao zuffi</a>
-        </div>
-    </div>
+        <?php osWindow('win-look', 'top: 30px; left: 50px; width: 400px; height: 440px;'); ?>
+            <div class="window-content-inner">
+                <label class="os-opt"><span><?= tt('Matrix background', 'Sfondo Matrix') ?></span><input type="checkbox" id="matrix-toggle"></label>
+                <label class="os-opt"><span><?= tt('Speed of the background', 'Velocità dello sfondo') ?></span><input type="range" id="matrix-speed-slider" min="10" max="70" value="45"></label>
+                <label class="os-opt"><span><?= tt('Colours of the terminal', 'Colori del terminale') ?></span><select id="rice-selector"><?php echo systemThemeOptions(savedAccountTheme()); ?></select></label>
+                <label class="os-opt"><span><?= tt('See-through terminal', 'Terminale trasparente') ?></span><input type="checkbox" id="glass-toggle"></label>
+                <label class="os-opt"><span><?= tt('Old monitor lines', 'Righe da vecchio monitor') ?></span><input type="checkbox" id="scanline-toggle"></label>
+                <label class="os-opt"><span><?= tt('1999 mode', 'Modalità 1999') ?></span><input type="checkbox" id="retro-toggle"></label>
+            </div>
+        </section>
+    </main>
 </body>
 </html>

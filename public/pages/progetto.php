@@ -23,8 +23,8 @@ require_once __DIR__ . '/../includes/scrivania.php';
         <p class="lead">Un sito e il server che lo fa girare, costruiti da zero in un portatile senza schermo. È nato per gioco
         tra amici ed è diventato il posto dove ho imparato come funziona davvero un servizio web: dal codice alla rete di casa.</p>
 
-        <figure><img src="../assets/og/desktop.jpg" alt="Il desktop di vector-box nel browser" width="1200" height="630" fetchpriority="high">
-            <figcaption>Il desktop, una delle sezioni del sito: finestre, terminale e chat, nel browser.</figcaption></figure>
+        <figure><img src="../assets/og/desktop.jpg" alt="Il sistema operativo di vector-box nel browser" width="1200" height="630" fetchpriority="high">
+            <figcaption>Il sistema operativo, una delle sezioni del sito: finestre, terminale e chat, nel browser.</figcaption></figure>
 
         <nav class="toc" aria-label="Indice">
             <a href="#cosa">Cos'è</a><a href="#come">Come funziona</a><a href="#parti">Le parti</a><a href="#sicurezza">Sicurezza</a>
@@ -33,8 +33,8 @@ require_once __DIR__ . '/../includes/scrivania.php';
 
         <h2 id="cosa">Cos'è</h2>
         <p>vector-box si apre con un menu: da lì si va ai giochi, agli appunti di classe, a una copia di Wikipedia, al proprio account,
-        alle novità e a questa pagina. Una delle sezioni è un "desktop cyberpunk" che sembra un sistema operativo, con finestre da
-        trascinare, un terminale con i suoi comandi e una barra delle applicazioni. Dentro ci sono una chat con stanze e messaggi
+        alle novità e a questa pagina. Una delle sezioni è un piccolo sistema operativo, con le sue app, finestre da
+        trascinare e un terminale con i suoi comandi. Dentro ci sono una chat con stanze e messaggi
         privati, una biblioteca di libri da leggere online per gli amici, gli appunti condivisi di una classe di scuola e 50 giochi: 26 da fare con gli amici, ognuno con il suo telefono (Chi è la spia?, Lupus, Cucù, il poker, la gara su Wikipedia…), e 24 da soli,
         dal Solitario al Campo minato. Lo usa ogni giorno un gruppo di amici.</p>
 
@@ -69,8 +69,8 @@ require_once __DIR__ . '/../includes/scrivania.php';
             con la vera classifica delle mani (le cinque carte migliori su sette, piatti divisi), e 24 da soli: Solitario, Campo
             minato, 2048, Sudoku, Memory, Tris (con un computer imbattibile), Snake, Tetris, Parola, il Gioco della vita di Conway, la Difesa del server (un tower defense),
             Il Dungeon del Server (un roguelike) e altri. I giochi piccoli hanno uno stile comune, con l'arancione come colore principale. Quasi tutti i giochi da soli sono pagine che non hanno bisogno del server; le regole dei più recenti sono provate dai test senza aprire un browser.</li>
-            <li><strong>Pensato prima per il telefono:</strong> su schermo piccolo il desktop diventa un'app alla volta con una barra di
-            schede; i giochi si installano come app e il Solitario funziona anche offline.</li>
+            <li><strong>Pensato prima per il telefono:</strong> su schermo piccolo il sistema operativo diventa un elenco di app che si aprono a tutto
+            schermo; i giochi si installano come app e il Solitario funziona anche offline.</li>
             <li><strong>Messaggi privati</strong> con blocco degli utenti, e i messaggi vecchi che si caricano da soli scorrendo.</li>
             <li><strong>Biblioteca</strong> con lettore EPUB e PDF, copertine, segnalibri, avanzamento salvato e, a scelta, la pagina
             che gira "come un libro". I file MOBI, AZW3, FB2 e LIT si caricano lo stesso: vengono controllati e convertiti in EPUB con Calibre.</li>

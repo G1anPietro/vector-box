@@ -1,8 +1,8 @@
 // public/js/arg.js
 (function () {
     const PUZZLE_KEYS = {
-        "VECTOR-2026": () => '>> ' + VBLang.t('arg_ok') + '\n\nACCESS_GRANT: NULL_SECTOR_LOG_01\n"' + VBLang.t('arg_log1') + '"',
-        "ZUFFI-HEX": () => '>> ' + VBLang.t('arg_ok') + '\n\nACCESS_GRANT: RICE_OVERRIDE\n' + VBLang.t('arg_log2')
+        "VECTOR-2026": () => VBLang.t('arg_ok') + '\n\nACCESS_GRANT: NULL_SECTOR_LOG_01\n"' + VBLang.t('arg_log1') + '"',
+        "ZUFFI-HEX": () => VBLang.t('arg_ok') + '\n\nACCESS_GRANT: RICE_OVERRIDE\n' + VBLang.t('arg_log2')
     };
 
     function handleVaultSubmit() {
@@ -14,7 +14,7 @@
         const enteredKey = keyInput.value.trim().toUpperCase();
 
         if (!enteredKey) {
-            vaultOutput.innerHTML = `<span style="color: var(--text-muted);">>_ ${VBLang.t('arg_enter')}</span>`;
+            vaultOutput.innerHTML = `<span style="color: var(--text-muted);">${VBLang.t('arg_enter')}</span>`;
             return;
         }
 
@@ -24,8 +24,8 @@
         } else {
             // typed text goes in as text, never as HTML
             const denied = document.createElement('span');
-            denied.style.cssText = 'color: #ff3333; font-weight: bold;';
-            denied.textContent = `>> ${VBLang.t('arg_denied')} '${enteredKey}'`;
+            denied.style.cssText = 'color: var(--no, #ff3333); font-weight: bold;';
+            denied.textContent = `${VBLang.t('arg_denied')}: ${enteredKey}`;
             vaultOutput.replaceChildren(denied);
         }
     }

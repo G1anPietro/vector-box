@@ -208,6 +208,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Update Ghost Text View
     const updateGhostText = () => {
+        if (ghostText) ghostText.style.left = guestCmdInput.offsetLeft + 'px';   // on the typed text, not on the prompt
         const val = guestCmdInput.value;
         if (!val || !ghostText) {
             if (ghostText) ghostText.textContent = '';

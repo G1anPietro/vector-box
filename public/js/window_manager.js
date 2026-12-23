@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const saveWindowState = (winEl) => {
         const id = winEl.id;
         if (!id) return;
-        const isHidden = winEl.classList.contains('hidden') || winEl.style.display === 'none';
+        const isHidden = winEl.classList.contains('hidden');
         const isMaximized = winEl.classList.contains('maximized');
         
         const state = {
@@ -44,49 +44,52 @@ document.addEventListener("DOMContentLoaded", () => {
         writeSavedWindowState(id, state);
     };
 
+    // desktop.php on a phone (the same width as in css/os.css): the list of the apps is the first screen, one app at a time covers it, and "back" returns to the list
+    const isPhone = window.matchMedia('(max-width: 768px)');
+    const mark = (winId, open) => {
+        const btn = document.getElementById('tb-' + winId);
+        if (!btn) return;
+        btn.classList.toggle('active', open);
+        btn.setAttribute('aria-pressed', String(open));
+    };
+
     window.bringToFront = (winEl) => {
         if (!winEl) return;
         topZIndex++;
         winEl.style.zIndex = topZIndex;
         winEl.classList.remove('hidden');
         winEl.style.display = 'flex';
-
-        const tbBtn = document.getElementById('tb-' + winEl.id);
-        if (tbBtn) tbBtn.classList.add('active');
+        document.querySelectorAll('.m-active').forEach((w) => w.classList.remove('m-active'));
+        winEl.classList.add('m-active');
+        mark(winEl.id, true);
+        if (isPhone.matches && !document.body.classList.contains('m-open')) {
+            document.body.classList.add('m-open');
+            history.pushState({ app: winEl.id }, '');
+            winEl.querySelector('.win-btn-back')?.focus();
+        }
 
         saveWindowState(winEl);
     };
 
-    window.openWindow = (winId) => {
-        const win = document.getElementById(winId);
-        if (win) {
-            window.bringToFront(win);
-        }
-    };
+    window.addEventListener('popstate', () => {
+        if (!document.body.classList.contains('m-open')) return;
+        document.body.classList.remove('m-open');
+        const win = document.querySelector('.m-active');
+        if (!win) return;
+        window.closeWindow(win.id);   // closed, not only covered: the messages of a window nobody sees must not become "read"
+        document.getElementById('tb-' + win.id)?.focus();
+    });
+
+    window.openWindow = (winId) => window.bringToFront(document.getElementById(winId));
 
     window.closeWindow = (winId) => {
         const win = document.getElementById(winId);
-        const tbBtn = document.getElementById('tb-' + winId);
         if (win) {
             win.classList.add('hidden');
             win.style.display = 'none';
             saveWindowState(win);
         }
-        if (tbBtn) tbBtn.classList.remove('active');
-    };
-
-    window.toggleMinimize = (winId) => {
-        const win = document.getElementById(winId);
-        const tbBtn = document.getElementById('tb-' + winId);
-        if (win) {
-            if (win.style.display === 'none' || win.classList.contains('hidden')) {
-                window.openWindow(winId);
-            } else {
-                win.style.display = 'none';
-                if (tbBtn) tbBtn.classList.remove('active');
-                saveWindowState(win);
-            }
-        }
+        mark(winId, false);
     };
 
     window.toggleMaximize = (winId) => {
@@ -94,48 +97,22 @@ document.addEventListener("DOMContentLoaded", () => {
         if (win) {
             win.classList.toggle('maximized');
             window.bringToFront(win);
-            saveWindowState(win);
         }
     };
 
+    // The list of the apps: opens a window, brings up one that is behind another, closes the one in front
     window.toggleTaskbarWindow = (winId) => {
         const win = document.getElementById(winId);
-        if (win) {
-            if (win.classList.contains('hidden') || win.style.display === 'none') {
-                window.openWindow(winId);
-            } else {
-                window.toggleMinimize(winId);
-            }
-        }
+        if (!win) return;
+        const front = !win.classList.contains('hidden') && [...document.querySelectorAll('.draggable-window:not(.hidden)')].every((w) => (+w.style.zIndex || 0) <= (+win.style.zIndex || 0));
+        if (front && !isPhone.matches) window.closeWindow(winId); else window.openWindow(winId);
     };
 
-    document.querySelectorAll('.win-btn-min').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            const win = e.target.closest('.draggable-window');
-            if (win) window.toggleMinimize(win.id);
-        });
-    });
-
-    document.querySelectorAll('.win-btn-max').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            const win = e.target.closest('.draggable-window');
-            if (win) window.toggleMaximize(win.id);
-        });
-    });
-
-    document.querySelectorAll('.win-btn-close').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            const win = e.target.closest('.draggable-window');
-            if (win) window.closeWindow(win.id);
-        });
-    });
-
-    document.querySelectorAll('.taskbar-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const winId = btn.id.replace('tb-', '');
-            window.toggleTaskbarWindow(winId);
-        });
-    });
+    const onEach = (selector, action) => document.querySelectorAll(selector).forEach((btn) => btn.addEventListener('click', () => action(btn.closest('.draggable-window')?.id || btn.id.replace('tb-', ''))));
+    onEach('.win-btn-back', () => history.back());
+    onEach('.win-btn-max', window.toggleMaximize);
+    onEach('.win-btn-close', window.closeWindow);
+    onEach('.taskbar-btn', window.toggleTaskbarWindow);
 
     // opts.simple: a window of an ordinary page (the mail writing window), not a desktop one. It keeps its CSS position, only moves and
     // resizes, remembers just left/top/width/height (never "open"/"maximized"), and does nothing on phones where CSS makes it full screen.
@@ -158,14 +135,15 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!simple) winEl.style.position = 'absolute';
 
         const header = winEl.querySelector(opts.header || '.window-header') || winEl.firstElementChild;
-        // The title bar never ends under the top bar, under the taskbar or outside the screen: from there the window could not be moved nor closed
+        // The title bar never ends outside the area of the windows: from there the window could not be moved nor closed
         const keepReachable = () => {
             const left = parseInt(winEl.style.left, 10), top = parseInt(winEl.style.top, 10);
             if (phone() || isNaN(left) || isNaN(top)) return;
-            const height = (sel) => simple ? 0 : document.querySelector(sel)?.offsetHeight || 0;
+            const area = simple ? null : winEl.parentElement, w = area ? area.clientWidth : innerWidth, h = area ? area.clientHeight : innerHeight;
+            if (!w || !h) return;
             const width = parseInt(winEl.style.width, 10) || winEl.offsetWidth || 280;
-            winEl.style.left = Math.max(120 - width, Math.min(left, innerWidth - 80)) + 'px';
-            winEl.style.top = Math.max(height('.cyber-header'), Math.min(top, innerHeight - height('.cyber-taskbar') - 40)) + 'px';
+            winEl.style.left = Math.max(120 - width, Math.min(left, w - 80)) + 'px';
+            winEl.style.top = Math.max(0, Math.min(top, h - 40)) + 'px';
         };
 
         const savedState = readSavedWindowState(id);
@@ -194,13 +172,11 @@ document.addEventListener("DOMContentLoaded", () => {
             if (savedState.isOpen === false) {
                 winEl.classList.add('hidden');
                 winEl.style.display = 'none';
-                const tbBtn = document.getElementById('tb-' + id);
-                if (tbBtn) tbBtn.classList.remove('active');
+                mark(id, false);
             } else if (savedState.isOpen === true) {
                 winEl.classList.remove('hidden');
                 winEl.style.display = 'flex';
-                const tbBtn = document.getElementById('tb-' + id);
-                if (tbBtn) tbBtn.classList.add('active');
+                mark(id, true);
             }
         }
 

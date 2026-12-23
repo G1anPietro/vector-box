@@ -86,7 +86,9 @@ test('the desktop moved to /desktop.php with its windows and a HOME link back to
     const d = await new Client(site).get('/desktop.php?lang=en');
     assert.equal(d.status, 200);
     assert.ok(d.text.includes('id="win-terminal"') && d.text.includes('id="win-chatfeed"') && !d.text.includes('id="win-poker"'), 'poker is a page of the games shelf, not a window');
-    assert.match(d.text, /<a href="index\.php" class="menu-item">\/\/ HOME<\/a>/);
+    assert.match(d.text, /<a class="brand" href="index\.php">/);
+    const tiles = [...d.text.matchAll(/id="tb-(win-[a-z]+)"/g)].map((m) => m[1]);
+    assert.ok(tiles.length === 7 && tiles.every((id) => d.text.includes(`<section id="${id}"`)), 'every app of the list has its window: ' + tiles);
     assert.match(d.text, /og:url" content="[^"]*\/desktop\.php"/);
     const nope = await fetch(site.base + '/nonexistent');
     assert.equal(nope.status, 404);

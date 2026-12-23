@@ -1,0 +1,136 @@
+/* css/os.css — desktop.php, the small operating system. Colours, bar and buttons come from css/scrivania.css; the old stack (base, layout, components, widgets) comes before this
+ * file and is shared with the hacking games: here its variables become the site's inside the windows. Only the terminal keeps the theme chosen by the visitor (js/theme.js).
+ * Up to 768px (the same number as in js/window_manager.js): the list of the apps is the page, an open app covers it. */
+
+html, body.home { height: auto; overflow: visible; }
+html { background: var(--night); }
+body.home { background: none; color: var(--ink); font-family: "Onest", system-ui, sans-serif; }
+body.home :focus-visible { outline: 3px solid var(--ink) !important; }
+
+/* ---------- the list of the apps ---------- */
+.launcher { position: relative; z-index: 2; background: var(--win); }
+.launcher h1 { font-size: 18px; letter-spacing: 0; }
+.launcher :is(.taskbar-btn, .os-link) {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 5px 8px; border: 0; border-radius: 10px; background: none;
+    color: var(--ink); font: 600 16px/1.2 "Onest", system-ui, sans-serif; text-align: left; text-decoration: none;
+}
+.launcher :is(.taskbar-btn, .os-link):hover { background: var(--bar); }
+.launcher .di { flex: none; width: 36px; height: 36px; padding: 7px; border-radius: 10px; background: var(--pick); color: var(--link); }
+.launcher .active .di { background: var(--link); color: var(--win); }   /* full: its window is open */
+.launcher small { display: none; font-size: 14px; font-weight: 400; color: var(--ink-2); margin-top: 3px; }
+.os-foot { color: var(--ink-2); font-size: 13px; line-height: 1.5; }
+
+/* ---------- windows ---------- */
+.desktop-viewport { width: auto; height: auto; padding: 0; }
+body.home .cyber-panel { background: var(--win); border: 1px solid var(--night); border-radius: var(--r); box-shadow: 0 10px 0 -4px rgba(36, 16, 48, 0.35); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.window-header { min-height: 40px; padding: 0 0 0 16px; border: 0; background: var(--bar); color: var(--ink); font-size: 15px; letter-spacing: 0; }
+.win-controls { gap: 0; }
+.win-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 40px; border: 0; background: none; }
+.win-btn:hover { background: var(--pick); }
+.win-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.win-btn.win-btn-back { display: none; }
+.draggable-window.maximized { inset: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0 !important; }
+
+:is(.window-content-inner, .chat-tab-bar) { --accent-color: var(--link); --text-muted: var(--ink-2); --border-color: var(--line); --prompt-color: var(--ink-2); --ok: var(--good); --no: var(--bad); }
+.window-content-inner { min-height: 0; gap: 12px; padding: 14px 16px 16px; font-size: 16px; line-height: 1.45; overflow-y: auto; }
+.window-content-inner .btn { min-height: 44px; }
+body.home .window-content-inner :is(input[type="text"], textarea, select) {
+    min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--field) !important; border-radius: 9px;
+    background: var(--card) !important; color: var(--ink) !important; font: inherit;
+}
+body.home .window-content-inner ::placeholder { color: var(--ink-2) !important; opacity: 1 !important; }
+.window-content-inner > textarea { flex: 1; resize: none; }
+.window-content-inner .term-muted { font-size: inherit; }
+.os-row { display: flex; gap: 8px; }
+.os-row input { flex: 1; }
+.os-status:empty { display: none; }
+.os-opt { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; border-bottom: 1px solid var(--line); }
+.os-opt:last-child { border: 0; }
+.os-opt input[type="checkbox"] { flex: none; width: 24px; height: 24px; }
+.os-opt :is(select, input[type="range"]) { width: 52%; }
+
+/* the terminal: the visitor's theme, see-through if they like */
+#win-terminal { background: none; }
+body.home:not(.no-glass) #win-terminal { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+#guest-term-box { background: var(--bg-color); padding: 14px 16px; line-height: 1.45; }
+body.home:not(.no-glass) #guest-term-box { background: color-mix(in srgb, var(--bg-color) 86%, transparent); }
+body.home .terminal-box .terminal-input { padding: 6px 0; border: 0 !important; background: transparent !important; color: #fff !important; }
+body.home .terminal-input:focus-visible { outline: 0 !important; box-shadow: none; }   /* the caret is enough: it is the only field of the window */
+.terminal-box .clean-input-line:focus-within { box-shadow: 0 1px 0 var(--accent-color); }
+#guest-ghost-text { font-size: 0.9rem; }
+
+/* the lines of an old monitor (css/components.css draws them for a black screen) */
+body.home.scanlines-active::after { opacity: 0.3; }
+html.night body.home.scanlines-active::after { opacity: 0.7; }
+
+/* chat */
+.chat-tab-bar { flex-wrap: wrap; gap: 4px; padding: 8px 12px 0; background: none; border: 0; flex-shrink: 0; }
+.chat-tab { min-height: 38px; padding: 4px 12px; border: 0; border-radius: 9px; font: 600 15px "Onest", system-ui, sans-serif; }
+.chat-tab:hover { background: var(--bar); }
+.chat-tab.active { border: 0; background: var(--pick); }
+.unread-badge { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--red); color: #fff; font-size: 13px; text-align: center; }
+#feed-term-box { overflow: hidden; }
+#uplink-chat-log { color: inherit; }
+.chat-msg-body { color: inherit; }
+.chat-del-btn { margin-right: 5px; color: var(--bad); }
+.chat-msg-prefix .chat-del-btn { margin: 0; }
+.chat-report-btn { color: var(--ink-2); opacity: 1; }
+
+/* wall */
+#guestbook-ticker { flex: none; overflow: hidden; padding: 5px 0; border-radius: 9px; background: var(--tint); color: var(--ink-2); font-size: 15px; white-space: nowrap; }
+#guestbook-ticker:empty { display: none; }
+#guestbook-list { flex: 1; min-height: 80px; overflow-y: auto; }
+
+#vault-output .os-status, #vault-output { overflow-wrap: anywhere; }
+
+/* private messages */
+.dm-layout { height: auto; overflow: hidden; }
+.dm-results, .dm-convs { border-color: var(--line); border-style: solid; }
+.dm-convs { border-width: 1px 0 0; }
+.dm-item { padding: 9px 6px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.dm-item:hover, .dm-item.active { background: var(--pick); }
+.dm-item .dm-preview, .dm-msg .dm-time, .dm-top { opacity: 1; color: var(--ink-2); }
+.dm-item .dm-unread { background: var(--red); color: #fff; }
+.dm-msg { border-radius: 11px; border-color: transparent; font-size: 16px; }
+.dm-msg.mine { background: var(--pick); }
+.dm-msg.theirs { background: var(--tint); }
+.dm-note { color: var(--bad); }
+.dm-note:empty { display: none; }
+.dm-main .btn.quiet { min-height: 38px; padding: 4px 14px; font-size: 15px; }
+
+@media (min-width: 769px) {
+    body.home { display: grid; grid-template: auto auto minmax(0, 1fr) / 236px minmax(0, 1fr); height: 100vh; height: 100dvh; overflow: hidden; }
+    .deskbar, .r99-strip { grid-column: 1 / -1; }
+    .launcher { grid-area: 3 / 1; display: flex; flex-direction: column; gap: 2px; padding: 16px 10px 10px; border-right: 1px solid var(--night); overflow-y: auto; }
+    .launcher h1 { padding: 0 8px 8px; }
+    .os-foot { margin-top: auto; padding: 12px 8px 0; }
+    .desktop-viewport { grid-area: 3 / 2; z-index: 1; }
+}
+@media (max-width: 768px) {
+    .launcher { width: calc(100% - 24px); margin: 16px auto 28px; padding: 16px 12px; border: 1px solid var(--night); border-radius: var(--r); box-shadow: 0 10px 0 -4px rgba(36, 16, 48, 0.35); }
+    .launcher h1 { font-size: 24px; padding: 0 4px 10px; }
+    .launcher :is(.taskbar-btn, .os-link) { min-height: 62px; padding: 8px 4px; font-size: 17px; }
+    .launcher .di { width: 46px; height: 46px; padding: 10px; border-radius: 12px; }
+    .launcher .active .di { background: var(--pick); color: var(--link); }
+    .launcher small { display: block; }
+    .os-foot { padding: 14px 4px 0; }
+    .desktop-viewport { position: static; display: block; }
+    .draggable-window { display: none !important; }
+    body.m-open { overflow: hidden; }
+    body.m-open :is(.deskbar, .launcher, .r99-strip) { visibility: hidden; }
+    body.m-open .draggable-window.m-active {
+        display: flex !important; position: fixed !important; inset: 0 !important; z-index: 60 !important; width: auto !important; height: 100vh !important; height: 100dvh !important; max-height: none;
+        padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); border: 0; border-radius: 0; background: var(--bar);
+    }
+    .draggable-window > :last-of-type { border-radius: 0; }
+    .window-header { min-height: 52px; padding: 0 16px 0 4px; font-size: 18px; justify-content: flex-start; gap: 4px; cursor: default !important; }
+    .win-btn { width: 48px; height: 52px; }
+    .win-btn svg { width: 24px; height: 24px; }
+    .win-btn.win-btn-back { display: inline-flex; }
+    .win-controls, .resize-handle { display: none; }
+    .chat-tab-bar, .window-content-inner { background: var(--win); }
+    #guest-term-box { background: var(--bg-color) !important; }
+    .window-content-inner > textarea { flex: 0 1 220px; }
+    .terminal-box .terminal-input { font-size: 16px; }   /* 16px: iOS does not zoom into the field */
+    #guest-ghost-text { font-size: 16px; }
+}

@@ -29,18 +29,18 @@ document.addEventListener("DOMContentLoaded", () => {
             const data = await res.json();
 
             if (data.success) {
-                setStatus(VBLang.t('up_done'), 'var(--accent-color)');
+                setStatus(VBLang.t('up_done'), 'var(--ok, #33ff77)');
                 publicMsgInput.value = '';
                 // Keeping focus on the textarea prevents the keyboard from collapsing
                 publicMsgInput.focus();
             } else {
-                setStatus(`// ${VBLang.t('error')}: ${data.error || VBLang.t('failed')}`, '#ff3333');
+                setStatus(data.error || VBLang.t('failed'), 'var(--no, #ff3333)');
             }
         } catch (err) {
-            setStatus(VBLang.t('up_fail'), '#ff3333');
+            setStatus(VBLang.t('up_fail'), 'var(--no, #ff3333)');
         } finally {
             setTimeout(() => {
-                publicSendBtn.textContent = '>_ ' + VBLang.t('up_btn');
+                publicSendBtn.textContent = VBLang.t('up_btn');
                 publicSendBtn.disabled = false;
             }, 1500);
         }

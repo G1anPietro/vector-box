@@ -51,8 +51,8 @@ $CARDS = [
     [
         'look' => 'os', 'href' => 'desktop.php',
         'name' => ['it' => 'Sistema operativo', 'en' => 'Operating system'],
-        'line' => ['it' => 'Il desktop cyberpunk: terminale, chat e finestre da spostare.',
-                   'en' => 'The cyberpunk desktop: terminal, chat and windows you can move.'],
+        'line' => ['it' => 'Un piccolo sistema operativo: terminale, chat e finestre da spostare.',
+                   'en' => 'A small operating system: terminal, chat and windows you can move.'],
     ],
     [
         'look' => 'account', 'href' => $isLoggedIn ? 'pages/account.php' : 'pages/login.php',
@@ -141,7 +141,7 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — appunti di classe, giochi, s
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#fffaf3">
     <title><?= htmlspecialchars($title) ?></title>
-    <?= socialMeta('Talvera (vector-box)', tt('Talvera (vector-box): shared class notes, games to play alone or in a group, small tools, an offline Wikipedia and a cyberpunk desktop, free in your browser.', 'Talvera (vector-box): appunti di classe condivisi, giochi da soli o in gruppo, piccoli strumenti, Wikipedia offline e un desktop cyberpunk, gratis nel browser.'), '/', '/assets/og/vector-box.png', ['@type' => 'WebSite', 'name' => 'Talvera', 'alternateName' => ['vector-box', 'talvera.site'], 'url' => siteUrl() . '/', 'inLanguage' => $lang]) ?>
+    <?= socialMeta('Talvera (vector-box)', tt('Talvera (vector-box): shared class notes, games to play alone or in a group, small tools, an offline Wikipedia and a small operating system with a chat, free in your browser.', 'Talvera (vector-box): appunti di classe condivisi, giochi da soli o in gruppo, piccoli strumenti, Wikipedia offline e un piccolo sistema operativo con la chat, gratis nel browser.'), '/', '/assets/og/vector-box.png', ['@type' => 'WebSite', 'name' => 'Talvera', 'alternateName' => ['vector-box', 'talvera.site'], 'url' => siteUrl() . '/', 'inLanguage' => $lang]) ?>
     <link rel="icon" href="assets/solitario/icon.svg?v=1" type="image/svg+xml">
     <?= deskHead('') ?>
     <link rel="stylesheet" href="css/giochi.css?v=<?= filemtime(__DIR__ . '/css/giochi.css') ?>">
