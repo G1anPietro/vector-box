@@ -10,7 +10,7 @@ function appuntiTop(string $current, string $username = ''): void {
     ?>
     <header class="top app-top">
         <?php if ($current === 'appunti'): ?>
-            <a class="home" href="../index.php">vector-box</a>
+            <a class="home" href="../index.php">Talvera</a>
         <?php else: ?>
             <a class="home back-link" href="appunti.php"><?= $e(tr(['en' => 'Notes', 'it' => 'Appunti'])) ?></a>
         <?php endif; ?>

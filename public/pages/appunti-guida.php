@@ -19,7 +19,7 @@ $login = 'login.php?next=appunti.php';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#14161b">
+    <meta name="theme-color" content="#fffaf3">
     <title><?= tr(['en' => 'Class notes — how it works', 'it' => 'Appunti di classe — come funziona']) ?></title>
     <?= socialMeta(tr(['en' => 'Class notes — Talvera · vector-box', 'it' => 'Appunti di classe — Talvera · vector-box']),
         tr(['en' => 'The notes of the whole class in one place: an AI puts them in order, prepares handouts, summaries and quizzes for every written test and reminds you of the dates.',
@@ -35,7 +35,7 @@ $login = 'login.php?next=appunti.php';
 <body>
     <?php if ($logged): appuntiTop('guida'); else: ?>
     <header class="top">
-        <a class="home" href="../index.php">vector-box</a>
+        <a class="home" href="../index.php">Talvera</a>
         <span class="top-right"><span id="vb-lang" class="app-lang"></span><a class="ghost-link" href="<?= $e($login) ?>"><?= tr(['en' => 'Sign in', 'it' => 'Accedi']) ?></a></span>
     </header>
     <?php endif; ?>
