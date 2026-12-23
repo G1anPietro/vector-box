@@ -106,6 +106,11 @@ test.describe('ads in the HTML: nothing from Google before consent', () => {
         assert.ok(!html.includes('vb-ads') && !html.includes('ad-slot') && !html.includes('data-vb-cookie'));
     });
 
+    test('the Android app sees no ads and no banner marker', async () => {
+        const html = await (await fetch(`${site.base}/pages/ads.php?lang=it`, { headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 16) TalveraApp/0.1.0' } })).text();
+        assert.ok(html.includes('</html>') && !html.includes('vb-ads') && !html.includes('ad-slot') && !html.includes('data-vb-cookie'));
+    });
+
     test('the privacy page explains the choice and offers the button; the games page carries the cookie link', async () => {
         const html = await (await fetch(`${site.base}/pages/privacy.php?lang=it`)).text();
         assert.match(html, /non carica nulla da Google/);

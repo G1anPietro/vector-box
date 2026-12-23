@@ -6,10 +6,12 @@
 // next to game buttons, and never ask people to look at or click them.
 require_once __DIR__ . '/../api/helpers.php';
 
-/** Ads are for everybody except the admin and the accounts the admin marked with /adsfree. */
+/** Ads are for everybody except the Android app, the admin and the accounts the admin marked with /adsfree. */
 function adsHiddenForViewer(): bool {
     static $hidden = null;
     if ($hidden !== null) return $hidden;
+    // the Android app: AdSense in an app's WebView is allowed only with Google's own SDK, which the app does not have
+    if (str_contains((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), ' TalveraApp/')) return $hidden = true;
     $hidden = false;
     try {
         initSession();   // read-only
