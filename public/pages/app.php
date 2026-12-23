@@ -12,6 +12,13 @@ if (isset($_GET['version'])) {   // the app asks if there is a newer one (its pa
     header('Cache-Control: no-store');
     exit(is_file($apk) ? $version : '');
 }
+if (isset($_GET['download']) && is_file($apk)) {   // through PHP: nginx does not know the type of an .apk, and a phone may not know how to open it
+    header('Content-Type: application/vnd.android.package-archive');
+    header('Content-Disposition: attachment; filename="talvera-' . $version . '.apk"');
+    header('Content-Length: ' . filesize($apk));
+    readfile($apk);
+    exit;
+}
 ?>
 <!DOCTYPE html>
 <html lang="<?= pageLang() ?>">
@@ -31,7 +38,7 @@ if (isset($_GET['version'])) {   // the app asks if there is a newer one (its pa
         <p><?= tt('A test version, before the Play Store. Almost all the games work without internet: the ones you play alone, and more than 20 group games on one phone that you pass around.',
             'Una versione di prova, prima del Play Store. Quasi tutti i giochi funzionano senza internet: quelli da solo, e più di 20 giochi di gruppo su un solo telefono da passarsi.') ?></p>
         <?php if (is_file($apk)): ?>
-        <p><a class="cta" href="../assets/app/talvera.apk?v=<?= filemtime($apk) ?>" download="talvera-<?= htmlspecialchars($version) ?>.apk"><?= tt('Download the app', 'Scarica l’app') ?></a></p>
+        <p><a class="cta" href="app.php?download"><?= tt('Download the app', 'Scarica l’app') ?></a></p>
         <p class="muted"><?= tt('Version', 'Versione') ?> <?= htmlspecialchars($version) ?>, <?= number_format(filesize($apk) / 1e6, 1, tt('.', ','), '') ?> MB. <?= tt('It needs Android 8 or later, 64-bit (almost every phone since 2017).', 'Serve Android 8 o più recente, a 64 bit (quasi tutti i telefoni dal 2017).') ?></p>
         <?php else: ?>
         <p class="muted"><?= tt('The app is not here yet: come back soon.', 'L’app non è ancora qui: torna fra poco.') ?></p>

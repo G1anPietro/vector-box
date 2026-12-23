@@ -14,7 +14,7 @@ test.after(() => site.stop());
 
 test('without the APK the page says so, with no broken link', { skip: HERE }, async () => {
     const html = await (await fetch(site.base + '/pages/app.php?lang=it')).text();
-    assert.ok(html.includes('L’app non è ancora qui') && !html.includes('talvera.apk?v='));
+    assert.ok(html.includes('L’app non è ancora qui') && !html.includes('?download'));
     assert.equal(await (await fetch(site.base + '/pages/app.php?version')).text(), '');
     assert.ok(!(await (await fetch(site.base + '/')).text()).includes('pages/app.php'), 'no link to a missing app');
 });
@@ -24,10 +24,10 @@ test('the page gives a real APK with its version, in both languages, and stays o
         const r = await fetch(`${site.base}/pages/app.php?lang=${lang}`), html = await r.text();
         assert.equal(r.status, 200);
         assert.match(r.headers.get('x-robots-tag'), /noindex/);
-        const [, href, name] = /href="\.\.(\/assets\/app\/talvera\.apk\?v=\d+)" download="([^"]+)"/.exec(html);
-        assert.ok(html.includes(word), lang);
-        assert.match(name, /^talvera-\d+\.\d+\.\d+\.apk$/);
-        const apk = Buffer.from(await (await fetch(site.base + href)).arrayBuffer());
+        assert.ok(html.includes(word) && html.includes('href="app.php?download"'), lang);
+        const d = await fetch(site.base + '/pages/app.php?download'), apk = Buffer.from(await d.arrayBuffer());
+        assert.equal(d.headers.get('content-type'), 'application/vnd.android.package-archive');
+        assert.match(d.headers.get('content-disposition'), /filename="talvera-\d+\.\d+\.\d+\.apk"$/);
         assert.equal(apk.subarray(0, 2).toString(), 'PK');
         assert.ok(apk.length > 1e6);
     }
