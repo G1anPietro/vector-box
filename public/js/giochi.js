@@ -1,4 +1,4 @@
-// js/giochi.js — pages/giochi.php. Start page: "I have a code", keep playing (favourites + recently opened), search in the A-Z list.
+// js/giochi.js — pages/giochi.php. Start page: keep playing (favourites + recently opened), search in the A-Z list.
 // The two shelves (?g=friends, ?g=solo): how many of you, only one phone, search, favourites, "pick for me".
 // Every game is already in the page without this script; what it remembers stays on this phone (localStorage).
 (() => {
@@ -70,27 +70,6 @@
     }));
     if ($('one')) $('one').addEventListener('click', () => { state.one = !state.one; $('one').setAttribute('aria-pressed', String(state.one)); apply(); });
 
-    // "I have a code": the server says which game the room is, and that page finds the phone already inside (same keys as js/spia/app.js).
-    if ($('code')) $('code').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const btn = $('code').querySelector('button'), msg = $('code-msg');
-        btn.disabled = true; msg.textContent = '';
-        try {
-            const r = await fetch('../api/spia.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'join', code: $('room').value }) });
-            const d = await r.json();
-            if (d.success) {
-                localStorage.setItem(d.game + '_token', JSON.stringify(d.token));
-                localStorage.setItem(d.game + '_mode', '"online"');
-                localStorage.removeItem(d.game + '_state');   // the copy of an older room
-                location.href = d.game + '.html';
-                return;
-            }
-            msg.textContent = { room_not_found: it ? 'Nessuna stanza con questo codice: ricontrolla le 4 lettere.' : 'No room with this code: check the 4 letters.',
-                room_full: it ? 'La stanza è piena.' : 'The room is full.',
-                slow_down: it ? 'Troppi tentativi: aspetta qualche minuto.' : 'Too many tries: wait a few minutes.' }[d.error] || (it ? 'Non riesco a entrare: riprova.' : 'Could not join: try again.');
-        } catch (err) { msg.textContent = it ? 'Niente connessione: riprova.' : 'No connection: try again.'; }
-        btn.disabled = false;
-    });
     if ($('surprise')) $('surprise').addEventListener('click', () => {
         const pool = cells.filter(matches);
         const pick = $('pick');
@@ -104,18 +83,6 @@
         c.classList.add('glow'); setTimeout(() => c.classList.remove('glow'), 2500);
         c.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
-    // A long single word in a name (e.g. UNDERCOVER with wide letter spacing) must not run out of its box: shrink that name until it fits.
-    function fitNames() {
-        document.querySelectorAll('.box .name').forEach((n) => {
-            n.style.fontSize = '';
-            let size = parseFloat(getComputedStyle(n).fontSize);
-            const room = n.parentElement.clientHeight || Infinity;   // (on a phone the lid is not a box of its own) the name may use the height of its lid
-            while ((n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > room) && size > 14) { size -= 1; n.style.fontSize = size + 'px'; }
-        });
-    }
-    fitNames();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
-    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fitNames, 120); });
     mineShelf(); paintFavs();
 
     // Without internet only the games already saved on this phone open (js/offline.js): the others are dimmed.

@@ -30,6 +30,14 @@ function newsBoard(PDO $db): array {
     return $out;
 }
 
+/** The titles of the last finished items, for the home page. */
+function newsLatest(PDO $db, int $n): array {
+    $st = $db->prepare("SELECT title_en AS en, title_it AS it FROM news_items WHERE is_public = 1 AND status = 'done' ORDER BY COALESCE(done_at, updated_at) DESC, id DESC LIMIT :n");
+    $st->bindValue(':n', $n, PDO::PARAM_INT);
+    $st->execute();
+    return $st->fetchAll(PDO::FETCH_ASSOC);
+}
+
 /** Takes an item off the board, with its updates. */
 function newsDelete(PDO $db, string $slug): void {
     $db->prepare('DELETE FROM news_updates WHERE item_id IN (SELECT id FROM news_items WHERE slug = :s)')->execute([':s' => $slug]);

@@ -1,10 +1,10 @@
 <?php
 // public/includes/giochi-elenco.php — the list of the games: the shelves (pages/giochi.php) and the Italian copy of each page (pages/pagina-it.php) read it.
 // title_it: Italian page title, when the name alone says too little.
-// group: 'friends' | 'solo'. look: CSS class of the box. icon: image path or a single glyph.
+// group: 'friends' | 'solo'. icon: image path.
 return [
     [
-        'group' => 'friends', 'look' => 'spia', 'href' => 'spia.html', 'icon' => '../assets/spia/icon.svg',
+        'group' => 'friends', 'href' => 'spia.html', 'icon' => '../assets/spia/icon.svg',
         'name' => ['it' => 'Chi è la spia?', 'en' => "Who's the spy?"],
         'line' => ['it' => 'Tutti conoscono il luogo segreto, tranne la spia. Fate domande, bluffate, votate.',
                    'en' => 'Everyone knows the secret place except the spy. Ask, bluff, vote.'],
@@ -12,7 +12,7 @@ return [
         'how'  => ['it' => 'un telefono da passare, o uno a testa', 'en' => 'one phone to pass around, or one each'],
     ],
     [
-        'group' => 'friends', 'look' => 'lupus', 'href' => 'lupus.html', 'icon' => '../assets/lupus/icon.svg',
+        'group' => 'friends', 'href' => 'lupus.html', 'icon' => '../assets/lupus/icon.svg',
         'name' => ['it' => 'Lupus', 'en' => 'Lupus'],
         'line' => ['it' => 'Di notte gli assassini scelgono una vittima, di giorno il villaggio sceglie chi giustiziare.',
                    'en' => 'At night the killers pick a victim; by day the village picks who to hang.'],
@@ -20,7 +20,7 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
-        'group' => 'friends', 'look' => 'nonhomai', 'href' => 'nonhomai.html', 'icon' => '../assets/nonhomai/icon.svg',
+        'group' => 'friends', 'href' => 'nonhomai.html', 'icon' => '../assets/nonhomai/icon.svg',
         'name' => ['it' => 'Non ho mai…', 'en' => 'Never have I ever…'],
         'line' => ['it' => 'Un sottobicchiere, una frase alla volta. Chi l’ha fatto perde una vita.',
                    'en' => 'One coaster, one sentence at a time. If you have done it, you lose a life.'],
@@ -28,7 +28,7 @@ return [
         'how'  => ['it' => 'un telefono in mezzo al tavolo', 'en' => 'one phone in the middle of the table'],
     ],
     [
-        'group' => 'friends', 'look' => 'probabile', 'href' => 'probabile.html', 'icon' => '../assets/probabile/icon.svg',
+        'group' => 'friends', 'href' => 'probabile.html', 'icon' => '../assets/probabile/icon.svg',
         'name' => ['it' => 'Chi è più probabile che…', 'en' => 'Most likely to…'],
         'line' => ['it' => 'Una frase, tutti votano in segreto: chi prende più voti si becca il segno. Alla fine, titoli buffi.',
                    'en' => 'One sentence, everybody votes in secret: whoever gets the most votes takes the mark. Funny titles at the end.'],
@@ -36,7 +36,7 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
-        'group' => 'friends', 'look' => 'obbligo', 'href' => 'obbligo.html', 'icon' => '../assets/obbligo/icon.svg',
+        'group' => 'friends', 'href' => 'obbligo.html', 'icon' => '../assets/obbligo/icon.svg',
         'name' => ['it' => 'Obbligo o verità', 'en' => 'Truth or dare'],
         'line' => ['it' => 'Una carta, una bottiglia che gira: scegli verità o obbligo, gli altri votano se vale. Domande e sfide leggere, piccanti spente.',
                    'en' => 'A card, a spinning bottle: pick truth or dare, the others vote whether it counts. Light questions and dares, spicy ones off.'],
@@ -44,7 +44,7 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
-        'group' => 'friends', 'look' => 'scommessa', 'href' => 'scommessa.html', 'icon' => '../assets/scommessa/icon.svg',
+        'group' => 'friends', 'href' => 'scommessa.html', 'icon' => '../assets/scommessa/icon.svg',
         'name' => ['it' => 'Scommessa tra amici', 'en' => 'Bet buddy'],
         'line' => ['it' => 'Sfida un amico, punta fiches finte: se accetta e ce la fa vince lui, altrimenti tu. La giuria decide. Nessun denaro.',
                    'en' => 'Dare a friend and stake pretend chips: if they accept and pull it off they win, otherwise you do. The jury decides. No money.'],
@@ -52,7 +52,7 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
-        'group' => 'friends', 'look' => 'storia', 'href' => 'storia.html', 'icon' => '../assets/storia/icon.svg',
+        'group' => 'friends', 'href' => 'storia.html', 'icon' => '../assets/storia/icon.svg',
         'name' => ['it' => 'Storia a catena', 'en' => 'Chain story'],
         'line' => ['it' => 'Una storia scritta insieme, una frase a testa: vedi solo quella di prima. Alla fine si legge tutto e si vota la più bella.',
                    'en' => 'A story written together, one sentence each: you only see the one before yours. At the end it is read out and you vote the best.'],
@@ -60,7 +60,7 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
-        'group' => 'friends', 'look' => 'undercover', 'href' => 'undercover.html', 'icon' => '../assets/undercover/icon.svg',
+        'group' => 'friends', 'href' => 'undercover.html', 'icon' => '../assets/undercover/icon.svg',
         'name' => ['it' => 'Undercover', 'en' => 'Undercover'],
         'line' => ['it' => 'Una parola segreta a testa, ma una è diversa: un indizio a voce, un voto, e si scopre l’infiltrato. Attenti a Mr. White.',
                    'en' => 'A secret word each, but one is different: a spoken clue, a vote, and the infiltrator is found. Beware of Mr. White.'],
@@ -68,7 +68,7 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
-        'group' => 'friends', 'look' => 'mimo', 'href' => 'mimo.html', 'icon' => '../assets/mimo/icon.svg',
+        'group' => 'friends', 'href' => 'mimo.html', 'icon' => '../assets/mimo/icon.svg',
         'name' => ['it' => 'Mimo', 'en' => 'Mime'],
         'line' => ['it' => 'Due squadre, un mimo alla volta: fai indovinare la parola solo con i gesti, prima che finisca il tempo.',
                    'en' => 'Two teams, one mime at a time: make your team guess the word with gestures only, before the time runs out.'],
@@ -76,7 +76,7 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
-        'group' => 'friends', 'look' => 'navale', 'href' => 'navale.html', 'icon' => '../assets/navale/icon.svg',
+        'group' => 'friends', 'href' => 'navale.html', 'icon' => '../assets/navale/icon.svg',
         'name' => ['it' => 'Battaglia navale', 'en' => 'Battleship'],
         'line' => ['it' => 'Due squadre, due flotte nascoste: spara a turno e affonda tutte le navi avversarie.',
                    'en' => 'Two teams, two hidden fleets: shoot in turn and sink every enemy ship.'],
@@ -84,7 +84,7 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
-        'group' => 'friends', 'look' => 'bomba', 'href' => 'bomba.html', 'icon' => '../assets/bomba/icon.svg',
+        'group' => 'friends', 'href' => 'bomba.html', 'icon' => '../assets/bomba/icon.svg',
         'name' => ['it' => 'La bomba', 'en' => 'The bomb'],
         'line' => ['it' => 'Una miccia nascosta e una categoria: dì una risposta e passa la bomba. Chi la tiene quando esplode perde una vita.',
                    'en' => 'A hidden fuse and a category: say an answer and pass the bomb. Whoever holds it when it blows loses a life.'],
@@ -92,7 +92,7 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
-        'group' => 'friends', 'look' => 'proibita', 'href' => 'proibita.html', 'icon' => '../assets/proibita/icon.svg',
+        'group' => 'friends', 'href' => 'proibita.html', 'icon' => '../assets/proibita/icon.svg',
         'name' => ['it' => 'Parola proibita', 'en' => 'Forbidden word'],
         'line' => ['it' => 'Fai indovinare la parola alla tua squadra senza dire le cinque vietate: il guardiano avversario preme BUZZ.',
                    'en' => 'Make your team guess the word without saying the five forbidden ones: the opposing guardian hits BUZZ.'],
@@ -100,7 +100,7 @@ return [
         'how'  => ['it' => 'un telefono a testa (da 4), o uno da passare', 'en' => 'one phone each (from 4), or one to pass around'],
     ],
     [
-        'group' => 'friends', 'look' => 'preferiresti', 'href' => 'preferiresti.html', 'icon' => '../assets/preferiresti/icon.svg',
+        'group' => 'friends', 'href' => 'preferiresti.html', 'icon' => '../assets/preferiresti/icon.svg',
         'name' => ['it' => 'Preferiresti…?', 'en' => 'Would you rather…?'],
         'line' => ['it' => 'Due scelte assurde, tutti decidono in segreto: la minoranza segna e deve spiegarsi.',
                    'en' => 'Two absurd choices, everybody decides in secret: the minority scores and has to explain.'],
@@ -108,7 +108,7 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
-        'group' => 'friends', 'look' => 'codenames', 'href' => 'codenames.html', 'icon' => '../assets/codenames/icon.svg',
+        'group' => 'friends', 'href' => 'codenames.html', 'icon' => '../assets/codenames/icon.svg',
         'name' => ['it' => 'Codenames', 'en' => 'Codenames'],
         'line' => ['it' => 'Due squadre, 25 parole e una mappa segreta che vedono solo i capitani: un indizio e un numero, e gli altri indovinano. Occhio all\'assassino.',
                    'en' => 'Two teams, 25 words and a secret map only the captains see: one clue and one number, and the others guess. Beware the assassin.'],
@@ -116,7 +116,7 @@ return [
         'how'  => ['it' => 'un telefono a testa (i capitani ne hanno uno loro)', 'en' => 'one phone each (captains need their own)'],
     ],
     [
-        'group' => 'friends', 'look' => 'dieci', 'href' => 'dieci.html', 'icon' => '../assets/dieci/icon.svg',
+        'group' => 'friends', 'href' => 'dieci.html', 'icon' => '../assets/dieci/icon.svg',
         'name' => ['it' => '10 su 10, ma…', 'en' => '10 out of 10, but…'],
         'line' => ['it' => 'Uno è un 10/10… ma: tutti scrivono il suo difetto più buffo, poi si vota in segreto la frase più divertente.',
                    'en' => 'One player is a 10/10… but: everybody writes their funniest flaw, then you vote in secret for the funniest sentence.'],
@@ -124,7 +124,7 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
-        'group' => 'friends', 'look' => 'dadi', 'href' => 'dadi.html', 'icon' => '../assets/dadi/icon.svg',
+        'group' => 'friends', 'href' => 'dadi.html', 'icon' => '../assets/dadi/icon.svg',
         'name' => ['it' => 'Dadi bugiardi', 'en' => 'Liar\'s dice'],
         'line' => ['it' => 'Tira i dadi di nascosto, dì quanti ce ne sono sul tavolo e scopri chi sta bluffando.',
                    'en' => 'Roll in secret, say how many dice are on the table and catch whoever is bluffing.'],
@@ -132,7 +132,7 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
-        'group' => 'friends', 'look' => 'bugiardo', 'href' => 'bugiardo.html', 'icon' => '../assets/bugiardo/icon.svg',
+        'group' => 'friends', 'href' => 'bugiardo.html', 'icon' => '../assets/bugiardo/icon.svg',
         'name' => ['it' => 'Chi è il bugiardo', 'en' => 'Find the liar'],
         'line' => ['it' => 'Tutti ricevono la stessa domanda segreta, tranne uno. Confrontate le risposte, votate e scoprite il bugiardo prima che indovini la domanda vera.',
                    'en' => 'Everybody gets the same secret question, except one. Compare the answers, vote and catch the liar before he guesses the real question.'],
@@ -140,7 +140,7 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
-        'group' => 'friends', 'look' => 'nomi', 'href' => 'nomi.html', 'icon' => '../assets/nomi/icon.svg',
+        'group' => 'friends', 'href' => 'nomi.html', 'icon' => '../assets/nomi/icon.svg',
         'name' => ['it' => 'Nomi, cose, città', 'en' => 'Names, things, cities'],
         'line' => ['it' => 'Esce una lettera: scrivi più in fretta degli altri un nome, una città, un animale, un film, un colore, un cibo… Parole uguali valgono meno.',
                    'en' => 'A letter comes up: write a name, a city, an animal, a film, a colour, a food… faster than the others. Matching words are worth less.'],
@@ -148,7 +148,7 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
-        'group' => 'friends', 'look' => 'quizlive', 'href' => 'quizlive.html', 'icon' => '../assets/quizlive/icon.svg',
+        'group' => 'friends', 'href' => 'quizlive.html', 'icon' => '../assets/quizlive/icon.svg',
         'name' => ['it' => 'Quiz live', 'en' => 'Quiz live'],
         'line' => ['it' => 'Scrivi le domande, mostrale su uno schermo e tutti rispondono dal telefono con il codice: più sei veloce, più punti fai.',
                    'en' => 'Write the questions, show them on a screen and everybody answers from their phone with the code: the faster you are, the more points you score.'],
@@ -156,7 +156,7 @@ return [
         'how'  => ['it' => 'uno schermo per le domande, un telefono a testa', 'en' => 'one screen for the questions, one phone each'],
     ],
     [
-        'group' => 'friends', 'look' => 'indovina', 'href' => 'indovina.html', 'icon' => '../assets/indovina/icon.svg',
+        'group' => 'friends', 'href' => 'indovina.html', 'icon' => '../assets/indovina/icon.svg',
         'name' => ['it' => 'Indovina cosa', 'en' => 'Guess what'],
         'line' => ['it' => 'Uno custodisce una parola segreta, gli altri la scoprono con domande sì o no. Venti domande, un solo tentativo a testa.',
                    'en' => 'One player keeps a secret word, the others find it with yes or no questions. Twenty questions, one try each.'],
@@ -164,7 +164,7 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
-        'group' => 'friends', 'look' => 'bingo', 'href' => 'bingo.html', 'icon' => '../assets/bingo/icon.svg',
+        'group' => 'friends', 'href' => 'bingo.html', 'icon' => '../assets/bingo/icon.svg',
         'name' => ['it' => 'Bingo della lezione', 'en' => 'Lesson bingo'],
         'line' => ['it' => 'Il gruppo scrive le frasi tipiche, ognuno ha la sua cartella e tocca la casella quando la sente. Vince la prima riga.',
                    'en' => 'The group writes the typical phrases, everybody gets a card and taps a square when they hear it. First line wins.'],
@@ -172,7 +172,7 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
-        'group' => 'friends', 'look' => 'botola', 'href' => 'botola.html', 'icon' => '../assets/botola/icon.svg',
+        'group' => 'friends', 'href' => 'botola.html', 'icon' => '../assets/botola/icon.svg',
         'name' => ['it' => 'Botola', 'en' => 'Botola'],
         'line' => ['it' => 'Quiz a eliminazione: stessa domanda per tutti, chi sbaglia cade nella botola. Se sono tutti bravi cade il più lento.',
                    'en' => 'Elimination quiz: same question for everybody, get it wrong and you fall through the trapdoor. If all are right the slowest falls.'],
@@ -180,7 +180,7 @@ return [
         'how'  => ['it' => 'un telefono a testa', 'en' => 'one phone each'],
     ],
     [
-        'group' => 'friends', 'look' => 'inventato', 'href' => 'inventato.html', 'icon' => '../assets/inventato/icon.svg',
+        'group' => 'friends', 'href' => 'inventato.html', 'icon' => '../assets/inventato/icon.svg',
         'name' => ['it' => 'Vero o inventato', 'en' => 'Fake or fact'],
         'line' => ['it' => 'Una notizia curiosa: è vera o inventata? Tutti decidono in segreto, il timbro svela la verità. Anche da solo.',
                    'en' => 'A curious claim: true or made up? Everybody decides in secret, then the stamp reveals the truth. Alone too.'],
@@ -188,7 +188,7 @@ return [
         'how'  => ['it' => 'un telefono a testa, da solo o uno da passare', 'en' => 'one phone each, alone, or one to pass around'],
     ],
     [
-        'group' => 'friends', 'look' => 'bandiere', 'href' => 'bandiere.html', 'icon' => '../assets/bandiere/icon.svg',
+        'group' => 'friends', 'href' => 'bandiere.html', 'icon' => '../assets/bandiere/icon.svg',
         'name' => ['it' => 'Bandiere', 'en' => 'Flags'],
         'line' => ['it' => 'Bandiere, paesi e capitali: stessa domanda su ogni telefono, più punti a chi risponde giusto e in fretta. Anche da solo.',
                    'en' => 'Flags, countries and capitals: the same question on every phone, more points for right and fast answers. Alone too.'],
@@ -196,7 +196,7 @@ return [
         'how'  => ['it' => 'un telefono a testa, da solo o uno da passare', 'en' => 'one phone each, alone, or one to pass around'],
     ],
     [
-        'group' => 'friends', 'look' => 'cucu', 'href' => 'cucu.html', 'icon' => '../assets/cucu/icon.svg',
+        'group' => 'friends', 'href' => 'cucu.html', 'icon' => '../assets/cucu/icon.svg',
         'name' => ['it' => 'Cucù', 'en' => 'Cucù'],
         'line' => ['it' => 'Una carta a testa: tieni o cambia col vicino, il Re blocca. Le vite si ricordano a memoria.',
                    'en' => 'One card each: keep it or swap with your neighbour, the King blocks. Lives are kept in your head.'],
@@ -204,7 +204,7 @@ return [
         'how'  => ['it' => 'un telefono a testa', 'en' => 'one phone each'],
     ],
     [
-        'group' => 'friends', 'look' => 'poker', 'href' => 'poker.php', 'icon' => '♠',
+        'group' => 'friends', 'href' => 'poker.php', 'icon' => '../assets/poker/icon.svg',
         'name' => ['it' => 'Poker', 'en' => 'Poker'],
         'line' => ['it' => 'Texas Hold’em a fiches finte: stanze con codice, bot per riempire il tavolo e classifica.',
                    'en' => 'Texas Hold’em with play chips: rooms with a code, bots to fill the table and a leaderboard.'],
@@ -213,7 +213,7 @@ return [
     ],
     // not games, but what a group needs around a table or in class: kind 'table', not counted as games
     [
-        'group' => 'friends', 'look' => 'breach', 'href' => 'segnapunti.html', 'title_it' => 'Segnapunti per Scopa, Scopone, Briscola, Burraco e Uno', 'icon' => '../assets/segnapunti/icon.svg',
+        'group' => 'friends', 'href' => 'segnapunti.html', 'title_it' => 'Segnapunti per Scopa, Scopone, Briscola, Burraco e Uno', 'icon' => '../assets/segnapunti/icon.svg',
         'name' => ['it' => 'Segnapunti', 'en' => 'Score keeper'],
         'line' => ['it' => 'Scopa, Scopone, Briscola, Burraco e Uno: tocchi chi ha fatto i punti, i conti li fa lui.',
                    'en' => 'Scopa, Scopone, Briscola, Burraco and Uno: tap who took the points, it does the sums.'],
@@ -221,7 +221,7 @@ return [
         'how'  => ['it' => 'un telefono in mezzo al tavolo', 'en' => 'one phone in the middle of the table'],
     ],
     [
-        'group' => 'friends', 'look' => 'breach', 'href' => 'sorteggio.html', 'title_it' => 'Ruota dei nomi: chi viene interrogato, squadre e turni', 'icon' => '../assets/sorteggio/icon.svg',
+        'group' => 'friends', 'href' => 'sorteggio.html', 'title_it' => 'Ruota dei nomi: chi viene interrogato, squadre e turni', 'icon' => '../assets/sorteggio/icon.svg',
         'name' => ['it' => 'Chi viene interrogato?', 'en' => 'Who goes next?'],
         'line' => ['it' => 'Una ruota che estrae un nome, fa le squadre o decide i turni. Da proiettare in classe.',
                    'en' => 'A wheel that draws a name, makes teams or decides the turns. Made to be projected in class.'],
@@ -229,7 +229,7 @@ return [
         'how'  => ['it' => 'un telefono in mezzo al tavolo, o uno schermo per tutti', 'en' => 'one phone in the middle of the table, or one screen for everybody'],
     ],
     [
-        'group' => 'solo', 'look' => 'solitario', 'href' => 'blackjack.html', 'icon' => '../assets/blackjack/icon.svg',
+        'group' => 'solo', 'href' => 'blackjack.html', 'icon' => '../assets/blackjack/icon.svg',
         'name' => ['it' => 'Blackjack', 'en' => 'Blackjack'],
         'line' => ['it' => 'Arriva a 21 senza sballare e batti il banco: carta, stai, raddoppia, dividi. Fiches finte, niente denaro vero.',
                    'en' => 'Get to 21 without going over and beat the dealer: hit, stand, double, split. Play chips, no real money.'],
@@ -237,7 +237,7 @@ return [
         'how'  => ['it' => 'senza account', 'en' => 'no account'],
     ],
     [
-        'group' => 'solo', 'look' => 'solitario', 'href' => 'solitario.html', 'icon' => '../assets/solitario/icon.svg',
+        'group' => 'solo', 'href' => 'solitario.html', 'icon' => '../assets/solitario/icon.svg',
         'name' => ['it' => 'Solitario', 'en' => 'Solitaire'],
         'line' => ['it' => 'Il Klondike di sempre: trascina, doppio clic, suggerimenti, quattro tavoli.',
                    'en' => 'Classic Klondike: drag, double-click, hints, four tables.'],
@@ -245,7 +245,7 @@ return [
         'how'  => ['it' => 'funziona anche offline', 'en' => 'works offline too'],
     ],
     [
-        'group' => 'solo', 'look' => 'skillcheck', 'href' => 'skillcheck.html', 'icon' => '../assets/skillcheck/icon.svg',
+        'group' => 'solo', 'href' => 'skillcheck.html', 'icon' => '../assets/skillcheck/icon.svg',
         'name' => ['it' => 'Skill check', 'en' => 'Skill check'],
         'line' => ['it' => 'La lancetta gira: tocca quando è nella zona verde. Più vai avanti, più è piccola e veloce.',
                    'en' => 'The needle goes round: tap when it is in the green zone. The further you go, the smaller and faster.'],
@@ -253,7 +253,7 @@ return [
         'how'  => ['it' => 'funziona anche offline', 'en' => 'works offline too'],
     ],
     [
-        'group' => 'solo', 'look' => 'breach', 'href' => 'subnet.html', 'icon' => '../assets/subnet/icon.svg',
+        'group' => 'solo', 'href' => 'subnet.html', 'icon' => '../assets/subnet/icon.svg',
         'name' => ['it' => 'Subnetting rush', 'en' => 'Subnetting rush'],
         'line' => ['it' => '90 secondi di esercizi IPv4: rete, broadcast, host, maschere, VLSM. Ogni risposta con il calcolo spiegato.',
                    'en' => '90 seconds of IPv4 drills: network, broadcast, hosts, masks, VLSM. Every answer with the working shown.'],
@@ -261,7 +261,7 @@ return [
         'how'  => ['it' => 'tastiera, classifica con account', 'en' => 'keyboard, leaderboard with an account'],
     ],
     [
-        'group' => 'solo', 'look' => 'breach', 'href' => 'parola.html', 'icon' => '../assets/parola/icon.svg',
+        'group' => 'solo', 'href' => 'parola.html', 'icon' => '../assets/parola/icon.svg',
         'name' => ['it' => 'Parola del giorno', 'en' => 'Word of the day'],
         'line' => ['it' => 'Indovina la parola italiana di 5 lettere in 6 tentativi: una nuova ogni giorno, uguale per tutti.',
                    'en' => 'Guess the 5-letter Italian word in 6 tries: a new one every day, the same for everybody.'],
@@ -269,7 +269,7 @@ return [
         'how'  => ['it' => 'serie di vittorie, senza account', 'en' => 'win streaks, no account'],
     ],
     [
-        'group' => 'solo', 'look' => 'breach', 'href' => 'dungeon.html', 'icon' => '../assets/dungeon/icon.svg',
+        'group' => 'solo', 'href' => 'dungeon.html', 'icon' => '../assets/dungeon/icon.svg',
         'name' => ['it' => 'Il Dungeon del Server', 'en' => 'The Server Dungeon'],
         'line' => ['it' => 'Roguelike a turni: scendi nel datacentre sotto la scuola tra bug, script e chiavette. Salva da solo a ogni turno.',
                    'en' => 'Turn-based roguelike: descend into the datacentre under the school past bugs, scripts and USB sticks. Saves itself every turn.'],
@@ -277,7 +277,7 @@ return [
         'how'  => ['it' => 'si gioca col pollice o da tastiera', 'en' => 'thumb or keyboard'],
     ],
     [
-        'group' => 'solo', 'look' => 'breach', 'href' => 'tetris.html', 'icon' => '../assets/tetris/icon.svg',
+        'group' => 'solo', 'href' => 'tetris.html', 'icon' => '../assets/tetris/icon.svg',
         'name' => ['it' => 'Tetris', 'en' => 'Tetris'],
         'line' => ['it' => 'I pezzi cadono, tu completi le righe: livelli sempre più veloci, anteprima e caduta veloce.',
                    'en' => 'The pieces fall, you complete the lines: faster levels, next-piece preview and hard drop.'],
@@ -285,7 +285,7 @@ return [
         'how'  => ['it' => 'tastiera o tasti sullo schermo', 'en' => 'keyboard or on-screen buttons'],
     ],
     [
-        'group' => 'solo', 'look' => 'breach', 'href' => 'forza4.html', 'icon' => '../assets/forza4/icon.svg',
+        'group' => 'solo', 'href' => 'forza4.html', 'icon' => '../assets/forza4/icon.svg',
         'name' => ['it' => 'Forza 4', 'en' => 'Connect Four'],
         'line' => ['it' => 'Quattro dischi in fila per vincere: contro il computer (tre livelli) o in due sullo stesso schermo.',
                    'en' => 'Four discs in a row to win: against the computer (three levels) or two players on one screen.'],
@@ -293,7 +293,7 @@ return [
         'how'  => ['it' => 'senza account', 'en' => 'no account'],
     ],
     [
-        'group' => 'solo', 'look' => 'breach', 'href' => 'impiccato.html', 'icon' => '../assets/impiccato/icon.svg',
+        'group' => 'solo', 'href' => 'impiccato.html', 'icon' => '../assets/impiccato/icon.svg',
         'name' => ['it' => 'Impiccato', 'en' => 'Hangman'],
         'line' => ['it' => 'Indovina la parola italiana prima di finire le vite: animali, cibo, città, scuola, oggetti.',
                    'en' => 'Guess the Italian word before you run out of lives: animals, food, cities, school, objects.'],
@@ -301,7 +301,7 @@ return [
         'how'  => ['it' => 'serie di vittorie, senza account', 'en' => 'win streaks, no account'],
     ],
     [
-        'group' => 'solo', 'look' => 'breach', 'href' => 'simon.html', 'icon' => '../assets/simon/icon.svg',
+        'group' => 'solo', 'href' => 'simon.html', 'icon' => '../assets/simon/icon.svg',
         'name' => ['it' => 'Simon', 'en' => 'Simon'],
         'line' => ['it' => 'Guarda la sequenza di luci e suoni e ripetila: ogni turno una in più.',
                    'en' => 'Watch the sequence of lights and sounds and repeat it: one more each round.'],
@@ -309,7 +309,7 @@ return [
         'how'  => ['it' => 'con o senza suono', 'en' => 'with or without sound'],
     ],
     [
-        'group' => 'solo', 'look' => 'breach', 'href' => 'memory.html', 'icon' => '../assets/memory/icon.svg',
+        'group' => 'solo', 'href' => 'memory.html', 'icon' => '../assets/memory/icon.svg',
         'name' => ['it' => 'Memory', 'en' => 'Memory'],
         'line' => ['it' => 'Trova tutte le coppie con meno mosse possibile: tre livelli e record personali.',
                    'en' => 'Find all the pairs in as few moves as you can: three levels and personal bests.'],
@@ -317,7 +317,7 @@ return [
         'how'  => ['it' => 'senza account', 'en' => 'no account'],
     ],
     [
-        'group' => 'solo', 'look' => 'breach', 'href' => 'dogana.html', 'icon' => '../assets/dogana/icon.svg',
+        'group' => 'solo', 'href' => 'dogana.html', 'icon' => '../assets/dogana/icon.svg',
         'name' => ['it' => 'Controllo passaporti', 'en' => 'Passport Control'],
         'line' => ['it' => 'Sei il viaggiatore al banco di un aeroporto immaginario: rispondi all\'agente e mostra il documento giusto. Anche per allenare l\'inglese.',
                    'en' => 'You are the traveller at a fictional airport desk: answer the officer and show the right document. Good English practice too.'],
@@ -325,7 +325,7 @@ return [
         'how'  => ['it' => 'senza account', 'en' => 'no account'],
     ],
     [
-        'group' => 'solo', 'look' => 'breach', 'href' => 'catena.html', 'icon' => '../assets/catena/icon.svg',
+        'group' => 'solo', 'href' => 'catena.html', 'icon' => '../assets/catena/icon.svg',
         'name' => ['it' => 'Wikisprint', 'en' => 'Wikisprint'],
         'line' => ['it' => 'Da una voce innocua a un disastro storico cliccando solo i link degli articoli veri della Wikipedia offline, prima del rivale.',
                    'en' => 'From a harmless article to a historic disaster by clicking only the links of the real offline Wikipedia articles, before the rival.'],
@@ -333,7 +333,7 @@ return [
         'how'  => ['it' => 'senza account', 'en' => 'no account'],
     ],
     [
-        'group' => 'solo', 'look' => 'breach', 'href' => 'tris.html', 'icon' => '../assets/tris/icon.svg',
+        'group' => 'solo', 'href' => 'tris.html', 'icon' => '../assets/tris/icon.svg',
         'name' => ['it' => 'Tris', 'en' => 'Tic-tac-toe'],
         'line' => ['it' => 'Contro il computer (facile, medio o imbattibile) o in due sullo stesso schermo.',
                    'en' => 'Against the computer (easy, medium or unbeatable) or two players on one screen.'],
@@ -341,7 +341,7 @@ return [
         'how'  => ['it' => 'senza account', 'en' => 'no account'],
     ],
     [
-        'group' => 'solo', 'look' => 'breach', 'href' => 'snake.html', 'icon' => '../assets/snake/icon.svg',
+        'group' => 'solo', 'href' => 'snake.html', 'icon' => '../assets/snake/icon.svg',
         'name' => ['it' => 'Snake', 'en' => 'Snake'],
         'line' => ['it' => 'Mangia, cresci e non toccare i muri né te stesso. Più mangi, più corri.',
                    'en' => 'Eat, grow and do not touch the walls or yourself. The more you eat, the faster it gets.'],
@@ -349,7 +349,7 @@ return [
         'how'  => ['it' => 'frecce o scorrimento', 'en' => 'arrow keys or swipe'],
     ],
     [
-        'group' => 'solo', 'look' => 'breach', 'href' => 'difesa.html', 'icon' => '../assets/difesa/icon.svg',
+        'group' => 'solo', 'href' => 'difesa.html', 'icon' => '../assets/difesa/icon.svg',
         'name' => ['it' => 'Difendi il server', 'en' => 'Defend the server'],
         'line' => ['it' => 'Tower defense: costruisci firewall, antivirus e IDS per fermare i virus prima che arrivino al nucleo. 30 ondate.',
                    'en' => 'Tower defense: build firewalls, antivirus and IDS towers to stop the viruses before they reach the core. 30 waves.'],
@@ -357,7 +357,7 @@ return [
         'how'  => ['it' => 'a partite lunghe, senza account', 'en' => 'longer games, no account'],
     ],
     [
-        'group' => 'solo', 'look' => 'breach', 'href' => 'vuln.html', 'icon' => '../assets/vuln/icon.svg',
+        'group' => 'solo', 'href' => 'vuln.html', 'icon' => '../assets/vuln/icon.svg',
         'name' => ['it' => 'Trova la vulnerabilità', 'en' => 'Spot the bug'],
         'line' => ['it' => 'Un pezzo di codice, una riga vulnerabile: SQL injection, XSS, path traversal... Trovala e leggi la correzione.',
                    'en' => 'A piece of code, one vulnerable line: SQL injection, XSS, path traversal... Find it and read the fix.'],
@@ -365,7 +365,7 @@ return [
         'how'  => ['it' => '10 round, per chi studia informatica', 'en' => '10 rounds, for computer science students'],
     ],
     [
-        'group' => 'solo', 'look' => 'breach', 'href' => 'phishing.html', 'icon' => '../assets/phishing/icon.svg',
+        'group' => 'solo', 'href' => 'phishing.html', 'icon' => '../assets/phishing/icon.svg',
         'name' => ['it' => 'Phishing o no?', 'en' => 'Phish or not?'],
         'line' => ['it' => 'E-mail, SMS e chat finte: phishing o legittimo? Guarda il dominio, il link vero e cosa ti chiedono.',
                    'en' => 'Fake e-mails, texts and chats: phishing or legit? Check the domain, the real link and what they ask for.'],
@@ -373,7 +373,7 @@ return [
         'how'  => ['it' => '10 messaggi, ognuno spiegato', 'en' => '10 messages, each one explained'],
     ],
     [
-        'group' => 'solo', 'look' => 'breach', 'href' => 'vita.html', 'icon' => '../assets/vita/icon.svg',
+        'group' => 'solo', 'href' => 'vita.html', 'icon' => '../assets/vita/icon.svg',
         'name' => ['it' => 'Gioco della vita', 'en' => 'Game of Life'],
         'line' => ['it' => 'Disegna le cellule e guardale nascere e morire secondo le regole di Conway. Con alianti, pulsar e un cannone.',
                    'en' => 'Draw cells and watch them be born and die by Conway\'s rules. With gliders, a pulsar and a glider gun.'],
@@ -381,7 +381,7 @@ return [
         'how'  => ['it' => 'senza fretta, senza account', 'en' => 'no rush, no account'],
     ],
     [
-        'group' => 'solo', 'look' => 'breach', 'href' => 'sudoku.html', 'icon' => '../assets/sudoku/icon.svg',
+        'group' => 'solo', 'href' => 'sudoku.html', 'icon' => '../assets/sudoku/icon.svg',
         'name' => ['it' => 'Sudoku', 'en' => 'Sudoku'],
         'line' => ['it' => 'Tre schemi nuovi al giorno e quanti altri ne vuoi, con appunti e aiuti. Si risolvono sempre ragionando.',
                    'en' => 'Three new puzzles a day and as many more as you like, with notes and hints. Always solvable by logic.'],
@@ -389,7 +389,7 @@ return [
         'how'  => ['it' => 'anche senza internet, senza account', 'en' => 'works offline, no account'],
     ],
     [
-        'group' => 'solo', 'look' => 'breach', 'href' => 'dueamila.html', 'icon' => '../assets/dueamila/icon.svg',
+        'group' => 'solo', 'href' => 'dueamila.html', 'icon' => '../assets/dueamila/icon.svg',
         'name' => ['it' => '2048', 'en' => '2048'],
         'line' => ['it' => 'Scorri per unire i numeri uguali e arriva a 2048. Frecce, tasti W A S D o dito sulla griglia.',
                    'en' => 'Slide to merge equal numbers and reach 2048. Arrow keys, W A S D or a finger on the grid.'],
@@ -397,7 +397,7 @@ return [
         'how'  => ['it' => 'record personale, senza account', 'en' => 'personal best, no account'],
     ],
     [
-        'group' => 'solo', 'look' => 'breach', 'href' => 'minato.html', 'icon' => '../assets/minato/icon.svg',
+        'group' => 'solo', 'href' => 'minato.html', 'icon' => '../assets/minato/icon.svg',
         'name' => ['it' => 'Campo minato', 'en' => 'Minesweeper'],
         'line' => ['it' => 'Tre livelli, bandierine, tocco lungo sul telefono e frecce sulla tastiera. Il primo clic è sempre sicuro.',
                    'en' => 'Three levels, flags, long-press on a phone and arrow keys on a keyboard. The first click is always safe.'],
@@ -405,7 +405,7 @@ return [
         'how'  => ['it' => 'record personali, senza account', 'en' => 'personal bests, no account'],
     ],
     [
-        'group' => 'solo', 'look' => 'breach', 'href' => 'hack.php', 'icon' => '⌗',
+        'group' => 'solo', 'href' => 'hack.php', 'icon' => '../assets/hack/icon.svg',
         'name' => ['it' => 'Node Breach', 'en' => 'Node Breach'],
         'line' => ['it' => 'Trova la sequenza esadecimale nella griglia prima che scada il tempo.',
                    'en' => 'Find the hex sequence in the grid before time runs out.'],
@@ -413,7 +413,7 @@ return [
         'how'  => ['it' => 'manche da 15 secondi', 'en' => '15-second rounds'],
     ],
     [
-        'group' => 'solo', 'look' => 'vault', 'href' => 'vault.php', 'icon' => '⚿',
+        'group' => 'solo', 'href' => 'vault.php', 'icon' => '../assets/vault/icon.svg',
         'name' => ['it' => 'ARG Vault', 'en' => 'ARG Vault'],
         'line' => ['it' => 'Le chiavi sono nascoste in giro per il sito. Trovale e apri i file riservati.',
                    'en' => 'The keys are hidden around the site. Find them and open the classified files.'],

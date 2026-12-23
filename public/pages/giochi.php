@@ -1,12 +1,15 @@
 <?php
-// public/pages/giochi.php — every game on the site, as a shelf of game boxes.
+// public/pages/giochi.php — every game on the site, as files in a window of the desk (css/scrivania.css).
 // Three views: no ?g = the start (one question: in a group, alone, or with a room code) and the A-Z list; ?g=friends and ?g=solo = the shelves.
-// Each box wears its game's own colours and type. To add a game, add an entry to includes/giochi-elenco.php.
+// To add a game, add an entry to includes/giochi-elenco.php.
 define('VB_ADS_PAGE', true);
 require_once __DIR__ . '/../includes/head.php';
 require_once __DIR__ . '/../includes/ads.php';
 require_once __DIR__ . '/../includes/articoli.php';
 require_once __DIR__ . '/../includes/termini.php';
+require_once __DIR__ . '/../includes/scrivania.php';
+
+initSession();   // read-only: the bar shows who is logged in
 
 $lang = pageLang();
 $T = fn(array $s) => htmlspecialchars($s[$lang] ?? $s['it']);
@@ -55,21 +58,16 @@ function gameMeta(array $g, array $kindOf): array {
     return ['id' => $id, 'kind' => $kindOf[$id] ?? 'other', 'min' => $min, 'max' => $max, 'one' => $one];
 }
 
-function gameIcon(array $g): void {
-    if (str_contains($g['icon'], '/')): ?><img class="icon" src="<?= htmlspecialchars($g['icon']) ?>?v=2" alt="" width="56" height="56" loading="lazy"><?php
-    else: ?><span class="icon glyph" aria-hidden="true"><?= htmlspecialchars($g['icon']) ?></span><?php endif;
-}
+function gameIcon(array $g): void { ?><img class="icon" src="<?= htmlspecialchars($g['icon']) ?>?v=2" alt="" width="84" height="84" loading="lazy"><?php }
 
 function gameBox(array $g, callable $T, array $meta): void { ?>
     <div class="cell" data-id="<?= htmlspecialchars($meta['id']) ?>" data-kind="<?= $meta['kind'] ?>" data-one="<?= (int)$meta['one'] ?>" data-min="<?= $meta['min'] ?>" data-max="<?= $meta['max'] ?>" data-name="<?= htmlspecialchars(mb_strtolower($g['name']['it'] . ' ' . $g['name']['en'] . ' ' . $g['line']['it'] . ' ' . $g['line']['en'])) ?>">
     <button type="button" class="fav" hidden aria-pressed="false" data-label="<?= htmlspecialchars($T($g['name'])) ?>">☆</button>
-    <a class="box <?= htmlspecialchars($g['look']) ?>" href="<?= htmlspecialchars($g['href']) ?>">
-        <span class="lid">
-            <?php gameIcon($g); ?>
-            <span class="name"><?= $T($g['name']) ?></span>
-        </span>
+    <a class="box" href="<?= htmlspecialchars($g['href']) ?>">
+        <?php gameIcon($g); ?>
+        <span class="name"><?= $T($g['name']) ?></span>
         <span class="line"><?= $T($g['line']) ?></span>
-        <span class="facts"><b><?= $T($g['who']) ?></b><span><?= $T($g['how']) ?></span></span>
+        <span class="facts"><?= $T($g['who']) ?></span>
     </a>
     </div>
 <?php }
@@ -79,7 +77,7 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <?php $title = ($view ? $GROUPS[$view][$lang] : ($lang === 'it' ? 'Giochi' : 'Games')) . ' — Talvera · vector-box'; ?>
     <title><?= $title ?></title>
     <?= socialMeta($title, $lang === 'it'
@@ -87,53 +85,52 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
         : 'Party games to play with your phone (Who’s the spy?, Lupus, Never have I ever…) and solo games, free in the browser.',
         '/pages/giochi.php' . ($view ? '?g=' . $view : '')) ?>
     <link rel="icon" href="../assets/solitario/icon.svg?v=1" type="image/svg+xml">
-    <link rel="stylesheet" href="../css/giochi.css?v=<?= filemtime(__DIR__ . '/../css/giochi.css') ?>">
+    <?= deskHead('../') ?>
     <link rel="manifest" href="../assets/giochi/manifest.json">
     <link rel="apple-touch-icon" href="../assets/giochi/icon-192.png">
     <?= adsScriptTag() ?>
     <script src="../js/offline.js?v=<?= filemtime(__DIR__ . '/../js/offline.js') ?>" defer></script>
     <script src="../js/csrf.js?v=<?= filemtime(__DIR__ . '/../js/csrf.js') ?>" defer></script>
+    <?php if (!$view): ?><script src="../js/codice.js?v=<?= filemtime(__DIR__ . '/../js/codice.js') ?>" defer></script><?php endif; ?>
     <script src="../js/giochi.js?v=<?= filemtime(__DIR__ . '/../js/giochi.js') ?>" defer></script>
 </head>
-<body class="shelf-page games-page">
-    <header class="top">
-        <?php if ($view): ?><a class="home" href="giochi.php">← <?= $lang === 'it' ? 'Giochi' : 'Games' ?></a><?php else: ?><a class="home" href="../index.php">vector-box</a><?php endif; ?>
-        <a class="lang" href="?<?= $view ? 'g=' . $view . '&amp;' : '' ?>lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a>
-    </header>
+<body>
+    <?= deskBar('../', $lang, 'games', '?' . ($view ? 'g=' . $view . '&amp;' : '') . 'lang=' . $other) ?>
 
     <main class="wrap">
         <?php $it = $lang === 'it'; ?>
         <?php if (!$view): ?>
-        <h1><?= $it ? 'Giochi' : 'Games' ?></h1>
-        <p class="lead"><?= $it ? 'Gratis, dal browser, senza account.' : 'Free, in the browser, no account.' ?></p>
-
-        <div class="ways">
-            <?php $count = array_count_values(array_column(array_filter($GAMES, fn($g) => gameMeta($g, $KIND_OF)['kind'] !== 'table'), 'group')); ?>
-            <a class="way friends" href="?g=friends"><b><?= $it ? 'Siamo in gruppo' : 'We are a group' ?></b><span><?= $it ? $count['friends'] . ' giochi per la stessa stanza, col telefono' : $count['friends'] . ' games for the same room, with a phone' ?></span></a>
-            <a class="way solo" href="?g=solo"><b><?= $it ? 'Gioco da solo' : 'I play alone' ?></b><span><?= $it ? $count['solo'] . ' giochi veloci, rompicapi e sfide' : $count['solo'] . ' quick games, puzzles and challenges' ?></span></a>
-            <form class="way code" id="code" action="spia.html">
-                <label for="room"><b><?= $it ? 'Ho un codice' : 'I have a code' ?></b><span><?= $it ? 'Le 4 lettere sul telefono di chi ti invita' : 'The 4 letters on the phone of who invites you' ?></span></label>
-                <div class="code-row"><input id="room" name="room" maxlength="4" pattern="[A-Za-z]{4}" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" title="<?= $it ? '4 lettere' : '4 letters' ?>">
-                <button type="submit"><?= $it ? 'Entra' : 'Join' ?></button></div>
-                <p id="code-msg" role="alert"></p>
-            </form>
-        </div>
-
-        <section class="group mine" id="mine" hidden><h2><?= $it ? 'Continua a giocare' : 'Keep playing' ?></h2><ul class="az"></ul></section>
-
-        <section class="group">
-            <h2><?= $it ? 'Per iniziare' : 'Good to start with' ?></h2>
-            <div class="boxes">
-                <?php foreach ($PICKS as $id) foreach ($GAMES as $g) if (($mt = gameMeta($g, $KIND_OF))['id'] === $id) gameBox($g, $T, $mt); ?>
+        <?php $count = array_count_values(array_column(array_filter($GAMES, fn($g) => gameMeta($g, $KIND_OF)['kind'] !== 'table'), 'group')); ?>
+        <section class="win">
+            <?= deskTitle($it ? 'Giochi' : 'Games') ?>
+            <div class="in">
+                <h1><?= $it ? 'Giochi' : 'Games' ?></h1>
+                <p class="lead"><?= $it ? 'Gratis, dal browser, senza account.' : 'Free, in the browser, no account.' ?></p>
+                <div class="row">
+                    <div class="ways">
+                        <a class="btn" href="?g=friends"><?= $it ? 'Siamo in gruppo: ' . $count['friends'] . ' giochi' : 'We are a group: ' . $count['friends'] . ' games' ?></a>
+                        <a class="btn quiet" href="?g=solo"><?= $it ? 'Gioco da solo: ' . $count['solo'] . ' giochi' : 'I play alone: ' . $count['solo'] . ' games' ?></a>
+                    </div>
+                    <?= deskCode('../', $lang) ?>
+                </div>
+                <section class="group" id="mine" hidden><h2><?= $it ? 'Continua a giocare' : 'Keep playing' ?></h2><ul class="az"></ul></section>
+                <section class="group">
+                    <h2><?= $it ? 'Per iniziare' : 'Good to start with' ?></h2>
+                    <div class="boxes">
+                        <?php foreach ($PICKS as $id) foreach ($GAMES as $g) if (($mt = gameMeta($g, $KIND_OF))['id'] === $id) gameBox($g, $T, $mt); ?>
+                    </div>
+                </section>
             </div>
         </section>
         <?= adsSlot('ADSENSE_SLOT_GAMES', $lang) ?>
 
-        <section class="group" id="all">
+        <section class="win" id="all">
+            <?= deskTitle($it ? 'Tutti i giochi' : 'All the games') ?>
+            <div class="in">
             <h2><?= $it ? 'Tutti i giochi, dalla A alla Z' : 'All the games, A to Z' ?></h2>
             <div class="tools" id="tools" hidden role="search">
                 <label class="srch"><span class="sr"><?= $it ? 'Cerca un gioco' : 'Search a game' ?></span>
-                    <input type="search" id="q" placeholder="<?= $it ? 'Cerca un gioco…' : 'Search a game…' ?>" autocomplete="off"></label>
+                    <input class="field" type="search" id="q" placeholder="<?= $it ? 'Cerca un gioco…' : 'Search a game…' ?>" autocomplete="off"></label>
             </div>
             <ul class="az" id="az">
                 <?php $az = $GAMES; usort($az, fn($a, $b) => strcasecmp($a['name'][$lang], $b['name'][$lang]));
@@ -141,9 +138,19 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
                 <?php endforeach; ?>
             </ul>
             <p class="none" id="none" hidden><?= $it ? 'Nessun gioco con questo nome.' : 'No game with this name.' ?></p>
+            </div>
         </section>
 
         <?php else: ?>
+        <?php $shelves = [];
+        foreach ($GAMES as $g) if ($g['group'] === $view) { $mt = gameMeta($g, $KIND_OF); $shelves[$mt['kind']][] = [$g, $mt]; }
+        $shelves = array_replace(array_intersect_key($KINDS, $shelves), $shelves); ?>
+        <section class="win finder">
+        <?= deskTitle($GROUPS[$view][$lang]) ?>
+        <nav class="kinds" aria-label="<?= $it ? 'Tipi di gioco' : 'Kinds of game' ?>">
+            <?php foreach ($shelves as $key => $_): ?><a href="#k-<?= $key ?>"><?= $T($KINDS[$key]) ?></a><?php endforeach; ?>
+        </nav>
+        <div class="in">
         <h1><?= $T($GROUPS[$view]) ?></h1>
         <?php if ($view === 'solo'): ?><p class="lead"><a href="classifiche.php"><?= $it ? 'Classifiche' : 'Leaderboards' ?></a></p><?php endif; ?>
 
@@ -151,19 +158,13 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
             <?php if ($view === 'friends'): ?>
             <div class="num"><label for="n"><?= $it ? 'Quanti siete?' : 'How many of you?' ?></label>
                 <div class="step"><button type="button" data-step="-1" aria-label="<?= $it ? 'Uno in meno' : 'One less' ?>">−</button><input type="number" id="n" min="1" max="20" inputmode="numeric" placeholder="–"><button type="button" data-step="1" aria-label="<?= $it ? 'Uno in più' : 'One more' ?>">+</button></div></div>
-            <button type="button" class="chip" id="one" aria-pressed="false"><?= $it ? 'Abbiamo un solo telefono' : 'We have only one phone' ?></button>
+            <button type="button" class="btn quiet chip" id="one" aria-pressed="false"><?= $it ? 'Abbiamo un solo telefono' : 'We have only one phone' ?></button>
             <?php endif; ?>
             <label class="srch"><span class="sr"><?= $it ? 'Cerca un gioco' : 'Search a game' ?></span>
-                <input type="search" id="q" placeholder="<?= $it ? 'Cerca un gioco…' : 'Search a game…' ?>" autocomplete="off"></label>
-            <button type="button" class="surprise" id="surprise">🎲 <?= $it ? 'Scegli tu' : 'Pick for me' ?></button>
+                <input class="field" type="search" id="q" placeholder="<?= $it ? 'Cerca un gioco…' : 'Search a game…' ?>" autocomplete="off"></label>
+            <button type="button" class="btn red" id="surprise"><?= $it ? 'Scegli tu' : 'Pick for me' ?></button>
             <p class="pick" id="pick" role="status" aria-live="polite"></p>
         </form>
-        <?php $shelves = [];
-        foreach ($GAMES as $g) if ($g['group'] === $view) { $mt = gameMeta($g, $KIND_OF); $shelves[$mt['kind']][] = [$g, $mt]; }
-        $shelves = array_replace(array_intersect_key($KINDS, $shelves), $shelves); ?>
-        <nav class="kinds" aria-label="<?= $it ? 'Tipi di gioco' : 'Kinds of game' ?>">
-            <?php foreach ($shelves as $key => $_): ?><a href="#k-<?= $key ?>"><?= $T($KINDS[$key]) ?></a><?php endforeach; ?>
-        </nav>
         <?php $first = true; foreach ($shelves as $key => $mine):
             if (!$first) echo adsSlot('ADSENSE_SLOT_GAMES', $lang); $first = false; ?>
             <section class="group" id="k-<?= $key ?>" data-kind="<?= $key ?>">
@@ -174,6 +175,8 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
             </section>
         <?php endforeach; ?>
         <p class="none" id="none" hidden><?= $it ? 'Nessun gioco così: togli qualche filtro.' : 'No game like that: remove a filter.' ?></p>
+        </div>
+        </section>
         <?php endif; ?>
     </main>
 

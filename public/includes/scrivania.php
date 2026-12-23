@@ -1,0 +1,64 @@
+<?php
+// public/includes/scrivania.php — the "desktop" look (css/scrivania.css): the bar at the top (the dock at the bottom on a phone), the title bar
+// of a window and the line icons. $base is the way to public/ from the page: '' for index.php, '../' for pages/.
+
+const DESK_ICONS = [
+    'games'    => '<path d="M4 4h16v16H4z"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/>',
+    'books'    => '<path d="M12 6v14M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1z"/>',
+    'notes'    => '<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/>',
+    'wiki'     => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+    'toolbox'  => '<path d="M14 7a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-2.5 2.5-3-3z"/>',
+    'dialect'  => '<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
+    'os'       => '<path d="M3 4h18v16H3zM7 9l3 3-3 3M13 15h4"/>',
+    'account'  => '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.5-7 8-7s8 2 8 7"/>',
+    'news'     => '<path d="M4 9v6h4l8 5V4L8 9zM19 9v6"/>',
+    'project'  => '<path d="M3 6h7l2 3h9v11H3z"/>',
+    'tempmail' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    'mail'     => '<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>',
+    'hunter'   => '<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',
+    'stats'    => '<path d="M4 20h16M7 16v-5M12 16V6M17 16V9"/>',
+];
+
+function deskIcon(string $name): string {
+    return '<svg class="di" aria-hidden="true" viewBox="0 0 24 24">' . DESK_ICONS[$name] . '</svg>';
+}
+
+/** The <link> of the look, to put after the page's other stylesheets, and its small script. */
+function deskHead(string $base): string {
+    $v = fn(string $f) => $base . $f . '?v=' . filemtime(__DIR__ . '/../' . $f);
+    return '<link rel="stylesheet" href="' . $v('css/scrivania.css') . '">' . "\n"
+        . '    <script src="' . $v('js/scrivania.js') . '" defer></script>';
+}
+
+/** $here: which entry is the page ('games', 'notes', 'toolbox', 'news', '' for none). $langHref: the same page in the other language. */
+function deskBar(string $base, string $lang, string $here, string $langHref): string {
+    $it = $lang === 'it';
+    $user = (string)($_SESSION['username'] ?? '');
+    $in = $user !== '' && !str_starts_with($user, 'guest_');
+    $links = [
+        'games'   => ['pages/giochi.php', $it ? 'Giochi' : 'Games'],
+        'notes'   => ['pages/appunti.php', $it ? 'Appunti' : 'Notes'],
+        'toolbox' => ['pages/strumenti.php', $it ? 'Strumenti' : 'Tools'],
+        'news'    => ['pages/novita.php', $it ? 'Novità' : 'News'],
+    ];
+    $h = '<header class="deskbar"><a class="brand" href="' . $base . 'index.php">Talvera</a><nav class="desknav" aria-label="' . ($it ? 'Sezioni' : 'Sections') . '">';
+    foreach ($links as $k => [$href, $name]) {
+        $h .= '<a href="' . $base . $href . '"' . ($k === $here ? ' aria-current="page"' : '') . '>' . deskIcon($k) . '<span>' . $name . '</span></a>';
+    }
+    $other = $it ? 'en' : 'it';
+    return $h . '</nav><a class="lang" href="' . $langHref . '" hreflang="' . $other . '" aria-label="' . ($it ? 'English version' : 'Versione italiana') . '">' . strtoupper($other) . '</a>'
+        . '<a class="who" href="' . $base . ($in ? 'pages/account.php' : 'pages/login.php') . '">' . ($in ? htmlspecialchars($user) : ($it ? 'Accedi' : 'Log in')) . '</a></header>';
+}
+
+/** The title bar of a window; js/scrivania.js adds the button that rolls it up and lets it be dragged. */
+function deskTitle(string $title): string {
+    return '<div class="winbar"><span>' . htmlspecialchars($title) . '</span></div>';
+}
+
+/** The "I have a code" form (js/codice.js). */
+function deskCode(string $base, string $lang): string {
+    $it = $lang === 'it';
+    return '<form class="code" id="code" action="' . $base . 'pages/spia.html"><label for="room">' . ($it ? 'Ho un codice' : 'I have a code') . '</label>'
+        . '<input class="field" id="room" name="room" maxlength="4" pattern="[A-Za-z]{4}" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" title="' . ($it ? '4 lettere' : '4 letters') . '">'
+        . '<button class="btn red" type="submit">' . ($it ? 'Entra' : 'Join') . '</button><p id="code-msg" role="alert"></p></form>';
+}

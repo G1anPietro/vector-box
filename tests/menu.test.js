@@ -49,6 +49,7 @@ test('the Account card follows the login: login page for a guest, account page a
     const page = (await user.get('/?lang=en')).text;
     assert.ok(page.includes('href="pages/account.php"') && !page.includes('href="pages/login.php"'));
     assert.match(page, /Signed in as menu_user/);
+    assert.match(page, /class="who" href="pages\/account\.php">menu_user</, 'the bar says who is logged in');
 });
 
 test('private cards: the book reader only for who may read books, statistics only for the admin; the pages still refuse the rest', async () => {
