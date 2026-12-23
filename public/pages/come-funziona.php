@@ -34,8 +34,8 @@ require_once __DIR__ . '/../includes/scrivania.php';
 
         <figure class="shot">
             <img src="../assets/home-menu.jpg?v=<?= filemtime(__DIR__ . '/../assets/home-menu.jpg') ?>" width="390" height="844" loading="lazy" decoding="async"
-                 alt="<?= $it ? 'La pagina iniziale sul telefono: la domanda “Cosa vuoi fare?”, i riquadri Studiare, Giocare, Usare uno strumento e Leggere e cercare e, in basso, Giochi, Appunti, Strumenti e Novità.'
-                              : 'The home page on a phone: the question “What do you want to do?”, the panels Study, Play, Use a tool and Read and look up and, at the bottom, Games, Notes, Tools and News.' ?>">
+                 alt="<?= $it ? 'La pagina iniziale sul telefono: in alto Giochi, Appunti, Strumenti e Novità, poi la domanda “Cosa vuoi fare?” e i riquadri Studiare, Giocare, Usare uno strumento e Leggere e cercare.'
+                              : 'The home page on a phone: Games, Notes, Tools and News at the top, then the question “What do you want to do?” and the panels Study, Play, Use a tool and Read and look up.' ?>">
             <figcaption><?= $it ? 'La pagina iniziale: scegli cosa fare, il resto è più in basso.' : 'The home page: pick what to do, the rest is further down.' ?></figcaption>
         </figure>
 
@@ -44,8 +44,8 @@ require_once __DIR__ . '/../includes/scrivania.php';
             <li>
                 <h3><?= $it ? 'Scegli dove andare' : 'Pick where to go' ?></h3>
                 <p><?= $it
-                    ? 'La pagina iniziale ti chiede cosa vuoi fare: studiare, giocare, usare uno strumento, leggere e cercare. Sotto ci sono le icone di tutto il resto (il desktop cyberpunk, la mail temporanea, Il progetto…). Giochi, Appunti, Strumenti e Novità sono sempre a portata: in alto sul computer, in basso sul telefono. La scritta «Talvera» riporta qui.'
-                    : 'The home page asks what you want to do: study, play, use a tool, read and look things up. Below are the icons of everything else (the cyberpunk desktop, temporary mail, The project…). Games, Notes, Tools and News are always at hand: at the top on a computer, at the bottom on a phone. The name “Talvera” brings you back here.' ?></p>
+                    ? 'La pagina iniziale ti chiede cosa vuoi fare: studiare, giocare, usare uno strumento, leggere e cercare. Sotto ci sono le icone di tutto il resto (il desktop cyberpunk, la mail temporanea, Il progetto…). Giochi, Appunti, Strumenti e Novità sono sempre in alto. La scritta «Talvera» riporta qui.'
+                    : 'The home page asks what you want to do: study, play, use a tool, read and look things up. Below are the icons of everything else (the cyberpunk desktop, temporary mail, The project…). Games, Notes, Tools and News are always at the top. The name “Talvera” brings you back here.' ?></p>
             </li>
             <li>
                 <h3><?= $it ? 'Gioca o leggi subito' : 'Play or read right away' ?></h3>

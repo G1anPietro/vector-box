@@ -1,5 +1,5 @@
 <?php
-// public/includes/scrivania.php — the "desktop" look (css/scrivania.css): the bar at the top (the dock at the bottom on a phone), the title bar
+// public/includes/scrivania.php — the "desktop" look (css/scrivania.css): the bar at the top, the title bar
 // of a window and the line icons. $base is the way to public/ from the page: '' for index.php, '../' for pages/.
 
 // The bar shows who is logged in. A page that needs no session (Privacy, Terms...) reads the one the visitor already has and never starts a new one.
@@ -56,16 +56,14 @@ function deskBar(string $base, string $lang, string $here, ?array $keep = []): s
         'toolbox' => ['pages/strumenti.php', $it ? 'Strumenti' : 'Tools'],
         'news'    => ['pages/novita.php', $it ? 'Novità' : 'News'],
     ];
-    $nav = ' aria-label="' . ($it ? 'Sezioni' : 'Sections') . '">';
+    $h = '<header class="deskbar"><a class="brand" href="' . $base . 'index.php">Talvera</a><nav class="desknav" aria-label="' . ($it ? 'Sezioni' : 'Sections') . '">';
     foreach ($links as $k => [$href, $name]) {
-        $nav .= '<a href="' . $base . $href . '"' . ($k === $here ? ' aria-current="page"' : '') . '>' . deskIcon($k) . '<span>' . $name . '</span></a>';
+        $h .= '<a href="' . $base . $href . '"' . ($k === $here ? ' aria-current="page"' : '') . '>' . $name . '</a>';
     }
     $other = $it ? 'en' : 'it';
-    $nav .= '</nav>';
-    $h = '<header class="deskbar"><a class="brand" href="' . $base . 'index.php">Talvera</a><nav class="desknav"' . $nav . nightButton($lang);
+    $h .= '</nav>' . nightButton($lang);
     if ($keep !== null) $h .= '<a class="lang" href="?' . htmlspecialchars(http_build_query(array_filter($keep) + ['lang' => $other])) . '" hreflang="' . $other . '" aria-label="' . ($it ? 'English version' : 'Versione italiana') . '">' . strtoupper($other) . '</a>';
-    return $h . '<a class="user" href="' . $base . ($in ? 'pages/account.php' : 'pages/login.php') . '">' . ($in ? htmlspecialchars($user) : ($it ? 'Accedi' : 'Log in')) . '</a></header>'
-        . '<nav class="dock"' . $nav;   // the phone's copy, outside the sticky header: inside it Firefox moves it with the address bar
+    return $h . '<a class="user" href="' . $base . ($in ? 'pages/account.php' : 'pages/login.php') . '">' . ($in ? htmlspecialchars($user) : ($it ? 'Accedi' : 'Log in')) . '</a></header>';
 }
 
 /** The title bar of a window (without a title: the name of the page, as a text file); js/scrivania.js adds the button that rolls it up and lets it be dragged. */

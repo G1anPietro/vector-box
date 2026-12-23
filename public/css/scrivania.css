@@ -1,5 +1,4 @@
-/* public/css/scrivania.css — the "desktop" look (includes/scrivania.php): an evening landscape, light windows, a bar at the top that on a phone
- * becomes a dock at the bottom. Every page with that include loads it first, then its own stylesheet (home and games: giochi.css). */
+/* public/css/scrivania.css — the "desktop" look (includes/scrivania.php): an evening landscape, light windows, a bar at the top (two lines on a phone). Every page with that include loads it first, then its own stylesheet (home and games: giochi.css). */
 
 @font-face { font-family: "Onest"; src: url("../assets/desk/fonts/onest.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
 
@@ -53,7 +52,6 @@ button { cursor: pointer; }
 .deskbar a { display: flex; align-items: center; min-height: 46px; padding: 0 12px; text-decoration: none; }
 .deskbar .brand { font-weight: 800; font-size: 19px; padding-left: 0; }
 .desknav { display: flex; margin-right: auto; }
-.desknav .di, .dock { display: none; }
 .deskbar a:hover, .desknav [aria-current] { box-shadow: inset 0 -4px 0 var(--red); }
 .deskbar .user { max-width: 14em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
@@ -108,15 +106,12 @@ main.win { width: calc(100% - 32px); margin: 26px auto 40px; padding: 0; }
 .foot a { display: flex; align-items: center; min-height: 44px; padding: 0 10px; color: #fff; }
 
 @media (max-width: 760px) {
-    /* the sections move to a dock at the bottom, under the thumb */
-    body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
-    .deskbar { padding-inline: 16px 6px; }
+    /* the sections are a second line; scrolling, "Talvera" (46px) goes away and they stay. Not a dock at the bottom: Firefox on Android makes it jump when the address bar comes and goes */
+    .deskbar { flex-wrap: wrap; top: -46px; gap: 0 4px; padding-inline: 16px 6px; }
+    .deskbar:has(:focus-visible) { top: 0; }
     .deskbar .nightbtn { margin-left: auto; }
-    .deskbar .desknav { display: none; }
-    /* the shadow covers the strip under the dock while the address bar moves */
-    .dock { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; justify-content: space-around; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--win); border-top: 1px solid var(--night); box-shadow: 0 90px 0 var(--win); font-weight: 600; }
-    .dock a { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; gap: 2px; min-height: 58px; padding: 0 4px; border-radius: 12px; font-size: 14px; }
-    .dock [aria-current] { background: var(--sun); }
+    .desknav { order: 1; flex: 1 0 100%; margin: 0 0 0 -10px; }
+    .desknav a { flex: 1 0 auto; justify-content: center; padding: 0 4px; }
     .in { padding: 16px 16px 20px; }
     main.win { width: calc(100% - 24px); margin: 16px auto 28px; }
 }
