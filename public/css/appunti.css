@@ -36,7 +36,8 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { min-height: 100vh; background: var(--night); color: var(--text); font: 16px/1.5 var(--sans); -webkit-text-size-adjust: 100%; }
-body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url("../assets/desk/sfondo.svg") center bottom / cover; }
+/* 100vh, not "inset: 0": on a phone the height must not change when the address bar comes and goes. Left: a tall screen shows only sky and hills, not half a moon behind the icons. */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: 100vh; z-index: -1; background: url("../assets/desk/sfondo.svg") left bottom / cover; }
 body.archive { background: var(--bg); }
 body.archive::before { display: none; }
 a { color: var(--accent); }
