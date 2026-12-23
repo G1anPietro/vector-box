@@ -1,11 +1,17 @@
 <?php
-// public/pages/app.php — the Android app (test version): the APK to download and how to install it. Not linked and not indexed: the link is given to the testers.
+// public/pages/app.php — the Android app (test version): the APK to download and how to install it. Not indexed; the home page links it when the APK is there.
 // The APK comes from the app's own project (tools/pubblica.sh there copies it here and writes version.txt).
 require_once __DIR__ . '/../includes/head.php';
 require_once __DIR__ . '/../includes/scrivania.php';
 $apk = __DIR__ . '/../assets/app/talvera.apk';
 $version = trim((string)@file_get_contents(__DIR__ . '/../assets/app/version.txt'));
 header('X-Robots-Tag: noindex');
+if (isset($_GET['version'])) {   // the app asks if there is a newer one (its pages live on tauri.localhost)
+    header('Access-Control-Allow-Origin: https://tauri.localhost');
+    header('Content-Type: text/plain; charset=UTF-8');
+    header('Cache-Control: no-store');
+    exit(is_file($apk) ? $version : '');
+}
 ?>
 <!DOCTYPE html>
 <html lang="<?= pageLang() ?>">
@@ -39,7 +45,7 @@ header('X-Robots-Tag: noindex');
         <h2><?= tt('Good to know', 'Da sapere') ?></h2>
         <ul>
             <li><?= tt('Games marked “Needs internet”, class notes, tools and the account open the site inside the app.', 'I giochi con “Serve internet”, gli appunti, gli strumenti e l’account aprono il sito dentro l’app.') ?></li>
-            <li><?= tt('It does not update by itself: for a new version, download it again from here. Your scores stay.', 'Non si aggiorna da sola: per una versione nuova scaricala di nuovo da qui. I punteggi restano.') ?></li>
+            <li><?= tt('When there is a new version the app tells you: download it from here and install it over the old one. Your scores stay.', 'Quando c’è una versione nuova l’app ti avvisa: scaricala da qui e installala sopra la vecchia. I punteggi restano.') ?></li>
             <li><?= tt('The app and the browser keep separate scores.', 'L’app e il browser tengono i punteggi separati.') ?></li>
         </ul>
         <p><?= tt('Something does not work?', 'Qualcosa non va?') ?> <a href="contatti.php"><?= tt('Write to us', 'Scrivici') ?></a> <?= tt('with the phone model and what you were doing.', 'con il modello del telefono e cosa stavi facendo.') ?></p>

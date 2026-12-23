@@ -22,6 +22,7 @@ const DESK_ICONS = [
     'tempmail' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     'mail'     => '<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>',
     'hunter'   => '<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',
+    'app'      => '<path d="M7 3h10v18H7zM11 18h2"/>',
     'stats'    => '<path d="M4 20h16M7 16v-5M12 16V6M17 16V9"/>',
 ];
 

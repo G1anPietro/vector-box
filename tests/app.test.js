@@ -15,6 +15,8 @@ test.after(() => site.stop());
 test('without the APK the page says so, with no broken link', { skip: HERE }, async () => {
     const html = await (await fetch(site.base + '/pages/app.php?lang=it')).text();
     assert.ok(html.includes('L’app non è ancora qui') && !html.includes('talvera.apk?v='));
+    assert.equal(await (await fetch(site.base + '/pages/app.php?version')).text(), '');
+    assert.ok(!(await (await fetch(site.base + '/')).text()).includes('pages/app.php'), 'no link to a missing app');
 });
 
 test('the page gives a real APK with its version, in both languages, and stays out of search engines', { skip: !HERE }, async () => {
@@ -30,4 +32,8 @@ test('the page gives a real APK with its version, in both languages, and stays o
         assert.ok(apk.length > 1e6);
     }
     assert.ok(!(await (await fetch(site.base + '/sitemap.php')).text()).includes('app.php'));
+    assert.ok((await (await fetch(site.base + '/')).text()).includes('href="pages/app.php"'), 'the home page links it');
+    const v = await fetch(site.base + '/pages/app.php?version');
+    assert.equal(v.headers.get('access-control-allow-origin'), 'https://tauri.localhost');
+    assert.match(await v.text(), /^\d+\.\d+\.\d+$/);
 });

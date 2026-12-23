@@ -80,6 +80,11 @@ $CARDS = [
                    'en' => 'A throwaway e-mail address for one hour, no account needed.'],
     ],
     [
+        'look' => 'app', 'href' => 'pages/app.php', 'show' => is_file(__DIR__ . '/assets/app/talvera.apk'),
+        'name' => ['it' => 'App per Android', 'en' => 'Android app'],
+        'line' => ['it' => 'I giochi sul telefono, anche senza internet.', 'en' => 'The games on your phone, even without internet.'],
+    ],
+    [
         'look' => 'mail', 'href' => 'pages/mail.php', 'private' => true, 'show' => $access['mail'],
         'name' => ['it' => 'Posta', 'en' => 'Mail'],
         'line' => ['it' => 'La tua casella e-mail @talvera.site: leggi, scrivi e rispondi. Solo per chi è stato abilitato.',
