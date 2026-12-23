@@ -56,14 +56,16 @@ function deskBar(string $base, string $lang, string $here, ?array $keep = []): s
         'toolbox' => ['pages/strumenti.php', $it ? 'Strumenti' : 'Tools'],
         'news'    => ['pages/novita.php', $it ? 'Novità' : 'News'],
     ];
-    $h = '<header class="deskbar"><a class="brand" href="' . $base . 'index.php">Talvera</a><nav class="desknav" aria-label="' . ($it ? 'Sezioni' : 'Sections') . '">';
+    $nav = ' aria-label="' . ($it ? 'Sezioni' : 'Sections') . '">';
     foreach ($links as $k => [$href, $name]) {
-        $h .= '<a href="' . $base . $href . '"' . ($k === $here ? ' aria-current="page"' : '') . '>' . deskIcon($k) . '<span>' . $name . '</span></a>';
+        $nav .= '<a href="' . $base . $href . '"' . ($k === $here ? ' aria-current="page"' : '') . '>' . deskIcon($k) . '<span>' . $name . '</span></a>';
     }
     $other = $it ? 'en' : 'it';
-    $h .= '</nav>' . nightButton($lang);
+    $nav .= '</nav>';
+    $h = '<header class="deskbar"><a class="brand" href="' . $base . 'index.php">Talvera</a><nav class="desknav"' . $nav . nightButton($lang);
     if ($keep !== null) $h .= '<a class="lang" href="?' . htmlspecialchars(http_build_query(array_filter($keep) + ['lang' => $other])) . '" hreflang="' . $other . '" aria-label="' . ($it ? 'English version' : 'Versione italiana') . '">' . strtoupper($other) . '</a>';
-    return $h . '<a class="user" href="' . $base . ($in ? 'pages/account.php' : 'pages/login.php') . '">' . ($in ? htmlspecialchars($user) : ($it ? 'Accedi' : 'Log in')) . '</a></header>';
+    return $h . '<a class="user" href="' . $base . ($in ? 'pages/account.php' : 'pages/login.php') . '">' . ($in ? htmlspecialchars($user) : ($it ? 'Accedi' : 'Log in')) . '</a></header>'
+        . '<nav class="dock"' . $nav;   // the phone's copy, outside the sticky header: inside it Firefox moves it with the address bar
 }
 
 /** The title bar of a window (without a title: the name of the page, as a text file); js/scrivania.js adds the button that rolls it up and lets it be dragged. */
