@@ -40,7 +40,7 @@ $isLoggedIn = !empty($_SESSION['username']) && !str_starts_with($_SESSION['usern
 $who = $isLoggedIn ? (string)$_SESSION['username'] : '';
 $access = homeAccess();   // private cards (book reader, statistics) only for those allowed; the pages check again
 
-// The icons under the doors. look: its icon (DESK_ICONS in includes/scrivania.php) and its colour (.mcard in css/scrivania.css); line: shown on hover.
+// The icons under the doors. look: its icon (DESK_ICONS in includes/scrivania.php) and its colour (.mcard in css/giochi.css); line: shown on hover.
 $CARDS = [
     [
         'look' => 'books', 'href' => 'pages/reader.php', 'private' => true, 'show' => $access['books'],
@@ -181,6 +181,8 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — appunti di classe, giochi, s
             <?php endforeach; ?>
         </div>
 
+        <section class="win wide">
+        <?= deskTitle($lang === 'it' ? 'Il resto del sito' : 'The rest of the site') ?>
         <nav class="icons" aria-label="<?= $lang === 'it' ? 'Il resto del sito' : 'The rest of the site' ?>">
             <?php foreach ($CARDS as $c): if (isset($c['show']) && !$c['show']) continue; ?>
                 <a class="mcard <?= $c['look'] ?>" href="<?= htmlspecialchars($c['href']) ?>" title="<?= $T($c['line']) ?>">
@@ -190,6 +192,7 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — appunti di classe, giochi, s
                 </a>
             <?php endforeach; ?>
         </nav>
+        </section>
 
         <?php if ($news): ?>
         <section class="win wide">
