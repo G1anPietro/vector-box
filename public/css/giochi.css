@@ -53,6 +53,8 @@
 .about-home { display: grid; gap: 12px; }
 .about-home ul { padding-left: 1.2em; display: grid; gap: 6px; }
 .about-home p, .about-home li { max-width: 75ch; }
+.about-home summary { width: fit-content; padding: 10px 0; font-weight: 700; cursor: pointer; }
+.about-home details p { margin-top: 12px; }
 .support { display: flex; align-items: center; gap: 14px; margin-top: 6px; padding: 14px 16px; border-radius: 10px; background: var(--sun); text-decoration: none; }
 .support .heart { font-size: 30px; line-height: 1; color: var(--red); }
 .support .name { display: block; font-weight: 800; font-size: 18px; }

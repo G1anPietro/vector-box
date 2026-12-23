@@ -200,8 +200,10 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — appunti di classe, giochi, s
             <div class="in about-home">
             <h2 id="about-h"><?= $lang === 'it' ? 'Cos\'è Talvera' : 'What is Talvera' ?></h2>
             <p><?= $lang === 'it'
-                ? 'Talvera (vector-box) è un sito fatto in casa da uno studente di informatica: gira su un vecchio portatile in Italia, è gratis e per giocare non serve un account. Dentro trovi:'
-                : 'Talvera (vector-box) is a home-made site by a computer science student: it runs on an old laptop in Italy, it is free and you need no account to play. Inside you will find:' ?></p>
+                ? 'Talvera (vector-box) è un sito fatto in casa da uno studente di informatica, su un vecchio portatile in Italia.'
+                : 'Talvera (vector-box) is a home-made site by a computer science student, on an old laptop in Italy.' ?></p>
+            <details>
+            <summary><?= $lang === 'it' ? 'Cosa c\'è dentro' : 'What is inside' ?></summary>
             <ul>
                 <li><?= $lang === 'it'
                     ? '<strong>Appunti di classe</strong>: gli appunti della classe, condivisi e ricercabili, con ripasso e quiz generati dal materiale.'
@@ -226,12 +228,13 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — appunti di classe, giochi, s
                     ? '<strong>Articoli</strong>: guide scritte da me su come gira il sito, la Wikipedia offline, i giochi da festa, gli strumenti e gli appunti di classe.'
                     : '<strong>Articles</strong>: guides I wrote on how the site runs, the offline Wikipedia, party games, the tools and class notes.' ?> <a href="pages/articoli.php"><?= $lang === 'it' ? 'Leggi' : 'Read' ?></a></li>
 <?php endif; ?>
-</ul>
+            </ul>
             <p><a href="pages/come-funziona.php"><?= $lang === 'it' ? 'Nuovo qui? Scopri come funziona' : 'New here? See how it works' ?></a></p>
+            </details>
             <a class="support" href="pages/ads.php">
                 <span class="heart" aria-hidden="true">&#9829;</span>
                 <span><span class="name"><?= $lang === 'it' ? 'Supporta vector-box' : 'Support vector-box' ?></span>
-                <?= $lang === 'it' ? 'È gratis e resta così. Scopri cosa lo tiene acceso e come dargli una mano.' : 'It is free and stays that way. See what keeps it running and how to give it a hand.' ?></span>
+                <?= $lang === 'it' ? 'È gratis e resta così.' : 'It is free and stays that way.' ?></span>
             </a>
             </div>
         </section>
