@@ -2,13 +2,22 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
 const { startSite } = require('./helpers');
+
+const HERE = fs.existsSync(path.join(__dirname, '../public/assets/app/talvera.apk'));   // it is added when the app is ready for the testers
 
 let site;
 test.before(async () => { site = await startSite(); });
 test.after(() => site.stop());
 
-test('the page gives a real APK with its version, in both languages, and stays out of search engines', async () => {
+test('without the APK the page says so, with no broken link', { skip: HERE }, async () => {
+    const html = await (await fetch(site.base + '/pages/app.php?lang=it')).text();
+    assert.ok(html.includes('L’app non è ancora qui') && !html.includes('talvera.apk?v='));
+});
+
+test('the page gives a real APK with its version, in both languages, and stays out of search engines', { skip: !HERE }, async () => {
     for (const [lang, word] of [['it', 'Scarica l’app'], ['en', 'Download the app']]) {
         const r = await fetch(`${site.base}/pages/app.php?lang=${lang}`), html = await r.text();
         assert.equal(r.status, 200);
