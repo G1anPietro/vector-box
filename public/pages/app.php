@@ -28,8 +28,8 @@ if (isset($_GET['version'])) {   // the app asks if there is a newer one (its pa
     <main class="doc win"><?= deskTitle('talvera.apk') ?><div class="in">
         <img src="../assets/app/icon.png?v=<?= filemtime(__DIR__ . '/../assets/app/icon.png') ?>" alt="" width="96" height="96" style="border-radius: 22px">
         <h1><?= tt('Talvera for Android', 'Talvera per Android') ?></h1>
-        <p><?= tt('A test version, before the Play Store. Almost all the games you play alone work without internet, and so do “Who’s the spy?” and “Never have I ever” on one phone.',
-            'Una versione di prova, prima del Play Store. Quasi tutti i giochi da solo funzionano senza internet, e anche “Chi è la spia?” e “Non ho mai…” su un solo telefono.') ?></p>
+        <p><?= tt('A test version, before the Play Store. Almost all the games work without internet: the ones you play alone, and more than 20 group games on one phone that you pass around.',
+            'Una versione di prova, prima del Play Store. Quasi tutti i giochi funzionano senza internet: quelli da solo, e più di 20 giochi di gruppo su un solo telefono da passarsi.') ?></p>
         <?php if (is_file($apk)): ?>
         <p><a class="cta" href="../assets/app/talvera.apk?v=<?= filemtime($apk) ?>" download="talvera-<?= htmlspecialchars($version) ?>.apk"><?= tt('Download the app', 'Scarica l’app') ?></a></p>
         <p class="muted"><?= tt('Version', 'Versione') ?> <?= htmlspecialchars($version) ?>, <?= number_format(filesize($apk) / 1e6, 1, tt('.', ','), '') ?> MB. <?= tt('It needs Android 8 or later, 64-bit (almost every phone since 2017).', 'Serve Android 8 o più recente, a 64 bit (quasi tutti i telefoni dal 2017).') ?></p>
