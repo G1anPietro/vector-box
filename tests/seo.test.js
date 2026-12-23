@@ -43,7 +43,7 @@ test.describe('search engines and link previews', () => {
         assert.equal(ld.name, 'Talvera');
         assert.deepEqual(ld.alternateName, ['vector-box', 'talvera.site']);
         const tools = await (await fetch(`${site.base}/pages/strumenti.php?lang=en`)).text();
-        assert.match(tools, /Small free tools for developers and sysadmins/);
+        assert.match(tools, /Free, no account\. Most of them work in your browser/);
         assert.equal((await fetch(site.base + '/assets/og/vector-box.png')).status, 200);
     });
 

@@ -4,33 +4,44 @@
 require_once __DIR__ . '/../includes/head.php';
 require_once __DIR__ . '/../api/helpers.php';
 
-$GROUPS = ['code' => tt('Encoding and security', 'Codifica e sicurezza'), 'dev' => tt('Development', 'Sviluppo'), 'conv' => tt('Converters', 'Convertitori'), 'srv' => tt('Servers and network', 'Server e rete'), 'make' => tt('Make and print', 'Crea e stampa')];
-// id => [name, one-line help, group]
+// group => [name, look: the colour of its icons, from css/giochi.css]
+$GROUPS = [
+    'day' => [tt('Every day', 'Tutti i giorni'), 'notes'],
+    'fun' => [tt('Just curious', 'Curiosità'), 'games'],
+    'dev' => [tt('For programmers', 'Per chi programma'), 'wiki'],
+    'srv' => [tt('For servers', 'Per chi gestisce server'), 'toolbox'],
+];
+// id => [name, one short line, group, icon]; the order is the one of the page
 $TOOLS = [
-    'encoder' => [tt('Encoder and converter', 'Codifica e conversione'), tt('Base64, URL, hex, SHA-256, ROT13, Caesar, Morse, binary and an ASCII banner. Runs in your browser.', 'Base64, URL, esadecimale, SHA-256, ROT13, Cesare, Morse, binario e un banner ASCII. Funziona nel tuo browser.'), 'code'],
-    'password' => [tt('Password generator', 'Generatore di password'), tt('Random passwords and passphrases made in your browser, with a strength estimate.', 'Password e frasi segrete casuali, create nel tuo browser, con una stima della robustezza.'), 'code'],
-    'segreto' => [tt('Self-destructing secret', 'Segreto che si autodistrugge'), tt('Share a password or a note through a link that opens only once, encrypted in your browser.', 'Passa una password o una nota con un link che si apre una volta sola, cifrato nel tuo browser.'), 'code'],
-    'crack' => [tt('How long to crack it?', 'Quanto ci mettono a romperla?'), tt('Type a password and see which patterns give it away and how long each kind of attacker needs, on a timeline that runs to the end of the universe.', 'Scrivi una password e guarda quali schemi la tradiscono e quanto tempo serve a ogni tipo di attacco, su una linea del tempo che arriva alla fine dell\'universo.'), 'code'],
-    'jwt' => [tt('JWT decoder', 'Decodifica JWT'), tt('Read the header, the payload and the dates of a JSON Web Token. Nothing is sent anywhere.', 'Leggi header, payload e date di un JSON Web Token. Non viene inviato nulla.'), 'code'],
-    'qr' => [tt('QR code generator', 'Generatore di codici QR'), tt('Turn a link, text or Wi-Fi details into a QR code you can save.', 'Trasforma un link, un testo o i dati di una rete Wi-Fi in un codice QR da salvare.'), 'code'],
-    'battitura' => [tt('I know you by how you type', 'Ti riconosco da come scrivi'), tt('Type a phrase a few times and the page learns your typing rhythm, then tells whether it is you. Nothing leaves your browser.', 'Scrivi una frase qualche volta e la pagina impara il tuo ritmo di battitura, poi dice se sei tu. Non esce nulla dal tuo browser.'), 'code'],
-    'json' => [tt('JSON formatter', 'Formattatore JSON'), tt('Check, pretty-print, minify and sort JSON, with the exact place of an error.', 'Controlla, formatta, comprimi e ordina il JSON, con il punto esatto dell\'errore.'), 'dev'],
-    'diff' => [tt('Text compare', 'Confronto di testi'), tt('Paste two texts and see what changed, line by line and word by word.', 'Incolla due testi e vedi cosa è cambiato, riga per riga e parola per parola.'), 'dev'],
-    'regex' => [tt('Regex tester', 'Prova delle espressioni regolari'), tt('Try a regular expression on your text and see the matches and the groups.', 'Prova un\'espressione regolare sul tuo testo e guarda i risultati e i gruppi.'), 'dev'],
-    'basi' => [tt('Number bases', 'Basi numeriche'), tt('Convert between binary, octal, decimal and hexadecimal, and see the bits.', 'Converti tra binario, ottale, decimale ed esadecimale e guarda i bit.'), 'dev'],
-    'tempo' => [tt('Dates and timestamps', 'Date e timestamp'), tt('Unix timestamps, time zones and the difference between two dates.', 'Timestamp Unix, fusi orari e differenza tra due date.'), 'conv'],
-    'colori' => [tt('Colour converter', 'Convertitore di colori'), tt('HEX, RGB and HSL, a picker and the contrast between two colours.', 'HEX, RGB e HSL, un selettore e il contrasto tra due colori.'), 'conv'],
-    'unita' => [tt('Unit converter', 'Convertitore di unità'), tt('Length, weight, temperature, data size, speed and more.', 'Lunghezza, peso, temperatura, dimensione dei dati, velocità e altro.'), 'conv'],
-    'cron' => [tt('Cron explainer', 'Spiegatore di cron'), tt('Paste a cron expression and read it in plain words, with the next runs.', 'Incolla un\'espressione cron e leggila in parole semplici, con le prossime esecuzioni.'), 'srv'],
-    'nginx' => [tt('Nginx config generator', 'Generatore di configurazioni Nginx'), tt('Pick the options and get a ready file.', 'Scegli le opzioni e ottieni il file pronto.'), 'srv'],
-    'dominio' => [tt('Domain check', 'Controllo di dominio'), tt('DNS records, certificate expiry and security headers of a public site.', 'Record DNS, scadenza del certificato e header di sicurezza di un sito pubblico.'), 'srv'],
-    'mailheader' => [tt('E-mail header analyser', 'Analisi delle intestazioni e-mail'), tt('Paste the headers of a message: path, delays, SPF, DKIM and DMARC results.', 'Incolla le intestazioni di un messaggio: percorso, ritardi ed esiti di SPF, DKIM e DMARC.'), 'srv'],
-    'viaggio' => [tt('Your packet\'s journey', 'Il viaggio del tuo pacchetto'), tt('Follow your own request from your device to Cloudflare and to a home server in Italy, with real timings.', 'Segui la tua richiesta dal tuo dispositivo a Cloudflare e a un server di casa in Italia, con i tempi veri.'), 'srv'],
-    'comandi' => [tt('Linux commands by problem', 'Comandi Linux per problema'), tt('Search by what is wrong ("the disk is full"), not by the name of the command.', 'Cerca per problema ("il disco è pieno"), non per nome del comando.'), 'srv'],
-    'biglietto' => [tt('Business card maker', 'Biglietto da visita'), tt('A neon business card with a QR code on the back, to print at true size or save as PNG.', 'Un biglietto da visita neon con il codice QR sul retro, da stampare in misura reale o salvare in PNG.'), 'make'],
+    'password' => [tt('Password generator', 'Generatore di password'), tt('Random passwords and passphrases that are hard to guess.', 'Password e frasi segrete casuali, difficili da indovinare.'), 'day', '<path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>'],
+    'qr' => [tt('QR code generator', 'Generatore di codici QR'), tt('A link, a text or your Wi-Fi as a code to save or print.', 'Un link, un testo o il Wi-Fi in un codice da salvare o stampare.'), 'day', '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v2M14 20h2M20 20h.01"/>'],
+    'unita' => [tt('Unit converter', 'Convertitore di unità'), tt('Length, weight, temperature, speed, data size and more.', 'Lunghezza, peso, temperatura, velocità, dimensione dei dati e altro.'), 'day', '<path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4"/>'],
+    'tempo' => [tt('Dates and timestamps', 'Date e timestamp'), tt('Days between two dates, time zones and Unix timestamps.', 'Giorni tra due date, fusi orari e timestamp Unix.'), 'day', '<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01"/>'],
+    'colori' => [tt('Colour converter', 'Convertitore di colori'), tt('HEX, RGB and HSL, a picker and the contrast between two colours.', 'HEX, RGB e HSL, un selettore e il contrasto tra due colori.'), 'day', '<path d="M12 3c4 5 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 2-6 6-11zM12 17a3 3 0 0 0 3-3"/>'],
+    'biglietto' => [tt('Business card maker', 'Biglietto da visita'), tt('With a QR code on the back, to print or save as an image.', 'Con un codice QR sul retro, da stampare o salvare come immagine.'), 'day', '<path d="M3 6h18v12H3zM13 10h5M13 14h3"/><circle cx="8" cy="12" r="2"/>'],
+    'segreto' => [tt('Self-destructing secret', 'Segreto che si autodistrugge'), tt('Send a password with a link that opens only once.', 'Manda una password con un link che si apre una volta sola.'), 'day', '<circle cx="11" cy="14" r="6"/><path d="M15 10l3-3M18 7c0-2 2-1 2-4"/>'],
+    'crack' => [tt('How long to crack it?', 'Quanto ci mettono a romperla?'), tt('Type a password and see how long it lasts, and why.', 'Scrivi una password e guarda quanto resiste, e perché.'), 'fun', '<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>'],
+    'battitura' => [tt('I know you by how you type', 'Ti riconosco da come scrivi'), tt('The page learns your typing rhythm, then tells whether it is you.', 'La pagina impara il tuo ritmo sulla tastiera e poi dice se sei tu.'), 'fun', '<path d="M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M8 14h8"/>'],
+    'viaggio' => [tt('Your packet\'s journey', 'Il viaggio del tuo pacchetto'), tt('From you to our server in Italy, step by step, in real time.', 'Da te al nostro server in Italia, un passo alla volta, con i tempi veri.'), 'fun', '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>'],
+    'json' => [tt('JSON formatter', 'Formattatore JSON'), tt('Check, tidy up or minify JSON, with the exact place of an error.', 'Controlla, formatta o comprimi il JSON, con il punto esatto dell\'errore.'), 'dev', '<path d="M9 4H8a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h1M15 4h1a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-1"/>'],
+    'regex' => [tt('Regex tester', 'Prova delle espressioni regolari'), tt('Try an expression on your text and see the matches and the groups.', 'Prova un\'espressione sul tuo testo e guarda i risultati e i gruppi.'), 'dev', '<path d="M15 4v10M10.7 6.5l8.6 5M19.3 6.5l-8.6 5M6 19h.01"/>'],
+    'diff' => [tt('Text compare', 'Confronto di testi'), tt('Paste two texts and see what changed, word by word.', 'Incolla due testi e vedi cosa è cambiato, parola per parola.'), 'dev', '<path d="M4 4h7v16H4zM15 4h5v16h-5M7 9h1M7 13h1M17 9h.01M17 13h.01"/>'],
+    'encoder' => [tt('Encoder and converter', 'Codifica e conversione'), tt('Base64, URL, hexadecimal, SHA-256, Morse, binary and more.', 'Base64, URL, esadecimale, SHA-256, Morse, binario e altro.'), 'dev', '<path d="M4 8h15l-4-4M20 16H5l4 4"/>'],
+    'basi' => [tt('Number bases', 'Basi numeriche'), tt('Binary, octal, decimal and hexadecimal, with the bits.', 'Binario, ottale, decimale ed esadecimale, con i bit.'), 'dev', '<path d="M4 6l2-1v14M12 5h6v14h-6z"/>'],
+    'jwt' => [tt('JWT decoder', 'Decodifica JWT'), tt('What a JSON Web Token says and when it expires.', 'Cosa dice un JSON Web Token e quando scade.'), 'dev', '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M15 8l3 3"/>'],
+    'cron' => [tt('Cron explainer', 'Spiegatore di cron'), tt('A cron expression in plain words, with the next runs.', 'Un\'espressione cron in parole semplici, con le prossime esecuzioni.'), 'srv', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+    'nginx' => [tt('Nginx config generator', 'Generatore di configurazioni Nginx'), tt('Pick the options and get a ready file.', 'Scegli le opzioni e ottieni il file pronto.'), 'srv', '<path d="M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01M12 7h4M12 17h4"/>'],
+    'dominio' => [tt('Domain check', 'Controllo di dominio'), tt('DNS, certificate and security headers of a public site.', 'DNS, certificato e header di sicurezza di un sito pubblico.'), 'srv', '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/>'],
+    'mailheader' => [tt('E-mail header analyser', 'Analisi delle intestazioni e-mail'), tt('The path of a message and whether it is genuine (SPF, DKIM, DMARC).', 'Il percorso di un messaggio e se è autentico (SPF, DKIM, DMARC).'), 'srv', '<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>'],
+    'comandi' => [tt('Linux commands by problem', 'Comandi Linux per problema'), tt('Search by what is wrong ("the disk is full"), not by name.', 'Cerca per problema ("il disco è pieno"), non per nome.'), 'srv', '<path d="M3 4h18v16H3zM7 9l3 3-3 3M13 15h4"/>'],
 ];
 // extra search words (both languages), only used by the search box
 $KW = [
+    'encoder' => 'base64 url hex sha256 hash rot13 cesare caesar morse binario binary ascii banner encode decode decodifica',
+    'cron' => 'crontab pianificazione schedule orario ripetere',
+    'nginx' => 'server web config reverse proxy',
+    'dominio' => 'dns certificato certificate ssl tls https sito site whois',
+    'comandi' => 'terminale terminal shell bash',
     'password' => 'generatore passphrase pin sicurezza random casuale generator strength',
     'segreto' => 'segreto secret autodistruzione self-destruct burn one-time una volta link condividi share password nota note cifrato encrypted',
     'crack' => 'password robustezza strength forza entropia entropy bit attacco attack brute force forza bruta dizionario dictionary zxcvbn hash bcrypt quantistico quantum universo universe tempo time crack',
@@ -48,7 +59,7 @@ $KW = [
     'biglietto' => 'business card biglietto visita contatti contacts stampa print qr vcard cyberpunk neon a4',
     'mailheader' => 'email mail posta intestazioni headers spf dkim dmarc spam received percorso',
 ];
-// id => [what it does (2-3 sentences), a usage example]: shown only on the page of one tool (?tool=<id>), where it is the h1 text.
+// id => [what it does (2-3 sentences), a usage example]: shown under the tool, on its page (?tool=<id>).
 // Only "dominio" talks to the server (api/domain_check.php): the others never send what you type.
 $LOCAL = tt('It runs in your browser: what you type is not sent to the server.', 'Funziona nel browser: quello che scrivi non viene inviato al server.');
 $INFO = [
@@ -120,51 +131,53 @@ require_once __DIR__ . '/../includes/scrivania.php';
     <script src="../js/csrf.js?v=<?= APP_VERSION ?>"></script>
     <link rel="icon" href="../assets/solitario/icon.svg?v=1" type="image/svg+xml">
     <?= deskHead('../') ?>
-    <link rel="stylesheet" href="../css/account.css?v=<?= filemtime(__DIR__ . '/../css/account.css') ?>">
+    <link rel="stylesheet" href="../<?= $asset($tool ? 'css/account.css' : 'css/giochi.css') ?>">
     <link rel="stylesheet" href="../<?= $asset('css/strumenti.css') ?>">
-    <?php foreach ($TOOLS as $id => $_): ?><link rel="stylesheet" href="../<?= $asset("css/strumenti/$id.css") ?>">
-    <?php endforeach; ?>
+    <?php // the generator and "how long to crack it?" use each other's functions: the word lists first
+    $scripts = in_array($tool, ['password', 'crack'], true) ? ['password', 'crack'] : [$tool]; ?>
+    <?php if ($tool): ?><link rel="stylesheet" href="../<?= $asset("css/strumenti/$tool.css") ?>">
+    <?php foreach ($scripts as $id): ?><script src="../<?= $asset("js/strumenti/$id.js") ?>" defer></script>
+    <?php endforeach; else: ?><script src="../<?= $asset('js/strumenti.js') ?>" defer></script>
+    <?php endif; ?>
 </head>
 <body>
     <?= deskBar('../', pageLang(), 'toolbox', ['tool' => $tool]) ?>
-    <main class="acc tools-wrap win"><?= deskTitle('strumenti') ?><div class="in">
-        <?php if ($tool): ?>
+    <?php if ($tool): ?>
+    <main class="acc tools-wrap win"><?= deskTitle($tool) ?><div class="in">
+        <p class="back"><a href="strumenti.php">← <?= tt('All the tools', 'Tutti gli strumenti') ?></a></p>
         <h1><?= $TOOLS[$tool][0] ?></h1>
-        <p><?= htmlspecialchars($INFO[$tool][0]) ?></p>
-        <p class="hint"><?= htmlspecialchars($INFO[$tool][1]) ?></p>
-        <?php else: ?>
+        <p class="hint"><?= $TOOLS[$tool][1] ?></p>
+        <div class="card tool" id="tool-<?= $tool ?>"></div>
+        <noscript><p><?= tt('This tool needs JavaScript.', 'Questo strumento ha bisogno di JavaScript.') ?></p></noscript>
+        <section class="card">
+            <h2><?= tt('What it does', 'A cosa serve') ?></h2>
+            <p><?= htmlspecialchars($INFO[$tool][0]) ?></p>
+            <p class="hint"><?= htmlspecialchars($INFO[$tool][1]) ?></p>
+        </section>
+        <nav class="card" aria-labelledby="more">
+            <h2 id="more"><?= $GROUPS[$TOOLS[$tool][2]][0] ?></h2>
+            <p class="more"><?php foreach ($TOOLS as $id => [$name, , $grp]) if ($grp === $TOOLS[$tool][2] && $id !== $tool) echo '<a href="?tool=' . $id . '">' . $name . '</a>'; ?></p>
+        </nav>
+    </div></main>
+    <?php else: ?>
+    <main class="wrap"><section class="win"><?= deskTitle(tt('Tools', 'Strumenti')) ?><div class="in">
         <h1><?= tt('Tools', 'Strumenti') ?></h1>
-        <p class="hint"><?= tt('Small free tools for developers and sysadmins. They run in your browser: what you type is not sent to the server, no account needed.', 'Piccoli strumenti gratuiti per chi sviluppa e amministra server. Funzionano nel browser: quello che scrivi non viene inviato al server, senza account.') ?></p>
-        <?php endif; ?>
-        <div class="tools-layout">
-            <aside class="tools-side" aria-label="<?= tt('Tools', 'Strumenti') ?>">
-                <input type="search" id="tool-search" class="input" placeholder="<?= tt('Search tools…', 'Cerca uno strumento…') ?>" autocomplete="off" aria-label="<?= tt('Search tools', 'Cerca uno strumento') ?>">
-                <nav id="tool-list" class="tool-nav">
-                    <?php $lastGroup = ''; foreach ($TOOLS as $id => [$name, $line, $grp]): if ($grp !== $lastGroup): $lastGroup = $grp; ?><span class="tool-group"><?= $GROUPS[$grp] ?></span>
-                    <?php endif; ?><a href="#strumento-<?= $id ?>" data-tool="<?= $id ?>"<?= isset($KW[$id]) ? ' data-k="' . htmlspecialchars($KW[$id], ENT_QUOTES) . '"' : '' ?>><?= $name ?></a>
-                    <?php endforeach; ?>
-                </nav>
-                <p class="hint" id="tool-none" hidden><?= tt('No tool matches.', 'Nessuno strumento trovato.') ?></p>
-            </aside>
-            <div class="tools-content">
-                <?php foreach ($TOOLS as $id => [$name, $line]): ?>
-                <section id="strumento-<?= $id ?>" class="card tool" aria-labelledby="h-<?= $id ?>">
-                    <h2 id="h-<?= $id ?>"><?= $name ?></h2>
-                    <p class="hint"><?= $line ?></p>
-                    <div id="tool-<?= $id ?>"></div>
-                </section>
+        <p class="lead"><?= tt('Free, no account. Most of them work in your browser: what you type is not sent to the server.', 'Gratis e senza account. Quasi tutti funzionano nel browser: quello che scrivi non viene inviato al server.') ?></p>
+        <div class="tools" role="search"><label class="srch"><span class="sr"><?= tt('Search tools', 'Cerca uno strumento') ?></span>
+            <input type="search" id="tool-search" class="field" placeholder="<?= tt('Search tools…', 'Cerca uno strumento…') ?>" autocomplete="off"></label></div>
+        <?php foreach ($GROUPS as $key => [$group, $look]): ?>
+        <section class="group <?= $look ?>">
+            <h2><?= $group ?></h2>
+            <div class="boxes">
+                <?php foreach ($TOOLS as $id => [$name, $line, $grp, $icon]): if ($grp !== $key) continue; ?><a class="box" href="?tool=<?= $id ?>" data-tool="<?= $id ?>" data-k="<?= htmlspecialchars($KW[$id] ?? '', ENT_QUOTES) ?>">
+                    <span class="tile"><svg class="di" aria-hidden="true" viewBox="0 0 24 24"><?= $icon ?></svg></span>
+                    <span class="name"><?= $name ?></span><span class="line"><?= $line ?></span></a>
                 <?php endforeach; ?>
             </div>
-        </div>
-        <?php if ($tool): ?>
-        <nav class="hint" aria-label="<?= tt('Other tools', 'Altri strumenti') ?>"><?= tt('Other tools', 'Altri strumenti') ?>:
-            <?= implode(' · ', array_map(fn($id) => '<a href="?tool=' . $id . '">' . $TOOLS[$id][0] . '</a>', array_diff(array_keys($TOOLS), [$tool]))) ?>
-            · <a href="strumenti.php"><?= tt('all tools', 'tutti gli strumenti') ?></a>
-        </nav>
-        <?php endif; ?>
-    </div></main>
-    <script src="../<?= $asset('js/strumenti.js') ?>" defer></script>
-    <?php foreach ($TOOLS as $id => $_): ?><script src="../<?= $asset("js/strumenti/$id.js") ?>" defer></script>
-    <?php endforeach; ?>
+        </section>
+        <?php endforeach; ?>
+        <p class="none" id="tool-none" role="status" hidden><?= tt('No tool matches.', 'Nessuno strumento trovato.') ?></p>
+    </div></section></main>
+    <?php endif; ?>
 </body>
 </html>

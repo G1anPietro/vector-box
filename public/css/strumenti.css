@@ -1,24 +1,9 @@
-/* css/strumenti.css — the tools page: a list of tools on the side, the chosen tool on the right. Each tool has its own css/strumenti/<name>.css and js/strumenti/<name>.js. */
-.tools-wrap { max-width: 1100px; }
-.tools-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px; align-items: start; }
-.tools-side { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); display: grid; gap: 10px; }
-.tool-nav { display: grid; gap: 4px; }
-.tool-nav a { display: block; padding: 9px 12px; border-radius: 10px; border: 1px solid transparent; text-decoration: none; line-height: 1.25; }
-.tool-nav a:hover, .tool-nav a:focus-visible { border-color: var(--line); }
-.tool-nav a[aria-current="page"] { border-color: var(--link); color: var(--link); font-weight: 700; }
-.tool-group { margin: 12px 0 2px 4px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
-.tool-group:first-child { margin-top: 0; }
-.tool-group[hidden] { display: none; }
-.tool-nav a[hidden] { display: none; }
-.tool { margin-bottom: 18px; }
-.tool h2 { margin-top: 0; }
+/* css/strumenti.css — the tools: the list (on top of css/giochi.css) and the page of one tool (on top of css/account.css). Each tool has its own css/strumenti/<name>.css and js/strumenti/<name>.js. */
+.box .tile { grid-row: 1 / span 2; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--c); color: #fff; }
+.boxes .box:has(.tile) { grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; padding: 10px; }
+
+.tools-wrap { max-width: 860px; }
+.back a, .more a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.more { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .tool textarea, .tool select, .tool input[type=text], .tool input[type=number] { width: 100%; box-sizing: border-box; }
 .tool pre.out { white-space: pre-wrap; word-break: break-word; user-select: text; overflow-x: auto; }
-/* phones: the list goes on top as a row you can scroll sideways */
-@media (max-width: 760px) {
-    .tools-layout { grid-template-columns: minmax(0, 1fr); }
-    .tools-side { position: static; }
-    .tool-nav { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
-    .tool-group { display: none; }
-    .tool-nav a { flex: none; border-color: var(--line); white-space: nowrap; }
-}
