@@ -9,6 +9,8 @@ $lang = pageLang();
 $it = $lang === 'it';
 $full = true;   // false: the small provisional copy (only the introduction of the most read articles); true once the full file (30 GB, with images) is served
 $ZIM = $full ? 'wikipedia_it_all_maxi_2026-08' : 'wikipedia_it_top_mini_2026-10';   // kiwix-serve names a book after its file (without .zim): /wiki/content/<name>/<article>
+// the search box of the home page: straight to the results
+if (is_string($_GET['q'] ?? null) && trim($_GET['q']) !== '') { header('Location: /wiki/search?' . http_build_query(['content' => $ZIM, 'pattern' => textCut(trim($_GET['q']), 200)])); exit; }
 $v = (string)@filemtime(__DIR__ . '/../css/wikipedia.css');
 require_once __DIR__ . '/../includes/scrivania.php';
 ?>

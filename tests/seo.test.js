@@ -37,8 +37,8 @@ test.describe('search engines and link previews', () => {
             assert.equal((html.match(/<title>/g) || []).length, 1, path);
         }
         const home = await (await fetch(`${site.base}/?lang=en`)).text();
-        assert.match(home, /<title>Talvera \(vector-box\) — games, class notes and a cyberpunk desktop<\/title>/);
-        assert.match(home, /<h1>How many of you\?<\/h1>/);
+        assert.match(home, /<title>Talvera \(vector-box\) — class notes, games, tools and offline Wikipedia<\/title>/);
+        assert.match(home, /<h1>What do you want to do\?<\/h1>/);
         const ld = JSON.parse(home.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
         assert.equal(ld.name, 'Talvera');
         assert.deepEqual(ld.alternateName, ['vector-box', 'talvera.site']);

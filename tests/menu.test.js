@@ -8,7 +8,7 @@ let site;
 test.before(async () => { site = await startSite(); });
 test.after(() => site.stop());
 
-test('the home page is the menu: ten cards for everyone, the OS card goes to desktop.php, no desktop windows on it', async () => {
+test('the home page is the menu: four doors and five cards for everyone, the OS card goes to desktop.php, no desktop windows on it', async () => {
     for (const p of ['/', '/index.php']) {
         const r = await new Client(site).get(p + '?lang=en');
         assert.equal(r.status, 200, p);
@@ -16,7 +16,8 @@ test('the home page is the menu: ten cards for everyone, the OS card goes to des
         for (const href of ['pages/giochi.php', 'pages/appunti.php', 'pages/login.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php', 'pages/wikipedia.php', 'pages/strumenti.php', 'pages/dialetti.php', 'desktop.php']) {
             assert.ok(r.text.includes(`href="${href}"`), p + ' links to ' + href);
         }
-        assert.equal((r.text.match(/class="mcard /g) || []).length, 10);
+        assert.deepEqual([...r.text.matchAll(/class="win door (\w+)"/g)].map((m) => m[1]), ['notes', 'games', 'toolbox', 'wiki'], 'four doors, study first');
+        assert.equal((r.text.match(/class="mcard /g) || []).length, 5);
         assert.ok(!r.text.includes('win-terminal') && !r.text.includes('id="canvas"'), 'the desktop is not on the menu');
         assert.match(r.text, /Operating system/);
     }
@@ -24,13 +25,13 @@ test('the home page is the menu: ten cards for everyone, the OS card goes to des
     assert.match(it.text, /<html lang="it"/); assert.match(it.text, /Sistema operativo/); assert.match(it.text, /Appunti di classe/);
 });
 
-test('the cards come in this order: games, book reader*, class notes, Wikipedia, tools, dialect dictionary, desktop, account, news, project, temporary mail, mail*, hunter*, statistics*  (* only for who may see them)', async () => {
+test('the cards come in this order: book reader*, desktop, account, news, project, temporary mail, mail*, hunter*, statistics*  (* only for who may see them)', async () => {
     const order = (html) => [...html.matchAll(/class="mcard [a-z]+" href="([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(order((await new Client(site).get('/?lang=en')).text),
-        ['pages/giochi.php', 'pages/appunti.php', 'pages/wikipedia.php', 'pages/strumenti.php', 'pages/dialetti.php', 'desktop.php', 'pages/login.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php']);
+        ['desktop.php', 'pages/login.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php']);
     const admin = await makeAdmin(site, 'order_admin');
     assert.deepEqual(order((await admin.get('/?lang=en')).text),
-        ['pages/giochi.php', 'pages/reader.php', 'pages/appunti.php', 'pages/wikipedia.php', 'pages/strumenti.php', 'pages/dialetti.php', 'desktop.php', 'pages/account.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php', 'pages/mail.php', 'pages/hunter.php', 'pages/stats.php']);
+        ['pages/reader.php', 'desktop.php', 'pages/account.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php', 'pages/mail.php', 'pages/hunter.php', 'pages/stats.php']);
 });
 
 test('"Support vector-box" is a banner under the cards, not a footer link, in both languages', async () => {
@@ -98,4 +99,12 @@ test('pages that need the desktop link to it, the others link to the menu', asyn
     assert.ok((await new Client(site).get('/pages/sicurezza.php?lang=en')).text.includes('href="../desktop.php">operating system page'));
     const login = (await new Client(site).get('/pages/login.php?lang=en')).text;
     assert.ok(login.includes('class="brand" href="../index.php"'), 'the sign-in page has a way back to the home page');
+});
+
+test('the Wikipedia box of the home page goes straight to the results of the copy that is served', async () => {
+    const home = (await new Client(site).get('/?lang=it')).text;
+    assert.match(home, /<form class="look" action="pages\/wikipedia\.php"[\s\S]*?name="q"/);
+    const r = await new Client(site).get('/pages/wikipedia.php?q=' + encodeURIComponent(' Dante & Beatrice\r\n'));
+    assert.equal(r.status, 302);
+    assert.match(r.headers.get('location'), /^\/wiki\/search\?content=wikipedia_it_\w+-?\d*&pattern=Dante\+%26\+Beatrice$/);
 });

@@ -1,5 +1,5 @@
 <?php
-// public/index.php — the desk people land on: the games in the main window, the other places as icons, the desktop with the terminal (desktop.php).
+// public/index.php — the desk people land on: "what do you want to do?", four doors of the same size (study, play, tools, read) and the other places as icons.
 // nginx sends every unknown path here (try_files fallback): only "/" is the home page, the rest is a 404.
 $reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 if (!in_array($reqPath, ['/', '/index.php', null, false, ''], true)) {
@@ -40,43 +40,13 @@ $isLoggedIn = !empty($_SESSION['username']) && !str_starts_with($_SESSION['usern
 $who = $isLoggedIn ? (string)$_SESSION['username'] : '';
 $access = homeAccess();   // private cards (book reader, statistics) only for those allowed; the pages check again
 
-// The icons on the desk. look: its icon (DESK_ICONS in includes/scrivania.php) and its colour (.mcard in css/scrivania.css); line: shown on hover.
+// The icons under the doors. look: its icon (DESK_ICONS in includes/scrivania.php) and its colour (.mcard in css/scrivania.css); line: shown on hover.
 $CARDS = [
-    [
-        'look' => 'games', 'href' => 'pages/giochi.php',
-        'name' => ['it' => 'Giochi', 'en' => 'Games'],
-        'line' => ['it' => 'Giochi da festa per il telefono e giochi da soli, gratis e senza account.',
-                   'en' => 'Party games for your phone and games to play alone, free and with no account.'],
-    ],
     [
         'look' => 'books', 'href' => 'pages/reader.php', 'private' => true, 'show' => $access['books'],
         'name' => ['it' => 'Lettore di libri', 'en' => 'Book reader'],
         'line' => ['it' => 'La biblioteca privata: leggi i libri e riprendi da dove eri rimasto.',
                    'en' => 'The private library: read the books and pick up where you left off.'],
-    ],
-    [
-        'look' => 'notes', 'href' => 'pages/appunti.php',
-        'name' => ['it' => 'Appunti di classe', 'en' => 'Class notes'],
-        'line' => ['it' => 'Gli appunti della classe, condivisi: cerca, ripassa e fai i quiz.',
-                   'en' => 'The class notes, shared: search, review and take quizzes.'],
-    ],
-    [
-        'look' => 'wiki', 'href' => 'pages/wikipedia.php',
-        'name' => ['it' => 'Wikipedia offline', 'en' => 'Offline Wikipedia'],
-        'line' => ['it' => 'Una copia di Wikipedia in italiano su questo server: cerca e leggi, senza pubblicità.',
-                   'en' => 'A copy of the Italian Wikipedia on this server: search and read, no ads.'],
-    ],
-    [
-        'look' => 'toolbox', 'href' => 'pages/strumenti.php',
-        'name' => ['it' => 'Strumenti', 'en' => 'Tools'],
-        'line' => ['it' => 'Codifiche, spiegatore di cron, configurazioni Nginx, controllo di dominio e comandi Linux per problema.',
-                   'en' => 'Encoder, cron explainer, Nginx configs, domain check and Linux commands by problem.'],
-    ],
-    [
-        'look' => 'dialect', 'href' => 'pages/dialetti.php',
-        'name' => ['it' => 'Dizionario dei dialetti', 'en' => 'Dialect dictionary'],
-        'line' => ['it' => 'Parole e modi di dire dei dialetti, mandati da chi li parla, con l\'audio.',
-                   'en' => 'Words and sayings in the dialects, sent by the people who speak them, with audio.'],
     ],
     [
         'look' => 'os', 'href' => 'desktop.php',
@@ -127,17 +97,37 @@ $CARDS = [
         'line' => ['it' => 'Visite al sito e pagine più viste.', 'en' => 'Site visits and most viewed pages.'],
     ],
 ];
-// Good first games, in the main window.
-$PICKS = ['spia', 'lupus', 'nonhomai', 'dadi', 'navale', 'bomba', 'mimo', 'undercover', 'obbligo', 'quizlive', 'nomi', 'cucu', 'codenames', 'storia', 'poker', 'indovina', 'preferiresti', 'bandiere'];
-$GAMES = array_column(array_map(fn($g) => ['id' => pathinfo($g['href'], PATHINFO_FILENAME)] + $g, require __DIR__ . '/includes/giochi-elenco.php'), null, 'id');
-$icon = fn(string $id) => substr($GAMES[$id]['icon'], 3) . '?v=2';   // the list is written for pages/: '../assets/...'
-$TODAY = [
-    'parola'  => ['it' => 'Cinque lettere, sei tentativi', 'en' => 'Five letters, six tries (in Italian)'],
-    'sudoku'  => ['it' => 'Tre schemi, uguali per tutti', 'en' => 'Three puzzles, the same for everybody'],
-    'dungeon' => ['it' => 'La sfida del giorno', 'en' => 'The daily challenge'],
+// The four doors. go: the button and the other ways in; the first one is also where a click anywhere on the door goes.
+$DOORS = [
+    [
+        'look' => 'notes', 'name' => ['it' => 'Studiare', 'en' => 'Study'],
+        'line' => ['it' => 'Gli appunti di tutta la classe in un posto solo, con riassunti, quiz e le date delle verifiche.',
+                   'en' => 'The notes of the whole class in one place, with summaries, quizzes and the dates of the tests.'],
+        'go' => [['pages/appunti.php', ['it' => 'Appunti di classe', 'en' => 'Class notes']], ['pages/appunti-guida.php', ['it' => 'Come funzionano', 'en' => 'How they work']]],
+    ],
+    [
+        'look' => 'games', 'name' => ['it' => 'Giocare', 'en' => 'Play'],
+        'line' => ['it' => 'Da soli o in gruppo con i telefoni. Gratis e senza account.', 'en' => 'Alone, or in a group with your phones. Free, no account.'],
+        'go' => [['pages/giochi.php', ['it' => 'Tutti i giochi', 'en' => 'All the games']], ['pages/giochi.php?g=friends', ['it' => 'In gruppo', 'en' => 'In a group']], ['pages/giochi.php?g=solo', ['it' => 'Da solo', 'en' => 'Alone']]],
+    ],
+    [
+        'look' => 'toolbox', 'name' => ['it' => 'Usare uno strumento', 'en' => 'Use a tool'],
+        'line' => ['it' => 'Piccoli attrezzi che funzionano nel browser, per la scuola, il lavoro e i server.', 'en' => 'Small tools that run in your browser, for school, work and servers.'],
+        'go' => [['pages/strumenti.php', ['it' => 'Tutti gli strumenti', 'en' => 'All the tools']]],
+    ],
+    [
+        'look' => 'wiki', 'name' => ['it' => 'Leggere e cercare', 'en' => 'Read and look up'],
+        'line' => ['it' => 'Tutta Wikipedia in italiano, senza pubblicità, e le parole dei dialetti con l\'audio.', 'en' => 'The whole Italian Wikipedia with no ads, and words of the dialects with audio.'],
+        'go' => [['pages/wikipedia.php', ['it' => 'Wikipedia offline', 'en' => 'Offline Wikipedia']], ['pages/dialetti.php', ['it' => 'Dizionario dei dialetti', 'en' => 'Dialect dictionary']]],
+    ],
 ];
+$PICKS = ['spia', 'lupus', 'dadi', 'navale', 'tetris'];
+$GAMES = array_column(array_map(fn($g) => ['id' => pathinfo($g['href'], PATHINFO_FILENAME)] + $g, require __DIR__ . '/includes/giochi-elenco.php'), null, 'id');
+$TOOLS = ['password' => ['it' => 'Password', 'en' => 'Passwords'], 'qr' => ['it' => 'Codici QR', 'en' => 'QR codes'], 'unita' => ['it' => 'Unità di misura', 'en' => 'Units'],
+    'colori' => ['it' => 'Colori', 'en' => 'Colours'], 'diff' => ['it' => 'Confronta testi', 'en' => 'Compare texts'], 'comandi' => ['it' => 'Comandi Linux', 'en' => 'Linux commands']];
+$WEEK = $lang === 'it' ? ['Italiano', 'Fisica', 'Storia', 'Inglese', 'Informatica', 'Matematica'] : ['Italian', 'Physics', 'History', 'English', 'Computing', 'Maths'];
 try { $news = newsLatest(getDbConnection(), 3); } catch (Throwable $e) { $news = []; }
-$title = $lang === 'it' ? 'Talvera (vector-box) — giochi, appunti di classe e un desktop cyberpunk' : 'Talvera (vector-box) — games, class notes and a cyberpunk desktop';
+$title = $lang === 'it' ? 'Talvera (vector-box) — appunti di classe, giochi, strumenti e Wikipedia offline' : 'Talvera (vector-box) — class notes, games, tools and offline Wikipedia';
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">
@@ -157,7 +147,36 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — giochi, appunti di classe e 
     <?= deskBar('', $lang, '') ?>
 
     <main class="desk">
-        <nav class="icons" aria-label="<?= $lang === 'it' ? 'Tutto il sito' : 'The whole site' ?>">
+        <div class="hello">
+            <h1><?= $lang === 'it' ? 'Cosa vuoi fare?' : 'What do you want to do?' ?></h1>
+        </div>
+
+        <div class="doors">
+            <?php foreach ($DOORS as $d): ?>
+            <section class="win door <?= $d['look'] ?>">
+                <div class="in">
+                    <h2><span class="tile"><?= deskIcon($d['look']) ?></span><a href="<?= $d['go'][0][0] ?>"><?= $T($d['name']) ?></a></h2>
+                    <p class="lead"><?= $T($d['line']) ?></p>
+                    <div class="taste">
+                        <?php if ($d['look'] === 'notes'): ?>
+                        <div class="week" aria-hidden="true"><?php foreach ($WEEK as $i => $w): ?><span style="--h: <?= [280, 10, 90, 42, 155, 190][$i] ?>"><?= $w ?></span><?php endforeach; ?></div>
+                        <?php elseif ($d['look'] === 'games'): ?>
+                        <div class="pics"><?php foreach ($PICKS as $id): ?><a href="pages/<?= $GAMES[$id]['href'] ?>" title="<?= $T($GAMES[$id]['name']) ?>"><img src="<?= substr($GAMES[$id]['icon'], 3) ?>?v=2" alt="<?= $T($GAMES[$id]['name']) ?>" width="64" height="64"></a><?php endforeach; ?></div>
+                        <?= deskCode('', $lang) ?>
+                        <?php elseif ($d['look'] === 'toolbox'): ?>
+                        <div class="chips"><?php foreach ($TOOLS as $id => $n): ?><a href="pages/strumenti.php?tool=<?= $id ?>"><?= $T($n) ?></a><?php endforeach; ?></div>
+                        <?php else: ?>
+                        <form class="look" action="pages/wikipedia.php" role="search"><label class="sr" for="wq"><?= $lang === 'it' ? 'Cerca in Wikipedia' : 'Search Wikipedia' ?></label>
+                            <input class="field" id="wq" name="q" type="search" required maxlength="200" autocomplete="off" placeholder="<?= $lang === 'it' ? 'Cerca in Wikipedia…' : 'Search Wikipedia…' ?>"><button class="btn red" type="submit"><?= $lang === 'it' ? 'Cerca' : 'Search' ?></button></form>
+                        <?php endif; ?>
+                    </div>
+                    <p class="go"><?php foreach ($d['go'] as $i => [$href, $name]): ?><a class="btn<?= $i ? ' quiet' : '' ?>" href="<?= $href ?>"><?= $T($name) ?></a><?php endforeach; ?></p>
+                </div>
+            </section>
+            <?php endforeach; ?>
+        </div>
+
+        <nav class="icons" aria-label="<?= $lang === 'it' ? 'Il resto del sito' : 'The rest of the site' ?>">
             <?php foreach ($CARDS as $c): if (isset($c['show']) && !$c['show']) continue; ?>
                 <a class="mcard <?= $c['look'] ?>" href="<?= htmlspecialchars($c['href']) ?>" title="<?= $T($c['line']) ?>">
                     <span class="tile"><?= deskIcon($c['look']) ?></span>
@@ -167,49 +186,14 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — giochi, appunti di classe e 
             <?php endforeach; ?>
         </nav>
 
-        <section class="win main">
-            <?= deskTitle($lang === 'it' ? 'Giochi' : 'Games') ?>
-            <div class="in">
-                <h1><?= $lang === 'it' ? 'Quanti siete?' : 'How many of you?' ?></h1>
-                <p class="lead"><?= $lang === 'it' ? 'Giochi gratis, dal browser, senza account.' : 'Free games, in the browser, no account.' ?></p>
-                <div class="row">
-                    <div class="ways">
-                        <a class="btn" href="pages/giochi.php?g=friends"><?= $lang === 'it' ? 'Siamo in gruppo' : 'We are a group' ?></a>
-                        <a class="btn quiet" href="pages/giochi.php?g=solo"><?= $lang === 'it' ? 'Gioco da solo' : 'I play alone' ?></a>
-                    </div>
-                    <?= deskCode('', $lang) ?>
-                </div>
-                <ul class="files">
-                    <?php foreach ($PICKS as $id): ?>
-                    <li><a href="pages/<?= $GAMES[$id]['href'] ?>"><img src="<?= $icon($id) ?>" alt="" width="88" height="88"><span><?= $T($GAMES[$id]['name']) ?></span></a></li>
-                    <?php endforeach; ?>
-                </ul>
-                <p class="more"><a href="pages/giochi.php"><?= $lang === 'it' ? 'Tutti i giochi, dalla A alla Z' : 'All the games, A to Z' ?></a></p>
-            </div>
+        <?php if ($news): ?>
+        <section class="win wide">
+            <?= deskTitle($lang === 'it' ? 'Novità' : 'News') ?>
+            <ul class="rows">
+                <?php foreach ($news as $n): ?><li><a href="pages/novita.php"><?= $T($n) ?></a></li><?php endforeach; ?>
+            </ul>
         </section>
-
-        <div class="side">
-            <section class="win today">
-                <?= deskTitle($lang === 'it' ? 'Oggi' : 'Today') ?>
-                <ul class="rows">
-                    <?php foreach ($TODAY as $id => $line): ?>
-                    <li><a href="pages/<?= $GAMES[$id]['href'] ?>"><img src="<?= $icon($id) ?>" alt="" width="48" height="48"><span><?= $T($GAMES[$id]['name']) ?><small><?= $T($line) ?></small></span></a></li>
-                    <?php endforeach; ?>
-                </ul>
-            </section>
-            <?php if ($news): ?>
-            <section class="win">
-                <?= deskTitle($lang === 'it' ? 'Novità' : 'News') ?>
-                <ul class="rows">
-                    <?php foreach ($news as $n): ?><li><a href="pages/novita.php"><?= $T($n) ?></a></li><?php endforeach; ?>
-                </ul>
-            </section>
-            <?php endif; ?>
-            <section class="win term">
-                <?= deskTitle($lang === 'it' ? 'Terminale' : 'Terminal') ?>
-                <a href="desktop.php">guest@vector-box:~$ help<br>chat, whois, snake, matrix…<br><b><?= $lang === 'it' ? 'Apri il sistema operativo' : 'Open the operating system' ?></b></a>
-            </section>
-        </div>
+        <?php endif; ?>
 
         <section class="win wide" aria-labelledby="about-h">
             <?= deskTitle($lang === 'it' ? 'leggimi.txt' : 'readme.txt') ?>
@@ -219,6 +203,9 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — giochi, appunti di classe e 
                 ? 'Talvera (vector-box) è un sito fatto in casa da uno studente di informatica: gira su un vecchio portatile in Italia, è gratis e per giocare non serve un account. Dentro trovi:'
                 : 'Talvera (vector-box) is a home-made site by a computer science student: it runs on an old laptop in Italy, it is free and you need no account to play. Inside you will find:' ?></p>
             <ul>
+                <li><?= $lang === 'it'
+                    ? '<strong>Appunti di classe</strong>: gli appunti della classe, condivisi e ricercabili, con ripasso e quiz generati dal materiale.'
+                    : '<strong>Class notes</strong>: the class notes, shared and searchable, with review and quizzes built from the material.' ?></li>
                 <li><?= $lang === 'it'
                     ? '<strong>Giochi</strong>: giochi da festa per il telefono (Chi è la spia?, Lupus, Non ho mai…, Codenames e altri) e giochi da soli (Tetris, 2048, Snake, un dungeon), con regole spiegate e consigli.'
                     : '<strong>Games</strong>: party games for your phone (Who is the spy?, Werewolf, Never Have I Ever, Codenames and more) and games to play alone (Tetris, 2048, Snake, a dungeon), with rules and tips.' ?></li>
@@ -231,9 +218,6 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — giochi, appunti di classe e 
                 <li><?= $lang === 'it'
                     ? '<strong>Strumenti</strong>: utilità per chi studia o lavora con i computer: codifiche, JWT, regex, cron, subnetting, controllo di dominio, generatore di password e altro.'
                     : '<strong>Tools</strong>: utilities for people who study or work with computers: encoders, JWT, regex, cron, subnetting, domain check, a password generator and more.' ?></li>
-                <li><?= $lang === 'it'
-                    ? '<strong>Appunti di classe</strong>: gli appunti della classe, condivisi e ricercabili, con ripasso e quiz generati dal materiale.'
-                    : '<strong>Class notes</strong>: the class notes, shared and searchable, with review and quizzes built from the material.' ?></li>
                 <li><?= $lang === 'it'
                     ? '<strong>Sistema operativo cyberpunk</strong>: un finto sistema operativo nel browser con terminale, chat e finestre da spostare, più il dizionario dei dialetti e la mail temporanea.'
                     : '<strong>Cyberpunk operating system</strong>: a pretend operating system in your browser with a terminal, chat and movable windows, plus the dialect dictionary and temporary mail.' ?></li>
