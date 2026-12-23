@@ -1,0 +1,48 @@
+<?php
+// public/pages/app.php — the Android app (test version): the APK to download and how to install it. Not linked and not indexed: the link is given to the testers.
+// The APK comes from the app's own project (tools/pubblica.sh there copies it here and writes version.txt).
+require_once __DIR__ . '/../includes/head.php';
+require_once __DIR__ . '/../includes/scrivania.php';
+$apk = __DIR__ . '/../assets/app/talvera.apk';
+$version = trim((string)@file_get_contents(__DIR__ . '/../assets/app/version.txt'));
+header('X-Robots-Tag: noindex');
+?>
+<!DOCTYPE html>
+<html lang="<?= pageLang() ?>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#fffaf3">
+    <meta name="robots" content="noindex">
+    <title><?= tt('Android app — Talvera · vector-box', 'App per Android — Talvera · vector-box') ?></title>
+    <?= deskHead('../') ?>
+</head>
+<body>
+    <?= deskBar('../', pageLang(), '') ?>
+    <main class="doc win"><?= deskTitle('talvera.apk') ?><div class="in">
+        <img src="../assets/app/icon.png?v=<?= filemtime(__DIR__ . '/../assets/app/icon.png') ?>" alt="" width="96" height="96" style="border-radius: 22px">
+        <h1><?= tt('Talvera for Android', 'Talvera per Android') ?></h1>
+        <p><?= tt('A test version, before the Play Store. Almost all the games you play alone work without internet, and so do “Who’s the spy?” and “Never have I ever” on one phone.',
+            'Una versione di prova, prima del Play Store. Quasi tutti i giochi da solo funzionano senza internet, e anche “Chi è la spia?” e “Non ho mai…” su un solo telefono.') ?></p>
+        <?php if (is_file($apk)): ?>
+        <p><a class="cta" href="../assets/app/talvera.apk?v=<?= filemtime($apk) ?>" download="talvera-<?= htmlspecialchars($version) ?>.apk"><?= tt('Download the app', 'Scarica l’app') ?></a></p>
+        <p class="muted"><?= tt('Version', 'Versione') ?> <?= htmlspecialchars($version) ?>, <?= number_format(filesize($apk) / 1e6, 1, tt('.', ','), '') ?> MB. <?= tt('It needs Android 8 or later, 64-bit (almost every phone since 2017).', 'Serve Android 8 o più recente, a 64 bit (quasi tutti i telefoni dal 2017).') ?></p>
+        <?php else: ?>
+        <p class="muted"><?= tt('The app is not here yet: come back soon.', 'L’app non è ancora qui: torna fra poco.') ?></p>
+        <?php endif; ?>
+        <h2><?= tt('How to install it', 'Come si installa') ?></h2>
+        <ol>
+            <li><?= tt('Tap “Download the app” and open the file when it is ready.', 'Tocca “Scarica l’app” e apri il file quando è pronto.') ?></li>
+            <li><?= tt('Android asks if this browser may install apps: allow it, then go back. You can turn it off afterwards.', 'Android chiede se questo browser può installare app: consentilo e torna indietro. Dopo puoi disattivarlo.') ?></li>
+            <li><?= tt('Tap “Install”. Play Protect may say it does not know the app: that is normal for an app that is not in the Play Store.', 'Tocca “Installa”. Play Protect può dire che non conosce l’app: è normale, perché non è ancora sul Play Store.') ?></li>
+        </ol>
+        <h2><?= tt('Good to know', 'Da sapere') ?></h2>
+        <ul>
+            <li><?= tt('Games marked “Needs internet”, class notes, tools and the account open the site inside the app.', 'I giochi con “Serve internet”, gli appunti, gli strumenti e l’account aprono il sito dentro l’app.') ?></li>
+            <li><?= tt('It does not update by itself: for a new version, download it again from here. Your scores stay.', 'Non si aggiorna da sola: per una versione nuova scaricala di nuovo da qui. I punteggi restano.') ?></li>
+            <li><?= tt('The app and the browser keep separate scores.', 'L’app e il browser tengono i punteggi separati.') ?></li>
+        </ul>
+        <p><?= tt('Something does not work?', 'Qualcosa non va?') ?> <a href="contatti.php"><?= tt('Write to us', 'Scrivici') ?></a> <?= tt('with the phone model and what you were doing.', 'con il modello del telefono e cosa stavi facendo.') ?></p>
+    </div></main>
+</body>
+</html>

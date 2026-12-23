@@ -109,6 +109,8 @@ main.win { width: calc(100% - 32px); margin: 26px auto 40px; padding: 0; }
     /* the sections are a second line; scrolling, "Talvera" (46px) goes away and they stay. Not a dock at the bottom: Firefox on Android makes it jump when the address bar comes and goes */
     .deskbar { flex-wrap: wrap; top: -46px; gap: 0 4px; padding-inline: 16px 6px; }
     .deskbar:has(:focus-visible) { top: 0; }
+    /* full screen (the app): the strip under the clock stays covered when "Talvera" scrolls into it */
+    body::after { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 51; background: var(--win); }
     .deskbar .nightbtn { margin-left: auto; }
     .desknav { order: 1; flex: 1 0 100%; margin: 0 0 0 -10px; }
     .desknav a { flex: 1 0 auto; justify-content: center; padding: 0 4px; }
