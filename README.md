@@ -20,7 +20,7 @@ PHP + SQLite do the work; a small optional Node.js process delivers the chat in 
 
 | | |
 |---|---|
-| **Home menu** | The front page (`index.php`): a desk with the games in the main window and an icon each for class notes, offline Wikipedia, tools, the dialect dictionary, the desktop ("Operating system"), account, news, the project and temporary mail, plus the private book reader, mail, Hunter and statistics only for the accounts allowed to see them (`includes/home-access.php`). Every page outside the games and the cyberpunk desktop has the same look (`css/scrivania.css`): light windows on an evening landscape, a bar at the top, a dock at the bottom on phones. |
+| **Home menu** | The front page (`index.php`): "What do you want to do?", four panels (study, play, use a tool, read and look up) and an icon each for the desktop ("Operating system"), account, news, the project and temporary mail, plus the private book reader, mail, Hunter and statistics only for the accounts allowed to see them (`includes/home-access.php`). Every page outside the games and the cyberpunk desktop has the same look (`css/scrivania.css`): light windows on an evening landscape, a bar at the top, a dock at the bottom on phones. |
 | **Desktop** | `desktop.php`: draggable windows (terminal, chat, poker, tools, vault, status, guestbook wall, private messages, reader); on phones one app at a time with a tab bar. 18 themes, and a "1999 mode" (menu toggle or the `1999` command) with a dial-up screen. |
 | **Terminal** | A fake filesystem, network toys, themes, chat commands and admin moderation (`help` lists everything). |
 | **Chat** | Rooms (announcement-only and admin-only ones too), @mentions, who's online, "is typing", real-time through the hub. |

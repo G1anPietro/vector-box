@@ -136,7 +136,7 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — appunti di classe, giochi, s
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#fffaf3">
     <title><?= htmlspecialchars($title) ?></title>
-    <?= socialMeta('Talvera (vector-box)', tt('Talvera (vector-box): games, shared class notes and a cyberpunk desktop in your browser: terminal, chat, party games for your phone and games to play alone.', 'Talvera (vector-box): giochi, appunti di classe condivisi e un desktop cyberpunk nel browser: terminale, chat, giochi da festa per il telefono e giochi da soli.'), '/', '/assets/og/vector-box.png', ['@type' => 'WebSite', 'name' => 'Talvera', 'alternateName' => ['vector-box', 'talvera.site'], 'url' => siteUrl() . '/', 'inLanguage' => $lang]) ?>
+    <?= socialMeta('Talvera (vector-box)', tt('Talvera (vector-box): shared class notes, games to play alone or in a group, small tools, an offline Wikipedia and a cyberpunk desktop, free in your browser.', 'Talvera (vector-box): appunti di classe condivisi, giochi da soli o in gruppo, piccoli strumenti, Wikipedia offline e un desktop cyberpunk, gratis nel browser.'), '/', '/assets/og/vector-box.png', ['@type' => 'WebSite', 'name' => 'Talvera', 'alternateName' => ['vector-box', 'talvera.site'], 'url' => siteUrl() . '/', 'inLanguage' => $lang]) ?>
     <link rel="icon" href="assets/solitario/icon.svg?v=1" type="image/svg+xml">
     <?= deskHead('') ?>
     <link rel="stylesheet" href="css/giochi.css?v=<?= filemtime(__DIR__ . '/css/giochi.css') ?>">

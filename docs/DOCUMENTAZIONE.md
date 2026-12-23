@@ -301,7 +301,7 @@ Si scrivono nella finestra TERMINAL. `help <comando>` spiega un comando.
 
 | Parte | Cosa fa |
 |---|---|
-| **Home** (`public/index.php`) | Menu a schede; le voci private le decide `includes/home-access.php`. |
+| **Home** (`public/index.php`) | "Cosa vuoi fare?": quattro riquadri (`$DOORS`: studiare, giocare, strumenti, leggere) e sotto le icone del resto (`$CARDS`); le voci private le decide `includes/home-access.php`. |
 | **Desktop** (`public/desktop.php`) | Finestre trascinabili; su telefono un'app alla volta (`js/mobile.js`, `css/mobile.css`). |
 | **Terminale** | `js/terminal.js`, `js/commands.js`, `js/admin_commands.js`. |
 | **Chat** | Stanze pubbliche, private (solo l'admin scrive) e nascoste (solo l'admin legge). |
