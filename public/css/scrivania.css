@@ -118,3 +118,4 @@ main.win { width: calc(100% - 32px); margin: 26px auto 40px; padding: 0; }
     main.win { width: calc(100% - 24px); margin: 16px auto 28px; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media print { body { background: none; } body::before, body::after { display: none; } }   /* the landscape is not ink */
