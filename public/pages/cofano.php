@@ -5,7 +5,6 @@
 require_once __DIR__ . '/../includes/head.php';
 
 $lang = pageLang();
-$other = $lang === 'it' ? 'en' : 'it';
 $asset = fn(string $rel) => '../' . $rel . '?v=' . filemtime(__DIR__ . '/../' . $rel);
 $title = tt('Under the hood', 'Sotto il cofano');
 $desc = tt('One real request to my server, timed at every step: browser, Cloudflare, nginx, PHP-FPM, SQLite. Below, the site\'s numbers right now.',
@@ -26,26 +25,24 @@ $T = [
     'cat' => ['page' => tt('page', 'pagina'), 'game' => tt('game', 'gioco'), 'notes' => tt('notes', 'appunti'), 'tool' => tt('tool', 'strumento'),
               'library' => tt('library', 'biblioteca'), 'desktop' => 'desktop'],
 ];
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <title><?= htmlspecialchars($title) ?> — Talvera · vector-box</title>
     <?= socialMeta($title . ' — Talvera · vector-box', $desc, '/pages/cofano.php', '/assets/og/vector-box.png') ?>
-    <link rel="stylesheet" href="../css/giochi.css?v=5">
+    <?= deskHead('../') ?>
     <link rel="stylesheet" href="<?= $asset('css/cofano.css') ?>">
     <script src="<?= $asset('js/cofano.js') ?>" defer></script>
 </head>
 <body>
-    <header class="top">
-        <a class="home" href="../index.php">vector-box</a>
-        <a class="lang" href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a>
-    </header>
+    <?= deskBar('../', pageLang(), '') ?>
 
-    <main class="doc hood" id="hood" data-t="<?= htmlspecialchars(json_encode($T)) ?>">
+    <main class="doc hood win" id="hood" data-t="<?= htmlspecialchars(json_encode($T)) ?>"><?= deskTitle('cofano') ?><div class="in">
         <h1><?= htmlspecialchars($title) ?></h1>
         <p class="muted"><?= htmlspecialchars($desc) ?></p>
 
@@ -61,7 +58,7 @@ $T = [
         <p><?= tt('Counts only, refreshed every 5 seconds. No pages, addresses or names. The PHP time is the one of the requests sent with the button above.',
                   'Solo conteggi, aggiornati ogni 5 secondi. Niente pagine, indirizzi o nomi. Il tempo PHP è quello delle richieste mandate con il bottone qui sopra.') ?></p>
         <pre class="term" id="live">$ uptime</pre>
-    </main>
+    </div></main>
 
     <footer class="foot">
         <a href="come-funziona.php"><?= tt('How it works', 'Come funziona') ?></a>

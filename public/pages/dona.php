@@ -6,34 +6,31 @@ require_once __DIR__ . '/../includes/head.php';
 
 $lang = pageLang();
 $it = $lang === 'it';
-$other = $it ? 'en' : 'it';
 $main = donateUrl();
 $paypal = donatePaypalUrl();
 $goal = donateGoal();
 $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES);
 $eur = fn($n) => ($it ? number_format($n, $n == (int)$n ? 0 : 2, ',', '.') : number_format($n, $n == (int)$n ? 0 : 2)) . ' €';
 $service = $main ? (preg_match('#ko-fi\.com#', $main) ? 'Ko-fi' : (preg_match('#buymeacoffee\.com#', $main) ? 'Buy Me a Coffee' : (preg_match('#liberapay\.com#', $main) ? 'Liberapay' : ''))) : '';
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <title><?= $it ? 'Offrimi un caffè — Talvera · vector-box' : 'Buy me a coffee — Talvera · vector-box' ?></title>
     <?= socialMeta($it ? 'Offrimi un caffè — Talvera · vector-box' : 'Buy me a coffee — Talvera · vector-box',
         $it ? 'vector-box è gratis e senza account per i giochi: se ti va, aiuta a tenerlo acceso.' : 'vector-box is free, games need no account: if you like, help keep it running.',
         '/pages/dona.php') ?>
-    <link rel="stylesheet" href="../css/giochi.css?v=5">
+    <?= deskHead('../') ?>
     <link rel="stylesheet" href="../css/dona.css?v=1">
 </head>
 <body>
-    <header class="top">
-        <a class="home" href="../index.php">vector-box</a>
-        <a class="lang" href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a>
-    </header>
+    <?= deskBar('../', pageLang(), '') ?>
 
-    <main class="doc dona">
+    <main class="doc dona win"><?= deskTitle() ?><div class="in">
         <h1><?= $it ? 'Offrimi un caffè' : 'Buy me a coffee' ?></h1>
         <p class="lead"><?= $it
             ? 'vector-box è gratis, senza pubblicità invadenti e senza bisogno di un account per giocare. Gira su un vecchio portatile acceso giorno e notte in casa mia. Se ti ha fatto passare una bella serata e ti va, puoi aiutarmi a tenerlo acceso.'
@@ -87,7 +84,7 @@ $service = $main ? (preg_match('#ko-fi\.com#', $main) ? 'Ko-fi' : (preg_match('#
             <li><?= $it ? 'Se programmi, il codice è su' : 'If you code, the source is on' ?> <a href="https://github.com/G1anPietro/vector-box" rel="noopener">GitHub</a>.</li>
         </ul>
         <p class="thanks"><?= $it ? 'Grazie, davvero.' : 'Thank you, really.' ?></p>
-    </main>
+    </div></main>
 
     <footer class="foot">
         <a href="giochi.php"><?= $it ? 'Giochi' : 'Games' ?></a>

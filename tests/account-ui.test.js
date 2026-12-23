@@ -19,7 +19,7 @@ const post = async (c, fields, token) => {
 test('account page: the site theme, four section shortcuts that point at real sections, no desktop leftovers', async () => {
     const u = new Client(site); await u.register('ui_user');
     const html = (await u.get('/pages/account.php?lang=en')).text;
-    assert.match(html, /css\/giochi\.css/); assert.match(html, /css\/account\.css/);
+    assert.match(html, /css\/scrivania\.css/); assert.match(html, /css\/account\.css/);
     assert.ok(!/nav-btn|terminal-input|term-muted|id="canvas"|cyber-panel/.test(html), 'no old desktop styles');
     for (const id of ['profile', 'security', 'preferences', 'data']) {
         assert.ok(html.includes(`<a href="#${id}">`), 'shortcut ' + id);

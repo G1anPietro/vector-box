@@ -32,6 +32,7 @@ function denyPage(string $it, string $en, int $code = 403): never {
     $title = $code === 404 ? ($isIt ? 'Pagina non trovata' : 'Page not found') : ($isIt ? 'Pagina privata' : 'Private page');
     $guest = $code !== 404 && empty($_SESSION['user_id']);
     $self = basename((string)parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH));
+    require_once __DIR__ . '/scrivania.php';
     ?><!DOCTYPE html>
 <html lang="<?= $lang ?>">
 <head>
@@ -39,14 +40,14 @@ function denyPage(string $it, string $en, int $code = 403): never {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title><?= $title ?></title>
-    <link rel="stylesheet" href="../css/giochi.css?v=<?= filemtime(__DIR__ . '/../css/giochi.css') ?>">
+    <?= deskHead('../') ?>
 </head>
-<body><main class="doc">
+<body><?= deskBar('../', $lang, '') ?><main class="doc win"><?= deskTitle($title) ?><div class="in">
     <h1><?= $title ?></h1>
     <p><?= htmlspecialchars($isIt ? $it : $en) ?></p>
     <?php if ($guest): ?><a class="cta" href="login.php?next=<?= rawurlencode($self) ?>"><?= $isIt ? 'Accedi' : 'Log in' ?></a><?php endif; ?>
     <a class="cta<?= $guest ? ' secondary' : '' ?>" href="../index.php"><?= $isIt ? 'Torna al sito' : 'Back to the site' ?></a>
-</main></body>
+</div></main></body>
 </html>
 <?php
     exit();

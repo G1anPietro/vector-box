@@ -7,22 +7,23 @@ $lang = pageLang();
 $dialects = [];
 foreach (DIALECTS as $id => $d) $dialects[] = ['id' => $id, 'name' => $d[$lang === 'it' ? 'it' : 'en'], 'area' => $d[$lang === 'it' ? 'area_it' : 'area_en']];
 $v = fn(string $f) => filemtime(__DIR__ . '/../' . $f);
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <title><?= tt('Dialect dictionary — Talvera · vector-box', 'Dizionario dei dialetti — Talvera · vector-box') ?></title>
     <?= socialMeta(tt('Dialect dictionary — Talvera · vector-box', 'Dizionario dei dialetti — Talvera · vector-box'), tt('Words and sayings of Italian dialects, sent by the users and read aloud: Pavese, Venetan, Bergamasque, Neapolitan, Roman.', 'Parole e modi di dire dei dialetti italiani, mandati dagli utenti e letti ad alta voce: pavese, veneto, bergamasco, napoletano, romano.'), '/pages/dialetti.php', '/assets/og/vector-box.png', ['@type' => 'WebPage', 'name' => tt('Dialect dictionary', 'Dizionario dei dialetti'), 'inLanguage' => $lang, 'isPartOf' => ['@type' => 'WebSite', 'name' => 'vector-box', 'url' => siteUrl() . '/']]) ?>
-    <link rel="stylesheet" href="../css/giochi.css?v=5">
+    <?= deskHead('../') ?>
     <link rel="stylesheet" href="../css/account.css?v=<?= $v('css/account.css') ?>">
     <link rel="stylesheet" href="../css/dialetti.css?v=<?= $v('css/dialetti.css') ?>">
 </head>
-<body class="shelf-page account-page">
-    <header class="top"><a class="home" href="../index.php">vector-box</a><a class="back" href="../index.php">&larr; <?= tt('Menu', 'Menu') ?></a></header>
-    <main class="acc dz" id="dz" data-dialects="<?= htmlspecialchars(json_encode($dialects), ENT_QUOTES) ?>">
+<body>
+    <?= deskBar('../', pageLang(), '') ?>
+    <main class="acc dz win" id="dz" data-dialects="<?= htmlspecialchars(json_encode($dialects), ENT_QUOTES) ?>"><?= deskTitle('dialetti') ?><div class="in">
         <section class="card">
             <h1><?= tt('Dialect dictionary', 'Dizionario dei dialetti') ?></h1>
             <p class="hint"><?= tt('Words and sayings from the dialects, sent by people like you. Press play to hear them.', 'Parole e modi di dire dei dialetti, mandati da persone come te. Premi play per ascoltarli.') ?></p>
@@ -79,7 +80,7 @@ $v = fn(string $f) => filemtime(__DIR__ . '/../' . $f);
             <h2><?= tt('To approve', 'Da approvare') ?></h2>
             <div id="dzAdminList" class="dz-list"></div>
         </section>
-    </main>
+    </div></main>
     <script src="../js/csrf.js?v=<?= $v('js/csrf.js') ?>"></script>
     <script src="../js/dialetti.js?v=<?= $v('js/dialetti.js') ?>"></script>
 </body>

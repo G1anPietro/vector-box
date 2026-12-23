@@ -9,8 +9,6 @@ require_once __DIR__ . '/../includes/articoli.php';
 require_once __DIR__ . '/../includes/termini.php';
 require_once __DIR__ . '/../includes/scrivania.php';
 
-initSession();   // read-only: the bar shows who is logged in
-
 $lang = pageLang();
 $T = fn(array $s) => htmlspecialchars($s[$lang] ?? $s['it']);
 
@@ -23,7 +21,6 @@ $GROUPS = [
 $view = isset($GROUPS[$_GET['g'] ?? '']) ? $_GET['g'] : '';
 /** Good first games, shown on the start page. */
 $PICKS = ['spia', 'nonhomai', 'lupus', 'parola', 'tetris', 'catena'];
-$other = $lang === 'it' ? 'en' : 'it';
 
 // The shelves are grouped by kind of game (not by the order they were added). A game missing here goes to "other".
 $KINDS = [
@@ -86,6 +83,7 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
         '/pages/giochi.php' . ($view ? '?g=' . $view : '')) ?>
     <link rel="icon" href="../assets/solitario/icon.svg?v=1" type="image/svg+xml">
     <?= deskHead('../') ?>
+    <link rel="stylesheet" href="../css/giochi.css?v=<?= filemtime(__DIR__ . '/../css/giochi.css') ?>">
     <link rel="manifest" href="../assets/giochi/manifest.json">
     <link rel="apple-touch-icon" href="../assets/giochi/icon-192.png">
     <?= adsScriptTag() ?>
@@ -95,7 +93,7 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
     <script src="../js/giochi.js?v=<?= filemtime(__DIR__ . '/../js/giochi.js') ?>" defer></script>
 </head>
 <body>
-    <?= deskBar('../', $lang, 'games', '?' . ($view ? 'g=' . $view . '&amp;' : '') . 'lang=' . $other) ?>
+    <?= deskBar('../', $lang, 'games', ['g' => $view]) ?>
 
     <main class="wrap">
         <?php $it = $lang === 'it'; ?>

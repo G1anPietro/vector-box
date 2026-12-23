@@ -15,7 +15,8 @@ test('refused pages: 403, a real page in both languages, nothing of the page its
             const html = await r.text();
             assert.equal(r.status, 403, p);
             assert.match(html, new RegExp(`<html lang="${lang}">[\\s\\S]*<h1>${h1}</h1>[\\s\\S]*href="login\\.php\\?next=${p}\\.php">${login}<`), p);
-            assert.ok(!/<script/.test(html) && html.length < 1500, p + ' shows only the notice');
+            assert.deepEqual([...html.matchAll(/<script[^>]*/g)].map((m) => /js\/(\w+)/.exec(m[0])?.[1]), ['scrivania'], p + ' runs nothing of its own');
+            assert.ok(html.length < 5000, p + ' shows only the notice');
             assert.equal(r.headers.get('x-robots-tag'), 'noindex');
         }
     }

@@ -8,7 +8,7 @@ require_once __DIR__ . '/../includes/ads.php';
 
 $lang = pageLang();
 $it = $lang === 'it';
-$other = $it ? 'en' : 'it';
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">
@@ -16,19 +16,16 @@ $other = $it ? 'en' : 'it';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <title><?= $it ? 'Supporta vector-box' : 'Support vector-box' ?></title>
     <?= socialMeta($it ? 'Supporta vector-box' : 'Support vector-box', $it ? 'Cos’è vector-box, cosa lo tiene acceso e come dargli una mano.' : 'What vector-box is, what keeps it running and how to help.', '/pages/ads.php') ?>
-    <link rel="stylesheet" href="../css/giochi.css?v=5">
+    <?= deskHead('../') ?>
     <?= adsScriptTag() ?>
 </head>
 <body>
-    <header class="top">
-        <a class="home" href="../index.php">vector-box</a>
-        <a class="lang" href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a>
-    </header>
+    <?= deskBar('../', pageLang(), '') ?>
 
-    <main class="doc">
+    <main class="doc win"><?= deskTitle() ?><div class="in">
 <?php if ($it): ?>
         <h1>Supporta vector-box</h1>
         <p>vector-box è un sito fatto in casa, nel senso letterale: gira su un vecchio portatile senza schermo, in una casa in Italia, ed è curato da uno studente di informatica. Dentro ci sono una chat, un lettore di libri per gli amici, gli appunti di classe (foto, audio e file di tutta la classe messi in ordine da un’AI, con riassunti, quiz e promemoria delle verifiche) e dei giochi che chiunque può usare gratis, senza account.</p>
@@ -74,7 +71,7 @@ $other = $it ? 'en' : 'it';
 <?php endif; ?>
 
         <?= adsSlot('ADSENSE_SLOT_SUPPORT', $lang) ?>
-    </main>
+    </div></main>
 
     <footer class="foot">
         <a href="giochi.php"><?= $it ? 'Giochi' : 'Games' ?></a>

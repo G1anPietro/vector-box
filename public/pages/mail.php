@@ -11,17 +11,18 @@ if (!userCanUseMail(getDbConnection(), (int)($_SESSION['user_id'] ?? 0), session
 header('X-Robots-Tag: noindex');
 $v = max(filemtime(__DIR__ . '/../js/webmail.js'), filemtime(__DIR__ . '/../js/window_manager.js'), filemtime(__DIR__ . '/../css/mail.css'), filemtime(__DIR__ . '/../js/csrf.js'));
 $other = pageLang() === 'it' ? 'en' : 'it';
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="<?= pageLang() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <meta name="robots" content="noindex">
     <title><?= tt('Mail', 'Posta') ?> — Talvera · vector-box</title>
     <script src="../js/csrf.js?v=<?= $v ?>"></script>
-    <link rel="stylesheet" href="../css/giochi.css?v=5">
+    <?= deskHead('../') ?>
     <link rel="stylesheet" href="../css/mail.css?v=<?= $v ?>">
     <script src="../js/window_manager.js?v=<?= $v ?>" defer></script>
     <script src="../js/webmail.js?v=<?= $v ?>" defer></script>
@@ -29,7 +30,7 @@ $other = pageLang() === 'it' ? 'en' : 'it';
 <body class="wm" data-admin="<?= sessionIsAdmin() ? '1' : '0' ?>">
     <header class="wm-top">
         <button type="button" class="wm-burger" id="wm-burger" aria-label="<?= tt('Menu', 'Menu') ?>" aria-expanded="false">☰</button>
-        <a class="wm-home" href="../index.php">vector-box</a>
+        <a class="wm-home" href="../index.php">Talvera</a>
         <h1 class="wm-h1"><?= tt('Mail', 'Posta') ?></h1>
         <form id="wm-search" class="wm-search" role="search">
             <input id="wm-q" type="search" placeholder="<?= tt('Search mail', 'Cerca nella posta') ?>" aria-label="<?= tt('Search mail', 'Cerca nella posta') ?>" autocomplete="off">
@@ -42,7 +43,7 @@ $other = pageLang() === 'it' ? 'en' : 'it';
     <div class="wm-scrim" id="wm-scrim" hidden></div>
     <div class="wm-body">
         <nav class="wm-rail" id="wm-rail" aria-label="<?= tt('Folders', 'Cartelle') ?>">
-            <a class="wm-rail-home" href="../index.php">vector-box</a>
+            <a class="wm-rail-home" href="../index.php">Talvera</a>
             <button type="button" class="wm-compose" id="wm-compose">✎ <?= tt('Compose', 'Scrivi') ?></button>
             <button type="button" class="wm-folder" data-folder="inbox">📥 <span><?= tt('Inbox', 'In arrivo') ?></span><b id="wm-n-inbox"></b></button>
             <button type="button" class="wm-folder" data-folder="starred">★ <span><?= tt('Starred', 'Speciali') ?></span></button>

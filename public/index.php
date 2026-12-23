@@ -35,7 +35,6 @@ require_once __DIR__ . '/api/news_lib.php';
 initSession();
 
 $lang = pageLang();
-$other = $lang === 'it' ? 'en' : 'it';
 $T = fn(array $s) => htmlspecialchars($s[$lang] ?? $s['it']);
 $isLoggedIn = !empty($_SESSION['username']) && !str_starts_with($_SESSION['username'], 'guest_');
 $who = $isLoggedIn ? (string)$_SESSION['username'] : '';
@@ -150,11 +149,12 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — giochi, appunti di classe e 
     <?= socialMeta('Talvera (vector-box)', tt('Talvera (vector-box): games, shared class notes and a cyberpunk desktop in your browser: terminal, chat, party games for your phone and games to play alone.', 'Talvera (vector-box): giochi, appunti di classe condivisi e un desktop cyberpunk nel browser: terminale, chat, giochi da festa per il telefono e giochi da soli.'), '/', '/assets/og/vector-box.png', ['@type' => 'WebSite', 'name' => 'Talvera', 'alternateName' => ['vector-box', 'talvera.site'], 'url' => siteUrl() . '/', 'inLanguage' => $lang]) ?>
     <link rel="icon" href="assets/solitario/icon.svg?v=1" type="image/svg+xml">
     <?= deskHead('') ?>
+    <link rel="stylesheet" href="css/giochi.css?v=<?= filemtime(__DIR__ . '/css/giochi.css') ?>">
     <script src="js/csrf.js?v=<?= filemtime(__DIR__ . '/js/csrf.js') ?>" defer></script>
     <script src="js/codice.js?v=<?= filemtime(__DIR__ . '/js/codice.js') ?>" defer></script>
 </head>
 <body>
-    <?= deskBar('', $lang, '', '?lang=' . $other) ?>
+    <?= deskBar('', $lang, '') ?>
 
     <main class="desk">
         <nav class="icons" aria-label="<?= $lang === 'it' ? 'Tutto il sito' : 'The whole site' ?>">

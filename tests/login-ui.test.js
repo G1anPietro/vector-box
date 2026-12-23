@@ -14,7 +14,7 @@ const send = async (fields, qs = '?lang=en') => {
 
 test('sign-in page: site theme, two forms (sign in / register) chosen by tabs, no desktop leftovers', async () => {
     const login = (await new Client(site).get('/pages/login.php?lang=en')).text;
-    assert.match(login, /css\/giochi\.css/); assert.ok(!/nav-btn|terminal-input|id="canvas"|cyber-panel|hack-container/.test(login));
+    assert.match(login, /css\/scrivania\.css/); assert.ok(!/nav-btn|terminal-input|id="canvas"|cyber-panel|hack-container/.test(login));
     assert.match(login, /<nav class="seg"/); assert.match(login, /<a href="login\.php" aria-current="page">Sign in<\/a>/);
     assert.match(login, /<input type="hidden" name="action" value="login">/);
     assert.ok(!login.includes('name="accept_terms"'), 'no consent box on the sign-in form');

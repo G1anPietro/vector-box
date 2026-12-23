@@ -5,19 +5,19 @@
 #tool-biglietto .bc-preview { grid-area: cards; }
 #tool-biglietto .bc-out { grid-area: out; }
 #tool-biglietto .bc-field { margin: 10px 0; }
-#tool-biglietto .bc-field > label, #tool-biglietto legend { display: block; margin-bottom: 4px; padding: 0; color: var(--muted); font-weight: 700; }
+#tool-biglietto .bc-field > label, #tool-biglietto legend { display: block; margin-bottom: 4px; padding: 0; color: var(--ink-2); font-weight: 700; }
 #tool-biglietto fieldset { margin: 10px 0; padding: 0; border: 0; min-width: 0; }
 #tool-biglietto .bc-contacts { display: grid; gap: 6px; }
 #tool-biglietto .bc-themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
-#tool-biglietto .bc-theme { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 10px; border: 1px solid var(--plank); border-radius: 10px; cursor: pointer; }
+#tool-biglietto .bc-theme { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
 #tool-biglietto .bc-theme:has(input:checked) { border-color: var(--link); color: var(--link); }
 #tool-biglietto .bc-theme input { accent-color: var(--link); margin: 0; }
 #tool-biglietto .bc-swatch { width: 22px; height: 14px; border: 2px solid; border-radius: 3px; flex: none; }
 #tool-biglietto .bc-preview figure { margin: 0 0 12px; }
 #tool-biglietto .bc-canvas { display: block; width: 100%; max-width: 480px; height: auto; aspect-ratio: 85 / 55; border-radius: 6px; box-shadow: 0 6px 22px rgba(0, 0, 0, .45); }
-#tool-biglietto figcaption { margin-top: 4px; color: var(--muted); font-size: .85rem; }
+#tool-biglietto figcaption { margin-top: 4px; color: var(--ink-2); font-size: .85rem; }
 #tool-biglietto .bc-qrinfo { margin: 4px 0; }
-#tool-biglietto .bc-qrtext { display: block; padding: 8px 10px; border: 1px solid var(--plank); border-radius: 10px; background: var(--dusk-2); color: var(--text); font: 13px/1.4 ui-monospace, monospace; overflow-wrap: anywhere; max-height: 120px; overflow: auto; }
+#tool-biglietto .bc-qrtext { display: block; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: 13px/1.4 ui-monospace, monospace; overflow-wrap: anywhere; max-height: 120px; overflow: auto; }
 #tool-biglietto .bc-qrtext:empty { display: none; }
 #tool-biglietto .bc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
 #tool-biglietto .bc-actions .btn { min-height: 44px; }

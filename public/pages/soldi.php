@@ -8,7 +8,6 @@ require_once __DIR__ . '/../api/database.php';
 
 $lang = pageLang();
 $it = $lang === 'it';
-$other = $it ? 'en' : 'it';
 $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES);
 $eur = fn($n) => ($it ? number_format($n, abs($n - round($n)) < 0.005 ? 0 : 2, ',', '.') : number_format($n, abs($n - round($n)) < 0.005 ? 0 : 2)) . ' €';
 
@@ -41,27 +40,25 @@ $wall = $db->query("SELECT CASE WHEN LENGTH(d.display_name) > 0 THEN d.display_n
                     WHERE d.is_public = 1 AND (LENGTH(d.display_name) > 0 OR a.username IS NOT NULL)
                     GROUP BY LOWER(who) ORDER BY last DESC LIMIT 60")->fetchAll();
 $goal = donateGoal();
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <title><?= $it ? 'Dove vanno i soldi — Talvera · vector-box' : 'Where the money goes — Talvera · vector-box' ?></title>
     <?= socialMeta($it ? 'Dove vanno i soldi — Talvera · vector-box' : 'Where the money goes — Talvera · vector-box',
         $it ? 'Quanto costa tenere acceso vector-box, cosa è arrivato e a cosa servono le donazioni.' : 'What it costs to keep vector-box running, what came in and what donations pay for.',
         '/pages/soldi.php') ?>
-    <link rel="stylesheet" href="../css/giochi.css?v=5">
+    <?= deskHead('../') ?>
     <link rel="stylesheet" href="../css/dona.css?v=<?= $e(APP_VERSION) ?>">
 </head>
 <body>
-    <header class="top">
-        <a class="home" href="../index.php">vector-box</a>
-        <a class="lang" href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a>
-    </header>
+    <?= deskBar('../', pageLang(), '') ?>
 
-    <main class="doc dona">
+    <main class="doc dona win"><?= deskTitle() ?><div class="in">
         <h1><?= $it ? 'Dove vanno i soldi' : 'Where the money goes' ?></h1>
         <p class="lead"><?= $it
             ? 'vector-box non è un’azienda: è un progetto personale che gira su un computer in casa. Qui trovi, senza giri di parole, cosa costa tenerlo acceso e cosa fa il sito con le donazioni e con la pubblicità.'
@@ -120,7 +117,7 @@ $goal = donateGoal();
         <?php endif; ?>
 
         <p class="give"><a class="cta coffee" href="dona.php">☕ <?= $it ? 'Offrimi un caffè' : 'Buy me a coffee' ?></a></p>
-    </main>
+    </div></main>
 
     <footer class="foot">
         <a href="giochi.php"><?= $it ? 'Giochi' : 'Games' ?></a>

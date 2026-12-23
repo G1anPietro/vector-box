@@ -97,13 +97,14 @@ $INFO = [
 ];
 $tool = is_string($_GET['tool'] ?? null) && isset($TOOLS[$_GET['tool']]) ? $_GET['tool'] : '';   // unknown id -> the generic page
 $asset = fn(string $rel) => $rel . '?v=' . filemtime(__DIR__ . '/../' . $rel);
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="<?= pageLang() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <?php if ($tool): $tn = strip_tags($TOOLS[$tool][0]); ?>
     <title><?= htmlspecialchars($tn) ?> — <?= tt('free online tool', 'strumento online gratuito') ?> — Talvera · vector-box</title>
     <?= socialMeta($tn . ' — Talvera · vector-box', strip_tags($TOOLS[$tool][1]) . ' ' . strip_tags($INFO[$tool][1]), '/pages/strumenti.php?tool=' . $tool, '/assets/og/vector-box.png', [
@@ -118,15 +119,15 @@ $asset = fn(string $rel) => $rel . '?v=' . filemtime(__DIR__ . '/../' . $rel);
     <?php endif; ?>
     <script src="../js/csrf.js?v=<?= APP_VERSION ?>"></script>
     <link rel="icon" href="../assets/solitario/icon.svg?v=1" type="image/svg+xml">
-    <link rel="stylesheet" href="../css/giochi.css?v=5">
+    <?= deskHead('../') ?>
     <link rel="stylesheet" href="../css/account.css?v=<?= filemtime(__DIR__ . '/../css/account.css') ?>">
     <link rel="stylesheet" href="../<?= $asset('css/strumenti.css') ?>">
     <?php foreach ($TOOLS as $id => $_): ?><link rel="stylesheet" href="../<?= $asset("css/strumenti/$id.css") ?>">
     <?php endforeach; ?>
 </head>
-<body class="shelf-page account-page">
-    <header class="top"><a class="home" href="../index.php">vector-box</a><a class="back" href="../index.php">&larr; <?= tt('Menu', 'Menu') ?></a></header>
-    <main class="acc tools-wrap">
+<body>
+    <?= deskBar('../', pageLang(), 'toolbox', ['tool' => $tool]) ?>
+    <main class="acc tools-wrap win"><?= deskTitle('strumenti') ?><div class="in">
         <?php if ($tool): ?>
         <h1><?= $TOOLS[$tool][0] ?></h1>
         <p><?= htmlspecialchars($INFO[$tool][0]) ?></p>
@@ -161,7 +162,7 @@ $asset = fn(string $rel) => $rel . '?v=' . filemtime(__DIR__ . '/../' . $rel);
             · <a href="strumenti.php"><?= tt('all tools', 'tutti gli strumenti') ?></a>
         </nav>
         <?php endif; ?>
-    </main>
+    </div></main>
     <script src="../<?= $asset('js/strumenti.js') ?>" defer></script>
     <?php foreach ($TOOLS as $id => $_): ?><script src="../<?= $asset("js/strumenti/$id.js") ?>" defer></script>
     <?php endforeach; ?>

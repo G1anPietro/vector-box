@@ -74,6 +74,6 @@ test('both pages are served, work offline, and the lists know them without count
             assert.ok(home.includes(`${g}.html`) && map.includes(`pages/${g}.html`), g);
         }
         const cells = (friends.match(/class="cell"/g) || []).length;
-        assert.ok(home.includes(`<span>${cells - 2} games for the same room`), 'the count is of games only');
+        assert.ok(home.includes(`We are a group: ${cells - 2} games<`), 'the count is of games only');
     } finally { await site.stop(); }
 });

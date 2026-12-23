@@ -2,6 +2,12 @@
 // public/includes/scrivania.php — the "desktop" look (css/scrivania.css): the bar at the top (the dock at the bottom on a phone), the title bar
 // of a window and the line icons. $base is the way to public/ from the page: '' for index.php, '../' for pages/.
 
+// The bar shows who is logged in. A page that needs no session (Privacy, Terms...) reads the one the visitor already has and never starts a new one.
+if (!isset($_SESSION['username']) && isset($_COOKIE[session_name()])) {
+    require_once __DIR__ . '/../api/database.php';
+    initSession();
+}
+
 const DESK_ICONS = [
     'games'    => '<path d="M4 4h16v16H4z"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/>',
     'books'    => '<path d="M12 6v14M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1z"/>',
@@ -23,15 +29,15 @@ function deskIcon(string $name): string {
     return '<svg class="di" aria-hidden="true" viewBox="0 0 24 24">' . DESK_ICONS[$name] . '</svg>';
 }
 
-/** The <link> of the look, to put after the page's other stylesheets, and its small script. */
+/** The <link> of the look, to put before the page's own stylesheets, and its small script. */
 function deskHead(string $base): string {
     $v = fn(string $f) => $base . $f . '?v=' . filemtime(__DIR__ . '/../' . $f);
     return '<link rel="stylesheet" href="' . $v('css/scrivania.css') . '">' . "\n"
         . '    <script src="' . $v('js/scrivania.js') . '" defer></script>';
 }
 
-/** $here: which entry is the page ('games', 'notes', 'toolbox', 'news', '' for none). $langHref: the same page in the other language. */
-function deskBar(string $base, string $lang, string $here, string $langHref): string {
+/** $here: which entry is the page ('games', 'notes', 'toolbox', 'news', '' for none). $keep: the parameters the link to the other language must keep; null when the page has one language only. */
+function deskBar(string $base, string $lang, string $here, ?array $keep = []): string {
     $it = $lang === 'it';
     $user = (string)($_SESSION['username'] ?? '');
     $in = $user !== '' && !str_starts_with($user, 'guest_');
@@ -46,12 +52,14 @@ function deskBar(string $base, string $lang, string $here, string $langHref): st
         $h .= '<a href="' . $base . $href . '"' . ($k === $here ? ' aria-current="page"' : '') . '>' . deskIcon($k) . '<span>' . $name . '</span></a>';
     }
     $other = $it ? 'en' : 'it';
-    return $h . '</nav><a class="lang" href="' . $langHref . '" hreflang="' . $other . '" aria-label="' . ($it ? 'English version' : 'Versione italiana') . '">' . strtoupper($other) . '</a>'
-        . '<a class="who" href="' . $base . ($in ? 'pages/account.php' : 'pages/login.php') . '">' . ($in ? htmlspecialchars($user) : ($it ? 'Accedi' : 'Log in')) . '</a></header>';
+    $h .= '</nav>';
+    if ($keep !== null) $h .= '<a class="lang" href="?' . htmlspecialchars(http_build_query(array_filter($keep) + ['lang' => $other])) . '" hreflang="' . $other . '" aria-label="' . ($it ? 'English version' : 'Versione italiana') . '">' . strtoupper($other) . '</a>';
+    return $h . '<a class="user" href="' . $base . ($in ? 'pages/account.php' : 'pages/login.php') . '">' . ($in ? htmlspecialchars($user) : ($it ? 'Accedi' : 'Log in')) . '</a></header>';
 }
 
-/** The title bar of a window; js/scrivania.js adds the button that rolls it up and lets it be dragged. */
-function deskTitle(string $title): string {
+/** The title bar of a window (without a title: the name of the page, as a text file); js/scrivania.js adds the button that rolls it up and lets it be dragged. */
+function deskTitle(string $title = ''): string {
+    if ($title === '') $title = basename($_SERVER['SCRIPT_NAME'], '.php') . '.txt';
     return '<div class="winbar"><span>' . htmlspecialchars($title) . '</span></div>';
 }
 

@@ -7,32 +7,29 @@ require_once __DIR__ . '/../includes/head.php';
 
 $lang = pageLang();
 $it = $lang === 'it';
-$other = $it ? 'en' : 'it';
 $full = true;   // false: the small provisional copy (only the introduction of the most read articles); true once the full file (30 GB, with images) is served
 $ZIM = $full ? 'wikipedia_it_all_maxi_2026-08' : 'wikipedia_it_top_mini_2026-10';   // kiwix-serve names a book after its file (without .zim): /wiki/content/<name>/<article>
 $v = (string)@filemtime(__DIR__ . '/../css/wikipedia.css');
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <title><?= $it ? 'Wikipedia offline' : 'Offline Wikipedia' ?> — Talvera · vector-box</title>
     <?= socialMeta($it ? 'Wikipedia offline — Talvera · vector-box' : 'Offline Wikipedia — Talvera · vector-box',
         $it ? 'Una copia della Wikipedia in italiano ospitata su vector-box: si legge anche senza internet fuori casa e senza pubblicità.'
             : 'A copy of the Italian Wikipedia hosted on vector-box: no ads, no tracking.',
         '/pages/wikipedia.php', '/assets/og/desktop.jpg') ?>
-    <link rel="stylesheet" href="../css/giochi.css?v=5">
+    <?= deskHead('../') ?>
     <link rel="stylesheet" href="../css/wikipedia.css?v=<?= $v ?>">
 </head>
 <body>
-    <header class="top">
-        <a class="home" href="../index.php">vector-box</a>
-        <a class="lang" href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a>
-    </header>
+    <?= deskBar('../', pageLang(), '') ?>
 
-    <main class="doc">
+    <main class="doc win"><?= deskTitle('wikipedia') ?><div class="in">
         <h1><?= $it ? 'Wikipedia offline' : 'Offline Wikipedia' ?></h1>
         <p class="muted"><?= $full
             ? ($it ? 'Edizione di agosto 2026, in italiano, con le immagini.' : 'August 2026 edition, in Italian, with images.')
@@ -69,6 +66,6 @@ $v = (string)@filemtime(__DIR__ . '/../css/wikipedia.css');
         </ul>
         <p class="muted"><?= $it ? 'Privacy: questa pagina non salva nulla; come per tutto il sito vale la' : 'Privacy: this page stores nothing; as for the whole site, see the' ?>
             <a href="privacy.php"><?= $it ? 'pagina privacy' : 'privacy page' ?></a>.</p>
-    </main>
+    </div></main>
 </body>
 </html>

@@ -5,7 +5,6 @@ require_once __DIR__ . '/../includes/head.php';
 
 $lang = pageLang();
 $it = $lang === 'it';
-$other = $it ? 'en' : 'it';
 // [game id, [title it, title en], page, variants (variant id => [it, en]) or null]
 $BOARDS = [
     ['tetris', ['Tetris', 'Tetris'], 'tetris.html', null],
@@ -18,6 +17,7 @@ $BOARDS = [
 ];
 $h = fn(string $s) => htmlspecialchars($s);
 $title = $it ? 'Classifiche — Talvera · vector-box' : 'Leaderboards — Talvera · vector-box';
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>" data-lang-server>
@@ -25,22 +25,19 @@ $title = $it ? 'Classifiche — Talvera · vector-box' : 'Leaderboards — Talve
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <title><?= $h($title) ?></title>
     <?= socialMeta($title, $it ? 'Le classifiche dei giochi: Tetris, 2048, Snake, Campo minato e Subnetting rush. Serve un account per entrarci.'
                                : 'The game leaderboards: Tetris, 2048, Snake, Minesweeper and Subnetting rush. You need an account to enter.', '/pages/classifiche.php') ?>
-    <link rel="stylesheet" href="../css/giochi.css?v=5">
+    <?= deskHead('../') ?>
     <link rel="stylesheet" href="../css/arcade-scores.css?v=<?= (int)@filemtime(__DIR__ . '/../css/arcade-scores.css') ?>">
     <script src="../js/i18n.js?v=<?= (int)@filemtime(__DIR__ . '/../js/i18n.js') ?>"></script>
     <script src="../js/arcade-scores.js?v=<?= (int)@filemtime(__DIR__ . '/../js/arcade-scores.js') ?>" defer></script>
 </head>
-<body class="shelf-page">
-    <header class="top">
-        <a class="home" href="../index.php">vector-box</a>
-        <a class="lang" href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a>
-    </header>
+<body>
+    <?= deskBar('../', pageLang(), 'games') ?>
 
-    <main class="wrap">
+    <main class="doc boards win"><?= deskTitle('classifiche') ?><div class="in">
         <h1><?= $it ? 'Classifiche' : 'Leaderboards' ?></h1>
         <p class="lead"><?= $it
             ? 'I migliori risultati dei giochi. Per entrare in classifica serve un account: il risultato si invia da solo a fine partita e resta solo il tuo migliore.'
@@ -58,7 +55,7 @@ $title = $it ? 'Classifiche — Talvera · vector-box' : 'Leaderboards — Talve
                 </div>
             </section>
         <?php endforeach; ?>
-    </main>
+    </div></main>
 
     <footer class="foot">
         <a href="giochi.php"><?= $it ? 'Tutti i giochi' : 'All games' ?></a>

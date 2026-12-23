@@ -6,27 +6,24 @@ require_once __DIR__ . '/../api/tempmail_lib.php';
 header('Referrer-Policy: no-referrer');
 header('Cache-Control: no-store');
 $v = max(filemtime(__DIR__ . '/../js/tempmail.js'), filemtime(__DIR__ . '/../css/tempmail.css'), filemtime(__DIR__ . '/../js/csrf.js'));
-$other = pageLang() === 'it' ? 'en' : 'it';
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="<?= pageLang() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <meta name="referrer" content="no-referrer">
     <title><?= tt('Temporary mail', 'Mail temporanea') ?> — Talvera · vector-box</title>
     <script src="../js/csrf.js?v=<?= $v ?>"></script>
-    <link rel="stylesheet" href="../css/giochi.css?v=5">
+    <?= deskHead('../') ?>
     <link rel="stylesheet" href="../css/tempmail.css?v=<?= $v ?>">
     <script src="../js/tempmail.js?v=<?= $v ?>" defer></script>
 </head>
 <body class="tm" data-on="<?= tmEnabled() ? '1' : '0' ?>">
-    <header class="tm-top">
-        <a class="tm-home" href="../index.php">vector-box</a>
-        <a class="tm-pill" href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a>
-    </header>
-    <main class="tm-wrap">
+    <?= deskBar('../', pageLang(), '') ?>
+    <main class="tm-wrap win"><?= deskTitle('tempmail') ?><div class="in">
         <h1><?= tt('Temporary mail', 'Mail temporanea') ?></h1>
         <p class="muted"><?= tt('A free address that works for one hour: use it to sign up somewhere without giving your real one. You only receive here, you cannot send. No account needed.',
             'Un indirizzo gratuito che funziona per un\'ora: usalo per registrarti da qualche parte senza dare il tuo vero indirizzo. Qui si riceve soltanto, non si può inviare. Non serve un account.') ?></p>
@@ -52,7 +49,7 @@ $other = pageLang() === 'it' ? 'en' : 'it';
         </section>
         <p class="muted tm-fine"><?= tt('Messages are plain text only: pictures and links in them are not loaded or clickable, so nothing can track you. Do not use it for anything important or private: anyone who knows the address can try to send to it, and the address is deleted with its messages when it expires. Do not use it to hide abuse.',
             'I messaggi sono solo testo: immagini e link non vengono caricati né sono cliccabili, quindi nessuno può tracciarti. Non usarlo per cose importanti o private: chi conosce l\'indirizzo può scrivergli, e l\'indirizzo viene cancellato con i suoi messaggi alla scadenza. Non usarlo per nascondere abusi.') ?></p>
-    </main>
+    </div></main>
     <script type="application/json" id="tm-i18n"><?= json_encode(pageLang() === 'it' ? [
         'working' => 'Verifica in corso…', 'copied' => 'Copiato.', 'nomsg' => 'Nessun messaggio ancora. Questa pagina si aggiorna da sola.', 'nosub' => '(senza oggetto)', 'back' => '← Indietro', 'del' => 'Elimina',
         'gone' => 'L\'indirizzo è scaduto o non esiste più.', 'slow' => 'Troppe richieste, aspetta un po\'.', 'wrong' => 'Qualcosa è andato storto, riprova.', 'extended' => 'Prolungato.', 'max' => 'Più di così non si può.',

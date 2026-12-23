@@ -4,9 +4,9 @@
 require_once __DIR__ . '/../includes/head.php';
 $lang = pageLang();
 $it = $lang === 'it';
-$other = $it ? 'en' : 'it';
 // the files are cached for a year: the number follows their modification time (csrf.js included)
 $v = filemtime(__DIR__ . '/../js/novita.js') . '-' . filemtime(__DIR__ . '/../css/novita.css') . '-' . filemtime(__DIR__ . '/../js/csrf.js');
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">
@@ -14,20 +14,17 @@ $v = filemtime(__DIR__ . '/../js/novita.js') . '-' . filemtime(__DIR__ . '/../cs
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <title><?= $it ? 'Novità' : 'News' ?> — Talvera · vector-box</title>
     <?= socialMeta($it ? 'Novità — Talvera · vector-box' : 'News — Talvera · vector-box',
         $it ? 'Cosa c\'è di nuovo su vector-box e a cosa stiamo lavorando in questo momento.' : 'What is new on vector-box and what we are working on right now.',
         '/pages/novita.php', '/assets/og/desktop.jpg') ?>
-    <link rel="stylesheet" href="../css/giochi.css?v=5">
+    <?= deskHead('../') ?>
     <link rel="stylesheet" href="../css/novita.css?v=<?= $v ?>">
 </head>
 <body>
-    <header class="top">
-        <a class="home" href="../index.php">vector-box</a>
-        <a class="lang" href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a>
-    </header>
-    <main class="doc">
+    <?= deskBar('../', pageLang(), 'news') ?>
+    <main class="doc win"><?= deskTitle() ?><div class="in">
         <h1><?= $it ? 'Novità' : 'News' ?></h1>
         <div class="nv-tabs" role="tablist">
             <button type="button" role="tab" id="tab-news" aria-selected="true" aria-controls="pane-news"><?= $it ? 'Novità' : 'News' ?></button>
@@ -54,7 +51,7 @@ $v = filemtime(__DIR__ . '/../js/novita.js') . '-' . filemtime(__DIR__ . '/../cs
             <div class="nv-list" id="id-pub"></div>
         </div>
         <noscript><p><?= $it ? 'Serve JavaScript per vedere l\'elenco.' : 'JavaScript is needed to see the list.' ?></p></noscript>
-    </main>
+    </div></main>
     <script src="../js/csrf.js?v=<?= $v ?>"></script>
     <script src="../js/novita.js?v=<?= $v ?>"></script>
 </body>

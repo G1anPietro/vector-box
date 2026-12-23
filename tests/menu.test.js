@@ -49,7 +49,7 @@ test('the Account card follows the login: login page for a guest, account page a
     const page = (await user.get('/?lang=en')).text;
     assert.ok(page.includes('href="pages/account.php"') && !page.includes('href="pages/login.php"'));
     assert.match(page, /Signed in as menu_user/);
-    assert.match(page, /class="who" href="pages\/account\.php">menu_user</, 'the bar says who is logged in');
+    assert.match(page, /class="user" href="pages\/account\.php">menu_user</, 'the bar says who is logged in');
 });
 
 test('private cards: the book reader only for who may read books, statistics only for the admin; the pages still refuse the rest', async () => {
@@ -97,5 +97,5 @@ test('pages that need the desktop link to it, the others link to the menu', asyn
     for (const p of ['/pages/vault.php', '/pages/hack.php']) assert.ok((await new Client(site).get(p)).text.includes('href="../desktop.php"'), p);
     assert.ok((await new Client(site).get('/pages/sicurezza.php?lang=en')).text.includes('href="../desktop.php">operating system page'));
     const login = (await new Client(site).get('/pages/login.php?lang=en')).text;
-    assert.ok(login.includes('class="back" href="../index.php"'), 'the sign-in page has a way back to the menu');
+    assert.ok(login.includes('class="brand" href="../index.php"'), 'the sign-in page has a way back to the home page');
 });

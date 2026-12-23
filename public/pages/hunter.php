@@ -61,28 +61,27 @@ $data = ['rows' => $rows, 'mtime' => $mtime, 'now' => time(), 'i18n' => [
     'undo' => tt('Undo', 'Annulla'),
 ]];
 $json = json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE);
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="<?= pageLang() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <meta name="robots" content="noindex">
     <title>Hunter — Talvera · vector-box</title>
     <script src="../js/csrf.js?v=<?= $v ?>"></script>
-    <link rel="stylesheet" href="../css/giochi.css?v=5">
+    <?= deskHead('../') ?>
     <link rel="stylesheet" href="../css/admin_users.css?v=<?= $v ?>">
     <link rel="stylesheet" href="../css/hunter.css?v=<?= $v ?>">
     <script src="../js/hunter.js?v=<?= $v ?>" defer></script>
 </head>
 <body>
-    <header class="top">
-        <a class="home" href="../index.php">vector-box</a>
-        <?php if ($isAdmin): ?><nav class="au-nav"><a href="admin_users.php" class="lang au-wide"><?= tt('Users', 'Utenti') ?></a></nav><?php endif; ?>
-    </header>
-    <main class="hu">
+    <?= deskBar('../', pageLang(), '') ?>
+    <main class="hu win"><?= deskTitle('hunter') ?><div class="in">
         <div class="hu-head"><h1>Hunter</h1><span id="hu-updated" class="hu-updated"></span></div>
+        <?php if ($isAdmin): ?><nav class="au-nav" aria-label="<?= tt('Administration', 'Amministrazione') ?>"><a class="btn quiet" href="admin_users.php"><?= tt('Users', 'Utenti') ?></a></nav><?php endif; ?>
         <div id="hu-tabs" class="hu-tabs" role="tablist"></div>
         <form id="hu-bar" class="hu-bar" onsubmit="return false">
             <input id="hu-q" type="search" placeholder="<?= tt('Filter: ryzen, 16gb, Milano…', 'Filtra: ryzen, 16gb, Milano…') ?>" aria-label="<?= tt('Filter', 'Filtra') ?>" autocomplete="off">
@@ -92,6 +91,6 @@ $json = json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HE
         </form>
         <div id="hu-list" class="hu-grid" aria-live="polite"></div>
         <script id="hu-data" type="application/json"><?= $json ?></script>
-    </main>
+    </div></main>
 </body>
 </html>

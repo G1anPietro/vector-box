@@ -32,10 +32,10 @@ test('wikipedia page: Italian text and the language switch', async () => {
     assert.match(html, /<h1>Wikipedia offline<\/h1>/);
     assert.match(html, /Cerca un articolo/);
     assert.match(html, /Edizione di agosto 2026/);
-    assert.match(html, /hreflang="en">EN</);
+    assert.match(html, /hreflang="en"[^>]*>EN</);
     const en = (await new Client(site).get('/pages/wikipedia.php?lang=en')).text;
     assert.match(en, /<h1>Offline Wikipedia<\/h1>/);
-    assert.match(en, /hreflang="it">IT</);
+    assert.match(en, /hreflang="it"[^>]*>IT</);
 });
 
 test('wikipedia page is in the sitemap, and crawlers are kept out of /wiki/', async () => {

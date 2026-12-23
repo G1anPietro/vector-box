@@ -1,6 +1,6 @@
 <?php
 // public/pages/newsletter.php — the news e-mails to the people who asked for them (admin only): drafts, sent, the sending queue, and a writing form.
-require_once __DIR__ . '/../includes/head.php';   // the site look (giochi.css), not the desktop one: no renderHead()
+require_once __DIR__ . '/../includes/head.php';   // the site look (css/scrivania.css), not the terminal's: no renderHead()
 require_once __DIR__ . '/../api/database.php';
 
 initSession();
@@ -9,30 +9,29 @@ if (!sessionIsAdmin()) {
 }
 header('X-Robots-Tag: noindex');
 $v = max(filemtime(__DIR__ . '/../js/newsletter.js'), filemtime(__DIR__ . '/../css/newsletter.css'), filemtime(__DIR__ . '/../js/i18n-ui.js'));
-$other = pageLang() === 'it' ? 'en' : 'it';
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="<?= pageLang() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <meta name="robots" content="noindex">
     <title><?= tt('Newsletter', 'Newsletter') ?> — Talvera · vector-box</title>
     <script src="../js/csrf.js?v=<?= $v ?>"></script>
     <script src="../js/i18n.js?v=<?= $v ?>"></script>
     <script src="../js/i18n-ui.js?v=<?= $v ?>"></script>
-    <link rel="stylesheet" href="../css/giochi.css?v=5">
+    <?= deskHead('../') ?>
     <link rel="stylesheet" href="../css/newsletter.css?v=<?= $v ?>">
     <script src="../js/newsletter.js?v=<?= $v ?>" defer></script>
 </head>
 <body>
-    <header class="top">
-        <a class="home" href="mail.php">← Posta</a>
-        <span class="mb-top"><?php if (sessionIsAdmin()): ?><a class="lang" href="admin_users.php"><?= tt('Users', 'Utenti') ?></a> <?php endif; ?><a class="lang" href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a></span>
-    </header>
-    <h1 class="mb-title"><?= tt('Newsletter', 'Newsletter') ?></h1>
-<main class="mailbox">
+    <?= deskBar('../', pageLang(), '') ?>
+    <main class="nl win"><?= deskTitle('newsletter') ?><div class="in">
+        <h1>Newsletter</h1>
+        <nav class="au-nav" aria-label="<?= tt('Administration', 'Amministrazione') ?>"><a class="btn quiet" href="mail.php"><?= tt('Mail', 'Posta') ?></a><a class="btn quiet" href="admin_users.php"><?= tt('Users', 'Utenti') ?></a></nav>
+        <div class="mailbox">
         <aside class="mb-side" aria-label="<?= tt('Folders', 'Cartelle') ?>">
             <button type="button" class="mb-btn mb-compose" id="mb-compose"><span class="mb-ico">✎</span> <?= tt('COMPOSE', 'SCRIVI') ?></button>
             <button type="button" class="mb-btn mb-folder" data-folder="draft"><span class="mb-ico">▤</span> <?= tt('Drafts', 'Bozze') ?></button>
@@ -62,6 +61,7 @@ $other = pageLang() === 'it' ? 'en' : 'it';
                 <div id="mb-msg" class="muted" role="status"></div>
             </form>
         </section>
-    </main>
+        </div>
+    </div></main>
 </body>
 </html>

@@ -8,30 +8,27 @@ require_once __DIR__ . '/../includes/termini.php';
 
 $lang = pageLang();
 $it = $lang === 'it';
-$other = $it ? 'en' : 'it';
 $email = trim((string)envValue('CONTACT_EMAIL', ''));
 $email = filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : '';
 $adsOn = adsenseClient() !== '';
 $updated = '2026-12-22';
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <title>Privacy — Talvera · vector-box</title>
     <?= socialMeta('Privacy — Talvera · vector-box', $it ? 'Quali dati tratta Talvera, perché, per quanto tempo e come chiederne la cancellazione.' : 'What data Talvera handles, why, for how long and how to have it deleted.', '/pages/privacy.php') ?>
     <?php if ($adsOn && !adsHiddenForViewer()): ?><meta name="vb-ads" content="<?= adsConsentMode() ?>"><script src="../js/cookie_consent.js?v=<?= htmlspecialchars(defined('APP_VERSION') ? APP_VERSION : '1') ?>"></script><?php endif; ?>
-    <link rel="stylesheet" href="../css/giochi.css?v=5">
+    <?= deskHead('../') ?>
 </head>
 <body>
-    <header class="top">
-        <a class="home" href="../index.php">vector-box</a>
-        <a class="lang" href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a>
-    </header>
+    <?= deskBar('../', pageLang(), '') ?>
 
-    <main class="doc">
+    <main class="doc win"><?= deskTitle() ?><div class="in">
 <?php if ($it): ?>
         <h1>Privacy e cookie</h1>
         <p class="muted">Ultimo aggiornamento: <?= $updated ?></p>
@@ -217,7 +214,7 @@ $updated = '2026-12-22';
         <h2>Changes</h2>
         <p>If something changes in the data the site handles, this page is updated <em>first</em> and the date above changes. For important news I also say so on the site.</p>
 <?php endif; ?>
-    </main>
+    </div></main>
 
     <footer class="foot">
         <a href="giochi.php"><?= $it ? 'Giochi' : 'Games' ?></a>

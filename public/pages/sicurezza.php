@@ -7,7 +7,6 @@ require_once __DIR__ . '/../api/retention.php';
 
 $lang = pageLang();
 $it = $lang === 'it';
-$other = $it ? 'en' : 'it';
 $email = trim((string)envValue('CONTACT_EMAIL', ''));
 $email = filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : '';
 $mailto = $email ? '<a href="mailto:' . htmlspecialchars($email) . '">' . htmlspecialchars($email) . '</a>' : '';
@@ -18,27 +17,25 @@ $atk = attacksRead();   // only totals, only when fresh
 $weekLine = $atk && time() - (int)$atk['generated_at'] < 2 * 86400
     ? ($it ? 'Ultimi 7 giorni: ' . (int)$atk['web']['total'] . ' sondaggi web e ' . (int)$atk['ssh']['total'] . ' tentativi SSH respinti.'
            : 'Last 7 days: ' . (int)$atk['web']['total'] . ' web probes and ' . (int)$atk['ssh']['total'] . ' SSH attempts turned away.') : '';
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <title><?= $it ? 'Sicurezza' : 'Security' ?> — Talvera · vector-box</title>
     <?= socialMeta($it ? 'Sicurezza — Talvera · vector-box' : 'Security — Talvera · vector-box',
         $it ? 'Come vector-box protegge account, password e dati, quali sono i suoi limiti e come segnalare una vulnerabilità.'
             : 'How vector-box protects accounts, passwords and data, what its limits are and how to report a vulnerability.',
         '/pages/sicurezza.php', '/assets/og/desktop.jpg') ?>
-    <link rel="stylesheet" href="../css/giochi.css?v=5">
+    <?= deskHead('../') ?>
 </head>
 <body>
-    <header class="top">
-        <a class="home" href="../index.php">vector-box</a>
-        <a class="lang" href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a>
-    </header>
+    <?= deskBar('../', pageLang(), '') ?>
 
-    <main class="doc">
+    <main class="doc win"><?= deskTitle() ?><div class="in">
 <?php if ($it): ?>
         <h1>Sicurezza</h1>
         <p class="muted">Ultimo aggiornamento: <?= $updated ?></p>
@@ -246,7 +243,7 @@ $weekLine = $atk && time() - (int)$atk['generated_at'] < 2 * 86400
         </ul>
         <p class="muted">For programs: <a href="../.well-known/security.txt">/.well-known/security.txt</a>.</p>
 <?php endif; ?>
-    </main>
+    </div></main>
 
     <footer class="foot">
         <a href="giochi.php"><?= $it ? 'Giochi' : 'Games' ?></a>

@@ -5,41 +5,38 @@ require_once __DIR__ . '/../includes/head.php';
 
 $lang = pageLang();
 $it = $lang === 'it';
-$other = $it ? 'en' : 'it';
 $v = (string)@filemtime(__DIR__ . '/../css/come-funziona.css');
 $title = $it ? 'Come funziona vector-box' : 'How vector-box works';
 $desc = $it
     ? 'Cos\'è vector-box e come si usa in tre mosse: scegli dal menu, gioca o leggi subito, crea un account solo se ti serve.'
     : 'What vector-box is and how to use it in three steps: pick from the menu, play or read right away, create an account only if you need one.';
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <title><?= htmlspecialchars($title) ?> — Talvera · vector-box</title>
     <?= socialMeta($title . ' — Talvera · vector-box', $desc, '/pages/come-funziona.php', '/assets/og/giochi.jpg') ?>
-    <link rel="stylesheet" href="../css/giochi.css?v=5">
+    <?= deskHead('../') ?>
     <link rel="stylesheet" href="../css/come-funziona.css?v=<?= $v ?>">
 </head>
 <body>
-    <header class="top">
-        <a class="home" href="../index.php">vector-box</a>
-        <a class="lang" href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a>
-    </header>
+    <?= deskBar('../', pageLang(), '') ?>
 
-    <main class="doc how">
+    <main class="doc how win"><?= deskTitle() ?><div class="in">
         <h1><?= htmlspecialchars($title) ?></h1>
         <p class="lead"><?= $it
             ? 'vector-box è un sito di giochi, appunti di classe e strumenti, fatto da uno studente e ospitato su un piccolo server di casa. Si usa dal telefono o dal computer, è gratis e quasi tutto funziona senza account.'
             : 'vector-box is a site of games, shared class notes and tools, built by a student and hosted on a small home server. It works on a phone or a computer, it is free, and almost everything works without an account.' ?></p>
 
         <figure class="shot">
-            <img src="../assets/home-menu.jpg" width="390" height="844" loading="lazy" decoding="async"
-                 alt="<?= $it ? 'La pagina iniziale di vector-box sul telefono: un menu di schede grandi (Giochi, Appunti di classe, Wikipedia offline, Sistema operativo, Account, Novità, Il progetto).'
-                              : 'The vector-box home page on a phone: a menu of big cards (Games, Class notes, Offline Wikipedia, Operating system, Account, News, The project).' ?>">
-            <figcaption><?= $it ? 'La pagina iniziale: un menu, una scheda per ogni cosa.' : 'The home page: a menu, one card for each thing.' ?></figcaption>
+            <img src="../assets/home-menu.jpg?v=<?= filemtime(__DIR__ . '/../assets/home-menu.jpg') ?>" width="390" height="844" loading="lazy" decoding="async"
+                 alt="<?= $it ? 'La pagina iniziale sul telefono: la finestra dei giochi con la domanda “Quanti siete?” e, in basso, Giochi, Appunti, Strumenti e Novità.'
+                              : 'The home page on a phone: the window of the games with the question “How many of you?” and, at the bottom, Games, Notes, Tools and News.' ?>">
+            <figcaption><?= $it ? 'La pagina iniziale: i giochi al centro, il resto a un tocco.' : 'The home page: the games in the middle, the rest one tap away.' ?></figcaption>
         </figure>
 
         <h2><?= $it ? 'In tre mosse' : 'In three steps' ?></h2>
@@ -47,8 +44,8 @@ $desc = $it
             <li>
                 <h3><?= $it ? 'Scegli dove andare' : 'Pick where to go' ?></h3>
                 <p><?= $it
-                    ? 'La pagina iniziale è un menu: Giochi, Appunti di classe, Wikipedia offline, il desktop cyberpunk, Account, Novità e Il progetto. Tocca una scheda per entrare. Per tornare al menu usa il pulsante «Menu» o la scritta «vector-box» in alto.'
-                    : 'The home page is a menu: Games, Class notes, Offline Wikipedia, the cyberpunk desktop, Account, News and The project. Tap a card to go in. To come back to the menu use the “Menu” button or the “vector-box” name at the top.' ?></p>
+                    ? 'La pagina iniziale è una scrivania: al centro i giochi, intorno le icone di tutto il resto (Appunti di classe, Wikipedia offline, il desktop cyberpunk, Il progetto…). Giochi, Appunti, Strumenti e Novità sono sempre a portata: in alto sul computer, in basso sul telefono. La scritta «Talvera» riporta qui.'
+                    : 'The home page is a desk: the games in the middle, the icons of everything else around them (Class notes, Offline Wikipedia, the cyberpunk desktop, The project…). Games, Notes, Tools and News are always at hand: at the top on a computer, at the bottom on a phone. The name “Talvera” brings you back here.' ?></p>
             </li>
             <li>
                 <h3><?= $it ? 'Gioca o leggi subito' : 'Play or read right away' ?></h3>
@@ -86,9 +83,9 @@ $desc = $it
         </details>
         <details>
             <summary><?= $it ? 'Dove vedo cosa c’è di nuovo?' : 'Where do I see what is new?' ?></summary>
-            <p><?= $it ? 'Nella scheda <a href="novita.php">Novità</a> del menu: cosa è appena uscito, cosa si sta costruendo e le idee in arrivo.' : 'On the <a href="novita.php">News</a> card of the menu: what just came out, what is being built and the ideas on the way.' ?></p>
+            <p><?= $it ? 'Nella pagina <a href="novita.php">Novità</a>: cosa è appena uscito, cosa si sta costruendo e le idee in arrivo.' : 'On the <a href="novita.php">News</a> page: what just came out, what is being built and the ideas on the way.' ?></p>
         </details>
-    </main>
+    </div></main>
 
     <footer class="foot">
         <a href="privacy.php">Privacy</a>

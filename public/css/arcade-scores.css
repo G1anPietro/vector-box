@@ -12,5 +12,13 @@
 .vbs-note a { color: #ff8a3d; }
 .vbs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; margin-top: 12px; }
 .vbs-slot { max-width: none; margin: 0; }
-.vbs-cell h3 { font-size: 1rem; margin-bottom: 6px; color: var(--muted); }
+.vbs-cell h3 { font-size: 1rem; margin-bottom: 6px; }
 .vbs h2 { border: 0; padding: 0; font-family: "Alegreya", Georgia, serif; font-weight: 800; } .vbs h2::before, .vbs h2::after { display: none; }
+
+/* on the page of the leaderboards the panels are light, like its window */
+.boards { max-width: 1160px; }
+.boards .group { margin-top: 30px; }
+.boards .vbs { background: var(--card); border-color: var(--line); color: var(--ink); font: 16px/1.4 "Onest", system-ui, sans-serif; }
+.boards .vbs h2, .boards .vbs-note a { color: var(--link); font-family: inherit; }
+.boards .vbs li { border-color: var(--line); }
+.boards .vbs li::before, .boards .vbs time, .boards .vbs-note { color: var(--ink-2); }

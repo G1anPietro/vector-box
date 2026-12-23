@@ -6,27 +6,24 @@ require_once __DIR__ . '/../includes/termini.php';
 
 $lang = pageLang();
 $it = $lang === 'it';
-$other = $it ? 'en' : 'it';
 $title = ($it ? 'Termini d’uso' : 'Terms of use') . ' — Talvera · vector-box';
 $updated = '2026-12-22';
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <title><?= $title ?></title>
     <?= socialMeta($title, $it ? 'Le regole di Talvera: chi lo gestisce, cosa si può scrivere e caricare, come segnalare un contenuto.' : 'The rules of Talvera: who runs it, what you may write and upload, how to report something.', '/pages/termini.php') ?>
     <?php if (TERMS_DRAFT): ?><meta name="robots" content="noindex"><?php endif; ?>
-    <link rel="stylesheet" href="../css/giochi.css?v=<?= filemtime(__DIR__ . '/../css/giochi.css') ?>">
+    <?= deskHead('../') ?>
 </head>
 <body>
-    <header class="top">
-        <a class="home" href="../index.php">vector-box</a>
-        <a class="lang" href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a>
-    </header>
-    <main class="doc">
+    <?= deskBar('../', pageLang(), '') ?>
+    <main class="doc win"><?= deskTitle() ?><div class="in">
 <?php if ($it): ?>
         <h1>Termini d’uso</h1>
         <?php if (TERMS_DRAFT): ?><p><strong>Bozza: questo testo non è ancora in vigore.</strong></p><?php endif; ?>
@@ -100,6 +97,6 @@ $updated = '2026-12-22';
         <h2>Changes and law</h2>
         <p>If the rules change, the date at the top changes; important news is also announced on the site. Italian law applies, together with the protections of the country you live in.</p>
 <?php endif; ?>
-    </main>
+    </div></main>
 </body>
 </html>

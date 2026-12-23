@@ -2,24 +2,23 @@
 // public/pages/progetto.php — the project told for the "maturità" oral exam: what it is, how it works, security,
 // the home server, real problems and how they were solved. Public: no addresses, ports or private details.
 require_once __DIR__ . '/../includes/head.php';
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <title>Il progetto — Talvera · vector-box</title>
     <?= socialMeta('Il progetto vector-box', 'Un sito e un server costruiti da zero da uno studente di informatica: architettura, sicurezza, giochi multigiocatore e i problemi veri risolti lungo la strada.', '/pages/progetto.php', '/assets/og/desktop.jpg') ?>
-    <link rel="stylesheet" href="../css/giochi.css?v=5">
+    <?= deskHead('../') ?>
     <link rel="stylesheet" href="../css/progetto.css?v=1">
 </head>
 <body>
-    <header class="top">
-        <a class="home" href="../index.php">vector-box</a>
-    </header>
+    <?= deskBar('../', 'it', '', null) ?>
 
-    <main class="doc project">
+    <main class="doc project win"><?= deskTitle() ?><div class="in">
         <h1>Il progetto vector-box</h1>
         <p class="lead">Un sito e il server che lo fa girare, costruiti da zero in un portatile senza schermo. È nato per gioco
         tra amici ed è diventato il posto dove ho imparato come funziona davvero un servizio web: dal codice alla rete di casa.</p>
@@ -36,7 +35,7 @@ require_once __DIR__ . '/../includes/head.php';
         <p>vector-box si apre con un menu: da lì si va ai giochi, agli appunti di classe, a una copia di Wikipedia, al proprio account,
         alle novità e a questa pagina. Una delle sezioni è un "desktop cyberpunk" che sembra un sistema operativo, con finestre da
         trascinare, un terminale con i suoi comandi e una barra delle applicazioni. Dentro ci sono una chat con stanze e messaggi
-        privati, una biblioteca di libri da leggere online per gli amici, gli appunti condivisi di una classe di scuola e 49 giochi: 26 da fare con gli amici, ognuno con il suo telefono (Chi è la spia?, Lupus, Cucù, il poker, la gara su Wikipedia…), e 23 da soli,
+        privati, una biblioteca di libri da leggere online per gli amici, gli appunti condivisi di una classe di scuola e 50 giochi: 26 da fare con gli amici, ognuno con il suo telefono (Chi è la spia?, Lupus, Cucù, il poker, la gara su Wikipedia…), e 24 da soli,
         dal Solitario al Campo minato. Lo usa ogni giorno un gruppo di amici.</p>
 
         <h2 id="come">Come funziona</h2>
@@ -67,7 +66,7 @@ require_once __DIR__ . '/../includes/head.php';
             telefoni che votano insieme si "pestino i piedi".</li>
             <li><strong>Cinque lingue</strong> nei giochi da festa (italiano, inglese, spagnolo, francese, tedesco).</li>
             <li><strong>Quarantanove giochi:</strong> 26 da fare insieme, dai giochi da festa (Chi è la spia?, Lupus, Cucù, Non ho mai…) al poker Texas Hold'em
-            con la vera classifica delle mani (le cinque carte migliori su sette, piatti divisi), e 23 da soli: Solitario, Campo
+            con la vera classifica delle mani (le cinque carte migliori su sette, piatti divisi), e 24 da soli: Solitario, Campo
             minato, 2048, Sudoku, Memory, Tris (con un computer imbattibile), Snake, Tetris, Parola, il Gioco della vita di Conway, la Difesa del server (un tower defense),
             Il Dungeon del Server (un roguelike) e altri. I giochi piccoli hanno uno stile comune, con l'arancione come colore principale. Quasi tutti i giochi da soli sono pagine che non hanno bisogno del server; le regole dei più recenti sono provate dai test senza aprire un browser.</li>
             <li><strong>Pensato prima per il telefono:</strong> su schermo piccolo il desktop diventa un'app alla volta con una barra di
@@ -186,7 +185,7 @@ require_once __DIR__ . '/../includes/head.php';
         </ul>
         <p class="muted">Da poco: Wikisprint con il multigiocatore, la Wikipedia offline completa, il nome Talvera e i giochi in arancione. Poi: più testi originali per ogni gioco e un secondo computer dedicato a test e controlli automatici.</p>
         <p><a class="cta" href="giochi.php">Prova i giochi</a></p>
-    </main>
+    </div></main>
 
     <footer class="foot">
         <a href="giochi.php">Giochi</a>

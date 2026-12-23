@@ -131,30 +131,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$step2) {
         }
     }
 }
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="<?= pageLang() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <meta name="robots" content="noindex">
     <meta name="vb-lang" content="<?= pageLang() ?>">
     <title><?= $mode === 'register' ? tt('Create an account — Talvera · vector-box', 'Crea un account — Talvera · vector-box') : tt('Sign in — Talvera · vector-box', 'Accedi — Talvera · vector-box') ?></title>
     <script src="../js/csrf.js?v=<?= APP_VERSION ?>"></script>
     <script src="../js/i18n.js?v=<?= APP_VERSION ?>"></script>
     <link rel="icon" href="../assets/solitario/icon.svg?v=1" type="image/svg+xml">
-    <link rel="stylesheet" href="../css/giochi.css?v=5">
+    <?= deskHead('../') ?>
     <link rel="stylesheet" href="../css/account.css?v=<?= filemtime(__DIR__ . '/../css/account.css') ?>">
     <script src="../js/passkey.js?v=<?= filemtime(__DIR__ . '/../js/passkey.js') ?>" defer></script>
 </head>
-<body class="shelf-page account-page">
-    <header class="top">
-        <a class="home" href="../index.php">vector-box</a>
-        <a class="back" href="../index.php">&larr; <?= tt('Menu', 'Menu') ?></a>
-    </header>
+<body>
+    <?= deskBar('../', pageLang(), '', ['mode' => $mode === 'register' ? $mode : '', 'next' => $next]) ?>
 
-    <main class="acc auth">
+    <main class="acc auth win"><?= deskTitle('login') ?><div class="in">
         <?php
         $q = $next !== '' ? '&next=' . rawurlencode($next) : '';
         $keepUser = htmlspecialchars(trim((string)($_POST['username'] ?? '')));   // a failed try keeps the name, never the password
@@ -223,6 +221,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$step2) {
             <?php endif; ?>
         </section>
         <div class="auth-lang"><div id="vb-lang" role="group" aria-label="<?= tt('Language', 'Lingua') ?>"></div></div>
-    </main>
+    </div></main>
 </body>
 </html>

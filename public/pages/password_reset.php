@@ -56,21 +56,22 @@ try {
     $state = 'bad'; http_response_code(500);
 }
 $h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES);
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="<?= pageLang() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <meta name="robots" content="noindex">
     <title><?= tt('Password recovery — Talvera · vector-box', 'Recupero password — Talvera · vector-box') ?></title>
-    <link rel="stylesheet" href="../css/giochi.css?v=5">
+    <?= deskHead('../') ?>
     <link rel="stylesheet" href="../css/account.css?v=<?= filemtime(__DIR__ . '/../css/account.css') ?>">
 </head>
-<body class="shelf-page account-page">
-    <header class="top"><a class="home" href="../index.php">vector-box</a><a class="back" href="login.php">&larr; <?= tt('Sign in', 'Accedi') ?></a></header>
-    <main class="acc auth"><section class="card">
+<body>
+    <?= deskBar('../', pageLang(), '') ?>
+    <main class="acc auth win"><?= deskTitle('password_reset') ?><div class="in"><section class="card">
         <h1><?= tt('Password recovery', 'Recupero password') ?></h1>
         <?php if ($state === 'ask'): ?>
             <p class="hint"><?= tt('Write your username or the e-mail address you confirmed on your account: we will send you a link to choose a new password.', 'Scrivi il tuo nome utente o l\'indirizzo e-mail che hai confermato sull\'account: ti mandiamo un link per scegliere una nuova password.') ?></p>
@@ -101,6 +102,6 @@ $h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES);
             <div class="notice bad" role="alert"><?= tt('This link is not valid or has expired.', 'Questo link non è valido o è scaduto.') ?></div>
             <div class="actions"><a class="btn wide" href="password_reset.php"><?= tt('Ask for a new link', 'Chiedi un nuovo link') ?></a></div>
         <?php endif; ?>
-    </section></main>
+    </section></div></main>
 </body>
 </html>

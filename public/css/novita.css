@@ -1,30 +1,28 @@
 .nv-list { display: grid; gap: 12px; }
-.nv-card { border: 1px solid var(--plank); background: var(--dusk-2); border-radius: 10px; padding: 12px 14px; overflow-wrap: anywhere; }
+.nv-card { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 12px 14px; overflow-wrap: anywhere; }
 .nv-card h3 { margin: 0 0 4px; font-size: 1.05rem; }
 .nv-card p { margin: 4px 0; }
-.nv-meta { color: var(--muted); font-size: .85rem; display: flex; flex-wrap: wrap; gap: 4px 10px; }
-.nv-tag { border: 1px solid var(--plank); border-radius: 999px; padding: 0 8px; }
-.nv-bar { height: 8px; border-radius: 4px; background: var(--plank); margin: 8px 0 2px; overflow: hidden; }
-.nv-bar > i { display: block; height: 100%; background: var(--link); }
-.nv-pulse { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--link); margin-right: 6px; animation: nv-p 1.6s infinite; }
+.nv-meta { color: var(--ink-2); font-size: .85rem; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.nv-tag { border: 1px solid var(--line); border-radius: 10px; padding: 0 8px; }
+.nv-bar { height: 8px; border-radius: 4px; background: var(--line); margin: 8px 0 2px; overflow: hidden; }
+.nv-bar > i { display: block; height: 100%; background: var(--ink); }
+.nv-pulse { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); margin-right: 6px; animation: nv-p 1.6s infinite; }
 @keyframes nv-p { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { .nv-pulse { animation: none; } }
-.nv-log { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: .9rem; }
+.nv-log { margin: 6px 0 0; padding-left: 18px; color: var(--ink-2); font-size: .9rem; }
 
 .nv-tabs { display: flex; gap: 8px; margin: 12px 0 4px; flex-wrap: wrap; }
-.nv-tabs button { font: inherit; color: var(--text); background: var(--dusk-2); border: 1px solid var(--plank); border-radius: 999px; padding: 8px 16px; min-height: 44px; cursor: pointer; }
-.nv-tabs button[aria-selected="true"] { background: var(--link); color: #231a08; border-color: var(--link); font-weight: 800; }
-#id-form textarea { display: block; width: 100%; margin: 6px 0; padding: 10px; font: inherit; color: var(--text); background: var(--dusk-2); border: 1px solid var(--plank); border-radius: 8px; resize: vertical; }
+.nv-tabs button { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 16px; min-height: 44px; cursor: pointer; }
+.nv-tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--link); font-weight: 800; }
+#id-form textarea { display: block; width: 100%; margin: 6px 0; padding: 10px; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
 .nv-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .nv-row .cta { margin-top: 0; border: 0; font: inherit; font-weight: 800; cursor: pointer; min-height: 44px; }
-.nv-status { border-radius: 999px; padding: 0 8px; border: 1px solid var(--link); color: var(--link); font-size: .85rem; }
+.nv-status { border-radius: 10px; padding: 0 8px; border: 1px solid var(--link); color: var(--link); font-size: .85rem; }
 .nv-admin { display: grid; gap: 6px; margin-top: 8px; }
 .nv-admin[hidden] { display: none; }
-.nv-admin select, .nv-admin input { font: inherit; color: var(--text); background: var(--dusk); border: 1px solid var(--plank); border-radius: 6px; padding: 6px 8px; min-height: 40px; width: 100%; }
-.nv-admin button { font: inherit; min-height: 40px; border-radius: 6px; border: 1px solid var(--plank); background: var(--dusk); color: var(--text); cursor: pointer; }
+.nv-admin select, .nv-admin input { font: inherit; color: var(--ink); background: var(--win); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-height: 40px; width: 100%; }
+.nv-admin button { font: inherit; min-height: 40px; border-radius: 6px; border: 1px solid var(--line); background: var(--win); color: var(--ink); cursor: pointer; }
 
-/* the last card must never end at the very edge of the screen (phone browsers with bars and gesture areas) */
-.doc { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
 
-.nv-vote { font: inherit; min-height: 44px; margin-top: 8px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--link); background: transparent; color: var(--link); cursor: pointer; }
-.nv-vote[aria-pressed="true"] { background: var(--link); color: #231a08; font-weight: 800; }
+.nv-vote { font: inherit; min-height: 44px; margin-top: 8px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--link); background: transparent; color: var(--link); cursor: pointer; }
+.nv-vote[aria-pressed="true"] { background: var(--ink); color: #fff; font-weight: 800; }

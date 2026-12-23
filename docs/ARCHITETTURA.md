@@ -155,6 +155,12 @@ Ogni endpoint admin chiama `requireAdmin()` (che rilegge dal database se l'accou
 
 ## 4. Ricette
 
+### Fare una pagina con l'aspetto del sito (la "scrivania")
+`require_once includes/scrivania.php` prima di qualunque output (legge la sessione se il visitatore ne ha già una), poi `deskHead('../')` nell'`<head>` prima del
+css della pagina, `deskBar('../', pageLang(), '<sezione>', [parametri da tenere nel cambio lingua])` all'inizio del `<body>` e
+`<main class="doc win"><?= deskTitle() ?><div class="in">…</div></main>`. Colori e bottoni sono in `css/scrivania.css` (`--win --card --line --ink --ink-2 --link`, `.btn`, `.btn.quiet`, `.cta`).
+I singoli giochi, il poker e il desktop cyberpunk tengono il loro aspetto.
+
 Ogni ricetta elenca **tutti** i file da toccare. Alla fine, sempre: `bash tools/check.sh`.
 
 ### Aggiungere un gioco da festa (stanze di `api/spia.php`)
@@ -163,7 +169,7 @@ Ogni ricetta elenca **tutti** i file da toccare. Alla fine, sempre: `bash tools/
    Un rifiuto "non tocca a te" (403) va in `PARTY_FORBIDDEN`; tutti gli altri codici rispondono 409.
 2. Tabella `<gioco>_games` con una `migrateVN()` (copia quella dell'ultimo gioco).
 3. Pagina, `js/<gioco>/game.js` + `texts.js` (it en es fr de), css, icona; il gioco va aggiunto in `js/spia/app.js`, `includes/giochi-elenco.php`,
-   `pages/giochi.php` (`$KIND_OF`), `css/giochi.css`, `sitemap.php`; poi `php tools/stamp-assets.php`.
+   `pages/giochi.php` (`$KIND_OF`), `sitemap.php`; poi `php tools/stamp-assets.php`.
 4. Un test come `tests/bugiardo.test.js`, e il nome nell'elenco `PARTY` di `tests/traduzioni-giochi.test.js`.
 
 ### Aggiungere un gioco da soli (pagina statica)

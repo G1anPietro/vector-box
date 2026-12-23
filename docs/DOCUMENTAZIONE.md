@@ -723,8 +723,8 @@ di Gemini, così l'avviso ntfy lo segnala), `client_max_body_size 100M` e `fastc
 
 ## 10. Come si fa…
 
-- **Aggiungere un gioco alla pagina Giochi:** una voce nell'elenco `$GAMES` in cima a `public/pages/giochi.php`
-  (gruppo, colori, link, icona, testi IT/EN) e lo stile della "scatola" in `public/css/giochi.css`. Per le pagine statiche
+- **Aggiungere un gioco alla pagina Giochi:** una voce in `public/includes/giochi-elenco.php`
+  (gruppo, link, icona, testi IT/EN) e un'icona quadrata in `public/assets/<gioco>/icon.svg`. Per le pagine statiche
   nuove: `<script src="../js/visit.js?v=1" defer></script>` per il registro visite.
 - **Aggiungere una tabella o una colonna:** nuova `migrateVN()` (sezione 4).
 - **Aggiungere un endpoint che modifica dati:** `requireCsrf()` (e `requireAdmin()` se serve), `failInternal()` per gli

@@ -158,13 +158,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 session_write_close();
+require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
 <html lang="<?= pageLang() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#16141c">
+    <meta name="theme-color" content="#fffaf3">
     <meta name="robots" content="noindex">
     <meta name="vb-lang" content="<?= pageLang() ?>">
     <title><?= tt('Account — Talvera · vector-box', 'Account — Talvera · vector-box') ?></title>
@@ -172,7 +173,7 @@ session_write_close();
     <script src="../js/i18n.js?v=<?= APP_VERSION ?>"></script>
     <script src="../js/i18n-ui.js?v=<?= APP_VERSION ?>"></script>
     <link rel="icon" href="../assets/solitario/icon.svg?v=1" type="image/svg+xml">
-    <link rel="stylesheet" href="../css/giochi.css?v=5">
+    <?= deskHead('../') ?>
     <link rel="stylesheet" href="../css/account.css?v=<?= filemtime(__DIR__ . '/../css/account.css') ?>">
     <script src="../js/account_data.js?v=<?php echo APP_VERSION; ?>" defer></script>
     <script src="../js/sessions.js?v=<?= filemtime(__DIR__ . '/../js/sessions.js') ?>" defer></script>
@@ -181,13 +182,10 @@ session_write_close();
     <script src="../js/account-ui.js?v=<?= filemtime(__DIR__ . '/../js/account-ui.js') ?>" defer></script>
     <?php if (!empty($account['is_admin'])): ?><script src="../js/vendor/qrcode.js?v=1.4.4" defer></script><script src="../js/totp.js?v=<?= filemtime(__DIR__ . '/../js/totp.js') ?>" defer></script><?php endif; ?>
 </head>
-<body class="shelf-page account-page">
-    <header class="top">
-        <a class="home" href="../index.php">vector-box</a>
-        <a class="back" href="../index.php">&larr; <?= tt('Menu', 'Menu') ?></a>
-    </header>
+<body>
+    <?= deskBar('../', pageLang(), '') ?>
 
-    <main class="acc">
+    <main class="acc win"><?= deskTitle('account') ?><div class="in">
         <section class="who card" aria-label="<?= tt('Your account', 'Il tuo account') ?>">
             <pre class="avatar ascii" data-ascii-avatar="<?= htmlspecialchars($username) ?>" aria-hidden="true"><?= htmlspecialchars(strtoupper(textCut((string)$username, 1))) ?></pre>
             <div class="who-text">
@@ -381,6 +379,6 @@ session_write_close();
         <div class="signout">
             <a href="../api/logout.php" class="btn ghost danger"><?= tt('Log out of this session', 'Esci dalla sessione') ?></a>
         </div>
-    </main>
+    </div></main>
 </body>
 </html>
