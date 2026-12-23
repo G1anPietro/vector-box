@@ -2,6 +2,7 @@
 // public/pages/condiviso.php — opens ONE piece of class material from a temporary link (no login). Data from api/condividi.php,
 // drawn by js/condiviso.js with the same viewers as the archive (schema with zoom/full screen/download, PDF, pictures, text).
 require_once __DIR__ . '/../includes/head.php';
+require_once __DIR__ . '/../includes/scrivania.php';
 $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES);
 $v = filemtime(__DIR__ . '/../js/condiviso.js') . '-' . filemtime(__DIR__ . '/../js/appunti-common.js') . '-' . filemtime(__DIR__ . '/../js/appunti-pdf.js') . '-' . filemtime(__DIR__ . '/../css/appunti.css');
 header('X-Robots-Tag: noindex, nofollow');
@@ -17,6 +18,7 @@ $v .= '-' . filemtime(__DIR__ . '/../js/i18n.js') . '-' . filemtime(__DIR__ . '/
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
     <title><?= tr(['en' => 'Shared notes', 'it' => 'Appunti condivisi']) ?></title>
+    <?= nightScript('../') ?>
     <link rel="stylesheet" href="../css/appunti.css?v=<?= $e($v) ?>">
     <link rel="icon" href="../assets/appunti/icon.svg?v=1" type="image/svg+xml">
     <script src="../js/i18n.js?v=<?= $e($v) ?>"></script>

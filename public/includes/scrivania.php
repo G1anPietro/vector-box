@@ -29,10 +29,19 @@ function deskIcon(string $name): string {
     return '<svg class="di" aria-hidden="true" viewBox="0 0 24 24">' . DESK_ICONS[$name] . '</svg>';
 }
 
+/** Night mode: js/tema.js is not deferred, the page must not flash white first. */
+function nightScript(string $base): string {
+    return '<script src="' . $base . 'js/tema.js?v=' . filemtime(__DIR__ . '/../js/tema.js') . '"></script>';
+}
+
+function nightButton(string $lang): string {
+    return '<button type="button" class="nightbtn" aria-pressed="false" aria-label="' . ($lang === 'it' ? 'Modalità notte' : 'Night mode') . '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button>';
+}
+
 /** The <link> of the look, to put before the page's own stylesheets, and its small script. */
 function deskHead(string $base): string {
     $v = fn(string $f) => $base . $f . '?v=' . filemtime(__DIR__ . '/../' . $f);
-    return '<link rel="stylesheet" href="' . $v('css/scrivania.css') . '">' . "\n"
+    return '<link rel="stylesheet" href="' . $v('css/scrivania.css') . '">' . "\n    " . nightScript($base) . "\n"
         . '    <script src="' . $v('js/scrivania.js') . '" defer></script>';
 }
 
@@ -52,7 +61,7 @@ function deskBar(string $base, string $lang, string $here, ?array $keep = []): s
         $h .= '<a href="' . $base . $href . '"' . ($k === $here ? ' aria-current="page"' : '') . '>' . deskIcon($k) . '<span>' . $name . '</span></a>';
     }
     $other = $it ? 'en' : 'it';
-    $h .= '</nav>';
+    $h .= '</nav>' . nightButton($lang);
     if ($keep !== null) $h .= '<a class="lang" href="?' . htmlspecialchars(http_build_query(array_filter($keep) + ['lang' => $other])) . '" hreflang="' . $other . '" aria-label="' . ($it ? 'English version' : 'Versione italiana') . '">' . strtoupper($other) . '</a>';
     return $h . '<a class="user" href="' . $base . ($in ? 'pages/account.php' : 'pages/login.php') . '">' . ($in ? htmlspecialchars($user) : ($it ? 'Accedi' : 'Log in')) . '</a></header>';
 }

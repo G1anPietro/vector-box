@@ -5,7 +5,7 @@
 .tm-card[hidden], .tm-list[hidden], .tm-read[hidden], .tm-warn[hidden] { display: none; }
 .tm-warn { color: var(--link); font-weight: 800; }
 .tm-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.tm-btn { font: inherit; font-weight: 800; color: #fff; background: var(--ink); border: 0; border-radius: 10px; padding: 10px 22px; min-height: 42px; cursor: pointer; }
+.tm-btn { font: inherit; font-weight: 800; color: var(--win); background: var(--ink); border: 0; border-radius: 10px; padding: 10px 22px; min-height: 42px; cursor: pointer; }
 .tm-btn:disabled { opacity: .5; cursor: default; }
 .tm-pill { font: inherit; font-size: 15px; color: var(--ink); background: var(--win); border: 1px solid var(--line); border-radius: 10px; padding: 6px 14px; min-height: 36px; display: inline-flex; align-items: center; text-decoration: none; cursor: pointer; }
 .tm-pill:hover { border-color: var(--link); }
@@ -15,7 +15,7 @@
 .tm-list { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
 .tm-empty { padding: 28px 8px; text-align: center; }
 .tm-row { font: inherit; text-align: left; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 10px 6px; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
-.tm-row:hover { background: rgba(91, 42, 134, 0.1); }
+.tm-row:hover { background: var(--pick); }
 .tm-row b, .tm-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tm-row .tm-d { font-size: 13px; color: var(--ink-2); grid-row: span 2; align-self: center; }
 .tm-row .tm-f { font-size: 14px; color: var(--ink-2); }

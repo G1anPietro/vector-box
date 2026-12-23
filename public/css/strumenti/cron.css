@@ -1,7 +1,7 @@
 /* css/strumenti/cron.css — cron explainer. Uses .input/.btn/.hint from account.css and its colour variables. */
 #tool-cron .cron-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
 #tool-cron .cron-sentence { margin: 14px 0 10px; padding: 14px 16px; border: 1px solid var(--link); border-left-width: 6px; border-radius: 10px; background: var(--card); color: var(--ink); font: 700 20px/1.35 "Onest", system-ui, sans-serif; overflow-wrap: anywhere; }
-#tool-cron .cron-error { margin: 14px 0; padding: 12px 14px; border: 1px solid #d39a8c; border-radius: 10px; color: #a32614; font-weight: 700; }
+#tool-cron .cron-error { margin: 14px 0; padding: 12px 14px; border: 1px solid #d39a8c; border-radius: 10px; color: var(--bad); font-weight: 700; }
 #tool-cron .cron-scroll { overflow-x: auto; margin: 10px 0; }
 #tool-cron .cron-table { width: 100%; border-collapse: collapse; font-size: 15px; }
 #tool-cron .cron-table th, #tool-cron .cron-table td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; }

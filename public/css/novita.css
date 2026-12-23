@@ -13,7 +13,7 @@
 
 .nv-tabs { display: flex; gap: 8px; margin: 12px 0 4px; flex-wrap: wrap; }
 .nv-tabs button { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 16px; min-height: 44px; cursor: pointer; }
-.nv-tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--link); font-weight: 800; }
+.nv-tabs button[aria-selected="true"] { background: var(--ink); color: var(--win); border-color: var(--link); font-weight: 800; }
 #id-form textarea { display: block; width: 100%; margin: 6px 0; padding: 10px; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
 .nv-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .nv-row .cta { margin-top: 0; border: 0; font: inherit; font-weight: 800; cursor: pointer; min-height: 44px; }
@@ -25,4 +25,4 @@
 
 
 .nv-vote { font: inherit; min-height: 44px; margin-top: 8px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--link); background: transparent; color: var(--link); cursor: pointer; }
-.nv-vote[aria-pressed="true"] { background: var(--ink); color: #fff; font-weight: 800; }
+.nv-vote[aria-pressed="true"] { background: var(--ink); color: var(--win); font-weight: 800; }

@@ -7,7 +7,7 @@
 .mb-btn { font: inherit; font-size: 16px; color: var(--ink); background: var(--win); border: 1px solid var(--line); border-radius: 10px; min-height: 44px; padding: 8px 16px; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left; box-sizing: border-box; }
 .mb-btn:hover { border-color: var(--link); }
 .mb-btn:disabled { opacity: 0.5; cursor: default; }
-.mb-compose { justify-content: center; background: var(--ink); color: #fff; border-color: var(--link); font-weight: 800; }
+.mb-compose { justify-content: center; background: var(--ink); color: var(--win); border-color: var(--link); font-weight: 800; }
 .mb-folder.active { border-color: var(--link); color: var(--link); font-weight: 800; }
 .mb-ico { width: 1.2em; text-align: center; }
 .mb-status { font-size: 0.85rem; line-height: 1.5; padding: 4px 4px 0; border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; }
@@ -16,9 +16,9 @@
 .mb-list > p { padding: 28px 16px; text-align: center; margin: 0; }
 .mb-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; text-align: left; padding: 12px 16px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
 .mb-row:last-child { border-bottom: 0; }
-.mb-row:hover { background: rgba(91, 42, 134, 0.1); }
-.mb-av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #fff; background: var(--ink); }
-.mb-row.fail .mb-av { background: #a32614; }
+.mb-row:hover { background: var(--pick); }
+.mb-av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: var(--win); background: var(--ink); }
+.mb-row.fail .mb-av { background: var(--bad); }
 .mb-row .mb-sub { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mb-row .mb-meta { font-size: 0.85rem; color: var(--ink-2); text-align: right; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mb-form { display: flex; flex-direction: column; gap: 8px; padding: 18px; }
@@ -27,7 +27,7 @@
 .mb-form textarea { line-height: 1.55; min-height: 260px; resize: vertical; }
 .mb-form select { border-radius: 8px; }
 .mb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.mb-danger { border-color: #a32614; color: #a32614; }
+.mb-danger { border-color: var(--bad); color: var(--bad); }
 .mb-list[hidden], .mb-form[hidden] { display: none; }
 @media (max-width: 700px) {
     .mailbox { grid-template-columns: 1fr; gap: 12px; }

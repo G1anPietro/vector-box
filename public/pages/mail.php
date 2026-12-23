@@ -37,7 +37,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         </form>
         <span class="wm-links">
             <?php if (sessionIsAdmin()): ?><a class="wm-pill" href="admin_users.php"><?= tt('Users', 'Utenti') ?></a><a class="wm-pill" href="newsletter.php">Newsletter</a><?php endif; ?>
-            <a class="wm-pill" href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a>
+            <?= nightButton(pageLang()) ?><a class="wm-pill" href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a>
         </span>
     </header>
     <div class="wm-scrim" id="wm-scrim" hidden></div>

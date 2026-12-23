@@ -1,17 +1,20 @@
 /* The look of the site (css/scrivania.css) for the static error pages: one window on the evening landscape. Self-contained: it must work when PHP is down. */
 @font-face { font-family: "Onest"; src: url("/assets/desk/fonts/onest.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+html { --ink: #241a3a; --ink-2: #5b4a68; --win: #fffaf3; --bar: #efe3d6; --night: #3b1f4d; color-scheme: light; }
+html.night { --ink: #f6ecdf; --ink-2: #c6b8d1; --win: #241b33; --bar: #35294a; --night: #120b1e; color-scheme: dark; }   /* js/tema.js */
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { display: grid; place-items: center; min-height: 100vh; padding: 16px; color: #241a3a; font: 17px/1.5 "Onest", system-ui, sans-serif;
-  background: #3b1f4d url("/assets/desk/sfondo.svg") center bottom / cover fixed; }
-.err { width: 100%; max-width: 540px; overflow: hidden; background: #fffaf3; border: 1px solid #3b1f4d; border-radius: 12px; box-shadow: 0 10px 0 -4px rgba(36, 16, 48, 0.35); }
+body { display: grid; place-items: center; min-height: 100vh; padding: 16px; color: var(--ink); font: 17px/1.5 "Onest", system-ui, sans-serif;
+  background: var(--night) url("/assets/desk/sfondo.svg") center bottom / cover fixed; }
+html.night body { background-image: url("/assets/desk/sfondo-notte.svg"); }
+.err { width: 100%; max-width: 540px; overflow: hidden; background: var(--win); border: 1px solid var(--night); border-radius: 12px; box-shadow: 0 10px 0 -4px rgba(36, 16, 48, 0.35); }
 .err > * { margin: 0 24px; }
-.err > .err-tag { margin: 0; padding: 7px 16px; background: #efe3d6; font-size: 15px; font-weight: 700; }
+.err > .err-tag { margin: 0; padding: 7px 16px; background: var(--bar); font-size: 15px; font-weight: 700; }
 .err > .err-code { margin-top: 20px; font-size: clamp(64px, 20vw, 104px); line-height: 1; font-weight: 800; letter-spacing: -0.03em; }
 .err-title { font-size: 24px; line-height: 1.25; font-weight: 800; }
-.err > .err-text { margin-top: 8px; color: #5b4a68; }
+.err > .err-text { margin-top: 8px; color: var(--ink-2); }
 .err > .err-retry { margin-top: 12px; }
 .err > .err-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 24px 24px; }
-.err-btn { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 20px; border-radius: 10px; background: #241a3a; color: #fff; font-weight: 700; text-decoration: none; }
-.err-btn-alt { background: #efe3d6; color: #241a3a; }
-.err-btn:focus-visible { outline: 3px solid #241a3a; outline-offset: 3px; }
+.err-btn { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 20px; border-radius: 10px; background: var(--ink); color: var(--win); font-weight: 700; text-decoration: none; }
+.err-btn-alt { background: var(--bar); color: var(--ink); }
+.err-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .err > [hidden], .err-btn[hidden] { display: none; }

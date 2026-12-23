@@ -8,20 +8,20 @@
 #tool-mailheader .mh-k { min-width: 110px; color: var(--ink-2); font-weight: 700; }
 #tool-mailheader .mh-v { flex: 1 1 240px; overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: 14px; }
 #tool-mailheader .mh-row .btn { margin-left: auto; }
-#tool-mailheader .mh-bad, #tool-mailheader .mh-warn { color: #a32614; font-weight: 700; }
-#tool-mailheader .mh-good { color: #17683f; }
+#tool-mailheader .mh-bad, #tool-mailheader .mh-warn { color: var(--bad); font-weight: 700; }
+#tool-mailheader .mh-good { color: var(--good); }
 #tool-mailheader .mh-list { margin: 4px 0; padding-left: 22px; }
 #tool-mailheader .mh-hops { list-style: none; margin: 8px 0; padding: 0 0 0 14px; border-left: 3px solid var(--link); }
 #tool-mailheader .mh-hop { position: relative; margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
 #tool-mailheader .mh-hop.slow { border-color: #d0a64c; }
-#tool-mailheader .mh-hop.skew { border-color: #a32614; }
+#tool-mailheader .mh-hop.skew { border-color: var(--bad); }
 #tool-mailheader .mh-hopmain { flex: 1 1 100%; font-weight: 700; overflow-wrap: anywhere; }
 #tool-mailheader .mh-hopdet { flex: 1 1 260px; color: var(--ink-2); font-size: 13px; overflow-wrap: anywhere; }
 #tool-mailheader .mh-auth { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; flex-wrap: wrap; }
 #tool-mailheader .mh-badge { padding: 3px 10px; border-radius: 10px; font: 700 13px/1.4 "Onest", system-ui, sans-serif; border: 1px solid var(--line); }
-#tool-mailheader .mh-badge.good { color: #17683f; border-color: #7fb596; }
-#tool-mailheader .mh-badge.bad { color: #a32614; border-color: #d39a8c; }
-#tool-mailheader .mh-badge.mid { color: #7d5400; border-color: #d0a64c; }
+#tool-mailheader .mh-badge.good { color: var(--good); border-color: #7fb596; }
+#tool-mailheader .mh-badge.bad { color: var(--bad); border-color: #d39a8c; }
+#tool-mailheader .mh-badge.mid { color: var(--warn); border-color: #d0a64c; }
 #tool-mailheader .mh-scroll { overflow-x: auto; }
 #tool-mailheader .mh-table { width: 100%; border-collapse: collapse; }
 #tool-mailheader .mh-table td { padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }

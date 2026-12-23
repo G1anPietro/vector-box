@@ -555,7 +555,7 @@
             if (kids.length) box.addEventListener('click', () => { if (!moved) { b.classList.toggle('collapsed'); requestAnimationFrame(drawLinks); } });
             return b;
         };
-        const tops = data.children.map((c, i) => { const b = branch(c, 1); b.style.setProperty('--c', `hsl(${HUES[i % HUES.length]} 70% 60%)`); return b; });
+        const tops = data.children.map((c, i) => { const b = branch(c, 1); b.style.setProperty('--c', `hsl(${HUES[i % HUES.length]} 70% 67%)`); return b; });
         // more branches on the right; the left side takes the rest (balanced by number of nodes)
         const weight = (n) => 1 + (Array.isArray(n.children) ? n.children.reduce((a, c) => a + weight(c), 0) : 0);
         const total = data.children.reduce((a, c) => a + weight(c), 0);

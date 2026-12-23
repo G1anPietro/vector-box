@@ -1,6 +1,7 @@
 <?php
 // public/includes/appunti-top.php — the bar at the top of every page of the class notes: the same four buttons everywhere
 // (Archive, Upload, Guide, Settings; tr() for the language) so that nothing is "only on some pages". Usage: appuntiTop('archivio', $username)
+require_once __DIR__ . '/scrivania.php';
 function appuntiTop(string $current, string $username = ''): void {
     $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES);
     $item = function (string $key, string $href, string $label, string $class = 'top-btn', string $extra = '') use ($current, $e) {
@@ -15,6 +16,7 @@ function appuntiTop(string $current, string $username = ''): void {
             <a class="home back-link" href="appunti.php"><?= $e(tr(['en' => 'Notes', 'it' => 'Appunti'])) ?></a>
         <?php endif; ?>
         <span id="vb-lang" class="app-lang"></span>
+        <?= nightButton(pageLang()) ?>
         <nav class="top-right app-nav" aria-label="<?= $e(tr(['en' => 'Class notes', 'it' => 'Appunti di classe'])) ?>">
             <?php $item('archivio', 'appunti-archivio.php', tr(['en' => 'Archive', 'it' => 'Archivio']), 'top-btn needs-class'); ?>
             <?php $item('carica', 'appunti-carica.php', tr(['en' => 'Upload', 'it' => 'Carica']), 'top-btn primary ico-up needs-class'); ?>

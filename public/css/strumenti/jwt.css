@@ -14,14 +14,14 @@
 #tool-jwt .jwt-table th { color: var(--ink-2); }
 #tool-jwt .jwt-warn { margin: 4px 0; padding-left: 20px; }
 #tool-jwt .jwt-warn li { padding: 3px 0; }
-#tool-jwt .jwt-warn .bad { color: #a32614; font-weight: 700; }
-#tool-jwt .jwt-warn .warn { color: #7d5400; }
+#tool-jwt .jwt-warn .bad { color: var(--bad); font-weight: 700; }
+#tool-jwt .jwt-warn .warn { color: var(--warn); }
 #tool-jwt .jwt-warn .info { color: var(--ink-2); }
 #tool-jwt .jwt-msg:empty { display: none; }
 #tool-jwt .jwt-msg { margin: 10px 0; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); font-weight: 700; overflow-wrap: anywhere; }
-#tool-jwt .jwt-msg.ok { border-color: #7fb596; color: #17683f; }
-#tool-jwt .jwt-msg.bad { border-color: #d39a8c; color: #a32614; }
-#tool-jwt .jwt-msg.warn { border-color: #d0a64c; color: #7d5400; }
+#tool-jwt .jwt-msg.ok { border-color: #7fb596; color: var(--good); }
+#tool-jwt .jwt-msg.bad { border-color: #d39a8c; color: var(--bad); }
+#tool-jwt .jwt-msg.warn { border-color: #d0a64c; color: var(--warn); }
 #tool-jwt .jwt-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 #tool-jwt .jwt-row .btn { min-height: 40px; }
 #tool-jwt .jwt-enc { margin: 18px 0; }

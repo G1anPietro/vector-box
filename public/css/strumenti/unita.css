@@ -3,7 +3,7 @@
 #tool-unita .unita-field { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; min-width: 0; }
 #tool-unita .unita-label { color: var(--ink-2); font-size: 14px; font-weight: 700; }
 #tool-unita .unita-row .btn { min-height: 44px; margin: 6px 0; }
-#tool-unita .unita-error { margin: 8px 0; color: #a32614; font-weight: 700; }
+#tool-unita .unita-error { margin: 8px 0; color: var(--bad); font-weight: 700; }
 #tool-unita .unita-error:empty { display: none; }
 #tool-unita .unita-bin { display: inline-flex; align-items: center; gap: 8px; margin: 10px 0; color: var(--ink-2); cursor: pointer; min-height: 40px; }
 #tool-unita .unita-main { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 14px 0 8px; padding: 14px 16px; border: 1px solid var(--link); border-left-width: 6px; border-radius: 10px; background: var(--card); }

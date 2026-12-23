@@ -4,7 +4,7 @@
     var form = document.getElementById('delete-account-form');
     if (!form) return;
     var out = document.getElementById('delete-result');
-    function say(text, bad) { out.textContent = text; out.style.color = bad ? '#ff3333' : ''; }
+    function say(text, bad) { out.textContent = text; out.style.color = bad ? 'var(--bad)' : ''; }
 
     form.addEventListener('submit', async function (e) {
         e.preventDefault();

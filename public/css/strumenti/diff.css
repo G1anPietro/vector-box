@@ -11,8 +11,8 @@
 #tool-diff .diff-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 #tool-diff .diff-cell { display: flex; gap: 8px; padding: 1px 8px; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 1.45em; border-left: 3px solid transparent; }
 #tool-diff .diff-cell.empty { background: var(--card); }
-#tool-diff .diff-cell.del { background: rgba(255, 107, 91, 0.14); border-left-color: #a32614; }
-#tool-diff .diff-cell.add { background: rgba(126, 212, 155, 0.14); border-left-color: #17683f; }
+#tool-diff .diff-cell.del { background: rgba(255, 107, 91, 0.14); border-left-color: var(--bad); }
+#tool-diff .diff-cell.add { background: rgba(126, 212, 155, 0.14); border-left-color: var(--good); }
 #tool-diff .diff-n { flex: none; min-width: 3ch; text-align: right; color: var(--ink-2); user-select: none; }
 #tool-diff .diff-t { flex: 1; min-width: 0; }
 #tool-diff .diff-w { padding: 0 1px; border-radius: 3px; color: inherit; }

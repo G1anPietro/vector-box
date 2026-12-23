@@ -1,12 +1,12 @@
 /* public/css/giochi.css — the home page (index.php) and the games (pages/giochi.php), on top of css/scrivania.css. */
 
-.field { min-height: 48px; padding: 8px 12px; border: 2px solid #8a7a93; border-radius: 10px; background: #fff; }
+.field { min-height: 48px; padding: 8px 12px; border: 2px solid var(--field); border-radius: 10px; background: var(--card); }
 
 /* the room code */
 .code { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .code label { font-weight: 600; }
 .code .field { width: 112px; text-align: center; text-transform: uppercase; font: 700 19px ui-monospace, "Courier New", monospace; letter-spacing: 0.14em; }
-#code-msg { flex-basis: 100%; color: #9c2414; font-weight: 600; }
+#code-msg { flex-basis: 100%; color: var(--bad); font-weight: 600; }
 #code-msg:empty { display: none; }
 
 /* ---------- home ---------- */
@@ -37,6 +37,7 @@
 .rows a { display: flex; align-items: center; gap: 14px; padding: 9px 0; text-decoration: none; font-weight: 700; line-height: 1.25; }
 .rows li + li { border-top: 1px solid var(--line); }
 .today .rows li + li { border-color: #dcb45c; }
+@media screen { html.night .win.today .winbar { background: #6f5426; } html.night .today .rows li + li { border-color: #7d6233; } }
 .rows a:hover { text-decoration: underline; }
 .rows img { width: 48px; height: 48px; border-radius: 22%; flex: none; }
 .rows small { display: block; font-size: 14.5px; font-weight: 400; color: var(--ink-2); }
@@ -69,8 +70,8 @@
 .step { display: flex; margin-top: 4px; border-radius: 10px; background: var(--bar); }
 .step input { width: 48px; border: 0; background: none; text-align: center; font-weight: 800; font-size: 20px; -moz-appearance: textfield; appearance: textfield; }
 .step input::-webkit-inner-spin-button { display: none; }
-.step button { width: 48px; height: 48px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font-size: 24px; font-weight: 700; line-height: 1; }
-.chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.step button { width: 48px; height: 48px; border: 0; border-radius: 10px; background: var(--ink); color: var(--win); font-size: 24px; font-weight: 700; line-height: 1; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--win); }
 .pick { flex-basis: 100%; font-weight: 600; }
 .pick:empty { display: none; }
 .group { margin-top: 30px; scroll-margin-top: 60px; }

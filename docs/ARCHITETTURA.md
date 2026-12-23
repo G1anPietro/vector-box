@@ -159,6 +159,7 @@ Ogni endpoint admin chiama `requireAdmin()` (che rilegge dal database se l'accou
 `require_once includes/scrivania.php` prima di qualunque output (legge la sessione se il visitatore ne ha già una), poi `deskHead('../')` nell'`<head>` prima del
 css della pagina, `deskBar('../', pageLang(), '<sezione>', [parametri da tenere nel cambio lingua])` all'inizio del `<body>` e
 `<main class="doc win"><?= deskTitle() ?><div class="in">…</div></main>`. Colori e bottoni sono in `css/scrivania.css` (`--win --card --line --ink --ink-2 --link`, `.btn`, `.btn.quiet`, `.cta`).
+Modalità notte: `js/tema.js` mette `html.night` (segue il dispositivo; il pulsante nella barra è `nightButton()`), e le variabili cambiano valore da sole. Quindi mai `#fff` o altri colori scritti a mano: `--card` per un riquadro, `--win` per il testo su `--ink`, `--bad --good --warn --info` per gli esiti. Una pagina senza `deskHead()` chiama `nightScript('../')` prima del suo css.
 I singoli giochi, il poker e il desktop cyberpunk tengono il loro aspetto.
 
 Ogni ricetta elenca **tutti** i file da toccare. Alla fine, sempre: `bash tools/check.sh`.

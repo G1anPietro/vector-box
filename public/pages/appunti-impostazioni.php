@@ -19,6 +19,7 @@ $v .= '-' . filemtime(__DIR__ . '/../js/i18n.js') . '-' . filemtime(__DIR__ . '/
     <meta name="theme-color" content="#fffaf3">
     <meta name="robots" content="noindex">
     <title><?= tr(['en' => 'Settings — Class notes', 'it' => 'Impostazioni — Appunti di classe']) ?></title>
+    <?= nightScript('../') ?>
     <link rel="stylesheet" href="../css/appunti.css?v=<?= $e($v) ?>">
     <link rel="stylesheet" href="../css/dropzone.css?v=<?= $e($v) ?>">
     <link rel="manifest" href="../assets/appunti/manifest.json?v=1">

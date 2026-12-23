@@ -13,7 +13,7 @@
 #tool-basi .bs-copy { min-height: 40px; }
 #tool-basi .bs-twos { margin: 12px 0; }
 #tool-basi .bs-muted { color: var(--ink-2); }
-#tool-basi .bs-err { margin: 8px 0; color: #a32614; font-weight: 700; }
+#tool-basi .bs-err { margin: 8px 0; color: var(--bad); font-weight: 700; }
 #tool-basi .bs-bits { display: flex; flex-wrap: wrap; gap: 10px 14px; margin: 10px 0; }
 #tool-basi .bs-nib { display: grid; grid-template-columns: repeat(4, 40px); gap: 2px 4px; }
 #tool-basi .bs-bit { min-width: 40px; min-height: 40px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink-2); font: 800 17px ui-monospace, monospace; cursor: pointer; }

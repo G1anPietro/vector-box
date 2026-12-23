@@ -14,15 +14,34 @@
     --link: #5b2a86;       /* links, what is selected, the main button of a page */
     --red: #b93420;
     --sun: #ffe3a3;
+    --field: #8a7a93;      /* the border of a field */
+    --bad: #a32614;  --bad-bg: #fbe6e0;
+    --good: #17683f; --good-bg: #e6f3ea;
+    --warn: #7d5400; --warn-bg: #fff3d0;
+    --info: #1f5f7a;
+    --tint: rgba(36, 26, 58, 0.06);
+    --pick: rgba(91, 42, 134, 0.1);
     --r: 12px;
     color-scheme: light;
     accent-color: var(--link);
+}
+/* Night mode (js/tema.js puts the class: the device's choice, or the button of the bar). Never on paper. */
+@media screen {
+    html.night {
+        --win: #241b33; --bar: #35294a; --card: #2d2340; --line: #4c3e64; --ink: #f6ecdf; --ink-2: #c6b8d1; --night: #120b1e;
+        --link: #d3a9f5; --red: #c43d27; --sun: #5c4520; --field: #9385a5;
+        --bad: #ff9c8a; --bad-bg: #4a2228; --good: #86d9a4; --good-bg: #1f3d33; --warn: #f0c060; --warn-bg: #46371a; --info: #8cc8e6;
+        --tint: rgba(255, 255, 255, 0.06); --pick: rgba(211, 169, 245, 0.16);
+        color-scheme: dark;
+    }
+    html.night body::before { background-image: url("../assets/desk/sfondo-notte.svg"); }
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { min-height: 100vh; background: var(--night); color: var(--ink); font: 17px/1.5 "Onest", system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url("../assets/desk/sfondo.svg") center bottom / cover; }
 a { color: var(--ink); }
 button, input, select, textarea { font: inherit; color: inherit; }
+::placeholder { color: var(--ink-2); opacity: 0.85; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 7px var(--win); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -36,6 +55,11 @@ button { cursor: pointer; }
 .desknav .di { display: none; }
 .deskbar a:hover, .desknav [aria-current] { box-shadow: inset 0 -4px 0 var(--red); }
 .deskbar .user { max-width: 14em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.nightbtn { display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 10px; background: none; color: inherit; }
+.nightbtn:hover { background: var(--bar); }
+.nightbtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.nightbtn[aria-pressed="true"] svg { fill: currentColor; }
 
 /* ---------- windows ---------- */
 .win { position: relative; min-width: 0; background: var(--win); border: 1px solid var(--night); border-radius: var(--r); box-shadow: 0 10px 0 -4px rgba(36, 16, 48, 0.35); }
@@ -53,9 +77,9 @@ button { cursor: pointer; }
 h1 { font-size: clamp(32px, 4.2vw, 44px); line-height: 1.1; font-weight: 800; letter-spacing: -0.015em; }
 h2 { font-size: 22px; line-height: 1.25; font-weight: 800; }
 .lead { margin-top: 6px; color: var(--ink-2); }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 20px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 20px; border: 0; border-radius: 10px; background: var(--ink); color: var(--win); font-weight: 700; text-decoration: none; }
 .btn.quiet { background: var(--bar); color: var(--ink); }
-.btn.red { background: var(--red); }
+.btn.red { background: var(--red); color: #fff; }
 .btn:hover { filter: brightness(1.12); }
 .btn.quiet:hover { filter: brightness(0.95); }
 /* ---------- a page that is one window (<main class="... win">: the page's class gives the width) ---------- */
@@ -68,9 +92,9 @@ main.win { width: calc(100% - 32px); margin: 26px auto 40px; padding: 0; }
 .doc ul, .doc ol { padding-left: 1.2em; }
 .doc, .doc a, .doc li, .doc p { overflow-wrap: anywhere; }
 .muted { color: var(--ink-2); }
-.doc .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 18px; padding: 8px 20px; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; }
+.doc .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 18px; padding: 8px 20px; border-radius: 10px; background: var(--ink); color: var(--win); font-weight: 700; text-decoration: none; }
 .doc .cta:hover { filter: brightness(1.3); }
-.doc .cta.coffee { background: var(--red); margin-right: 10px; }
+.doc .cta.coffee { background: var(--red); color: #fff; margin-right: 10px; }
 .doc .cta.secondary { background: var(--bar); color: var(--ink); }
 .doc .cta.secondary:hover { filter: brightness(0.95); }
 
@@ -86,7 +110,7 @@ main.win { width: calc(100% - 32px); margin: 26px auto 40px; padding: 0; }
     /* the sections move to a dock at the bottom, under the thumb */
     body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
     .deskbar { padding-inline: 16px 6px; }
-    .deskbar .lang { margin-left: auto; }
+    .deskbar .nightbtn { margin-left: auto; }
     .desknav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; justify-content: space-around; margin: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--win); border-top: 1px solid var(--night); }
     .desknav a { flex: 1; flex-direction: column; justify-content: center; gap: 2px; min-height: 58px; padding: 0 4px; border-radius: 12px; font-size: 14px; }
     .desknav .di { display: block; }

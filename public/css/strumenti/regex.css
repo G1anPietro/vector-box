@@ -6,13 +6,13 @@
 #tool-regex .rx-flag { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; min-width: 40px; font: 700 16px ui-monospace, Consolas, monospace; cursor: pointer; }
 #tool-regex .rx-msg:empty { display: none; }
 #tool-regex .rx-msg { margin: 10px 0; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); font-weight: 700; }
-#tool-regex .rx-msg.bad { border-color: #d39a8c; color: #a32614; }
-#tool-regex .rx-msg.warn { border-color: #d0a64c; color: #7d5400; }
+#tool-regex .rx-msg.bad { border-color: #d39a8c; color: var(--bad); }
+#tool-regex .rx-msg.warn { border-color: #d0a64c; color: var(--warn); }
 #tool-regex .rx-hl { min-height: 3em; max-height: 320px; overflow: auto; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: 14px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 #tool-regex .rx-m0, #tool-regex .rx-m1 { color: inherit; border-radius: 3px; padding: 1px 0; }
 #tool-regex .rx-m0 { background: rgba(245, 200, 76, 0.45); }
 #tool-regex .rx-m1 { background: rgba(86, 182, 255, 0.45); }
-#tool-regex .rx-m0.zero, #tool-regex .rx-m1.zero { display: inline-block; width: 2px; height: 1.2em; vertical-align: text-bottom; background: #a32614; }
+#tool-regex .rx-m0.zero, #tool-regex .rx-m1.zero { display: inline-block; width: 2px; height: 1.2em; vertical-align: text-bottom; background: var(--bad); }
 #tool-regex .rx-count { margin: 12px 0 6px; font-weight: 700; }
 #tool-regex .rx-scroll { overflow-x: auto; margin: 6px 0; }
 #tool-regex .rx-table { width: 100%; border-collapse: collapse; font-size: 14px; }

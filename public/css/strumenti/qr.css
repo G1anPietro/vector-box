@@ -10,8 +10,8 @@
 #tool-qr .qr-svg { width: min(100%, 320px); height: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 #tool-qr .qr-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
 #tool-qr .qr-actions .btn { min-height: 44px; }
-#tool-qr .qr-warn { margin: 8px 0; color: #7d5400; font-weight: 700; }
+#tool-qr .qr-warn { margin: 8px 0; color: var(--warn); font-weight: 700; }
 #tool-qr .qr-warn:empty, #tool-qr .qr-err:empty { display: none; }
-#tool-qr .qr-err { margin: 8px 0; color: #a32614; font-weight: 700; }
+#tool-qr .qr-err { margin: 8px 0; color: var(--bad); font-weight: 700; }
 #tool-qr .qr-content { display: block; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font: 14px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 200px; overflow: auto; }
 #tool-qr .qr-content:empty { display: none; }

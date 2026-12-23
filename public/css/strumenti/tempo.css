@@ -8,7 +8,7 @@
 #tool-tempo .tp-v { min-width: 0; font: 15px/1.4 ui-monospace, monospace; color: var(--ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 #tool-tempo .tp-copy { min-height: 40px; }
 #tool-tempo .tp-amt { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0 12px; }
-#tool-tempo .tp-err { margin: 8px 0; color: #a32614; font-weight: 700; }
+#tool-tempo .tp-err { margin: 8px 0; color: var(--bad); font-weight: 700; }
 #tool-tempo .tp-err:empty { display: none; }
 #tool-tempo .tp-count { margin: 12px 0; padding: 14px 16px; border: 1px solid var(--link); border-left-width: 6px; border-radius: 10px; background: var(--card); font: 700 20px/1.35 "Onest", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 @media (max-width: 560px) { #tool-tempo .tp-row { grid-template-columns: 1fr auto; } #tool-tempo .tp-k { grid-column: 1 / -1; } }

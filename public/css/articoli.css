@@ -1,9 +1,9 @@
 /* public/css/articoli.css — the articles section (pages/articoli.php, pages/articolo.php). Base look comes from scrivania.css. */
-.doc .draft-note { padding: 10px 14px; border: 1px solid #d0a64c; border-radius: 10px; background: #fff3d0; color: var(--ink); }
+.doc .draft-note { padding: 10px 14px; border: 1px solid #d0a64c; border-radius: 10px; background: var(--warn-bg); color: var(--ink); }
 .doc .art-list { list-style: none; padding: 0; }
-.doc .art-list li { margin-top: 18px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.doc .art-list li { margin-top: 18px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
 .doc .art-list a { font-weight: 700; font-size: 19px; }
 .doc .art-list p { margin: 6px 0 0; }
-.doc pre { overflow-x: auto; padding: 12px 14px; border-radius: 8px; background: #fff; border: 1px solid var(--line); font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.doc pre { overflow-x: auto; padding: 12px 14px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
 .doc code { font-size: 0.95em; }
 .doc .art-nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 34px; }

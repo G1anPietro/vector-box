@@ -7,9 +7,9 @@
 #tool-json .json-chk { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; cursor: pointer; }
 #tool-json .json-row .btn { min-height: 40px; padding: 8px 14px; font-size: 15px; }
 #tool-json .json-status { margin: 10px 0 4px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); font-weight: 700; overflow-wrap: anywhere; }
-#tool-json .json-status.ok { border-color: #7fb596; color: #17683f; }
-#tool-json .json-status.bad { border-color: #d39a8c; color: #a32614; }
-#tool-json .json-snippet { margin: 0 0 8px; padding: 8px 12px; overflow-x: auto; border-radius: 8px; background: var(--card); color: #a32614; font: 13px/1.3 ui-monospace, Consolas, monospace; user-select: text; }
+#tool-json .json-status.ok { border-color: #7fb596; color: var(--good); }
+#tool-json .json-status.bad { border-color: #d39a8c; color: var(--bad); }
+#tool-json .json-snippet { margin: 0 0 8px; padding: 8px 12px; overflow-x: auto; border-radius: 8px; background: var(--card); color: var(--bad); font: 13px/1.3 ui-monospace, Consolas, monospace; user-select: text; }
 #tool-json .json-tree-box { margin: 14px 0; }
 #tool-json .json-tree-box > summary { cursor: pointer; font-weight: 700; min-height: 32px; }
 #tool-json .json-tree { margin: 8px 0; padding: 8px 10px; max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; font: 13px/1.5 ui-monospace, Consolas, monospace; user-select: text; }
@@ -18,6 +18,6 @@
 #tool-json .json-tree summary { cursor: pointer; color: var(--link); }
 #tool-json .json-leaf { margin-left: 28px; overflow-wrap: anywhere; }
 #tool-json .json-k { color: var(--ink-2); }
-#tool-json .json-string { color: #17683f; }
-#tool-json .json-number { color: #7d5400; }
-#tool-json .json-boolean, #tool-json .json-null { color: #6a3d9a; }
+#tool-json .json-string { color: var(--good); }
+#tool-json .json-number { color: var(--warn); }
+#tool-json .json-boolean, #tool-json .json-null { color: var(--link); }

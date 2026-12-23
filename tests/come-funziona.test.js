@@ -19,7 +19,7 @@ test('the page is there in both languages: title, description, three steps, a re
         for (const s of steps) assert.ok(html.includes(s), s);
         assert.match(html, /<img src="\.\.\/assets\/home-menu\.jpg\?v=\d+"[^>]*width="390" height="844"[^>]*alt="[^"]{40,}"/, 'picture with size and a real alt text');
         assert.equal((html.match(/<details>/g) || []).length, 4);
-        assert.equal((html.match(/<script/g) || []).length, 1, 'only the script of the windows');
+        assert.equal((html.match(/<script/g) || []).length, 2, 'only the scripts of the look: night mode and windows');
     }
     const img = await fetch(`${site.base}/assets/home-menu.jpg`);
     assert.equal(img.status, 200); assert.match(img.headers.get('content-type'), /image\/jpeg/);

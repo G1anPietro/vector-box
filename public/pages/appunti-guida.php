@@ -25,6 +25,7 @@ $login = 'login.php?next=appunti.php';
         tr(['en' => 'The notes of the whole class in one place: an AI puts them in order, prepares handouts, summaries and quizzes for every written test and reminds you of the dates.',
             'it' => 'Gli appunti di tutta la classe in un posto solo: un\'AI li mette in ordine, prepara dispense, riassunti e quiz per ogni verifica e ti ricorda le date.']),
         '/pages/appunti-guida.php') ?>
+    <?= nightScript('../') ?>
     <link rel="stylesheet" href="../css/appunti.css?v=<?= $e($v) ?>">
     <link rel="icon" href="../assets/appunti/icon.svg?v=1" type="image/svg+xml">
     <script src="../js/i18n.js?v=<?= $e($v) ?>"></script>
@@ -36,7 +37,7 @@ $login = 'login.php?next=appunti.php';
     <?php if ($logged): appuntiTop('guida'); else: ?>
     <header class="top">
         <a class="home" href="../index.php">Talvera</a>
-        <span class="top-right"><span id="vb-lang" class="app-lang"></span><a class="ghost-link" href="<?= $e($login) ?>"><?= tr(['en' => 'Sign in', 'it' => 'Accedi']) ?></a></span>
+        <span class="top-right"><span id="vb-lang" class="app-lang"></span><?= nightButton(pageLang()) ?><a class="ghost-link" href="<?= $e($login) ?>"><?= tr(['en' => 'Sign in', 'it' => 'Accedi']) ?></a></span>
     </header>
     <?php endif; ?>
 

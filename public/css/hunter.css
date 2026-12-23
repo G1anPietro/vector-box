@@ -5,26 +5,26 @@
 .hu-updated { color: var(--ink-2); font-size: .95rem; }
 .hu-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .hu-tab { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 7px 14px; font: inherit; cursor: pointer; }
-.hu-tab[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--link); font-weight: 700; }
+.hu-tab[aria-selected="true"] { background: var(--ink); color: var(--win); border-color: var(--link); font-weight: 700; }
 .hu-tab .n { opacity: .75; margin-left: 6px; font-size: .85em; }
 .hu-bar { display: grid; grid-template-columns: 1fr auto auto auto; gap: 8px; margin-bottom: 16px; }
 .hu-item { position: relative; }
 .hu-item .hu-card { height: 100%; box-sizing: border-box; padding-right: 40px; }
 .hu-acts { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 6px; }
 .hu-act { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); cursor: pointer; font-size: .85rem; line-height: 1; padding: 0; }
-.hu-act.hide:hover, .hu-act.hide:focus-visible { color: #a32614; border-color: #a32614; outline: none; }
+.hu-act.hide:hover, .hu-act.hide:focus-visible { color: var(--bad); border-color: var(--bad); outline: none; }
 .hu-act.save:hover, .hu-act.save:focus-visible, .hu-act.save.on { color: var(--link); border-color: var(--link); outline: none; }
-.hu-act.restore:hover, .hu-act.restore:focus-visible { color: #17683f; border-color: #17683f; outline: none; }
+.hu-act.restore:hover, .hu-act.restore:focus-visible { color: var(--good); border-color: var(--good); outline: none; }
 .hu-card.is-gone { opacity: .6; }
-.hu-badge.gone { border-color: #d39a8c; color: #a32614; }
+.hu-badge.gone { border-color: #d39a8c; color: var(--bad); }
 .hu-undo { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--ink-2); border-style: dashed; }
 .hu-undo button { background: none; border: 1px solid var(--line); color: var(--link); border-radius: 8px; padding: 4px 10px; font: inherit; cursor: pointer; }
 .hu-card.is-auction { border-color: #7a5bd1; }
-.hu-badge.auction { border-color: #7a5bd1; color: #6a3d9a; }
+.hu-badge.auction { border-color: #7a5bd1; color: var(--link); }
 .hu-bar input, .hu-bar select { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font: inherit; min-width: 0; }
 .hu-seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .hu-seg button { background: var(--card); color: var(--ink-2); border: 0; padding: 9px 12px; font: inherit; cursor: pointer; }
-.hu-seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.hu-seg button[aria-pressed="true"] { background: var(--ink); color: var(--win); }
 .hu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
 .hu-card { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: start; padding: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; }
 .hu-card:hover, .hu-card:focus-visible { border-color: var(--link); transform: translateY(-1px); outline: none; }
@@ -34,7 +34,7 @@
 .hu-title { font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .hu-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--ink-2); font-size: .85rem; }
 .hu-badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: .75rem; line-height: 1.6; border: 1px solid var(--line); color: var(--ink); white-space: nowrap; }
-.hu-badge.new { border-color: #7fb596; color: #17683f; }
+.hu-badge.new { border-color: #7fb596; color: var(--good); }
 .hu-badge.src { text-transform: capitalize; }
 .hu-empty { color: var(--ink-2); padding: 30px 0; text-align: center; }
 @media (max-width: 560px) {

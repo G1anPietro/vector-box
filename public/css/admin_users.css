@@ -18,8 +18,8 @@
 .au-name { font-weight: 800; overflow-wrap: anywhere; }
 .au-tags { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
 .au-tag { font-size: 12px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink-2); white-space: nowrap; }
-.au-tag.warn { border-color: #a32614; color: #a32614; }
-.au-tag.ok { border-color: #17683f; color: #17683f; }
+.au-tag.warn { border-color: var(--bad); color: var(--bad); }
+.au-tag.ok { border-color: var(--good); color: var(--good); }
 .au-pager { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 10px; font-size: 15px; }
 .au-detail { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; }
 .au-detail[hidden] { display: none; }
@@ -30,7 +30,7 @@
 .au-checks { display: flex; flex-direction: column; gap: 4px; font-size: 15px; }
 .au-checks label { display: flex; gap: 10px; align-items: center; min-height: 36px; }
 .au-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.au-danger { border-color: #a32614 !important; color: #a32614 !important; }
+.au-danger { border-color: var(--bad) !important; color: var(--bad) !important; }
 .au-mail { display: flex; flex-direction: column; gap: 6px; }
 .au-mail input, .au-mail textarea { width: 100%; }
 .au-msg { min-height: 1.3em; font-size: 14px; }

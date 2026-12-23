@@ -4,7 +4,7 @@
 #tool-colori .colori-label { color: var(--ink-2); font-size: 14px; font-weight: 700; }
 #tool-colori .colori-picker { width: 100%; height: 44px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); cursor: pointer; }
 #tool-colori .colori-alpha { width: 100%; min-height: 40px; }
-#tool-colori .colori-error { margin: 8px 0; color: #a32614; font-weight: 700; }
+#tool-colori .colori-error { margin: 8px 0; color: var(--bad); font-weight: 700; }
 #tool-colori .colori-error:empty { display: none; }
 #tool-colori .colori-prev { height: 70px; margin: 10px 0; border: 1px solid var(--line); border-radius: 10px; background-image: linear-gradient(45deg, #888 25%, transparent 25%, transparent 75%, #888 75%), linear-gradient(45deg, #888 25%, #ccc 25%, #ccc 75%, #888 75%); background-size: 16px 16px; background-position: 0 0, 8px 8px; }
 #tool-colori .colori-h { margin: 18px 0 6px; font-size: 17px; }
@@ -22,8 +22,8 @@
 #tool-colori .colori-scroll { overflow-x: auto; }
 #tool-colori .colori-table { border-collapse: collapse; width: 100%; }
 #tool-colori .colori-table th, #tool-colori .colori-table td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; }
-#tool-colori .colori-ok { color: #17683f; font-weight: 700; }
-#tool-colori .colori-no { color: #a32614; font-weight: 700; }
+#tool-colori .colori-ok { color: var(--good); font-weight: 700; }
+#tool-colori .colori-no { color: var(--bad); font-weight: 700; }
 #tool-colori .colori-cvdrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 #tool-colori .colori-cvdrow .colori-k { min-width: 130px; }
 @media (max-width: 600px) { #tool-colori .colori-row { grid-template-columns: 1fr; } }
