@@ -47,7 +47,7 @@ if (isset($_GET['download']) && is_file($apk)) {   // through PHP: nginx does no
         <ol>
             <li><?= tt('Tap “Download the app” and open the file when it is ready.', 'Tocca “Scarica l’app” e apri il file quando è pronto.') ?></li>
             <li><?= tt('Android asks if this browser may install apps: allow it, then go back. You can turn it off afterwards.', 'Android chiede se questo browser può installare app: consentilo e torna indietro. Dopo puoi disattivarlo.') ?></li>
-            <li><?= tt('Tap “Install”. Play Protect may say it does not know the app: that is normal for an app that is not in the Play Store.', 'Tocca “Installa”. Play Protect può dire che non conosce l’app: è normale, perché non è ancora sul Play Store.') ?></li>
+            <li><?= tt('Tap “Install”. Your phone or Play Protect may say that they have no information about this app: they check a list of known apps, and this one is not in the Play Store yet.', 'Tocca “Installa”. Il telefono o Play Protect possono dire che non trovano informazioni sull’app: guardano un elenco di app conosciute, e questa non è ancora sul Play Store.') ?></li>
         </ol>
         <h2><?= tt('Good to know', 'Da sapere') ?></h2>
         <ul>
