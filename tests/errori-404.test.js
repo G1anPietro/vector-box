@@ -13,7 +13,7 @@ test.describe('404 for unknown paths', () => {
         for (const p of ['/', '/?x=1', '/index.php']) {
             const r = await fetch(site.base + p);
             assert.equal(r.status, 200, p);
-            assert.ok(!(await r.text()).includes('SIGNAL_LOST'), p);
+            assert.ok(!(await r.text()).includes('error-404.txt'), p);
         }
     });
 
@@ -21,7 +21,7 @@ test.describe('404 for unknown paths', () => {
         for (const p of ['/nonexistent', '/foo/bar', '/index.php/extra']) {
             const r = await fetch(site.base + p);
             assert.equal(r.status, 404, p);
-            assert.match(await r.text(), /SIGNAL_LOST/, p);
+            assert.match(await r.text(), /error-404\.txt/, p);
         }
     });
 

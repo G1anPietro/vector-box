@@ -88,7 +88,7 @@ test('the desktop moved to /desktop.php with its windows and a HOME link back to
     assert.match(d.text, /og:url" content="[^"]*\/desktop\.php"/);
     const nope = await fetch(site.base + '/nonexistent');
     assert.equal(nope.status, 404);
-    assert.match(await nope.text(), /SIGNAL_LOST/);
+    assert.match(await nope.text(), /error-404\.txt/);
 });
 
 test('pages that need the desktop link to it, the others link to the menu', async () => {

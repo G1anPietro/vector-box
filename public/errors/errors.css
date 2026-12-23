@@ -1,25 +1,17 @@
-:root { --bg:#050505; --fg:#f2f2f2; --muted:#b5b5b5; --line:rgba(242,242,242,.45); }
-* { box-sizing: border-box; }
-html, body { margin:0; min-height:100%; background:var(--bg); color:var(--fg);
-  font-family:'Courier New', Courier, monospace; }
-body { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:16px;
-  background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px); }
-.err { width:100%; max-width:560px; padding:32px 24px; text-align:center;
-  border:1px solid var(--line); background:rgba(12,12,12,.95); box-shadow:0 0 24px rgba(242,242,242,.08); }
-.err-tag { color:var(--muted); font-size:.85rem; letter-spacing:.15em; }
-.err-code { position:relative; margin:12px 0 4px; font-size:clamp(4rem, 22vw, 7rem); line-height:1;
-  letter-spacing:.08em; text-shadow:0 0 12px rgba(242,242,242,.5); animation:flick 4s steps(1) infinite; }
-.err-code::before, .err-code::after { content:attr(data-text); position:absolute; left:0; right:0; top:0; overflow:hidden; }
-.err-code::before { color:#8ff; transform:translate(-3px,0); clip-path:inset(0 0 60% 0); opacity:.5; }
-.err-code::after  { color:#f8a; transform:translate(3px,0);  clip-path:inset(60% 0 0 0); opacity:.5; }
-.err-title { margin:0 0 12px; font-size:1.15rem; font-weight:normal; text-transform:uppercase; letter-spacing:.12em; }
-.err-text { margin:0 0 20px; color:var(--muted); line-height:1.5; }
-.err-retry { margin:0 0 20px; color:var(--fg); }
-.err-actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
-.err-btn { padding:10px 16px; border:1px solid var(--fg); color:var(--bg); background:var(--fg);
-  text-decoration:none; font:inherit; font-size:.9rem; letter-spacing:.08em; }
-.err-btn-alt { background:transparent; color:var(--fg); border-color:var(--line); }
-.err-btn:hover, .err-btn:focus-visible { box-shadow:0 0 10px var(--fg); outline:none; }
-.err-foot { margin:24px 0 0; color:var(--muted); font-size:.75rem; opacity:.7; }
-@keyframes flick { 0%,94%,100% { opacity:1; } 95% { opacity:.6; } 97% { opacity:1; } 98% { opacity:.7; } }
-@media (prefers-reduced-motion: reduce) { .err-code { animation:none; } }
+/* The look of the site (css/scrivania.css) for the static error pages: one window on the evening landscape. Self-contained: it must work when PHP is down. */
+@font-face { font-family: "Onest"; src: url("/assets/desk/fonts/onest.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { display: grid; place-items: center; min-height: 100vh; padding: 16px; color: #241a3a; font: 17px/1.5 "Onest", system-ui, sans-serif;
+  background: #3b1f4d url("/assets/desk/sfondo.svg") center bottom / cover fixed; }
+.err { width: 100%; max-width: 540px; overflow: hidden; background: #fffaf3; border: 1px solid #3b1f4d; border-radius: 12px; box-shadow: 0 10px 0 -4px rgba(36, 16, 48, 0.35); }
+.err > * { margin: 0 24px; }
+.err > .err-tag { margin: 0; padding: 7px 16px; background: #efe3d6; font-size: 15px; font-weight: 700; }
+.err > .err-code { margin-top: 20px; font-size: clamp(64px, 20vw, 104px); line-height: 1; font-weight: 800; letter-spacing: -0.03em; }
+.err-title { font-size: 24px; line-height: 1.25; font-weight: 800; }
+.err > .err-text { margin-top: 8px; color: #5b4a68; }
+.err > .err-retry { margin-top: 12px; }
+.err > .err-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 24px 24px; }
+.err-btn { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 20px; border-radius: 10px; background: #241a3a; color: #fff; font-weight: 700; text-decoration: none; }
+.err-btn-alt { background: #efe3d6; color: #241a3a; }
+.err-btn:focus-visible { outline: 3px solid #241a3a; outline-offset: 3px; }
+.err > [hidden], .err-btn[hidden] { display: none; }
