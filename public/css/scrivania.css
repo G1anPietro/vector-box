@@ -16,6 +16,7 @@
     --sun: #ffe3a3;
     --r: 12px;
     color-scheme: light;
+    accent-color: var(--link);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { min-height: 100vh; background: var(--night); color: var(--ink); font: 17px/1.5 "Onest", system-ui, sans-serif; -webkit-text-size-adjust: 100%; }

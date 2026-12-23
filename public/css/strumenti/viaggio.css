@@ -2,7 +2,7 @@
 #tool-viaggio .vj-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 12px; }
 #tool-viaggio .vj-msg { margin: 0; }
 #tool-viaggio .vj-map { display: block; width: 100%; height: auto; aspect-ratio: 1.8; background: var(--win); border: 1px solid var(--line); border-radius: 10px; }
-#tool-viaggio .vj-land path { fill: #2b2633; stroke: #3d3647; stroke-width: 1; vector-effect: non-scaling-stroke; }
+#tool-viaggio .vj-land path { fill: #e2d2c1; stroke: #fffaf3; stroke-width: 1; vector-effect: non-scaling-stroke; }
 #tool-viaggio .vj-route { fill: none; stroke: var(--link); stroke-dasharray: 1.5 1; opacity: .7; stroke-linejoin: round; }
 #tool-viaggio .vj-pt { stroke: var(--win); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 #tool-viaggio .vj-you { fill: #1f5f7a; }
