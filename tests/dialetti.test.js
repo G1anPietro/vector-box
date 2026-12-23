@@ -171,3 +171,12 @@ test('the page is served in Italian and English', async () => {
     const en = await (await fetch(site.base + '/pages/dialetti.php?lang=en')).text();
     assert.match(en, /Dialect dictionary/); assert.match(en, /<html lang="en">/);
 });
+
+test('only this page may use the microphone: the header lets it record, the others stay closed', async () => {
+    const site = await startSite();
+    try {
+        const policy = async (p) => (await fetch(site.base + p)).headers.get('permissions-policy');
+        assert.match(await policy('/pages/dialetti.php'), /microphone=\(self\)/);
+        assert.match(await policy('/pages/giochi.php'), /microphone=\(\)/);
+    } finally { await site.stop(); }
+});

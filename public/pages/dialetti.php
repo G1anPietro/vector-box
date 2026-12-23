@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../includes/head.php';
 require_once __DIR__ . '/../api/helpers.php';
 require_once __DIR__ . '/../api/dialetti_lib.php';
+header('Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=()');   // the only page that records
 $lang = pageLang();
 $dialects = [];
 foreach (DIALECTS as $id => $d) $dialects[] = ['id' => $id, 'name' => $d[$lang === 'it' ? 'it' : 'en'], 'area' => $d[$lang === 'it' ? 'area_it' : 'area_en']];
