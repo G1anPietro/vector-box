@@ -34,6 +34,8 @@
 .year .strip h2 { margin: 0; font-size: 18px; color: var(--ink-2); }
 .year .big { margin-top: 6px; font-size: clamp(36px, 11vw, 60px); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; color: var(--link); }
 .year .big.word { font-size: clamp(26px, 8vw, 38px); }
-.year canvas { width: 100%; height: auto; border-radius: 10px; }
+.year canvas { width: min(100%, 210px); height: auto; margin-top: 12px; border-radius: 10px; }   /* small here (it would make every card as tall); the saved picture is 1080x1350 */
 .year .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .year .strip + .acts { justify-content: space-between; }
+.year .btn:disabled { opacity: 0.45; }
+@media (max-width: 760px) { .year .strip .btn { padding-inline: 14px; } }
