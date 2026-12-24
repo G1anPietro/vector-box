@@ -376,11 +376,12 @@
 
     // ---------- the drawing of "Draw and guess": only the strokes after those already here ----------
     const sheet = Tela.create();
-    let tid = null, since = 0, looking = false;
+    let tid = null, since = 0, looking = false, drawTimer = null;
     async function watchDrawing() {
         const g = view && view.game === 'disegna' && G();
         if (looking || !g || (g.phase !== 'draw' && g.tid === tid)) return;
         looking = true;
+        clearTimeout(drawTimer);   // poll() calls this too: one loop only
         if (g.tid !== tid) { tid = g.tid; since = 0; sheet.clear(); }
         try {
             const r = await ask(`draw&turn=${tid}&since=${since}`, { 'X-Spia-Tv': key });
@@ -389,7 +390,7 @@
             if (view && G() && r.beat !== G().beat) { clearTimeout(timer); timer = setTimeout(poll, 0); }
         } catch (e) { /* the state request says what is wrong */ }
         looking = false;
-        setTimeout(watchDrawing, DRAW_MS);
+        drawTimer = setTimeout(watchDrawing, DRAW_MS);
     }
 
     // ---------- the way in ----------
