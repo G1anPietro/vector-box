@@ -4,8 +4,7 @@
 #tt-next, #tt-hold { background: #14121a; border: 1px solid var(--line); border-radius: 6px; width: 80px; height: 60px; }
 .tt-pad { display: flex; gap: 14px; width: min(94vw, 420px); margin-top: 12px; }
 .tt-move, .tt-do { display: flex; gap: 6px; }
-.tt-move { flex: 3; }
-.tt-do { flex: 2; }
+.tt-move, .tt-do { flex: 1; }   /* six keys of the same width: 44 px or more on a phone */
 .tt-pad button { flex: 1; min-height: 52px; touch-action: manipulation; padding: 0; user-select: none; -webkit-user-select: none; }
 .tt-hbtns { display: flex; gap: 8px; }
 .ar-box.tt-small { min-width: 80px; padding: 4px 8px; }

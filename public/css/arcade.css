@@ -70,7 +70,17 @@ select, .ar-select { background: var(--well); color: var(--ink); border: 1px sol
 .ar-paused { visibility: hidden; }
 .ar-hbtns { display: flex; gap: 6px; align-items: center; }
 .ar-hbtns button { padding: 8px 12px; }
-#fx-toggle button { min-width: 40px; padding: 8px 10px; }
+#fx-toggle button { min-width: 44px; padding: 8px 10px; }
+
+@media (pointer: coarse) {
+    .ar-top button, .ar-bar button, .ar-bar select, .mn-bar button, .vi-ctrl button, .vi-ctrl select, .df-tools button { min-height: 44px; }
+    .ar-top button, .ar-top > a:first-child, .mn-face { min-width: 44px; }
+}
+@media (max-width: 400px) {   /* "Pausa" becomes "Riprendi": still one line, the board does not jump */
+    .ar-top { column-gap: 5px; }
+    .ar-hbtns, .tt-hbtns { gap: 4px; }
+    .ar-hbtns button, .tt-hbtns button, .mn-bar[role="group"] > button { padding-inline: 8px; }
+}
 
 /* text only for screen readers (a heading the design does not show) */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; }

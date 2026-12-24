@@ -6,7 +6,7 @@
 }
 .gr > button { cursor: pointer; }
 .gr > button[aria-disabled] { cursor: default; }
-.gr:has(> .dm-c) { width: min(100%, 520px); margin: 0 auto; border: 6px solid #4a2c18; border-radius: 6px; }
+.gr:has(> .dm-c) { width: min(100%, 520px, max(288px, 100vh - 24px)); margin: 0 auto; border: 6px solid #4a2c18; border-radius: 6px; }
 .dm-c { position: relative; aspect-ratio: 1; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: var(--light); display: grid; place-items: center; }
 .dm-c.dark, button.dm-c.dark:active { background: var(--dark); transform: none; box-shadow: none; }
 .dm-c.last { background: #93613a; }
