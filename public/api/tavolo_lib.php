@@ -36,6 +36,18 @@ function tavoloEnd(array &$g, string $reason, ?int $winner = null): void {
     $g['result'] = ['reason' => $reason, 'winner' => $winner];
 }
 
+/** A new match: $seats are the two players in the order they move (player ids of a room, account ids in partite_lib.php). */
+function tavoloNew(string $kind, array $seats, int $match): array {
+    $g = ['match' => $match, 'status' => 'play', 'phase' => 'play', 'kind' => $kind, 'order' => $seats, 'seats' => $seats, 'turn' => 0, 'last' => null, 'line' => [], 'result' => null];
+    if ($kind === 'dama') $g['dama'] = damaNewGame();
+    elseif ($kind === 'memory') {
+        $cards = [...array_keys(TAVOLO_CARDS), ...array_keys(TAVOLO_CARDS)];
+        for ($i = count($cards) - 1; $i > 0; $i--) { $j = random_int(0, $i); [$cards[$i], $cards[$j]] = [$cards[$j], $cards[$i]]; }
+        $g += ['cards' => $cards, 'owner' => array_fill(0, count($cards), null), 'open' => []];
+    } else $g['board'] = str_repeat('.', TAVOLO_LINES[$kind][0] * TAVOLO_LINES[$kind][1]);
+    return $g;
+}
+
 function tavoloStart(PDO $db, array $room): ?string {
     $kind = tavoloSanitizeSettings([], json_decode($room['settings'], true) ?: [])['kind'];
     $seats = array_slice(array_map(fn($p) => (int)$p['id'], spiaPlayers($db, (int)$room['id'])), 0, 2);
@@ -43,14 +55,7 @@ function tavoloStart(PDO $db, array $room): ?string {
     $prev = tavoloLoad($db, (int)$room['id']);
     if ($prev && !array_diff($seats, $prev['seats'])) $seats = array_reverse($prev['seats']);
     else shuffle($seats);
-    $g = ['match' => (int)($prev['match'] ?? 0) + 1, 'status' => 'play', 'phase' => 'play', 'kind' => $kind, 'order' => $seats, 'seats' => $seats, 'turn' => 0, 'last' => null, 'line' => [], 'result' => null];
-    if ($kind === 'dama') $g['dama'] = damaNewGame();
-    elseif ($kind === 'memory') {
-        $cards = [...array_keys(TAVOLO_CARDS), ...array_keys(TAVOLO_CARDS)];
-        for ($i = count($cards) - 1; $i > 0; $i--) { $j = random_int(0, $i); [$cards[$i], $cards[$j]] = [$cards[$j], $cards[$i]]; }
-        $g += ['cards' => $cards, 'owner' => array_fill(0, count($cards), null), 'open' => []];
-    } else $g['board'] = str_repeat('.', TAVOLO_LINES[$kind][0] * TAVOLO_LINES[$kind][1]);
-    tavoloSave($db, (int)$room['id'], $g);
+    tavoloSave($db, (int)$room['id'], tavoloNew($kind, $seats, (int)($prev['match'] ?? 0) + 1));
     return null;
 }
 
@@ -165,6 +170,19 @@ function tavoloHandle(PDO $db, array $room, array $device, bool $isHost, array $
     return true;
 }
 
+/** The match as the seats $me (0, 1 or both) may see it. */
+function tavoloPublic(array $g, array $me): array {
+    $t = ['me' => $me];
+    foreach (['match', 'status', 'phase', 'kind', 'seats', 'turn', 'last', 'line', 'result'] as $k) $t[$k] = $g[$k];
+    if ($g['kind'] === 'dama') $t['board'] = $g['dama']['b'];
+    elseif ($g['kind'] === 'memory') {
+        $t['open'] = $g['open'];
+        $t['owner'] = $g['owner'];
+        $t['cards'] = array_map(fn($i) => $g['owner'][$i] !== null || in_array($i, $g['open'], true) ? TAVOLO_CARDS[$g['cards'][$i]] : null, array_keys($g['cards']));
+    } else $t['board'] = $g['board'];
+    return $t;
+}
+
 /** What one phone may see: the board, and of Memory only the cards that are face up. */
 function tavoloView(PDO $db, array $room, array $device, bool $adminSession): array {
     $view = spiaView($db, $room, $device, $adminSession);
@@ -174,15 +192,7 @@ function tavoloView(PDO $db, array $room, array $device, bool $adminSession): ar
     $g = tavoloLoad($db, (int)$room['id']);
     if (!$g) return $view;
     $here = array_column(array_filter($view['players'], fn($p) => $p['device_id'] === (int)$device['id']), 'id');
-    $t = ['me' => array_values(array_filter([0, 1], fn($s) => in_array($g['seats'][$s], $here, true)))];   // the seats played on this phone
-    foreach (['match', 'status', 'phase', 'kind', 'seats', 'turn', 'last', 'line', 'result'] as $k) $t[$k] = $g[$k];
-    if ($g['kind'] === 'dama') $t['board'] = $g['dama']['b'];
-    elseif ($g['kind'] === 'memory') {
-        $t['open'] = $g['open'];
-        $t['owner'] = $g['owner'];
-        $t['cards'] = array_map(fn($i) => $g['owner'][$i] !== null || in_array($i, $g['open'], true) ? TAVOLO_CARDS[$g['cards'][$i]] : null, array_keys($g['cards']));
-    } else $t['board'] = $g['board'];
-    $view['tavolo'] = $t;
+    $view['tavolo'] = tavoloPublic($g, array_values(array_filter([0, 1], fn($s) => in_array($g['seats'][$s], $here, true))));   // the seats played on this phone
     return $view;
 }
 

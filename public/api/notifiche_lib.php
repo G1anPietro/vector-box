@@ -5,6 +5,7 @@
 require_once __DIR__ . '/classi_lib.php';
 require_once __DIR__ . '/appunti_lib.php';
 require_once __DIR__ . '/webpush.php';
+require_once __DIR__ . '/flashcard_lib.php';
 
 const NOTIFY_KEEP = 200;               // notifications kept per user
 const NOTIFY_PUSH_MAX_FAILURES = 10;   // a subscription failing this many times in a row is dropped
@@ -300,8 +301,11 @@ function reviewRemindRun(PDO $db, int $now): int {
             $n = $db->prepare('SELECT COUNT(*) FROM review_cards WHERE user_id = :u AND class_id = :c AND due_date <= :d');
             $n->execute([':u' => $m['user_id'], ':c' => $cid, ':d' => $today]);
             $due = (int)$n->fetchColumn();
-            if ($due === 0) continue;
-            notifyUsers($db, [(int)$m['user_id']], $cid, 'ripasso', "Il ripasso di oggi: $due " . ($due === 1 ? 'domanda' : 'domande'), 'Poche domande ogni giorno: le sbagliate tornano finché non le sai.', '/pages/appunti.php?class=' . $cid . '&tab=study', true, true, null,
+            $cards = flashDueCount($db, $cid, (int)$m['user_id'], $today);
+            if ($due === 0 && $cards === 0) continue;
+            if ($due === 0) notifyUsers($db, [(int)$m['user_id']], $cid, 'ripasso', "Il ripasso di oggi: $cards flashcard", 'Quelle che non sai tornano domani, le altre più avanti.', '/pages/appunti-flashcard.php?class=' . $cid, true, true, null,
+                ["Today's review: $cards " . ($cards === 1 ? 'flashcard' : 'flashcards'), 'The ones you do not know come back tomorrow, the others later.']);
+            else notifyUsers($db, [(int)$m['user_id']], $cid, 'ripasso', "Il ripasso di oggi: $due " . ($due === 1 ? 'domanda' : 'domande'), 'Poche domande ogni giorno: le sbagliate tornano finché non le sai.', '/pages/appunti.php?class=' . $cid . '&tab=study', true, true, null,
                 ["Today's review: $due " . ($due === 1 ? 'question' : 'questions'), 'A few questions a day: the ones you get wrong come back until you know them.']);
             $sent++;
         }

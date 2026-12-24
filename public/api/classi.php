@@ -426,7 +426,7 @@ try {
                               AND EXISTS (SELECT 1 FROM class_docs k WHERE k.class_id = :c AND k.doc_key = substr(class_docs.doc_key, 1, instr(class_docs.doc_key, ':')) || :to || substr(class_docs.doc_key, instr(class_docs.doc_key, ':') + 1 + length(:s)))")->execute($p);
                 $db->prepare("UPDATE class_docs SET doc_key = substr(doc_key, 1, instr(doc_key, ':')) || :to || substr(doc_key, instr(doc_key, ':') + 1 + length(:s))
                               WHERE class_id = :c AND subject_id = :s AND author_id IS NULL AND event_id IS NULL AND lesson_date IS NOT NULL")->execute($p);   // lezione:<subject>:<day>
-                foreach (['class_items', 'class_events', 'class_homework', 'class_turns', 'class_topics', 'class_docs', 'exam_sims'] as $t) {
+                foreach (['class_items', 'class_events', 'class_homework', 'class_turns', 'class_topics', 'class_docs', 'exam_sims', 'flash_decks'] as $t) {
                     $db->prepare("UPDATE $t SET subject_id = :to WHERE class_id = :c AND subject_id = :s")->execute($p);
                 }
             }

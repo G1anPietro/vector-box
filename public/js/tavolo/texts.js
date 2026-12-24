@@ -78,6 +78,7 @@
         "tv_reason_quiet": "40 mosse a testa senza prese e senza muovere pedine.",
         "tv_reason_resign": "{p} ha abbandonato.",
         "tv_reason_left": "{p} è uscito dalla stanza.",
+        "tv_reason_time": "{p} non ha mosso per una settimana.",
         "tv_reason_host_ended": "La partita è stata chiusa prima della fine."
     });
     Object.assign(S.en, {
@@ -154,6 +155,7 @@
         "tv_reason_quiet": "40 moves each with no capture and no man moved.",
         "tv_reason_resign": "{p} resigned.",
         "tv_reason_left": "{p} left the room.",
+        "tv_reason_time": "{p} did not move for a week.",
         "tv_reason_host_ended": "The game was closed before the end."
     });
     Object.assign(S.es, {
@@ -230,6 +232,7 @@
         "tv_reason_quiet": "40 jugadas cada uno sin comer y sin mover peones.",
         "tv_reason_resign": "{p} ha abandonado.",
         "tv_reason_left": "{p} ha salido de la sala.",
+        "tv_reason_time": "{p} no ha movido en una semana.",
         "tv_reason_host_ended": "La partida se cerró antes del final."
     });
     Object.assign(S.fr, {
@@ -306,6 +309,7 @@
         "tv_reason_quiet": "40 coups chacun sans prise et sans avancer de pion.",
         "tv_reason_resign": "{p} a abandonné.",
         "tv_reason_left": "{p} a quitté la salle.",
+        "tv_reason_time": "{p} n’a pas joué pendant une semaine.",
         "tv_reason_host_ended": "La partie a été fermée avant la fin."
     });
     Object.assign(S.de, {
@@ -382,6 +386,7 @@
         "tv_reason_quiet": "40 Züge je Spieler ohne Schlagen und ohne Zug eines Steins.",
         "tv_reason_resign": "{p} hat aufgegeben.",
         "tv_reason_left": "{p} hat den Raum verlassen.",
+        "tv_reason_time": "{p} hat eine Woche lang nicht gezogen.",
         "tv_reason_host_ended": "Die Partie wurde vorzeitig beendet."
     });
 })();

@@ -9,6 +9,7 @@
 //      {action:"subscribe", endpoint, keys:{p256dh, auth}} | {action:"unsubscribe", endpoint}
 //      {action:"delete", ids:[..]} | {action:"delete", kind} | {action:"delete", all:true}
 //      {action:"save_prefs", class_id, prefs:{promemoria, turno, annuncio, slots:[d2,d1,sera]}}; GET ?action=prefs&class_id
+//      {action:"app_on"}       -> a token for the Android app on this phone (it asks api/app_notifiche.php with it)
 //      {action:"test"}         -> sends a test push to my devices
 //      {action:"bell_notify", class_id, on} -> push 5 minutes before the end of each lesson: next subject and room
 require_once __DIR__ . '/database.php';
@@ -95,6 +96,14 @@ try {
                ->execute([':u' => $me]);
         }
         jsonResponse(['success' => true]);
+    }
+
+    if ($action === 'app_on') {
+        if (!checkRateLimit('app_on', 20, 3600, 'user:' . $me)) jsonFail('slow_down', 'Too many attempts', 429);
+        $token = bin2hex(random_bytes(32));
+        $db->prepare('INSERT INTO app_devices (user_id, token_hash, created_at, last_seen) VALUES (:u, :h, :t, :t)')->execute([':u' => $me, ':h' => hash('sha256', $token), ':t' => time()]);
+        $db->prepare('DELETE FROM app_devices WHERE user_id = :u AND id NOT IN (SELECT id FROM app_devices WHERE user_id = :u ORDER BY last_seen DESC, id DESC LIMIT 10)')->execute([':u' => $me]);
+        jsonResponse(['success' => true, 'token' => $token]);
     }
 
     if ($action === 'bell_notify') {

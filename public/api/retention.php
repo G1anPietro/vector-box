@@ -15,10 +15,11 @@
 //   RETENTION_EXAMS_DAYS   practice tests of the class notes, with answers  365
 //   RETENTION_MAILQ_DAYS   outgoing mail queue: copies already sent/failed 90   (and data/mail.log is cut at 5 MB)
 //   RETENTION_ROULETTE_DAYS single spins of the roulette                   30   (the chips stay)
+//   RETENTION_MATCHES_DAYS matches by turns, after they ended              30   (challenges nobody answered: 14)
 require_once __DIR__ . '/helpers.php';
 
 function retentionDays(string $key): int {
-    static $defaults = ['VISITS' => 90, 'BOTS' => 30, 'IP' => 90, 'CHAT' => 365, 'DM' => 365, 'NOTIF' => 180, 'SHARE' => 30, 'ADMINLOG' => 365, 'SESSIONS' => 90, 'MAILQ' => 90, 'ROULETTE' => 30, 'DUNGEON' => 7, 'EXAMS' => 365];
+    static $defaults = ['VISITS' => 90, 'BOTS' => 30, 'IP' => 90, 'CHAT' => 365, 'DM' => 365, 'NOTIF' => 180, 'SHARE' => 30, 'ADMINLOG' => 365, 'SESSIONS' => 90, 'MAILQ' => 90, 'ROULETTE' => 30, 'DUNGEON' => 7, 'EXAMS' => 365, 'MATCHES' => 30];
     $n = (int)envValue('RETENTION_' . $key . '_DAYS', (string)$defaults[$key]);
     return $n >= 1 ? $n : $defaults[$key];
 }
@@ -53,6 +54,8 @@ function runRetention(PDO $db): array {
     $run('news_ideas', 'DELETE FROM news_ideas WHERE created_at < :t', [':t' => $day(retentionDays('CHAT'))]);
     $run('dm', 'DELETE FROM dm_messages WHERE created_at < :d', [':d' => $date(retentionDays('DM'))]);
     $run('notifications', 'DELETE FROM notifications WHERE created_at < :t', [':t' => $day(retentionDays('NOTIF'))]);
+    $run('app_devices', 'DELETE FROM app_devices WHERE last_seen < :t', [':t' => $day(retentionDays('SESSIONS'))]);
+    $run('turn_matches', "DELETE FROM turn_matches WHERE (status = 'ended' AND moved_at < :t) OR (status = 'wait' AND created_at < :w)", [':t' => $day(retentionDays('MATCHES')), ':w' => $day(14)]);
     $run('exam_sims', 'DELETE FROM exam_sims WHERE started_at < :t', [':t' => $day(retentionDays('EXAMS'))]);
     $run('share_links', 'DELETE FROM share_links WHERE expires_at < :t', [':t' => $day(retentionDays('SHARE'))]);
     // a row still pointing at attachments keeps them (their files are cleaned with the message they belong to)

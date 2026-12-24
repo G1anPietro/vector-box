@@ -12,6 +12,7 @@ require_once __DIR__ . '/../public/api/appunti_ai.php';
 require_once __DIR__ . '/../public/api/notifiche_lib.php';
 require_once __DIR__ . '/../public/api/appunti_demo.php';
 require_once __DIR__ . '/../public/api/stato_lib.php';
+require_once __DIR__ . '/../public/api/partite_lib.php';
 
 $now = time();
 foreach ($argv as $arg) {
@@ -42,10 +43,12 @@ $bells = $safe('bells', fn() => bellsRun($bellsDb, $now));
 $turnsSent = $safe('turns', fn() => turnsRun($bellsDb, $now));
 $digests = $safe('digests', fn() => digestRun($bellsDb, $now));
 $reviews = $safe('review reminders', fn() => reviewRemindRun($bellsDb, $now));
+$matches = $safe('matches by turns', fn() => matchesRun($bellsDb, $now));
 $safe('status measure', fn() => statoMeasure($bellsDb, time()));   // the public status page (bin/mail-worker.php does it too)
 if ($reviews) echo date('Y-m-d H:i:s') . " review reminders: $reviews\n";
 if ($digests) echo date('Y-m-d H:i:s') . " weekly digests: $digests\n";
 if ($turnsSent) echo date('Y-m-d H:i:s') . " turn reminders: $turnsSent\n";
+if ($matches) echo date('Y-m-d H:i:s') . " matches by turns: $matches\n";
 if ($bells) echo date('Y-m-d H:i:s') . " next-lesson pushes: $bells\n";
 if (in_array('--bells-only', $argv, true)) exit(0);
 

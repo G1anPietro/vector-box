@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 94;
+const DB_SCHEMA_VERSION = 95;
 
 /**
  * Session bootstrap.
@@ -725,6 +725,66 @@ function migrateV91(PDO $db): void {
     )");
     $db->exec("CREATE INDEX IF NOT EXISTS idx_dungeon_runs_board ON dungeon_runs(day, status)");
     $db->exec("CREATE INDEX IF NOT EXISTS idx_dungeon_runs_pending ON dungeon_runs(checked_at) WHERE status = 'pending'");
+}
+
+/** v95: the phones with the Android app that asked for notifications (api/app_notifiche.php; only the hash of their key);
+ *  matches between two accounts played a turn at a time (api/partite_lib.php); flashcards of the class notes (api/flashcard.php). */
+function migrateV95(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS app_devices (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        token_hash TEXT NOT NULL UNIQUE,
+        created_at INTEGER NOT NULL,
+        last_seen INTEGER NOT NULL
+    )");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_app_devices_user ON app_devices(user_id)');
+    $db->exec("CREATE TABLE IF NOT EXISTS turn_matches (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        kind TEXT NOT NULL,                         -- TAVOLO_KINDS
+        a_id INTEGER NOT NULL,                      -- who made the challenge
+        b_id INTEGER,                               -- who got it; NULL = an open link, the first one who takes it
+        code TEXT UNIQUE,                           -- the link, while it waits
+        status TEXT NOT NULL DEFAULT 'wait',        -- wait, play, ended
+        state TEXT,                                 -- the game of tavolo_lib.php; its seats are account ids
+        turn_id INTEGER,                            -- who has to move
+        version INTEGER NOT NULL DEFAULT 1,
+        warned INTEGER NOT NULL DEFAULT 0,          -- the 'one day left' notification has gone out for this turn
+        seen_a INTEGER NOT NULL DEFAULT 0,          -- when each one last had the board open
+        seen_b INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        moved_at INTEGER NOT NULL
+    )");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_turn_matches_a ON turn_matches(a_id, status)');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_turn_matches_b ON turn_matches(b_id, status)');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_turn_matches_moved ON turn_matches(status, moved_at)');
+    $db->exec("CREATE TABLE IF NOT EXISTS flash_decks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        class_id INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,                   -- who made it: the only one who can change it
+        subject_id INTEGER,
+        title TEXT NOT NULL,
+        shared INTEGER NOT NULL DEFAULT 0,          -- 1 = the class can study it too
+        exam_date TEXT,                             -- a card comes back at least once more before this day
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+    )");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_flash_decks_class ON flash_decks(class_id, user_id)');
+    $db->exec("CREATE TABLE IF NOT EXISTS flash_cards (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        deck_id INTEGER NOT NULL,
+        front TEXT NOT NULL,
+        back TEXT NOT NULL
+    )");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_flash_cards_deck ON flash_cards(deck_id)');
+    // where each person is with each card: no row = never seen
+    $db->exec("CREATE TABLE IF NOT EXISTS flash_progress (
+        user_id INTEGER NOT NULL,
+        card_id INTEGER NOT NULL,
+        box INTEGER NOT NULL,
+        due_date TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (user_id, card_id)
+    ) WITHOUT ROWID");
 }
 
 /** v94: the achievements an account has earned (list and rules: api/profilo_lib.php). Written once, with the date. */
@@ -1958,6 +2018,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 94) {
             migrateV94($db);
+        }
+        if ($current < 95) {
+            migrateV95($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

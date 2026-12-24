@@ -199,6 +199,13 @@ function requireLoginOrDemoGuest(): void {
     jsonResponse(['success' => false, 'error' => 'UNAUTHENTICATED: Login required'], 401);
 }
 
+/** True when either user blocked the other. */
+function dmBlocked(PDO $db, int $a, int $b): bool {
+    $st = $db->prepare('SELECT 1 FROM dm_blocks WHERE (blocker_id = :a AND blocked_id = :b) OR (blocker_id = :b AND blocked_id = :a)');
+    $st->execute([':a' => $a, ':b' => $b]);
+    return (bool)$st->fetchColumn();
+}
+
 function readJsonBody(): array {
     $data = json_decode(file_get_contents('php://input'), true);
     return is_array($data) ? $data : [];

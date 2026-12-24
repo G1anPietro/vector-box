@@ -7,7 +7,7 @@
 // GET  ?action=conversations              -> my conversations (last message, unread count)
 // GET  ?action=thread&with=ID[&before=ID] -> messages with one user (newest 50), marks them read
 // GET  ?action=since&after=ID[&with=ID]   -> my messages newer than ID (live polling); of the open conversation also the last of mine that was read and the ones deleted lately
-// GET  ?action=unread                   -> how many messages wait for me (the number in the bar, js/scrivania.js)
+// GET  ?action=unread                   -> how many messages, and matches by turns, wait for me (the numbers in the bar, js/scrivania.js)
 // GET  ?action=users&q=TEXT               -> registered users whose name starts with TEXT
 // GET  ?action=blocks                     -> users I blocked
 // GET  ?action=my_key                     -> my encryption key, with the private half wrapped by my recovery phrase
@@ -31,13 +31,6 @@ function dmUser(PDO $db, int $id): ?array {
     $st = $db->prepare('SELECT id, username FROM accounts WHERE id = :id');
     $st->execute([':id' => $id]);
     return $st->fetch() ?: null;
-}
-
-/** True when either user blocked the other. */
-function dmBlocked(PDO $db, int $a, int $b): bool {
-    $st = $db->prepare('SELECT 1 FROM dm_blocks WHERE (blocker_id = :a AND blocked_id = :b) OR (blocker_id = :b AND blocked_id = :a)');
-    $st->execute([':a' => $a, ':b' => $b]);
-    return (bool)$st->fetchColumn();
 }
 
 function dmFormat(array $m, int $me): array {
@@ -75,7 +68,10 @@ try {
         if ($action === 'unread') {
             $st = $db->prepare('SELECT COUNT(*) FROM dm_messages WHERE recipient_id = :me AND read_at IS NULL AND deleted_at IS NULL');
             $st->execute([':me' => $me]);
-            jsonResponse(['success' => true, 'unread' => (int)$st->fetchColumn()]);
+            $unread = (int)$st->fetchColumn();
+            $st = $db->prepare("SELECT COUNT(*) FROM turn_matches WHERE (status = 'play' AND turn_id = :me) OR (status = 'wait' AND b_id = :me)");
+            $st->execute([':me' => $me]);
+            jsonResponse(['success' => true, 'unread' => $unread, 'turns' => (int)$st->fetchColumn()]);
         }
 
         if ($action === 'conversations') {

@@ -103,6 +103,11 @@ function accountExport(PDO $db, int $userId): array {
         'dialect_reports' => $all('SELECT w.dialect, w.term FROM dialect_reports r JOIN dialect_words w ON w.id = r.word_id WHERE r.user_id = :i', $u),
         'emails_sent_to_you' => $all('SELECT to_email, subject, status, created_at, sent_at FROM mail_queue WHERE account_id = :i', $u),   // not the text: it can hold a working password link
         'hunter_lists' => array_map(fn($l) => json_decode((string)@file_get_contents(hunterListFile($l, $userId, false)), true) ?: [], ['saved' => 'saved', 'hidden' => 'hidden']),
+        'matches_by_turns' => $all("SELECT m.kind, m.status, a.username AS challenger, b.username AS opponent, CASE WHEN m.status = 'ended' THEN json_extract(m.state, '$.result') END AS result, m.created_at, m.moved_at
+                                    FROM turn_matches m LEFT JOIN accounts a ON a.id = m.a_id LEFT JOIN accounts b ON b.id = m.b_id WHERE m.a_id = :i OR m.b_id = :i", $u),
+        'flashcards' => $all('SELECT d.title, d.shared, d.exam_date, c.front, c.back FROM flash_decks d JOIN flash_cards c ON c.deck_id = d.id WHERE d.user_id = :i ORDER BY d.id, c.id', $u),
+        'flashcards_studied' => $all('SELECT c.front, p.box, p.due_date FROM flash_progress p JOIN flash_cards c ON c.id = p.card_id WHERE p.user_id = :i', $u),
+        'app_devices' => $all('SELECT created_at, last_seen FROM app_devices WHERE user_id = :i', $u),
         'signed_in_devices' => $all('SELECT label, country, created_at, last_seen FROM account_sessions WHERE user_id = :i', $u),
         'donations' => $all('SELECT amount_cents, currency, donated_at, display_name, is_public FROM donors WHERE account_id = :i', $u),
     ];
@@ -131,11 +136,15 @@ function accountErase(PDO $db, int $userId, bool $deleteMaterials): array {
         $run("UPDATE poker_tables SET creator_username = 'deleted' WHERE creator_username = :n", [':n' => $username]);
         $run("UPDATE books SET uploaded_by = 'deleted' WHERE uploaded_by = :n", [':n' => $username]);
         foreach (['dm_keys', 'chat_poll_votes', 'chat_reactions', 'reading_progress', 'bookmarks', 'book_highlights', 'book_tags', 'reading_log', 'personal_records', 'read_progress', 'notifications', 'push_subscriptions', 'review_cards', 'custom_quizzes',
-                  'quiz_answers', 'quiz_seen', 'score_events', 'game_scores', 'class_log', 'share_links', 'class_members', 'room_months', 'achievements', 'roulette_accounts', 'roulette_spins', 'dungeon_runs', 'exam_sims'] as $t) {
+                  'quiz_answers', 'quiz_seen', 'score_events', 'game_scores', 'class_log', 'share_links', 'class_members', 'room_months', 'achievements', 'roulette_accounts', 'roulette_spins', 'dungeon_runs', 'exam_sims', 'app_devices', 'flash_progress'] as $t) {
             $run("DELETE FROM $t WHERE user_id = :i", $u);
         }
         $run('UPDATE spia_devices SET user_id = NULL WHERE user_id = :i', $u);   // a match that ends later must not count for a deleted account
         $run('DELETE FROM account_sessions WHERE user_id = :i', $u);
+        $run('DELETE FROM turn_matches WHERE a_id = :i OR b_id = :i', $u);
+        $run('DELETE FROM flash_progress WHERE card_id IN (SELECT c.id FROM flash_cards c JOIN flash_decks d ON d.id = c.deck_id WHERE d.user_id = :i)', $u);
+        $run('DELETE FROM flash_cards WHERE deck_id IN (SELECT id FROM flash_decks WHERE user_id = :i)', $u);
+        $run('DELETE FROM flash_decks WHERE user_id = :i', $u);
         $run('DELETE FROM passkeys WHERE user_id = :i', $u);
         $ds = $db->prepare('SELECT audio_file FROM dialect_words WHERE author_id = :i AND audio_file IS NOT NULL'); $ds->execute($u);
         foreach ($ds->fetchAll(PDO::FETCH_COLUMN) as $a) $files[] = dirname(__DIR__, 2) . '/data/dialect_audio/' . basename((string)$a);
