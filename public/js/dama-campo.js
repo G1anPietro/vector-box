@@ -63,6 +63,7 @@
             } else u.path = [];
             on.redraw();
         };
+        if (u.tab === undefined && moves.length) u.tab = o.flip ? 63 - moves[0].path[0] : moves[0].path[0];   // Tab lands on a piece that can move, not on the first square
         const cells = [];
         for (let i = 0; i < 64; i++) {
             const c = o.flip ? 63 - i : i, p = b[c];

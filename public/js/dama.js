@@ -17,7 +17,7 @@
         w_kings: 'A parità di pezzi devi prendere più dame.', w_first: 'Devi mangiare dove la dama avversaria si incontra per prima.',
     });
     VBI18N.add('en', {
-        sq: 'square {n}: {v}', sq_goal: 'square {n}: {v}, you can go here', empty: 'empty', p_w: 'white man', p_W: 'white king', p_b: 'black man', p_B: 'black king',
+        board: 'Draughts board', sq: 'square {n}: {v}', sq_goal: 'square {n}: {v}, you can go here', empty: 'empty', p_w: 'white man', p_W: 'white king', p_b: 'black man', p_B: 'black king',
         score_two: 'White {w} · draws {d} · Black {l}', score_cpu: 'You {w} · draws {d} · CPU {l}',
         m_white: 'White to move', m_black: 'Black to move', m_you: 'Your turn', m_must: 'Your turn: you must capture', m_think: 'Thinking…',
         m_wwhite: 'White wins!', m_wblack: 'Black wins!', m_won: 'You won!', m_lost: 'The computer won.',

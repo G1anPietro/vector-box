@@ -52,11 +52,11 @@
         friend: 'Gioca con un amico, un telefono a testa', back: '← Giochi', h1: 'Tris', new: 'Nuova', opponent: 'Avversario', easy: 'PC facile', medium: 'PC medio', hard: 'PC imbattibile', two: 'Due giocatori', score: 'Punteggio',
         grid: 'Griglia del tris', help: 'Tre in fila (orizzontale, verticale o diagonale) vincono. Contro il computer, dopo ogni partita ci si scambia chi comincia. Il livello imbattibile al massimo pareggia.',
         cell: 'casella {n}: {v}', cell_empty: 'casella {n}: vuota', score_two: 'X {w} · pari {d} · O {l}', score_cpu: 'Tu {w} · pari {d} · PC {l}',
-        m_turn: 'Tocca a {p}', m_you: 'Tocca a te', m_think: 'Penso…', m_draw: 'Pari.', m_win: 'Vince {p}!', m_won: 'Hai vinto!', m_lost: 'Ha vinto il computer.',
+        m_turn: 'Tocca a {p}', m_you: 'Tocca a te ({p})', m_think: 'Penso…', m_draw: 'Pari.', m_win: 'Vince {p}!', m_won: 'Hai vinto!', m_lost: 'Ha vinto il computer.',
     });
     VBI18N.add('en', {
         cell: 'cell {n}: {v}', cell_empty: 'cell {n}: empty', score_two: 'X {w} · draws {d} · O {l}', score_cpu: 'You {w} · draws {d} · CPU {l}',
-        m_turn: '{p} to move', m_you: 'Your turn', m_think: 'Thinking…', m_draw: 'Draw.', m_win: '{p} wins!', m_won: 'You won!', m_lost: 'The computer won.',
+        m_turn: '{p} to move', m_you: 'Your turn ({p})', m_think: 'Thinking…', m_draw: 'Draw.', m_win: '{p} wins!', m_won: 'You won!', m_lost: 'The computer won.',
     });
 
     document.addEventListener('DOMContentLoaded', () => {

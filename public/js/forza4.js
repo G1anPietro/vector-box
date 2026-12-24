@@ -87,11 +87,11 @@
         friend: 'Gioca con un amico, un telefono a testa', back: '← Giochi', h1: 'Forza 4', new: 'Nuova', opponent: 'Avversario', easy: 'PC facile', medium: 'PC medio', hard: 'PC difficile', two: 'Due giocatori', score: 'Punteggio',
         board: 'Campo di Forza 4', help: 'Tocca una colonna: il disco cade in fondo. Quattro dischi in fila (in orizzontale, verticale o in diagonale) vincono. Contro il computer, dopo ogni partita ci si scambia chi comincia.',
         red: 'rossa', yellow: 'gialla', empty: 'vuota', slot: 'colonna {c}, riga {r}: {v}', score_two: 'Rosso {w} · pari {d} · Giallo {l}', score_cpu: 'Tu {w} · pari {d} · PC {l}',
-        m_red: 'Tocca al rosso', m_yellow: 'Tocca al giallo', m_you: 'Tocca a te', m_think: 'Penso…', m_draw: 'Pari: il campo è pieno.', m_wred: 'Vince il rosso!', m_wyellow: 'Vince il giallo!', m_won: 'Hai vinto!', m_lost: 'Ha vinto il computer.',
+        m_red: 'Tocca al rosso', m_yellow: 'Tocca al giallo', m_you1: 'Tocca a te (rosso)', m_you2: 'Tocca a te (giallo)', m_think: 'Penso…', m_draw: 'Pari: il campo è pieno.', m_wred: 'Vince il rosso!', m_wyellow: 'Vince il giallo!', m_won: 'Hai vinto!', m_lost: 'Ha vinto il computer.',
     });
     VBI18N.add('en', {
         red: 'red', yellow: 'yellow', empty: 'empty', slot: 'column {c}, row {r}: {v}', score_two: 'Red {w} · draws {d} · Yellow {l}', score_cpu: 'You {w} · draws {d} · CPU {l}',
-        m_red: 'Red to move', m_yellow: 'Yellow to move', m_you: 'Your turn', m_think: 'Thinking…', m_draw: 'Draw: the board is full.', m_wred: 'Red wins!', m_wyellow: 'Yellow wins!', m_won: 'You won!', m_lost: 'The computer won.',
+        m_red: 'Red to move', m_yellow: 'Yellow to move', m_you1: 'Your turn (red)', m_you2: 'Your turn (yellow)', m_think: 'Thinking…', m_draw: 'Draw: the board is full.', m_wred: 'Red wins!', m_wyellow: 'Yellow wins!', m_won: 'You won!', m_lost: 'The computer won.',
     });
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -120,7 +120,7 @@
         const msg = (k) => { last = k; $('f4-msg').textContent = VBLang.t(k); };
         function say() {
             const w = winner(b);
-            if (!w) { msg(mode === 'two' ? (turn === 1 ? 'm_red' : 'm_yellow') : (turn === human ? 'm_you' : 'm_think')); return; }
+            if (!w) { msg(mode === 'two' ? (turn === 1 ? 'm_red' : 'm_yellow') : (turn === human ? (human === 1 ? 'm_you1' : 'm_you2') : 'm_think')); return; }
             over = true;
             const k = mode === 'two' ? 'two' : 'cpu', s = score[k] = score[k] || { w: 0, d: 0, l: 0 };
             if (w === 'draw') { s.d++; msg('m_draw'); VBFx.play('bad'); }
