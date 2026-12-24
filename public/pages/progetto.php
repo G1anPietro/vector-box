@@ -3,6 +3,10 @@
 // the home server, real problems and how they were solved. Public: no addresses, ports or private details.
 require_once __DIR__ . '/../includes/head.php';
 require_once __DIR__ . '/../includes/scrivania.php';
+// how many games there are, from the same list as pages/giochi.php (the score keeper and the draw are not games)
+$giochi = array_filter(require __DIR__ . '/../includes/giochi-elenco.php', fn($g) => !in_array($g['href'], ['segnapunti.html', 'sorteggio.html'], true));
+$soli = count(array_filter($giochi, fn($g) => $g['group'] === 'solo'));
+$amici = count($giochi) - $soli;
 ?>
 <!DOCTYPE html>
 <html lang="it">
@@ -35,7 +39,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         <p>vector-box si apre con un menu: da lì si va ai giochi, agli appunti di classe, a una copia di Wikipedia, al proprio account,
         alle novità e a questa pagina. Una delle sezioni è un piccolo sistema operativo, con le sue app, finestre da
         trascinare e un terminale con i suoi comandi. Dentro ci sono una chat con stanze e messaggi
-        privati, una biblioteca di libri da leggere online per gli amici, gli appunti condivisi di una classe di scuola e 59 giochi: 30 da fare con gli amici, ognuno con il suo telefono (Chi è la spia?, Lupus, Cucù, il poker, la gara su Wikipedia…), e 24 da soli,
+        privati, una biblioteca di libri da leggere online per gli amici, gli appunti condivisi di una classe di scuola e <?= $soli + $amici ?> giochi: <?= $amici ?> da fare con gli amici, ognuno con il suo telefono (Chi è la spia?, Lupus, Cucù, il poker, la gara su Wikipedia…), e <?= $soli ?> da soli,
         dal Solitario al Campo minato. Lo usa ogni giorno un gruppo di amici.</p>
 
         <h2 id="come">Come funziona</h2>
@@ -65,7 +69,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
             sbirciare dal codice della pagina. Tutte le mosse avvengono dentro una transazione del database, per evitare che due
             telefoni che votano insieme si "pestino i piedi".</li>
             <li><strong>Cinque lingue</strong> nei giochi da festa (italiano, inglese, spagnolo, francese, tedesco).</li>
-            <li><strong>Cinquantanove giochi:</strong> 30 da fare insieme, dai giochi da festa (Chi è la spia?, Lupus, Cucù, Non ho mai…) al poker Texas Hold'em
+            <li><strong><?= $soli + $amici ?> giochi:</strong> <?= $amici ?> da fare insieme, dai giochi da festa (Chi è la spia?, Lupus, Cucù, Non ho mai…) al poker Texas Hold'em
             con la vera classifica delle mani (le cinque carte migliori su sette, piatti divisi), e 29 da soli: Solitario, Campo
             minato, 2048, Sudoku, Memory, Tris (con un computer imbattibile), Snake, Tetris, Parola, il Gioco della vita di Conway, la Difesa del server (un tower defense),
             Il Dungeon del Server (un roguelike) e altri. I giochi piccoli hanno uno stile comune, con l'arancione come colore principale. Quasi tutti i giochi da soli sono pagine che non hanno bisogno del server; le regole dei più recenti sono provate dai test senza aprire un browser.</li>
@@ -170,7 +174,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
             <div><b>640+</b><span>modifiche registrate (commit)</span></div>
             <div><b>1.300</b><span>test automatici</span></div>
             <div><b>77</b><span>versioni della struttura del database</span></div>
-            <div><b>47</b><span>giochi</span></div>
+            <div><b><?= $soli + $amici ?></b><span>giochi</span></div>
             <div><b>5</b><span>lingue nei giochi da festa</span></div>
         </div>
 
