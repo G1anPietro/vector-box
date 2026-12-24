@@ -95,7 +95,7 @@ window.TavoloGame = (() => {
         const title = res.winner !== null ? t('tv_winner', { p: name(res.winner) }) : t(res.reason === 'host_ended' ? 'tv_over' : 'tv_draw');
         return h('section', { class: 'panel result tv-result' },
             h('div', { class: 'stamp result-stamp' }, title),
-            h('div', { class: 'muted' }, t('tv_reason_' + res.reason)),
+            h('div', { class: 'muted' }, t('tv_reason_' + res.reason, { p: res.winner === null ? '' : name(1 - res.winner) })),
             seatsLine(), board(true));
     }
 

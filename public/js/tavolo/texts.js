@@ -72,12 +72,12 @@
         "tv_reason_line": "Una fila completa.",
         "tv_reason_full": "Il campo è pieno.",
         "tv_reason_pairs": "Tutte le coppie sono state trovate.",
-        "tv_reason_pieces": "L’altro non ha più pezzi.",
-        "tv_reason_blocked": "L’altro non può più muovere.",
+        "tv_reason_pieces": "{p} non ha più pezzi.",
+        "tv_reason_blocked": "{p} non può più muovere.",
         "tv_reason_repeat": "La stessa posizione per la terza volta.",
         "tv_reason_quiet": "40 mosse a testa senza prese e senza muovere pedine.",
-        "tv_reason_resign": "L’altro ha abbandonato.",
-        "tv_reason_left": "L’altro è uscito dalla stanza.",
+        "tv_reason_resign": "{p} ha abbandonato.",
+        "tv_reason_left": "{p} è uscito dalla stanza.",
         "tv_reason_host_ended": "La partita è stata chiusa prima della fine."
     });
     Object.assign(S.en, {
@@ -148,12 +148,12 @@
         "tv_reason_line": "A complete line.",
         "tv_reason_full": "The board is full.",
         "tv_reason_pairs": "All the pairs have been found.",
-        "tv_reason_pieces": "The other player has no pieces left.",
-        "tv_reason_blocked": "The other player cannot move.",
+        "tv_reason_pieces": "{p} has no pieces left.",
+        "tv_reason_blocked": "{p} cannot move.",
         "tv_reason_repeat": "The same position for the third time.",
         "tv_reason_quiet": "40 moves each with no capture and no man moved.",
-        "tv_reason_resign": "The other player resigned.",
-        "tv_reason_left": "The other player left the room.",
+        "tv_reason_resign": "{p} resigned.",
+        "tv_reason_left": "{p} left the room.",
         "tv_reason_host_ended": "The game was closed before the end."
     });
     Object.assign(S.es, {
@@ -224,12 +224,12 @@
         "tv_reason_line": "Una línea completa.",
         "tv_reason_full": "El tablero está lleno.",
         "tv_reason_pairs": "Se han encontrado todas las parejas.",
-        "tv_reason_pieces": "El otro no tiene más piezas.",
-        "tv_reason_blocked": "El otro no puede mover.",
+        "tv_reason_pieces": "{p} no tiene más piezas.",
+        "tv_reason_blocked": "{p} no puede mover.",
         "tv_reason_repeat": "La misma posición por tercera vez.",
         "tv_reason_quiet": "40 jugadas cada uno sin comer y sin mover peones.",
-        "tv_reason_resign": "El otro ha abandonado.",
-        "tv_reason_left": "El otro ha salido de la sala.",
+        "tv_reason_resign": "{p} ha abandonado.",
+        "tv_reason_left": "{p} ha salido de la sala.",
         "tv_reason_host_ended": "La partida se cerró antes del final."
     });
     Object.assign(S.fr, {
@@ -300,12 +300,12 @@
         "tv_reason_line": "Une ligne complète.",
         "tv_reason_full": "La grille est pleine.",
         "tv_reason_pairs": "Toutes les paires sont trouvées.",
-        "tv_reason_pieces": "L’autre n’a plus de pièces.",
-        "tv_reason_blocked": "L’autre ne peut plus jouer.",
+        "tv_reason_pieces": "{p} n’a plus de pièces.",
+        "tv_reason_blocked": "{p} ne peut plus jouer.",
         "tv_reason_repeat": "La même position pour la troisième fois.",
         "tv_reason_quiet": "40 coups chacun sans prise et sans avancer de pion.",
-        "tv_reason_resign": "L’autre a abandonné.",
-        "tv_reason_left": "L’autre a quitté la salle.",
+        "tv_reason_resign": "{p} a abandonné.",
+        "tv_reason_left": "{p} a quitté la salle.",
         "tv_reason_host_ended": "La partie a été fermée avant la fin."
     });
     Object.assign(S.de, {
@@ -376,12 +376,12 @@
         "tv_reason_line": "Eine volle Reihe.",
         "tv_reason_full": "Das Feld ist voll.",
         "tv_reason_pairs": "Alle Paare sind gefunden.",
-        "tv_reason_pieces": "Der andere hat keine Steine mehr.",
-        "tv_reason_blocked": "Der andere kann nicht mehr ziehen.",
+        "tv_reason_pieces": "{p} hat keine Steine mehr.",
+        "tv_reason_blocked": "{p} kann nicht mehr ziehen.",
         "tv_reason_repeat": "Dieselbe Stellung zum dritten Mal.",
         "tv_reason_quiet": "40 Züge je Spieler ohne Schlagen und ohne Zug eines Steins.",
-        "tv_reason_resign": "Der andere hat aufgegeben.",
-        "tv_reason_left": "Der andere hat den Raum verlassen.",
+        "tv_reason_resign": "{p} hat aufgegeben.",
+        "tv_reason_left": "{p} hat den Raum verlassen.",
         "tv_reason_host_ended": "Die Partie wurde vorzeitig beendet."
     });
 })();
