@@ -839,7 +839,7 @@
         if ((r.ok || [400, 409, 413, 422].includes(r.status)) && store.get(SEND_KEY) === text) store.del(SEND_KEY);
         return r;
     }
-    const STATUS_TEXT = { playing: 'daily_playing', pending: 'daily_pending', ok: 'daily_ok', bad: 'daily_bad', old: 'daily_old' };
+    const STATUS_TEXT = { playing: 'daily_playing', pending: 'daily_pending', ok: 'daily_ok', bad: 'daily_bad', old: 'daily_old', left: 'daily_left' };
     const meText = (me) => tl(STATUS_TEXT[me.status], { rank: me.rank });
     const sentText = (r) => (r.ok ? meText(r.d.me) : tl([400, 409, 413, 422].includes(r.status) ? 'daily_refused' : 'daily_kept'));
     async function dailyModal(day) {
@@ -857,6 +857,7 @@
             e.currentTarget.disabled = true;
             const st = await ask('', { action: 'start' });
             if (!here()) return;
+            if (st.d.code === 'play_first') { dailyModal(); return; }                      // started meanwhile on another device
             if (!st.ok) { e.target.disabled = false; wait.hidden = false; wait.textContent = tl('daily_offline'); return; }
             closeModal(); startDaily(st.d);
         }, body, cls);
@@ -866,8 +867,11 @@
         if (!inside) {
             const a = el('a', tl('daily_login'), 'dg-login', body); a.href = '/pages/login.php';
             el('p', tl('daily_guest'), '', body); btn(tl('daily_local'), local, body, 'dg-choice');
-        } else if (isToday) go(me ? 'daily_practice' : 'daily_go', me ? 'dg-choice' : 'dg-big');
-        if (me && me.status !== 'playing') btn(tl('replay_mine'), () => openReplay(me.id, body), body, 'dg-choice');
+        } else if (isToday && !(me && me.status === 'playing')) go(me ? 'daily_practice' : 'daily_go', me ? 'dg-choice' : 'dg-big');
+        else if (isToday && !store.get(SEND_KEY)) btn(tl('daily_giveup'), async () => { // a run kept here, still to be sent, is not lost
+            if (confirm(tl('daily_giveup_ask'))) { await ask('', { action: 'giveup' }); if (here()) dailyModal(); }
+        }, body, 'dg-choice');
+        if (me && !['playing', 'left'].includes(me.status)) btn(tl('replay_mine'), () => openReplay(me.id, body), body, 'dg-choice');
 
         el('h2', tl('daily_board', { day: r.d.day.split('-').reverse().join('/') }), '', body);
         const tabs = el('div', '', 'dg-row', body);

@@ -23,8 +23,8 @@ function dungeonSeed(PDO $db, string $day): ?int {
     return $s === false ? null : (int)$s;
 }
 
-/** Starts the attempt of the day. 'ranked' is false when this account has already started one today: it can only practise. */
-function dungeonStart(PDO $db, int $userId): array {
+/** Starts the attempt of the day. 'ranked' is false when this account has already finished it: it can only practise. Null while the attempt is open: no practice on the same dungeon first. */
+function dungeonStart(PDO $db, int $userId): ?array {
     $day = dungeonDay();
     $db->exec('BEGIN IMMEDIATE');
     try {
@@ -38,7 +38,15 @@ function dungeonStart(PDO $db, int $userId): array {
         $db->exec('ROLLBACK');
         throw $e;
     }
+    if (!$ranked && dungeonRunOf($db, $userId, $day)['status'] === 'playing') return null;
     return ['day' => $day, 'seed' => $seed, 'ranked' => $ranked];
+}
+
+/** Closes the open attempt of today without a result (the device that had it lost it). False = there is none. */
+function dungeonGiveUp(PDO $db, int $userId): bool {
+    $st = $db->prepare("UPDATE dungeon_runs SET status = 'left', quit = 1, sent_at = :t WHERE user_id = :u AND day = :d AND status = 'playing'");
+    $st->execute([':t' => time(), ':u' => $userId, ':d' => dungeonDay()]);
+    return $st->rowCount() === 1;
 }
 
 /** The run of an account on a day, with its place in the leaderboard when it was checked. */

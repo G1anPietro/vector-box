@@ -128,7 +128,7 @@ before(async () => {
 });
 after(() => site && site.stop());
 
-test('start: login and CSRF; the seed is given only to who starts; the second start is only practice', async () => {
+test('start: login and CSRF; the seed is given only to who starts, and once until the attempt is over', async () => {
     assert.equal((await guest.post(API, { action: 'start' })).status, 401);
     assert.equal((await ada.post(API, { action: 'start' }, { csrf: false })).status, 403);
     assert.equal(site.db('SELECT COUNT(*) AS n FROM dungeon_runs')[0].n, 0);
@@ -136,7 +136,9 @@ test('start: login and CSRF; the seed is given only to who starts; the second st
     assert.deepEqual([a.success, a.ranked, a.day], [true, true, romeDay()]);
     ({ day, seed } = a);
     assert.ok(Number.isInteger(seed) && seed >= 0 && seed <= 0xFFFFFFFF);
-    assert.deepEqual((await ada.post(API, { action: 'start' })).json, { ...a, ranked: false });
+    const second = await ada.post(API, { action: 'start' });       // another device: no practice on the dungeon of an attempt that is still open
+    assert.deepEqual([second.status, second.json.code], [403, 'play_first']);
+    assert.ok(!second.text.includes(String(seed)));
     assert.equal((await bea.post(API, { action: 'start' })).json.seed, seed, 'the same dungeon for everybody');
     const g = (await guest.get(API)).json;
     site.db('UPDATE dungeon_days SET seed = ?', [seed = SEED]);      // from here on always the same dungeon
@@ -170,6 +172,7 @@ test('a real run is played again and accepted, once; a second result is refused'
     assert.deepEqual({ ...r.json.me, id: 0 }, { id: 0, status: 'ok', ...run.result, rank: 1 });
     const again = await finish(ada, botRun(seed, { max: 400 }));
     assert.deepEqual([again.status, again.json.code], [409, 'already_sent']);
+    assert.deepEqual((await ada.post(API, { action: 'start' })).json, { success: true, day, seed, ranked: false }, 'after the attempt: practice');
     const d = (await guest.get(API)).json;
     assert.deepEqual(d.top, [{ id: r.json.me.id, name: 'dg_ada', ...run.result }]);
     assert.deepEqual((await carl.post(API, { action: 'finish', day, seed, rules: RP.RULES, ...run })).json.code, 'not_started', 'who has not started sends nothing');
@@ -233,6 +236,23 @@ test('without Node, or with other rules, a run waits or is marked; it is checked
     replayable(id);
     assert.equal((await finish(carl, run, { rules: RP.RULES + 1 })).json.me.status, 'old');
     assert.equal(fs.readFileSync(env, 'utf8'), text);
+});
+
+test('an attempt that was lost can be given up: it is over for good, it is on no list, and one can practise', async () => {
+    const dan = new Client(site); await dan.register('dg_dan');
+    const giveUp = (c, opts) => c.post(API, { action: 'giveup' }, opts);
+    assert.equal((await giveUp(guest)).status, 401);
+    assert.equal((await giveUp(dan, { csrf: false })).status, 403);
+    assert.deepEqual([(await giveUp(dan)).status, (await giveUp(dan)).json.code], [409, 'not_started']);
+    await dan.post(API, { action: 'start' });
+    const r = await giveUp(dan);
+    assert.deepEqual([r.status, r.json.me.status, r.json.me.rank], [200, 'left', undefined]);
+    assert.equal((await giveUp(dan)).status, 409);
+    assert.equal((await dan.post(API, { action: 'start' })).json.ranked, false);
+    assert.equal((await finish(dan, botRun(seed, { max: 60 }))).json.code, 'already_sent', 'the lost run turns up: too late');
+    assert.ok(!(await guest.get(API)).json.top.some((x) => x.name === 'dg_dan'));
+    assert.equal((await giveUp(ada)).status, 409, 'a run that was sent stays');
+    assert.equal((await ada.get(API)).json.me.status, 'ok');
 });
 
 test('two results at the same time: one is taken', async () => {
@@ -329,6 +349,24 @@ test('the page: the attempt survives a reload, is sent and checked, can be watch
         await p.click('#dg-spec-pause');
         await p.locator('#dg-mtitle', { hasText: 'End of the replay' }).waitFor();
         assert.equal(await p.evaluate(() => localStorage.getItem('vb_rogue_watch')), null, 'a replay is not saved as a run of the bot');
+
+        // the attempt was started on a device that lost it: no practice before it is given up
+        const e = new Client(site); await e.register('dg_lost'); await e.post(API, { action: 'start' });
+        const ctx2 = await b.newContext({ viewport: { width: 360, height: 740 } });
+        await ctx2.addCookies([...e.cookies].map(([name, value]) => ({ name, value, url: site.base })));
+        const q = await ctx2.newPage();
+        q.on('pageerror', (x) => errors.push(x.message)); q.on('dialog', (d) => d.accept());
+        await q.goto(site.base + '/pages/dungeon.html?lang=en');
+        await q.click('#dg-daily');
+        const button = (text) => q.locator('#dg-mbody button', { hasText: text });
+        await button('Give up').waitFor();
+        assert.equal(await button('Practise').count(), 0);
+        await button('Give up').click();
+        await q.locator('#dg-mbody [role=status]', { hasText: 'gave up' }).waitFor();
+        assert.equal(await button('Watch my run').count(), 0);
+        await button('Practise').click();
+        await q.waitForFunction(() => window.RogueUI.state());
+        assert.equal(await q.evaluate(() => window.RogueUI.state().rec.ranked), false);
         assert.deepEqual(errors, []);
     } finally { await b.close(); }
 });

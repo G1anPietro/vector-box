@@ -2,9 +2,10 @@
 // public/api/dungeon.php — the Dungeon's Daily challenge (rules of the check: dungeon_lib.php; the game: js/dungeon.js, js/rogue/).
 //
 // GET  ?day=YYYY-MM-DD (today or yesterday, Europe/Rome; today when missing) -> {day, prev, logged_in, top:[{id, name, won, depth, kills, turns, ...}] (10), me}   public
-//      me = null or {id, status: playing|pending|ok|bad|old, won, depth, ..., rank}. The seed is NOT here: it is given only to who starts.
+//      me = null or {id, status: playing|pending|ok|bad|old|left, won, depth, ..., rank}. The seed is NOT here: it is given only to who starts.
 // GET  ?replay=ID   login; own run, or a run of the leaderboard once your own attempt of that day is over -> {seed, moves, quit, rules, day, name}
-// POST {action:'start'}   login + CSRF -> {day, seed, ranked}   ranked = this is the one attempt of the day that counts
+// POST {action:'start'}   login + CSRF -> {day, seed, ranked}   ranked = this is the one attempt of the day that counts; 403 play_first while it is open
+// POST {action:'giveup'}  login + CSRF -> {me}   closes the open attempt of today without a result
 // POST {action:'finish', day, seed, rules, moves, quit, result:{won, depth, kills, turns, bosses, lvl}}   login + CSRF -> {me}
 //      the result is only compared with what the moves really give
 require_once __DIR__ . '/dungeon_lib.php';
@@ -55,7 +56,15 @@ try {
     if ($why = accountRestriction($db, $uid)) jsonFail('restricted', $why, 403);
     if (!checkRateLimit('dungeon', 30, 3600, 'u' . $uid, true, true)) jsonFail('slow_down', 'Too many requests', 429);
 
-    if ($action === 'start') jsonResponse(['success' => true] + dungeonStart($db, $uid));
+    if ($action === 'start') {
+        $run = dungeonStart($db, $uid);
+        if (!$run) jsonFail('play_first', 'Finish or give up your attempt first', 403);
+        jsonResponse(['success' => true] + $run);
+    }
+    if ($action === 'giveup') {
+        if (!dungeonGiveUp($db, $uid)) jsonFail('not_started', 'No attempt of today is open', 409);
+        jsonResponse(['success' => true, 'me' => dungeonRunOf($db, $uid, $today)]);
+    }
     if ($action !== 'finish') jsonFail('bad_request', 'Unknown action', 400);
 
     // a run started before midnight may end the day after
