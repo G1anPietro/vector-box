@@ -27,11 +27,14 @@
         return run.length <= limit(g) && run.every((c, k) => !k || joins(run[k - 1], c)) ? run : [];
     }
     function fits(g, id, i, to) {
-        const run = grab(g, id, i);
-        if (!run.length || to === id || !g.p[to]) return false;
-        if (CELLS.includes(to)) return run.length === 1 && !g.p[to].length;
-        if (BASES.includes(to)) return run.length === 1 && run[0].s === SUIT[to] && run[0].r === g.p[to].length + 1;
-        return run.length <= limit(g, to) && (!g.p[to].length || joins(end(g.p[to]), run[0]));
+        const c = g.p[id] && g.p[id][i], under = g.p[to];
+        if (!c || !under || to === id) return false;
+        // the place first: it is quicker than looking at the cards that move
+        if (CELLS.includes(to)) return !under.length && grab(g, id, i).length === 1;
+        if (BASES.includes(to)) return c.s === SUIT[to] && c.r === under.length + 1 && grab(g, id, i).length === 1;
+        if (under.length && !joins(end(under), c)) return false;
+        const n = grab(g, id, i).length;
+        return n > 0 && n <= limit(g, to);
     }
     function play(g, [id, i, to]) {
         if (!fits(g, id, i, to)) return false;
@@ -49,8 +52,8 @@
             || (CELLS.includes(id) ? null : CELLS.find(ok)) || null;
     }
     /** How far from tidy: cards on top of a lower one, broken joints, busy cells; cards on the foundations and empty columns help. */
-    function mess(g) {
-        let n = 3 * (4 - empty(g, CELLS)) - 3 * progress(g) - 5 * empty(g, COLS);
+    function mess(g, cell, column) {
+        let n = cell * (4 - empty(g, CELLS)) - 3 * progress(g) - column * empty(g, COLS);
         for (const id of COLS) {
             let low = 14;
             g.p[id].forEach((c, i, a) => { if (c.r > low) n += 2; else low = c.r; if (i && !joins(a[i - 1], c)) n++; });
@@ -58,9 +61,9 @@
         return n;
     }
     /** A way to win from here, tidiest positions first: a list of moves, null = there is none, undefined = not found within `max` tries. */
-    function solve(g, max) {
+    function solve(g, max, cell, column) {
         const seen = new Set([C.keyOf(g)]), todo = new Map();   // todo: how messy -> positions
-        const add = (s) => { const k = mess(s.g); if (todo.has(k)) todo.get(k).push(s); else todo.set(k, [s]); };
+        const add = (s) => { const k = mess(s.g, cell, column); if (todo.has(k)) todo.get(k).push(s); else todo.set(k, [s]); };
         let tries = 0;
         add({ g });
         while (todo.size) {
@@ -90,13 +93,13 @@
         }
     }
 
-    const R = { rows: [[...CELLS, ...BASES], COLS], deal, grab, fits, play, deals: () => [], best, won, progress, limit, solve, finish, MAX, LOST };
-    if (C) R.hint = C.follow(R, (g) => solve(g, 20000));
+    const R = { rows: [[...CELLS, ...BASES], COLS], deal, grab, fits, play, deals: () => [], best, won, progress, limit, finish, MAX, LOST };
+    if (C) R.hint = C.follow(R, (g) => { const way = solve(g, 6000, 3, 5); return way === undefined ? solve(g, 16000, 2, 3) : way; });   // two ways of looking find more than one long search
     if (typeof module !== 'undefined' && module.exports) { module.exports = R; return; }
 
     VBI18N.add('it', {
         title: 'FreeCell — Talvera · vector-box', desc: 'FreeCell gratis nel browser: quattro celle libere, partite numerate da rigiocare uguali, annulla senza limiti e aiuto. Anche senza internet, senza account.',
-        table: 'Tavolo di FreeCell', random: 'Partita a caso', number: 'Numero della partita (da 1 a 1000000)', play_n: 'Gioca questo numero',
+        back: '← Giochi', table: 'Tavolo di FreeCell', random: 'Partita a caso', number: 'Numero della partita (da 1 a 1000000)', play_n: 'Gioca questo numero',
         st: 'Partita n. {n} · carte da spostare insieme: {k}',
     });
     VBI18N.add('en', { st: 'Game no. {n} · cards you can move together: {k}' });

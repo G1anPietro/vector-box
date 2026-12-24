@@ -27,3 +27,5 @@ dialog.win p:empty { display: none; }
 dialog.win .btn { flex: none; }
 dialog.win input { width: 100%; min-height: 46px; margin-top: 4px; padding: 0 12px; border: 1px solid var(--btn-line); border-radius: 8px; background: var(--btn); color: var(--btn-text); font: inherit; }
 #vb-lang { margin: 24px 0 0; justify-content: center; width: 100%; }
+.sol-top .sol-brand { flex: none; min-height: 40px; }
+.ct-h1 { flex: 1; min-width: 0; font-size: 18px; font-weight: 800; }

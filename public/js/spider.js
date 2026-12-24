@@ -77,7 +77,7 @@
             }
         }
         const top = (a) => a.sort((x, y) => y[0] - x[0])[0];
-        return list.length ? [top(list)[1]] : canDeal(g) ? [['s']] : spare.length ? [top(spare)[1]] : C.ahead(R, g, 20000);
+        return list.length ? [top(list)[1]] : canDeal(g) ? [['s']] : spare.length ? [top(spare)[1]] : C.ahead(R, g, 10000);
     }
 
     const R = { rows: [['s', null, ...OUT], COLS], deal, grab, fits, play, deals: (g) => (canDeal(g) ? [['s']] : []), best, won, progress };
@@ -86,7 +86,7 @@
 
     VBI18N.add('it', {
         title: 'Spider — Talvera · vector-box', desc: 'Solitario Spider gratis nel browser: uno, due o quattro semi, trascinamento o tocco, annulla senza limiti e aiuto. Anche senza internet, senza account.',
-        table: 'Tavolo dello Spider', suits1: '1 seme (facile)', suits2: '2 semi (medio)', suits4: '4 semi (difficile)',
+        back: '← Giochi', table: 'Tavolo dello Spider', suits1: '1 seme (facile)', suits2: '2 semi (medio)', suits4: '4 semi (difficile)',
         st: 'Scale complete: {f} su 8 · distribuzioni nel mazzo: {s}', fill: 'Prima riempi le colonne vuote, poi distribuisci.', s_none: 'Il mazzo è finito.',
     });
     VBI18N.add('en', { st: 'Runs completed: {f} of 8 · deals left in the stock: {s}', fill: 'Fill the empty columns first, then deal.', s_none: 'The stock is empty.' });

@@ -138,13 +138,13 @@
         VBI18N.add('it', {
             undo: 'Annulla', redo: 'Ripeti', hint: 'Aiuto', finish: 'Completa', new_game: 'Nuova', moves: 'Mosse', time: 'Tempo', again: 'Ricomincia questa partita', cancel: 'Chiudi',
             new_t: 'Nuova partita', new_d: 'La partita in corso si perde.', won_t: 'Hai vinto!', won_d: '{n} mosse in {t}. Un’altra?',
-            stuck: 'Non restano mosse utili: annulla qualche mossa o ricomincia.', no_hint: 'Da qui non trovo una strada: prova ad annullare qualche mossa.', h_move: 'Prova: {card} → {to}', h_deal: 'Prova: distribuisci dal mazzo',
+            stuck: 'Non restano mosse utili: annulla qualche mossa o ricomincia.', no_hint: 'Non trovo una mossa buona da qui: prova a farne o annullarne qualcuna.', h_move: 'Prova: {card} → {to}', h_deal: 'Prova: distribuisci dal mazzo',
             card: '{r} di {s}', on: '{card}, {pile}', r1: 'asso', r11: 'fante', r12: 'donna', r13: 're', s_h: 'cuori', s_d: 'quadri', s_c: 'fiori', s_s: 'picche',
             p_t: 'colonna {n}', p_c: 'cella {n}', p_f: 'base {n}', p_s: 'mazzo', empty: '{pile}, vuota',
         });
         VBI18N.add('en', {
             new_t: 'New game', new_d: 'The game in progress will be lost.', won_t: 'You won!', won_d: '{n} moves in {t}. Another one?',
-            stuck: 'No useful moves left: undo a few moves or start again.', no_hint: 'I cannot find a way from here: try undoing a few moves.', h_move: 'Try: {card} → {to}', h_deal: 'Try: deal from the stock',
+            stuck: 'No useful moves left: undo a few moves or start again.', no_hint: 'I cannot find a good move from here: try to make or undo a few.', h_move: 'Try: {card} → {to}', h_deal: 'Try: deal from the stock',
             card: '{r} of {s}', on: '{card}, {pile}', r1: 'ace', r11: 'jack', r12: 'queen', r13: 'king', s_h: 'hearts', s_d: 'diamonds', s_c: 'clubs', s_s: 'spades',
             p_t: 'column {n}', p_c: 'cell {n}', p_f: 'foundation {n}', p_s: 'stock', empty: '{pile}, empty',
         });
@@ -256,7 +256,7 @@
                 const pile = g.p[id], x = x0 + k * (cw + gap), name = pileName(id);
                 put(el('div', 'slot', ui.mark(id)), id, 0, x, row * top, pile.length ? '' : T('empty', { pile: name }));
                 const downs = row ? pile.filter((c) => !c.up).length : 0, ups = pile.length - downs - 1;
-                let od = ch * 0.13, ou = ch * (tiny ? 0.38 : 0.3);
+                let od = ch * 0.13, ou = ch * (tiny ? 0.5 : 0.3);
                 const f = (H - top - ch - 4) / Math.max(1, downs * od + ups * ou);
                 if (f < 1) { od *= f; ou *= f; }
                 let y = row * top;

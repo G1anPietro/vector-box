@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="classic" data-lang-switch>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#2c6a3a">
+    <title data-i18n="title">FreeCell — Talvera · vector-box</title>
+    <!-- link previews; the domain is written out here (static page): change it with the domain -->
+    <meta name="description" content="Free FreeCell in your browser: four free cells, numbered games you can play again, unlimited undo and hints. Works offline, no account." data-i18n-attr="content:desc">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="vector-box">
+    <meta property="og:title" content="FreeCell — Talvera · vector-box">
+    <meta property="og:description" content="Free FreeCell in your browser: four free cells, numbered games you can play again, unlimited undo and hints. Works offline, no account.">
+    <meta property="og:url" content="https://talvera.site/pages/freecell.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/freecell.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/freecell.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/freecell.html">
+    <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
+    <meta name="twitter:card" content="summary">
+    <script src="../js/i18n.js?v=1550120119"></script>
+    <link rel="icon" href="../assets/freecell/icon.svg?v=1" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/solitario.css?v=1379448682">
+    <link rel="stylesheet" href="../css/carte.css?v=1186590955">
+    <script src="../js/carte.js?v=1499288002" defer></script>
+    <script src="../js/freecell.js?v=1308341910" defer></script>
+    <script src="../js/offline.js?v=1620359751" defer></script>
+    <link rel="manifest" href="../assets/giochi/manifest.json">
+    <link rel="apple-touch-icon" href="../assets/giochi/icon-192.png">
+</head>
+<body class="touch">
+    <main>
+    <div class="sol-app">
+    <header class="sol-top">
+        <a class="sol-brand" href="giochi.php?g=solo" aria-label="← Games" data-i18n-attr="aria-label:back"><img src="../assets/freecell/icon.svg?v=1" alt=""><span>←</span></a>
+        <h1 class="ct-h1">FreeCell</h1>
+        <div class="sol-meter"><span class="lbl" data-i18n="moves">Moves</span><strong id="ct-moves">0</strong></div>
+        <div class="sol-meter"><span class="lbl" data-i18n="time">Time</span><strong id="ct-time">0:00</strong></div>
+    </header>
+    <div id="board" class="board" role="group" aria-label="FreeCell table" data-i18n-attr="aria-label:table"></div>
+    <div class="sol-bar">
+        <div class="status"><span id="ct-msg" class="sol-msg" role="status"></span></div>
+        <div class="sol-actions">
+            <button class="btn" type="button" data-act="undo" data-i18n="undo">Undo</button>
+            <button class="btn" type="button" data-act="redo" data-i18n="redo">Redo</button>
+            <button class="btn" type="button" data-act="hint" data-i18n="hint">Hint</button>
+            <button class="btn primary" type="button" data-act="finish" data-i18n="finish" hidden>Finish</button>
+            <button class="btn primary" type="button" data-act="new" data-i18n="new_game">New</button>
+        </div>
+    </div>
+    </div>
+    <dialog id="ct-dlg" class="win" aria-labelledby="ct-title">
+        <form method="dialog">
+            <h2 id="ct-title" data-i18n="new_t">New game</h2>
+            <p id="ct-text"></p>
+            <button class="btn primary" value="random" formnovalidate data-i18n="random">Random game</button>
+            <label><span data-i18n="number">Game number (1 to 1000000)</span><input id="fc-n" type="number" inputmode="numeric" min="1" max="1000000" step="1" required></label>
+            <button class="btn" value="number" data-i18n="play_n">Play this number</button>
+            <button class="btn" value="again" formnovalidate data-i18n="again">Restart this game</button>
+            <button class="btn" value="" formnovalidate data-i18n="cancel">Close</button>
+        </form>
+    </dialog>
+    <div id="vb-lang"></div>
+    </main>
+<section class="vb-guide" aria-labelledby="vbg-h">
+  <div class="g-en" lang="en">
+    <h2 id="vbg-h">How to play FreeCell</h2>
+    <p>FreeCell is a solitaire with one deck of 52 cards, all face up from the start. Nothing is left to luck: you see every card, and almost every game can be won if you plan well. Bring all the cards to the four foundations and you win.</p>
+    <h3>Rules</h3>
+    <ul>
+      <li>The cards are dealt on eight columns. At the top there are four free cells on the left and four foundations on the right.</li>
+      <li>On the columns you build down by one, with alternating colours: a red 6 goes on a black 7.</li>
+      <li>A free cell holds one card of any kind, for as long as you need.</li>
+      <li>The foundations go up by suit, from ace to king. A card put there stays there, unless you undo.</li>
+      <li>An empty column takes any card.</li>
+    </ul>
+    <h3>How many cards move together</h3>
+    <p>Really only one card moves at a time: a run is moved by parking its cards in the free cells and in the empty columns. So the number of cards you can move is the free cells plus one, doubled for each empty column. If the run goes into an empty column, that column does not count. The line under the table always shows how many cards you can move now.</p>
+    <h3>Numbered games</h3>
+    <p>Every game has a number, from 1 to 1000000. The same number always gives the same cards, here and in the classic Windows version, so you can try a game again or challenge a friend. The random games are chosen among numbers that are known to be winnable. If you want to suffer, try number 11982: nobody has ever won it.</p>
+    <h3>Controls</h3>
+    <ul>
+      <li>With a finger: tap a card and it plays the best move for it. Hold a card to pick it up, then tap the place where it goes. Or drag it.</li>
+      <li>With a mouse: drag, or click a card and then its new place. Double-click plays the best move.</li>
+      <li>With the keyboard: the arrows walk over the cards, Enter picks a card and puts it down, Esc lets it go. U undoes, H gives a hint, N starts a new game.</li>
+      <li>Undo has no limit. The game is saved in your browser after every move, so you can close the page and go on later. The table has the look you chose in Solitaire.</li>
+      <li>When the rest of the game goes by itself, a Finish button sends every card to the foundations.</li>
+    </ul>
+    <h3>Strategy tips</h3>
+    <ul>
+      <li>Look for the aces and the twos before the first move, and plan how to dig them out.</li>
+      <li>Keep the free cells empty as long as you can: with four busy cells you can hardly move.</li>
+      <li>An empty column is worth more than a free cell. Do not fill it with the first card you find.</li>
+      <li>Do not hurry a card to the foundations if a lower one of the other colour may still need it.</li>
+    </ul>
+    <h3>Did you know?</h3>
+    <p>The hint is not a guess: it searches for a complete way to win from where you are and shows its first move. If it finds none, it says so.</p>
+  </div>
+  <div class="g-it" lang="it">
+    <h2>Come si gioca a FreeCell</h2>
+    <p>FreeCell è un solitario con un mazzo di 52 carte, tutte scoperte fin dall'inizio. Niente è lasciato alla fortuna: vedi ogni carta, e quasi tutte le partite si vincono se fai un buon piano. Porta tutte le carte sulle quattro basi e hai vinto.</p>
+    <h3>Regole</h3>
+    <ul>
+      <li>Le carte sono distribuite su otto colonne. In alto ci sono quattro celle libere a sinistra e quattro basi a destra.</li>
+      <li>Sulle colonne si scende di uno, a colori alternati: un 6 rosso va su un 7 nero.</li>
+      <li>Una cella libera tiene una carta qualunque, per tutto il tempo che serve.</li>
+      <li>Le basi salgono per seme, dall'asso al re. Una carta messa lì ci resta, a meno che tu non annulli.</li>
+      <li>In una colonna vuota va qualunque carta.</li>
+    </ul>
+    <h3>Quante carte si spostano insieme</h3>
+    <p>In realtà si muove una carta alla volta: una scala si sposta parcheggiando le sue carte nelle celle libere e nelle colonne vuote. Quindi il numero di carte che puoi spostare è quello delle celle libere più uno, raddoppiato per ogni colonna vuota. Se la scala va in una colonna vuota, quella colonna non conta. La riga sotto il tavolo dice sempre quante carte puoi spostare adesso.</p>
+    <h3>Partite numerate</h3>
+    <p>Ogni partita ha un numero, da 1 a 1000000. Lo stesso numero dà sempre le stesse carte, qui e nella versione classica di Windows: puoi riprovare una partita o sfidare un amico. Le partite a caso sono scelte tra numeri che si sa di poter vincere. Se vuoi soffrire, prova il numero 11982: non l'ha mai vinta nessuno.</p>
+    <h3>Comandi</h3>
+    <ul>
+      <li>Con il dito: tocca una carta e fa la mossa migliore. Tieni premuta una carta per prenderla, poi tocca dove metterla. Oppure trascinala.</li>
+      <li>Con il mouse: trascina, oppure clicca una carta e poi il posto nuovo. Il doppio clic fa la mossa migliore.</li>
+      <li>Con la tastiera: le frecce passano da una carta all'altra, Invio prende una carta e la posa, Esc la lascia. U annulla, H dà un aiuto, N comincia una nuova partita.</li>
+      <li>Puoi annullare senza limiti. La partita si salva nel browser a ogni mossa: puoi chiudere la pagina e riprendere dopo. Il tavolo ha l'aspetto che hai scelto nel Solitario.</li>
+      <li>Quando il resto della partita va da solo, il pulsante Completa manda tutte le carte sulle basi.</li>
+    </ul>
+    <h3>Consigli di strategia</h3>
+    <ul>
+      <li>Cerca gli assi e i due prima della prima mossa, e pensa a come tirarli fuori.</li>
+      <li>Tieni vuote le celle libere finché puoi: con quattro celle occupate quasi non ti muovi più.</li>
+      <li>Una colonna vuota vale più di una cella libera. Non riempirla con la prima carta che trovi.</li>
+      <li>Non mandare in fretta una carta sulle basi se una più bassa dell'altro colore può averne ancora bisogno.</li>
+    </ul>
+    <h3>Lo sapevi?</h3>
+    <p>L'aiuto non tira a indovinare: cerca una strada completa per vincere da dove sei e mostra la prima mossa. Se non la trova, te lo dice.</p>
+  </div>
+</section>
+</body>
+</html>
