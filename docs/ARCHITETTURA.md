@@ -207,6 +207,12 @@ Ogni ricetta elenca **tutti** i file da toccare. Alla fine, sempre: `bash tools/
 su punti, dimensione e frequenza) e chi guarda chiede solo le righe dopo l'ultima che ha (`GET ?action=draw&turn=&since=`, sola lettura); `beat` dice quando
 rileggere lo stato. Il formato è in `js/disegna/tela.js` e lo controlla `disegnaCleanOps()`: si cambiano insieme. Parole in `lib/disegna-q.json`.
 
+**Nascondino in città** (`nascondino`): l'unica pagina `.php` tra i giochi delle stanze, perché nginx vieta la posizione (`Permissions-Policy`) alle pagine statiche.
+Il telefono manda `pos` ogni 6 secondi (non cambia la versione della stanza); agli indizi risponde il server, quindi dov'è nascosto qualcuno non esce mai verso gli altri
+telefoni: ogni campo nuovo di `nascondinoView()` va controllato con quel test. Le posizioni si cancellano in `nascondinoForget()` (10 minuti dopo la fine) e
+`nascondinoWipe()` (abbandonate, la chiama anche il worker `bin/appunti-ai.php`); `tools/backup.sh` le toglie dalla copia. La mappa è Leaflet (`js/vendor/leaflet.js`) in
+`js/nascondino/mappa.js`; la pagina di gioco è a pezzi (`PARTS` in `game.js`), ognuno ridisegnato solo quando cambia ciò che mostra.
+
 ### Aggiungere un traguardo
 
 Una voce in `ACHIEVEMENTS` (`api/profilo_lib.php`): testo IT/EN, icona di `ACHIEVEMENT_ICONS`, `stat` e `min`. `stat` è una chiave di `profileNumbers()`;

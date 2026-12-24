@@ -22,6 +22,7 @@ require_once __DIR__ . '/../includes/head.php';
             <p class="credits-subtitle"><?= tt('WORD GAME DICTIONARY: ITALIAN SPELLING DICTIONARY FOR LIBREOFFICE (G. TURCONI, D. PRINA), GNU GPL V3', 'DIZIONARIO DEL GIOCO DI PAROLE: DIZIONARIO ITALIANO PER LIBREOFFICE (G. TURCONI, D. PRINA), GNU GPL V3') ?></p>
             <p class="credits-subtitle"><?= tt('CHESS PROBLEMS: OPEN PUZZLE DATABASE OF LICHESS (DATABASE.LICHESS.ORG), CC0 1.0', 'PROBLEMI DI SCACCHI: DATABASE APERTO DI LICHESS (DATABASE.LICHESS.ORG), CC0 1.0') ?></p>
             <p class="credits-subtitle"><?= tt('WEATHER IN THE TERMINAL:', 'METEO NEL TERMINALE:') ?> <a href="https://open-meteo.com/" rel="noopener">Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a>)</p>
+            <p class="credits-subtitle"><?= tt('MAP OF THE HIDE AND SEEK:', 'MAPPA DEL NASCONDINO:') ?> © <a href="https://www.openstreetmap.org/copyright" rel="noopener license">OpenStreetMap contributors</a> (ODbL), LEAFLET (BSD-2-CLAUSE)</p>
             <p class="credits-footer"><?= tt('END OF FILE.', 'FINE DEL FILE.') ?></p>
         </div>
     </main>
