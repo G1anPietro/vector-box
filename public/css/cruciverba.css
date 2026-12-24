@@ -1,0 +1,23 @@
+/* Mini crossword: the sheet of paper, the clue under it and the two lists. The keys are the ones of Parola (css/parola.css) */
+:root { --paper: #f3efe4; --pencil: #2b2a33; --mine: #1f4f8f; --red: #b3261e; }
+#cw-play { width: 100%; display: flex; flex-direction: column; align-items: center; }
+#cw-play[hidden] { display: none; }
+#cw-board { container-type: inline-size; width: min(100%, 340px, 46vh); min-width: 240px; aspect-ratio: 1; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 1px; background: var(--pencil); border: 3px solid var(--pencil); border-radius: 4px; outline: 1px solid var(--line); box-shadow: 0 6px 0 var(--edge); touch-action: manipulation; }
+#cw-board .cw-cell { position: relative; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; transform: none; background: var(--paper); color: var(--mine); display: grid; place-items: center; }
+#cw-board .black { background: var(--pencil); }
+#cw-board .word { background: #f6cf9b; }
+#cw-board .cur { background: #ffb877; }
+#cw-board .cw-cell small { position: absolute; top: 2px; left: 4px; font: 600 max(11px, 4cqw)/1 var(--serif); font-variant-numeric: lining-nums; color: var(--pencil); }
+#cw-board .cw-cell b { font: 700 11cqw/1 var(--serif); padding-top: 2cqw; }
+#cw-board .wrong b { color: var(--red); text-decoration: underline wavy 2px; text-underline-offset: 3px; }   /* not only the colour */
+#cw-board .cw-cell:focus-visible { outline: 3px solid var(--mine); outline-offset: -3px; }
+.cw-now { width: min(100%, 480px); display: flex; align-items: center; gap: 6px; margin-top: 16px; }
+.cw-now p { flex: 1; margin: 0; min-height: 3em; display: grid; place-items: center; text-align: center; font-weight: 700; line-height: 1.25; }
+.cw-now button { min-width: 44px; min-height: 48px; padding: 0; font-size: 1.3rem; }
+.cw-lists { width: 100%; max-width: 560px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 4px 20px; margin-top: 16px; }
+.cw-lists h2 { margin: 6px 0; font-size: 1.15rem; }
+.cw-lists ul { list-style: none; margin: 0; padding: 0; }
+.cw-lists button { width: 100%; min-height: 44px; padding: 6px 10px; text-align: left; font-weight: 500; background: none; border-color: transparent; box-shadow: none; }
+.cw-lists button[aria-current="true"] { background: var(--accent-bg); border-color: var(--accent); }
+.cw-lists .full { color: var(--muted); }
+#pa-keys { margin-top: 10px; }

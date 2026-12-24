@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-lang-switch>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#16141c">
+    <title data-i18n="title">Chess problems — Talvera · vector-box</title>
+    <!-- link previews; the domain is written out here (static page): change it with the domain -->
+    <meta name="description" content="Three chess problems a day, the same for everybody: easy, medium and hard, plus a store of 1500 to train with. No account, works without internet." data-i18n-attr="content:desc">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="vector-box">
+    <meta property="og:title" content="Chess problems — Talvera · vector-box">
+    <meta property="og:description" content="Three chess problems a day, the same for everybody: easy, medium and hard, plus a store of 1500 to train with. No account, works without internet.">
+    <meta property="og:url" content="https://talvera.site/pages/scacchi.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/scacchi.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/scacchi.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/scacchi.html">
+    <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
+    <meta name="twitter:card" content="summary">
+    <script src="../js/i18n.js?v=1550120119"></script>
+    <link rel="icon" href="../assets/scacchi/icon.svg?v=1" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/arcade.css?v=1462513088">
+    <link rel="stylesheet" href="../css/giorno.css?v=1145213402">
+    <link rel="stylesheet" href="../css/scacchi.css?v=1813462155">
+    <script src="../js/arcade-fx.js?v=1279619657" defer></script>
+    <script src="../js/parola-logic.js?v=1913933361" defer></script>
+    <script src="../js/giorno.js?v=1220563087" defer></script>
+    <script src="../js/scacchi-regole.js?v=1672822299" defer></script>
+    <script src="../js/scacchi.js?v=1367975680" defer></script>
+    <script src="../js/offline.js?v=1620359751" defer></script>
+    <link rel="manifest" href="../assets/giochi/manifest.json">
+    <link rel="apple-touch-icon" href="../assets/giochi/icon-192.png">
+</head>
+<body>
+    <header class="ar-top"><a href="giochi.php?g=solo" data-i18n="back">← Games</a><h1 data-i18n="h1">Chess problems</h1><span class="ar-hbtns"><span id="fx-toggle"></span></span></header>
+    <main class="ar-main">
+    <div class="ar-bar" role="group" aria-label="Mode" data-i18n-attr="aria-label:mode">
+        <button type="button" data-mode="daily" aria-pressed="true" data-i18n="daily">Today's</button>
+        <button type="button" data-mode="free" aria-pressed="false" data-i18n="free">Training</button>
+    </div>
+    <div class="ar-bar" role="group" aria-label="Level" data-i18n-attr="aria-label:level">
+        <button type="button" data-level="easy" aria-pressed="true">Easy</button>
+        <button type="button" data-level="medium" aria-pressed="false">Medium</button>
+        <button type="button" data-level="hard" aria-pressed="false">Hard</button>
+    </div>
+    <div class="gi-info"><span><span data-i18n="side">To move</span> <strong id="sc-side">—</strong></span><span><span data-i18n="rating">Rating</span> <strong id="sc-rating">—</strong></span></div>
+    <div id="sc-board" role="group" aria-label="Chessboard" data-i18n-attr="aria-label:board"></div>
+    <div id="sc-promo" role="group" aria-labelledby="sc-promo-h" hidden><p id="sc-promo-h" data-i18n="promo">The pawn becomes</p><div id="sc-promo-list"></div></div>
+    <div id="sc-msg" class="ar-msg" role="status"></div>
+    <div class="gi-tools">
+        <button type="button" id="sc-hint" data-i18n="hint">Hint</button>
+        <button type="button" id="sc-solution" data-i18n="solution">Solution</button>
+        <button type="button" id="sc-next" data-i18n="another" hidden>Another one</button>
+    </div>
+    <p class="ar-help" data-i18n="help">Find the best move: the opponent answers by itself. Tap a piece and then the square, or drag it. Keyboard: arrows and Enter. The squares of the result: green alone, yellow with a hint or a mistake, red with the solution.</p>
+    <p class="ar-help"><span data-i18n="credit">Problems from the open database of Lichess (CC0).</span> <a id="sc-link" href="https://lichess.org/training" rel="noopener" data-i18n="see">See this problem on Lichess</a></p>
+    <nav id="gi-nav"></nav>
+    </main>
+<section class="vb-guide" aria-labelledby="vbg-h">
+  <div class="g-en" lang="en">
+    <h2 id="vbg-h">How to play Chess problems</h2>
+    <p>A chess problem is a position from a real game where one side has a move much better than the others. You play that side: find the winning move, then the next, until the end of the line. Three problems a day are the same for everybody and change at midnight in Italy.</p>
+    <h3>Rules</h3>
+    <ul>
+      <li>The opponent moves first, then it is your turn. The board is turned so that your pieces are at the bottom.</li>
+      <li>Tap a piece to see where it can go, then tap the square. You can also drag it.</li>
+      <li>After a right move the opponent answers by itself. After a wrong one you can try again.</li>
+      <li>"Hint" marks the piece to move; press it again to mark the square too. "Solution" plays all the moves for you.</li>
+      <li>Castling, taking en passant and promotion follow the usual rules: when a pawn reaches the last row you choose the new piece.</li>
+      <li>If you find another move that gives checkmate, it counts as right.</li>
+    </ul>
+    <h3>Levels</h3>
+    <ul>
+      <li>Easy: one or two moves, often a checkmate or a piece left without defence.</li>
+      <li>Medium: two or three moves, with a fork, a pin or a sacrifice.</li>
+      <li>Hard: up to five moves, and the first is often the one you would not think of.</li>
+      <li>The rating is the strength of the players who solve it half of the time.</li>
+    </ul>
+    <h3>Tips</h3>
+    <ul>
+      <li>Look at the checks first, then at the captures, then at the threats.</li>
+      <li>Ask what the opponent’s last move left without defence.</li>
+      <li>Before you move, find the best answer for the other side: the right move must work against that one too.</li>
+      <li>Look for two pieces that can be attacked at the same time: a knight is very good at it.</li>
+    </ul>
+    <h3>Where they come from</h3>
+    <p>The problems come from the open database of Lichess, a free chess site: they were found in real games and voted by the players. The database is in the public domain (CC0). The board and the pieces were drawn for this site.</p>
+  </div>
+  <div class="g-it" lang="it">
+    <h2>Come si gioca ai problemi di scacchi</h2>
+    <p>Un problema di scacchi è una posizione presa da una partita vera, in cui una parte ha una mossa molto migliore delle altre. Tu giochi quella parte: trova la mossa vincente, poi quella dopo, fino alla fine. I tre problemi del giorno sono uguali per tutti e cambiano a mezzanotte in Italia.</p>
+    <h3>Regole</h3>
+    <ul>
+      <li>Muove prima l’avversario, poi tocca a te. La scacchiera è girata in modo che i tuoi pezzi siano in basso.</li>
+      <li>Tocca un pezzo per vedere dove può andare, poi tocca la casella. Puoi anche trascinarlo.</li>
+      <li>Dopo una mossa giusta l’avversario risponde da solo. Dopo una sbagliata puoi riprovare.</li>
+      <li>"Aiuto" segna il pezzo da muovere; premilo di nuovo per segnare anche la casella. "Soluzione" gioca tutte le mosse al posto tuo.</li>
+      <li>Arrocco, presa al varco e promozione seguono le regole normali: quando un pedone arriva in fondo scegli tu il nuovo pezzo.</li>
+      <li>Se trovi un’altra mossa che dà scacco matto, vale come giusta.</li>
+    </ul>
+    <h3>Livelli</h3>
+    <ul>
+      <li>Facile: una o due mosse, spesso uno scacco matto o un pezzo rimasto senza difesa.</li>
+      <li>Medio: due o tre mosse, con una forchetta, un’inchiodatura o un sacrificio.</li>
+      <li>Difficile: fino a cinque mosse, e la prima è spesso quella a cui non penseresti.</li>
+      <li>La difficoltà è la forza dei giocatori che lo risolvono una volta su due.</li>
+    </ul>
+    <h3>Consigli</h3>
+    <ul>
+      <li>Guarda prima gli scacchi, poi le prese, poi le minacce.</li>
+      <li>Chiediti che cosa ha lasciato senza difesa l’ultima mossa dell’avversario.</li>
+      <li>Prima di muovere cerca la risposta migliore dell’altro: la mossa giusta deve funzionare anche contro quella.</li>
+      <li>Cerca due pezzi da attaccare insieme: il cavallo è bravissimo a farlo.</li>
+    </ul>
+    <h3>Da dove vengono</h3>
+    <p>I problemi vengono dal database aperto di Lichess, un sito di scacchi gratuito: sono stati trovati in partite vere e votati dai giocatori. Il database è di pubblico dominio (CC0). La scacchiera e i pezzi sono disegnati per questo sito.</p>
+  </div>
+</section>
+</body>
+</html>

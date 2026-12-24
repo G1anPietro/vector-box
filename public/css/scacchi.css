@@ -1,0 +1,30 @@
+/* Chess problems: the board (the two woods), the pieces (SVG drawn in js/scacchi.js) and the marks on the squares */
+:root { --light: #ead9b9; --dark: #a9794f; --ivory: #fffaf0; --ebony: #2b2430; --mark: #ffb03b; --red: #b3261e; }
+.ar-main > .ar-bar { margin-bottom: 8px; }
+#sc-board { width: min(100%, 480px, 66vh); min-width: 288px; aspect-ratio: 1; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); border: 4px solid #5b3c25; border-radius: 4px; box-shadow: 0 6px 0 var(--edge); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#sc-board .sc-cell { position: relative; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; transform: none; transition: none; background: var(--light); color: #5b3c25; -webkit-tap-highlight-color: transparent; }
+#sc-board .dark { background: var(--dark); color: #fff1d8; }
+.sc-p { display: block; width: 100%; height: 100%; pointer-events: none; }
+.sc-p path { stroke-width: 1.6; stroke-linejoin: round; }
+.sc-p .l { fill: none; stroke-width: 2.2; stroke-linecap: round; }
+.sc-p.w path { fill: var(--ivory); stroke: var(--ebony); }
+.sc-p.b path { fill: var(--ebony); stroke: #f3e3c6; stroke-width: 1.1; }
+.sc-p.w .l { fill: none; }
+.sc-p.b .l { fill: none; stroke-width: 2; }
+/* the names of the files and rows on the edge squares */
+#sc-board [data-f]::after { content: attr(data-f); position: absolute; right: 3px; bottom: 1px; font: 700 11px/1.1 var(--serif); }
+#sc-board [data-r]::before { content: attr(data-r); position: absolute; left: 3px; top: 1px; font: 700 11px/1.1 var(--serif); }
+#sc-board .last { background: #d9c46a; } #sc-board .last.dark { background: #b0913f; color: #2b2430; }
+#sc-board .sel { box-shadow: inset 0 0 0 4px var(--mark); }
+#sc-board .hint { box-shadow: inset 0 0 0 5px #1f6fb5; }
+#sc-board .bad { box-shadow: inset 0 0 0 4px var(--red); }
+#sc-board .go { background-image: radial-gradient(circle, #2b2430a6 17%, transparent 19%); }
+#sc-board .take { background-image: radial-gradient(circle, transparent 60%, #2b2430a6 62%); }
+#sc-board .drag { z-index: 2; }
+#sc-board .sc-cell:focus-visible { outline: 3px solid #1f4f8f; outline-offset: -3px; z-index: 1; }
+#sc-promo { width: min(100%, 480px); margin: 12px 0 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); text-align: center; }
+#sc-promo[hidden] { display: none; }
+#sc-promo p { margin: 0 0 8px; font-weight: 700; }
+#sc-promo-list { display: flex; gap: 8px; justify-content: center; }
+#sc-promo-list button { width: 60px; height: 60px; padding: 4px; background: var(--light); }
+.ar-help a { color: var(--gold); }

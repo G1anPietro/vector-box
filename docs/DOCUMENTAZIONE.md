@@ -139,6 +139,9 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano e ing
   chi ospita, su uno schermo), Indovina cosa, Bingo della lezione, **Botola** (quiz a eliminazione, 961 domande scritte per
   il sito, facili/medie/difficili, in italiano e inglese; anche da soli), Vero o inventato, Bandiere. Elenco completo e
   testi in `$GAMES` di `pages/giochi.php`.
+- **Rompicapi del giorno**, uguali per tutti e nuovi a mezzanotte in Italia: **Parola del giorno**, **Cruciverba mini** 5×5 (150 griglie in italiano e
+  150 in inglese, poi si ricomincia), **Nonogramma** (5×5 e 10×10), **Sudoku** (tre livelli, più il modo libero), **Problemi di scacchi** (facile, medio,
+  difficile, più l'allenamento con 1500 problemi di Lichess). Giorni di fila e partita restano nel browser; funzionano senza internet; nessuna classifica.
 - **Altri giochi da soli:** **Blackjack**, **Tetris**, **Parola del giorno** (serie salvata sull'account), **Il Dungeon del
   Server** (roguelike, vedi `docs/ROGUELIKE.md`), **Skill check**, **Subnetting rush** (domande IPv4 in 90 secondi, giudicate
   dal server), **Trova la vulnerabilità** (una riga vulnerabile in un pezzo di codice), **Phishing o no?** (messaggi
