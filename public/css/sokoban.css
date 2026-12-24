@@ -1,0 +1,31 @@
+/* Sokoban: the frame (header, buttons, score boxes, messages) is css/arcade.css; only the warehouse, the pad and the list of levels are here */
+#sk-board { --c: min(calc(min(100vw - 24px, 520px) / var(--w)), calc(54svh / var(--h)), 56px); position: relative; display: grid; grid-template-columns: repeat(var(--w), var(--c)); grid-auto-rows: var(--c); touch-action: none; user-select: none; -webkit-user-select: none; }
+#sk-board .wall { background: var(--line); border-radius: 3px; box-shadow: inset 0 calc(var(--c) * 0.12) 0 color-mix(in srgb, var(--muted) 45%, var(--line)), inset 0 0 0 1px var(--edge); }
+#sk-board :is(.floor, .goal) { background: var(--panel); box-shadow: inset 0 0 0 0.5px var(--well); }
+#sk-board .goal::after { content: ""; display: block; width: 34%; height: 34%; margin: 33%; border-radius: 50%; border: 3px solid var(--gold); }
+.crate, #sk-me { position: absolute; left: 0; top: 0; width: var(--c); height: var(--c); transform: translate(calc(var(--x) * var(--c)), calc(var(--y) * var(--c))); transition: transform 0.09s linear; }
+.crate::before { content: ""; position: absolute; inset: 7%; border-radius: 4px; border: calc(var(--c) * 0.09) solid color-mix(in srgb, var(--gold) 55%, var(--edge));
+    background: linear-gradient(45deg, transparent 43%, color-mix(in srgb, var(--gold) 55%, var(--edge)) 43% 57%, transparent 57%), color-mix(in srgb, var(--gold) 82%, var(--edge)); }
+.crate.done::before { border-color: var(--ok); }
+.crate.done::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--edge); font: 800 calc(var(--c) * 0.62)/1 var(--serif); }
+.crate.lost::before { outline: 3px dashed var(--ink); outline-offset: 0; filter: grayscale(0.8) brightness(0.7); }
+#sk-me { color: var(--accent); }
+#sk-me.left g { transform: scaleX(-1); transform-origin: 50% 50%; }
+
+.sk-pad { display: grid; grid-template-columns: repeat(3, 64px); gap: 6px; margin-top: 12px; }
+.sk-pad button { min-height: 50px; padding: 4px; }
+#sk-undo { grid-column: 1 / 2; grid-row: 1; font-size: 0.9rem; }
+#sk-undo:disabled { opacity: 0.5; }
+.sk-pad [data-dir="u"] { grid-column: 2; grid-row: 1; }
+#sk-next { margin-top: 10px; min-height: 48px; background: var(--accent); border-color: var(--accent); color: #1d1108; }
+#sk-next[hidden] { display: none; }
+
+.sk-levels { width: 100%; max-width: 560px; margin-top: 20px; }
+.sk-levels h2 { margin: 0 0 4px; font-size: 1.3rem; }
+.sk-levels p { margin: 0 0 12px; color: var(--muted); }
+#sk-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; }
+#sk-list button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 52px; padding: 2px; font: 700 1.1rem/1.1 var(--digits); }
+#sk-list small { font-size: 0.8rem; color: var(--ok); }
+#sk-list .solved { border-color: var(--ok); }
+#sk-list [aria-current] { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+#sk-list button:disabled { background: none; box-shadow: none; border-style: dashed; color: var(--muted); opacity: 0.7; }
