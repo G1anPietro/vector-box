@@ -75,6 +75,9 @@
         const row = (r, me) => {
             const tr = el('tr', me ? 'me' : '');
             [r.rank, r.username, `${r.hands_won}/${r.hands_played}`, `${r.win_rate}%`, r.chips_won].forEach((x) => tr.append(el('td', '', String(x))));
+            const who = el('a', '', r.username);
+            who.href = 'profilo.php?u=' + encodeURIComponent(r.username);
+            tr.children[1].replaceChildren(who);
             table.append(tr);
         };
         d.top.forEach((r) => row(r, d.me && r.username === d.me.username));
@@ -119,11 +122,14 @@
         loadRooms(); loadBoard();
     };
 
+    let stage = '';
     // ---- table ---------------------------------------------------------------
     const draw = (d) => {
         const tb = d.table, me = d.players.find((p) => p.username === d.you && !p.is_bot);
         $('pk-title').textContent = `${t('room')} #${tb.id}` + (tb.room_code ? ` · ${t('code')}: ${tb.room_code}` : '') + ` · ${t(tb.game_stage)}`;
         $('pk-pot').textContent = tb.pot;
+        if (me && stage && stage !== 'SHOWDOWN' && tb.game_stage === 'SHOWDOWN') import('/js/traguardi.js').then((m) => m.check()).catch(() => {});   // the hand is over
+        stage = tb.game_stage;
         const w = $('pk-winner');
         w.hidden = !tb.last_winner_msg;
         w.textContent = tb.last_winner_msg || '';

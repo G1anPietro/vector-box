@@ -97,6 +97,7 @@ html[lang="it"] .vb-guide .g-en { display: none; }
 .pk-lb th, .pk-lb td { text-align: left; padding: 4px 10px 4px 0; white-space: nowrap; }
 .pk-lb th { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
 .pk-lb tr.me td { color: #6fe3a0; }
+.pk-lb a { color: inherit; }
 
 .pk-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 16px 0 10px; }
 .pk-bar #pk-title { flex: 1 1 200px; font-weight: 800; overflow-wrap: anywhere; }

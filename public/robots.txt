@@ -4,6 +4,8 @@ Disallow: /api/
 Disallow: /wiki/
 Disallow: /pages/reader.php
 Disallow: /pages/account.php
+Disallow: /pages/profilo.php
+Disallow: /pages/anno.php
 Disallow: /pages/login.php
 Disallow: /pages/dashboard.php
 Disallow: /pages/resume.php
