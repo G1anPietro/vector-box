@@ -160,6 +160,7 @@ try {
         if (!checkRateLimit('spia_create', 10, 600)) spiaFail('slow_down', 429);
         $db->exec('BEGIN IMMEDIATE');
         spiaPruneRooms($db);
+        nascondinoWipe($db);
         $game = in_array($in['game'] ?? 'spia', PARTY_GAMES, true) ? $in['game'] : 'spia';
         $rawSettings = is_array($in['settings'] ?? null) ? $in['settings'] : [];
         $settings = ($game . 'SanitizeSettings')($rawSettings, []);
@@ -199,6 +200,7 @@ try {
     // Wikisprint: one request per article opened, so its own, larger bucket
     if (in_array($action, ['move', 'sabotage'], true) && !checkRateLimit('catena_move', 120, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
     if (in_array($action, ['clue', 'guess', 'pass'], true) && !checkRateLimit('party_act', 90, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
+    if ($action === 'pos' && !checkRateLimit('nascondino_pos', 40, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
     if ($action === 'strokes' && !checkRateLimit('disegna_draw', 150, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
     $db->exec('BEGIN IMMEDIATE');
     $device = spiaDevice($db);
@@ -222,7 +224,7 @@ try {
         $r = $late ? true : ($room['game'] . 'Handle')(...$args);
         if (is_string($r)) $fail($r, in_array($r, PARTY_FORBIDDEN, true) ? 403 : 409);
         $handled = $r === true;
-        if ($handled && $action === 'strokes') {   // the drawing travels apart (?action=draw): no new state for anybody
+        if ($handled && in_array($action, ['strokes', 'pos'], true)) {   // the drawing travels apart (?action=draw), a position is kept and nothing more: no new state for anybody
             $db->exec('COMMIT');
             jsonResponse(['success' => true]);
         }

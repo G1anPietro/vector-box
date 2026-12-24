@@ -35,6 +35,9 @@ const TV_FIELDS = [
     // Memory: 'cards' has a drawing only for the cards that are face up (tavoloView)
     'tavolo' => ['status', 'phase', 'kind', 'seats', 'turn', 'last', 'line', 'board', 'cards', 'open', 'owner', 'result' => ['winner', 'reason']],
     'disegna' => ['status', 'phase', 'active', 'turn', 'turns', 'tid', 'beat', 'drawer', 'scores', 'got', 'feed', 'mask', 'left', 'last', 'result'],
+    // no place at all, not even the area: who hides, who was found, the hints as words
+    'nascondino' => ['status', 'phase', 'rules' => ['radius', 'move'], 'active', 'hiders', 'seekers', 'loose', 'ready', 'found' => ['*' => ['p', 't', 'by']], 'left', 'next_left',
+        'clues' => ['*' => ['id', 'at', 'kind', 'by', 'target', 'r', 'q', 'ans', 'text']], 'result' => ['reason', 'winners', 'rows']],
 ];
 /** "Who's the Spy" keeps its round in tables of its own: the same list, for the field "round" of spiaView(). */
 const TV_ROUND_FIELDS = ['number', 'status', 'spy_count', 'all_seen', 'starter', 'timer_ends', 'out', 'vote' => ['open', 'voted'], 'result' => ['winner', 'reason', 'spies', 'location_id']];

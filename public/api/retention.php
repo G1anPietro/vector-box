@@ -65,12 +65,17 @@ function runRetention(PDO $db): array {
     $run('dungeon_unfinished', "DELETE FROM dungeon_runs WHERE status IN ('playing', 'pending') AND day < :d", [':d' => $dungeon]);
     $run('dungeon_moves', 'UPDATE dungeon_runs SET moves = NULL WHERE moves IS NOT NULL AND day < :d', [':d' => $dungeon]);
     $run('dungeon_days', 'DELETE FROM dungeon_days WHERE day < :d', [':d' => $dungeon]);
+    require_once __DIR__ . '/spia_lib.php';
+    require_once __DIR__ . '/nascondino_lib.php';
+    $done['hide_and_seek'] = nascondinoWipe($db);   // the worker does it every few minutes: this is for a site without the worker
     $run('bot_stats', 'DELETE FROM bot_stats WHERE day < :d', [':d' => date('Y-m-d', $day(400))]);
 
     $visitsCutoff = date('Y-m-d', $day(retentionDays('VISITS')));
     $done['visits_log'] = retentionTrimLog("$dataDir/visits.log", $visitsCutoff) + retentionTrimLog("$dataDir/visits.log.1", $visitsCutoff);
     $botsCutoff = date('Y-m-d', $day(retentionDays('BOTS')));
     $done['bots_log'] = retentionTrimLog("$dataDir/bots.log", $botsCutoff) + retentionTrimLog("$dataDir/bots.log.1", $botsCutoff);
+    $done['map_tiles'] = 0;   // pictures of places nobody has asked for in two weeks (each phone keeps its own copy for a week)
+    foreach (glob("$dataDir/tmp/tiles/*/*/*") ?: [] as $f) if (filemtime($f) < $day(14)) $done['map_tiles'] += (int)@unlink($f);
     $mailLog = "$dataDir/mail.log";   // MAIL_DRIVER=log only: keep one older copy
     if (is_file($mailLog) && filesize($mailLog) > 5 * 1048576) { @rename($mailLog, "$mailLog.1"); $done['mail_log'] = 1; }
     // daily upkeep after the clean-up: fresh query-planner statistics and a compact full-text index (both cheap; never fatal)

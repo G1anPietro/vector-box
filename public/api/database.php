@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 95;
+const DB_SCHEMA_VERSION = 96;
 
 /**
  * Session bootstrap.
@@ -725,6 +725,16 @@ function migrateV91(PDO $db): void {
     )");
     $db->exec("CREATE INDEX IF NOT EXISTS idx_dungeon_runs_board ON dungeon_runs(day, status)");
     $db->exec("CREATE INDEX IF NOT EXISTS idx_dungeon_runs_pending ON dungeon_runs(checked_at) WHERE status = 'pending'");
+}
+
+/** v96: "Hide and seek in town" (nascondino, on the shared rooms): the match as JSON. It holds the last position of each phone, never a track;
+ *  nascondinoWipe() takes the positions out (api/nascondino_lib.php). */
+function migrateV96(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS nascondino_games (
+        room_id INTEGER PRIMARY KEY,
+        state TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+    )");
 }
 
 /** v95: the phones with the Android app that asked for notifications (api/app_notifiche.php; only the hash of their key);
@@ -2021,6 +2031,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 95) {
             migrateV95($db);
+        }
+        if ($current < 96) {
+            migrateV96($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

@@ -13,6 +13,8 @@ require_once __DIR__ . '/../public/api/notifiche_lib.php';
 require_once __DIR__ . '/../public/api/appunti_demo.php';
 require_once __DIR__ . '/../public/api/stato_lib.php';
 require_once __DIR__ . '/../public/api/partite_lib.php';
+require_once __DIR__ . '/../public/api/spia_lib.php';
+require_once __DIR__ . '/../public/api/nascondino_lib.php';
 
 $now = time();
 foreach ($argv as $arg) {
@@ -44,6 +46,7 @@ $turnsSent = $safe('turns', fn() => turnsRun($bellsDb, $now));
 $digests = $safe('digests', fn() => digestRun($bellsDb, $now));
 $reviews = $safe('review reminders', fn() => reviewRemindRun($bellsDb, $now));
 $matches = $safe('matches by turns', fn() => matchesRun($bellsDb, $now));
+$safe('hide and seek positions', fn() => nascondinoWipe($bellsDb));   // the places of the matches nobody came back to
 $safe('status measure', fn() => statoMeasure($bellsDb, time()));   // the public status page (bin/mail-worker.php does it too)
 if ($reviews) echo date('Y-m-d H:i:s') . " review reminders: $reviews\n";
 if ($digests) echo date('Y-m-d H:i:s') . " weekly digests: $digests\n";
