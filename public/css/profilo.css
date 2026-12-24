@@ -1,0 +1,39 @@
+/* pages/profilo.php and pages/anno.php; colours and buttons from scrivania.css */
+.profile h3 { margin-top: 18px; font-size: 17px; }
+.profile .small { font-size: 15px; }
+.who { display: flex; align-items: center; gap: 16px; }
+.who > div { min-width: 0; }
+.who h1 { margin: 0; }
+.who p { margin-top: 4px; }
+.who .ascii { flex: none; margin: 0; padding: 8px 10px; background: var(--night); border-radius: 8px; font: 700 9px/1 ui-monospace, monospace; white-space: pre; }
+.bio { white-space: pre-line; }
+.nums { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.nums div { flex: 1 1 130px; display: flex; flex-direction: column-reverse; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.nums dt { color: var(--ink-2); font-size: 15px; }
+.nums dd { font-size: 28px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.doc .rows, .doc .badges { list-style: none; padding: 0; }
+.doc .rows li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; margin: 0; padding: 9px 0; border-bottom: 1px solid var(--line); max-width: none; }
+.rows li span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 10px; margin-top: 12px; }
+.doc .badges li { display: flex; gap: 12px; margin: 0; padding: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.doc .badges li.fresh { border-color: var(--link); background: var(--pick); }
+.badges svg { flex: none; width: 34px; height: 34px; fill: none; stroke: var(--link); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.badges.off svg { stroke: var(--field); }
+.badges div { display: grid; min-width: 0; font-size: 15px; }
+.badges b { font-size: 16px; }
+.new { font-weight: 700; color: var(--link); }
+.todo summary { display: flex; align-items: center; min-height: 48px; margin-top: 12px; font-weight: 700; color: var(--link); cursor: pointer; }
+.vis fieldset { border: 0; }
+.vis label { display: flex; gap: 12px; margin-top: 10px; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.vis input { flex: none; width: 22px; height: 22px; margin-top: 2px; }
+.vis .btn { margin-top: 14px; }
+
+/* your year: cards to scroll sideways */
+.year .strip { display: flex; gap: 14px; margin-top: 16px; padding-bottom: 10px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+.year .strip > section { flex: 0 0 min(100%, 460px); scroll-snap-align: start; display: flex; flex-direction: column; justify-content: center; min-height: 320px; padding: 22px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); }
+.year .strip h2 { margin: 0; font-size: 18px; color: var(--ink-2); }
+.year .big { margin-top: 6px; font-size: clamp(36px, 11vw, 60px); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; color: var(--link); }
+.year .big.word { font-size: clamp(26px, 8vw, 38px); }
+.year canvas { width: 100%; height: auto; border-radius: 10px; }
+.year .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.year .strip + .acts { justify-content: space-between; }
