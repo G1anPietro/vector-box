@@ -80,6 +80,19 @@ test('a short idea fills the title only: no identical second line on the board',
     assert.ok(!it.body.en && !it.body.it);
 });
 
+test('an idea older than the time in the privacy page leaves the board with its text', async () => {
+    site.db('DELETE FROM rate_limits');
+    const id = await idea('An idea of a year ago that was put on the board');
+    await admin.post('/api/news_ideas.php', { action: 'set', id, status: 'planned' });
+    await admin.post('/api/news_ideas.php', { action: 'to_board', id });
+    site.db('UPDATE news_ideas SET created_at = created_at - 400 * 86400 WHERE id = ?', [id]);
+    const others = (await board()).length - 1;
+    require('child_process').execFileSync('php', [require('path').join(site.root, 'public/api/retention.php')]);
+    const left = await board();
+    assert.ok(!left.some((i) => i.slug === 'idea-' + id));
+    assert.equal(left.length, others, 'only that one');
+});
+
 test('an idea deleted by its author, or gone with the account, leaves the board too', async () => {
     site.db('DELETE FROM rate_limits');
     const make = async (text) => {

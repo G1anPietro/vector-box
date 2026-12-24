@@ -51,11 +51,16 @@ function runRetention(PDO $db): array {
     $run('admin_log', 'DELETE FROM admin_log WHERE created_at < :t', [':t' => $day(retentionDays('ADMINLOG'))]);
     $run('sessions', 'DELETE FROM account_sessions WHERE created_at < :t', [':t' => $day(SESSION_DAYS)]);
     $run('idea_votes', 'DELETE FROM news_idea_votes WHERE idea_id NOT IN (SELECT id FROM news_ideas)', []);
+    require_once __DIR__ . '/news_lib.php';
+    $old = $db->prepare('SELECT id FROM news_ideas WHERE created_at < :t');
+    $old->execute([':t' => $day(retentionDays('CHAT'))]);
+    foreach ($old->fetchAll(PDO::FETCH_COLUMN) as $id) newsDelete($db, "idea-$id");   // the copy on the public board too
     $run('news_ideas', 'DELETE FROM news_ideas WHERE created_at < :t', [':t' => $day(retentionDays('CHAT'))]);
     $run('dm', 'DELETE FROM dm_messages WHERE created_at < :d', [':d' => $date(retentionDays('DM'))]);
     $run('notifications', 'DELETE FROM notifications WHERE created_at < :t', [':t' => $day(retentionDays('NOTIF'))]);
     $run('app_devices', 'DELETE FROM app_devices WHERE last_seen < :t', [':t' => $day(retentionDays('SESSIONS'))]);
     $run('turn_matches', "DELETE FROM turn_matches WHERE (status = 'ended' AND moved_at < :t) OR (status = 'wait' AND created_at < :w)", [':t' => $day(retentionDays('MATCHES')), ':w' => $day(14)]);
+    $run('match_notices', "DELETE FROM notifications WHERE kind = 'partita' AND url != '/pages/partite.php' AND url NOT IN (SELECT '/pages/partita.php?id=' || id FROM turn_matches UNION SELECT '/pages/partite.php#sfida-' || id FROM turn_matches)");   // they name the opponent and open nothing any more
     $run('exam_sims', 'DELETE FROM exam_sims WHERE started_at < :t', [':t' => $day(retentionDays('EXAMS'))]);
     $run('share_links', 'DELETE FROM share_links WHERE expires_at < :t', [':t' => $day(retentionDays('SHARE'))]);
     // a row still pointing at attachments keeps them (their files are cleaned with the message they belong to)

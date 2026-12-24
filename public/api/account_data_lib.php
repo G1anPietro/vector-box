@@ -141,6 +141,9 @@ function accountErase(PDO $db, int $userId, bool $deleteMaterials): array {
         }
         $run('UPDATE spia_devices SET user_id = NULL WHERE user_id = :i', $u);   // a match that ends later must not count for a deleted account
         $run('DELETE FROM account_sessions WHERE user_id = :i', $u);
+        // the opponents' notifications say the name; the titles are those of the challenges sent before their address had the number of the match
+        $run("DELETE FROM notifications WHERE kind = 'partita' AND (title IN (:n || ' challenges you', :n || ' ti sfida') OR url IN (
+              SELECT '/pages/partita.php?id=' || id FROM turn_matches WHERE a_id = :i OR b_id = :i UNION SELECT '/pages/partite.php#sfida-' || id FROM turn_matches WHERE a_id = :i OR b_id = :i))", $name);
         $run('DELETE FROM turn_matches WHERE a_id = :i OR b_id = :i', $u);
         $run('DELETE FROM flash_progress WHERE card_id IN (SELECT c.id FROM flash_cards c JOIN flash_decks d ON d.id = c.deck_id WHERE d.user_id = :i)', $u);
         $run('DELETE FROM flash_cards WHERE deck_id IN (SELECT id FROM flash_decks WHERE user_id = :i)', $u);

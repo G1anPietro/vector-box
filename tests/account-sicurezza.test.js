@@ -121,7 +121,14 @@ test('signing in again in the same browser leaves one device; a device signed ou
 });
 
 test('the export holds what the person wrote; after the deletion the name is nowhere', async () => {
-    const c = await person('as_gone'); const id = idOf('as_gone');
+    const c = await person('as_gone_old'); const id = idOf('as_gone_old');
+    await c.post('/api/uplink_send.php', { room_id: 'general', message: 'my very private words, before the new name' });
+    await c.post('/api/report.php', { kind: 'chat', id: site.db("SELECT id FROM transmissions WHERE username = 'as_gone_old'")[0].id });
+    assert.match(await form(c, { action: 'change_username', new_username: 'as_gone', password: 'password123' }), /Username changed/);
+    await person('as_rival');
+    assert.equal((await c.post('/api/partite.php', { action: 'new', kind: 'tris', to: 'as_rival' })).status, 200);
+    for (let i = 0; i < 40 && !count('notifications', idOf('as_rival')); i++) await new Promise((r) => setTimeout(r, 50));
+    assert.equal(count('notifications', idOf('as_rival')), 1, 'the challenge arrived');
     await c.post('/api/uplink_send.php', { room_id: 'general', message: 'my very private words' });
     await c.post('/api/report.php', { kind: 'chat', id: site.db("SELECT id FROM transmissions WHERE username = 'as_gone'")[0].id });
     assert.ok(site.db("SELECT COUNT(*) n FROM notifications WHERE body LIKE '%private words%'")[0].n > 0, 'the admins were told');

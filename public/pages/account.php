@@ -108,6 +108,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                               'poker_tables' => 'creator_username', 'books' => 'uploaded_by', 'guest_bans' => 'username'] as $table => $col) {
                         $db->prepare("UPDATE $table SET $col = :n WHERE $col = :o")->execute([':n' => $new, ':o' => $old]);
                     }
+                    // a reported message is quoted with its author in the admins' notifications (report.php): the erasure looks for the name of then
+                    $db->prepare("UPDATE notifications SET body = replace(body, ' · ' || :o || ': ', ' · ' || :n || ': ') WHERE kind = 'segnalazione'")->execute([':n' => $new, ':o' => $old]);
                     // other devices still carry the old name in their session: sign them out (this one stays)
                     $db->prepare('DELETE FROM account_sessions WHERE user_id = :u AND sid_hash != :h')->execute([':u' => $account['id'], ':h' => hash('sha256', session_id())]);
                     $db->commit();
