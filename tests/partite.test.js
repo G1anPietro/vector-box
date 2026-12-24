@@ -202,3 +202,18 @@ test('the token: refused when wrong, dies with a log out of the app, with "sign 
     assert.equal(site.db('SELECT COUNT(*) AS n FROM app_devices WHERE user_id = ?', [idOf('pt_carla')])[0].n, 10);
     assert.equal((await app(t)).status, 200);
 });
+
+test('the pages open without PHP errors, a guest sees only the invitation, and only the app is offered its notifications', async () => {
+    const guest = new Client(site);
+    const app = { headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) TalveraApp/0.1.3' } };
+    const id = await started();
+    for (const p of ['partite.php', `partita.php?id=${id}`, 'account.php', 'appunti-flashcard.php']) {
+        assert.equal((await guest.request('GET', '/pages/' + p)).status, p === 'partite.php' ? 200 : 302, p);
+        const r = await a.request('GET', '/pages/' + p);
+        assert.equal(r.status, 200, p);
+        assert.doesNotMatch(r.text, /(Warning|Notice|Fatal error|Deprecated)<\/b>:/, p);
+    }
+    assert.doesNotMatch((await a.request('GET', '/pages/partite.php')).text, /data-avvisi="ask"/);
+    assert.match((await a.request('GET', '/pages/partite.php', app)).text, /data-avvisi="ask"/);
+    assert.match((await a.request('GET', '/pages/account.php')).text, /data-avvisi="full"/);
+});

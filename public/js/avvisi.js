@@ -84,6 +84,7 @@
         try { draw(await here.state()); } catch (e) { box.hidden = true; }
     }
     window.VBAvvisi = { inApp, fill };
+    if (inApp) document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('a[href*="logout.php"]')) phone.off(); });   // who logs out gets nothing more on this phone
 
     let asked = true;
     try { asked = localStorage.getItem('vb_avvisi') === '1'; } catch (e) { /* private window: no strip */ }

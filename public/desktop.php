@@ -50,6 +50,7 @@ function osWindow(string $id, string $style, bool $open = false): void {
 <!DOCTYPE html>
 <html lang="<?= pageLang() ?>">
 <head>
+    <meta name="theme-color" content="#fffaf3">
     <?= deskHead('') ?>
     <?php renderHead(tt('Operating system — Talvera', 'Sistema operativo — Talvera'), false); ?>
     <link rel="stylesheet" href="css/os.css?v=<?= APP_VERSION ?>">
