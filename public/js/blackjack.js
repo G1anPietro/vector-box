@@ -135,7 +135,7 @@
         const KEY = 'vb_blackjack', START = 1000, BETS = [10, 20, 50, 100];
         const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
         let chips = Number.isFinite(saved.chips) ? saved.chips : START, best = Number.isFinite(saved.best) ? saved.best : START;
-        let r = resume(saved.round), stake = Number.isFinite(saved.stake) ? saved.stake : 0, shoe = r ? r.shoe : newShoe(), last = null;
+        let r = resume(saved.round), stake = Number.isFinite(saved.stake) ? saved.stake : 0, shoe = r ? r.shoe : newShoe(), last = null, dealtAt = 0;
         // the round in play is saved too: its bet is already off the chips, and a reload (phones do it to background tabs) used to drop it with the moves
         const persist = () => { try { localStorage.setItem(KEY, JSON.stringify({ chips, best, stake, round: r && r.phase === 'player' ? r : null })); } catch (e) { /* private mode */ } };
         const T = (k, v) => VBLang.t(k, v);
@@ -155,7 +155,7 @@
         function totalText(cards) { const v = value(cards); return v.soft && v.total < 21 ? T('soft', { n: v.total }) : T('total', { n: v.total }); }
 
         function paint() {
-            $('bj-chips').textContent = fmt(chips); $('bj-best').textContent = fmt(best); $('bj-stake').textContent = fmt(r ? r.hands.reduce((s, h) => s + h.bet, 0) : stake);
+            $('bj-chips').textContent = fmt(chips); $('bj-best').textContent = fmt(best); $('bj-stake').textContent = fmt(r && r.phase === 'player' ? r.hands.reduce((s, h) => s + h.bet, 0) : stake);
             const dl = $('bj-dealer'); dl.replaceChildren();
             if (r) {
                 r.dealer.forEach((c, i) => dl.append(cardEl(c, r.hidden && i === 1)));
@@ -170,7 +170,7 @@
                 box.append(row, tt); pl.append(box);
             });
             // controls: betting chips before the deal, the four moves during it, "deal" again at the end
-            const betting = !r || r.phase === 'done';
+            const betting = !r || r.phase === 'done', had = document.activeElement;
             $('bj-bet').hidden = !betting; $('bj-moves').hidden = betting;
             document.querySelectorAll('[data-bet]').forEach((b) => { b.disabled = chips - stake < +b.dataset.bet; });
             $('bj-deal').disabled = stake <= 0 || stake > chips; $('bj-clear').disabled = stake <= 0;
@@ -178,8 +178,9 @@
                 $('bj-hit').disabled = !canHit(r); $('bj-stand').disabled = !canHit(r);
                 $('bj-double').disabled = !canDouble(r, chips); $('bj-split').disabled = !canSplit(r, chips);
             }
+            if (had.closest('#bj-bet, #bj-moves') && (had.disabled || had.parentNode.hidden)) (betting ? document.querySelector('#bj-deal:enabled') || document.querySelector('[data-bet]:enabled') || $('bj-new') : $('bj-hit')).focus();   // the keyboard stays on the table
         }
-        const msg = (k, v) => { last = [k, v]; $('bj-msg').textContent = k ? T(k, v) : ''; };
+        const msg = (k, v) => { last = [k, v]; $('bj-msg').textContent = T(k, v) + (r && r.phase === 'done' && chips < BETS[0] ? ' ' + T('m_broke') : ''); };
 
         function settle() {
             const paid = r.results.reduce((s, x) => s + x.payout, 0), bets = r.hands.reduce((s, h) => s + h.bet, 0), net = paid - bets;
@@ -193,7 +194,7 @@
             else msg(r.results.length > 1 ? 'm_even' : 'm_push');
             VBFx.play(net > 0 ? 'win' : net < 0 ? 'lose' : 'bad');
             stake = Math.min(stake, chips);
-            if (chips < BETS[0]) { stake = 0; msg('m_broke'); VBFx.end($('bj-new')); }
+            if (chips < BETS[0]) { stake = 0; VBFx.end($('bj-new')); }
         }
         function after() { paint(); if (r.phase === 'done') settle(); else msg('m_play'); persist(); paint(); }
 
@@ -202,7 +203,7 @@
             if (stake <= 0 || stake > chips) return;
             if (shoe.length < 52 * DECKS * 0.25) shoe = newShoe();   // a fresh shoe when a quarter is left
             chips -= stake; persist();
-            r = start(shoe, stake);
+            r = start(shoe, stake); dealtAt = Date.now();
             VBFx.play('click');
             after();
         }
@@ -211,7 +212,7 @@
         $('bj-deal').addEventListener('click', deal);
         $('bj-hit').addEventListener('click', () => { hit(r); VBFx.play('click'); after(); });
         $('bj-stand').addEventListener('click', () => { stand(r); VBFx.play('click'); after(); });
-        $('bj-double').addEventListener('click', () => { const extra = hand(r).bet; if (double(r, chips)) { chips -= extra; persist(); VBFx.play('click'); after(); } });
+        $('bj-double').addEventListener('click', () => { if (Date.now() - dealtAt < 400) return;   /* a double tap on Deal lands here */ const extra = hand(r).bet; if (double(r, chips)) { chips -= extra; persist(); VBFx.play('click'); after(); } });
         $('bj-split').addEventListener('click', () => { const extra = hand(r).bet; if (split(r, chips)) { chips -= extra; persist(); VBFx.play('click'); after(); } });
         $('bj-new').addEventListener('click', () => { VBFx.endClear(); chips = START; stake = 0; r = null; persist(); msg('m_bet'); paint(); });
         window.addEventListener('vb-lang', () => { paint(); if (last) msg(last[0], last[1]); });

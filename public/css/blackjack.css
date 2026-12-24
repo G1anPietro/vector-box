@@ -21,3 +21,9 @@
 #bj-bet[hidden], #bj-moves[hidden] { display: none; }
 button:disabled { opacity: 0.45; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .bj-card { animation: none; } }
+@media (orientation: landscape) and (max-height: 500px) {   /* a phone on its side: dealer and player next to each other, everything on one screen */
+    .bj-table { width: min(94vw, 720px); grid-template-columns: 2fr 3fr; padding: 8px 12px; }
+    .bj-hands { flex-wrap: nowrap; }
+    #bj-bet, #bj-moves { margin-top: 8px; }
+    .ar-top { margin-bottom: 6px; padding-bottom: 4px; } .ar-main .ar-bar { margin-bottom: 6px; } .ar-main .ar-msg { margin-top: 4px; }
+}
