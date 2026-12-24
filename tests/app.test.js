@@ -37,3 +37,11 @@ test('the page gives a real APK with its version, in both languages, and stays o
     assert.equal(v.headers.get('access-control-allow-origin'), 'https://tauri.localhost');
     assert.match(await v.text(), /^\d+\.\d+\.\d+$/);
 });
+
+test('inside the app the page updates it with one button and never offers a file; the versions that cannot do it keep the download', { skip: !HERE }, async () => {
+    const open = async (v) => (await fetch(site.base + '/pages/app.php?lang=it', { headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) TalveraApp/' + v } })).text();
+    const old = await open('0.1.1'), mid = await open('0.1.2'), last = await open((await (await fetch(site.base + '/pages/app.php?version')).text()).trim());
+    assert.ok(old.includes('?download') && !old.includes('app-update'));
+    assert.ok(mid.includes('id="app-update"') && mid.includes('app-aggiorna.js') && !mid.includes('?download'));
+    assert.ok(last.includes('Hai già l’ultima versione') && !last.includes('id="app-update"') && !last.includes('?download'));
+});
