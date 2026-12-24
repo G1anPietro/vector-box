@@ -144,10 +144,26 @@ test.describe('your data: export, erasure, retention', () => {
         const html = await (await fetch(`${site.base}/pages/privacy.php?lang=it`)).text();
         assert.match(html, /l’indirizzo IP 90 giorni/);
         assert.match(html, /messaggi privati 365 giorni/);
-        assert.match(html, /Delete my account/);
+        assert.match(html, /"Scarica i miei dati \(JSON\)"[\s\S]*"Elimina il mio account"/);   // the names of the buttons on the Italian page
         assert.match(html, /14 anni/);
         const en = await (await fetch(`${site.base}/pages/privacy.php?lang=en`)).text();
         assert.match(en, /the IP address 90 days/);
+        // visits go through Cloudflare's proxy: the page must say so, and never the opposite
+        assert.match(html, /visite al sito passano dai suoi server/);
+        assert.match(en, /visits to the site go through its servers/);
+        for (const h of [html, en]) {
+            assert.doesNotMatch(h, /non passano dai suoi server|do not go through its servers/);
+            const items = h.split('<li>').slice(1);
+            assert.match(items.find((x) => /^<strong>(Giochi|Games):/.test(x)), /Parola del giorno[\s\S]*<\/li>/);   // the position entry used to cut this one in two
+            assert.doesNotMatch(items.find((x) => /^<strong>(Posizione|Position),/.test(x)), /Parola del giorno/);
+        }
+    });
+
+    test('the errors of "delete my account" are in the language of the page', async () => {
+        const u = await reg('gd_lingua');
+        const err = async (lang) => { u.cookies.set('vb_lang', lang); return (await u.post('/api/account_data.php', { action: 'delete', password: 'wrong' })).json.error; };
+        assert.equal(await err('it'), 'Password sbagliata.');
+        assert.equal(await err('en'), 'Wrong password.');
     });
 
     test('the account page offers download and deletion (not deletion to admins)', async () => {

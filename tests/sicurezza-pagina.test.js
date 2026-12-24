@@ -27,6 +27,8 @@ test.describe('security page', () => {
         assert.match(enHtml, /There are no money rewards/);
 
         for (const html of [itHtml, enHtml]) {
+            assert.match(html, /Cloudflare/);                                  // the proxy in front of the site
+            for (const ext of fs.readFileSync(path.join(__dirname, '..', 'public/api/book_convert.php'), 'utf8').match(/BOOK_CONVERT_EXT = \[(.+)\]/)[1].match(/\w+/g)) assert.ok(html.includes(ext.toUpperCase()), ext);
             assert.match(html, /href="privacy\.php"/);
             assert.match(html, /href="\.\.\/\.well-known\/security\.txt"/);
             assert.match(html, /href="\.\.\/index\.php"/);                    // where the Uplink form is

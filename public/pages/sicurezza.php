@@ -11,7 +11,7 @@ $email = trim((string)envValue('CONTACT_EMAIL', ''));
 $email = filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : '';
 $mailto = $email ? '<a href="mailto:' . htmlspecialchars($email) . '">' . htmlspecialchars($email) . '</a>' : '';
 $cspOn = strtolower((string)envValue('CSP_ENFORCE', 'false')) === 'true';   // the same test as sendPageSecurityHeaders()
-$updated = '2026-11-17';
+$updated = '2026-12-24';
 require_once __DIR__ . '/../api/attacks.php';
 $atk = attacksRead();   // only totals, only when fresh
 $weekLine = $atk && time() - (int)$atk['generated_at'] < 2 * 86400
@@ -93,7 +93,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
 
         <h2>File caricati</h2>
         <ul>
-            <li>Si controlla il <strong>contenuto vero</strong> del file, non solo l'estensione, e sono ammessi solo i tipi previsti (per i libri: EPUB e PDF, e solo da chi ha il permesso).</li>
+            <li>Si controlla il <strong>contenuto vero</strong> del file, non solo l'estensione, e sono ammessi solo i tipi previsti (per i libri: EPUB, PDF, MOBI, AZW3, FB2 e LIT, e solo da chi ha il permesso).</li>
             <li>I file stanno <strong>fuori dalla cartella pubblica</strong>: non hanno un indirizzo diretto, li consegna il sito dopo aver controllato chi li chiede.</li>
             <li>Negli appunti di classe ci sono limiti di dimensione per file e per classe, e il materiale lo vedono solo i membri della classe e l'amministratore.</li>
             <li>I <strong>link temporanei</strong> al materiale sono codici casuali lunghi: il server ne tiene solo l'impronta, scadono, si possono revocare e possono avere un numero massimo di aperture.</li>
@@ -101,7 +101,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
 
         <h2>Chat e messaggi privati</h2>
         <p>Nelle funzioni del sito non esiste un modo, nemmeno per l'amministratore, di leggere i messaggi privati di altri. I messaggi però
-        sono salvati in chiaro nel database (vedi i limiti più sotto). La chat in tempo reale usa un biglietto firmato che vale 60 secondi e una sola connessione.</p>
+        sono salvati in chiaro nel database, tranne quelli privati scritti con la cifratura da un capo all'altro (vedi i limiti più sotto). La chat in tempo reale usa un biglietto firmato che vale 60 secondi e una sola connessione.</p>
 
         <h2>E-mail</h2>
         <p>L'indirizzo e-mail è facoltativo. Vale solo dopo che lo hai confermato con un link firmato, valido solo per quell'indirizzo.
@@ -122,6 +122,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
             <li>È il progetto di <strong>una persona sola</strong>, non di un'azienda. Ci sono centinaia di test automatici e più giri di revisione, ma <strong>nessun controllo di sicurezza fatto da professionisti esterni</strong>.</li>
             <li><strong>L'accesso in due passaggi</strong> (2FA) per ora c'è solo per gli amministratori; tutti possono entrare con una passkey. La password dimenticata si recupera solo se hai confermato un indirizzo e-mail: usa comunque una password lunga e solo per questo sito.</li>
             <li>Il database <strong>non è cifrato sul disco</strong>: chi gestisce il server può tecnicamente leggere quello che c'è salvato, messaggi privati compresi, tranne quelli scritti con la cifratura da un capo all'altro attivata da tutti e due (le password no: ci sono solo le impronte).</li>
+            <li>Le visite passano dai server di <strong>Cloudflare</strong>, che protegge il sito e lo rende più veloce: per farlo vede gli indirizzi IP e il traffico, anche se la connessione è cifrata fino a lui e da lui al server. I dettagli sono nella pagina privacy.</li>
             <li>Le copie di sicurezza <strong>non sono cifrate</strong> e stanno nella stessa casa del server: un furto o un incendio colpirebbero tutti e due.</li>
             <li>I link temporanei e quelli nelle e-mail portano il codice nell'indirizzo, che resta nei registri del server: trattali come una chiave.</li>
             <li>Se il contatore dei limiti si guasta, quasi tutti i limiti lasciano passare invece di fermare il sito (accesso e registrazione no).</li>
@@ -195,7 +196,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
 
         <h2>Uploaded files</h2>
         <ul>
-            <li>The file's <strong>real content</strong> is checked, not just its extension, and only the expected types are accepted (for books: EPUB and PDF, and only from accounts with the permission).</li>
+            <li>The file's <strong>real content</strong> is checked, not just its extension, and only the expected types are accepted (for books: EPUB, PDF, MOBI, AZW3, FB2 and LIT, and only from accounts with the permission).</li>
             <li>Files live <strong>outside the public folder</strong>: they have no direct address; the site hands them out after checking who is asking.</li>
             <li>Class notes have size limits per file and per class, and the material is visible only to the members of the class and the admin.</li>
             <li><strong>Temporary links</strong> to material are long random codes: the server keeps only their fingerprint, they expire, can be revoked and can have a maximum number of openings.</li>
@@ -203,7 +204,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
 
         <h2>Chat and private messages</h2>
         <p>The site has no feature, not even for the admin, to read other people's private messages. The messages are, however, stored
-        unencrypted in the database (see the limits below). The live chat uses a signed ticket valid for 60 seconds and one connection.</p>
+        unencrypted in the database, except private ones written with end-to-end encryption (see the limits below). The live chat uses a signed ticket valid for 60 seconds and one connection.</p>
 
         <h2>E-mail</h2>
         <p>The e-mail address is optional. It counts only after you confirm it through a signed link, valid for that address only.
@@ -224,6 +225,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
             <li>This is <strong>one person's</strong> project, not a company's. There are hundreds of automated tests and several review passes, but <strong>no security audit by outside professionals</strong>.</li>
             <li><strong>Two-step login</strong> (2FA) is only for administrators for now; everybody can sign in with a passkey. A forgotten password can be recovered only if you confirmed an e-mail address: use a long password anyway, for this site only.</li>
             <li>The database is <strong>not encrypted on disk</strong>: whoever runs the server can technically read what is stored, private messages included, except those written with end-to-end encryption switched on by both people (not passwords: only their fingerprints are there).</li>
+            <li>Visits go through the servers of <strong>Cloudflare</strong>, which protects the site and makes it faster: to do this it sees the IP addresses and the traffic, even though the connection is encrypted up to it and from it to the server. The details are on the privacy page.</li>
             <li>Backups are <strong>not encrypted</strong> and are kept in the same house as the server: a theft or a fire would hit both.</li>
             <li>Temporary links and the links in e-mails carry their code in the address, which stays in the server's logs: treat them like a key.</li>
             <li>If the limit counter breaks, almost all limits let requests through rather than stopping the site (login and sign-up do not).</li>
