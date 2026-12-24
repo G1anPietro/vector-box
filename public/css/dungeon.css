@@ -227,6 +227,16 @@ body.fs .dg-top { padding-top: 0; }
 @media (orientation: landscape) and (max-height: 560px) { .dg-spec { grid-column: 2; grid-row: 3; align-self: end; } }
 @media (orientation: portrait) and (max-height: 640px) { .dg-spec-row button { min-height: 40px; } .dg-why { max-height: 5em; } }
 
+/* the Daily challenge: leaderboard, login link; the volume of the music */
+.dg-board { list-style: none; counter-reset: place; margin: 6px 0; padding: 0; }
+.dg-board li::before { counter-increment: place; content: counter(place); min-width: 1.6em; color: var(--amber); text-align: right; }
+.dg-board .t span { overflow-wrap: anywhere; }
+.dg-board .mine .t span { color: var(--accent); }
+.dg-login { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--accent); border-radius: 6px; color: var(--accent); font-weight: 700; }
+.dg-login:focus-visible, .dg-vol input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dg-vol { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: .88rem; }
+.dg-vol input { flex: 1; min-width: 0; accent-color: var(--accent); }
+
 /* Game guide under each game (rules, tips, curiosities): both languages are in the HTML, the page language picks one */
 .vb-guide { max-width: 760px; margin: 28px auto 40px; padding: 18px 20px; box-sizing: border-box; border: 1px solid #3a3550; border-radius: 12px; background: rgba(0, 0, 0, 0.28); color: #d6d2e2; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: left; }
 .vb-guide h2 { margin: 0 0 10px; font-size: 1.3rem; color: #f0edf8; }
