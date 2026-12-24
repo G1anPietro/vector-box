@@ -12,7 +12,7 @@ if (isset($_GET['version'])) {   // the app asks if there is a newer one (its pa
     header('Cache-Control: no-store');
     exit(is_file($apk) ? $version : '');
 }
-if (isset($_GET['download']) && is_file($apk)) {   // through PHP: nginx does not know the type of an .apk, and a phone may not know how to open it
+if (isset($_GET['download']) && is_file($apk)) {   // the button of this page and the app itself (Updater.kt); through PHP: nginx does not know the type of an .apk, and a phone may not know how to open it
     header('Content-Type: application/vnd.android.package-archive');
     header('Content-Disposition: attachment; filename="talvera-' . $version . '.apk"');
     header('Content-Length: ' . filesize($apk));
@@ -52,7 +52,8 @@ if (isset($_GET['download']) && is_file($apk)) {   // through PHP: nginx does no
         <h2><?= tt('Good to know', 'Da sapere') ?></h2>
         <ul>
             <li><?= tt('Games marked “Needs internet”, class notes, tools and the account open the site inside the app.', 'I giochi con “Serve internet”, gli appunti, gli strumenti e l’account aprono il sito dentro l’app.') ?></li>
-            <li><?= tt('When there is a new version the app tells you: download it from here and install it over the old one. Your scores stay.', 'Quando c’è una versione nuova l’app ti avvisa: scaricala da qui e installala sopra la vecchia. I punteggi restano.') ?></li>
+            <li><?= tt('When there is a new version the app tells you: tap “Update” and it downloads and installs it by itself. The first time Android asks if Talvera may install apps: allow it. Your scores stay.', 'Quando c’è una versione nuova l’app ti avvisa: tocca “Aggiorna” e la scarica e la installa da sola. La prima volta Android chiede se Talvera può installare app: consentilo. I punteggi restano.') ?></li>
+            <li><?= tt('With version 0.1.1 or older, download the app from here one last time and install it over the old one.', 'Con la versione 0.1.1 o più vecchia, scarica l’app da qui un’ultima volta e installala sopra la vecchia.') ?></li>
             <li><?= tt('The app and the browser keep separate scores.', 'L’app e il browser tengono i punteggi separati.') ?></li>
         </ul>
         <p><?= tt('Something does not work?', 'Qualcosa non va?') ?> <a href="contatti.php"><?= tt('Write to us', 'Scrivici') ?></a> <?= tt('with the phone model and what you were doing.', 'con il modello del telefono e cosa stavi facendo.') ?></p>
