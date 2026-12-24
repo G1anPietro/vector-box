@@ -48,9 +48,9 @@
         title: '2048 — Talvera · vector-box', desc: '2048 gratis nel browser: scorri o usa le frecce per unire i numeri uguali. Record personale, nessun account.',
         back: '← Giochi', new: 'Nuova', score: 'Punti', best: 'Record', grid: 'Griglia 4 per 4', arrows: 'Frecce', up: 'Su', left: 'Sinistra', down: 'Giù', right: 'Destra',
         help: 'Scorri sulla griglia o usa le frecce (o W A S D). Due numeri uguali che si toccano diventano la loro somma: arriva a 2048.',
-        empty: 'vuota', over: 'Nessuna mossa possibile. Nuova partita?', won: 'Hai fatto 2048! Puoi continuare.',
+        empty: 'vuota', over: 'Nessuna mossa possibile. Nuova partita?', won: 'Hai fatto 2048! Puoi continuare.', sure: 'Lasci questa partita e ne inizi una nuova?',
     });
-    VBI18N.add('en', { empty: 'empty', over: 'No moves left. New game?', won: 'You made 2048! You can keep going.' });
+    VBI18N.add('en', { empty: 'empty', over: 'No moves left. New game?', won: 'You made 2048! You can keep going.', sure: 'Leave this game and start a new one?' });
 
     // ------------------------------ the page ------------------------------
     document.addEventListener('DOMContentLoaded', () => {
@@ -114,7 +114,7 @@
             play(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
         }, { passive: true });
         document.querySelectorAll('[data-dir]').forEach((b) => b.addEventListener('click', () => play(b.dataset.dir)));
-        $('db-new').addEventListener('click', restart);
+        $('db-new').addEventListener('click', () => { if (over || !since || confirm(VBLang.t('sure'))) restart(); });
         window.addEventListener('vb-lang', paint);
         window.addEventListener('pagehide', keep);
         resume(); VS.show('dueamila', '');

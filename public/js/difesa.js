@@ -166,7 +166,7 @@
         const ctx = canvas.getContext('2d');
         const KEY = 'vb_difesa_best', COLORS = { firewall: '#4cc9f0', antivirus: '#ff8a3d', ids: '#f2c66d' };
         const ECOLORS = { packet: '#ffd166', worm: '#c77dff', trojan: '#ff5e5e', boss: '#ff2e63' };
-        let g = newGame(), build = 'antivirus', sel = -1, hover = null, cursor = null, paused = false, fast = false, best = 0, raf = 0, last = 0, acc = 0, msgKey = null;
+        let g = newGame(), build = 'antivirus', sel = -1, hover = null, cursor = null, paused = false, fast = false, best = 0, raf = 0, last = 0, acc = 0, heard = 0, msgKey = null;
         try { best = +localStorage.getItem(KEY) || 0; } catch (e) { /* private mode */ }
         if (window.VBRecords) VBRecords.sync('difesa', best > 0 ? { '': best } : {}).then((m) => { if (m && m[''] > best) { best = m['']; try { localStorage.setItem(KEY, String(best)); } catch (e) { /* private mode */ } $('df-best').textContent = String(best); } });
 
@@ -213,12 +213,14 @@
         function frame(now) {
             raf = requestAnimationFrame(frame);
             acc += Math.min(0.25, (now - last) / 1000) * (fast ? 2 : 1); last = now;
-            const was = g.status;
+            const was = g.status, lives = g.lives, alive = g.enemies.length + g.queue.length;
             while (acc >= DT) {
                 acc -= DT; step(g);
                 if (g.status === 'over' || g.status === 'won') break;
             }
-            if (was === 'wave' && g.status === 'build') say('m_clear');
+            if (was === 'wave' && g.status === 'build') { say('m_clear'); VBFx.play('good'); }
+            else if (g.lives < lives && g.status === 'wave') VBFx.play('bad');
+            else if (g.enemies.length + g.queue.length < alive && g.status === 'wave' && now - heard > 120) { heard = now; VBFx.play('click'); }   // a virus destroyed; many together make one sound
             if (g.status === 'over' || g.status === 'won') finish();
             draw();
         }
@@ -227,11 +229,11 @@
         function finish() {
             stop();
             if (window.VBRecords && g.wave === best) VBRecords.submit('difesa', '', best);
-            say(g.status === 'won' ? 'm_won' : 'm_over'); VBFx.end($('df-new'));
+            say(g.status === 'won' ? 'm_won' : 'm_over'); VBFx.play(g.status === 'won' ? 'win' : 'boom'); VBFx.end($('df-new'));
         }
         function go() { if (startWave(g)) {
             if (g.wave > best) { best = g.wave; try { localStorage.setItem(KEY, String(best)); } catch (e) { /* private mode */ } }   // at once: a game left in the middle counts too
-             say('m_wave'); sel = -1; run(); draw(); } }
+            say('m_wave'); VBFx.play('line'); sel = -1; run(); draw(); } }
         function restart() { VBFx.endClear(); stop(); g = newGame(); sel = -1; paused = false; $('df-pause').setAttribute('aria-pressed', 'false'); say('m_start'); draw(); }
         function togglePause() {
             if (g.status !== 'wave') return;
@@ -253,6 +255,7 @@
             else {
                 sel = -1;
                 const why = placeTower(g, build, x, y);
+                VBFx.play(why ? 'bad' : 'click');
                 if (why) say({ cost: 'm_cost', path: 'm_path', taken: 'm_taken' }[why] || null); else say(paused ? 'm_pause' : g.status === 'wave' ? 'm_wave' : 'm_start');
             }
             draw();
@@ -268,8 +271,8 @@
         });
         canvas.addEventListener('blur', () => { cursor = hover = null; draw(); });
         document.querySelectorAll('[data-tower]').forEach((b) => b.addEventListener('click', () => { build = b.dataset.tower; sel = -1; draw(); }));
-        $('df-up').addEventListener('click', () => { const why = upgradeTower(g, sel); if (why) say(why === 'max' ? 'm_max' : 'm_cost'); draw(); });
-        $('df-sell').addEventListener('click', () => { sellTower(g, sel); sel = -1; draw(); });
+        $('df-up').addEventListener('click', () => { const why = upgradeTower(g, sel); VBFx.play(why ? 'bad' : 'good'); if (why) say(why === 'max' ? 'm_max' : 'm_cost'); draw(); });
+        $('df-sell').addEventListener('click', () => { sellTower(g, sel); VBFx.play('click'); sel = -1; draw(); });
         $('df-go').addEventListener('click', go);
         $('df-speed').addEventListener('click', () => { fast = !fast; $('df-speed').setAttribute('aria-pressed', fast ? 'true' : 'false'); });
         $('df-pause').addEventListener('click', togglePause);
