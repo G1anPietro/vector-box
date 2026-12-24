@@ -97,7 +97,7 @@
         s_time: 'Tempo per sfida', s_rounds: 'Sfide per partita', s_rival: 'Rivale', s_speed: 'Velocità del rivale', sp_slow: 'lento', sp_normal: 'normale', sp_fast: 'veloce',
         s_sabotage: 'Sabotaggi del rivale', s_rainbow: 'Link arcobaleno per sfida', s_sound: 'Suoni e vibrazione', s_reset: 'Predefinite', s_done: 'Fatto',
         mp_name: 'Il tuo nome', mp_create: 'Crea una stanza', mp_or: 'oppure entra in una', mp_code: 'Codice della stanza', mp_join: 'Entra',
-        mp_room: 'Stanza', mp_invite: 'Copia il link di invito', mp_enter: 'Entra in gara', mp_players: 'Giocatori', mp_rules: 'Regole',
+        mp_room: 'Stanza', mp_invite: 'Copia il link di invito', mp_tv: 'Mostra sulla TV', mp_enter: 'Entra in gara', mp_players: 'Giocatori', mp_rules: 'Regole',
         mp_sabotage: 'Sabotaggi tra giocatori', mp_leave: 'Esci dalla stanza',
         start: 'Inizia', round: 'Sfida', time: 'Tempo', clicks: 'Clic / strada nota', score: 'Punti', goal: 'Arriva a:', backbtn: '← Indietro', skip: 'Salta', others: 'Gli altri',
         credit: 'Testo da', credit2: 'e dai suoi autori, licenza', credit3: 'dalla copia offline di questo sito', credit4: 'Non collegato a Wikipedia.',
@@ -489,6 +489,7 @@
             screen('cv-mp');
             $('cv-mp-out').hidden = true; $('cv-mp-in').hidden = false;
             $('cv-mp-code').textContent = st.code;
+            $('cv-tv').href = '../tv.html?room=' + st.code;
             const mine = st.players.filter((p) => p.device_id === st.device_id);
             $('cv-mp-noname').hidden = mine.length > 0;
             const ul = $('cv-mp-players');

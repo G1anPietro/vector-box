@@ -66,6 +66,6 @@ function tvKey(PDO $db, array $room): string {
 }
 
 function tvRoom(PDO $db, string $key): ?array {
-    $room = spiaRoom($db, (int)$key);
+    $room = spiaRoom($db, (int)strtok($key, '.'));   // not (int)$key: "7.1e4..." would be 71000
     return $room && hash_equals(tvKey($db, $room), $key) ? $room : null;
 }

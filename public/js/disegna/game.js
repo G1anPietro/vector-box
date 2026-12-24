@@ -153,7 +153,7 @@ window.DisegnaGame = (() => {
         const g = G();
         endsAt();
         return h('div', { class: 'di-head' },
-            h('div', { class: 'di-line' }, h('span', null, t('di_turn_of', { n: g.turn, m: g.turns }), ' · ', g.phase === 'choose' ? '' : t('di_draws', { p: name(g.drawer) })), h('span', { class: 'di-clock', role: 'timer' }, seconds())),
+            h('div', { class: 'di-line' }, h('span', null, t('di_turn_of', { n: g.turn, m: g.turns }), g.phase === 'choose' ? '' : ' · ' + t('di_draws', { p: name(g.drawer) })), h('span', { class: 'di-clock', role: 'timer' }, seconds())),
             g.phase === 'draw' ? (g.word ? h('div', { class: 'di-word' }, h('span', null, t('di_you_draw')), ' ', h('strong', null, g.word)) : mask(g.mask)) : null);
     }
     function crowd() {

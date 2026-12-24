@@ -672,7 +672,8 @@
     }
 
     const inviteBody = () => h('div', { class: 'invite-ways' }, inviteQr(),
-        h('div', null, h('p', null, t('scan_qr')), h('button', { class: 'btn', onclick: shareRoom }, t('send_link'))));
+        h('div', null, h('p', null, t('scan_qr')), h('button', { class: 'btn', onclick: shareRoom }, t('send_link')),
+            h('a', { class: 'btn ghost', href: '../tv.html?room=' + state.code, target: '_blank', rel: 'noopener' }, t('tv_show')), h('p', { class: 'muted small' }, t('tv_how', { url: location.host + '/tv.html' }))));
 
     function section(title, ...body) {
         return h('section', { class: 'panel' }, h('h2', null, title), body);
