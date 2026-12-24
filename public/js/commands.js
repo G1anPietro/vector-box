@@ -5,7 +5,8 @@ const baseSystemCommands = [
     "find", "grep", "fortune", "quote", "whoami", "id", "uptime", "history", 
     "syslog", "sudo", "ip", "scan", "nmap", "ping", "traceroute", "status", 
     "decrypt", "ascii", "theme", "matrix", "cmatrix", "nuke", "glitch", "clear",
-    "rice", "fetch", "lang", "join", "rooms", "create", "poker", "vault", "tools", "/whois", "whois", "1999"
+    "rice", "fetch", "lang", "join", "rooms", "create", "poker", "vault", "tools", "/whois", "whois", "1999",
+    "meteo", "cowsay", "suoni"
 ];
 
 const COLORS = {
@@ -65,6 +66,9 @@ const COMMAND_DESCRIPTIONS = {
     "/whois": "Display user profile metrics and public biography. Usage: /whois <username>",
     "whois": "Display user profile metrics and public biography. Usage: whois <username>",
     "1999": "Switch 1999 mode on or off: the site as a 1999 browser showed it. Usage: 1999 [on|off]",
+    "meteo": "Show the weather of a city, now and for three days (data: Open-Meteo.com). Usage: meteo <city>",
+    "cowsay": "A cow says it. Usage: cowsay <text>",
+    "suoni": "Terminal sounds (keys, Enter, errors), off by default. Usage: suoni [on|off]",
     "/ban": "Permanently ban user from system (Admin only). Usage: /ban <username>",
     "/timeout": "Temporarily restrict user for specified minutes (Admin only). Usage: /timeout <username> [minutes]",
     "/unban": "Restore access for banned or timed-out user (Admin only). Usage: /unban <username>",
@@ -341,7 +345,70 @@ function renderHelpOutput(printGuestLog) {
     printGuestLog("Type 'help <command>' to view specific command usage.", COLORS.INFO);
 }
 
+/** The text in a cow's speech bubble, at most `width` characters a line. */
+function cowsay(text, width) {
+    const lines = [''];
+    for (const word of text.split(/\s+/).filter(Boolean)) {
+        for (let w = [...word]; w.length; w = w.slice(width)) {   // a word longer than the bubble goes on more lines
+            const piece = w.slice(0, width).join(''), last = lines[lines.length - 1];
+            if (!last) lines[lines.length - 1] = piece;
+            else if ([...last].length + 1 + [...piece].length <= width) lines[lines.length - 1] = `${last} ${piece}`;
+            else lines.push(piece);
+        }
+    }
+    const w = Math.max(...lines.map(l => [...l].length)), n = lines.length;
+    const side = i => n === 1 ? '<>' : i === 0 ? '/\\' : i === n - 1 ? '\\/' : '||';
+    return [` ${'_'.repeat(w + 2)}`,
+        ...lines.map((l, i) => `${side(i)[0]} ${l}${' '.repeat(w - [...l].length)} ${side(i)[1]}`),
+        ` ${'-'.repeat(w + 2)}`,
+        '   \\   ^__^', '    \\  (oo)\\_______', '       (__)\\       )\\/\\', '           ||----w |', '           ||     ||'].join('\n');
+}
+
+/** The words for a WMO weather code. */
+function weatherWords(code) {
+    const kind = [[3, code], [48, 'fog'], [57, 'drizzle'], [67, 'rain'], [77, 'snow'], [82, 'showers'], [86, 'snow'], [99, 'storm']].find(([max]) => code <= max);
+    return VBLang.t('wx_' + (code === null || !kind ? 'x' : kind[1]));
+}
+
 const commandHandlers = {
+    async meteo(args, printGuestLog) {
+        const city = args.join(' ');
+        if (!city) { printGuestLog('>> ' + VBLang.t('mt_usage'), COLORS.ERROR); return; }
+        printGuestLog('>> ' + VBLang.t('mt_wait'), COLORS.INFO);
+        try {
+            const r = await (await fetch(`api/meteo.php?lang=${VBLang.lang}&city=${encodeURIComponent(city)}`)).json();
+            if (!r.success) {
+                const why = { off: 'mt_off', not_found: 'mt_none', bad_city: 'mt_none', slow_down: 'mt_slow' }[r.code] || 'mt_fail';
+                printGuestLog('>> ' + VBLang.t(why, { c: city }), COLORS.ERROR);
+                return;
+            }
+            const show = v => v === null ? '?' : v;
+            printGuestLog([r.place, r.country].filter(Boolean).join(', '), COLORS.WHITE);
+            printGuestLog('  ' + VBLang.t('mt_now', { t: show(r.now.temp), f: show(r.now.feels), w: weatherWords(r.now.code), h: show(r.now.humidity), v: show(r.now.wind) }), COLORS.PRIMARY);
+            r.days.forEach(d => printGuestLog('  ' + VBLang.t('mt_day', {
+                d: new Date(d.date + 'T12:00:00Z').toLocaleDateString(VBLang.lang, { weekday: 'short', day: 'numeric', timeZone: 'UTC' }),
+                a: show(d.min), b: show(d.max), w: weatherWords(d.code), r: show(d.rain),
+            }), COLORS.PRIMARY));
+            printGuestLog(VBLang.t('mt_by'), COLORS.INFO);
+        } catch (err) {
+            printGuestLog('>> ' + VBLang.t('mt_fail'), COLORS.ERROR);
+        }
+    },
+
+    cowsay(args, printGuestLog) {
+        const text = args.join(' ').slice(0, 500);
+        if (!text) { printGuestLog('>> ' + VBLang.t('cow_usage'), COLORS.ERROR); return; }
+        const box = document.getElementById('guest-term-log');
+        printGuestLog(cowsay(text, Math.max(10, Math.min(40, Math.floor(((box && box.clientWidth) || 500) / 9) - 6))), COLORS.WHITE);
+    },
+
+    suoni(args, printGuestLog) {
+        const want = args[0]?.toLowerCase();
+        if (want && want !== 'on' && want !== 'off') { printGuestLog('>> ' + VBLang.t('snd_usage'), COLORS.ERROR); return; }
+        if (want) { TermSound.set(want === 'on'); TermSound.play('enter'); }
+        printGuestLog('>> ' + VBLang.t(TermSound.on ? 'snd_on' : 'snd_off'), COLORS.PRIMARY);
+    },
+
     help(args, printGuestLog) {
         const targetCmd = args[0] ? args[0].toLowerCase().replace(/^\//, '') : null;
 

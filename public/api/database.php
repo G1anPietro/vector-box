@@ -705,7 +705,7 @@ function migrateV94(PDO $db): void {
 }
 
 /** v90: roulette (play chips of an account and its spins; the UNIQUE play id is what stops a spin sent twice from paying twice);
- *  the measures of the public status page (api/stato_lib.php), one row per day and part. */
+ *  the measures of the public status page (api/stato_lib.php), one row per day and part; the last weather results (api/meteo.php). */
 function migrateV90(PDO $db): void {
     $db->exec("CREATE TABLE IF NOT EXISTS roulette_accounts (
         user_id INTEGER PRIMARY KEY,
@@ -733,6 +733,11 @@ function migrateV90(PDO $db): void {
         PRIMARY KEY (day, part)
     ) WITHOUT ROWID");
     $db->exec("INSERT OR IGNORE INTO app_settings (key, value) VALUES ('status_measured', '0')");   // when the last measure was made
+    $db->exec("CREATE TABLE IF NOT EXISTS weather_cache (
+        key TEXT PRIMARY KEY,                       -- language:city
+        body TEXT NOT NULL,
+        at INTEGER NOT NULL
+    )");
 }
 
 /**
