@@ -86,7 +86,8 @@ Sotto le app ci sono i collegamenti alle pagine private (Dossier, Libri, Statist
 - Quando il collegamento in tempo reale è attivo, sotto la chat vedi chi è online e chi sta scrivendo.
 - **Messaggi privati (DM):** cerca un utente per nome e scrivigli. Puoi **bloccare** qualcuno: nessuno dei due potrà più
   scrivere all'altro. Scorrendo verso l'alto i messaggi più vecchi si caricano da soli. Con la × elimini un tuo messaggio (sparisce per
-  tutti e due), "Visto" dice fin dove l'altra persona ha letto, **Opzioni** elenca le persone bloccate. L'admin non ha un modo per leggerli.
+  tutti e due), "Visto" dice fin dove l'altra persona ha letto, **Opzioni** elenca le persone bloccate
+  e accende la **cifratura da un capo all'altro**, che vale quando l'hanno accesa tutti e due (serve una frase di recupero da conservare). L'admin non ha un modo per leggerli.
 
 ## Biblioteca
 
@@ -306,7 +307,7 @@ Si scrivono nella finestra TERMINAL. `help <comando>` spiega un comando.
 | **Desktop** (`public/desktop.php`) | Finestre trascinabili; su telefono un'app alla volta (`js/window_manager.js`, `css/os.css`). |
 | **Terminale** | `js/terminal.js`, `js/commands.js`, `js/admin_commands.js`. |
 | **Chat** | Stanze pubbliche, private (solo l'admin scrive) e nascoste (solo l'admin legge). |
-| **Messaggi privati** | `api/dm.php`, `js/dm.js`. Nessuna via di accesso per l'admin nelle API. |
+| **Messaggi privati** | `api/dm.php`, `js/dm.js`, cifratura in `js/dm-cifra.js`. Nessuna via di accesso per l'admin nelle API. |
 | **Lettore di libri** | `pages/reader.php`, `js/reader.js` (epub.js e pdf.js da CDN), `api/books.php`. |
 | **Giochi** | Pagine statiche `pages/<gioco>.html`. Da festa: tutti sulle stanze di `api/spia.php`, con un motore `api/<gioco>_lib.php` per gioco e domande/parole in `lib/<gioco>-q.json`. Da soli: regole nel `js/` del gioco (provate in Node), record nel browser e sull'account (`api/records.php`), classifiche in `api/game_scores.php`; alcuni hanno un endpoint che giudica (`subnet.php`, `vuln.php`, `parola.php`). Poker: `pages/poker.php`, `api/poker.php`, `js/poker.js`. |
 | **Pagine pubbliche** | Giochi, Supporta (`ads.php`), Dona (`dona.php`), Dove vanno i soldi (`soldi.php`), Privacy, Sicurezza (`sicurezza.php`, con `/.well-known/security.txt`), Il progetto, Credits. Curriculum (`resume.php`) privato. |
@@ -443,7 +444,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V75 | `accounts.can_use_hunter` |
 | V76 | `accounts.can_mail_out` (chi può scrivere a indirizzi fuori dal sito) |
 | V85 | chat: `transmissions.reply_to`, `changed_at`, `chat_polls`, `chat_poll_votes`, `chat_reactions` |
-| V86 | messaggi privati: `dm_messages.deleted_at` |
+| V86 | messaggi privati: `dm_messages.deleted_at`, `from_key`, `to_key`; `dm_keys` (chiavi della cifratura) |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente
@@ -494,7 +495,9 @@ a ogni `fetch` verso il sito (il token arriva da `check_session.php`).
 | GET `?action=unread` | quanti messaggi non ho letto (il numero nella barra) |
 | GET `?action=users&q=TESTO` | utenti registrati il cui nome inizia con TESTO |
 | GET `?action=blocks` | utenti che ho bloccato |
-| POST `{action:"send", to, body}` · `{action:"delete", id}` (solo i miei) · `{action:"block"|"unblock", user_id}` | esito |
+| GET `?action=my_key` | la mia chiave (pubblica, e la privata avvolta con la frase) |
+| POST `{action:"key", public, wrapped, replace}` · `{action:"enc", on}` | chiave nuova · cifratura accesa o spenta |
+| POST `{action:"send", to, body[, from_key, to_key]}` (con le chiavi il testo è cifrato; 409 `needs_encryption`, `encryption_off`, `key_changed`) · `{action:"delete", id}` (solo i miei) · `{action:"block"|"unblock", user_id}` | esito |
 
 ### Biblioteca (autorizzati)
 

@@ -150,6 +150,8 @@ function osWindow(string $id, string $style, bool $open = false): void {
                         <span id="dm-with" class="term-muted"><?= tt('Select a conversation', 'Scegli una conversazione') ?></span>
                         <button type="button" id="dm-block" class="btn quiet dm-block hidden"><?= tt('Block', 'Blocca') ?></button>
                     </div>
+                    <details id="dm-state" class="dm-state" hidden><summary></summary><p></p><output id="dm-number" class="dm-number"></output></details>
+                    <div id="dm-alert" class="dm-alert" role="alert" hidden></div>
                     <div id="dm-thread" class="dm-thread"></div>
                     <div id="dm-note" class="dm-note" role="status"></div>
                     <form id="dm-form" class="dm-form hidden">
@@ -161,6 +163,20 @@ function osWindow(string $id, string $style, bool $open = false): void {
                     <h2 id="dm-options-h"><?= tt('Private messages: options', 'Messaggi privati: opzioni') ?></h2>
                     <h3><?= tt('Blocked people', 'Persone bloccate') ?></h3>
                     <ul id="dm-blocked"></ul>
+                    <h3><?= tt('End-to-end encryption', 'Cifratura da un capo all’altro') ?></h3>
+                    <p><?= tt('Only you and the other person can read the messages: the site keeps them closed. It works in a conversation when both of you have switched it on.', 'I messaggi li leggete solo tu e l’altra persona: il sito li conserva chiusi. In una conversazione vale quando l’avete attivata tutti e due.') ?></p>
+                    <div id="dm-enc"></div>
+                    <details class="dm-limits">
+                        <summary><?= tt('What it does not do', 'Che cosa non fa') ?></summary>
+                        <ul>
+                            <li><?= tt('The server still knows who writes to whom, when, and how long the message is.', 'Il server sa comunque chi scrive a chi, quando e quanto è lungo il messaggio.') ?></li>
+                            <li><?= tt('Whoever runs the site could change the code of this page and read what you write from then on. If you cannot accept that, use an app made for this.', 'Chi controlla il sito potrebbe cambiare il codice di questa pagina e leggere quello che scrivi da quel momento. Se non puoi accettarlo, usa un’app fatta apposta.') ?></li>
+                            <li><?= tt('Without the recovery phrase the old messages do not open on another phone or browser, and nobody can give it back to you.', 'Senza la frase di recupero i messaggi vecchi non si aprono su un altro telefono o browser, e nessuno può ridartela.') ?></li>
+                            <li><?= tt('Whoever gets your key can also read the messages of the past (there is no “forward secrecy”).', 'Chi ottiene la tua chiave può leggere anche i messaggi passati (non c’è “segretezza in avanti”).') ?></li>
+                            <li><?= tt('The key stays in this browser: on a computer you share, do not switch it on.', 'La chiave resta in questo browser: su un computer condiviso non attivarla.') ?></li>
+                            <li><?= tt('The messages written before stay as they were: the server can read them.', 'I messaggi scritti prima restano com’erano: il server li può leggere.') ?></li>
+                        </ul>
+                    </details>
                     <button type="button" id="dm-options-close" class="btn"><?= tt('Close', 'Chiudi') ?></button>
                 </dialog>
             </div>

@@ -3,7 +3,7 @@
 // accountExport() gathers everything the site keeps about one account; accountErase() removes it.
 //
 // Erasure rules (kept in step with the privacy page):
-//  - chat (with its polls), votes, reactions, guestbook and private messages written or received by the account are deleted (both sides of a conversation);
+//  - chat (with its polls), votes, reactions, guestbook and private messages written or received by the account are deleted (both sides of a conversation), with the encryption keys;
 //  - progress, bookmarks, highlights and notes, book labels, reading log, notifications, push subscriptions, quizzes, scores, share links and class membership are deleted;
 //  - class material the person made (notes, files, calendar entries, documents): deleted when $deleteMaterials, otherwise it
 //    stays in the class with no author (author_id 0, which the pages show as nobody);
@@ -57,9 +57,10 @@ function accountExport(PDO $db, int $userId): array {
         'admin_actions_on_this_account' => $all('SELECT script, action, detail, created_at FROM admin_log WHERE target_user_id = :i OR (target_user_id IS NULL AND target_name = :n)', $name),
         'news_ideas' => $all('SELECT id, text, status, reply, created_at FROM news_ideas WHERE user_id = :i', [':i' => $userId]),
         'guestbook' => $all('SELECT id, message, sender_ip, created_at FROM guestbook WHERE user_id = :i OR username = :n', $name),
-        'private_messages' => $all('SELECT m.id, s.username AS "from", r.username AS "to", m.body, m.created_at, m.read_at, m.deleted_at FROM dm_messages m
+        'private_messages' => $all('SELECT m.id, s.username AS "from", r.username AS "to", m.body, m.from_key IS NOT NULL AS encrypted, m.created_at, m.read_at, m.deleted_at FROM dm_messages m
                                     LEFT JOIN accounts s ON s.id = m.sender_id LEFT JOIN accounts r ON r.id = m.recipient_id
                                     WHERE m.sender_id = :i OR m.recipient_id = :i ORDER BY m.id', $u),
+        'message_keys' => $all('SELECT id, public_key, wrapped AS private_key_wrapped_with_your_phrase, active, created_at FROM dm_keys WHERE user_id = :i', $u),   // what is encrypted stays encrypted: the server cannot open it
         'blocked_users' => $all('SELECT a.username, b.created_at FROM dm_blocks b LEFT JOIN accounts a ON a.id = b.blocked_id WHERE b.blocker_id = :i', $u),
         'poker_stats' => $all('SELECT hands_played, hands_won, chips_won, biggest_pot, updated_at FROM poker_stats WHERE user_id = :i', $u),
         'reading_progress' => $all('SELECT b.title, p.cfi_or_page, p.percentage, p.updated_at FROM reading_progress p LEFT JOIN books b ON b.id = p.book_id WHERE p.user_id = :i', $u),
@@ -122,7 +123,7 @@ function accountErase(PDO $db, int $userId, bool $deleteMaterials): array {
         $run('DELETE FROM poker_stats WHERE user_id = :i', $u);
         $run("UPDATE poker_tables SET creator_username = 'deleted' WHERE creator_username = :n", [':n' => $username]);
         $run("UPDATE books SET uploaded_by = 'deleted' WHERE uploaded_by = :n", [':n' => $username]);
-        foreach (['chat_poll_votes', 'chat_reactions', 'reading_progress', 'bookmarks', 'book_highlights', 'book_tags', 'reading_log', 'personal_records', 'read_progress', 'notifications', 'push_subscriptions', 'review_cards', 'custom_quizzes',
+        foreach (['dm_keys', 'chat_poll_votes', 'chat_reactions', 'reading_progress', 'bookmarks', 'book_highlights', 'book_tags', 'reading_log', 'personal_records', 'read_progress', 'notifications', 'push_subscriptions', 'review_cards', 'custom_quizzes',
                   'quiz_answers', 'quiz_seen', 'score_events', 'game_scores', 'class_log', 'share_links', 'class_members'] as $t) {
             $run("DELETE FROM $t WHERE user_id = :i", $u);
         }

@@ -126,6 +126,12 @@ messaggio per tutti e tre (`chatMessages()`) e dice chi può scrivere (`chatRoom
 reazioni, poi parte l'evento `update` (hub: solo i totali; stream PHP: segue `transmissions.changed_at`). Un messaggio tolto
 porta via sondaggio e reazioni con un trigger. I messaggi privati sono a parte, in `api/dm.php` e `js/dm.js`.
 
+**Privati cifrati.** `js/dm-cifra.js` fa i conti (ECDH P-256, HKDF, AES-GCM; chiave privata avvolta con la frase via PBKDF2),
+`js/dm.js` decide quando (`loadCtx()`: `plain`, `sealed`, `locked`, `changed`, `stopped`; si scrive solo nei primi due), il server
+conserva e rifiuta un testo in chiaro se tutti e due hanno la cifratura accesa. `dm_keys`: l'ultima riga di una persona è la sua chiave;
+delle vecchie resta la parte pubblica. Il browser ricorda in IndexedDB (`vb-dm-<id>`) la propria chiave e quelle viste degli altri:
+se una cambia, avvisa e si ferma. Chi tocca questo codice non deve mai far tornare in chiaro una conversazione da sola.
+
 **Appunti di classe.** Le classi, i membri, i ruoli e l'orario sono di `api/classi.php` (+ `classi_lib.php`); il
 materiale, i documenti, i quiz e le verifiche di `api/appunti.php` (+ `appunti_lib.php`); argomenti, compiti e
 turni di `api/calendario.php`; annunci di `api/bacheca.php`; punti di `api/classifica.php`; campanella e Web Push di

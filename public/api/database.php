@@ -698,6 +698,20 @@ function migrateV86(PDO $db): void {
     // private messages: a message its author deleted (the row stays, the text is gone for both)
     addColumnIfMissing($db, 'dm_messages', 'deleted_at', 'DATETIME');
     $db->exec('CREATE INDEX IF NOT EXISTS idx_dm_deleted ON dm_messages(deleted_at) WHERE deleted_at IS NOT NULL');
+    // end-to-end encryption (js/dm-cifra.js): the body is ciphertext when from_key is set. dm_keys: the last row of a person is their key, active = encryption on;
+    // of the older ones only the public half stays, so the other person can still read the old messages
+    addColumnIfMissing($db, 'dm_messages', 'from_key', 'INTEGER');
+    addColumnIfMissing($db, 'dm_messages', 'to_key', 'INTEGER');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_dm_sealed ON dm_messages(sender_id, recipient_id) WHERE from_key IS NOT NULL');
+    $db->exec('CREATE TABLE IF NOT EXISTS dm_keys (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        public_key TEXT NOT NULL,
+        wrapped TEXT NOT NULL,
+        active INTEGER NOT NULL DEFAULT 1,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_dm_keys_user ON dm_keys(user_id, id)');
 }
 
 function migrateV85(PDO $db): void {
