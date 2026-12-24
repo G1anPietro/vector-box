@@ -6,7 +6,8 @@ window.NascondinoGame = (() => {
     'use strict';
     const SEND_MS = 6000, REPEAT_MS = 20000, STILL_MS = 15000, LOST_MS = 45000, WEAK = 60, STATE_MS = 3000;
     const KINDS = ['radar', 'compass', 'walk', 'ask'];
-    const START = [41.9, 12.5];   // where the map of the settings opens when the phone does not say where it is
+    const START = [41.9, 12.5];   // Rome: where the map of the settings opens when the phone does not say where it is (the page says so)
+    const COARSE = { enableHighAccuracy: false, maximumAge: 60000, timeout: 15000 };
     let C = null;
 
     const G = () => C.state && C.state.nascondino;
@@ -32,6 +33,7 @@ window.NascondinoGame = (() => {
     function got(p) {
         Object.assign(gps, { at: [p.coords.latitude, p.coords.longitude], acc: p.coords.accuracy, time: Date.now(), error: '', tapped: false });
         if (!gps.yes) { gps.yes = true; memory.set(); }
+        if (centre) { const put = centre; centre = null; put(...gps.at); }
         status();
         refresh();
     }
@@ -42,10 +44,18 @@ window.NascondinoGame = (() => {
     function startGps() {
         if (gps.watch !== null) return;
         gps.error = '';
+        gps.asked = Date.now();
         if (!navigator.geolocation) { gps.error = 'denied'; status(); return; }
         gps.watch = navigator.geolocation.watchPosition(got, failed, { enableHighAccuracy: true, maximumAge: 3000, timeout: 25000 });
         status();
     }
+    let allowed = '';   // what the browser says about the permission; '' = it does not say
+    if (navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then((p) => {
+        const look = () => { allowed = p.state; if (allowed === 'granted' && gps.error === 'denied') { gps.error = ''; status(); } };   // allowed in the settings of the browser: go on by itself
+        look();
+        p.onchange = look;
+    }).catch(() => { /* an old browser */ });
+    let centre = null;   // the host asked for the area around them: waiting for the position
     const turnOn = () => { gps.tapped = true; startGps(); };
     function stopGps() { if (gps.watch !== null) { navigator.geolocation.clearWatch(gps.watch); gps.watch = null; } }
 
@@ -58,15 +68,16 @@ window.NascondinoGame = (() => {
         if (C.state && !playing()) C.scheduleRender(true);
     }
 
-    /** The GPS runs from the room to the end of the match, for who plays, after the first yes; a position goes out when it is new, or every 20 s. */
+    /** The GPS runs from the room to the end of the match, for who plays, the browser asks for the permission as soon as there is a name on this phone; a position goes out when it is new, or every 20 s. */
     function beat() {
         const room = C && C.mode === 'online' && C.state;
         const wanted = !!room && (!G() || gps.tapped || (playing() && !!mine()));   // tapped: between two matches, until the first position
-        if (wanted && gps.yes && gps.error !== 'denied') startGps(); else if (!wanted) stopGps();
+        if (wanted && (gps.yes || gps.tapped || C.myPlayers().length) && gps.error !== 'denied') startGps(); else if (!wanted) stopGps();
         const now = Date.now();
-        if (gps.watch !== null && now - Math.max(gps.time, gps.asked) > STILL_MS) {   // a phone that does not move may hear nothing from watchPosition: ask
-            gps.asked = now;
-            navigator.geolocation.getCurrentPosition(got, failed, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 });
+        // a phone that does not move may hear nothing from watchPosition: ask. Before the first position ask for a rough one: indoors the GPS alone may never answer
+        if (gps.watch !== null && now - Math.max(gps.time, gps.asked) > (!gps.at && allowed === 'granted' ? 3000 : STILL_MS)) {
+            gps.asked = now + (gps.at ? 0 : COARSE.timeout);
+            navigator.geolocation.getCurrentPosition(got, failed, gps.at ? { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 } : COARSE);
         }
         if (playing() && mine() && !(mine().role === 'h' && mine().found) && fresh() && now - gps.sent >= SEND_MS * window.SpiaApp.pace() && (gps.time > gps.sentTime || now - gps.sent > REPEAT_MS)) {
             gps.sent = now; gps.sentTime = gps.time;
@@ -310,7 +321,8 @@ window.NascondinoGame = (() => {
         return h('div', { class: 'chips' }, [t('hs_sum_area', { r: metres(s.radius) }), t('hs_hiders_' + s.hiders), t('hs_sum_hide', { n: s.hide }), t('hs_sum_seek', { n: s.seek }), t('hs_sum_wait', { n: s.wait / 60 })].map((x) => h('span', { class: 'chip soft' }, x)));
     }
 
-    let wide = false;   // the host chose to look for the place on the map, without the position
+    let wide = false;    // the host chose to look for the place on the map
+    let origin = null;   // where that map opens: the first position known, so that it does not move under the finger
     function settings(s, { set, toggle, host }) {
         const place = s.lat === null ? null : [s.lat, s.lng];
         const row = (key, values, label, desc = true) => h('div', { class: 'set-row' },
@@ -318,21 +330,20 @@ window.NascondinoGame = (() => {
             h('div', { class: 'hs-options', role: 'group', 'aria-label': t('hs_set_' + key) }, values.map((v) => h('button', {
                 class: 'btn small' + (s[key] === v ? ' primary' : ' ghost'), disabled: !host, 'aria-pressed': String(s[key] === v), onclick: () => set({ [key]: v }) }, label(v)))));
         const put = (lat, lng) => set({ lat: +lat.toFixed(5), lng: +lng.toFixed(5) });   // the server keeps five digits too
-        const onMe = () => {
-            if (fresh()) { put(...gps.at); return; }
-            if (!navigator.geolocation) { wide = true; C.scheduleRender(true); return; }
-            C.toast(t('hs_gps_wait'));
-            navigator.geolocation.getCurrentPosition((p) => { got(p); put(...gps.at); }, () => { wide = true; C.toast(t(inApp ? 'hs_gps_app' : 'err_no_gps'), 'bad'); C.scheduleRender(true); }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
-        };
+        const onMe = () => { if (fresh()) put(...gps.at); else { centre = put; turnOn(); } };
+        const onMap = () => { wide = true; if (!fresh()) turnOn(); C.scheduleRender(true); };   // the map opens where the phone is
+        if (!origin && fresh()) origin = gps.at;
         const min = (n) => t('hs_min', { n });
-        const seeMap = !!place || (host && wide);
+        const seeMap = !!place || (host && (wide || !!origin));
         if (seeMap) {
             if (!choose) choose = window.HideMap(() => C.token);
-            requestAnimationFrame(() => { if (choose.el.isConnected) choose.pick(place, s.radius, START, host ? (p) => put(p[0], p[1]) : null); });
+            requestAnimationFrame(() => { if (choose.el.isConnected) choose.pick(place, s.radius, origin, START, host ? (p) => put(p[0], p[1]) : null); });
         }
         return [
             h('div', { class: 'set-row' }, h('div', { class: 'set-text' }, h('span', { class: 'set-title' }, t('hs_set_area')), h('span', { class: 'set-desc' }, t(host ? 'hs_set_area_d' : place ? 'hs_set_radius_d' : 'hs_place_wait'))),
-                host ? h('div', { class: 'hs-options' }, h('button', { class: 'btn small' + (place ? ' ghost' : ' primary'), onclick: onMe }, t('hs_area_me')), seeMap ? null : h('button', { class: 'btn small ghost', onclick: () => { wide = true; C.scheduleRender(true); } }, t('hs_area_map'))) : null,
+                host ? h('div', { class: 'hs-options' }, h('button', { class: 'btn small' + (place ? ' ghost' : ' primary'), onclick: onMe }, t('hs_area_me')), seeMap ? null : h('button', { class: 'btn small ghost', onclick: onMap }, t('hs_area_map'))) : null,
+                host && (centre || !place) && (gps.error || gps.watch !== null) && !fresh() ? gpsLine(false) : null,
+                seeMap && !place && !origin ? h('p', { class: 'hs-small' }, t('hs_map_rome')) : null,
                 seeMap ? h('div', { class: 'hs-mapbox small', role: 'region', 'aria-label': t('hs_map') }, choose.el) : null),
             row('radius', [200, 400, 800, 1500, 3000], metres),
             row('hiders', ['one', 'half', 'most'], (v) => t('hs_hiders_' + v)),

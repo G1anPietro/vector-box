@@ -1,5 +1,5 @@
 // public/js/nascondino/mappa.js — the map of "Hide and seek in town": Leaflet with the pictures of api/mappa.php (OpenStreetMap, through this site) and
-// what the hints rule out. window.HideMap(token) -> { el, pick(place, radius, onPick), show(match) }. It knows nothing of the rules of the game.
+// what the hints rule out. window.HideMap(token) -> { el, pick(place, radius, near, start, onPick), show(match) }. It knows nothing of the rules of the game.
 // The element is made once and moved from screen to screen: app.js builds the page again at every change, a map must not start from zero each time.
 window.HideMap = (token) => {
     'use strict';
@@ -74,7 +74,7 @@ window.HideMap = (token) => {
         map = L.map(el, { minZoom: 11, maxZoom: 18, zoomSnap: 0.5, zoomControl: false, worldCopyJump: true });
         map.attributionControl.setPrefix(false).addAttribution('<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>');
         L.control.zoom({ position: 'topright', zoomInTitle: '+', zoomOutTitle: '−' }).addTo(map);
-        const tiles = new Tiles({ keepBuffer: 1, updateWhenIdle: true });
+        const tiles = new Tiles({ minNativeZoom: 11, keepBuffer: 1, updateWhenIdle: true });
         tiles.on('tileunload', (e) => { if (e.tile.job) e.tile.job.stop.abort(); });
         tiles.addTo(map);
         // one pane for what is ruled out: ten hints on top of each other are as dark as one
@@ -102,13 +102,13 @@ window.HideMap = (token) => {
 
     return {
         el,
-        /** The settings: tap to put the middle of the area. No place yet: a wide look at `start`. */
-        pick(place, radius, start, tap) {
+        /** The settings: tap to put the middle of the area. No place yet: a look around `near` (the phone), or a wide one at `start`. */
+        pick(place, radius, near, start, tap) {
             open();
             el.dataset.mode = 'pick';
             onTap = tap;
             layer.clearLayers();
-            if (place) { shape(ring(place, radius), 'hs-area'); dot(place, 'middle'); frame(place, radius); } else frame(start, 9000);
+            if (place) { shape(ring(place, radius), 'hs-area'); dot(place, 'middle'); frame(place, radius); } else if (near) { dot(near, 'me'); frame(near, 1500); } else frame(start, 9000);
         },
         /** The match: { area, radius, me, spot, clues, team, strays, spots, from }. Places are [lat, lng]; names are plain text. */
         show(m) {
