@@ -61,6 +61,7 @@ button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 img { -webkit-user-drag: none; }
 :focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+main:focus, .sheet:focus, .modal:focus { outline: none; }   /* only a place where Tab goes on from */
 
 #app {
     display: flex;
@@ -99,8 +100,8 @@ img { -webkit-user-drag: none; }
 .brand-icon { width: 28px; height: 28px; border-radius: 6px; flex: none; }
 .top-chips { display: flex; gap: 6px; flex: none; }
 .icon-btn {
-    min-width: 40px;
-    height: 40px;
+    min-width: 44px;
+    height: 44px;
     padding: 0 8px;
     border-radius: 6px;
     border: 1.5px solid var(--desk-line);
@@ -148,7 +149,7 @@ h2 { font-size: 17px; font-weight: 700; }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .btn.primary:disabled { opacity: 1; background: transparent; color: var(--faded); border: 1.5px dashed var(--desk-line); }
 .btn.big { min-height: var(--tap); width: 100%; font-size: 17px; }
-.btn.small { min-height: 38px; padding: 6px 12px; font-size: 14px; }
+.btn.small { min-height: 44px; padding: 6px 12px; font-size: 14px; }
 /* The main action is a manila tab you press down */
 .btn.primary {
     background: var(--paper);
@@ -190,10 +191,12 @@ h2 { font-size: 17px; font-weight: 700; }
     letter-spacing: 0.18em;
     font-size: 16px;
     padding: 0 9px 0 11px;
+    position: relative;
 }
+.chip.code::after { content: ""; position: absolute; inset: -6px -3px; }   /* the finger gets 44px */
 .chip.warn { background: var(--stamp); border-color: transparent; color: #fff; }
 .chip.soft { border-style: dashed; font-weight: 400; height: auto; min-height: 32px; padding-block: 4px; white-space: normal; }   /* a long one wraps, it does not widen the page */
-.chip.toggle { height: 40px; padding: 0 12px; }
+.chip.toggle { height: 44px; padding: 0 12px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---------- paper: anything that is a document ---------- */

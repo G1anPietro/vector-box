@@ -122,6 +122,9 @@
     let renderDeferred = false;
     let lastSig = '';
     let lastScreen = null;
+    let lastLayer = '';          // what lies on top of the page: '', a sheet or the question
+    let opener = null;           // where the keyboard was when it opened
+    let loggedIn = false;
     let wakeLock = null;
     const allOpen = new Set();   // categories left open in the "all locations and roles" sheet (kept outside ui: opening one must not redraw the page)
 
@@ -291,6 +294,7 @@
         try {
             const r = await fetch('../api/check_session.php', { credentials: 'same-origin', cache: 'no-store' });
             const s = await r.json();
+            loggedIn = !!s.logged_in;
             window.SESSION_STATE = { csrfToken: s.csrf_token, isAdmin: !!s.is_admin };
             return s;
         } catch (e) {
@@ -339,7 +343,7 @@
         // Cards marked seen while offline stay seen until the server confirms
         if (pending.length && s.cards) s.cards.forEach((c) => { if (isPending(c.player_id)) c.seen = true; });
         const over = (x) => { const m = x && (M ? x[M.key] : x.round); return !!m && m.status === 'ended'; };
-        if (mode === 'online' && state && !over(state) && over(s)) import('/js/traguardi.js').then((m) => m.check()).catch(() => {});
+        if (loggedIn && mode === 'online' && state && !over(state) && over(s)) import('/js/traguardi.js').then((m) => m.check()).catch(() => {});
         state = s;
         if (mode === 'online') store.set(K('state'), s);
         const names = myPlayers().map((p) => p.name);
@@ -517,15 +521,39 @@
         render();
     }
 
+    // An element without an id is found again by its words (and by which one it is, if several have the same)
+    const words = (el) => el.tagName + (el.getAttribute('aria-label') || (el.closest('label') || el).textContent);
+    const alike = (layer, name) => [...layer.querySelectorAll('button, a, input, summary')].filter((x) => words(x) === name);
+    function focusSpot() {
+        const el = document.activeElement;
+        if (!el || !app.contains(el)) return null;
+        if (el.id) return { id: el.id };
+        const layer = el.closest('.modal, .sheet, main, header');
+        return layer && layer !== el ? { layer: layer.tagName + layer.className, name: words(el), n: alike(layer, words(el)).indexOf(el) } : {};
+    }
+    function focusBack(spot) {
+        if (!spot) return;
+        let el = spot.id && document.getElementById(spot.id);
+        if (spot.name) {
+            const layer = [...app.querySelectorAll('.modal, .sheet, main, header')].find((x) => x.tagName + x.className === spot.layer);
+            const same = layer ? alike(layer, spot.name) : [];
+            el = same[spot.n] || same[0];
+        }
+        if (!el || el.disabled) el = app.querySelector('.modal') || app.querySelector('.sheet') || app.querySelector('main');   // it is gone: Tab goes on from the start of the new screen
+        el.focus({ preventScroll: true });
+    }
+
     function render() {
         // Keep typed text and focus across re-renders
-        const active = document.activeElement && document.activeElement.id;
+        const spot = focusSpot();
         const values = {};
         app.querySelectorAll('input[id], textarea[id]').forEach((el) => { if (el.type !== 'checkbox') values[el.id] = el.value; });
         const scroll = (app.querySelector('.sheet-body') || {}).scrollTop;
 
-        const view = h('main', { class: 'view' }, mainView());
+        const view = h('main', { class: 'view', tabindex: '-1' }, mainView());
         app.replaceChildren(topBar(), view, ...overlays());
+        const layers = [...app.children].filter((el) => !el.classList.contains('toast'));
+        layers.forEach((el, i) => { el.inert = !!(ui.sheet || ui.confirm) && i < layers.length - 1; });   // Tab stays in what is on top
         document.body.classList.toggle('in-play', !!mode);   // the guide under the game is for the start screen
         // A new screen starts from its top (the page may have been scrolled on the previous one)
         const screen = (view.firstElementChild || {}).className;
@@ -533,7 +561,13 @@
 
         for (const [id, v] of Object.entries(values)) { const el = document.getElementById(id); if (el) el.value = v; }
         filterLocs();
-        if (active) { const el = document.getElementById(active); if (el && el.focus) el.focus({ preventScroll: true }); }
+        const layer = ui.confirm ? 'confirm' : ui.sheet || '';
+        if (layer === lastLayer) focusBack(spot);
+        else {
+            if (!lastLayer) opener = spot;
+            focusBack(layer ? {} : opener);
+            lastLayer = layer;
+        }
         const sb = app.querySelector('.sheet-body');
         if (sb && scroll) sb.scrollTop = scroll;
         updateTimers();
@@ -1103,7 +1137,7 @@
         if (ui.sheet) out.push(sheet());
         if (ui.confirm) {
             out.push(h('div', { class: 'modal-backdrop', onclick: (e) => { if (e.target === e.currentTarget) { ui.confirm = null; scheduleRender(); } } },
-                h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' },
+                h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': ui.confirm.text, tabindex: '-1' },
                     h('p', null, ui.confirm.text),
                     h('div', { class: 'row2' },
                         h('button', { class: 'btn ghost', onclick: () => { ui.confirm = null; scheduleRender(); } }, t('cancel')),
@@ -1127,7 +1161,7 @@
         }[ui.sheet];
         if (!body) return null;
         return h('div', { class: 'sheet-backdrop', onclick: (e) => { if (e.target === e.currentTarget) closeSheet(); } },
-            h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': titles[ui.sheet] },
+            h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': titles[ui.sheet], tabindex: '-1' },
                 h('div', { class: 'sheet-head' },
                     h('h2', null, titles[ui.sheet]),
                     h('button', { class: 'icon-btn', onclick: closeSheet, 'aria-label': t('close') }, '✕')),
@@ -1375,6 +1409,10 @@
         }
     }
 
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !(ui.confirm || ui.sheet)) return;
+        if (ui.confirm) { ui.confirm = null; confirmFn = null; scheduleRender(); } else closeSheet();
+    });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && mode) poll(); keepAwake(); });
     window.addEventListener('online', () => { if (mode) poll(); });
     setInterval(updateTimers, 1000);

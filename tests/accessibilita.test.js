@@ -58,3 +58,11 @@ test('the leaderboard and language bar are placed inside main', () => {
     assert.match(fs.readFileSync(path.join(PUB, 'js', 'arcade-scores.js'), 'utf8'), /document\.querySelector\('\.ar-main'\)/);
     assert.match(fs.readFileSync(path.join(PUB, 'js', 'i18n.js'), 'utf8'), /\(doc\.querySelector\('main'\) \|\| doc\.body\)\.appendChild\(host\)/);
 });
+
+test('party rooms: a sheet or a question takes the focus, keeps Tab inside, closes with Esc and gives the focus back', () => {
+    const js = fs.readFileSync(path.join(PUB, 'js', 'spia', 'app.js'), 'utf8');
+    assert.match(js, /el\.inert = !!\(ui\.sheet \|\| ui\.confirm\)/, 'what lies under is out of reach');
+    assert.match(js, /e\.key !== 'Escape'/);
+    assert.match(js, /focusBack\(layer \? \{\} : opener\)/);
+    assert.match(js, /class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': ui\.confirm\.text/);
+});
