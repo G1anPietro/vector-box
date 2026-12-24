@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" data-lang-switch>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#16141c">
+    <title data-i18n="title">Nonogram — Talvera · vector-box</title>
+    <!-- link previews; the domain is written out here (static page): change it with the domain -->
+    <meta name="description" content="Two new nonograms every day, the same for everybody: an easy 5×5 and a 10×10. Solved by logic, no account, works without internet." data-i18n-attr="content:desc">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="vector-box">
+    <meta property="og:title" content="Nonogram — Talvera · vector-box">
+    <meta property="og:description" content="Two new nonograms every day, the same for everybody: an easy 5×5 and a 10×10. Solved by logic, no account, works without internet.">
+    <meta property="og:url" content="https://talvera.site/pages/nonogramma.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/nonogramma.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/nonogramma.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/nonogramma.html">
+    <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
+    <meta name="twitter:card" content="summary">
+    <script src="../js/i18n.js?v=1550120119"></script>
+    <link rel="icon" href="../assets/nonogramma/icon.svg?v=1" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/arcade.css?v=1462513088">
+    <link rel="stylesheet" href="../css/giorno.css?v=1145213402">
+    <link rel="stylesheet" href="../css/nonogramma.css?v=1418136161">
+    <script src="../js/arcade-fx.js?v=1279619657" defer></script>
+    <script src="../js/parola-logic.js?v=1913933361" defer></script>
+    <script src="../js/giorno.js?v=1220563087" defer></script>
+    <script src="../js/nonogramma.js?v=1623784283" defer></script>
+    <script src="../js/offline.js?v=1620359751" defer></script>
+    <link rel="manifest" href="../assets/giochi/manifest.json">
+    <link rel="apple-touch-icon" href="../assets/giochi/icon-192.png">
+</head>
+<body>
+    <header class="ar-top"><a href="giochi.php?g=solo" data-i18n="back">← Games</a><h1 data-i18n="h1">Nonogram</h1><span class="ar-hbtns"><span id="fx-toggle"></span><button type="button" id="no-pause" aria-pressed="false" data-i18n="pause">Pause</button></span></header>
+    <main class="ar-main">
+    <div class="ar-bar" role="group" aria-label="Size" data-i18n-attr="aria-label:size">
+        <button type="button" data-size="5" aria-pressed="true" data-i18n="easy">5×5 easy</button>
+        <button type="button" data-size="10" aria-pressed="false" data-i18n="big">10×10</button>
+    </div>
+    <div class="gi-info"><span><span data-i18n="time">Time</span> <strong id="no-time">0:00</strong></span></div>
+    <div id="no-board" role="group" aria-label="Nonogram grid" data-i18n-attr="aria-label:board"></div>
+    <div class="gi-tools" role="group" aria-label="What the finger writes" data-i18n-attr="aria-label:tool">
+        <button type="button" data-tool="1" aria-pressed="true" data-i18n="fill">■ Fill</button>
+        <button type="button" data-tool="2" aria-pressed="false" data-i18n="cross">× Cross</button>
+    </div>
+    <div class="gi-tools">
+        <button type="button" id="no-check" data-i18n="check">Check</button>
+        <button type="button" id="no-clear" data-i18n="clear">Clear</button>
+    </div>
+    <div id="no-msg" class="ar-msg" role="status"></div>
+    <p class="ar-help" data-i18n="help">The numbers say how long the groups of filled cells are in that row or column, in order. Tap or drag to fill; long press, right click or the Cross button to mark the empty cells. Keyboard: arrows, Space fills, X puts a cross, P pauses.</p>
+    <nav id="gi-nav"></nav>
+    </main>
+<section class="vb-guide" aria-labelledby="vbg-h">
+  <div class="g-en" lang="en">
+    <h2 id="vbg-h">How to play Nonogram</h2>
+    <p>A nonogram is a picture hidden behind numbers. Each number tells you how many cells in a row are filled, and by crossing rows and columns you find out which ones. The two pictures of the day are the same for everybody and change at midnight in Italy.</p>
+    <h3>Rules</h3>
+    <ul>
+      <li>The numbers beside a row, or above a column, are the lengths of its groups of filled cells, in order. "3 1" means three filled cells together, at least one empty cell, then one more filled cell.</li>
+      <li>Between two groups there is always at least one empty cell.</li>
+      <li>Tap a cell to fill it, tap again to empty it. Drag to fill many cells in one go.</li>
+      <li>Use the cross for the cells you know are empty: a long press, the right mouse button, or the Cross button.</li>
+      <li>When a row or a column fits its numbers, the numbers become grey.</li>
+      <li>Every picture has one solution only, and you never need to guess.</li>
+    </ul>
+    <h3>Tips</h3>
+    <ul>
+      <li>Start with the largest numbers. In a row of ten cells, a group of eight always covers the six in the middle, wherever it starts.</li>
+      <li>Add the numbers of a line and one space between each two: if the total is the length of the line, you can fill it all at once.</li>
+      <li>A cell filled on the edge tells you where the first or the last group is.</li>
+      <li>Write the crosses too: often it is the empty cells that show where a group must go.</li>
+      <li>The 10×10 pictures are the same on the left and on the right, like a mask or a small monster.</li>
+    </ul>
+    <h3>Did you know?</h3>
+    <p>Nonograms were invented in Japan at the end of the 1980s. One of the ideas came from the windows of skyscrapers, switched on and off to draw pictures at night.</p>
+  </div>
+  <div class="g-it" lang="it">
+    <h2>Come si gioca a Nonogramma</h2>
+    <p>Un nonogramma è un disegno nascosto dietro i numeri. Ogni numero dice quante caselle di fila sono piene, e incrociando righe e colonne si scopre quali. I due disegni del giorno sono uguali per tutti e cambiano a mezzanotte in Italia.</p>
+    <h3>Regole</h3>
+    <ul>
+      <li>I numeri accanto a una riga, o sopra una colonna, sono le lunghezze dei suoi gruppi di caselle piene, in ordine. "3 1" vuol dire tre caselle piene vicine, almeno una vuota, poi un’altra piena.</li>
+      <li>Fra due gruppi c’è sempre almeno una casella vuota.</li>
+      <li>Tocca una casella per riempirla, toccala di nuovo per svuotarla. Trascina per riempirne tante in una volta.</li>
+      <li>Usa la croce per le caselle che sai vuote: tocco lungo, tasto destro del mouse o il pulsante Croce.</li>
+      <li>Quando una riga o una colonna va d’accordo con i suoi numeri, i numeri diventano grigi.</li>
+      <li>Ogni disegno ha una sola soluzione e non serve mai tirare a indovinare.</li>
+    </ul>
+    <h3>Consigli</h3>
+    <ul>
+      <li>Parti dai numeri più grandi. In una riga di dieci caselle, un gruppo di otto copre sempre le sei al centro, ovunque cominci.</li>
+      <li>Somma i numeri di una riga e uno spazio fra l’uno e l’altro: se il totale è la lunghezza della riga, la riempi tutta subito.</li>
+      <li>Una casella piena sul bordo dice dove sta il primo o l’ultimo gruppo.</li>
+      <li>Segna anche le croci: spesso sono le caselle vuote a mostrare dove va un gruppo.</li>
+      <li>I disegni 10×10 sono uguali a destra e a sinistra, come una maschera o un mostriciattolo.</li>
+    </ul>
+    <h3>Lo sapevi?</h3>
+    <p>I nonogrammi sono nati in Giappone alla fine degli anni Ottanta. Una delle idee venne dalle finestre dei grattacieli, accese e spente per fare disegni di notte.</p>
+  </div>
+</section>
+</body>
+</html>
