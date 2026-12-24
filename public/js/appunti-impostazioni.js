@@ -58,8 +58,8 @@
                 : VBLang.t('this_browser_does_not_support_push') }));
             return;
         }
-        let sub = null;
-        try { const reg = await navigator.serviceWorker.getRegistration('./'); sub = reg && await reg.pushManager.getSubscription(); } catch (e) { /* none */ }
+        let sub = false;
+        try { sub = await window.VBAvvisi.state() === 'on'; } catch (e) { /* offline */ }
         if (Notification.permission === 'denied') {
             box.replaceChildren(el('span', { text: VBLang.t('you_have_blocked_notifications_for_this') }));
             return;

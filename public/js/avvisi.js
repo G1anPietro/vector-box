@@ -29,8 +29,11 @@
     const browser = {
         async state() {
             if (Notification.permission === 'denied') return 'denied';
-            const reg = await worker();
-            return reg && await reg.pushManager.getSubscription() ? 'on' : 'off';
+            const reg = await worker(), sub = reg && await reg.pushManager.getSubscription();
+            if (!sub) return 'off';
+            if ((await post({ action: 'mine', endpoint: sub.endpoint })).mine) return 'on';
+            await sub.unsubscribe();   // left by somebody else, or by me before a new password: it stops here
+            return 'off';
         },
         async on() {
             if (await Notification.requestPermission() !== 'granted') return Notification.permission === 'denied' ? 'denied' : 'off';
@@ -44,7 +47,7 @@
         },
         async off() {
             const reg = await worker(), sub = reg && await reg.pushManager.getSubscription();
-            if (sub) { await post({ action: 'unsubscribe', endpoint: sub.endpoint }); await sub.unsubscribe(); }
+            if (sub) { await post({ action: 'unsubscribe', endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe(); }   // the second is enough: the server drops what the push service calls gone
             return 'off';
         },
     };
@@ -73,7 +76,7 @@
             };
             text.setAttribute('role', 'status');
             text.textContent = error ? T('That did not work: check the network and try again.', 'Non ha funzionato: controlla la rete e riprova.')
-                : state === 'on' ? T('Notifications are on: private messages, your turn in a match, tests and reminders.', 'Le notifiche sono attive: messaggi privati, il tuo turno in una partita, verifiche e promemoria.')
+                : state === 'on' ? T('Notifications are on: ' + (inApp ? 'private messages, ' : '') + 'your turn in a match, tests and reminders.', 'Le notifiche sono attive: ' + (inApp ? 'messaggi privati, ' : '') + 'il tuo turno in una partita, verifiche e promemoria.')
                     : state === 'denied' ? T('Notifications are blocked for this ' + (inApp ? 'app: allow them in the settings of the phone.' : 'site: allow them in the settings of the browser.'), 'Le notifiche sono bloccate per ' + (inApp ? 'questa app: consentile nelle impostazioni del telefono.' : 'questo sito: consentile nelle impostazioni del browser.'))
                         : inApp ? T('Shall we tell you when somebody writes to you or it is your turn?', 'Ti avvisiamo quando qualcuno ti scrive o tocca a te?') : T('Shall we tell you when it is your turn?', 'Ti avvisiamo quando tocca a te?');
             box.replaceChildren(text, ...(state === 'on' ? [button(T('Turn off here', 'Disattiva qui'), true, act(here.off))]
@@ -83,8 +86,14 @@
         };
         try { draw(await here.state()); } catch (e) { box.hidden = true; }
     }
-    window.VBAvvisi = { inApp, fill };
-    if (inApp) document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('a[href*="logout.php"]')) phone.off(); });   // who logs out gets nothing more on this phone
+    window.VBAvvisi = { inApp, fill, state: async () => (here ? here.state() : 'off') };
+    // who logs out gets nothing more here: turned off first, while the session is still there (3 seconds at most)
+    document.addEventListener('click', (e) => {
+        const a = here && e.target.closest && e.target.closest('a[href*="logout.php"]');
+        if (!a) return;
+        e.preventDefault();
+        Promise.race([here.off().catch(() => {}), new Promise((ok) => setTimeout(ok, 3000))]).then(() => { location.href = a.href; });
+    });
 
     let asked = true;
     try { asked = localStorage.getItem('vb_avvisi') === '1'; } catch (e) { /* private window: no strip */ }

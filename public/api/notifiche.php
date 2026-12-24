@@ -7,6 +7,7 @@
 // GET  ?action=vapid          -> the public key the browser needs to subscribe
 // POST {action:"read", ids:[...]} | {action:"read_all"}
 //      {action:"subscribe", endpoint, keys:{p256dh, auth}} | {action:"unsubscribe", endpoint}
+//      {action:"mine", endpoint} -> {mine}: is the subscription of this browser mine? (somebody else may have left it on)
 //      {action:"delete", ids:[..]} | {action:"delete", kind} | {action:"delete", all:true}
 //      {action:"save_prefs", class_id, prefs:{promemoria, turno, annuncio, slots:[d2,d1,sera]}}; GET ?action=prefs&class_id
 //      {action:"app_on"}       -> a token for the Android app on this phone (it asks api/app_notifiche.php with it)
@@ -96,6 +97,12 @@ try {
                ->execute([':u' => $me]);
         }
         jsonResponse(['success' => true]);
+    }
+
+    if ($action === 'mine') {
+        $st = $db->prepare('SELECT 1 FROM push_subscriptions WHERE endpoint = :e AND user_id = :u');
+        $st->execute([':e' => (string)($in['endpoint'] ?? ''), ':u' => $me]);
+        jsonResponse(['success' => true, 'mine' => (bool)$st->fetchColumn()]);
     }
 
     if ($action === 'app_on') {

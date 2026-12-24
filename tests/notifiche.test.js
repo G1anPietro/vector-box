@@ -223,3 +223,21 @@ test('next lesson: a push 5 minutes before the end of the hour, to who turned it
     await nt(luigi, { action: 'bell_notify', class_id: classId, on: false });
     assert.deepEqual((await luigi.get('/api/notifiche.php?action=list')).json.bell_classes, []);
 });
+
+test('a browser no longer signed in gets nothing: a new password and "sign out everywhere" drop its push subscription', async () => {
+    const toad = new Client(site); site.db('DELETE FROM rate_limits'); await toad.register('nt_toad');
+    const dev = newDevice('/ok/toad');
+    const devices = async () => (await toad.get('/api/notifiche.php?action=list')).json.devices;
+    const mine = async (who) => (await nt(who, { action: 'mine', endpoint: dev.sub.endpoint })).json.mine;
+    await nt(toad, { action: 'subscribe', ...dev.sub });
+    assert.equal(await mine(toad), true);
+    assert.equal(await mine(luigi), false, 'the next person of this browser is told it is not theirs');
+    assert.equal((await nt(await new Client(site).init(), { action: 'mine', endpoint: dev.sub.endpoint })).status, 401);
+    await toad.post('/api/sessions.php', { action: 'revoke_others' });
+    assert.equal(await devices(), 0);
+    await nt(toad, { action: 'subscribe', ...dev.sub });
+    const token = /name="csrf_token" value="([0-9a-f]+)"/.exec((await toad.get('/pages/account.php')).text)[1];
+    await fetch(site.base + '/pages/account.php', { method: 'POST', redirect: 'manual', headers: { Cookie: toad.cookieHeader() },
+        body: new URLSearchParams({ csrf_token: token, action: 'change_password', old_password: 'password123', new_password: 'password456' }) });
+    assert.equal(await devices(), 0);
+});

@@ -111,3 +111,38 @@ test('the chat shows the time of the reader, not UTC', opts, async () => {
     assert.match(await row.innerText(), /2026-03-02[\s\S]*05:30:00/);   // Tokyo: nine hours later, the next day
     await p.context().close();
 });
+
+test('notifications in a browser: logging out stops them, and the next person never finds the ones of somebody else "on"', opts, async () => {
+    const ada = new Client(site), cleo = new Client(site);
+    await ada.register('ds_ada'); await cleo.register('ds_cleo');
+    const rows = () => site.db('SELECT COUNT(*) AS n FROM push_subscriptions')[0].n;
+    const leave = () => site.db("INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth, created_at) SELECT id, 'https://fcm.googleapis.com/ds', 'x', 'x', 1 FROM accounts WHERE username = 'ds_ada'");
+    // headless Chromium has no push service: a stand-in for the subscription of this browser
+    const fake = () => {
+        const sub = { endpoint: 'https://fcm.googleapis.com/ds', unsubscribe: async () => { localStorage.setItem('gone', '1'); return true; } };
+        Object.defineProperty(Notification, 'permission', { get: () => 'granted' });
+        navigator.serviceWorker.getRegistration = async () => ({ pushManager: { getSubscription: async () => (localStorage.getItem('gone') ? null : sub) } });
+    };
+    const account = async (c) => {
+        const ctx = await browser.newContext({ locale: 'en-US' });
+        await ctx.addCookies([...c.cookies].map(([name, value]) => ({ name, value, url: site.base })));
+        await ctx.addInitScript(fake);
+        const p = await ctx.newPage();
+        await p.goto(site.base + '/pages/account.php');
+        await p.locator('[data-avvisi] button').waitFor();
+        return p;
+    };
+    leave();
+    let p = await account(cleo);
+    assert.match(await p.locator('[data-avvisi]').innerText(), /Turn on/);
+    assert.equal(await p.evaluate(() => localStorage.getItem('gone')), '1', 'and the ones of ada stop here');
+    await p.context().close();
+
+    p = await account(ada);
+    assert.match(await p.locator('[data-avvisi]').innerText(), /are on: (?!private)[\s\S]*Turn off here/);
+    await p.click('a[href*="logout.php"]');
+    await p.waitForURL('**/login.php');
+    assert.equal(rows(), 0);
+    assert.equal(await p.evaluate(() => localStorage.getItem('gone')), '1');
+    await p.context().close();
+});

@@ -38,7 +38,8 @@ try {
     if ($action === 'revoke_others') {
         $st = $db->prepare('DELETE FROM account_sessions WHERE user_id = :u AND sid_hash != :h');
         $st->execute([':u' => $me, ':h' => $mine]);
-        $db->prepare('DELETE FROM app_devices WHERE user_id = :u')->execute([':u' => $me]);   // the notifications of the app too: it asks again
+        $db->prepare('DELETE FROM app_devices WHERE user_id = :u')->execute([':u' => $me]);   // the notifications of the app and of the browsers too: they ask again
+        $db->prepare('DELETE FROM push_subscriptions WHERE user_id = :u')->execute([':u' => $me]);
         jsonResponse(['success' => true, 'removed' => $st->rowCount()]);
     }
     jsonFail('bad_action', 'Unknown action', 400);

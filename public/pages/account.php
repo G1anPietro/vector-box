@@ -71,7 +71,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $upd->execute([':p' => $newHash, ':id' => $account['id']]);
                 // a changed password signs out every OTHER device (this one stays)
                 $db->prepare('DELETE FROM account_sessions WHERE user_id = :u AND sid_hash != :h')->execute([':u' => $account['id'], ':h' => hash('sha256', session_id())]);
-                $db->prepare('DELETE FROM app_devices WHERE user_id = :u')->execute([':u' => $account['id']]);   // and stops the notifications of the app everywhere
+                $db->prepare('DELETE FROM app_devices WHERE user_id = :u')->execute([':u' => $account['id']]);   // and stops the notifications everywhere: of the app and of the browsers
+                $db->prepare('DELETE FROM push_subscriptions WHERE user_id = :u')->execute([':u' => $account['id']]);
                 $msg = tt('Password updated successfully.', 'Password aggiornata.');
                 $st = $db->prepare('SELECT COUNT(*) FROM passkeys WHERE user_id = :u');
                 $st->execute([':u' => $account['id']]);
