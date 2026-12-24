@@ -81,6 +81,8 @@ function accountExport(PDO $db, int $userId): array {
         'quiz_answers' => $all('SELECT doc_id, q_index, choice, correct, points, answered_at FROM quiz_answers WHERE user_id = :i', $u),
         'quizzes_opened' => $all('SELECT doc_id, seen_at FROM quiz_seen WHERE user_id = :i', $u),
         'own_quizzes' => $all('SELECT items, answered, created_at FROM custom_quizzes WHERE user_id = :i', $u),
+        // a test still running goes out without its questions: they hold the right answers
+        'practice_tests' => $all("SELECT minutes, started_at, submitted_at, state, grade, answers, result, CASE WHEN state = 'open' THEN NULL ELSE items END AS items FROM exam_sims WHERE user_id = :i", $u),
         'page_reading_progress' => $all('SELECT ref, idx, updated_at FROM read_progress WHERE user_id = :i', $u),
         'review_cards' => $all('SELECT doc_id, q_index, box, due_date, question FROM review_cards WHERE user_id = :i', $u),
         'scores' => $all('SELECT kind, points, ref, created_at FROM score_events WHERE user_id = :i', $u),
@@ -122,7 +124,7 @@ function accountErase(PDO $db, int $userId, bool $deleteMaterials): array {
         $run("UPDATE poker_tables SET creator_username = 'deleted' WHERE creator_username = :n", [':n' => $username]);
         $run("UPDATE books SET uploaded_by = 'deleted' WHERE uploaded_by = :n", [':n' => $username]);
         foreach (['reading_progress', 'bookmarks', 'book_highlights', 'book_tags', 'reading_log', 'personal_records', 'read_progress', 'notifications', 'push_subscriptions', 'review_cards', 'custom_quizzes',
-                  'quiz_answers', 'quiz_seen', 'score_events', 'game_scores', 'class_log', 'share_links', 'class_members', 'room_months', 'achievements'] as $t) {
+                  'quiz_answers', 'quiz_seen', 'score_events', 'game_scores', 'class_log', 'share_links', 'class_members', 'room_months', 'achievements', 'exam_sims'] as $t) {
             $run("DELETE FROM $t WHERE user_id = :i", $u);
         }
         $run('UPDATE spia_devices SET user_id = NULL WHERE user_id = :i', $u);   // a match that ends later must not count for a deleted account

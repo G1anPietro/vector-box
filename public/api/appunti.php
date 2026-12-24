@@ -31,12 +31,16 @@
 //      GET ?action=search&class_id&q&subject_id? -> full-text results (FTS5) with snippets ([[match]])
 //      custom quiz: {custom_quiz_create, class_id, subject_id?, n, type: mc|tf|mix, from: all|prof|wrong}; {custom_quiz_answer, id, i, choice}; GET ?action=question_pool
 //      {action:"delete_file", id}  -> one file of an item (author or "material" permission)
+//      ask the notes: {ask, class_id, subject_id?, question} -> {found, answer, sources[]}: the best passages in ONE Gemini call (appunti_studio_lib.php)
+//      practice test (only its owner ever sees it): {exam_start, class_id, subject_id, topics[], closed, open, minutes}; {exam_save, id, answers}; {exam_submit, id, answers};
+//                 {exam_grade, id} -> the open answers in ONE Gemini call; {exam_delete, id}; GET ?action=study_info&class_id | exam_topics&class_id&subject_id | exam_get&id
 //      temporary links: {share_create, kind: file|doc|item, id, days: 1|7|30, max_views?: 0|1|5|20} -> {path} (refused when the class switched links off); {share_revoke, id}; GET ?action=share_list (public side: api/condividi.php)
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/rate_limiter.php';
 require_once __DIR__ . '/appunti_lib.php';
 require_once __DIR__ . '/classifica_lib.php';
 require_once __DIR__ . '/gemini.php';
+require_once __DIR__ . '/appunti_studio_lib.php';
 
 const AI_MANUAL_EVERY_SEC = 3600;   // "Genera ora": once an hour per class
 
@@ -45,7 +49,7 @@ requireLoginOrDemoGuest();
 
 $me = (int)($_SESSION['user_id'] ?? 0);
 // A visitor with no account only reads the example class: no downloads of big packs, prompts, reviews, links
-if ($me === 0 && in_array((string)($_GET['action'] ?? ''), ['zip', 'ai_pack', 'review', 'share_list', 'upload_status', 'question_pool'], true)) {
+if ($me === 0 && in_array((string)($_GET['action'] ?? ''), ['zip', 'ai_pack', 'review', 'share_list', 'upload_status', 'question_pool', 'exam_get'], true)) {
     jsonResponse(['success' => false, 'error' => 'UNAUTHENTICATED: Login required'], 401);
 }
 $isAdmin = !empty($_SESSION['is_admin']);
@@ -71,6 +75,22 @@ function apText($v, int $max, bool $multiline = false): string {
     $pattern = $multiline ? '/[\x00-\x08\x0B-\x1F\x7F]+/u' : '/[\x00-\x1F\x7F]+/u';
     $s = trim(preg_replace($pattern, ' ', str_replace("\r\n", "\n", (string)$v)) ?? '');
     return textCut($s, $max);
+}
+
+/** Refusals of the two study helps (ask, practice test): the page has its own sentence for each code. */
+function apStudyFail(string $code): void {
+    [$message, $status] = [
+        'study_off' => ['This function is off on this site', 503], 'demo' => [CLASS_DEMO_MESSAGE, 403], 'ai_off' => ['The AI is not configured on this server', 503],
+        'ai_not_allowed' => ['The AI is off for this class', 403], 'ai_busy' => ['The AI is busy, try again in a minute', 503], 'ai_day' => ['You have used up your AI requests for today', 429],
+        'ai_site' => ['The site has used up its AI requests for today', 429], 'ai_failed' => ['The AI could not answer', 502],
+    ][$code];
+    apFail($code, $message, $status);
+}
+
+/** A Gemini call that failed: only the kind of fault goes to the log (and Google's words about the key or the model), never the texts. */
+function apGeminiFail(GeminiError $e): void {
+    logSystemError('NOTES_STUDY', $e->quota ? 'quota' : ($e->busy ? 'busy' : ($e->service ? $e->getMessage() : 'unusable answer')));
+    apStudyFail($e->quota ? 'ai_site' : ($e->busy ? 'ai_busy' : 'ai_failed'));
 }
 
 /** Validated item fields from a request. Returns the array or stops with 400. */
@@ -446,6 +466,13 @@ try {
             ]]);
         }
 
+        if ($action === 'exam_get') {
+            $test = examTouch($db, (int)($_GET['id'] ?? 0), $me);
+            if (!$test) apFail('not_found', 'Test not found', 404);
+            apClass($db, (int)$test['class_id'], $me, $isAdmin);
+            jsonResponse(['success' => true, 'test' => examView($test)]);
+        }
+
         [$class, $perms] = apClass($db, (int)($_GET['class_id'] ?? 0), $me, $isAdmin);
         $canManage = in_array('material', $perms, true);
         $classId = (int)$class['id'];
@@ -680,26 +707,10 @@ try {
             if (!$tokens) jsonResponse(['success' => true, 'results' => []]);
             if (!checkRateLimit('notes_search', 120, 600, 'user:' . $me)) apFail('slow_down', 'Too many searches, try later', 429);
             $match = implode(' ', array_map(fn($t) => '"' . $t . '"*', $tokens));
-            // the index holds only the text; subject, day and the rest come from the real rows (the row number of the index says which: migrateV81)
-            $sql = "SELECT notes_fts.kind, notes_fts.rowid / 3 AS id, notes_fts.title, snippet(notes_fts, 1, '[[', ']]', '…', 18) AS snip,
-                           COALESCE(i.subject_id, d.subject_id) AS subject_id, COALESCE(i.lesson_date, d.lesson_date) AS lesson_date,
-                           f.original_name, f.mime, f.size, f.text_status, i.id AS item_id, i.kind AS item_kind, i.title AS item_title, i.body AS item_body,
-                           CASE WHEN LENGTH(cm.display_name) > 0 THEN cm.display_name ELSE a.username END AS author, d.kind AS doc_kind, d.author_id AS doc_author
-                    FROM notes_fts
-                    LEFT JOIN class_item_files f ON notes_fts.kind = 'file' AND f.id = notes_fts.rowid / 3
-                    LEFT JOIN class_items i ON i.id = CASE notes_fts.kind WHEN 'item' THEN notes_fts.rowid / 3 WHEN 'file' THEN f.item_id END
-                    LEFT JOIN class_docs d ON notes_fts.kind = 'doc' AND d.id = notes_fts.rowid / 3
-                    LEFT JOIN accounts a ON a.id = i.author_id
-                    LEFT JOIN class_members cm ON cm.class_id = i.class_id AND cm.user_id = i.author_id
-                    WHERE CAST(notes_fts.class_id AS INTEGER) = :c AND notes_fts MATCH :m AND COALESCE(i.id, d.id) IS NOT NULL"
-                 . (!empty($_GET['subject_id']) ? ' AND COALESCE(i.subject_id, d.subject_id) = CAST(:s AS INTEGER)' : '') . ' ORDER BY rank LIMIT 40';
-            $st = $db->prepare($sql);
-            $params = [':c' => $classId, ':m' => $match];
-            if (!empty($_GET['subject_id'])) $params[':s'] = (int)$_GET['subject_id'];
-            $st->execute($params);
+            $rows = notesSearchRows($db, $classId, $match, (int)($_GET['subject_id'] ?? 0), "snippet(notes_fts, 1, '[[', ']]', '…', 18)", 40);
             $names = array_column(classSubjects($db, $classId), 'name', 'id');
             $out = [];
-            foreach ($st->fetchAll() as $r) {
+            foreach ($rows as $r) {
                 $out[] = ['kind' => $r['kind'], 'id' => (int)$r['id'], 'title' => $r['title'], 'subject_id' => (int)$r['subject_id'], 'subject' => $names[(int)$r['subject_id']] ?? '?',
                           'lesson_date' => $r['lesson_date'], 'snippet' => $r['snip']]
                     + match ($r['kind']) {
@@ -714,6 +725,24 @@ try {
         if ($action === 'question_pool') {
             // The open questions asked in class, with how many times each came up (the teacher's first)
             jsonResponse(['success' => true, 'questions' => notesAskedQuestions($db, $classId, (int)($_GET['subject_id'] ?? 0))]);
+        }
+
+        if ($action === 'study_info') {
+            // What the pages "Ask the notes" and "Practice test" need: can the AI help here, the daily limits, MY tests (one whose time is over is delivered now)
+            $st = $db->prepare("SELECT id FROM exam_sims WHERE user_id = :u AND class_id = :c AND state = 'open' AND ends_at < :t");
+            $st->execute([':u' => $me, ':c' => $classId, ':t' => time() - EXAM_GRACE]);
+            foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $id) examTouch($db, (int)$id, $me);
+            $st = $db->prepare('SELECT e.id, e.state, e.grade, e.started_at, e.minutes, s.name AS subject FROM exam_sims e LEFT JOIN class_subjects s ON s.id = e.subject_id
+                                WHERE e.user_id = :u AND e.class_id = :c ORDER BY e.id DESC');
+            $st->execute([':u' => $me, ':c' => $classId]);
+            jsonResponse(['success' => true, 'on' => studyOn(), 'ai' => studyAiOff($class), 'ask_day' => studyLimits('ASK')[0], 'exam_day' => studyLimits('EXAM')[0],
+                'tests' => array_map(fn($t) => ['id' => (int)$t['id'], 'state' => $t['state'], 'grade' => $t['grade'] !== null ? (float)$t['grade'] : null,
+                    'started_at' => (int)$t['started_at'], 'minutes' => (int)$t['minutes'], 'subject' => $t['subject'] ?? ''], $st->fetchAll())]);
+        }
+
+        if ($action === 'exam_topics') {
+            [$closed, $open] = examPool($db, $classId, (int)($_GET['subject_id'] ?? 0) ?: -1);
+            jsonResponse(['success' => true, 'closed' => count($closed), 'open' => count($open), 'topics' => examTopics($closed, $open)]);
         }
 
         if ($action === 'usage') {
@@ -1214,6 +1243,105 @@ try {
             }
         }
         jsonResponse(['success' => true, 'correct' => $correct, 'answer' => (int)$item['answer'], 'explanation' => (string)$item['explanation'], 'first' => $first, 'points' => 0]);
+    }
+
+    if ($action === 'ask') {
+        // A question answered ONLY with the material of the class. Nothing is saved: neither the question nor the answer.
+        [$class, ] = apClass($db, (int)($in['class_id'] ?? 0), $me, $isAdmin);
+        if ($off = studyAiOff($class)) apStudyFail($off);
+        $classId = (int)$class['id'];
+        $subjectId = (int)($in['subject_id'] ?? 0);
+        if ($subjectId && !notesSubjectOf($db, $classId, $subjectId)) apFail('bad_subject', 'Choose a subject of this class');
+        $question = apText($in['question'] ?? '', ASK_QUESTION_MAX);
+        if (textLength($question) < 3) apFail('bad_question', 'Write a question');
+        if (!checkRateLimit('notes_search', 120, 600, 'user:' . $me)) apFail('slow_down', 'Too many searches, try later', 429);
+        $passages = studyPassages($db, $classId, $subjectId, $question);
+        if (!$passages) jsonResponse(['success' => true, 'found' => false, 'answer' => '', 'sources' => []]);   // nothing to read: no AI call
+        if ($full = studySpend('ASK', $me, studyLimits('ASK')[0])) apStudyFail($full);
+        set_time_limit(STUDY_AI_SECONDS + 30);
+        try {
+            [$answer, $used] = studyAnswer($db, $class, $question, $passages);
+        } catch (GeminiError $e) {
+            apGeminiFail($e);
+        }
+        $names = array_column(classSubjects($db, $classId), 'name', 'id');
+        jsonResponse(['success' => true, 'found' => $answer !== '', 'answer' => $answer, 'sources' => array_map(
+            fn($p) => ['kind' => $p['kind'], 'id' => $p['id'], 'title' => $p['title'], 'subject_id' => $p['subject_id'], 'subject' => $names[$p['subject_id']] ?? '', 'date' => $p['date']], $used)]);
+    }
+
+    if ($action === 'exam_start') {
+        [$class, ] = apClass($db, (int)($in['class_id'] ?? 0), $me, $isAdmin);
+        if (!studyOn()) apStudyFail('study_off');
+        if (!empty($class['is_demo'])) apStudyFail('demo');
+        $classId = (int)$class['id'];
+        $subjectId = (int)($in['subject_id'] ?? 0);
+        if (!notesSubjectOf($db, $classId, $subjectId)) apFail('bad_subject', 'Choose a subject of this class');
+        $minutes = max(5, min(180, (int)($in['minutes'] ?? 30)));
+        $nClosed = max(0, min(EXAM_MAX_CLOSED, (int)($in['closed'] ?? 0)));
+        $nOpen = max(0, min(EXAM_MAX_OPEN, (int)($in['open'] ?? 0)));
+        if ($nOpen && ($off = studyAiOff($class))) apStudyFail($off);      // nobody could correct the open ones
+        if (!checkRateLimit('notes_exam_new', 20, 3600, 'user:' . $me)) apFail('slow_down', 'Too many tests, try later', 429);
+        $topics = array_map(fn($t) => studyLower((string)$t), array_filter(array_slice((array)($in['topics'] ?? []), 0, 60), 'is_string'));
+        $items = [];
+        foreach (array_map(null, examPool($db, $classId, $subjectId), [$nClosed, $nOpen]) as [$pool, $n]) {
+            $pool = array_values(array_filter($pool, fn($q) => examAbout($q, $topics)));
+            shuffle($pool);
+            foreach (array_slice($pool, 0, $n) as $q) { unset($q['words']); $items[] = $q; }
+        }
+        if (!$items) apFail('empty_pool', 'There are no questions yet for this choice', 404);
+        $st = $db->prepare("SELECT id FROM exam_sims WHERE user_id = :u AND class_id = :c AND state = 'open'");
+        $st->execute([':u' => $me, ':c' => $classId]);
+        if ($running = $st->fetchColumn()) examTouch($db, (int)$running, $me);      // over: delivered, and out of the way
+        // the correction of a test already started is never refused for this limit
+        if (end($items)['type'] === 'open' && !checkRateLimit('notes_exam_start', studyLimits('EXAM')[0], 86400, 'user:' . $me, true, true)) apStudyFail('ai_day');
+        $now = time();
+        $ins = $db->prepare('INSERT OR IGNORE INTO exam_sims (user_id, class_id, subject_id, minutes, items, started_at, ends_at) VALUES (:u, :c, :s, :m, :i, :now, :end)');
+        $ins->execute([':u' => $me, ':c' => $classId, ':s' => $subjectId, ':m' => $minutes, ':i' => json_encode($items, JSON_UNESCAPED_UNICODE), ':now' => $now, ':end' => $now + $minutes * 60]);
+        if (!$ins->rowCount()) apFail('exam_running', 'Finish the test you have already started', 409);
+        $id = (int)$db->lastInsertId();
+        $db->prepare('DELETE FROM exam_sims WHERE user_id = :u AND id NOT IN (SELECT id FROM exam_sims WHERE user_id = :u ORDER BY id DESC LIMIT ' . EXAM_KEEP . ')')->execute([':u' => $me]);
+        jsonResponse(['success' => true, 'test' => examView(examTouch($db, $id, $me))]);
+    }
+
+    if ($action === 'exam_save' || $action === 'exam_submit') {
+        if (!checkRateLimit('notes_exam_save', 3000, 3600, 'user:' . $me)) apFail('slow_down', 'Too many updates', 429);
+        $test = examTouch($db, (int)($in['id'] ?? 0), $me, $in['answers'] ?? [], $action === 'exam_submit');
+        if (!$test) apFail('not_found', 'Test not found', 404);
+        if ($action === 'exam_save') jsonResponse(['success' => true, 'state' => $test['state'], 'left' => max(0, (int)$test['ends_at'] - time())]);
+        jsonResponse(['success' => true, 'test' => examView($test)]);
+    }
+
+    if ($action === 'exam_grade') {
+        $test = examTouch($db, (int)($in['id'] ?? 0), $me);
+        if (!$test) apFail('not_found', 'Test not found', 404);
+        [$class, ] = apClass($db, (int)$test['class_id'], $me, $isAdmin);
+        if ($test['state'] === 'open') apFail('exam_open', 'Hand the test in first', 409);
+        if ($test['state'] === 'done') jsonResponse(['success' => true, 'test' => examView($test)]);
+        if ($off = studyAiOff($class)) apStudyFail($off);
+        // one correction at a time; one that died halfway (over two minutes ago) does not block the test for ever
+        $claim = $db->prepare("UPDATE exam_sims SET state = 'grading', grading_at = :now WHERE id = :id AND user_id = :u AND (state IN ('to_grade', 'failed') OR (state = 'grading' AND grading_at < CAST(:now AS INTEGER) - 120))");
+        $claim->execute([':now' => time(), ':id' => $test['id'], ':u' => $me]);
+        if (!$claim->rowCount()) apFail('exam_grading', 'The correction is already on its way', 409);
+        $failed = $db->prepare("UPDATE exam_sims SET state = 'failed' WHERE id = :id AND state = 'grading'");
+        // twice the tests of a day: room for "Try again"
+        if ($full = studySpend('EXAM', $me, 2 * studyLimits('EXAM')[0])) { $failed->execute([':id' => $test['id']]); apStudyFail($full); }
+        set_time_limit(STUDY_AI_SECONDS + 30);
+        ignore_user_abort(true);      // the page can be closed: the result is there next time
+        try {
+            $test = examGrade($db, $test);
+        } catch (Throwable $e) {
+            $failed->execute([':id' => $test['id']]);
+            if ($e instanceof GeminiError) apGeminiFail($e);
+            throw $e;
+        }
+        jsonResponse(['success' => true, 'test' => examView($test)]);
+    }
+
+    if ($action === 'exam_delete') {
+        $st = $db->prepare('DELETE FROM exam_sims WHERE id = :id AND user_id = :u');
+        $st->execute([':id' => (int)($in['id'] ?? 0), ':u' => $me]);
+        if (!$st->rowCount()) apFail('not_found', 'Test not found', 404);
+        jsonResponse(['success' => true]);
     }
 
     if ($action === 'quiz_answer') {
