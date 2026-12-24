@@ -147,7 +147,7 @@
         help: 'Scegli una torre e tocca una casella libera per costruirla. Il firewall rallenta, l\'antivirus colpisce forte un bersaglio, l\'IDS colpisce più virus vicini. Tocca una torre per potenziarla o venderla. Premi Ondata per lanciare i virus: se arrivano al nucleo perdi integrità. Con la tastiera: frecce e Invio sul campo; Spazio fa partire l\'ondata, P mette in pausa.',
     });
     VBI18N.add('en', {
-        next: 'Wave',
+        next: 'Wave', upgrade: 'Upgrade', sell: 'Sell',
         m_start: 'Pick a tower and tap a free square, then press Wave.', m_cost: 'Not enough bytes.', m_path: 'Towers cannot go on the path.', m_taken: 'There is already a tower there.',
         m_wave: 'Wave in progress…', m_clear: 'Wave cleared. Build or upgrade, then press Wave.', m_over: 'The core fell. Press New to try again.', m_won: 'You defended the server through all the waves!',
         m_pause: 'Paused: press P or Pause again to continue.', m_max: 'Already at the top level.',
@@ -213,11 +213,12 @@
         function frame(now) {
             raf = requestAnimationFrame(frame);
             acc += Math.min(0.25, (now - last) / 1000) * (fast ? 2 : 1); last = now;
+            const was = g.status;
             while (acc >= DT) {
                 acc -= DT; step(g);
                 if (g.status === 'over' || g.status === 'won') break;
             }
-            if (g.status === 'build' && msgKey === 'm_wave') say('m_clear');
+            if (was === 'wave' && g.status === 'build') say('m_clear');
             if (g.status === 'over' || g.status === 'won') finish();
             draw();
         }
@@ -225,10 +226,12 @@
         function stop() { cancelAnimationFrame(raf); raf = 0; }
         function finish() {
             stop();
-            if (g.wave > best) { best = g.wave; try { localStorage.setItem(KEY, String(best)); } catch (e) { /* private mode */ } if (window.VBRecords) VBRecords.submit('difesa', '', best); }
+            if (window.VBRecords && g.wave === best) VBRecords.submit('difesa', '', best);
             say(g.status === 'won' ? 'm_won' : 'm_over'); VBFx.end($('df-new'));
         }
-        function go() { if (startWave(g)) { say('m_wave'); sel = -1; run(); draw(); } }
+        function go() { if (startWave(g)) {
+            if (g.wave > best) { best = g.wave; try { localStorage.setItem(KEY, String(best)); } catch (e) { /* private mode */ } }   // at once: a game left in the middle counts too
+             say('m_wave'); sel = -1; run(); draw(); } }
         function restart() { VBFx.endClear(); stop(); g = newGame(); sel = -1; paused = false; $('df-pause').setAttribute('aria-pressed', 'false'); say('m_start'); draw(); }
         function togglePause() {
             if (g.status !== 'wave') return;
@@ -244,13 +247,13 @@
         // a click, not a pointerdown: a swipe that starts here scrolls the page and builds nothing
         canvas.addEventListener('click', (e) => pick(...cellAt(e)));
         function pick(x, y) {
-            if (paused || g.status === 'over' || g.status === 'won') return;
+            if (g.status === 'over' || g.status === 'won') return;
             const i = g.towers.findIndex((t) => t.x === x && t.y === y);
             if (i >= 0) sel = i;
             else {
                 sel = -1;
                 const why = placeTower(g, build, x, y);
-                if (why) say({ cost: 'm_cost', path: 'm_path', taken: 'm_taken' }[why] || null); else say(g.status === 'wave' ? 'm_wave' : 'm_start');
+                if (why) say({ cost: 'm_cost', path: 'm_path', taken: 'm_taken' }[why] || null); else say(paused ? 'm_pause' : g.status === 'wave' ? 'm_wave' : 'm_start');
             }
             draw();
         }
@@ -272,6 +275,7 @@
         $('df-pause').addEventListener('click', togglePause);
         $('df-new').addEventListener('click', restart);
         document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === 'p' || e.key === 'P') togglePause();
             else if (e.key === ' ' && !(e.target && /^(BUTTON|SELECT|INPUT)$/.test(e.target.tagName))) { e.preventDefault(); go(); }
         });
