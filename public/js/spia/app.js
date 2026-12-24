@@ -320,6 +320,8 @@
         if (typeof s.now === 'number') serverOffset = s.now * 1000 - Date.now();
         // Cards marked seen while offline stay seen until the server confirms
         if (pending.length && s.cards) s.cards.forEach((c) => { if (isPending(c.player_id)) c.seen = true; });
+        const over = (x) => { const m = x && (M ? x[M.key] : x.round); return !!m && m.status === 'ended'; };
+        if (mode === 'online' && state && !over(state) && over(s)) import('/js/traguardi.js').then((m) => m.check()).catch(() => {});
         state = s;
         if (mode === 'online') store.set(K('state'), s);
         const names = myPlayers().map((p) => p.name);

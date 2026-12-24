@@ -59,6 +59,7 @@
     color: var(--accent-color, #00f3ff);
     font-weight: bold;
 }
+a.chat-user-tag:not(:hover, :focus-visible) { text-decoration: none; }
 
 .chat-msg-body {
     color: #ffffff;

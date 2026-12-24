@@ -222,7 +222,7 @@
                 const h = document.createElement('h3'); h.textContent = T(k); body.append(h);
                 if (!list.length) { const p = document.createElement('p'); p.textContent = T('top_none'); body.append(p); return; }
                 const ol = document.createElement('ol');
-                list.forEach((r) => { const li = document.createElement('li'); li.textContent = r.name + ' — ' + r[f]; ol.append(li); });
+                list.forEach((r) => { const li = document.createElement('li'), a = document.createElement('a'); a.href = '/pages/profilo.php?u=' + encodeURIComponent(r.name); a.textContent = r.name; a.style.color = 'inherit'; li.append(a, ' — ' + r[f]); ol.append(li); });
                 body.append(ol);
             });
             $('pa-top').hidden = false;

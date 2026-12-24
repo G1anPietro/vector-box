@@ -461,7 +461,8 @@ a ogni `fetch` verso il sito (il token arriva da `check_session.php`).
 | `login.php` | tutti | POST `{username, password}`; registrazione `{action:"register", username, password}` | `username`, `is_admin`, `theme`, `csrf_token`. La registrazione vuole anche `accept_terms` (privacy letta, almeno 14 anni). Limiti: 10 tentativi/5 min per IP, 5 per coppia utente + IP; 5 registrazioni/ora per IP; se il limitatore si guasta qui si rifiuta. Nomi unici senza distinguere maiuscole (v34), nomi da staff riservati |
 | `logout.php` | tutti | GET o POST (rifiutato se parte da un altro sito) | redirect a `pages/login.php`, o JSON con `Accept: application/json` |
 | `save_theme.php` | registrati | POST `{theme}` | `theme` |
-| `get_user_profile.php` | tutti | GET `?username=` | `username`, `is_admin`, `created_at`, `bio` |
+| `get_user_profile.php` | tutti | GET `?username=` | `username`, `is_admin`, `created_at`, `bio`; un profilo nascosto risponde 404 come uno che non esiste |
+| `profilo.php` | login | POST `check` / `settings` (`vis`: `''`, `none`, `users`; `books`) | traguardi appena presi; chi vede il proprio profilo |
 | `get_ip.php` | tutti | GET | `ip` |
 
 ### Chat

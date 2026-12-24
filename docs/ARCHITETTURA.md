@@ -41,7 +41,7 @@ data/                   (non in git, FUORI da public/) database SQLite, sessioni
 |---|---|---|
 | Fondamenta | `helpers.php`, `database.php`, `rate_limiter.php`, `debug_logger.php` | incluse da quasi tutto |
 | Controllo e attacchi | `health.php`, `attacks.php` (+ `bin/attacks-collect.php`) | `health.php`: pubblico, per il monitor esterno (200/503, nessun dettaglio). `attacks.php`: riepilogo attacchi, velocità (`speed`), digest giornaliero (`data/digest.state`) |
-| Sessione e account | `login.php`, `logout.php`, `check_session.php`, `save_theme.php`, `account_data.php` (+ `account_data_lib.php`), `get_user_profile.php`, `sessions.php` (+ `sessions_lib.php`), `passkeys.php` (+ `webauthn_lib.php`), `totp.php` (+ `totp_lib.php`), `password_reset_lib.php`, `lang.php` | `totp.php` solo per l'admin |
+| Sessione e account | `login.php`, `logout.php`, `check_session.php`, `save_theme.php`, `account_data.php` (+ `account_data_lib.php`), `get_user_profile.php`, `profilo.php` (+ `profilo_lib.php`), `sessions.php` (+ `sessions_lib.php`), `passkeys.php` (+ `webauthn_lib.php`), `totp.php` (+ `totp_lib.php`), `password_reset_lib.php`, `lang.php` | `totp.php` solo per l'admin |
 | Chat | `get_feed.php`, `uplink_send.php`, `uplink_stream.php`, `rooms.php`, `delete_message.php`, `chat_typing.php`, `dm.php`, `guestbook.php`, `report.php`, `command.php` | stanze nascoste: vedi sezione 3 |
 | Biblioteca | `books.php` (+ `books_lib.php`), `bookmarks.php`, `highlights.php`, `progress.php`, `reading_stats.php`, `book_tags.php`, `book_convert.php`, `cover_lib.php`, `epub_meta.php`, `moderate_book_access.php` | |
 | Giochi con server | `poker.php` (+ `poker_stats.php`, `poker_leaderboard.php`), `spia.php` + `spia_lib.php` e un `<gioco>_lib.php` per ogni gioco da festa (`lupus_lib.php`, `botola_lib.php`, `codenames_lib.php`, `catena_lib.php` per Wikisprint con gli amici, ...), `botola_solo.php`, `bandiere_solo.php`, `inventato_solo.php` | tutti i giochi da festa usano le stanze di `spia.php`; i `_solo` servono le modalità senza stanza |
@@ -139,6 +139,11 @@ transazioni in `spia_lib.php` e nel `<gioco>_lib.php` di ciascuno, tutti dietro 
 ogni mossa in una sola transazione `BEGIN IMMEDIATE`. Giochi da soli: tutto nel browser, le regole in un file JS che
 funziona anche in Node (così i test le provano senza browser).
 
+**Profili.** `api/profilo_lib.php` è l'unica fonte dei numeri di un account, per tre cose: `pages/profilo.php` (`profileView()` decide chi vede cosa: un profilo
+nascosto e uno che non esiste danno la stessa risposta), i traguardi (`achievementsCheck()`, a fine partita e all'apertura del profilo) e `pages/anno.php`
+(`yearOf()`). Le partite delle stanze stanno in `room_months`, un conto per mese senza giorno né ora, dalla data `room_stats_since`: contano solo se sul telefono
+gioca una persona sola e hanno giocato almeno due persone diverse. Prima di mostrare un numero dell'anno guarda in `retention.php` se i dati restano tutto l'anno.
+
 **E-mail.** Chi vuole mandare un messaggio chiama `mailEnqueue()` (`api/mailer.php`): una riga nella coda. La coda la
 svuota `bin/mail-worker.php` (ogni minuto) con `mailProcessQueue()` → `mailTransport()`. Con `MAIL_DRIVER` vuoto non
 parte niente; con `log` finisce in `data/mail.log` (così lavorano i test). I link dentro le e-mail (conferma, disiscrizione)
@@ -172,6 +177,16 @@ Ogni ricetta elenca **tutti** i file da toccare. Alla fine, sempre: `bash tools/
 3. Pagina, `js/<gioco>/game.js` + `texts.js` (it en es fr de), css, icona; il gioco va aggiunto in `js/spia/app.js`, `includes/giochi-elenco.php`,
    `pages/giochi.php` (`$KIND_OF`), `sitemap.php`; poi `php tools/stamp-assets.php`.
 4. Un test come `tests/bugiardo.test.js`, e il nome nell'elenco `PARTY` di `tests/traduzioni-giochi.test.js`.
+
+5. Il profilo conta da solo le partite finite (`partyFinished()` in `api/profilo_lib.php`). Basta che lo stato abbia `status` `play` → `ended`, i giocatori in
+   `order` e i vincitori in `result.winners` (elenco di id) o `result.winner` (un id); se si vince a squadre o a ruoli, una funzione `<gioco>Winners($g)`.
+   Una partita interrotta ha come `result.reason` uno di `ROOM_UNFINISHED` e non conta.
+
+### Aggiungere un traguardo
+
+Una voce in `ACHIEVEMENTS` (`api/profilo_lib.php`): testo IT/EN, icona di `ACHIEVEMENT_ICONS`, `stat` e `min`. `stat` è una chiave di `profileNumbers()`;
+per un gioco delle stanze `x` ci sono già `played_x` e `won_x`. Solo numeri che il server conta o giudica: mai punteggi, serie o letture mandati dal browser.
+Per l'avviso a fine partita, una riga nel gioco: `import('/js/traguardi.js').then((m) => m.check()).catch(() => {});` (le stanze di `js/spia/app.js` ce l'hanno già).
 
 ### Aggiungere un gioco da soli (pagina statica)
 

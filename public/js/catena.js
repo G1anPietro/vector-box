@@ -405,6 +405,7 @@
         }
         function mpApply(st) {
             if (!mp) return;
+            if (mp.st && mp.st.catena && mp.st.catena.status === 'play' && st.catena && st.catena.status === 'ended') import('/js/traguardi.js').then((m) => m.check()).catch(() => {});
             mp.st = st;
             const g = st.catena;
             if (g && g.status === 'play' && g.phase === 'race') {

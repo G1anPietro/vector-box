@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 84;
+const DB_SCHEMA_VERSION = 94;
 
 /**
  * Session bootstrap.
@@ -692,6 +692,37 @@ function migrateV73(PDO $db): void {
         state TEXT NOT NULL,
         updated_at INTEGER NOT NULL
     )");
+}
+
+/** v94: the achievements an account has earned (list and rules: api/profilo_lib.php). Written once, with the date. */
+function migrateV94(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS achievements (
+        user_id INTEGER NOT NULL,
+        achievement TEXT NOT NULL,
+        earned_at INTEGER NOT NULL,
+        PRIMARY KEY (user_id, achievement)
+    ) WITHOUT ROWID");
+}
+
+/**
+ * v93: profiles. profile_vis: '' = never chosen (name, month of registration and bio, already public), 'none' = nobody, 'users' = everything but the reading.
+ * room_months counts the matches played in the rooms by an account: only the month is kept, never the hour. It starts empty: 'room_stats_since' says from when.
+ */
+function migrateV93(PDO $db): void {
+    addColumnIfMissing($db, 'accounts', 'profile_vis', "TEXT NOT NULL DEFAULT ''");
+    addColumnIfMissing($db, 'accounts', 'profile_books', 'INTEGER NOT NULL DEFAULT 0');
+    addColumnIfMissing($db, 'spia_devices', 'user_id', 'INTEGER NULL');   // the account signed in on that phone; the row goes away with the room
+    $db->exec("CREATE TABLE IF NOT EXISTS room_months (
+        user_id INTEGER NOT NULL,
+        month TEXT NOT NULL,                             -- YYYY-MM
+        game TEXT NOT NULL,
+        played INTEGER NOT NULL DEFAULT 0,
+        won INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (user_id, month, game)
+    ) WITHOUT ROWID");
+    $db->prepare("INSERT OR IGNORE INTO app_settings (key, value) VALUES ('room_stats_since', :t)")->execute([':t' => (string)time()]);
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_transmissions_user ON transmissions(user_id, created_at)');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_guestbook_user ON guestbook(user_id)');
 }
 
 function migrateV84(PDO $db): void {
@@ -1735,6 +1766,12 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 84) {
             migrateV84($db);
+        }
+        if ($current < 93) {
+            migrateV93($db);
+        }
+        if ($current < 94) {
+            migrateV94($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

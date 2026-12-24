@@ -22,8 +22,8 @@ try {
     }
     $db = getDbConnection();
     
-    $stmt = $db->prepare("SELECT username, is_admin, created_at, bio FROM accounts WHERE username = :u");
-    $stmt->execute([':u' => $targetUser]);
+    $stmt = $db->prepare("SELECT username, is_admin, created_at, bio FROM accounts WHERE username = :u AND (profile_vis != 'none' OR id = :me)");   // a hidden profile answers like one that does not exist
+    $stmt->execute([':u' => $targetUser, ':me' => (int)($_SESSION['user_id'] ?? 0)]);
     $user = $stmt->fetch();
 
     if ($user) {

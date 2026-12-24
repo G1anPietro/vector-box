@@ -233,7 +233,10 @@ document.addEventListener("DOMContentLoaded", () => {
         timeSpan.className = 'chat-time-tag';
         timeSpan.textContent = `[${(data.date ? vbLocalStamp(`${data.date} ${data.created_at}`).slice(11) : data.created_at) || 'LOGGED'}]`;
 
-        const userSpan = document.createElement('span');
+        // a registered name opens the profile (guest_ is reserved to the guests)
+        const known = data.id && data.username && !/^guest_/i.test(data.username);
+        const userSpan = document.createElement(known ? 'a' : 'span');
+        if (known) userSpan.href = `pages/profilo.php?u=${encodeURIComponent(data.username)}`;
         userSpan.className = 'chat-user-tag';
         userSpan.textContent = `${data.username || 'guest'}:`;
 
