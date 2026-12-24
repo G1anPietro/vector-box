@@ -45,6 +45,19 @@ test('a backup: checked database copy, manifest, only the files worth keeping', 
     assert.ok(!fs.existsSync(path.join(b, 'files', 'appunti-ai.lock')), 'lock files are not');
 });
 
+test('the positions of a hide and seek being played are not in the copy', () => {
+    const now = Math.floor(Date.now() / 1000);
+    site.db("INSERT INTO spia_rooms (id, code, game, settings, created_at, updated_at) VALUES (77, 'HIDE', 'nascondino', ?, ?, ?)", [JSON.stringify({ lat: 45.12345, lng: 9.2, radius: 400 }), now, now]);
+    site.db('INSERT INTO nascondino_games (room_id, state, updated_at) VALUES (77, ?, ?)', [JSON.stringify({ status: 'play', pos: { 1: [45.12345, 9.2] } }), now]);
+    const to = path.join(dest, 'hide'), r = run([], { BACKUP_DIR: to });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    const gz = path.join(to, 'db', fs.readdirSync(path.join(to, 'db')).find((f) => f.endsWith('.gz')));
+    const copy = require('node:zlib').gunzipSync(fs.readFileSync(gz)).toString('latin1');
+    assert.ok(copy.includes('"radius":400') && !copy.includes('45.12345'), 'the room is there, the place is nowhere in the file');
+    assert.equal(site.db('SELECT COUNT(*) AS n FROM nascondino_games')[0].n, 1, 'the live match is untouched');
+    site.db('DELETE FROM spia_rooms WHERE id = 77'); site.db('DELETE FROM nascondino_games WHERE room_id = 77');
+});
+
 test('--check: fresh and restorable is fine; stale, damaged or missing is a failure', () => {
     assert.equal(run(['--check']).status, 0);
     const b = path.join(dest, 'b', 'db');

@@ -155,6 +155,10 @@ as_web php -r '
     $src->busyTimeout(10000);
     $dst = new SQLite3($argv[2]);
     if (!$src->backup($dst)) { fwrite(STDERR, "backup failed\n"); exit(1); }
+    // where people are during a hide and seek is thrown away after the match: it must not live on for a year in a copy
+    if ($dst->querySingle("SELECT 1 FROM sqlite_master WHERE name = \"nascondino_games\"")) {
+        $dst->exec("PRAGMA secure_delete = ON; DELETE FROM nascondino_games; UPDATE spia_rooms SET settings = json_remove(settings, \"$.lat\", \"$.lng\") WHERE game = \"nascondino\"");
+    }
     $ok = $dst->querySingle("PRAGMA integrity_check");
     if ($ok !== "ok") { fwrite(STDERR, "integrity check: $ok\n"); exit(1); }
 ' "$DB" "$TMP/backup.sqlite" || die "database backup failed"
