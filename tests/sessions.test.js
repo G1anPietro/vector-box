@@ -115,12 +115,22 @@ test('no raw session id or IP in the table; export lists devices; erase deletes 
     assert.equal(rows('ses_hal').length, 0);
 });
 
-test('retention removes rows idle for 90 days', async () => {
-    await reg('ses_ivy');
-    await signIn('ses_ivy');
-    site.db('UPDATE account_sessions SET last_seen = 1000 WHERE user_id = (SELECT id FROM accounts WHERE username = ?)', ['ses_ivy']);
+test('a sign-in ends after 7 days, like its cookie: refused, not listed, cleaned; the notifications of the app stay', async () => {
+    await reg('ses_ivy');                                      // the registration session is the third device
+    const a = await signIn('ses_ivy'), b = await signIn('ses_ivy');
+    const hash = (c) => require('crypto').createHash('sha256').update(c.cookies.get('PHPSESSID')).digest('hex');
+    const now = Math.floor(Date.now() / 1000);
+    const age = (c, days) => site.db('UPDATE account_sessions SET created_at = ? WHERE sid_hash = ?', [now - days * 86400, hash(c)]);
+    age(a, 6.9); age(b, 7.1);                                  // both used a moment ago (last_seen = now)
+    site.db('INSERT INTO app_devices (user_id, token_hash, created_at, last_seen) SELECT id, ?, ?, ? FROM accounts WHERE username = ?', ['t'.repeat(64), now - 60 * 86400, now - 30 * 86400, 'ses_ivy']);
+    const list = (await a.get('/api/sessions.php')).json.sessions;
+    assert.equal(list.length, 2);
+    assert.ok(list.every((s) => s.created_at > now - 7 * 86400));
+    assert.equal((await b.get('/api/sessions.php')).status, 401);
     execFileSync('php', [path.join(site.root, 'public/api/retention.php')], { cwd: site.root });
-    assert.equal(rows('ses_ivy').length, 0);
+    assert.equal(rows('ses_ivy').length, 2);
+    assert.equal((await a.get('/api/sessions.php')).status, 200);
+    assert.equal(site.db('SELECT COUNT(*) AS n FROM app_devices WHERE token_hash = ?', ['t'.repeat(64)])[0].n, 1);
 });
 
 test('a pre-feature session that first shows up on a READ-ONLY request still becomes revocable', async () => {

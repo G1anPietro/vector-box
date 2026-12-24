@@ -36,12 +36,12 @@ function sessionTrack(int $userId): void {
 
 /**
  * Called by initSession() for a logged-in session (one indexed read). Returns false when this session was revoked:
- * it had a row once ('tracked') and the row is gone. A session older than the feature has no marker: its row is created.
+ * it had a row once ('tracked') and the row is gone, or it is older than SESSION_DAYS (the cookie is never renewed, so a browser has dropped it by then). A session older than the feature has no marker: its row is created.
  */
 function sessionCheck(int $userId): bool {
     $db = getDbConnection();
-    $st = $db->prepare('SELECT last_seen FROM account_sessions WHERE sid_hash = :h AND user_id = :u');
-    $st->execute([':h' => sessionSidHash(), ':u' => $userId]);
+    $st = $db->prepare('SELECT last_seen FROM account_sessions WHERE sid_hash = :h AND user_id = :u AND created_at >= :t');
+    $st->execute([':h' => sessionSidHash(), ':u' => $userId, ':t' => time() - SESSION_DAYS * 86400]);
     $last = $st->fetchColumn();
     $st->closeCursor();
     if ($last === false) {

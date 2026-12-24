@@ -18,8 +18,8 @@ try {
     if (!checkRateLimit('sessions', 30, 60, (string)$me, false)) jsonFail('slow_down', 'Too many requests', 429);
     $db = getDbConnection();
     if (!$isPost) {
-        $st = $db->prepare('SELECT id, sid_hash, label, country, created_at, last_seen FROM account_sessions WHERE user_id = :u ORDER BY last_seen DESC');
-        $st->execute([':u' => $me]);
+        $st = $db->prepare('SELECT id, sid_hash, label, country, created_at, last_seen FROM account_sessions WHERE user_id = :u AND created_at >= :t ORDER BY last_seen DESC');
+        $st->execute([':u' => $me, ':t' => time() - SESSION_DAYS * 86400]);
         $out = [];
         foreach ($st->fetchAll() as $r) {
             $out[] = ['id' => (int)$r['id'], 'label' => (string)$r['label'], 'country' => (string)$r['country'],

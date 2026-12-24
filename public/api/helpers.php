@@ -249,6 +249,8 @@ function refuseCrossSite(): void {
     }
 }
 
+const SESSION_DAYS = 7;   // a sign-in lasts this long: the cookie, the session file and its row in account_sessions
+
 /** Writable session start (does not close it). Uses the same cookie/save-path config as initSession(). */
 function startWritableSession(): void {
     if (session_status() !== PHP_SESSION_NONE) return;
@@ -262,10 +264,10 @@ function startWritableSession(): void {
     // Run PHP's GC on ~1% of requests; it removes files idle longer than the cookie lifetime.
     ini_set('session.gc_probability', '1');
     ini_set('session.gc_divisor', '100');
-    ini_set('session.gc_maxlifetime', (string)(86400 * 7));
+    ini_set('session.gc_maxlifetime', (string)(86400 * SESSION_DAYS));
     ini_set('session.use_strict_mode', '1');   // refuse session ids the server never issued
     session_set_cookie_params([
-        'lifetime' => 86400 * 7,
+        'lifetime' => 86400 * SESSION_DAYS,
         'path'     => '/',
         'secure'   => isHttps(),
         'httponly' => true,
