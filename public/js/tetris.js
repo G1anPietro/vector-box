@@ -175,6 +175,7 @@
                 ctx.fillText(VBLang.t('paused'), cell * W / 2, cell * H / 2);
             }
             mini(nctx, g.next); mini(hctx, g.hold, !g.canHold);
+            if (g.score > best) { best = g.score; try { localStorage.setItem(KEY, String(best)); } catch (e) { /* private mode */ } }   // at once: a game left in the middle counts too
             $('tt-score').textContent = String(g.score); $('tt-lines').textContent = String(g.lines); $('tt-level').textContent = String(g.level); $('tt-best').textContent = String(best);
         }
         function tick() {
@@ -189,7 +190,6 @@
             fx('lose');
             if (g.score > 0) VS.submit('tetris', '', g.score);
             running = false; clearTimeout(timer);
-            if (g.score > best) { best = g.score; try { localStorage.setItem(KEY, String(best)); } catch (e) { /* private mode */ } }
             draw(); say('m_over'); if (window.VBFx) VBFx.end($('tt-new'), true);
         }
         function begin() { if (!running && g.status === 'play') { running = true; if (!began) { began = true; VS.begin(); } say(null); timer = setTimeout(tick, speed(g.level)); } }
@@ -200,18 +200,20 @@
         function act(fn) { if (g.status !== 'play' || paused) return; begin(); fn(); fxLines(); draw(); if (g.status === 'over') over(); }
 
         const keys = { ArrowLeft: () => move(g, -1), ArrowRight: () => move(g, 1), ArrowUp: () => rotate(g, 1), ArrowDown: () => down(g, true), ' ': () => hardDrop(g),
-                       a: () => move(g, -1), d: () => move(g, 1), w: () => rotate(g, 1), s: () => down(g, true), z: () => rotate(g, -1), c: () => hold(g), C: () => hold(g), Shift: () => hold(g), x: () => rotate(g, 1) };
+                       a: () => move(g, -1), d: () => move(g, 1), w: () => rotate(g, 1), s: () => down(g, true), z: () => rotate(g, -1), c: () => hold(g), Shift: () => hold(g), x: () => rotate(g, 1) };
         document.addEventListener('keydown', (e) => {
             if (e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === 'p' || e.key === 'P') { e.preventDefault(); if (!e.repeat) (paused ? resume : pause)(); return; }
-            const f = keys[e.key]; if (!f) return; e.preventDefault(); if (e.key === ' ' && e.repeat) return; act(f);   // Space held down drops one piece only
+            const f = keys[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!f) return; e.preventDefault(); if (e.key === ' ' && e.repeat) return; act(f);   // Space held down drops one piece only
         });
+        document.addEventListener('keyup', (e) => { if (e.key === ' ') e.preventDefault(); });   // Firefox presses the focused button when Space comes up
         $('tt-pause').addEventListener('click', (e) => { (paused ? resume : pause)(); e.currentTarget.blur(); });
         document.querySelectorAll('[data-act]').forEach((b) => {
             const f = { left: () => move(g, -1), right: () => move(g, 1), rotate: () => rotate(g, 1), down: () => down(g, true), drop: () => hardDrop(g), hold: () => hold(g) }[b.dataset.act];
             let rep = null;
             const stop = () => { clearInterval(rep); rep = null; };
             b.addEventListener('pointerdown', (e) => { e.preventDefault(); act(f); if (['left', 'right', 'down'].includes(b.dataset.act)) rep = setInterval(() => act(f), 110); });
+            b.addEventListener('click', (e) => { if (!e.detail) act(f); });   // Enter on the button, or a screen reader: no pointer
             ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, stop));
         });
         // touch on the field: tap rotates, a drag moves one column per cell-width, a fast flick down drops

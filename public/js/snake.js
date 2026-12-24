@@ -84,6 +84,7 @@
             ctx.fillStyle = '#ff5e5e';
             if (g.food) { ctx.beginPath(); ctx.arc((g.food[0] + 0.5) * c, (g.food[1] + 0.5) * c, c * 0.35, 0, Math.PI * 2); ctx.fill(); }
             g.body.forEach(([x, y], i) => { ctx.fillStyle = i === 0 ? '#ffc59a' : css('--accent'); ctx.fillRect(x * c + 1, y * c + 1, c - 2, c - 2); });
+            if (g.score > best) { best = g.score; try { localStorage.setItem(KEY, String(best)); } catch (e) { /* private mode */ } }   // at once: a game left in the middle counts too
             $('sn-score').textContent = String(g.score);
             $('sn-best').textContent = String(best);
         }
@@ -95,7 +96,6 @@
             if (g.score > before) VBFx.play('good');
             if (g.status !== 'play') {
                 clearTimeout(timer); timer = null;
-                if (g.score > best) { best = g.score; try { localStorage.setItem(KEY, String(best)); } catch (e) { /* private mode */ } draw(); }
                 VBFx.play(g.status === 'won' ? 'win' : 'lose');
                 if (g.score > 0) VS.submit('snake', '', g.score);
                 say(g.status === 'won' ? 'm_won' : 'm_over'); VBFx.end($('sn-new'), true);
@@ -108,7 +108,7 @@
 
         const dirOf = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right' };
         document.addEventListener('keydown', (e) => {
-            const d = dirOf[e.key];
+            const d = dirOf[e.key.length === 1 ? e.key.toLowerCase() : e.key];   // also with Caps Lock on
             if (!d || e.ctrlKey || e.metaKey || e.altKey) return;
             e.preventDefault();
             if (g.status === 'play' && !pz.paused) { turn(g, d); begin(); }
