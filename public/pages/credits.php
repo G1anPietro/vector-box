@@ -20,6 +20,7 @@ require_once __DIR__ . '/../includes/head.php';
             <h1 class="glitch credits-title">CIAO ZUFFI</h1>
             <p class="credits-subtitle"><?= tt('SYSTEM ARCHITECTURE DESIGNED BY DENYS', 'ARCHITETTURA DEL SISTEMA PROGETTATA DA DENYS') ?></p>
             <p class="credits-subtitle"><?= tt('WORD GAME DICTIONARY: ITALIAN SPELLING DICTIONARY FOR LIBREOFFICE (G. TURCONI, D. PRINA), GNU GPL V3', 'DIZIONARIO DEL GIOCO DI PAROLE: DIZIONARIO ITALIANO PER LIBREOFFICE (G. TURCONI, D. PRINA), GNU GPL V3') ?></p>
+            <p class="credits-subtitle"><?= tt('CHESS PROBLEMS: OPEN PUZZLE DATABASE OF LICHESS (DATABASE.LICHESS.ORG), CC0 1.0', 'PROBLEMI DI SCACCHI: DATABASE APERTO DI LICHESS (DATABASE.LICHESS.ORG), CC0 1.0') ?></p>
             <p class="credits-footer"><?= tt('END OF FILE.', 'FINE DEL FILE.') ?></p>
         </div>
     </main>
