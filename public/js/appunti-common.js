@@ -87,6 +87,8 @@
         duplicate: VBLang.t('err_duplicate'), requests_full: VBLang.t('err_requests_full'), too_many_refused: VBLang.t('err_requests_full'), bad_name: VBLang.t('err_bad_name'),
         has_docs: VBLang.t('err_has_docs'), no_order: VBLang.t('err_no_order'), not_active: VBLang.t('err_not_active'), links_off: VBLang.t('err_links_off'),
         restricted: VBLang.t('err_restricted'), too_long: VBLang.t('err_too_long'), demo: VBLang.t('err_demo'),
+        ai_busy: VBLang.t('err_ai_busy'), ai_day: VBLang.t('err_ai_day'), ai_site: VBLang.t('err_ai_site'), ai_failed: VBLang.t('err_ai_failed'), study_off: VBLang.t('err_study_off'),
+        ai_off: VBLang.t('the_ai_is_not_active_on_2'), ai_not_allowed: VBLang.t('err_ai_not_allowed'), exam_running: VBLang.t('err_exam_running'), exam_grading: VBLang.t('ex_grading'),
     };
     const errText = (json, fallback = VBLang.t('something_went_wrong')) => (json && (ERRORS[json.code] || json.error)) || fallback;
 
@@ -97,8 +99,8 @@
         return j;
     }
     const getJson = (url) => request(url, { cache: 'no-store' });
-    const rawPost = (url, body) => request(url, body instanceof FormData ? { method: 'POST', body }
-        : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const rawPost = (url, body, extra = {}) => request(url, body instanceof FormData ? { method: 'POST', body }
+        : { ...extra, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     /** The pressed button stays disabled ("…") until the answer arrives. A button still busy with something else does not swallow this request. */
     function post(url, body) {
         const b = pressedButton();
@@ -1031,7 +1033,25 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
     })();
 
-    window.AppuntiCommon = { shareDialog, schemaChoices, textChoices, makeShareLink, pinchZoom, enableZoom, saveBlob, schemaText, shareOut, markdownFile, schemaBlob, toggleFull, fullButton, weekStart, el, addIndex, mediaTime, canSpeak, speak, handOff, takeHandOff, menu, dialogForm, closeOutside, errText, getJson, post, rawPost, toast, busy, md, renderSchema, renderQuestions, inline, looksLikeMarkdown, dayFmt, parseDate, sizeText, store, stored, setLefty,
+    /** The class picker of a page: the person's classes (plus the example one), the last used chosen. open(id) runs now and at every change. */
+    async function pickClass(select, open) {
+        const mine = await getJson('../api/classi.php?action=mine');
+        let classes = mine.classes;
+        const asked = Number(new URLSearchParams(location.search).get('class'));
+        if (mine.demo && (mine.guest || stored('vb_appunti_demo') === '1' || asked === mine.demo.id)) classes = [...classes, mine.demo];   // the example class, read-only
+        if (!classes.length) { location.href = 'appunti.php'; return; }
+        const pick = classes.find((c) => c.id === (asked || Number(stored('vb_appunti_class')))) || classes[0];
+        select.replaceChildren(...classes.map((c) => el('option', { value: c.id, text: c.demo ? VBLang.t('example_class', { name: c.name }) : `${c.name} · ${c.school}`, selected: c.id === pick.id })));
+        select.hidden = classes.length < 2;
+        select.addEventListener('change', () => { store('vb_appunti_class', select.value); open(Number(select.value)); });
+        await open(pick.id);
+    }
+
+    /** The page where a source can be opened: a document in Studio, a file or a typed note in the archive. */
+    const sourceUrl = (classId, s) => (s.kind === 'doc' ? `appunti.php?class=${classId}&tab=study&doc=${s.id}`
+        : `appunti-archivio.php?class=${classId}&subject=${s.subject_id}&day=${s.date}&open=${s.kind === 'file' ? 'f' : 't'}${s.id}`);
+
+    window.AppuntiCommon = { pickClass, sourceUrl, shareDialog, schemaChoices, textChoices, makeShareLink, pinchZoom, enableZoom, saveBlob, schemaText, shareOut, markdownFile, schemaBlob, toggleFull, fullButton, weekStart, el, addIndex, mediaTime, canSpeak, speak, handOff, takeHandOff, menu, dialogForm, closeOutside, errText, getJson, post, rawPost, toast, busy, md, renderSchema, renderQuestions, inline, looksLikeMarkdown, dayFmt, parseDate, sizeText, store, stored, setLefty,
         CLASS_KEY: 'vb_appunti_class',
         KINDS: { appunti: VBLang.t('notes'), slide: VBLang.t('slides_teacher'), libro: VBLang.t('book'), domande: VBLang.t('teacher_s_questions_2'), prova: VBLang.t('practice_test'), altro: VBLang.t('other') },
         DOC_KINDS: { completo: VBLang.t('full'), riassunto: VBLang.t('summary'), scheda: VBLang.t('sheet'), preparazione: VBLang.t('preparation'), quiz: VBLang.t('quiz'), lezione: VBLang.t('lesson'), schema: VBLang.t('diagram'), domande: VBLang.t('questions_2') } };
