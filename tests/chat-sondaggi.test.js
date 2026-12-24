@@ -110,12 +110,16 @@ test('a quote shows the message; once that is removed, no text of it is left, an
 test('PHP stream: votes and reactions arrive live, never those of a hidden room', async () => {
     const m = await say(alice, 'general', '/poll Dal vivo? | A | B');
     const secret = await say(admin, 'admin', '/poll Nascosto? | A | B');
-    const watch = Promise.all([alice, admin].map((c) => c.stream('/api/uplink_stream.php', { ms: 4500 })));
-    await new Promise((r) => setTimeout(r, 1200));
-    await act(bob, { action: 'vote', id: m.id, choice: 1 });
-    await act(alice, { action: 'react', id: m.id, emoji: '❤️', on: true });
-    await act(admin, { action: 'vote', id: secret.id, choice: 1 });
-    const [forAlice, forAdmin] = (await watch).map((s) => s.events.filter((e) => e.event === 'update').map((e) => e.json));
+    // one stream at a time: PHP's test server can queue two of them on the same worker
+    const watch = async (c) => {
+        const s = c.stream('/api/uplink_stream.php', { ms: 4500 });
+        await new Promise((r) => setTimeout(r, 1200));
+        await act(bob, { action: 'vote', id: m.id, choice: 1 });
+        await act(alice, { action: 'react', id: m.id, emoji: '❤️', on: true });
+        await act(admin, { action: 'vote', id: secret.id, choice: 1 });
+        return (await s).events.filter((e) => e.event === 'update').map((e) => e.json);
+    };
+    const forAlice = await watch(alice), forAdmin = await watch(admin);
     const now = forAlice.filter((u) => u.id === m.id).at(-1);
     assert.deepEqual([now.poll.votes, now.poll.mine, now.reactions, now.my], [[0, 1], null, { '❤️': 1 }, ['❤️']]);
     assert.ok(!('message' in now));
