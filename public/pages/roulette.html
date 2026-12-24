@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-lang-switch>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#16141c">
+    <title data-i18n="title">Roulette — Talvera · vector-box</title>
+    <!-- link previews; the domain is written out here (static page): change it with the domain -->
+    <meta name="description" content="Free European roulette in your browser, with one zero and play chips: straight up, split, street, corner, six line, columns, dozens and the rest. No real money." data-i18n-attr="content:desc">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="vector-box">
+    <meta property="og:title" content="Roulette — Talvera · vector-box">
+    <meta property="og:description" content="Free European roulette in your browser, with one zero and play chips. No real money.">
+    <meta property="og:url" content="https://talvera.site/pages/roulette.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/roulette.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/roulette.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/roulette.html">
+    <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
+    <meta name="twitter:card" content="summary">
+    <script src="../js/i18n.js?v=1550120119"></script>
+    <link rel="icon" href="../assets/roulette/icon.svg?v=1" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/arcade.css?v=1462513088">
+    <link rel="stylesheet" href="../css/arcade-scores.css?v=1658970916">
+    <link rel="stylesheet" href="../css/roulette.css?v=1593791139">
+    <script src="../js/csrf.js?v=1507642355" defer></script>
+    <script src="../js/arcade-fx.js?v=1279619657" defer></script>
+    <script src="../js/arcade-scores.js?v=1246714320" defer></script>
+    <script src="../js/roulette.js?v=1854815532" defer></script>
+</head>
+<body>
+    <header class="ar-top"><a href="giochi.php?g=solo" data-i18n="back">← Games</a><h1 data-i18n="h1">Roulette</h1><span class="ar-hbtns"><span id="fx-toggle"></span></span></header>
+    <main class="ar-main">
+    <div class="rl-play">
+        <div class="rl-side">
+            <div class="ar-bar"><div class="ar-box"><small data-i18n="chips">Chips</small><strong id="rl-chips">—</strong></div><div class="ar-box"><small data-i18n="stake">Stake</small><strong id="rl-stake">0</strong></div></div>
+            <svg class="rl-wheel" viewBox="-104 -104 208 208" aria-hidden="true">
+                <circle r="101" fill="#7a4a21" stroke="#f2c66d" stroke-width="2"/>
+                <g id="rl-rotor"><circle r="62" fill="#7a4a21"/><path d="M-30 0H30M0-30V30" stroke-width="4" stroke-linecap="round"/><circle r="12" fill="#f2c66d"/></g>
+                <g id="rl-ball"><circle cy="-69" r="5" fill="#fff" stroke="#16141c"/></g>
+            </svg>
+            <ol id="rl-last" aria-label="Last numbers" data-i18n-attr="aria-label:last"></ol>
+            <div id="rl-msg" class="ar-msg" role="status"></div>
+            <div class="ar-bar"><button type="button" id="rl-spin" class="rl-go" data-i18n="spin" disabled>Spin</button><button type="button" id="rl-again" data-i18n="again" disabled>Repeat bet</button><button type="button" id="rl-clear" data-i18n="clear" disabled>Clear all</button><button type="button" id="rl-refill" hidden></button></div>
+        </div>
+        <div class="rl-felt">
+            <div class="ar-bar" role="group" aria-label="Chip to bet" data-i18n-attr="aria-label:chip"><button type="button" data-chip="1" aria-pressed="false">1</button><button type="button" data-chip="5" aria-pressed="false">5</button><button type="button" data-chip="10" aria-pressed="true">10</button><button type="button" data-chip="50" aria-pressed="false">50</button><button type="button" data-chip="100" aria-pressed="false">100</button></div>
+            <div class="ar-bar" role="group" aria-label="Kind of bet" data-i18n-attr="aria-label:kind"><button type="button" data-kind="full" aria-pressed="true" data-i18n="t_full">Number</button><button type="button" data-kind="split" aria-pressed="false" data-i18n="t_split">Split</button><button type="button" data-kind="street" aria-pressed="false" data-i18n="t_street">Street</button><button type="button" data-kind="corner" aria-pressed="false" data-i18n="t_corner">Corner</button><button type="button" data-kind="six" aria-pressed="false" data-i18n="t_six">Six line</button></div>
+            <div id="rl-table" class="rl-table" role="group" aria-label="Table: the arrows move, Enter bets" data-i18n-attr="aria-label:table">
+                <div class="rl-even"><button type="button" data-spot="low"></button><button type="button" data-spot="even"></button><button type="button" data-spot="red" class="rl-red"></button><button type="button" data-spot="black" class="rl-black"></button><button type="button" data-spot="odd"></button><button type="button" data-spot="high"></button></div>
+                <div class="rl-doz"><button type="button" data-spot="doz1"></button><button type="button" data-spot="doz2"></button><button type="button" data-spot="doz3"></button></div>
+                <div id="rl-board"></div>
+                <div class="rl-cols"><button type="button" data-spot="col1"></button><button type="button" data-spot="col2"></button><button type="button" data-spot="col3"></button></div>
+            </div>
+        </div>
+    </div>
+    <p class="ar-help" data-i18n="help">Play chips: you cannot buy them and you cannot win money. And in the long run the house always wins: for every 100 chips staked, 97.30 come back on average. The missing 2.70% is the zero.</p>
+    <div id="vb-top"></div>
+    <div id="vb-lang" style="text-align:center;margin:10px 0"></div>
+    </main>
+    <section class="vb-guide" aria-labelledby="vbg-h">
+      <div class="g-en" lang="en">
+        <h2 id="vbg-h">How to play Roulette</h2>
+        <p>This is European roulette: 37 numbers, from 0 to 36, with a single zero. You put your chips on the table, the wheel turns, and one number comes out. The chips are play chips. You cannot buy them, you cannot turn them into money, and nothing on this page costs anything.</p>
+        <h3>The bets</h3>
+        <ul>
+          <li>Number (straight up): one number. Pays 35 to 1.</li>
+          <li>Split: two numbers next to each other. Pays 17 to 1.</li>
+          <li>Street: the three numbers of a row, or 0-1-2 and 0-2-3. Pays 11 to 1.</li>
+          <li>Corner: four numbers that touch, or 0-1-2-3. Pays 8 to 1.</li>
+          <li>Six line: two rows, six numbers. Pays 5 to 1.</li>
+          <li>Column or dozen: twelve numbers. Pays 2 to 1.</li>
+          <li>Red or black, even or odd, 1 to 18 or 19 to 36: eighteen numbers. Pays 1 to 1.</li>
+        </ul>
+        <p>When a bet wins, its stake comes back too. When the zero comes out, all the bets in the last two lines lose.</p>
+        <h3>How to place them</h3>
+        <ul>
+          <li>Pick a chip, pick the kind of bet, then tap the table. Tap again to add another chip.</li>
+          <li>With the keyboard, Tab reaches the table, the arrows move on it and Enter bets.</li>
+          <li>You can put at most 500 chips on one spot and 2000 on the whole table.</li>
+        </ul>
+        <h3>Why the house always wins</h3>
+        <p>Take one chip on a single number. There are 37 numbers, so on average you win once in 37 spins, and you get 36 chips back. You have staked 37. One chip in 37 stays with the house: 2.70%. Every other bet on this table is worth exactly the same. No system changes it: doubling after a loss, waiting for a "late" number or following a colour only changes how you lose, because the wheel has no memory. In one evening you can be lucky. In a thousand spins the house is ahead.</p>
+        <h3>Is the draw fair?</h3>
+        <p>The number is drawn by the server, with the random generator of the operating system, and only after your bets have arrived and your chips have been taken. The page finds out the number together with you.</p>
+        <h3>With and without an account</h3>
+        <p>Without an account you start with 1000 chips that last until you close the page. With an account the chips stay, once a day you can go back to 1000 for free, and your highest balance enters the leaderboard. These chips have nothing to do with the poker ones.</p>
+      </div>
+      <div class="g-it" lang="it">
+        <h2>Come si gioca alla Roulette</h2>
+        <p>Questa è la roulette europea: 37 numeri, da 0 a 36, con un solo zero. Metti le fiches sul tappeto, la ruota gira ed esce un numero. Le fiches sono finte. Non si comprano, non si cambiano in denaro e niente in questa pagina costa qualcosa.</p>
+        <h3>Le puntate</h3>
+        <ul>
+          <li>Pieno: un numero. Paga 35 a 1.</li>
+          <li>Cavallo: due numeri vicini. Paga 17 a 1.</li>
+          <li>Terzina: i tre numeri di una riga, oppure 0-1-2 e 0-2-3. Paga 11 a 1.</li>
+          <li>Carré: quattro numeri che si toccano, oppure 0-1-2-3. Paga 8 a 1.</li>
+          <li>Sestina: due righe, sei numeri. Paga 5 a 1.</li>
+          <li>Colonna o dozzina: dodici numeri. Paga 2 a 1.</li>
+          <li>Rosso o nero, pari o dispari, da 1 a 18 o da 19 a 36: diciotto numeri. Paga 1 a 1.</li>
+        </ul>
+        <p>Quando una puntata vince, torna indietro anche quello che avevi puntato. Quando esce lo zero, le puntate delle ultime due righe perdono tutte.</p>
+        <h3>Come si punta</h3>
+        <ul>
+          <li>Scegli una fiche, scegli il tipo di puntata e tocca il tappeto. Tocca ancora per aggiungerne un'altra.</li>
+          <li>Con la tastiera, Tab arriva al tappeto, le frecce si spostano e Invio punta.</li>
+          <li>Puoi mettere al massimo 500 fiches su una casella e 2000 su tutto il tappeto.</li>
+        </ul>
+        <h3>Perché vince sempre il banco</h3>
+        <p>Prendi una fiche su un numero pieno. I numeri sono 37, quindi in media vinci una volta ogni 37 giri, e ti tornano 36 fiches. Ne hai puntate 37. Una fiche su 37 resta al banco: il 2,70%. Ogni altra puntata di questo tappeto vale esattamente lo stesso. Nessun sistema lo cambia: raddoppiare dopo una perdita, aspettare un numero "in ritardo" o seguire un colore cambia solo il modo in cui perdi, perché la ruota non ha memoria. In una sera puoi avere fortuna. In mille giri è avanti il banco.</p>
+        <h3>L'estrazione è onesta?</h3>
+        <p>Il numero lo estrae il server, con il generatore casuale del sistema operativo, e solo dopo che le puntate sono arrivate e le fiches sono state tolte. La pagina scopre il numero insieme a te.</p>
+        <h3>Con e senza account</h3>
+        <p>Senza account parti con 1000 fiches che durano finché non chiudi la pagina. Con un account le fiches restano, una volta al giorno puoi tornare gratis a 1000 e il tuo saldo più alto entra in classifica. Queste fiches non c'entrano con quelle del poker.</p>
+      </div>
+    </section>
+</body>
+</html>

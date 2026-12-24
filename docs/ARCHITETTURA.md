@@ -45,7 +45,7 @@ data/                   (non in git, FUORI da public/) database SQLite, sessioni
 | Chat | `get_feed.php`, `uplink_send.php`, `uplink_stream.php`, `rooms.php`, `delete_message.php`, `chat_typing.php`, `dm.php`, `guestbook.php`, `report.php`, `command.php` | stanze nascoste: vedi sezione 3 |
 | Biblioteca | `books.php` (+ `books_lib.php`), `bookmarks.php`, `highlights.php`, `progress.php`, `reading_stats.php`, `book_tags.php`, `book_convert.php`, `cover_lib.php`, `epub_meta.php`, `moderate_book_access.php` | |
 | Giochi con server | `poker.php` (+ `poker_stats.php`, `poker_leaderboard.php`), `spia.php` + `spia_lib.php` e un `<gioco>_lib.php` per ogni gioco da festa (`lupus_lib.php`, `botola_lib.php`, `codenames_lib.php`, `catena_lib.php` per Wikisprint con gli amici, ...), `botola_solo.php`, `bandiere_solo.php`, `inventato_solo.php` | tutti i giochi da festa usano le stanze di `spia.php`; i `_solo` servono le modalità senza stanza |
-| Giochi da soli e record | `records.php` (+ `records_lib.php`), `game_scores.php` (+ `game_scores_lib.php`), `parola.php`, `subnet.php` (+ `subnet_lib.php`), `vuln.php` | record sull'account, classifiche Top 10, serie della Parola del giorno |
+| Giochi da soli e record | `records.php` (+ `records_lib.php`), `game_scores.php` (+ `game_scores_lib.php`), `parola.php`, `subnet.php` (+ `subnet_lib.php`), `vuln.php`, `roulette.php` (+ `roulette_lib.php`) | record sull'account, classifiche Top 10, serie della Parola del giorno |
 | Strumenti e pagine pubbliche | `domain_check.php` (+ `domain_check_lib.php`), `segreto.php`, `viaggio.php`, `cofano.php`, `dialetti.php` (+ `dialetti_lib.php`), `tempmail.php` (+ `tempmail_lib.php`), `news.php` (+ `news_lib.php`, `news_ideas.php`) | |
 | Appunti di classe | `classi.php`, `appunti.php`, `calendario.php`, `bacheca.php`, `classifica.php`, `notifiche.php`, `condividi.php` | librerie: `classi_lib.php`, `appunti_lib.php`, `classifica_lib.php`, `notifiche_lib.php` |
 | AI degli Appunti | `appunti_ai.php`, `classi_ai.php`, `gemini.php`, `appunti_zip.php`, `appunti_pptx.php`, `pdf_lib.php`, `appunti_demo.php` | l'AI gira dal lavoratore `bin/appunti-ai.php` |
@@ -137,7 +137,8 @@ Lato browser: `js/appunti-common.js` (funzioni comuni a tutte le pagine degli Ap
 **Giochi.** L'elenco è `$GAMES` in `pages/giochi.php`. Giochi da festa: stato in JSON per stanza, cambiato dentro
 transazioni in `spia_lib.php` e nel `<gioco>_lib.php` di ciascuno, tutti dietro `api/spia.php`; domande e parole stanno in `lib/<gioco>-q.json`. Poker: `api/poker.php`,
 ogni mossa in una sola transazione `BEGIN IMMEDIATE`. Giochi da soli: tutto nel browser, le regole in un file JS che
-funziona anche in Node (così i test le provano senza browser).
+funziona anche in Node (così i test le provano senza browser). Roulette: estrae e paga `api/roulette.php`, con fiches sue (`roulette_accounts`; il poker non ha un saldo
+dell'account, le fiches stanno sul posto al tavolo); `play_id` è l'id del giro: ripetuto, ridà lo stesso risultato. Una casella è l'insieme dei suoi numeri e paga 36 / quanti sono.
 
 **Profili.** `api/profilo_lib.php` è l'unica fonte dei numeri di un account, per tre cose: `pages/profilo.php` (`profileView()` decide chi vede cosa: un profilo
 nascosto e uno che non esiste danno la stessa risposta), i traguardi (`achievementsCheck()`, a fine partita e all'apertura del profilo) e `pages/anno.php`

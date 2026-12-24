@@ -57,7 +57,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         <h2>Responsabilità</h2>
         <p>Il sito è offerto così com’è, senza garanzie. Nei limiti della legge non rispondiamo dei danni dovuti a interruzioni, errori o perdita di dati. Niente in questa pagina toglie i diritti che la legge ti riconosce, e resta la responsabilità per dolo o colpa grave.</p>
         <h2>Fiches e giochi di carte</h2>
-        <p>Poker, blackjack e scommesse tra amici usano solo fiches finte: non si vince e non si perde denaro.</p>
+        <p>Poker, blackjack, roulette e scommesse tra amici usano solo fiches finte: non si vince e non si perde denaro.</p>
         <h2>Modifiche e legge</h2>
         <p>Se le regole cambiano, cambia la data in alto; per le novità importanti lo diciamo anche sul sito. Vale la legge italiana, insieme alle tutele del paese in cui vivi.</p>
 <?php else: ?>
@@ -93,7 +93,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         <h2>Liability</h2>
         <p>The site is offered as it is, without guarantees. Within the limits of the law we are not liable for damage caused by interruptions, errors or loss of data. Nothing on this page takes away the rights the law gives you, and liability for intent or gross negligence remains.</p>
         <h2>Chips and card games</h2>
-        <p>Poker, blackjack and bets between friends use pretend chips only: no money is won or lost.</p>
+        <p>Poker, blackjack, roulette and bets between friends use pretend chips only: no money is won or lost.</p>
         <h2>Changes and law</h2>
         <p>If the rules change, the date at the top changes; important news is also announced on the site. Italian law applies, together with the protections of the country you live in.</p>
 <?php endif; ?>
