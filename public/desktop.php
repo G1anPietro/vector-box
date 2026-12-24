@@ -64,7 +64,7 @@ function osWindow(string $id, string $style, bool $open = false): void {
     <nav class="launcher" aria-label="<?= tt('Apps', 'App') ?>">
         <h1><?= tt('Operating system', 'Sistema operativo') ?></h1>
         <?php foreach ($APPS as $id => [$icon, $name, $what]): $open = in_array($id, ['win-terminal', 'win-chatfeed'], true); ?>
-            <button type="button" class="taskbar-btn<?= $open ? ' active' : '' ?>" id="tb-<?= $id ?>" aria-pressed="<?= $open ? 'true' : 'false' ?>"><?= deskIcon($icon) ?><span><?= $name ?><small><?= $what ?></small></span></button>
+            <button type="button" class="taskbar-btn<?= $open ? ' active' : '' ?>" id="tb-<?= $id ?>" aria-pressed="<?= $open ? 'true' : 'false' ?>"><?= deskIcon($icon) ?><span><?= $name ?><small><?= $what ?></small></span><?= $id === 'win-dm' ? '<b class="unread-badge" role="img" hidden></b>' : '' ?></button>
         <?php endforeach; ?>
         <?php foreach ($LINKS as [$href, $icon, $name]): ?>
             <a class="os-link" href="<?= $href ?>"><?= deskIcon($icon) ?><span><?= $name ?></span></a>

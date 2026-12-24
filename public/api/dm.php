@@ -7,6 +7,7 @@
 // GET  ?action=conversations              -> my conversations (last message, unread count)
 // GET  ?action=thread&with=ID[&before=ID] -> messages with one user (newest 50), marks them read
 // GET  ?action=since&after=ID             -> my messages newer than ID (live polling)
+// GET  ?action=unread                   -> how many messages wait for me (the number in the bar, js/scrivania.js)
 // GET  ?action=users&q=TEXT               -> registered users whose name starts with TEXT
 // GET  ?action=blocks                     -> users I blocked
 // POST {action:"send", to, body} | {action:"block"|"unblock", user_id}
@@ -52,6 +53,12 @@ try {
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $action = (string)($_GET['action'] ?? '');
+
+        if ($action === 'unread') {
+            $st = $db->prepare('SELECT COUNT(*) FROM dm_messages WHERE recipient_id = :me AND read_at IS NULL');
+            $st->execute([':me' => $me]);
+            jsonResponse(['success' => true, 'unread' => (int)$st->fetchColumn()]);
+        }
 
         if ($action === 'conversations') {
             $st = $db->prepare('SELECT partner, MAX(id) AS last_id FROM (

@@ -53,6 +53,10 @@ button { cursor: pointer; }
 .deskbar .brand { font-weight: 800; font-size: 19px; padding-left: 0; }
 .desknav { display: flex; margin-right: auto; }
 .deskbar a:hover, .desknav [aria-current] { box-shadow: inset 0 -4px 0 var(--red); }
+.deskbar a[hidden] { display: none; }
+.dmcount { gap: 6px; }
+.dmcount .di { width: 22px; height: 22px; }
+.unread-badge { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--red); color: #fff; font-size: 13px; line-height: 20px; text-align: center; }
 .deskbar .user { max-width: 14em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 .nightbtn { display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 10px; background: none; color: inherit; }

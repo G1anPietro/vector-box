@@ -35,7 +35,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (txt !== undefined) e.textContent = txt;
         return e;
     };
-    const isOpen = () => !win.classList.contains('hidden') && win.style.display !== 'none';
+    const isOpen = () => win.getClientRects().length > 0 && !document.hidden;   // really on the screen: what nobody sees must not become "read"
+    const updateCount = () => { if (window.vbDmUnread) window.vbDmUnread(); };    // the number in the bar (js/scrivania.js)
     const say = (msg) => { note.textContent = msg || ''; };
 
     async function api(query, body) {
@@ -155,6 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!t.can_send) say(t.blocked ? VBLang.t('dm_you_blocked') : VBLang.t('dm_cannot'));
             else text.focus();
             loadConvs();
+            updateCount();
             requestAnimationFrame(fillIfShort);
         } catch (e) { if (gen === threadGen) say(e.message); }
     }
@@ -186,9 +188,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (fresh.length) {
                         threadEl.scrollTop = threadEl.scrollHeight;
                         // mark what we just saw as read
-                        if (fresh.some((m) => !m.mine)) api(`?action=thread&with=${current.id}`).catch(() => {});
+                        if (fresh.some((m) => !m.mine)) await api(`?action=thread&with=${current.id}`).catch(() => {});
                     }
                     loadConvs();
+                    updateCount();
                 }
             } catch (e) { /* offline: try again later */ }
         }
@@ -199,7 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
     text.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
     });
-    $('dm-back').addEventListener('click', () => { layout.classList.remove('in-thread'); });
+    $('dm-back').addEventListener('click', () => { layout.classList.remove('in-thread'); current = null; threadGen++; loadConvs(); });
     blockBtn.addEventListener('click', async () => {
         if (!current) return;
         const blocked = blockBtn.dataset.blocked === '1';
@@ -228,13 +231,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 250);
     });
 
-    // Load when the window opens (dragging also changes `style`: react only to closed -> open)
+    // Load when the window opens or the tab comes back (dragging also changes `style`: react only to closed -> open)
     let wasOpen = isOpen();
-    new MutationObserver(() => {
+    const watch = () => {
         const open = isOpen();
         if (open && !wasOpen) { loadConvs(); poll(); }
         wasOpen = open;
-    }).observe(win, { attributes: true, attributeFilter: ['class', 'style'] });
+    };
+    new MutationObserver(watch).observe(win, { attributes: true, attributeFilter: ['class', 'style'] });
+    document.addEventListener('visibilitychange', watch);
     if (isOpen()) loadConvs();
     poll();
 });

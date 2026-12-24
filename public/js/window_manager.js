@@ -280,4 +280,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const windowId = el.id || `win_${index}`;
         makeWindowInteractive(el, windowId);
     });
+
+    // the number of unread messages in the bar (js/scrivania.js) leads here
+    if (document.getElementById('win-dm')) {
+        if (location.hash === '#dm') window.openWindow('win-dm');
+        document.querySelector('.dmcount')?.addEventListener('click', (e) => { e.preventDefault(); window.openWindow('win-dm'); });
+    }
 });

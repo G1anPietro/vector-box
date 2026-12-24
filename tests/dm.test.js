@@ -131,3 +131,20 @@ test('older pages: before + more, no duplicates, oldest first inside a page', as
     assert.equal(all[0], 'm1');
     assert.equal(all[119], 'm120');
 });
+
+test('unread: a number for whoever is signed in, back to zero after reading, nothing for guests', async () => {
+    const unread = async (c) => (await c.get('/api/dm.php?action=unread')).json.unread;
+    site.db('UPDATE dm_messages SET read_at = CURRENT_TIMESTAMP');
+    assert.equal(await unread(bob), 0);
+    await send(alice, ids.dm_bob, 'uno'); await send(alice, ids.dm_bob, 'due');
+    assert.equal(await unread(bob), 2);
+    assert.equal(await unread(alice), 0, 'my own messages do not count');
+    await bob.get(`/api/dm.php?action=thread&with=${ids.dm_alice}`);
+    assert.equal(await unread(bob), 0);
+
+    const guest = await new Client(site).init();
+    assert.equal((await guest.get('/api/dm.php?action=unread')).status, 401);
+    assert.match((await bob.get('/desktop.php')).text, /class="dmcount" href="desktop.php#dm"/);
+    assert.match((await bob.get('/pages/giochi.php')).text, /class="dmcount" href="..\/desktop.php#dm"/);
+    assert.ok(!(await guest.get('/pages/giochi.php')).text.includes('dmcount'), 'the guests are not even asked');
+});
