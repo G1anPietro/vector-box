@@ -173,6 +173,11 @@ Ogni ricetta elenca **tutti** i file da toccare. Alla fine, sempre: `bash tools/
    `pages/giochi.php` (`$KIND_OF`), `sitemap.php`; poi `php tools/stamp-assets.php`.
 4. Un test come `tests/bugiardo.test.js`, e il nome nell'elenco `PARTY` di `tests/traduzioni-giochi.test.js`.
 
+**Giochi in due con un telefono a testa** (`tavolo.html`, gioco `tavolo`): Tris, Forza 4, Memory e dama stanno in un solo modulo, `api/tavolo_lib.php`,
+e in una sola tabella; l'impostazione `kind` dice quale. Per aggiungerne uno: il nome in `TAVOLO_KINDS`, la mossa in `tavoloMove()`, che cosa vedono i
+telefoni in `tavoloView()`, il disegno in `js/tavolo/game.js` e i testi `tv_*`. Le regole della dama esistono due volte, `js/dama-regole.js` (pagina e
+computer) e `api/dama_lib.php` (server): si cambiano insieme, `tests/dama.test.js` le confronta su migliaia di posizioni.
+
 ### Aggiungere un gioco da soli (pagina statica)
 
 Modello: Tris. Copia i suoi file e cambia il nome (qui `nuovo`).
