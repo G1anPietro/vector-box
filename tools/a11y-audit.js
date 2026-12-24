@@ -10,7 +10,7 @@ const axeSrc = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const exe = require('child_process').execSync("find ~/.cache/ms-playwright/chromium-1255 -maxdepth 3 -name chrome | head -1").toString().trim();
 
 const GUEST = ['/', '/pages/giochi.php', '/pages/appunti.php', '/pages/wikipedia.php', '/pages/novita.php', '/pages/progetto.php', '/pages/come-funziona.php', '/pages/privacy.php', '/pages/sicurezza.php', '/pages/login.php', '/pages/ads.php',
-  '/pages/tris.html', '/pages/forza4.html', '/pages/impiccato.html', '/pages/memory.html', '/pages/simon.html', '/pages/snake.html', '/pages/minato.html', '/pages/sudoku.html', '/pages/dueamila.html', '/pages/tetris.html', '/pages/parola.html', '/pages/vita.html', '/pages/difesa.html', '/pages/skillcheck.html', '/pages/botola.html', '/pages/solitario.html', '/pages/spia.html', '/pages/lupus.html', '/pages/cucu.html', '/pages/nonhomai.html', '/pages/dungeon.html', '/desktop.php', '/pages/classifiche.php'];
+  '/pages/tris.html', '/pages/forza4.html', '/pages/impiccato.html', '/pages/memory.html', '/pages/simon.html', '/pages/snake.html', '/pages/minato.html', '/pages/sudoku.html', '/pages/cruciverba.html', '/pages/nonogramma.html', '/pages/scacchi.html', '/pages/dueamila.html', '/pages/tetris.html', '/pages/parola.html', '/pages/vita.html', '/pages/difesa.html', '/pages/skillcheck.html', '/pages/botola.html', '/pages/solitario.html', '/pages/spia.html', '/pages/lupus.html', '/pages/cucu.html', '/pages/nonhomai.html', '/pages/dungeon.html', '/desktop.php', '/pages/classifiche.php'];
 const USER = ['/pages/account.php', '/pages/reader.php'];
 const ADMIN = ['/pages/stats.php'];
 
