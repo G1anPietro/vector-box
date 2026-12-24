@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { execFileSync } = require('node:child_process');
 const { startSite, Client, makeAdmin } = require('./helpers');
 const Dama = require('../public/js/dama-regole.js');
 
@@ -84,9 +85,13 @@ test('tic-tac-toe: turns, only free squares, a line wins, a full board is a draw
     const d = (await r.move(0, 6)).json.tavolo;
     assert.deepEqual([d.status, d.result, d.board, d.line.sort()], ['ended', { reason: 'line', winner: 0 }, '110.0.0..', [2, 4, 6]]);
     assert.equal((await r.move(1, 8)).json.error, 'not_now');
+    const winners = (g) => JSON.parse(execFileSync('php', ['-r', 'require $argv[1]; echo json_encode(tavoloWinners(json_decode($argv[2], true)));', path.join(PUB, 'api', 'tavolo_lib.php'), JSON.stringify(g)]).toString());
+    assert.deepEqual(winners(r.game()), [r.seat[0].id], 'for the profiles: the player, not the seat');
+    assert.deepEqual(r.game().order, r.seat.map((s) => s.id));
     await r.start();
     const e = await r.line(0, 1, 2, 4, 3, 5, 7, 6, 8);
     assert.deepEqual(e.result, { reason: 'full', winner: null });
+    assert.deepEqual(winners(r.game()), []);
 });
 
 test('Connect Four: the disc falls, a full column is refused, four in a row win in every direction, a full board is a draw', async () => {

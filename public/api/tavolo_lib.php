@@ -43,7 +43,7 @@ function tavoloStart(PDO $db, array $room): ?string {
     $prev = tavoloLoad($db, (int)$room['id']);
     if ($prev && !array_diff($seats, $prev['seats'])) $seats = array_reverse($prev['seats']);
     else shuffle($seats);
-    $g = ['match' => (int)($prev['match'] ?? 0) + 1, 'status' => 'play', 'phase' => 'play', 'kind' => $kind, 'seats' => $seats, 'turn' => 0, 'last' => null, 'line' => [], 'result' => null];
+    $g = ['match' => (int)($prev['match'] ?? 0) + 1, 'status' => 'play', 'phase' => 'play', 'kind' => $kind, 'order' => $seats, 'seats' => $seats, 'turn' => 0, 'last' => null, 'line' => [], 'result' => null];
     if ($kind === 'dama') $g['dama'] = damaNewGame();
     elseif ($kind === 'memory') {
         $cards = [...array_keys(TAVOLO_CARDS), ...array_keys(TAVOLO_CARDS)];
@@ -116,6 +116,11 @@ function tavoloMove(array &$g, $move): bool {
 function tavoloPlayerLeft(array &$g, int $pid): void {
     $seat = array_search($pid, $g['seats'], true);
     if ($g['status'] === 'play' && $seat !== false) tavoloEnd($g, 'left', 1 - $seat);
+}
+
+/** Who won, as player ids, for the match counts of the profiles (roomWinners in profilo_lib.php, which reads the players from 'order'): the winner here is a seat. */
+function tavoloWinners(array $g): array {
+    return ($g['result']['winner'] ?? null) === null ? [] : [$g['seats'][$g['result']['winner']]];
 }
 
 /** Room actions for the game. Returns true (handled), null (not one of its actions) or an error code. */
