@@ -48,12 +48,12 @@ window.DisegnaGame = (() => {
             if (G() && r.beat !== G().beat) window.SpiaApp.refresh();
         } catch (e) { /* offline or thrown out: the state request deals with it */ }
         busy = false;
-        if (G() && G().phase === 'draw' && !iDraw()) timer = setTimeout(watch, document.hidden ? 5000 : quiet ? SEE_QUIET_MS : SEE_MS);
+        if (G() && G().phase === 'draw' && !iDraw()) timer = setTimeout(watch, (document.hidden ? 5000 : quiet ? SEE_QUIET_MS : SEE_MS) * window.SpiaApp.pace());
     }
 
     function add(op) {
         queue.push(op);
-        if (!sendTimer) sendTimer = setTimeout(send, SEND_MS);
+        if (!sendTimer) sendTimer = setTimeout(send, SEND_MS * window.SpiaApp.pace());
     }
     async function send() {
         sendTimer = null;
@@ -76,7 +76,7 @@ window.DisegnaGame = (() => {
             else if (e.code === 'sheet_full') C.toast(t('err_sheet_full'), 'bad');
         }
         sending = false;
-        if (queue.length && !sendTimer) sendTimer = setTimeout(send, SEND_MS);
+        if (queue.length && !sendTimer) sendTimer = setTimeout(send, SEND_MS * window.SpiaApp.pace());
     }
 
     // ---------- the finger ----------

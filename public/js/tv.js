@@ -124,9 +124,11 @@
     const names = (ids) => ids.map(name).join(', ');
     const won = (ids) => (ids && ids.length ? w(ids.length > 1 ? 'winners' : 'winner', { p: names(ids) }) : w('over'));
 
+    let pace = 1;   // more than 1 for a while after "too many requests": see api() in js/spia/app.js
     async function ask(query, headers) {
         const r = await fetch(API + query, { headers, cache: 'no-store', credentials: 'same-origin' });
         const j = await r.json().catch(() => ({}));
+        pace = r.status === 429 ? Math.min(2.5, pace * 1.3) : Math.max(1, pace * 0.99);
         if (!r.ok) throw Object.assign(new Error('api'), { status: r.status });
         return j;
     }
@@ -375,10 +377,10 @@
             watchDrawing();
         } catch (e) {
             if (e.status === 404) { dead = true; view = null; entry(w('closed')); return; }
-            offline(true);
+            offline(e.status !== 429);
         }
         clearTimeout(timer);
-        timer = setTimeout(poll, STATE_MS);
+        timer = setTimeout(poll, STATE_MS * pace);
     }
     let timer = null;
     const offline = (yes) => { const el = document.querySelector('.off'); if (el) el.textContent = yes ? w('offline') : ''; };
@@ -399,7 +401,7 @@
             if (view && G() && r.beat !== G().beat) { clearTimeout(timer); timer = setTimeout(poll, 0); }
         } catch (e) { /* the state request says what is wrong */ }
         looking = false;
-        drawTimer = setTimeout(watchDrawing, DRAW_MS);
+        drawTimer = setTimeout(watchDrawing, DRAW_MS * pace);
     }
 
     // ---------- the way in ----------

@@ -246,7 +246,10 @@
         if (netOk !== ok) { netOk = ok; scheduleRender(); }
     }
 
-    async function api(method, body, query = '', retried = false) {
+    // The web server takes a few requests a second from one address, and a whole party may be behind one Wi-Fi: when it says "too many" (429 with no
+    // JSON: the request never reached the game, so it is safe to send it again) every phone asks less often for a while.
+    let pace = 1;
+    async function api(method, body, query = '', retried = false, tries = 0) {
         const opts = { method, credentials: 'same-origin', cache: 'no-store', headers: {} };
         if (token) opts.headers['X-Spia-Device'] = token;
         if (body) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
@@ -266,9 +269,15 @@
             await loadSession();
             return api(method, body, query, true);
         }
+        const crowded = res.status === 429 && !data;
+        pace = crowded ? Math.min(2.5, pace * 1.3) : Math.max(1, pace * 0.99);
+        if (crowded && method === 'POST' && tries < 4) {
+            await new Promise((r) => setTimeout(r, 400 + Math.random() * 600));
+            return api(method, body, query, retried, tries + 1);
+        }
         if (!res.ok || !data || data.success === false) {
             const err = new Error((data && data.error) || 'error');
-            err.code = (data && data.error) || 'error';
+            err.code = (data && data.error) || (crowded ? 'slow_down' : 'error');
             err.status = res.status;
             throw err;
         }
@@ -359,7 +368,7 @@
             applyState(Local.state());
         }
         const delay = document.hidden ? POLL_HIDDEN_MS : (mode === 'local' ? 1000 : (LG && LG.pollMs && LG.pollMs()) || POLL_MS);
-        if (mode) pollTimer = setTimeout(poll, delay);
+        if (mode) pollTimer = setTimeout(poll, delay * pace);
         keepAwake();
     }
 
@@ -1380,6 +1389,7 @@
         get lang() { return lang; },
         t, h, locName, roleName, catName, toast,
         refresh: () => poll(),
+        pace: () => pace,
         rerender: () => scheduleRender(true),
         api: (method, body, query) => api(method, body, query),
     };
