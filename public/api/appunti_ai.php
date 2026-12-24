@@ -230,8 +230,10 @@ function aiTranscribePending(PDO $db, int $max): int {
 /**
  * The material of a set of items as numbered sources. Returns [text, sources, hash, ready]:
  * ready is false while some file still waits for its transcription.
+ * No author in it: a classmate who changes name would make every document (and quiz, with its points) be written again.
+ * $withAuthor gives the text as it was until 24/12/2026, only to recognise the documents of then (aiAdoptHash).
  */
-function aiMaterial(PDO $db, array $items): array {
+function aiMaterial(PDO $db, array $items, bool $withAuthor = false): array {
     $ready = true;
     $parts = [];
     $sources = [];
@@ -241,7 +243,7 @@ function aiMaterial(PDO $db, array $items): array {
         $num = $n + 1;
         $fileSt->execute([':i' => $it['id']]);
         $files = $fileSt->fetchAll();
-        $head = "[$num] " . (AI_KIND_LABELS[$it['kind']] ?? $it['kind']) . ' di ' . ($it['author'] ?? '?')
+        $head = "[$num] " . (AI_KIND_LABELS[$it['kind']] ?? $it['kind']) . ($withAuthor ? ' di ' . ($it['author'] ?? '?') : '')
               . ' — ' . $it['lesson_date'] . ($it['period'] ? ", {$it['period']}ª ora" : '') . ($it['title'] !== '' ? " — {$it['title']}" : '');
         $body = [$head];
         if (trim($it['body']) !== '') $body[] = $it['body'];
@@ -258,6 +260,12 @@ function aiMaterial(PDO $db, array $items): array {
     $text = implode("\n\n---\n\n", $parts);
     // The hash covers exactly what the AI would read, so any change (even within the same second) is seen
     return [$text, $sources, hash('sha256', $text . '|' . implode('|', $hashBase)), $ready];
+}
+
+/** Documents whose material has not changed since the old way of marking it ($old, with the authors' names) get the mark of now and are not written again. */
+function aiAdoptHash(PDO $db, int $classId, array $keys, string $old, string $new): void {
+    $st = $db->prepare("UPDATE class_docs SET input_hash = replace(input_hash, :old, :new) WHERE class_id = :c AND doc_key = :k AND input_hash IN (:old, 'error:' || :old)");
+    foreach ($keys as $k) $st->execute([':old' => $old, ':new' => $new, ':c' => $classId, ':k' => $k]);
 }
 
 function aiSaveDoc(PDO $db, array $doc): void {
@@ -384,6 +392,7 @@ function aiLessonDocs(PDO $db, array $class): int {
 
         // The questions of the lesson, in their own document (asked by the teacher first, likely ones only if few)
         $qKey = "domande:{$first['subject_id']}:{$first['lesson_date']}" . $sfx;
+        aiAdoptHash($db, $classId, [$key, $qKey], aiMaterial($db, $items, true)[2], $hash);
         if (aiDocHash($db, $classId, $qKey) !== $hash && geminiLeftToday($db, 'fast') > 0) {
             $q = ['class_id' => $classId, 'doc_key' => $qKey, 'subject_id' => (int)$first['subject_id'], 'kind' => 'domande',
                   'lesson_date' => $first['lesson_date'], 'title' => "{$first['subject']} — domande del $date$label",
@@ -781,15 +790,16 @@ function aiEventDocs(PDO $db, array $class): int {
         [$rawText, , , $rawReady] = $raw ? aiMaterial($db, $raw) : ['', [], '', true];
         [$examText, , , $examReady] = $exam ? aiMaterial($db, $exam) : ['', [], '', true];
         if (!$rawReady || !$examReady) continue;   // wait for the transcriptions
-        $material = implode("
+        $join = fn(string $raw) => implode("
 
 ---
 
-", $parts) . ($rawText !== '' ? "
+", $parts) . ($raw !== '' ? "
 
 ---
 
-$rawText" : '');
+$raw" : '');
+        $material = $join($rawText);
 
         $label = AI_EVENT_LABELS[$ev['kind']] ?? 'Verifica';
         $date = (new DateTimeImmutable($ev['event_date']))->format('d/m/Y');
@@ -806,7 +816,10 @@ Argomenti annunciati dal prof: "
         if ($hwLines) $intro .= "Compiti assegnati dal prof in questo periodo (mostrano cosa bisogna saper fare):\n" . implode("\n", $hwLines) . "\n\n";
         $missing = aiLessonsWithoutNotes($db, $class, $sid, $from, min($today, $to));
         $questions = aiQuestionsText($db, $classId, $sid, $from, $to);
-        $hash = hash('sha256', $intro . $material . '|' . $examText . '|' . $questions . '|' . implode(',', $missing));
+        $hashOf = fn(string $raw, string $exam) => hash('sha256', $intro . $join($raw) . '|' . $exam . '|' . $questions . '|' . implode(',', $missing));
+        $hash = $hashOf($rawText, $examText);
+        aiAdoptHash($db, $classId, array_map(fn($k) => "evento:{$ev['id']}:$k", ['completo', 'riassunto', 'scheda', 'preparazione', 'quiz', 'schema']),
+            $hashOf($raw ? aiMaterial($db, $raw, true)[0] : '', $exam ? aiMaterial($db, $exam, true)[0] : ''), $hash);
         $base = ['class_id' => $classId, 'subject_id' => $sid, 'event_id' => (int)$ev['id'], 'lesson_date' => $ev['event_date'],
                  'sources' => []];
         $head = "{$ev['subject']} — $label del $date";

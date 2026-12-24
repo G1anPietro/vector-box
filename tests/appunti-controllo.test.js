@@ -242,3 +242,43 @@ test('zip: a long file name keeps its extension', async () => {
     assert.equal(plain, 'senza estensione');
     assert.match(dot, /htaccess$/);
 });
+
+/* ---------- audit of 2026-12-24 ---------- */
+
+const points = () => ['score_events', 'quiz_answers', 'review_cards'].map((t) => site.db(`SELECT COUNT(*) AS n FROM ${t}`)[0].n);
+
+test('documents born with the old mark (author\'s name inside) are not written again, and nobody loses quiz points; a new name changes nothing either', async () => {
+    const fs = require('fs'), crypto = require('crypto');
+    const C = await makeClass('5C'), file = path.join(site.root, 'public/api/appunti_ai.php'), now = fs.readFileSync(file, 'utf8');
+    hook = null;
+    // a lesson, one with a file, a test with the teacher's questions of a lesson that has no document yet
+    await upload(stu, { class_id: C.id, subject_id: C.Storia, lesson_date: day(-3), body: 'Napoleone nasce nel 1769' });
+    await upload(rep, { class_id: C.id, subject_id: C.Storia, kind: 'domande', lesson_date: day(-2), body: 'Dove nasce?' }, [{ name: 'a.png', content: PNG }]);
+    const ev = (await ap(rep, { action: 'add_event', class_id: C.id, subject_id: C.Storia, kind: 'verifica', date: day(5) })).json.id;
+    fs.writeFileSync(file, now.replace('bool $withAuthor = false', 'bool $withAuthor = true'));
+    assert.notEqual(fs.readFileSync(file, 'utf8'), now);
+    ask(C.id); await worker();
+    const quiz = site.db("SELECT id FROM class_docs WHERE event_id = ? AND kind = 'quiz'", [ev])[0].id;
+    const lesson = site.db("SELECT input_hash FROM class_docs WHERE doc_key = ?", [`lezione:${C.Storia}:${day(-3)}`])[0].input_hash;
+    assert.equal(lesson, crypto.createHash('sha256').update(`[1] Appunti di student — ${day(-3)}\nNapoleone nasce nel 1769|`).digest('hex'), 'exactly the mark of the old code');
+    // a rewrite that failed keeps its document with the mark "error:"
+    site.db("UPDATE class_docs SET input_hash = 'error:' || input_hash WHERE doc_key = ?", [`domande:${C.Storia}:${day(-3)}`]);
+    await ap(stu, { action: 'quiz_answer', doc_id: quiz, q: 0, choice: 1 });
+    await ap(stu, { action: 'quiz_answer', doc_id: quiz, q: 1, choice: 0 });
+    site.db("INSERT INTO score_events (class_id, user_id, kind, points, ref, created_at) VALUES (?, 1, 'quiz', 10, ?, 1)", [C.id, `quiz:${quiz}:0`]);
+    const all = () => site.db('SELECT id, content, updated_at FROM class_docs WHERE class_id = ? ORDER BY id', [C.id]);
+    const before = [all(), points()];
+
+    fs.writeFileSync(file, now);      // the new version goes online
+    const daily = async () => { site.db("UPDATE school_classes SET ai_last_auto = NULL, summary_time = '00:00' WHERE id = ?", [C.id]); calls = []; await worker(); return calls.length; };
+    assert.equal(await daily(), 0, 'no call: nothing is written again');
+    assert.deepEqual([all(), points()], before);
+    await cl(stu, { action: 'display_name', id: C.id, name: 'Gigi' });
+    assert.equal(await daily(), 0, 'a new name is not new material');
+    assert.deepEqual([all(), points()], before);
+
+    await upload(stu, { class_id: C.id, subject_id: C.Storia, lesson_date: day(-3), body: 'Poi va a scuola in Francia' });
+    assert.ok(await daily() > 0, 'new material still is');
+    assert.ok(!calls.some((t) => /Gigi|student/.test(t)), 'no name of a classmate goes to the AI');
+    site.db("UPDATE school_classes SET ai_last_auto = '2999-01-01' WHERE id = ?", [C.id]);
+});

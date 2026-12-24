@@ -147,7 +147,7 @@ test('the worker writes one document per lesson, with numbered sources', async (
     const lessonCall = calls.find((c) => /APPUNTI COMPLETI/.test(c.body.systemInstruction.parts[0].text));
     assert.match(lessonCall.body.systemInstruction.parts[0].text, /NON mettere domande/);
     const prompt = lessonCall.body.contents[0].parts[0].text;
-    assert.match(prompt, /<materiale>[\s\S]*\[1\] Appunti di ai_luigi[\s\S]*Napoleone nasce nel 1769[\s\S]*TRASCRITTO lavagna\.png[\s\S]*\[2\] Slide\/materiale del prof di ai_mario[\s\S]*Campagna d'Italia[\s\S]*<\/materiale>/);
+    assert.match(prompt, /<materiale>[\s\S]*\[1\] Appunti — [\s\S]*Napoleone nasce nel 1769[\s\S]*TRASCRITTO lavagna\.png[\s\S]*\[2\] Slide\/materiale del prof — [\s\S]*Campagna d'Italia[\s\S]*<\/materiale>/);
 
     const list = (await luigi.get(`/api/appunti.php?action=docs&class_id=${classId}`)).json;
     assert.equal(list.ai.requested, false, 'the request was served');
