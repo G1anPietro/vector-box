@@ -295,7 +295,7 @@ Si scrivono nella finestra TERMINAL. `help <comando>` spiega un comando.
 | **Aspetto** | `theme` (elenco) e `theme <nome>` (monochrome, cyan, matrix, amber, cyberpunk, dracula, synthwave, nord, blood, catppuccin, gruvbox, solarized, tokyonight, rosepine, ocean, forest, sunset, ice), `rice`, `matrix <on|off|colore>`, `cmatrix`, `glitch`, `nuke`, `1999 [on|off]`, `clear` |
 | **Chat** | `rooms`, `join <stanza>`, `create <id> [nome]`, `whois <utente>` |
 | **Finestre e giochi** | `poker …`, `vault`, `tools`, `hack` |
-| **Varie** | `fortune`/`quote`, `ascii <testo>`, `decrypt`, `sudo` |
+| **Varie** | `fortune`/`quote`, `ascii <testo>`, `cowsay <testo>`, `meteo <città>` (dati Open-Meteo.com), `suoni on\|off` (spenti di partenza), `decrypt`, `sudo` |
 | **Solo admin** | `/ban <utente>`, `/timeout <utente> [minuti]`, `/unban <utente>`, `/grantbook`/`/revokebook <utente>` (biblioteca), `/grantcv`/`/revokecv <utente>` (curriculum), `/badge`, `/donor`, `/adsfree` (sostenitori), `syslog` (log degli errori) |
 
 ---
@@ -580,6 +580,7 @@ Tipi di materiale (`kind`): `appunti`, `slide`, `libro`, `domande`, `prova`, `al
 | `records.php` | registrati | record personali dei giochi da soli (`submit`, `sync`) |
 | `game_scores.php` | tutti / registrati | classifiche Top 10 (Tetris, 2048, Snake, Campo minato, Subnetting rush) |
 | `parola.php` | registrati | serie, statistiche e partita di oggi della Parola del giorno |
+| `roulette.php` | tutti (saldo con account) | roulette europea con fiches finte: `spin` (estrae e paga il server, `play_id` contro il doppio invio), `refill` una volta al giorno |
 | `subnet.php`, `vuln.php` | tutti | Subnetting rush e Trova la vulnerabilità: il server sceglie e giudica (la risposta non parte prima) |
 | `botola_solo.php`, `bandiere_solo.php`, `inventato_solo.php` | tutti | domande per le modalità senza stanza |
 | `dialetti.php` | tutti / registrati / admin | dizionario dei dialetti: lettura, invio con audio, segnalazioni, approvazione dell'admin |
@@ -589,6 +590,8 @@ Tipi di materiale (`kind`): `appunti`, `slide`, `libro`, `domande`, `prova`, `al
 | `news.php`, `news_ideas.php` | tutti / admin | pagina Novità e idee proposte (voti per chi ha un account) |
 | `hunter_hide.php` | admin o `can_use_hunter` | salva o nasconde un annuncio nelle proprie liste di Hunter |
 | `hunter_mail.php` | token `HUNTER_MAIL_TOKEN` | GET: e-mail non ancora lette da hunter.py nella casella `HUNTER_MAIL_ADDRESS` (predefinito `hunter@` + dominio); POST `{done, skip}`: segna lette/etichettate |
+| `meteo.php` | tutti | il tempo di una città per il terminale: Open-Meteo.com, risultati tenuti 30 minuti, spento con `METEO=false`. **L'API gratuita è solo per uso non commerciale** |
+| `stato.php` | tutti | sito, chat, giochi, appunti, posta: funziona / non funziona / spenta; la pagina `pages/stato.php` aggiunge gli ultimi 90 giorni |
 | `health.php` | tutti | "il sito è su?" per un monitor esterno (200/503, nessun dettaglio) |
 | `attacks.php`, `geoip.php`, `traceroute.php` | admin | attacchi degli ultimi 7 giorni, paese degli IP e mappa dei pacchetti per le statistiche |
 

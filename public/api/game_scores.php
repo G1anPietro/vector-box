@@ -1,5 +1,5 @@
 <?php
-// public/api/game_scores.php — arcade leaderboards (Tetris, 2048, Snake, Minesweeper, Subnetting rush). Rules and limits: game_scores_lib.php.
+// public/api/game_scores.php — arcade leaderboards (Tetris, 2048, Snake, Minesweeper, Subnetting rush, Roulette). Rules and limits: game_scores_lib.php.
 //
 // GET  ?game=tetris&variant=  -> {success, logged_in, lower, top:[{name, score, at}] (10), me:{score, rank}|null}   public
 // POST {game, variant, score, duration_ms}  login + CSRF; the server keeps only the account's best -> {success, improved, me}

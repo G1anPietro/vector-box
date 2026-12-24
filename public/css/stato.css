@@ -1,0 +1,19 @@
+/* pages/stato.php: the state of each part and one small bar per day */
+.st-sum { padding: 14px 16px; border-radius: 10px; font-size: 20px; font-weight: 700; }
+.st-sum.ok { background: var(--good-bg); color: var(--good); }
+.st-sum.bad { background: var(--bad-bg); color: var(--bad); }
+.doc .st-list { list-style: none; padding: 0; }
+.doc .st-list > li { max-width: none; margin-top: 14px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.st-list h3 { display: flex; justify-content: space-between; gap: 10px; font-size: 18px; }
+.st-now.ok { color: var(--good); } .st-now.bad { color: var(--bad); } .st-now.off { color: var(--ink-2); }
+.st-list p { margin-top: 8px; font-size: 16px; }
+.st-days { display: flex; gap: 1px; height: 34px; margin-top: 10px; }
+.st-days i { flex: 1 1 0; min-width: 0; border-radius: 1px; }
+/* not only the colour: a day with problems is shorter, one not measured is a line at the bottom */
+i.ok { background: var(--good); }
+i.part { background: linear-gradient(to top, var(--warn) 65%, var(--warn-bg) 65%); }
+i.bad { background: linear-gradient(to top, var(--bad) 35%, var(--bad-bg) 35%); }
+i.none { background: linear-gradient(to top, var(--field) 12%, var(--tint) 12%); }
+.st-list summary { min-height: 44px; display: list-item; align-content: center; cursor: pointer; }
+.st-key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
+.st-key i { display: inline-block; width: 9px; height: 18px; border-radius: 1px; vertical-align: -4px; }

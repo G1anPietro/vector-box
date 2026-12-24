@@ -1,0 +1,49 @@
+/* Roulette: the wheel, and a table with the zero at the top (three numbers a row), so it fits a phone held upright.
+   The green felt is the one of Blackjack; red, black and green are the colours of the numbers, the same day and night. */
+:root { --felt: #0f4d33; --felt-line: #cfe9dc; --rl-red: #b71c1c; --rl-black: #16141c; --rl-green: #1a6b47; }
+.rl-play { width: 100%; max-width: 460px; display: grid; gap: 14px; justify-items: center; }
+.rl-wheel { width: min(72vw, 270px); display: block; }
+#rl-rotor { transition: transform 4.2s cubic-bezier(0.15, 0.6, 0.25, 1); }
+.rl-wheel text { fill: #fff; font: 700 9px var(--digits); text-anchor: middle; dominant-baseline: central; }
+path.rl-red { fill: var(--rl-red); } path.rl-black { fill: var(--rl-black); } path.rl-green { fill: var(--rl-green); }
+#rl-rotor path { stroke: var(--gold); stroke-width: 0.6; }
+#rl-last { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 0; padding: 0; min-height: 30px; }
+#rl-last li { min-width: 30px; height: 30px; border-radius: 15px; display: grid; place-items: center; color: #fff; font: 700 0.95rem var(--digits); border: 1px solid var(--line); }
+#rl-last li:first-child { outline: 2px solid var(--gold); }
+li.rl-red, .rl-cell.rl-red { background: var(--rl-red); } li.rl-black, .rl-cell.rl-black { background: var(--rl-black); } li.rl-green, .rl-cell.rl-green { background: var(--rl-green); }
+.rl-play .ar-bar { margin: 0; }
+.rl-play .ar-msg { margin: 0; min-height: 64px; display: grid; place-content: center; }
+
+.rl-table { width: 100%; padding: 8px; border-radius: 14px; background: var(--felt); display: grid; grid-template: "e d b" 1fr ". . c" auto / 1fr 1fr 5fr; gap: 6px; touch-action: manipulation; }
+.rl-even, .rl-doz { display: grid; gap: 6px; padding-top: 46px; }
+.rl-even { grid-area: e; grid-template-rows: repeat(6, 1fr); }
+.rl-doz { grid-area: d; grid-template-rows: repeat(3, 1fr); }
+.rl-cols { grid-area: c; display: grid; grid-template-columns: repeat(3, 1fr); }
+#rl-board { grid-area: b; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(13, 46px); }
+.rl-cell { display: grid; place-items: center; border: 1px solid var(--felt-line); color: #fff; font: 700 1.2rem var(--digits); }
+.rl-cell:first-child { grid-column: 1 / -1; border-radius: 40px 40px 0 0; }
+.rl-lit { box-shadow: inset 0 0 0 3px var(--gold); }
+.rl-won { background: var(--gold) !important; color: #16141c; }
+.rl-table button { box-shadow: none; padding: 0; min-height: 0; min-width: 0; border-radius: 0; background: transparent; border: 1px solid var(--felt-line); color: #fff; font: 700 0.82rem var(--serif); position: relative; touch-action: manipulation; }
+.rl-table button:active { transform: none; box-shadow: none; }
+.rl-table button[aria-disabled="true"] { cursor: default; }
+.rl-cols button { min-height: 44px; }
+.rl-table button.rl-red { background: var(--rl-red); } .rl-table button.rl-black { background: var(--rl-black); }
+.rl-table button.rl-hit { position: absolute; border: 0; z-index: 2; }
+.rl-table button.rl-hit:focus-visible { outline-offset: -3px; }
+.rl-dots .rl-hit::after { content: ""; position: absolute; inset: 0; margin: auto; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--gold); background: var(--felt); }
+.rl-chip { position: absolute; z-index: 1; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 27px; height: 27px; padding: 0 3px; border-radius: 14px; display: grid; place-items: center; background: var(--gold); color: #16141c; border: 2px dashed #16141c; font: 700 0.8rem var(--digits); pointer-events: none; }
+#rl-board .rl-chip { z-index: 3; }
+button > .rl-chip { top: auto; bottom: 4px; transform: translateX(-50%); }   /* under the name of the bet */
+.rl-cols button > .rl-chip { left: auto; right: 4px; bottom: 7px; transform: none; }
+.rl-go { background: var(--accent); border-color: var(--accent); color: #1d1108; min-width: 110px; }
+button:disabled { opacity: 0.45; }
+[hidden] { display: none !important; }
+@media (min-width: 900px) {   /* the wheel beside the table */
+    .rl-play { max-width: 940px; grid-template-columns: 1fr 460px; column-gap: 40px; align-items: start; }
+    .rl-side { position: sticky; top: 16px; }
+    .rl-wheel { width: 100%; max-width: 400px; }
+}
+.rl-side { width: 100%; display: grid; gap: 14px; justify-items: center; }
+.rl-felt { width: 100%; display: grid; gap: 12px; justify-items: center; }
+@media (prefers-reduced-motion: reduce) { #rl-rotor { transition: none; } }

@@ -15,6 +15,7 @@ const GAME_SCORE_RULES = [
     'minato'   => ['variants' => ['easy', 'medium', 'hard'], 'lower' => true, 'max' => 999000, 'minMs' => 700,
                    'min' => ['easy' => 700, 'medium' => 3000, 'hard' => 8000]],
     'subnet'   => ['variants' => ['easy', 'medium', 'hard'], 'lower' => false, 'server' => true],
+    'roulette' => ['variants' => [''], 'lower' => false, 'server' => true],   // the highest balance reached (api/roulette_lib.php)
 ];
 
 /** null when the result is believable, else a short reason. $score and $durationMs come straight from the request. */

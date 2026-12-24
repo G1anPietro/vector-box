@@ -44,7 +44,11 @@ VBI18N.add('en', {
     ch_help_poll: 'Poll: /poll Pizza or sushi? | Pizza | Sushi (2 to 6 different choices, at most 80 characters each). Everybody with an account has one vote and can change it.',
     ch_help_more: 'The ⋯ button next to a message: reply to it or react. Press your reaction again to remove it.',
     ch_help_mention: '@name calls somebody. /notify turns on the notifications for when somebody calls you.',
-    rp_title: 'Report to the administrators', rp_sure: 'Report this message to the administrators?', rp_done: 'Reported', rp_fail: 'Report not sent: try again later.'
+    rp_title: 'Report to the administrators', rp_sure: 'Report this message to the administrators?', rp_done: 'Reported', rp_fail: 'Report not sent: try again later.',
+    mt_usage: 'Usage: meteo <city>', mt_wait: 'Asking for the weather…', mt_off: 'The weather is switched off on this site.', mt_none: 'No city called "{c}".', mt_slow: 'Too many requests: try again in a few minutes.',
+    mt_fail: 'The weather service does not answer. Try again later.', mt_now: 'Now: {t}°C (feels like {f}), {w}, humidity {h}%, wind {v} km/h', mt_day: '{d}: {a} to {b}°C, {w}, chance of rain {r}%', mt_by: 'Weather: Open-Meteo.com (CC BY 4.0)',
+    wx_0: 'clear sky', wx_1: 'mainly clear', wx_2: 'partly cloudy', wx_3: 'overcast', wx_fog: 'fog', wx_drizzle: 'drizzle', wx_rain: 'rain', wx_snow: 'snow', wx_showers: 'showers', wx_storm: 'thunderstorm', wx_x: 'unknown sky',
+    cow_usage: 'Usage: cowsay <text>', snd_usage: 'Usage: suoni on|off', snd_on: 'Sounds: on.', snd_off: 'Sounds: off.'
 });
 VBI18N.add('it', {
     error: 'ERRORE', failed: 'Non riuscito', loading: 'Caricamento...', today: 'Oggi', warning: 'ATTENZIONE', uplink_error: 'Errore di collegamento.',
@@ -90,7 +94,11 @@ VBI18N.add('it', {
     ch_help_poll: 'Sondaggio: /poll Pizza o sushi? | Pizza | Sushi (da 2 a 6 scelte diverse, al massimo 80 caratteri l\'una). Chi ha un account ha un voto e può cambiarlo.',
     ch_help_more: 'Il pulsante ⋯ accanto a un messaggio: rispondi o metti una reazione. Premi di nuovo la tua reazione per toglierla.',
     ch_help_mention: '@nome chiama qualcuno. /notify accende le notifiche per quando qualcuno ti chiama.',
-    rp_title: 'Segnala agli amministratori', rp_sure: 'Segnalare questo messaggio agli amministratori?', rp_done: 'Segnalato', rp_fail: 'Segnalazione non inviata: riprova più tardi.'
+    rp_title: 'Segnala agli amministratori', rp_sure: 'Segnalare questo messaggio agli amministratori?', rp_done: 'Segnalato', rp_fail: 'Segnalazione non inviata: riprova più tardi.',
+    mt_usage: 'Uso: meteo <città>', mt_wait: 'Chiedo il tempo che fa…', mt_off: 'Il meteo è spento su questo sito.', mt_none: 'Nessuna città che si chiama "{c}".', mt_slow: 'Troppe richieste: riprova tra qualche minuto.',
+    mt_fail: 'Il servizio meteo non risponde. Riprova più tardi.', mt_now: 'Adesso: {t}°C (percepiti {f}), {w}, umidità {h}%, vento {v} km/h', mt_day: '{d}: da {a} a {b}°C, {w}, rischio pioggia {r}%', mt_by: 'Meteo: Open-Meteo.com (CC BY 4.0)',
+    wx_0: 'sereno', wx_1: 'quasi sereno', wx_2: 'poco nuvoloso', wx_3: 'coperto', wx_fog: 'nebbia', wx_drizzle: 'pioviggine', wx_rain: 'pioggia', wx_snow: 'neve', wx_showers: 'rovesci', wx_storm: 'temporale', wx_x: 'cielo sconosciuto',
+    cow_usage: 'Uso: cowsay <testo>', snd_usage: 'Uso: suoni on|off', snd_on: 'Suoni: accesi.', snd_off: 'Suoni: spenti.'
 });
 
 // the admin pages: e-mail box (mail.js) and people panel (admin_users.js)

@@ -245,6 +245,14 @@ return [
         'how'  => ['it' => 'senza account', 'en' => 'no account'],
     ],
     [
+        'group' => 'solo', 'href' => 'roulette.html', 'icon' => '../assets/roulette/icon.svg',
+        'name' => ['it' => 'Roulette', 'en' => 'Roulette'],
+        'line' => ['it' => 'La roulette europea con un solo zero: tutte le puntate classiche, con fiches finte. Niente denaro vero, e ti spiega perché vince il banco.',
+                   'en' => 'European roulette with one zero: every classic bet, with play chips. No real money, and it tells you why the house wins.'],
+        'who'  => ['it' => '1 giocatore', 'en' => '1 player'],
+        'how'  => ['it' => 'senza account, classifica con account', 'en' => 'no account, leaderboard with an account'],
+    ],
+    [
         'group' => 'solo', 'href' => 'solitario.html', 'icon' => '../assets/solitario/icon.svg',
         'name' => ['it' => 'Solitario', 'en' => 'Solitaire'],
         'line' => ['it' => 'Il Klondike di sempre: trascina, doppio clic, suggerimenti, quattro tavoli.',

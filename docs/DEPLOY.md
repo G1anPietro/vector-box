@@ -308,6 +308,13 @@ location ~* ^/(wp-(admin|login|content|includes)|xmlrpc\.php|phpmyadmin|pma|admi
 
 Then `sudo nginx -t && sudo systemctl reload nginx`. Optional: fail2ban with a jail on 444/404 bursts from the access log.
 
+## Public status page
+
+`pages/stato.php` needs nothing new on the server: the two jobs that already run as `www-data` (`bin/mail-worker.php`, every minute, and
+`bin/appunti-ai.php`, every 5) ask `SITE_URL/api/stato.php` once every 5 minutes and count the answers in `status_days`. A 5xx, a refused
+connection or a timeout is "down"; any other answer that is not ours is no measure. `STATUS_MEASURE=false` in `.env` stops it (for
+example if the server cannot reach its own public address: the page would show it as always down).
+
 ## Health check for an external monitor
 
 `GET /api/health.php` (public, no session, `Cache-Control: no-store`, 60 requests/minute per client) returns

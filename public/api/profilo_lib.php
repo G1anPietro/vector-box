@@ -49,6 +49,7 @@ const ACHIEVEMENTS = [
     'poker_100'   => ['it' => ['Al tavolo verde', 'Gioca 100 mani di poker.'], 'en' => ['At the green table', 'Play 100 poker hands.'], 'icon' => 'spade', 'stat' => 'poker_played', 'min' => 100],
     'poker_won50' => ['it' => ['Faccia da poker', 'Vinci 50 mani di poker.'], 'en' => ['Poker face', 'Win 50 poker hands.'], 'icon' => 'spade', 'stat' => 'poker_won', 'min' => 50],
     'poker_pot'   => ['it' => ['Tutto dentro', 'Vinci un piatto da almeno 2000 fiches.'], 'en' => ['All in', 'Win a pot of at least 2000 chips.'], 'icon' => 'chips', 'stat' => 'poker_pot', 'min' => 2000],
+    'roulette_full' => ['it' => ['In pieno', 'Prendi un numero pieno alla roulette.'], 'en' => ['Straight up', 'Hit a single number at roulette.'], 'icon' => 'chips', 'stat' => 'roulette_full', 'min' => 1],
     'chat_1'      => ['it' => ['Ciao a tutti', 'Scrivi il primo messaggio in chat.'], 'en' => ['Hello everyone', 'Write your first chat message.'], 'icon' => 'chat', 'stat' => 'messages', 'min' => 1],
     'chat_100'    => ['it' => ['Chiacchierone', 'Scrivi 100 messaggi in chat.'], 'en' => ['Chatterbox', 'Write 100 chat messages.'], 'icon' => 'chat', 'stat' => 'messages', 'min' => 100],
     'chat_1000'   => ['it' => ['Voce del posto', 'Scrivi 1000 messaggi in chat.'], 'en' => ['Voice of the place', 'Write 1000 chat messages.'], 'icon' => 'chat', 'stat' => 'messages', 'min' => 1000],
@@ -167,6 +168,7 @@ function profileNumbers(PDO $db, int $userId): array {
         (SELECT COALESCE(SUM(correct), 0) FROM quiz_answers WHERE user_id = a.id) AS quiz_right,
         (SELECT COALESCE(MAX(score), 0) FROM game_scores WHERE user_id = a.id AND game = 'subnet') AS subnet,
         (SELECT COALESCE(MAX(score), 0) FROM game_scores WHERE user_id = a.id AND game = 'subnet' AND variant = 'hard') AS subnet_hard,
+        (SELECT COALESCE(MAX(full_hits), 0) FROM roulette_accounts WHERE user_id = a.id) AS roulette_full,
         COALESCE(p.hands_played, 0) AS poker_played, COALESCE(p.hands_won, 0) AS poker_won, COALESCE(p.biggest_pot, 0) AS poker_pot,
         CAST(COALESCE(julianday('now') - julianday(a.created_at), 0) AS INTEGER) AS days
         FROM accounts a LEFT JOIN poker_stats p ON p.user_id = a.id WHERE a.id = :u");

@@ -41,7 +41,7 @@ $KIND_OF = [
     'bomba' => 'action', 'codenames' => 'action', 'mimo' => 'action', 'navale' => 'action', 'proibita' => 'action', 'scommessa' => 'action',
     'botola' => 'quiz', 'indovina' => 'quiz', 'bandiere' => 'quiz', 'inventato' => 'quiz', 'impiccato' => 'quiz', 'vuln' => 'quiz', 'phishing' => 'quiz', 'subnet' => 'quiz', 'dogana' => 'quiz', 'catena' => 'quiz',
     'parola' => 'daily', 'cruciverba' => 'daily', 'nonogramma' => 'daily', 'sudoku' => 'daily', 'scacchi' => 'daily',
-    'cucu' => 'cards', 'tavolo' => 'cards', 'desktop' => 'cards', 'solitario' => 'cards', 'blackjack' => 'cards',
+    'cucu' => 'cards', 'tavolo' => 'cards', 'desktop' => 'cards', 'solitario' => 'cards', 'blackjack' => 'cards', 'roulette' => 'cards',
     'segnapunti' => 'table', 'sorteggio' => 'table',
     'skillcheck' => 'arcade', 'simon' => 'arcade', 'snake' => 'arcade', 'tetris' => 'arcade', 'difesa' => 'arcade', 'dungeon' => 'arcade', 'hack' => 'arcade',
     'dueamila' => 'puzzle', 'minato' => 'puzzle', 'vita' => 'puzzle', 'memory' => 'puzzle', 'forza4' => 'puzzle', 'dama' => 'puzzle', 'tris' => 'puzzle', 'vault' => 'puzzle',
@@ -188,6 +188,7 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
         <a href="privacy.php">Privacy</a>
         <?= termsLink('', $lang) ?>
         <a href="sicurezza.php"><?= $lang === 'it' ? 'Sicurezza' : 'Security' ?></a>
+        <a href="stato.php"><?= $lang === 'it' ? 'Stato del sito' : 'Site status' ?></a>
         <?= adsCookieLink($lang) ?>
         <a href="https://github.com/G1anPietro/vector-box" rel="noopener"><?= $lang === 'it' ? 'Codice sorgente' : 'Source code' ?></a>
         <a href="../index.php"><?= $lang === 'it' ? 'Torna al sito' : 'Back to the site' ?></a>

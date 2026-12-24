@@ -704,6 +704,42 @@ function migrateV94(PDO $db): void {
     ) WITHOUT ROWID");
 }
 
+/** v90: roulette (play chips of an account and its spins; the UNIQUE play id is what stops a spin sent twice from paying twice);
+ *  the measures of the public status page (api/stato_lib.php), one row per day and part; the last weather results (api/meteo.php). */
+function migrateV90(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS roulette_accounts (
+        user_id INTEGER PRIMARY KEY,
+        chips INTEGER NOT NULL,
+        refill_day TEXT NOT NULL DEFAULT '',        -- the last day of the free refill
+        full_hits INTEGER NOT NULL DEFAULT 0        -- winning bets on one number (an achievement)
+    )");
+    $db->exec("CREATE TABLE IF NOT EXISTS roulette_spins (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        play_id TEXT NOT NULL,
+        bets TEXT NOT NULL,                         -- {spot: chips}
+        number INTEGER NOT NULL,
+        staked INTEGER NOT NULL,
+        paid INTEGER NOT NULL,
+        created_at INTEGER NOT NULL,
+        UNIQUE (user_id, play_id)
+    )");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_roulette_spins_user ON roulette_spins(user_id)');   // the last numbers, by id
+    $db->exec("CREATE TABLE IF NOT EXISTS status_days (
+        day TEXT NOT NULL,
+        part TEXT NOT NULL,                         -- site | chat | games | notes | mail
+        ok INTEGER NOT NULL DEFAULT 0,              -- measures of that day that found it working, and not
+        bad INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (day, part)
+    ) WITHOUT ROWID");
+    $db->exec("INSERT OR IGNORE INTO app_settings (key, value) VALUES ('status_measured', '0')");   // when the last measure was made
+    $db->exec("CREATE TABLE IF NOT EXISTS weather_cache (
+        key TEXT PRIMARY KEY,                       -- language:city
+        body TEXT NOT NULL,
+        at INTEGER NOT NULL
+    )");
+}
+
 /**
  * v93: profiles. profile_vis: '' = never chosen (name, month of registration and bio, already public), 'none' = nobody, 'users' = everything but the reading.
  * room_months counts the matches played in the rooms by an account: only the month is kept, never the hour. It starts empty: 'room_stats_since' says from when.
@@ -1830,6 +1866,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 87) {
             migrateV87($db);
+        }
+        if ($current < 90) {
+            migrateV90($db);
         }
         if ($current < 93) {
             migrateV93($db);

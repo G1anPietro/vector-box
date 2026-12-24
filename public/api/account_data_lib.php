@@ -63,6 +63,8 @@ function accountExport(PDO $db, int $userId): array {
         'message_keys' => $all('SELECT id, public_key, wrapped AS private_key_wrapped_with_your_phrase, active, created_at FROM dm_keys WHERE user_id = :i', $u),   // what is encrypted stays encrypted: the server cannot open it
         'blocked_users' => $all('SELECT a.username, b.created_at FROM dm_blocks b LEFT JOIN accounts a ON a.id = b.blocked_id WHERE b.blocker_id = :i', $u),
         'poker_stats' => $all('SELECT hands_played, hands_won, chips_won, biggest_pot, updated_at FROM poker_stats WHERE user_id = :i', $u),
+        'roulette' => $all('SELECT chips, refill_day, full_hits FROM roulette_accounts WHERE user_id = :i', $u),
+        'roulette_spins' => $all('SELECT bets, number, staked, paid, created_at FROM roulette_spins WHERE user_id = :i ORDER BY id', $u),
         'reading_progress' => $all('SELECT b.title, p.cfi_or_page, p.percentage, p.updated_at FROM reading_progress p LEFT JOIN books b ON b.id = p.book_id WHERE p.user_id = :i', $u),
         'game_records' => $all('SELECT game, variant, best, updated_at FROM personal_records WHERE user_id = :i ORDER BY game, variant', $u),
         'book_highlights_and_notes' => $all('SELECT b.title, h.kind, h.text, h.note, h.color, h.location, h.created_at FROM book_highlights h LEFT JOIN books b ON b.id = h.book_id WHERE h.user_id = :i', $u),
@@ -126,7 +128,7 @@ function accountErase(PDO $db, int $userId, bool $deleteMaterials): array {
         $run("UPDATE poker_tables SET creator_username = 'deleted' WHERE creator_username = :n", [':n' => $username]);
         $run("UPDATE books SET uploaded_by = 'deleted' WHERE uploaded_by = :n", [':n' => $username]);
         foreach (['dm_keys', 'chat_poll_votes', 'chat_reactions', 'reading_progress', 'bookmarks', 'book_highlights', 'book_tags', 'reading_log', 'personal_records', 'read_progress', 'notifications', 'push_subscriptions', 'review_cards', 'custom_quizzes',
-                  'quiz_answers', 'quiz_seen', 'score_events', 'game_scores', 'class_log', 'share_links', 'class_members', 'room_months', 'achievements'] as $t) {
+                  'quiz_answers', 'quiz_seen', 'score_events', 'game_scores', 'class_log', 'share_links', 'class_members', 'room_months', 'achievements', 'roulette_accounts', 'roulette_spins'] as $t) {
             $run("DELETE FROM $t WHERE user_id = :i", $u);
         }
         $run('UPDATE spia_devices SET user_id = NULL WHERE user_id = :i', $u);   // a match that ends later must not count for a deleted account
