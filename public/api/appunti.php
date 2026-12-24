@@ -26,8 +26,8 @@
 // POST multipart/JSON {action:"upload_doc", class_id, kind, target:"lesson"|"event", subject_id, lesson_date | event_id,
 //                      title, content (or file .md/.txt)} -> a study document made with another AI
 //      {action:"delete_doc", id}  -> a document: the AI's ones need the "docs" permission, hand-made ones also their author
-//      resumable: {upload_begin, class_id, name, size, sha256?} -> {upload_id, chunk} | {duplicate}; multipart {upload_chunk, upload_id, offset, chunk};
-//                 GET ?action=upload_status&upload_id; {upload_commit, class_id, upload_ids[], + item fields}; {upload_cancel, upload_id}
+//      resumable: {upload_begin, class_id, name, size, sha256?, owner?} -> {upload_id, chunk} | {duplicate}; owner = the account that queued it, refused (other_account) under another one; multipart {upload_chunk, upload_id, offset, chunk};
+//                 GET ?action=upload_status&upload_id&owner?; {upload_commit, class_id, upload_ids[], + item fields}; {upload_cancel, upload_id}
 //      GET ?action=search&class_id&q&subject_id? -> full-text results (FTS5) with snippets ([[match]])
 //      custom quiz: {custom_quiz_create, class_id, subject_id?, n, type: mc|tf|mix, from: all|prof|wrong}; {custom_quiz_answer, id, i, choice}; GET ?action=question_pool
 //      {action:"delete_file", id}  -> one file of an item (author or "material" permission)
@@ -53,6 +53,11 @@ if ($me === 0 && in_array((string)($_GET['action'] ?? ''), ['zip', 'ai_pack', 'r
     jsonResponse(['success' => false, 'error' => 'UNAUTHENTICATED: Login required'], 401);
 }
 $isAdmin = !empty($_SESSION['is_admin']);
+
+/** The upload queue of the browser says whose files it is sending: on a shared computer they must not go out under the name of who signed in later. */
+$ownUpload = function (array $in) use ($me): void {
+    if (isset($in['owner']) && (int)$in['owner'] !== $me) apFail('other_account', 'These files were queued by another account', 403);
+};
 
 function apFail(string $code, string $message, int $status = 400): void {
     header('Cache-Control: no-store');
@@ -381,6 +386,7 @@ try {
 
         if ($action === 'upload_status') {
             // Where a resumable upload stopped (so the page can continue after a break or a reload)
+            $ownUpload($_GET);
             $dir = apTmpDir($me, (string)($_GET['upload_id'] ?? ''));
             if (!$dir) apFail('not_found', 'Unknown upload', 404);
             $meta = apTmpMeta($dir);
@@ -770,6 +776,7 @@ try {
     $isMultipart = str_starts_with((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'multipart/');
     $in = $isMultipart ? $_POST : readJsonBody();
     $action = (string)($in['action'] ?? '');
+    if (str_starts_with($action, 'upload_')) $ownUpload($in);
 
     $restriction = accountRestriction($db, $me);
     if ($restriction) apFail('restricted', $restriction, 403);

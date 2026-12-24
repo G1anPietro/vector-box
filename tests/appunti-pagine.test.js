@@ -1,0 +1,103 @@
+// tests/appunti-pagine.test.js — the class notes pages in a real browser (needs Playwright, else skipped): the upload queue on a shared computer, two open
+// copies of the same thing, changing class, slow or missing network, the keyboard and the Back button
+'use strict';
+const { test, before, after, beforeEach } = require('node:test');
+const assert = require('node:assert/strict');
+const { startSite, Client, makeAdmin } = require('./helpers');
+const { chromium } = (() => { try { return require('playwright'); } catch (e) { return {}; } })();
+const opts = { skip: !chromium && 'Playwright missing' };
+
+let site, browser, ada, bea, A, B, sub, latino;      // Ada manages both classes, Bea is in both
+const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (what, fn) => { for (let i = 0; i < 60; i++) { if (await fn()) return; await sleep(100); } assert.fail('never: ' + what); };
+const ok = (r) => { assert.equal(r.json && r.json.success, true, r.text); return r.json; };
+
+before(async () => {
+    if (!chromium) return;
+    site = await startSite();
+    browser = await chromium.launch();
+    const admin = await makeAdmin(site, 'pg_admin');
+    [ada, bea] = await Promise.all(['pg_ada', 'pg_bea'].map(async (n) => { const x = new Client(site); await x.register(n); return x; }));
+    const make = async (name, subjects) => {
+        const { id } = ok(await ada.post('/api/classi.php', { action: 'request', name, school: 'ITIS', adults: true }));
+        ok(await admin.post('/api/classi.php', { action: 'decide', id, approve: true }));
+        ok(await ada.post('/api/classi.php', { action: 'save_timetable', id, valid_from: day(-90), periods: [{ start: '08:10', end: '09:05' }],
+            slots: subjects.map((subject, i) => ({ day: i + 1, period: 1, subject })) }));
+        ok(await bea.post('/api/classi.php', { action: 'join', code: (await ada.get(`/api/classi.php?action=class&id=${id}`)).json.class.invite_code }));
+        return id;
+    };
+    A = await make('5A', ['Storia', 'Matematica']);
+    B = await make('3B', ['Latino']);
+    sub = Object.fromEntries(site.db('SELECT name, id FROM class_subjects WHERE class_id = ?', [A]).map((s) => [s.name, s.id]));
+    latino = site.db('SELECT id FROM class_subjects WHERE class_id = ?', [B])[0].id;
+});
+after(async () => { if (!chromium) return; await browser.close(); await site.stop(); });
+beforeEach(() => { if (chromium) site.db('DELETE FROM rate_limits'); });
+
+const as = (ctx, client) => ctx.addCookies([...client.cookies, ['vb_lang', 'it']].map(([name, value]) => ({ name, value, url: site.base })));
+/** A browser of its own, signed in; the class chosen is A. */
+async function browse(client, path, { phone = false, cls = A } = {}) {
+    const ctx = await browser.newContext({ serviceWorkers: 'block', locale: 'it-IT', timezoneId: 'Europe/Rome', ...(phone ? { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 800 } }) });
+    await as(ctx, client);
+    await ctx.addInitScript((c) => { if (!localStorage.getItem('vb_appunti_class')) localStorage.setItem('vb_appunti_class', String(c)); }, cls);
+    return go(await ctx.newPage(), path);
+}
+async function go(p, path) {
+    p.setDefaultTimeout(6000);
+    await p.goto(site.base + '/pages/' + path);
+    await p.waitForLoadState('networkidle');
+    return p;
+}
+const toasts = (p) => p.locator('.toast span').allTextContents();
+const slow = (p, re, ms) => p.route(re, async (r) => { await sleep(ms); await r.continue().catch(() => {}); });
+const text = (name, body) => ({ name, mimeType: 'text/plain', buffer: Buffer.from(body) });
+const authorOf = (name) => site.db('SELECT a.username AS u FROM class_item_files f JOIN class_items i ON i.id = f.item_id JOIN accounts a ON a.id = i.author_id WHERE f.original_name = ?', [name]).map((x) => x.u);
+const queueFile = async (p, name) => { await p.setInputFiles('#files-input', text(name, name)); await p.waitForLoadState('networkidle'); await p.selectOption('#w-lesson', sub.Storia + '|'); await p.click('#send-btn'); };
+
+test('a shared computer: the queued files of one person are not sent or shown under another account, and go out when that person is back', opts, async () => {
+    const p = await browse(ada, 'appunti-carica.php?m=files');
+    await p.context().clearCookies();        // the session is over
+    await queueFile(p, 'di-ada.txt');
+    await p.waitForSelector('.up-widget:has-text("Sessione scaduta")');
+    await as(p.context(), bea);
+    await p.click('.up-widget button:has-text("Riprendi")');      // Ada's page is still open, but Bea is signed in now: the server says no
+    await p.waitForSelector('.up-widget:has-text("altro account")');
+    const b = await go(await p.context().newPage(), 'appunti.php');
+    await sleep(800);
+    assert.equal(await b.locator('.up-widget:visible').count(), 0);
+    assert.deepEqual(authorOf('di-ada.txt'), []);
+    await b.close();
+    await as(p.context(), ada);
+    await go(p, 'appunti.php');
+    await until('sent', () => authorOf('di-ada.txt').length);
+    assert.deepEqual(authorOf('di-ada.txt'), ['pg_ada']);
+    await p.context().close();
+});
+
+test('a queue saved before the jobs had an owner is not sent by itself: "not mine" keeps it for the others, "mine" sends it', opts, async () => {
+    const p = await browse(bea, 'appunti.php');
+    await p.evaluate(([class_id, subject_id, lesson_date]) => new Promise((resolve) => {
+        const r = indexedDB.open('vb-appunti-up', 1);
+        r.onsuccess = () => {
+            const t = r.result.transaction(['jobs', 'blobs'], 'readwrite');
+            t.objectStore('jobs').put({ id: '1700000000000-vecchio', class_id, label: '', status: 'queued', created: 1700000000000, fields: { subject_id, kind: 'appunti', lesson_date, period: '', title: '', body: '' },
+                files: [{ name: 'vecchio.txt', size: 7, hash: '', upload_id: null, received: 0 }] });
+            t.objectStore('blobs').put(new Blob(['vecchio']), '1700000000000-vecchio:0');
+            t.oncomplete = resolve;
+        };
+    }), [A, sub.Storia, day(-1)]);
+    await go(p, 'appunti.php');
+    await p.click('.up-widget button:has-text("Non è mio")');
+    await until('the box closes', async () => !(await p.locator('.up-widget:visible').count()));
+    await go(p, 'appunti.php');
+    assert.equal(await p.locator('.up-widget:visible').count(), 0, 'not asked twice');
+    assert.deepEqual(authorOf('vecchio.txt'), []);
+    await as(p.context(), ada);
+    await go(p, 'appunti.php');
+    assert.ok(!(await p.textContent('.up-widget')).includes('vecchio.txt'), 'the name of the file is not told to who may not be its owner');
+    await p.click('.up-widget button:has-text("È mio")');
+    await until('sent', () => authorOf('vecchio.txt').length);
+    assert.deepEqual(authorOf('vecchio.txt'), ['pg_ada']);
+    await p.context().close();
+});

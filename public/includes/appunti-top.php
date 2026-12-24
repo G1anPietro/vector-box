@@ -9,7 +9,7 @@ function appuntiTop(string $current, string $username = ''): void {
         echo '<a class="' . $e($class) . ($cur ? ' current' : '') . '" href="' . $e($href) . '"' . ($cur ? ' aria-current="page"' : '') . $extra . '>' . $e($label) . '</a>' . "\n";
     };
     ?>
-    <header class="top app-top">
+    <header class="top app-top" data-user="<?= (int)($_SESSION['user_id'] ?? 0) ?>">
         <?php if ($current === 'appunti'): ?>
             <a class="home" href="../index.php">Talvera</a>
         <?php else: ?>

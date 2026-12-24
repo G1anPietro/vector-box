@@ -3,6 +3,8 @@
 // The queue lives in IndexedDB, so a lost connection, a closed tab or a reload does not lose anything: the next Appunti page
 // that opens carries on from the byte where it stopped. Retries wait longer each time (2, 4, 8, 16, 30 s) and give up
 // (paused, with a "Riprendi" button) after 8 failures in a row. A small box at the bottom shows the progress on every page.
+// Every job belongs to the account whose page made it (job.owner): on a shared computer the files of somebody else are neither sent
+// nor shown, they wait for that person to come back. Jobs saved before there was an owner are only sent after asking whose they are.
 //   AppuntiUpload.enqueue({ class_id, label, fields: {subject_id, kind, lesson_date, period, title, body}, files: [File] })
 //   AppuntiUpload.on('done' | 'failed', (job, info) => ...)    AppuntiUpload.settings()    AppuntiUpload.setSetting(key, bool)
 (() => {
@@ -14,6 +16,7 @@
     const BACKOFF = [2, 4, 8, 16, 30];
     const KEYS = { auto: 'vb_up_auto', wifi: 'vb_up_wifi', shrink: 'vb_up_shrink' };
     const listeners = { done: [], failed: [] };
+    const ME = Number(document.querySelector('.app-top').dataset.user) || 0;   // who this page was made for; the server compares it with the session
 
     /* ---------- settings of this device ---------- */
     const settings = () => ({ auto: C.stored(KEYS.auto) !== '0', wifi: C.stored(KEYS.wifi) === '1', shrink: C.stored(KEYS.shrink) !== '0' });
@@ -45,7 +48,12 @@
     };
     const req = (r) => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
     const saveJob = (job) => (job.cancelled ? Promise.resolve() : tx(['jobs'], 'readwrite', (t) => t.objectStore('jobs').put(job)));   // a cancelled job is not written back
-    const loadJobs = () => tx(['jobs'], 'readonly', (t) => req(t.objectStore('jobs').getAll()));
+    let unknown = [];   // jobs of before, with no owner, that this person has not said "not mine" to
+    async function loadJobs() {
+        const all = (ME ? await tx(['jobs'], 'readonly', (t) => req(t.objectStore('jobs').getAll())) : []).sort((a, b) => a.created - b.created);
+        unknown = all.filter((j) => !j.owner && !(j.not || []).includes(ME));
+        return all.filter((j) => j.owner === ME);
+    }
     const blobKey = (job, i) => `${job.id}:${i}`;
     const getBlob = (job, i) => tx(['blobs'], 'readonly', (t) => req(t.objectStore('blobs').get(blobKey(job, i))));
     async function removeJob(job) {
@@ -97,8 +105,8 @@
         }
         const live = jobs.filter((j) => j.status !== 'failed');
         const failed = jobs.filter((j) => j.status === 'failed');
-        box.hidden = !jobs.length;
-        if (!jobs.length) return;
+        box.hidden = !jobs.length && !unknown.length;
+        if (box.hidden) return;
         const total = totalOf(live); const done = doneOf(live);
         const pct = total ? Math.round(100 * done / total) : 0;
         const nFiles = live.reduce((a, j) => a + j.files.filter((f) => !f.duplicate).length, 0);
@@ -114,7 +122,18 @@
         failed.forEach((j) => rows.push(el('div', { class: 'up-line up-failed' }, el('span', { text: j.error || VBLang.t('upload_failed') }),
             el('button', { type: 'button', class: 'mini', text: VBLang.t('try_again'), onclick: async () => { j.status = 'queued'; await saveJob(j); resume(); } }),
             el('button', { type: 'button', class: 'ghost mini', text: VBLang.t('close'), onclick: async () => { await removeJob(j); jobs = jobs.filter((x) => x !== j); render(); } }))));
+        if (unknown.length) {
+            rows.push(el('div', { class: 'up-line', text: VBLang.t('upload_whose', { n: unknown.reduce((a, j) => a + j.files.length, 0), date: C.dayFmt.format(new Date(unknown[0].created)) }) }),
+                el('div', { class: 'up-actions' }, el('button', { type: 'button', class: 'mini', text: VBLang.t('upload_mine'), onclick: () => claim(true) }),
+                    el('button', { type: 'button', class: 'ghost mini', text: VBLang.t('upload_not_mine'), onclick: () => claim(false) })));
+        }
         box.replaceChildren(...rows);
+    }
+    async function claim(mine) {
+        const list = unknown;
+        unknown = [];
+        for (const j of list) { if (mine) { j.owner = ME; jobs.push(j); } else j.not = [...(j.not || []), ME]; await saveJob(j); }
+        if (mine) resume(); else render();
     }
     const setState = (phase, text = '') => { state = { phase, text }; render(); };
 
@@ -144,6 +163,7 @@
             if (r.status >= 200 && r.status < 300 && r.json && r.json.success !== false) { attempts = 0; return r; }
             if (r.status === 409) return r;   // the caller knows what to do (a different offset, an incomplete file)
             if (r.status === 401) { setState('paused', VBLang.t('session_expired_sign_in_again_then')); throw new Tired(); }   // nothing is lost
+            if (r.json && r.json.code === 'other_account') { setState('paused', VBLang.t('upload_other_account')); throw new Tired(); }
             const transient = r.status === 0 || r.status >= 500 || r.status === 429 || r.status === 408;
             if (!transient) throw new Fatal((r.json && (MESSAGES[r.json.code] || r.json.error)) || VBLang.t('upload_failed'));
             if (++attempts > MAX_ATTEMPTS) throw new Tired();
@@ -159,13 +179,13 @@
         const blob = await getBlob(job, i);
         if (!blob) throw new Fatal(VBLang.t('the_file_is_no_longer_available'));
         if (!f.upload_id) {
-            const r = await withRetry(() => postJson({ action: 'upload_begin', class_id: job.class_id, name: f.name, size: f.size, sha256: f.hash || '' }));
+            const r = await withRetry(() => postJson({ action: 'upload_begin', owner: job.owner, class_id: job.class_id, name: f.name, size: f.size, sha256: f.hash || '' }));
             if (r.json.duplicate) { f.duplicate = true; f.dupName = r.json.name; await saveJob(job); return; }
             f.upload_id = r.json.upload_id; f.received = 0; f.chunk = r.json.chunk || 2097152;
             await saveJob(job);
         } else {
             // after a break: where did the server stop?
-            const st = await call(`../api/appunti.php?action=upload_status&upload_id=${f.upload_id}`);
+            const st = await call(`../api/appunti.php?action=upload_status&upload_id=${f.upload_id}&owner=${job.owner}`);
             if (st.status === 404) { f.upload_id = null; f.received = 0; await saveJob(job); return sendFile(job, i); }
             if (st.json && st.json.success) f.received = st.json.received;
         }
@@ -175,7 +195,7 @@
             const piece = blob.slice(f.received, end);
             const r = await withRetry(() => {
                 const fd = new FormData();
-                fd.set('action', 'upload_chunk'); fd.set('upload_id', f.upload_id); fd.set('offset', String(f.received));
+                fd.set('action', 'upload_chunk'); fd.set('owner', job.owner); fd.set('upload_id', f.upload_id); fd.set('offset', String(f.received));
                 fd.append('chunk', piece, 'chunk');
                 return call('../api/appunti.php', { method: 'POST', body: fd });
             });
@@ -194,7 +214,7 @@
         const live = job.files.filter((f) => !f.duplicate);
         let id = null;
         if (live.length || (job.fields.body || '').trim()) {
-            const r = await withRetry(() => postJson({ action: 'upload_commit', job: job.id, class_id: job.class_id, upload_ids: live.map((f) => f.upload_id), ...job.fields }));
+            const r = await withRetry(() => postJson({ action: 'upload_commit', owner: job.owner, job: job.id, class_id: job.class_id, upload_ids: live.map((f) => f.upload_id), ...job.fields }));
             if (r.status === 409) { live.forEach((f) => { if (f.upload_id === (r.json && r.json.upload_id)) f.received = r.json.received; }); throw new Tired(); }
             id = r.json.id;
         }
@@ -204,12 +224,12 @@
         listeners.done.forEach((fn) => fn(job, { id, duplicates: dups }));
     }
 
-    // Only one tab sends at a time (the one that got the lock): another tab opened meanwhile leaves the queue alone
+    // Only one tab of a person sends at a time (the one that got the lock): another tab opened meanwhile leaves the queue alone
     async function loop() {
         if (running) return;
         if (!navigator.locks || !navigator.locks.request) return runLoop();
         let got = false;
-        await navigator.locks.request('vb-notes-upload', { ifAvailable: true }, async (lock) => { if (!lock) return; got = true; await runLoop(); });
+        await navigator.locks.request('vb-notes-upload-' + ME, { ifAvailable: true }, async (lock) => { if (!lock) return; got = true; await runLoop(); });
         if (!got) { jobs = []; state = { phase: 'idle', text: '' }; render(); }
     }
     async function runLoop() {
@@ -219,7 +239,7 @@
             for (;;) {
                 let job = jobs.find((j) => j.status !== 'failed');
                 if (!job) {   // another tab may have queued files while this one held the lock: they are only in IndexedDB
-                    try { jobs = (await loadJobs()).sort((a, b) => a.created - b.created); } catch (e) { /* keep what we have */ }
+                    try { jobs = await loadJobs(); } catch (e) { /* keep what we have */ }
                     job = jobs.find((j) => j.status !== 'failed');
                 }
                 if (!job) break;
@@ -257,7 +277,7 @@
 
     /** Adds files to the queue (shrinks and fingerprints them first) and starts sending. */
     async function enqueue({ class_id, label = '', fields, files }) {
-        const job = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, class_id, label, fields, status: 'queued', created: Date.now(), files: [] };
+        const job = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, owner: ME, class_id, label, fields, status: 'queued', created: Date.now(), files: [] };
         const prepared = [];
         for (const f of files) {
             const file = settings().shrink ? await shrinkImage(f) : f;
@@ -289,8 +309,8 @@
 
     // Jobs left from an earlier visit: carried on by themselves, or only when asked (setting "Riprendi da solo")
     (async () => {
-        try { jobs = (await loadJobs()).sort((a, b) => a.created - b.created); } catch (e) { jobs = []; }
-        if (!jobs.length) return;
+        try { jobs = await loadJobs(); } catch (e) { jobs = []; }
+        if (!jobs.length) { if (unknown.length) render(); return; }
         if (settings().auto) loop(); else { state = { phase: 'paused', text: '' }; render(); }
     })();
 
