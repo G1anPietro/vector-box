@@ -6,7 +6,7 @@
     'use strict';
     const API = '../api/spia.php';
     // The same app runs both games: <html data-game="lupus"> on pages/lupus.html
-    const GAME = ['lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive', 'codenames', 'dadi', 'navale', 'tavolo', 'disegna'].includes(document.documentElement.dataset.game) ? document.documentElement.dataset.game : 'spia';
+    const GAME = ['lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive', 'codenames', 'dadi', 'navale', 'tavolo', 'disegna', 'nascondino'].includes(document.documentElement.dataset.game) ? document.documentElement.dataset.game : 'spia';
     // Games other than the spy game are "modules" (js/lupus/game.js, js/cucu/game.js, js/botola/game.js, js/probabile/game.js, js/preferiresti/game.js, js/bomba/game.js) with the same interface:
     // playView(), resultCard(), summary(), settings(). META holds their texts; M is null for the spy game.
     const META = {
@@ -83,13 +83,16 @@
     META.disegna = { key: 'disegna', title: 'di_title', tagline: 'di_tagline', note: 'di_one_phone_note', need: 'di_need_three',
         start: 'di_start', again: 'di_new_match', intro: 'intro_di_', nextMatch: 'di_settings_next_match',
         topics: ['di_basics', 'di_draw', 'di_guess', 'di_host', 'phones', 'di_settings'] };
+    META.nascondino = { key: 'nascondino', title: 'hs_title', tagline: 'hs_tagline', note: 'hs_one_phone_note', need: 'hs_need_two',
+        start: 'hs_start', again: 'hs_new_match', intro: 'intro_hs_', nextMatch: 'hs_settings_next_match',
+        topics: ['hs_basics', 'hs_hints', 'hs_rules', 'hs_safety', 'hs_privacy', 'phones', 'hs_settings'] };
     META.tavolo = { key: 'tavolo', title: 'tv_title', tagline: 'tv_tagline', note: 'tv_one_phone_note', need: 'tv_need_two',
         start: 'tv_start', again: 'tv_new_match', intro: 'intro_tv_', nextMatch: 'tv_settings_next_match',
         topics: ['tv_basics', 'tv_lines', 'tv_memory', 'tv_dama', 'tv_host', 'phones'] };
     const M = META[GAME] || null;
     const K = (k) => `${GAME}_${k}`; // per-game storage keys (spia_token, lupus_token, ...)
-    const PAGES = { spia: 'spia.html', lupus: 'lupus.html', cucu: 'cucu.html', botola: 'botola.html', probabile: 'probabile.html', preferiresti: 'preferiresti.html', bomba: 'bomba.html', undercover: 'undercover.html', mimo: 'mimo.html', obbligo: 'obbligo.html', proibita: 'proibita.html', indovina: 'indovina.html', dieci: 'dieci.html', bugiardo: 'bugiardo.html', bandiere: 'bandiere.html', inventato: 'inventato.html', bingo: 'bingo.html', storia: 'storia.html', scommessa: 'scommessa.html', nomi: 'nomi.html', quizlive: 'quizlive.html', codenames: 'codenames.html', dadi: 'dadi.html', navale: 'navale.html', tavolo: 'tavolo.html', disegna: 'disegna.html', catena: 'catena.html' };
-    const MIN_PLAYERS = { lupus: 4, cucu: 2, botola: 2, probabile: 3, preferiresti: 3, bomba: 3, undercover: 3, mimo: 2 , obbligo: 3, proibita: 2, indovina: 3, bugiardo: 3, bandiere: 2, bingo: 2, storia: 3, scommessa: 3, inventato: 2, dieci: 3, nomi: 1, quizlive: 1, codenames: 4, dadi: 2, navale: 2, tavolo: 2, disegna: 3 }[GAME] || 3;
+    const PAGES = { spia: 'spia.html', lupus: 'lupus.html', cucu: 'cucu.html', botola: 'botola.html', probabile: 'probabile.html', preferiresti: 'preferiresti.html', bomba: 'bomba.html', undercover: 'undercover.html', mimo: 'mimo.html', obbligo: 'obbligo.html', proibita: 'proibita.html', indovina: 'indovina.html', dieci: 'dieci.html', bugiardo: 'bugiardo.html', bandiere: 'bandiere.html', inventato: 'inventato.html', bingo: 'bingo.html', storia: 'storia.html', scommessa: 'scommessa.html', nomi: 'nomi.html', quizlive: 'quizlive.html', codenames: 'codenames.html', dadi: 'dadi.html', navale: 'navale.html', tavolo: 'tavolo.html', disegna: 'disegna.html', nascondino: 'nascondino.php', catena: 'catena.html' };
+    const MIN_PLAYERS = { lupus: 4, cucu: 2, botola: 2, probabile: 3, preferiresti: 3, bomba: 3, undercover: 3, mimo: 2 , obbligo: 3, proibita: 2, indovina: 3, bugiardo: 3, bandiere: 2, bingo: 2, storia: 3, scommessa: 3, inventato: 2, dieci: 3, nomi: 1, quizlive: 1, codenames: 4, dadi: 2, navale: 2, tavolo: 2, disegna: 3, nascondino: 2 }[GAME] || 3;
     let LG = null; // the module's screens (js/lupus/game.js or js/cucu/game.js), set up in boot()
     const POLL_MS = 2000;
     const POLL_HIDDEN_MS = 8000;
@@ -658,6 +661,7 @@
         const again = M ? !!s[M.key] : !!(r && r.status === 'ended');
         if (mode === 'online' && !again && !(M && LG.roomTop)) parts.push(invitePanel());
 
+        if (LG && LG.roomNote) parts.push(...LG.roomNote());   // Hide and seek: the area and the position, ready before the start
         parts.push(section(t('on_this_phone'), myPlayersEditor()));
 
         if (mode === 'online' && s.devices.length > 1) parts.push(section(t('players_count', { n: s.players.length }), phonesList()));
@@ -756,7 +760,7 @@
             }
             return h('li', { class: 'phone' + (mine ? ' mine' : '') },
                 h('div', { class: 'phone-head' },
-                    h('span', { class: 'dot ' + (d.online ? 'on' : 'off'), 'aria-label': d.online ? t('online') : t('offline') }),
+                    h('span', { class: 'dot ' + (d.online ? 'on' : 'off'), role: 'img', 'aria-label': d.online ? t('online') : t('offline') }),
                     h('strong', null, mine ? t('this_phone') : t('phone_n', { n: i + 1 })),
                     d.host ? h('span', { class: 'host-tag' }, svg(ICON_CROWN), t('host')) : null,
                     !d.online ? h('span', { class: 'muted small' }, t('offline')) : null),
@@ -1349,6 +1353,7 @@
         if (GAME === 'dadi') LG = window.DadiGame.init(core());
         if (GAME === 'navale') LG = window.NavaleGame.init(core());
         if (GAME === 'disegna') LG = window.DisegnaGame.init(core());
+        if (GAME === 'nascondino') LG = window.NascondinoGame.init(core());
         if (GAME === 'tavolo') LG = window.TavoloGame.init(core());
 
         const invited = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
@@ -1380,6 +1385,7 @@
             get state() { return state; },
             get netOk() { return netOk; },
             get mode() { return mode; },
+            get token() { return token; },
         };
     }
 
