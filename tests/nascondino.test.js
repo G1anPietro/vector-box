@@ -226,6 +226,14 @@ test('a hider with a bad or an old position is not shown for the rest of the mat
     const near = async (place) => { await h.phone.post({ action: 'pos', ...place }); return (await h.phone.g()).me[0].near; };
     const real = await near(at(-80, 0));
     for (const n of [-150, 0, 300]) assert.equal(await near(at(n, 0, 100)), real);
+    // a phone that always says "not precise" chooses its place once, too: moving it on paper tells nothing about the seekers
+    const w = await room(), { hiders: [x] } = await hidden(w, [at(100, 0, 100)]);
+    const seen = async (place) => { assert.equal((await x.phone.post({ action: 'pos', ...place })).status, 200); return (await x.phone.g()).me[0]; };
+    const first = (await seen(at(100, 0, 100))).near;
+    assert.equal(first, 3, 'an imprecise phone is told how near they are all the same');
+    for (const n of [-150, 0, 300]) { const v = await seen(at(n, 0, 100)); assert.deepEqual([v.near, v.stray, v.spot], [first, null, null]); }
+    assert.equal((await seen(at(-100, 0, 20))).near, 1, 'the first good position is the hiding place');
+    assert.equal((await seen(at(300, 0, 100))).near, 1);
     const q = await room();
     await q.a.post({ action: 'start' });
     const g = q.game(), pid = g.order.find((p) => g.roles[p] === 'h');

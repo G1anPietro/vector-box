@@ -21,6 +21,7 @@ const NASCONDINO_ANSWER_SECONDS = 150;
 const NASCONDINO_FRESH = 60;                    // seconds: an older position is not "where I am now"
 const NASCONDINO_STILL = 50;                    // metres a hider may drift when moving is not allowed (a GPS under a roof does)
 const NASCONDINO_GOOD = 60;                     // metres: a position less precise than this does not say where somebody is hidden
+const NASCONDINO_ROUGH = 200;                   // worse than this, the place a hider is taken to be in may still get better once
 const NASCONDINO_TRIES = 5;                     // wrong codes a minute
 const NASCONDINO_TEAM_TRIES = 15;               // of the whole team: twenty phones could try thousands of the 10,000 codes
 const NASCONDINO_WALK_LOST = 300;               // seconds: the walk of a phone that went silent is dropped
@@ -88,8 +89,25 @@ function nascondinoPut(array &$g, int $pid, array $in): bool {
     if (!$place) return false;
     $acc = is_numeric($in['acc'] ?? null) ? min(5000, max(0, (int)round((float)$in['acc']))) : 100;
     $g['pos'][(string)$pid] = [$place[0], $place[1], $acc, time()];
-    if ($g['phase'] === 'seek' && $acc <= NASCONDINO_GOOD && $g['roles'][(string)$pid] === 'h' && !isset($g['spot'][(string)$pid])) $g['spot'][(string)$pid] = $g['pos'][(string)$pid];
+    if ($g['phase'] === 'seek' && $g['roles'][(string)$pid] === 'h') nascondinoSpot($g, $pid);
     return true;
+}
+
+/**
+ * Keeps where a hider is as the hiding place: the first position, whatever it is worth, then a better one at most twice (rough, good). Never freely:
+ * a phone that lies about its precision could move on paper and work out from "how near" where the seekers are.
+ */
+function nascondinoSpot(array &$g, int $pid): void {
+    $worth = fn(array $at) => $at[2] <= NASCONDINO_GOOD ? 2 : ($at[2] <= NASCONDINO_ROUGH ? 1 : 0);
+    $at = $g['pos'][(string)$pid];
+    $old = $g['spot'][(string)$pid] ?? null;
+    if (!$old || $worth($at) > $worth($old)) $g['spot'][(string)$pid] = $at;
+}
+
+/** The hiding place when it is known well enough to be shown or to say that somebody left it. */
+function nascondinoGoodSpot(array $g, int $pid): ?array {
+    $spot = $g['spot'][(string)$pid] ?? null;
+    return $spot && $spot[2] <= NASCONDINO_GOOD ? $spot : null;
 }
 
 /** 'out' = outside the area, 'moved' = left the hiding place when that is not allowed, null = all right. The GPS gets the benefit of the doubt. */
@@ -97,11 +115,11 @@ function nascondinoStray(array $g, int $pid): ?string {
     $at = $g['pos'][(string)$pid] ?? null;
     if (!$at || $at[2] > NASCONDINO_GOOD) return null;
     if (nascondinoDistance($at, [$g['rules']['lat'], $g['rules']['lng']]) - $at[2] > $g['rules']['radius']) return 'out';
-    $spot = $g['spot'][(string)$pid] ?? null;
+    $spot = nascondinoGoodSpot($g, $pid);
     return $spot && $g['phase'] === 'seek' && !$g['rules']['move'] && nascondinoDistance($at, $spot) - $at[2] - $spot[2] > NASCONDINO_STILL ? 'moved' : null;
 }
 
-/** The seekers go. Where each hider is now is the hiding place; without a good and recent position it is the first good one that arrives (nascondinoPut). */
+/** The seekers go. Where each hider is now is the hiding place; without a recent position it is the first one that arrives (nascondinoSpot). */
 function nascondinoSeek(array &$g): void {
     $g['phase'] = 'seek';
     $g['seek_from'] = time();
@@ -109,7 +127,7 @@ function nascondinoSeek(array &$g): void {
     $g['next_at'] = microtime(true) + min(60, $g['rules']['wait']);
     foreach (nascondinoRole($g, 'h') as $p) {
         $at = $g['pos'][(string)$p] ?? null;
-        if ($at && $at[2] <= NASCONDINO_GOOD && time() - $at[3] <= NASCONDINO_FRESH) $g['spot'][(string)$p] = $at;
+        if ($at && time() - $at[3] <= NASCONDINO_FRESH) nascondinoSpot($g, $p);
     }
 }
 
@@ -429,7 +447,7 @@ function nascondinoView(PDO $db, array $room, array $device, bool $adminSession)
             while ($near !== null && $band < count(NASCONDINO_BANDS) && $near >= NASCONDINO_BANDS[$band]) $band++;
             $asked = $g['question'] && $g['question']['target'] === $pid ? $g['question'] : null;
             $row += ['ready' => in_array($pid, $g['ready'], true), 'code' => $g['codes'][(string)$pid], 'near' => $near === null || $g['phase'] === 'hide' ? null : $band, 'stray' => nascondinoStray($g, $pid),
-                'spot' => array_slice($g['spot'][(string)$pid] ?? [], 0, 2) ?: null, 'asked' => $asked ? ['q' => $asked['q'], 'left' => max(0, (int)ceil($asked['until_at'] - $now))] : null];
+                'spot' => array_slice(nascondinoGoodSpot($g, $pid) ?? [], 0, 2) ?: null, 'asked' => $asked ? ['q' => $asked['q'], 'left' => max(0, (int)ceil($asked['until_at'] - $now))] : null];
         } else {
             $seeks = true;
             [$n, $from] = $g['tries'][(string)$pid] ?? [0, 0];
