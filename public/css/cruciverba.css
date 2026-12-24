@@ -21,3 +21,10 @@
 .cw-lists button[aria-current="true"] { background: var(--accent-bg); border-color: var(--accent); }
 .cw-lists .full { color: var(--muted); }
 #pa-keys { margin-top: 10px; }
+#pa-keys[hidden], .gi-tools[hidden] { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 600px) {   /* a phone on its side: the keys beside the grid */
+    #cw-play:not([hidden]) { display: grid; grid-template-columns: 240px minmax(0, 420px); justify-content: center; column-gap: 20px; align-content: start; grid-template-rows: auto auto auto 1fr; }
+    #cw-board { grid-row: 1 / -1; width: 240px; }
+    .cw-now { margin-top: 0; width: 100%; } .gi-tools { width: 100%; margin-top: 8px; } #pa-keys { margin-top: 4px; width: 100%; }
+    .ar-top { margin-bottom: 6px; padding-bottom: 4px; } .gi-info { margin-bottom: 4px; }
+}

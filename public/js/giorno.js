@@ -46,7 +46,8 @@
             try { if (navigator.share) { await navigator.share({ text: text() }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
             try { await navigator.clipboard.writeText(text()); said.textContent = T('gi_copied'); } catch (e) { said.textContent = T('gi_nocopy'); }
         });
-        document.getElementById('ar-end').prepend(b, said);
+        const row = document.getElementById('ar-end'); row.prepend(b, said);
+        row.scrollIntoView({ block: 'nearest' });   // the result is under the board: on a phone it can be off the screen
     };
 
     /** The time of a game: starts at the first move (go), stops by itself when the page is hidden, `reset(ms)` = the time already spent. */

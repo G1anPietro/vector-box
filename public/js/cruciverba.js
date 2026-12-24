@@ -48,7 +48,7 @@
         const time = G.timer($('cw-time'), $('cw-pause'), $('cw-play'));
         let g = null, day = 0, lang = '', cur = 0, dir = 'a', marked = new Set(), msg = null, turn = 0;
 
-        const say = (key, vars) => { msg = key ? [key, vars] : null; $('cw-msg').textContent = key ? T(key, vars) : ''; };
+        const say = (key, vars) => { msg = key ? [key, vars] : null; $('cw-msg').textContent = key ? T(key, vars) : ''; if (key) $('cw-msg').scrollIntoView({ block: 'nearest' }); };   // under the keys: on a phone it is off the screen
         const wordAt = (c, d) => g.words.find((w) => w.dir === d && w.cells.includes(c));
         const word = () => wordAt(cur, dir);
         const save = () => G.store(SAVE, { ...G.load(SAVE), [lang]: { day, vals: g.vals.map((v) => v || '.').join(''), ms: time.ms(), hints: g.hints } });
@@ -80,6 +80,7 @@
             });
             for (const x of g.words) { x.button.setAttribute('aria-current', String(x === w)); x.button.classList.toggle('full', x.cells.every((c) => g.vals[c])); }
             $('cw-clue').textContent = T('dir_' + w.dir, { n: w.n }) + ': ' + w.clue;
+            $('pa-keys').hidden = $('cw-check').parentNode.hidden = g.done;
             $('cw-check').disabled = $('cw-hint').disabled = g.done;
         }
         function go(c, quiet) { cur = c; if (!word()) dir = dir === 'a' ? 'd' : 'a'; paint(); if (!quiet) cells[c].focus({ preventScroll: true }); }
