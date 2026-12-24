@@ -65,13 +65,16 @@ function disegnaNorm(string $s): string {
     return str_replace(' ', '', indovinaNorm(textCut($s, 60)));
 }
 
-/** 'right' (in any of the five languages), 'near' (one letter wrong, or the word inside a longer text) or 'no'. */
+/** 'right' (in any of the five languages), 'near' (one letter wrong, or the word inside a longer text, in any of them) or 'no'. */
 function disegnaJudge(array $g, string $text): string {
     $x = disegnaNorm($text);
-    foreach (disegnaBank()[$g['w']] as $w) if (disegnaNorm($w) === $x) return 'right';
-    $w = disegnaNorm(disegnaWord($g));
-    $inside = str_contains(' ' . indovinaNorm($text) . ' ', ' ' . indovinaNorm(disegnaWord($g)) . ' ');
-    return $inside || (strlen($w) > 3 && levenshtein($x, $w) === 1) ? 'near' : 'no';
+    $near = false;
+    foreach (disegnaBank()[$g['w']] as $word) {
+        $w = disegnaNorm($word);
+        if ($w === $x) return 'right';
+        $near = $near || str_contains(' ' . indovinaNorm($text) . ' ', ' ' . indovinaNorm($word) . ' ') || (strlen($w) > 3 && levenshtein($x, $w) === 1);
+    }
+    return $near ? 'near' : 'no';
 }
 
 /** The word as the others see it: "_" for a hidden letter. A third of the letters at most (three) come out, at 40, 60 and 80% of the time. */

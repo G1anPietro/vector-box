@@ -156,6 +156,9 @@ test('answers: right in any language and without accents, near, wrong; what the 
         assert.ok(o.phone === t.drawer || !JSON.stringify(v).includes(near), 'a near answer stays on its phone');
         assert.ok(v.me[0].near === null);
     }
+    const other = BANK[w][0] + 'x';
+    assert.equal((await guess(x, other)).json.disegna.me[0].near, other, 'nearly right in another language');
+    assert.ok(!(await y.phone.state()).disegna.feed.some((f) => f.text === other));
     assert.equal((await guess(x, BANK[w][0].toUpperCase())).status, 200, 'the Italian word in an English room');
     const v = (await y.phone.state()).disegna;
     assert.deepEqual(v.got, [x.pid]); assert.deepEqual(v.feed.at(-1), { p: x.pid, ok: true });

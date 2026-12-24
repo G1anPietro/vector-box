@@ -18,7 +18,7 @@ function botolaDefaultSettings(): array {
 
 function botolaSanitizeSettings(array $in, array $base): array {
     $s = array_merge(botolaDefaultSettings(), array_intersect_key($base, botolaDefaultSettings()));
-    if (isset($in['level']) && isset(BOTOLA_LEVELS[$in['level']])) $s['level'] = $in['level'];
+    if (is_string($in['level'] ?? null) && isset(BOTOLA_LEVELS[$in['level']])) $s['level'] = $in['level'];
     $s['lives'] = is_numeric($in['lives'] ?? null) ? max(1, min(5, (int)$in['lives'])) : (int)$s['lives'];
     $s['scores'] = is_bool($in['scores'] ?? null) ? $in['scores'] : (is_numeric($in['scores'] ?? null) ? (bool)(int)$in['scores'] : (bool)$s['scores']);
     return $s;

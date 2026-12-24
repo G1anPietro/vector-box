@@ -61,6 +61,7 @@ test('migration V45 created botola_games, a room is created and needs two player
     const s = await a.state();
     assert.equal(s.game, 'botola');
     assert.deepEqual(s.settings, { level: 'rising', lives: 5, scores: true }, 'bad values are cleaned');
+    assert.equal((await a.post({ action: 'settings', settings: { level: ['easy'] } })).status, 200);
     assert.equal((await a.post({ action: 'start' })).status, 409, 'one player is not enough');
     assert.ok(code);
 });
