@@ -1,5 +1,5 @@
 /* Sokoban: the frame (header, buttons, score boxes, messages) is css/arcade.css; only the warehouse, the pad and the list of levels are here */
-#sk-board { --c: min(calc(min(100vw - 24px, 520px) / var(--w)), calc(54svh / var(--h)), 56px); position: relative; display: grid; grid-template-columns: repeat(var(--w), var(--c)); grid-auto-rows: var(--c); touch-action: none; user-select: none; -webkit-user-select: none; }
+#sk-board { --c: min(calc(min(100vw - 24px, 520px) / var(--w)), calc(max(200px, 100svh - 365px) / var(--h)), 56px); position: relative; display: grid; grid-template-columns: repeat(var(--w), var(--c)); grid-auto-rows: var(--c); touch-action: none; user-select: none; -webkit-user-select: none; }
 #sk-board .wall { background: var(--line); border-radius: 3px; box-shadow: inset 0 calc(var(--c) * 0.12) 0 color-mix(in srgb, var(--muted) 45%, var(--line)), inset 0 0 0 1px var(--edge); }
 #sk-board :is(.floor, .goal) { background: var(--panel); box-shadow: inset 0 0 0 0.5px var(--well); }
 #sk-board .goal::after { content: ""; display: block; width: 34%; height: 34%; margin: 33%; border-radius: 50%; border: 3px solid var(--gold); }
