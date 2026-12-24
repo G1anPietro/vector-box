@@ -152,3 +152,15 @@ test('the export holds what the person wrote; after the deletion the name is now
     }
     assert.ok(!fs.existsSync(path.join(site.root, 'data', 'hunter', 'users', String(id), 'saved.json')));
 });
+
+test('why an account cannot be deleted is said in the language of the page', async () => {
+    clear();
+    const ask = async (lang) => (await admin.post('/api/account_data.php?lang=' + lang, { action: 'delete', password: 'password123' })).json.error;
+    assert.match(await ask('it'), /amministratore non si può/);
+    assert.match(await ask('en'), /administrator account cannot/);
+    const c = await person('as_manager');
+    site.db("INSERT INTO school_classes (name, school, manager_id, status, created_at) VALUES ('5B', 'ITIS', ?, 'active', 1)", [idOf('as_manager')]);
+    const r = await c.post('/api/account_data.php?lang=it', { action: 'delete', password: 'password123' });
+    assert.equal(r.status, 409);
+    assert.match(r.json.error, /Gestisci una classe \(5B\)/);
+});

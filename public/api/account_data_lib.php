@@ -23,12 +23,14 @@ function accountEraseBlocker(PDO $db, int $userId): ?string {
     $st = $db->prepare('SELECT is_admin FROM accounts WHERE id = :i');
     $st->execute([':i' => $userId]);
     $row = $st->fetch();
-    if (!$row) return 'Account not found.';
-    if (!empty($row['is_admin'])) return 'An administrator account cannot be deleted from here.';
+    if (!$row) return tt('Account not found.', 'Account non trovato.');
+    if (!empty($row['is_admin'])) return tt('An administrator account cannot be deleted from here.', 'Un account amministratore non si può eliminare da qui.');
     $st = $db->prepare("SELECT name FROM school_classes WHERE manager_id = :i AND status IN ('active', 'pending') AND is_demo = 0 LIMIT 3");
     $st->execute([':i' => $userId]);
     $names = $st->fetchAll(PDO::FETCH_COLUMN);
-    if ($names) return 'You manage a class (' . implode(', ', $names) . '): hand it over to someone else or ask the admin to close it before deleting the account.';
+    $names = implode(', ', $names);
+    if ($names !== '') return tt("You manage a class ($names): hand it over to someone else or ask the admin to close it before deleting the account.",
+        "Gestisci una classe ($names): prima di eliminare l'account passala a qualcun altro o chiedi all'amministratore di chiuderla.");
     return null;
 }
 
