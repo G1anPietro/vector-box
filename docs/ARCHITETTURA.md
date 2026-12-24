@@ -193,6 +193,12 @@ Modello: Tris. Copia i suoi file e cambia il nome (qui `nuovo`).
 9. Se il gioco non usa il server: `js/offline.js` e il manifest `assets/giochi/manifest.json` nella pagina, così si apre senza internet
    (service worker `pages/giochi-sw.js`, uno `scope` per pagina: `/pages/` è di `appunti-sw.js`).
 
+**Rompicapi del giorno** (scaffale `daily`: Parola, Cruciverba, Nonogramma, Sudoku, Scacchi): `js/giorno.js` dà il giorno di Roma, la serie di giorni di fila
+(solo nel browser, `vb_giorno`), Condividi, il tempo con la pausa e l'elenco `<nav id="gi-nav">`; per aggiungerne uno: una riga in `GAMES` lì, `Giorno.win()` quando è risolto.
+- *Cruciverba*: griglie in `assets/cruciverba/{it,en}.json`, fatte da `node tools/build-cruciverba.js` con le parole e definizioni nostre di `tools/cruciverba/*.txt`. Rifarle cambia la griglia di ogni giorno.
+- *Nonogramma*: generato dalla data; si tiene solo un disegno che `solve()` finisce senza tentativi (quindi una sola soluzione).
+- *Scacchi*: regole in `js/scacchi-regole.js` (provate con perft), 1500 problemi in `assets/scacchi/problemi.json` scelti da `tools/build-scacchi.js` dal database di Lichess (CC0).
+
 Le pagine che non sono giochi ma servono al gruppo (`segnapunti.html`, `sorteggio.html`) stanno in `$GAMES` con il tipo `table`:
 si vedono nello scaffale in gruppo ma non entrano nel conto dei giochi.
 
