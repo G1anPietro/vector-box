@@ -104,7 +104,8 @@ document.addEventListener("DOMContentLoaded", () => {
     window.toggleTaskbarWindow = (winId) => {
         const win = document.getElementById(winId);
         if (!win) return;
-        const front = !win.classList.contains('hidden') && [...document.querySelectorAll('.draggable-window:not(.hidden)')].every((w) => (+w.style.zIndex || 0) <= (+win.style.zIndex || 0));
+// with the same z-index the last one in the page is on top; the sort keeps that order
+        const front = [...document.querySelectorAll('.draggable-window:not(.hidden)')].sort((a, b) => (+a.style.zIndex || 0) - (+b.style.zIndex || 0)).pop() === win;
         if (front && !isPhone.matches) window.closeWindow(winId); else window.openWindow(winId);
     };
 
