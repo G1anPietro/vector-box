@@ -406,14 +406,13 @@
         el('p', tl('end_seed') + ' ' + (s.seed >>> 0).toString(16).toUpperCase(), 'dg-seed', body);
         const done = () => { $('dg-mclose').hidden = false; $('dg-modal').hidden = true; modalKind = ''; };
         if (s.rec) {
-            const rec = s.rec, me = el('p', '', 'c-info', body);
-            me.setAttribute('role', 'status');
-            if (rec.ranked) {
-                if (!rec.sent) { rec.sent = sendRun({ day: s.daily, seed: s.seed, rules: RP.RULES, moves: rec.moves, quit: !!rec.quit, result: RP.result(s) }); }
-                me.textContent = tl('daily_sending');
-                rec.sent.then((r) => { me.textContent = sentText(r); });
+            const run = { day: s.daily, seed: s.seed, rules: RP.RULES, moves: s.rec.moves, quit: !!s.rec.quit };
+            if (s.rec.ranked) {
+                const me = el('p', tl('daily_sending'), 'c-info');
+                me.setAttribute('role', 'status'); body.querySelector('.dg-recap').after(me);
+                s.rec.sent = s.rec.sent || sendRun(Object.assign({ result: RP.result(s) }, run));      // once: the sheet is drawn again when the language changes
+                s.rec.sent.then((r) => { me.textContent = sentText(r); });
             }
-            const run = { seed: s.seed, day: s.daily, moves: rec.moves, quit: !!rec.quit, rules: RP.RULES };
             btn(tl('replay_mine'), () => { done(); startReplay(run); }, body, 'dg-choice');
             btn(tl('daily_show'), () => { done(); s = null; showTitle(); dailyModal(); }, body, 'dg-choice');
         }

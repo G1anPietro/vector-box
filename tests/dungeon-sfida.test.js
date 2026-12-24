@@ -105,7 +105,7 @@ test('music: the same notes every time, in the range of a phone, other notes per
         seen.add(JSON.stringify(a));
         assert.equal(notes.some((e) => e.v === 'bass'), fight);
         assert.ok(notes.some((e) => e.v === 'bell') && notes.some((e) => e.v === 'pad'));
-        for (const e of notes) { assert.ok(Number.isInteger(e.m) && e.m >= 33 && e.m <= 88, 'note ' + e.m); assert.ok(e.g > 0 && e.g <= 0.2 && e.at >= 0 && e.at < 2); }
+        for (const e of notes) { assert.ok(Number.isInteger(e.m) && e.m >= 43 && e.m <= 88, 'note ' + e.m); assert.ok(e.g > 0 && e.g <= 0.2 && e.at >= 0 && e.at < 2); }
         if (!fight) assert.ok(a.filter((h) => h.length === 0).length >= 3, 'there is silence, too');
     }
     assert.equal(seen.size, MUSIC.SECTORS * 2);
@@ -265,4 +265,70 @@ test('achievements come from checked runs only; export, retention and erasure', 
 
     php(`require "public/api/account_data_lib.php"; accountErase(getDbConnection(), ${a}, true);`);
     assert.equal(site.db('SELECT COUNT(*) AS n FROM dungeon_runs WHERE user_id = ?', [a])[0].n, 0);
+});
+
+test('the page: the attempt survives a reload, is sent and checked, can be watched; the music is off until asked and stops when hidden (needs Playwright)', async () => {
+    const { chromium } = (() => { try { return require('playwright'); } catch (e) { return {}; } })();
+    if (!chromium) return;
+    const c = new Client(site), b = await chromium.launch(), errors = [];
+    await c.register('dg_page');
+    try {
+        const ctx = await b.newContext({ viewport: { width: 360, height: 740 } });
+        await ctx.addCookies([...c.cookies].map(([name, value]) => ({ name, value, url: site.base })));
+        const p = await ctx.newPage();
+        p.on('pageerror', (e) => errors.push(e.message));
+        // an ordinary run saved by the game as it was before the challenge still opens
+        const old = G.newGame(5, 'studente', G.newMeta(), { daily: '2026-12-01' });
+        await p.goto(site.base + '/pages/dungeon.html?lang=en');
+        await p.evaluate((t) => localStorage.setItem('vb_dg_run', t), G.save(old));
+        await p.reload();
+        assert.deepEqual(await p.evaluate(() => [window.RogueUI.state().seed, !!window.RogueUI.state().rec]), [5, false]);
+        await p.evaluate(() => localStorage.removeItem('vb_dg_run'));
+        await p.reload();
+        const play = (n) => p.evaluate((max) => { const memo = { style: 'normal' }, s = window.RogueUI.state(); for (let i = 0; i < max && s.status === 'play'; i++) window.RogueUI.act(window.Rogue.bot.decide(s, memo)); }, n);
+        await p.click('#dg-daily');
+        await p.click('#dg-mbody .dg-big');
+        await p.waitForFunction(() => window.RogueUI.state());
+        await play(150);
+        await p.reload();
+        await play(150);
+        const moves = await p.evaluate(() => { document.getElementById('dg-modal').hidden = true; return window.RogueUI.state().rec.moves; });
+        assert.equal(RP.decode(G, moves).length, 300);
+
+        const music = () => p.evaluate(() => window.RogueUI.music());
+        assert.equal((await music()).audio, 'none', 'no sound before the player asks');
+        await p.click('#dg-menu');
+        await p.locator('#dg-mbody button', { hasText: 'Music' }).click();
+        assert.equal((await music()).playing, true);
+        assert.equal(await p.locator('#dg-mbody input[type=range]').isVisible(), true);
+        await p.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+        assert.equal((await music()).playing, false, 'silent when the page is hidden');
+        await p.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); });
+        assert.equal((await music()).playing, true);
+        assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('vb_dg_opt')).music), true, 'remembered');
+
+        // the network fails at the end: the run is kept and sent by the next visit
+        await p.route('**/api/dungeon.php', (r) => r.abort());
+        p.on('dialog', (d) => d.accept());
+        await p.locator('#dg-mbody button', { hasText: 'Quit' }).click();
+        await p.locator('#dg-mbody [role=status]', { hasText: 'could not be sent' }).waitFor();
+        await p.unroute('**/api/dungeon.php');
+        await p.reload();
+        await p.click('#dg-daily');
+        await p.locator('#dg-mbody [role=status]', { hasText: 'on the leaderboard' }).waitFor();
+        assert.equal(await p.evaluate(() => localStorage.getItem('vb_dg_send')), null);
+        assert.equal(site.db('SELECT status FROM dungeon_runs WHERE user_id = ?', [uid('dg_page')])[0].status, 'ok');
+        assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('.dg-sheet').scrollWidth <= document.querySelector('.dg-sheet').clientWidth), 'nothing wider than the phone');
+
+        await p.locator('#dg-mbody button', { hasText: 'Watch my run' }).click();
+        await p.click('#dg-spec-pause');
+        const at = await p.evaluate(() => window.RogueUI.watch().count);
+        await p.click('#dg-spec-step');
+        assert.equal(await p.evaluate(() => window.RogueUI.watch().count), at + 1);
+        await p.click('[data-speed=max]');
+        await p.click('#dg-spec-pause');
+        await p.locator('#dg-mtitle', { hasText: 'End of the replay' }).waitFor();
+        assert.equal(await p.evaluate(() => localStorage.getItem('vb_rogue_watch')), null, 'a replay is not saved as a run of the bot');
+        assert.deepEqual(errors, []);
+    } finally { await b.close(); }
 });

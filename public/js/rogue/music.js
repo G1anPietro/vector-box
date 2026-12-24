@@ -18,7 +18,7 @@
 
     function phrase(sector, fight, n) {
         const [key, mode, chords] = sectorOf(sector), r = RNG.make(RNG.mix(sector * 977 + 13, n)), out = [];
-        const note = (deg, oct) => { let m = key + mode[((deg % 7) + 7) % 7] + 12 * (Math.floor(deg / 7) + oct); while (m < 33) m += 12; return m; };   // nothing under 55 Hz: phones cannot play it
+        const note = (deg, oct) => { let m = key + mode[((deg % 7) + 7) % 7] + 12 * (Math.floor(deg / 7) + oct); while (m < 43) m += 12; return m; };   // nothing under 98 Hz: a phone cannot play it, headphones make it a hum
         const degree = chords[(n >> 2) % 4], chord = degree > 3 ? degree - 7 : degree, first = n % 4 === 0;      // a chord lasts two bars
         if (first) [0, 4, 9].forEach((d, i) => out.push({ v: 'pad', at: 0, len: 8, m: note(chord + d, -1), g: [0.16, 0.1, 0.075][i] }));
         // bells: notes of the chord, seldom a neighbour; often silence
