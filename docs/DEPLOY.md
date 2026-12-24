@@ -242,6 +242,12 @@ echo '* * * * * www-data php /var/www/vector-box/bin/mail-worker.php >/dev/null 
 file in `data/`). Periods: `RETENTION_*_DAYS` in `.env` (defaults in `.env.example`; the privacy page prints the same
 numbers). By hand, as the PHP user: `sudo -u www-data php /var/www/vector-box/public/api/retention.php`.
 
+## 4g. Dungeon, Daily challenge (nothing to install when Node is in /usr/bin)
+
+PHP starts `lib/dungeon-verify.js` with Node to play the runs again, as the web user. Check once:
+`sudo -u www-data /usr/bin/node --version`. If Node is somewhere else, set `NODE_BIN` in `.env`. While it cannot run, the
+runs stay "to be checked" and nothing else breaks; the reason is in `data/system_errors.log` (source `DUNGEON`).
+
 ## 5. After deploying
 
 ```bash

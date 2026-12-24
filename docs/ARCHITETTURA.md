@@ -45,7 +45,7 @@ data/                   (non in git, FUORI da public/) database SQLite, sessioni
 | Chat | `get_feed.php`, `uplink_send.php`, `uplink_stream.php`, `rooms.php`, `delete_message.php`, `chat_typing.php`, `dm.php`, `guestbook.php`, `report.php`, `command.php` | stanze nascoste: vedi sezione 3 |
 | Biblioteca | `books.php` (+ `books_lib.php`), `bookmarks.php`, `highlights.php`, `progress.php`, `reading_stats.php`, `book_tags.php`, `book_convert.php`, `cover_lib.php`, `epub_meta.php`, `moderate_book_access.php` | |
 | Giochi con server | `poker.php` (+ `poker_stats.php`, `poker_leaderboard.php`), `spia.php` + `spia_lib.php` e un `<gioco>_lib.php` per ogni gioco da festa (`lupus_lib.php`, `botola_lib.php`, `codenames_lib.php`, `catena_lib.php` per Wikisprint con gli amici, ...), `botola_solo.php`, `bandiere_solo.php`, `inventato_solo.php` | tutti i giochi da festa usano le stanze di `spia.php`; i `_solo` servono le modalità senza stanza |
-| Giochi da soli e record | `records.php` (+ `records_lib.php`), `game_scores.php` (+ `game_scores_lib.php`), `parola.php`, `subnet.php` (+ `subnet_lib.php`), `vuln.php` | record sull'account, classifiche Top 10, serie della Parola del giorno |
+| Giochi da soli e record | `records.php` (+ `records_lib.php`), `game_scores.php` (+ `game_scores_lib.php`), `parola.php`, `subnet.php` (+ `subnet_lib.php`), `vuln.php`, `dungeon.php` (+ `dungeon_lib.php`) | record sull'account, classifiche Top 10, serie della Parola del giorno |
 | Strumenti e pagine pubbliche | `domain_check.php` (+ `domain_check_lib.php`), `segreto.php`, `viaggio.php`, `cofano.php`, `dialetti.php` (+ `dialetti_lib.php`), `tempmail.php` (+ `tempmail_lib.php`), `news.php` (+ `news_lib.php`, `news_ideas.php`) | |
 | Appunti di classe | `classi.php`, `appunti.php`, `calendario.php`, `bacheca.php`, `classifica.php`, `notifiche.php`, `condividi.php` | librerie: `classi_lib.php`, `appunti_lib.php`, `classifica_lib.php`, `notifiche_lib.php` |
 | AI degli Appunti | `appunti_ai.php`, `classi_ai.php`, `gemini.php`, `appunti_zip.php`, `appunti_pptx.php`, `pdf_lib.php`, `appunti_demo.php` | l'AI gira dal lavoratore `bin/appunti-ai.php` |
@@ -111,7 +111,8 @@ Non passa da PHP: nessuna sessione, nessuno script scritto dentro la pagina (la 
 scritto a mano. I giochi da festa parlano con `api/spia.php` e registrano la visita
 con `js/visit.js`; i giochi da soli girano nel browser e tengono i record nel `localStorage`; con un account li
 sincronizzano anche con `api/records.php` (`js/records.js`), e Tetris, 2048, Snake, Campo minato e Subnetting rush
-mandano il punteggio alle classifiche di `api/game_scores.php` (`js/arcade-scores.js`).
+mandano il punteggio alle classifiche di `api/game_scores.php` (`js/arcade-scores.js`). La Sfida del giorno del Dungeon manda
+le mosse, non il punteggio: `api/dungeon_lib.php` le rigioca con Node (`lib/dungeon-verify.js`, avviato da PHP; vedi `docs/ROGUELIKE.md`).
 
 ---
 

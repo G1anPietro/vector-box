@@ -839,7 +839,8 @@
         if ((r.ok || [400, 409, 413, 422].includes(r.status)) && store.get(SEND_KEY) === text) store.del(SEND_KEY);
         return r;
     }
-    const meText = (me) => tl('daily_' + me.status, { rank: me.rank });
+    const STATUS_TEXT = { playing: 'daily_playing', pending: 'daily_pending', ok: 'daily_ok', bad: 'daily_bad', old: 'daily_old' };
+    const meText = (me) => tl(STATUS_TEXT[me.status], { rank: me.rank });
     const sentText = (r) => (r.ok ? meText(r.d.me) : tl([400, 409, 413, 422].includes(r.status) ? 'daily_refused' : 'daily_kept'));
     async function dailyModal(day) {
         const body = openModal(tl('daily'), 'daily', () => dailyModal(day));
