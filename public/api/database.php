@@ -704,7 +704,8 @@ function migrateV94(PDO $db): void {
     ) WITHOUT ROWID");
 }
 
-/** v90: roulette (play chips of an account and its spins; the UNIQUE play id is what stops a spin sent twice from paying twice). */
+/** v90: roulette (play chips of an account and its spins; the UNIQUE play id is what stops a spin sent twice from paying twice);
+ *  the measures of the public status page (api/stato_lib.php), one row per day and part. */
 function migrateV90(PDO $db): void {
     $db->exec("CREATE TABLE IF NOT EXISTS roulette_accounts (
         user_id INTEGER PRIMARY KEY,
@@ -724,6 +725,14 @@ function migrateV90(PDO $db): void {
         UNIQUE (user_id, play_id)
     )");
     $db->exec('CREATE INDEX IF NOT EXISTS idx_roulette_spins_user ON roulette_spins(user_id)');   // the last numbers, by id
+    $db->exec("CREATE TABLE IF NOT EXISTS status_days (
+        day TEXT NOT NULL,
+        part TEXT NOT NULL,                         -- site | chat | games | notes | mail
+        ok INTEGER NOT NULL DEFAULT 0,              -- measures of that day that found it working, and not
+        bad INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (day, part)
+    ) WITHOUT ROWID");
+    $db->exec("INSERT OR IGNORE INTO app_settings (key, value) VALUES ('status_measured', '0')");   // when the last measure was made
 }
 
 /**

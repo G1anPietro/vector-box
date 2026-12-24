@@ -378,6 +378,28 @@ function notifyChatHub(array $event): void {
     @file_get_contents($url, false, $ctx);
 }
 
+/**
+ * What $make() returned less than $ttl seconds ago (kept in $file; its 'generated_at' says when), or a new one. One request at a time runs
+ * $make(), which may take seconds when a service is down: the others get the last result, or wait if there is none yet.
+ */
+function cachedJson(string $file, int $ttl, callable $make): array {
+    $read = fn() => json_decode((string)@file_get_contents($file), true);
+    $old = fn($d) => !is_array($d) || ($d['generated_at'] ?? 0) < time() - $ttl;
+    $data = $read();
+    if ($old($data) && ($lock = @fopen($file . '.lock', 'c')) && !flock($lock, LOCK_EX | LOCK_NB)) {
+        if (is_array($data)) return $data;
+        flock($lock, LOCK_EX);
+        $data = $read();
+    }
+    if ($old($data)) {
+        $data = $make();
+        // Atomic replace so concurrent readers never see a half-written file
+        $tmp = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        if (@file_put_contents($tmp, json_encode($data)) !== false) @rename($tmp, $file);
+    }
+    return $data;
+}
+
 /** Look up whether a room is hidden (admin-only to read). Unknown rooms are public. */
 function isRoomHidden(PDO $db, string $roomId): bool {
     $stmt = $db->prepare("SELECT is_hidden FROM rooms WHERE id = :id");

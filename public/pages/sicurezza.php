@@ -248,6 +248,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
     <footer class="foot">
         <a href="giochi.php"><?= $it ? 'Giochi' : 'Games' ?></a>
         <a href="privacy.php">Privacy</a>
+        <a href="stato.php"><?= $it ? 'Stato del sito' : 'Site status' ?></a>
         <a href="progetto.php"><?= $it ? 'Il progetto' : 'About the project' ?></a>
         <a href="../index.php"><?= $it ? 'Torna al sito' : 'Back to the site' ?></a>
     </footer>

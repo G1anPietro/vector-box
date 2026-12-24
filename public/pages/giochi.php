@@ -186,6 +186,7 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
         <a href="privacy.php">Privacy</a>
         <?= termsLink('', $lang) ?>
         <a href="sicurezza.php"><?= $lang === 'it' ? 'Sicurezza' : 'Security' ?></a>
+        <a href="stato.php"><?= $lang === 'it' ? 'Stato del sito' : 'Site status' ?></a>
         <?= adsCookieLink($lang) ?>
         <a href="https://github.com/G1anPietro/vector-box" rel="noopener"><?= $lang === 'it' ? 'Codice sorgente' : 'Source code' ?></a>
         <a href="../index.php"><?= $lang === 'it' ? 'Torna al sito' : 'Back to the site' ?></a>
