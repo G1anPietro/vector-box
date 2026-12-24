@@ -93,8 +93,9 @@ function scommessaEnd(array &$g, string $reason): void {
     }
     usort($rows, fn($a, $b) => $b['chips'] <=> $a['chips']);
     $top = $rows ? $rows[0]['chips'] : 0;
+    $played = array_filter($g['stats'], fn($s) => array_sum($s) > 0);   // every round skipped: nobody wins
     $g['result'] = ['reason' => $reason, 'rounds' => $g['ri'], 'rows' => $rows, 'titles' => scommessaTitles($g),
-                    'winners' => array_values(array_map(fn($r) => $r['p'], array_filter($rows, fn($r) => $r['chips'] === $top)))];
+                    'winners' => array_values(array_map(fn($r) => $r['p'], array_filter($rows, fn($r) => $played && $r['chips'] === $top)))];
     scommessaEvent($g, ['t' => 'end']);
 }
 

@@ -169,12 +169,14 @@ test('winners: every room game says who won (teams, roles, standings)', () => {
         }
         $db->exec('ROLLBACK');
         $out['list'] = roomWinners('new', ['result' => ['winners' => [3, 4]]]);
+        $out['bingo'] = roomWinners('bingo', ['result' => ['winners' => [5, 3, 4]]]);
         $out['one'] = roomWinners('new', ['result' => ['winner' => 7, 'rows' => [['p' => 1, 'pts' => 5]]]]);
         $out['draw'] = roomWinners('new', ['result' => ['winner' => null, 'rows' => [['p' => 1, 'pts' => 5]]]]);
         $out['rows'] = roomWinners('new', ['result' => ['rows' => [['p' => 1, 'pts' => 5], ['p' => 2, 'pts' => 5], ['p' => 3, 'pts' => 1]]]]);
         $out['none'] = roomWinners('new', ['result' => ['rows' => [['p' => 1, 'pts' => 0]]]]);
         echo json_encode($out);`);
-    const { list, one, draw, rows, none, ...games } = r;
+    const { list, bingo, one, draw, rows, none, ...games } = r;
+    assert.deepEqual(bingo, [5], 'up to the podium: only the first place is a win');
     assert.deepEqual([list, one, draw, rows, none], [[3, 4], [7], [], [1, 2], []]);
     const started = Object.entries(games).filter(([, g]) => g.start === true);   // Bingo wants its phrases first; a game for two may refuse six players
     assert.ok(started.length >= 22, 'only ' + started.length + ' games started');

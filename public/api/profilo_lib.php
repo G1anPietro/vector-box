@@ -78,6 +78,7 @@ function roomWinners(string $game, array $g): array {
     $w = $res['winner'] ?? null;
     $in = fn(array $map, array $values) => array_map('intval', array_keys(array_filter($map, fn($v) => in_array($v, $values, true))));   // player id => team or role
     switch ($game) {
+        case 'bingo': return array_slice($res['winners'] ?? [], 0, 1);   // the others of the podium are placed, they did not win
         case 'codenames': case 'mimo': return $w === null ? [] : $in($g['team'], [$w]);
         case 'navale': return $w === null ? [] : $g['teams'][$w];
         case 'proibita': return $w === null ? [] : $g['teams'][$w];
@@ -97,6 +98,7 @@ function roomPlayers(array $g): array {
 /** A match of a room game has just ended (called inside the room's transaction, exactly once per match). */
 function partyFinished(PDO $db, array $room, array $g): void {
     if (in_array($g['result']['reason'] ?? '', ROOM_UNFINISHED, true)) return;
+    if (isset($g['moved']) && count($g['moved']) < 2) return;   // Table for two: somebody resigned before both had moved
     roomCount($db, (int)$room['id'], (string)$room['game'], roomPlayers($g), roomWinners((string)$room['game'], $g));
 }
 

@@ -255,3 +255,29 @@ test('the pages are served with their files, no inline scripts, texts go in with
     for (const p of ['tris', 'forza4', 'memory', 'dama']) assert.ok(read(`pages/${p}.html`).includes(`href="tavolo.html?gioco=${p}"`), p);
     assert.ok(read('pages/dama.html').includes('js/offline.js') && read('pages/dama.html').includes('assets/giochi/manifest.json'));
 });
+
+test('a match that ends before both have moved is not counted on the profile; a resignation in a real match is', async () => {
+    const r = await room('tris', 1, false), c = new Client(site);
+    await c.register('tv_ada');
+    const ada = new Phone(c);
+    await ada.post({ action: 'join', code: r.code }); await ada.post({ action: 'player_add', name: 'Ada' });
+    r.phones.push(ada); r.ids.push((await r.a.state()).players[1].id);
+    const count = () => site.db("SELECT played, won FROM room_months WHERE user_id = (SELECT id FROM accounts WHERE username = 'tv_ada')");
+    const guestResigns = () => r.a.post({ action: 'resign', player_id: r.ids[0] });
+    for (const moves of [[], [4]]) {
+        await r.start(); if (moves.length) await r.line(...moves);
+        assert.equal((await guestResigns()).status, 200);
+        assert.equal((await r.view()).result.reason, 'resign', 'on the table it is a win as always');
+        assert.deepEqual(count(), []);
+    }
+    for (const kind of ['tris', 'memory', 'dama']) {
+        site.db('DELETE FROM room_months');
+        await r.a.post({ action: 'settings', settings: { kind } });
+        await r.start();
+        if (kind === 'memory') { const g = r.game(), other = g.cards.findIndex((x) => x !== g.cards[0]); await r.move(0, 0); await r.move(0, other); assert.equal((await r.move(1, 0)).status, 200); }
+        else if (kind === 'dama') await r.line([41, 32], [16, 25]);
+        else await r.line(4, 0);
+        await guestResigns();
+        assert.deepEqual(count(), [{ played: 1, won: 1 }], kind);
+    }
+});

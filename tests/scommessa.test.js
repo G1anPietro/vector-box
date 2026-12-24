@@ -364,3 +364,11 @@ test('the page is served with its files, says it is pretend chips, respects redu
     const map = await (await fetch(`${site.base}/sitemap.php`)).text();
     assert.ok(games.includes('scommessa.html') && map.includes('pages/scommessa.html'));
 });
+
+test('every round skipped: nobody played, nobody won', async () => {
+    const r = await room({ rounds: 6 }, 3);
+    await r.a.post({ action: 'start' });
+    for (let i = 0; i < 6; i++) assert.equal((await r.a.post({ action: 'skip' })).status, 200);
+    const e = await view(r);
+    assert.deepEqual([e.status, e.result.reason, e.result.winners], ['ended', 'finished', []]);
+});

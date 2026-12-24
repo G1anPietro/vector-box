@@ -38,7 +38,7 @@ function tavoloEnd(array &$g, string $reason, ?int $winner = null): void {
 
 /** A new match: $seats are the two players in the order they move (player ids of a room, account ids in partite_lib.php). */
 function tavoloNew(string $kind, array $seats, int $match): array {
-    $g = ['match' => $match, 'status' => 'play', 'phase' => 'play', 'kind' => $kind, 'order' => $seats, 'seats' => $seats, 'turn' => 0, 'last' => null, 'line' => [], 'result' => null];
+    $g = ['match' => $match, 'status' => 'play', 'phase' => 'play', 'kind' => $kind, 'order' => $seats, 'seats' => $seats, 'turn' => 0, 'moved' => [], 'last' => null, 'line' => [], 'result' => null];
     if ($kind === 'dama') $g['dama'] = damaNewGame();
     elseif ($kind === 'memory') {
         $cards = [...array_keys(TAVOLO_CARDS), ...array_keys(TAVOLO_CARDS)];
@@ -162,6 +162,7 @@ function tavoloHandle(PDO $db, array $room, array $device, bool $isHost, array $
             }
             if ($seat !== $g['turn']) return 'not_your_turn';
             if (!tavoloMove($g, $in['move'] ?? null)) return 'bad_move';
+            $g['moved'][$seat] = 1;   // read by partyFinished (profilo_lib.php)
             break;
         default:
             return null;
