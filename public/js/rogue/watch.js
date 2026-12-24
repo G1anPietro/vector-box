@@ -1,7 +1,7 @@
 // js/rogue/watch.js — the loop behind "Watch the bot play": a separate game state played by Rogue.bot, with speed, pause, step, no-progress detection,
 // an action cap and save/restore. No DOM, no storage, no clock of its own: the page (dungeon.js) calls tick() from requestAnimationFrame and stores serialise().
 // It never touches a profile: the state is built from a throw-away profile with everything unlocked (the bot may use any class).
-//   const w = Rogue.watch.create(Rogue.game, Rogue.bot, { seed, cls: 'studente', style: 'normal' });   // or { saved: textFromSerialise }
+//   const w = Rogue.watch.create(Rogue.game, Rogue.bot, { seed, cls: 'studente', style: 'normal' });   // or { saved: textFromSerialise } or { state: a new run }
 //   w.tick(dtMs)     // from rAF: runs the actions that are due at the current speed (max speed: as many as fit in ~12 ms)
 //   w.step()         // one action; w.run(budgetMs) many; w.status = 'play' | 'dead' | 'won' | 'stalled' | 'cap'
 (function (root, factory) {
@@ -24,6 +24,8 @@
             const o = restore(G, opts.saved);
             if (!o) return null;
             Object.assign(w, { s: o.s, memo: o.memo, count: o.count, whys: o.whys, same: o.same, sig: o.sig, status: o.status, speed: o.speed in SPEEDS ? o.speed : w.speed });
+        } else if (opts.state) {                             // a recorded run (js/rogue/replay.js): `bot` gives back its moves
+            w.s = opts.state; w.memo = {};
         } else {
             const meta = G.newMeta(); Object.assign(meta, { ng: 9, best: 99, bosses: 99, wins: 99, runs: 99 });   // every class open, nothing bought; thrown away
             w.s = G.newGame(opts.seed >>> 0, opts.cls || 'studente', meta, {});

@@ -1,7 +1,7 @@
 # Il Dungeon del Server (roguelike)
 
 Pagina `public/pages/dungeon.html`, interfaccia `public/js/dungeon.js`, regole in `public/js/rogue/` (senza DOM, testabili da Node).
-Test: `tests/dungeon.test.js` e `tests/dungeon-touch.test.js`. Nessuna rete: tutto sta nel browser (localStorage: `vb_dg_run` partita, `vb_dg_meta` profilo, `vb_dg_opt` opzioni).
+Test: `tests/dungeon.test.js` e `tests/dungeon-touch.test.js`. Il gioco normale non usa la rete: tutto sta nel browser (localStorage: `vb_dg_run` partita, `vb_dg_meta` profilo, `vb_dg_opt` opzioni). Solo la Sfida del giorno parla con il server.
 
 ## Come è fatto
 - `rng.js` numeri casuali con seme (tutta la partita è un oggetto JSON: stesso seme, stessa partita).
@@ -73,7 +73,7 @@ Motore: `public/js/rogue/sprites-art.js` (`Rogue.art`). I disegni stanno in `spr
 
 ## Com'è fatta una partita
 10 settori da 5 piani (50 piani), un boss ogni 5 piani (le scale restano bloccate). Dopo ogni boss c'è la Sala Server: negozio, panchina (riposo e riciclo) e scale per il settore dopo. Si salva dopo ogni turno e si riprende esattamente da lì.
-Fuori dalla partita: Archivio (albero dei potenziamenti comprati con i crediti, medaglie, bestiario, storia), livelli di accesso (si sblocca il successivo vincendo; mostri +30% vita e più forti), sfida del giorno (seme dalla data).
+Fuori dalla partita: Archivio (albero dei potenziamenti comprati con i crediti, medaglie, bestiario, storia), livelli di accesso (si sblocca il successivo vincendo; mostri +30% vita e più forti), sfida del giorno (vedi sotto).
 
 ## Contenuti (numeri)
 91 tipi di nemico normali (9-10 per settore, comportamenti diversi nello stesso settore: lo controlla `tests/dungeon-content.test.js`), 12 boss (uno per settore; i settori 5 e 10 ne hanno due), 10 mini-boss (uno per settore, al piano 3 del settore), 238 oggetti (59 armi di cui 22 uniche, 33 protezioni, 12 da lancio, 16 cibi, 27 lattine, 32 script, 22 chiavette, 37 plugin), 8 classi con 4 abilità proprie ciascuna (+ le comuni).
@@ -128,6 +128,18 @@ Nella schermata del titolo, accanto a "Sfida del giorno" e "Archivio", il botton
 - **Perche'?** Il bottone "Perche'?" apre il pannello "Cosa sta pensando?": le ultime decisioni, la piu' recente in alto, con il turno, il tipo di azione tra parentesi quadre (`move`, `use`, `sleep`...) e una frase nella lingua corrente. Le frasi vengono da `memo.why = { key, params }` che `bot.js` scrive a ogni decisione (solo scrive, non lo legge mai: le decisioni non cambiano; un test confronta l'hash delle prime 300 azioni del seme 7 con quello registrato PRIMA della modifica). Le chiavi `bot_*` sono in `js/rogue/text-bot.js` (EN e IT); `explain(why, lang, names)` sceglie la variante (`bot_flee_stairs`, `bot_wait_enemy`...) e mette i nomi. Per aggiungere un motivo: impostare `memo.why` in `bot.js` e il testo nei due codici lingua (il test controlla che ogni chiave usata esista). Non esiste un motivo "evita il pericolo": l'evitamento dei pericoli sta dentro `G.travelNext`, non e' una decisione del bot.
 - **Fine.** Morte o vittoria mostrano il riepilogo normale ("Il bot e' morto al piano N" / "Il bot ha vinto!", causa e seme) con "Guarda di nuovo (stesso seme)", "Nuovo seme", "Torna al menu".
 - **Robustezza.** Dopo ~200 stati uguali di fila (posizione, vita, borsa... senza contare turni e fame) la partita si ferma con un messaggio; tetto di 60000 azioni; pausa automatica quando la scheda e' nascosta; nessun ciclo occupato; con `prefers-reduced-motion` niente scossa; il suono resta spento.
+
+## Sfida del giorno, replay e musica
+Test: `tests/dungeon-sfida.test.js`.
+- **Il giorno.** Fuso Europe/Rome. Il seme lo estrae il server (`random_int`) alla prima partita della giornata e lo dà solo a chi comincia (`POST start`): prima nessuno lo conosce. Il personaggio viene dal seme e il profilo è vuoto (`start()` in `replay.js`): i potenziamenti dell'Archivio non contano. Il primo tentativo di ogni account è quello della classifica, gli altri sono allenamento. Una partita iniziata prima di mezzanotte si può mandare fino alla sera dopo.
+- **Senza account o senza rete** (anche nell'app): la partita di allenamento di prima, con il seme preso dalla data e il proprio profilo.
+- **Le mosse.** `js/rogue/replay.js`: una partita è `{ seme, mosse, abbandono }`, le mosse sono una stringa (un carattere per passo). `dungeon.js` scrive ogni azione in `s.rec.moves` prima di `G.act`, dentro la partita salvata. **Ogni azione del giocatore deve passare da `act()` di `dungeon.js`**, altrimenti il replay diverge.
+- **Il controllo.** `api/dungeon_lib.php` avvia `lib/dungeon-verify.js` con Node (`timeout` 20 s, 128 MB, uno alla volta con `data/dungeon.lock`, mosse passate su stdin), rigioca la partita e confronta il risultato dichiarato. Stati: `playing`, `pending` (da verificare, non in classifica), `ok`, `bad`, `old`. Se Node manca o non parte, la partita resta `pending` e la riprova la prima visita alla classifica dopo un minuto.
+- **`RULES` in `replay.js`** è la versione delle regole, salvata con ogni partita. Se un cambio a regole, dati o mappe fa finire diversamente le stesse mosse, alzala di uno: le partite vecchie restano in classifica ma non si possono più rivedere. Il test con l'impronta dei file lo ricorda.
+- **Il motore deve restare deterministico:** niente `Math.random`, `Date`, funzioni matematiche approssimate (l'unico `Math.pow` è arrotondato, e il test prova che non dipende dalle ultime cifre).
+- **Replay.** Usa lo schermo del bot (`watch.js` con `{ state }`): velocità, pausa, passo. Quelli degli altri si aprono solo dopo il proprio tentativo (lo decide il server).
+- **Limiti.** Il controllo prova che le mosse danno quel risultato, non chi le ha pensate: chi modifica la pagina può farsi aiutare da un programma o provare più volte prima di mandare.
+- **Musica.** `js/rogue/music.js`, WebAudio, nessun file: accordi lenti e campanelle con eco, un basso solo con nemici svegli. Ogni settore ha tonalità, modo e accordi suoi (`SECTORS`). Spenta finché non la si accende dal Menu, con il volume; tace nel titolo, sotto gli appunti finti e a pagina nascosta.
 
 ## Stato e idee future
 Fatto: motore, 10 settori con 74 tipi di nemico e 10 boss, 54 oggetti, 8 classi, hub, negozi, potenziamenti, 33 medaglie, bestiario, accesso, sfida del giorno.

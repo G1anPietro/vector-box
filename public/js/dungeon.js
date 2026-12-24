@@ -4,7 +4,7 @@
 // rules (log, cause, info card). All three use the language of the moment (VBLang); the `vb-lang` event redraws everything.
 (function () {
     'use strict';
-    const R = self.Rogue, G = R.game, WATCH = R.watch, BOT = R.bot, TXB = R.textBot, SP = R.sprites, TL = R.tiles, MAP = R.map, W = MAP.W, H = MAP.H, T = MAP.T, TX = R.text;
+    const R = self.Rogue, G = R.game, WATCH = R.watch, BOT = R.bot, TXB = R.textBot, RP = R.replay, SP = R.sprites, TL = R.tiles, MAP = R.map, W = MAP.W, H = MAP.H, T = MAP.T, TX = R.text;
     const lang = () => (self.VBLang && self.VBLang.lang) || 'en';
     const tl = (key, vars) => TX.t(key, vars, lang());
     const tr = (v) => TX.tx(v, lang());
@@ -15,7 +15,7 @@
         self.VBI18N.add('en', en); self.VBI18N.add('it', it);
     }
     for (const k in TL.SPR) if (!SP[k]) SP[k] = TL.SPR[k];            // the hazard pictures join the sprite table
-    const RUN_KEY = 'vb_dg_run', WATCH_KEY = 'vb_rogue_watch', META_KEY = 'vb_dg_meta', OPT_KEY = 'vb_dg_opt';
+    const RUN_KEY = 'vb_dg_run', WATCH_KEY = 'vb_rogue_watch', SEND_KEY = 'vb_dg_send', META_KEY = 'vb_dg_meta', OPT_KEY = 'vb_dg_opt';
     const $ = (id) => document.getElementById(id);
     const reduce = !!(self.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -27,7 +27,7 @@
     };
     function readJson(k, fallback) { try { const v = JSON.parse(store.get(k)); return v && typeof v === 'object' ? v : fallback; } catch (e) { return fallback; } }
     let meta = G.fixMeta(readJson(META_KEY, {}));
-    const opt = Object.assign({ sound: false, scan: false, controls: 'touch', zoom: 1, slots: [null, null, null, null] }, readJson(OPT_KEY, {}));
+    const opt = Object.assign({ sound: false, music: false, musicVol: 40, scan: false, controls: 'touch', zoom: 1, slots: [null, null, null, null] }, readJson(OPT_KEY, {}));
     if (!Array.isArray(opt.slots) || opt.slots.length !== 4) opt.slots = [null, null, null, null];
     if (opt.controls !== 'dpad') opt.controls = 'touch';
     const saveMeta = () => store.set(META_KEY, JSON.stringify(meta));
@@ -57,6 +57,20 @@
     const SOUND = { hit: [220, 60], kill: [440, 90], hurt: [110, 120, 'sawtooth'], pick: [660, 50], level: [880, 160], stairs: [330, 120], elite: [990, 140] };
     /** A few blips in a row (death: down, victory: up). */
     function tune(notes) { notes.forEach((f, i) => setTimeout(() => blip(f, 130, 'triangle'), i * 140)); }
+
+    // ── music: follows the sector and the fights; silent on the title, under the fake notes and when the page is hidden ──
+    const music = R.music.create(self.AudioContext || self.webkitAudioContext);
+    let touched = false;                                             // a browser lets a page play only after a touch or a key
+    function musicSync() {
+        music.set({
+            on: !!(opt.music && touched && s && !document.hidden && $('dg-cover').hidden), vol: clamp(Number(opt.musicVol) || 0, 0, 100) / 100,
+            sector: s ? R.mobs.SECTORS.indexOf(G.sectorOf(s.depth)) : 0, fight: !!s && s.status === 'play' && G.threats(s).some((m) => !m.asleep),
+        });
+    }
+    for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if (!touched) { touched = true; musicSync(); } }, true);
+    new MutationObserver(musicSync).observe($('dg-cover'), { attributes: true, attributeFilter: ['hidden'] });
+    document.addEventListener('visibilitychange', musicSync);
+    addEventListener('pagehide', () => music.set({ on: false }));
 
     // ── sprites: 8x8 text pictures painted once per colour ──
     const sprCache = {};
@@ -196,7 +210,7 @@
         lg.textContent = '';
         for (const l of s.log.slice(-3)) { const d = document.createElement('div'); d.textContent = G.logText(l, lang()); if (l.c) d.className = 'c-' + l.c; lg.appendChild(d); }
     }
-    function render() { draw(); hud(); slots(); if (spec) specUi(); }
+    function render() { draw(); hud(); slots(); if (spec) specUi(); musicSync(); }
     R.art.animate(() => { if (s) draw(); }); // idle animation: two frames, 2 fps
 
     // ── the four quickslots: each holds an item kind; tap uses it (or aims it), long press chooses what lives there ──
@@ -391,6 +405,17 @@
         for (const id of s.medals || []) el('p', tl('end_medal', { medal: tr(G.MEDALS.find((d) => d.id === id).name) }), 'c-good', body);
         el('p', tl('end_seed') + ' ' + (s.seed >>> 0).toString(16).toUpperCase(), 'dg-seed', body);
         const done = () => { $('dg-mclose').hidden = false; $('dg-modal').hidden = true; modalKind = ''; };
+        if (s.rec) {
+            const run = { day: s.daily, seed: s.seed, rules: RP.RULES, moves: s.rec.moves, quit: !!s.rec.quit };
+            if (s.rec.ranked) {
+                const me = el('p', tl('daily_sending'), 'c-info');
+                me.setAttribute('role', 'status'); body.querySelector('.dg-recap').after(me);
+                s.rec.sent = s.rec.sent || sendRun(Object.assign({ result: RP.result(s) }, run));      // once: the sheet is drawn again when the language changes
+                s.rec.sent.then((r) => { me.textContent = sentText(r); });
+            }
+            btn(tl('replay_mine'), () => { done(); startReplay(run); }, body, 'dg-choice');
+            btn(tl('daily_show'), () => { done(); s = null; showTitle(); dailyModal(); }, body, 'dg-choice');
+        }
         btn(tl('end_next'), () => { done(); selected = R.classes.CLASSES.find((c) => c.id === s.cls) || selected; startRun((Math.random() * 4294967296) >>> 0); }, body, 'dg-big');
         btn(tl('end_back'), () => { done(); s = null; showTitle(); }, body, 'dg-choice');
     }
@@ -445,6 +470,10 @@
         btn(tl('help'), helpModal, body, 'dg-choice');
         const onoff = (v) => tl(v ? 'on' : 'off');
         const snd = btn(tl('menu_sound', { v: onoff(opt.sound) }), () => { opt.sound = !opt.sound; saveOpt(); snd.textContent = tl('menu_sound', { v: onoff(opt.sound) }); blip(660, 80); }, body, 'dg-choice');
+        const mus = btn(tl('menu_music', { v: onoff(opt.music) }), () => { opt.music = !opt.music; saveOpt(); mus.textContent = tl('menu_music', { v: onoff(opt.music) }); vol.hidden = !opt.music; musicSync(); }, body, 'dg-choice');
+        const vol = el('label', tl('menu_music_vol'), 'dg-vol', body), range = el('input', undefined, '', vol);
+        range.type = 'range'; range.min = 5; range.max = 100; range.step = 5; range.value = opt.musicVol; vol.hidden = !opt.music;
+        range.addEventListener('input', () => { opt.musicVol = Number(range.value); saveOpt(); musicSync(); });
         const sc = btn(tl('menu_crt', { v: onoff(opt.scan) }), () => { opt.scan = !opt.scan; saveOpt(); applyOpt(); sc.textContent = tl('menu_crt', { v: onoff(opt.scan) }); }, body, 'dg-choice');
         const ct = btn('', () => { opt.controls = touchMode() ? 'dpad' : 'touch'; saveOpt(); ct.textContent = ctl(); endAim(); applyOpt(); if (s) render(); }, body, 'dg-choice');
         const ctl = () => tl(touchMode() ? 'menu_controls_touch' : 'menu_controls_dpad');
@@ -452,8 +481,9 @@
         if (s) btn(tl('menu_log'), logModal, body, 'dg-choice');
         if (spec) btn(tl('watch_stop'), () => { closeModal(); stopWatch(); }, body, 'dg-choice');
         if (s && !spec) btn(tl('menu_quit'), () => {
-            if (!confirm(tl('menu_quit_ask'))) return;
-            s.status = 'dead'; s.cause = { k: 'cause_quit' }; closeModal(); endModal();
+            if (!confirm(tl(s.rec && s.rec.ranked ? 'daily_quit_ask' : 'menu_quit_ask'))) return;
+            if (s.rec) s.rec.quit = true;
+            closeModal(); RP.giveUp(s); endModal();
         }, body, 'dg-choice');
     }
     function helpModal() {
@@ -483,6 +513,7 @@
     function act(a) {
         if (!s || spec || s.status !== 'play') return false;          // a watched run is only played by the bot
         pan = null; flash = null;
+        if (s.rec) s.rec.moves += RP.encode(G, a);                    // the Daily challenge: what the server and the replay play again
         const logLen = s.log.length, took = G.act(s, a);
         act.lastBad = s.log.slice(logLen).some((l) => l.c === 'bad');
         afterTurn();
@@ -744,6 +775,7 @@
     }
     function showTitle() {
         $('dg-game').hidden = true; $('dg-title').hidden = false; document.body.classList.remove('ingame');
+        musicSync();
         $('dg-stats').textContent = meta.runs ? tl('stats', { runs: meta.runs, best: meta.best, wins: meta.wins, bosses: meta.bosses, credits: meta.crediti }) : tl('stats_first');
         const box = $('dg-classes');
         box.textContent = '';
@@ -770,7 +802,7 @@
         el('b', tr(c.name) + (open ? '' : tl('locked')), '', box);
         el('div', tr(c.info), '', box);
         if (open) el('div', tl('skill_line', { name: tr(c.active.name), info: tr(c.active.info) }), 'c-info', box);
-        $('dg-start').disabled = $('dg-daily').disabled = !open;
+        $('dg-start').disabled = !open;
     }
     let tier = 0;
     const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -778,13 +810,93 @@
         s = G.newGame(seed, selected.id, meta, { tier: daily ? 0 : tier, daily: daily || '' });
         persist(); enterGame();
     }
+    /** The dungeon of the day with a blank profile, every move written down (s.rec, saved with the run). */
+    function startDaily(d) {
+        s = RP.start(G, d.seed, d.day); s.rec = { moves: '', ranked: d.ranked };
+        persist(); enterGame();
+    }
+
+    // ── the Daily challenge: the seed and the leaderboard are the server's (api/dungeon.php); without it, a practice run from the date as always ──
+    /** { ok, status, d }; status 0 = no answer from the site (offline, the app). */
+    async function ask(query, body) {
+        try {
+            const r = await fetch('../api/dungeon.php' + query, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+            const d = await r.json();
+            return { ok: r.ok && d.success === true, status: r.status, d };
+        } catch (e) { return { ok: false, status: 0, d: {} }; }
+    }
+    /** Sends the run that counts, or the one an earlier visit could not send. It stays on the device until the server has answered. */
+    let sending = Promise.resolve();                                 // one at a time: the page can ask again while the answer is on its way
+    function sendRun(run) {
+        const text = run && JSON.stringify(run);
+        if (run) store.set(SEND_KEY, text);
+        return (sending = sending.then(() => sendNow(text || store.get(SEND_KEY))));
+    }
+    async function sendNow(text) {
+        if (!text) return null;
+        let r;
+        try { r = await ask('', Object.assign({ action: 'finish' }, JSON.parse(text))); } catch (e) { r = { ok: false, status: 400 }; }
+        if ((r.ok || [400, 409, 413, 422].includes(r.status)) && store.get(SEND_KEY) === text) store.del(SEND_KEY);
+        return r;
+    }
+    const STATUS_TEXT = { playing: 'daily_playing', pending: 'daily_pending', ok: 'daily_ok', bad: 'daily_bad', old: 'daily_old' };
+    const meText = (me) => tl(STATUS_TEXT[me.status], { rank: me.rank });
+    const sentText = (r) => (r.ok ? meText(r.d.me) : tl([400, 409, 413, 422].includes(r.status) ? 'daily_refused' : 'daily_kept'));
+    async function dailyModal(day) {
+        const body = openModal(tl('daily'), 'daily', () => dailyModal(day));
+        el('p', tl('daily_info'), '', body);
+        const wait = el('p', tl('daily_wait'), 'c-info', body);
+        wait.setAttribute('role', 'status');
+        const here = () => wait.isConnected && modalKind === 'daily';                      // the sheet may be closed or rebuilt while the server answers
+        const unsent = await sendRun(), r = await ask(day ? '?day=' + day : '');
+        if (!here()) return;
+        const local = () => { closeModal(); const d = today(); startRun(R.rng.hash('daily-' + d), d); };
+        if (!r.ok) { wait.textContent = tl('daily_offline'); btn(tl('daily_local'), local, body, 'dg-big'); return; }
+        const { me, top, logged_in: inside, prev } = r.d, isToday = r.d.day !== prev;
+        const go = (label, cls) => btn(tl(label), async (e) => {
+            e.currentTarget.disabled = true;
+            const st = await ask('', { action: 'start' });
+            if (!here()) return;
+            if (!st.ok) { e.target.disabled = false; wait.hidden = false; wait.textContent = tl('daily_offline'); return; }
+            closeModal(); startDaily(st.d);
+        }, body, cls);
+        wait.hidden = true;
+        if (me && (me.status !== 'playing' || !unsent)) { wait.hidden = false; wait.textContent = meText(me); }
+        else if (unsent && !unsent.ok) { wait.hidden = false; wait.textContent = sentText(unsent); }
+        if (!inside) {
+            const a = el('a', tl('daily_login'), 'dg-login', body); a.href = '/pages/login.php';
+            el('p', tl('daily_guest'), '', body); btn(tl('daily_local'), local, body, 'dg-choice');
+        } else if (isToday) go(me ? 'daily_practice' : 'daily_go', me ? 'dg-choice' : 'dg-big');
+        if (me && me.status !== 'playing') btn(tl('replay_mine'), () => openReplay(me.id, body), body, 'dg-choice');
+
+        el('h2', tl('daily_board', { day: r.d.day.split('-').reverse().join('/') }), '', body);
+        const tabs = el('div', '', 'dg-row', body);
+        for (const [label, to, on] of [['daily_today', '', isToday], ['daily_yesterday', prev, !isToday]]) btn(tl(label), () => dailyModal(to), tabs).setAttribute('aria-pressed', String(on));
+        if (!top.length) el('p', tl('daily_empty'), '', body);
+        const may = inside && (me ? me.status !== 'playing' : !isToday), ol = el('ol', '', 'dg-board', body);
+        for (const x of top) {
+            const li = el('li', '', 'dg-item' + (me && me.id === x.id ? ' mine' : ''), ol), t = el('div', '', 't', li), line = tl('daily_line', x);
+            el('span', x.name, '', t); el('small', x.won ? tl('daily_won', { line }) : line, '', t);
+            if (may) btn(tl('replay_btn'), () => openReplay(x.id, body), li).setAttribute('aria-label', tl('replay_btn_of', { name: x.name }));
+        }
+        if (top.length && inside && !may) el('p', tl('daily_first'), '', body);
+    }
+    async function openReplay(id, body) {
+        const r = await ask('?replay=' + id);
+        if (!body.isConnected || modalKind !== 'daily') return;
+        const no = !r.ok ? 'replay_none' : r.d.rules !== RP.RULES ? 'replay_old' : '';
+        if (no) { const p = el('p', tl(no), 'c-bad'); p.setAttribute('role', 'alert'); body.prepend(p); return; }
+        $('dg-modal').hidden = true; modalKind = '';
+        startReplay(r.d);
+    }
+
     function enterGame() {
         $('dg-title').hidden = true; $('dg-game').hidden = false; document.body.classList.add('ingame');
         applyOpt(); render();
         if (s.p.pending) levelModal();
     }
     $('dg-start').addEventListener('click', () => startRun((Math.random() * 4294967296) >>> 0));
-    $('dg-daily').addEventListener('click', () => { const d = today(); startRun(R.rng.hash('daily-' + d), d); });
+    $('dg-daily').addEventListener('click', () => dailyModal());
     $('dg-archive').addEventListener('click', () => archiveModal());
     $('dg-tier').addEventListener('click', () => { tier = (tier + 1) % (meta.ng + 1); tierLabel(); });
     function tierLabel() { $('dg-tier').textContent = tl('tier', { n: tier }); $('dg-tier').hidden = meta.ng < 1; }
@@ -840,7 +952,18 @@
         const w = WATCH.create(G, BOT, saved ? { saved } : cfg);
         if (!w) { store.del(WATCH_KEY); return showTitle(); }
         try { sessionStorage.setItem('vb_rogue_watching', '1'); } catch (e) { /* ignore */ }
-        spec = w; s = w.s; watchCfg = { seed: w.s.seed, cls: w.s.cls, style: w.memo.style };
+        watchCfg = { seed: w.s.seed, cls: w.s.cls, style: w.memo.style };
+        showWatched(w, saved);
+    }
+    /** A run of the Daily challenge { seed, day, moves, quit, name }: the bot's screen, but the moves are the recorded ones. Nothing of it is saved. */
+    function startReplay(run) {
+        const by = RP.player(G, run.moves, run.quit), w = WATCH.create(G, by, { state: RP.start(G, run.seed, run.day), speed: '5x', stall: Infinity, maxActions: Infinity });
+        w.replay = run; w.total = by.total;
+        showWatched(w);
+    }
+    function showWatched(w, saved) {
+        spec = w; s = w.s;
+        $('dg-spec-why').hidden = !!w.replay;
         travel = null; pan = null; aim = null; whyOpen = false; sinceSave = 0;
         w.paused = !!saved;                                   // a resumed run waits for Play
         $('dg-title').hidden = true; $('dg-game').hidden = false; document.body.classList.add('ingame');
@@ -855,7 +978,7 @@
         $('dg-game').classList.remove('spectating'); $('dg-spec').hidden = true;
         showTitle();
     }
-    function saveWatch() { if (spec && spec.status === 'play') store.set(WATCH_KEY, spec.serialise()); }
+    function saveWatch() { if (spec && !spec.replay && spec.status === 'play') store.set(WATCH_KEY, spec.serialise()); }
     function togglePause() { if (!spec || spec.status !== 'play') return; spec.paused = !spec.paused; if (!spec.paused) kick(); specUi(); }
     /** Runs the frame loop (requestAnimationFrame) while the bot plays: nothing runs when paused, finished or hidden. */
     function kick() { if (!rafId && spec && !spec.paused && spec.status === 'play' && !document.hidden) { lastFrame = 0; rafId = requestAnimationFrame(frame); } }
@@ -877,8 +1000,8 @@
         if (!spec) return;
         const p = spec.s.p, st = $('dg-spec-stat');
         st.textContent = '';
-        el('b', tl('watch_badge') + ' · ', '', st);
-        st.appendChild(document.createTextNode(tl('watch_stat', { hp: p.hp, max: p.maxHp, depth: spec.s.depth, turn: spec.s.turn, kills: spec.s.kills, style: tl(STYLE_KEY[spec.memo.style]) })));
+        el('b', (spec.replay ? tl('replay_badge') + (spec.replay.name ? ': ' + spec.replay.name : '') : tl('watch_badge')) + ' · ', '', st);
+        st.appendChild(document.createTextNode(spec.replay ? tl('replay_stat', { n: spec.count, all: spec.total, hp: p.hp, max: p.maxHp, depth: spec.s.depth, kills: spec.s.kills }) : tl('watch_stat', { hp: p.hp, max: p.maxHp, depth: spec.s.depth, turn: spec.s.turn, kills: spec.s.kills, style: tl(STYLE_KEY[spec.memo.style]) })));
         const pb = $('dg-spec-pause'), over = spec.status !== 'play';
         pb.textContent = tl(spec.paused ? 'watch_play' : 'watch_pause'); pb.disabled = over; $('dg-spec-step').disabled = over;
         for (const b of document.querySelectorAll('[data-speed]')) b.setAttribute('aria-pressed', String(b.dataset.speed === spec.speed));
@@ -890,16 +1013,23 @@
     }
     function watchEnd() {
         const w = spec, won = w.status === 'won', dead = w.status === 'dead';
-        store.del(WATCH_KEY); if (rafId) cancelAnimationFrame(rafId); rafId = 0;
+        if (!w.replay) store.del(WATCH_KEY);
+        if (rafId) cancelAnimationFrame(rafId); rafId = 0;
         s = w.s; render();
-        const title = won ? tl('watch_end_won') : dead ? tl('watch_end_lost', { depth: s.depth }) : tl('watch_end_halt');
+        const title = w.replay ? tl('replay_end') : won ? tl('watch_end_won') : dead ? tl('watch_end_lost', { depth: s.depth }) : tl('watch_end_halt');
         const body = openModal(title, 'end', watchEnd);
         $('dg-mclose').hidden = true;
-        el('p', won ? tl('watch_end_won_line') : dead ? tl('end_lost_line', { cause: gt(s.cause), depth: s.depth }) : w.status === 'cap' ? tl('watch_cap', { n: WATCH.MAX_ACTIONS }) : tl('watch_stalled'), '', body);
+        el('p', won ? tl(w.replay ? 'end_won_line' : 'watch_end_won_line') : dead ? tl('end_lost_line', { cause: gt(s.cause), depth: s.depth }) : w.status === 'cap' ? tl('watch_cap', { n: WATCH.MAX_ACTIONS }) : tl('watch_stalled'), '', body);
         recapGrid(body, null);
         el('p', tl('end_seed') + ' ' + WATCH.seedText(s.seed), 'dg-seed', body);
         const done = () => { $('dg-mclose').hidden = false; $('dg-modal').hidden = true; modalKind = ''; };
         const again = (cfg) => { done(); spec = null; startWatch(cfg); };
+        if (w.replay) {
+            btn(tl('replay_again'), () => { done(); spec = null; startReplay(w.replay); }, body, 'dg-big');
+            btn(tl('daily_show'), () => { done(); stopWatch(false); dailyModal(); }, body, 'dg-choice');
+            btn(tl('watch_menu'), () => { done(); stopWatch(false); }, body, 'dg-choice');
+            return;
+        }
         btn(tl('watch_again'), () => again({ seed: watchCfg.seed, cls: watchCfg.cls, style: watchCfg.style }), body, 'dg-big');
         btn(tl('watch_new'), () => again({ seed: (Math.random() * 4294967296) >>> 0, cls: watchCfg.cls, style: watchCfg.style }), body, 'dg-choice');
         btn(tl('watch_menu'), () => { done(); stopWatch(false); }, body, 'dg-choice');
@@ -916,10 +1046,16 @@
 
     // ── boot: resume a saved run exactly where it was ──
     const saved = store.get(RUN_KEY), resumed = saved && G.load(saved);
-    if (resumed && resumed.status === 'play') { s = resumed; G.updateFov(s); enterGame(); } else showTitle();
+    if (resumed && resumed.status === 'play') {
+        s = resumed;
+        if (s.rec) s.sleeping = JSON.parse(saved).sleeping || 0;     // a recorded run goes on exactly as it was saved, or its replay would differ
+        else G.updateFov(s);
+        enterGame();
+    } else showTitle();
     // a reload while watching the bot (the tab remembers it, an explicit Stop forgets it): the watched run comes back, paused
     try { if (!s && sessionStorage.getItem('vb_rogue_watching') === '1') { const w = store.get(WATCH_KEY); if (w) startWatch(null, w); } } catch (e) { /* no sessionStorage */ }
     if (!s) layout();
+    sendRun();                                                       // a run of the leaderboard that an earlier visit could not send
 
     // language switched (EN | IT in the menu, or the server's answer arriving late): everything on screen is written again
     addEventListener('vb-lang', () => {
@@ -929,5 +1065,5 @@
     });
 
     // handles for the tests and for debugging in the console
-    self.RogueUI = { state: () => s, watch: () => spec, act, command, render, tileAt, view: () => view };
+    self.RogueUI = { music: () => music.state(), state: () => s, watch: () => spec, act, command, render, tileAt, view: () => view };
 })();

@@ -24,8 +24,9 @@
     <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
     <meta name="twitter:card" content="summary">
     <link rel="icon" href="../assets/dungeon/icon.svg?v=2" type="image/svg+xml">
-    <link rel="stylesheet" href="../css/dungeon.css?v=1785563579">
+    <link rel="stylesheet" href="../css/dungeon.css?v=1586216303">
     <script src="../js/i18n.js?v=1550120119"></script>
+    <script src="../js/csrf.js?v=1507642355" defer></script>
     <script src="../js/rogue/rng.js?v=1641279365" defer></script>
     <script src="../js/rogue/map.js?v=1665165840" defer></script>
     <script src="../js/rogue/mobs.js?v=1434208819" defer></script>
@@ -46,14 +47,16 @@
     <script src="../js/rogue/hazards.js?v=1798589254" defer></script>
     <script src="../js/rogue/recipes.js?v=1316309341" defer></script>
     <script src="../js/rogue/meta.js?v=1190989457" defer></script>
-    <script src="../js/rogue/text.js?v=1406375391" defer></script>
+    <script src="../js/rogue/text.js?v=1421483832" defer></script>
     <script src="../js/rogue/text-systems.js?v=1837202878" defer></script>
     <script src="../js/rogue/text-bot.js?v=1996070640" defer></script>
     <script src="../js/rogue/cover.js?v=1395860223" defer></script>
     <script src="../js/rogue/game.js?v=1725848371" defer></script>
     <script src="../js/rogue/bot.js?v=1393148002" defer></script>
-    <script src="../js/rogue/watch.js?v=1657461298" defer></script>
-    <script src="../js/dungeon.js?v=1864027230" defer></script>
+    <script src="../js/rogue/replay.js?v=1848242471" defer></script>
+    <script src="../js/rogue/music.js?v=1175561341" defer></script>
+    <script src="../js/rogue/watch.js?v=1208028338" defer></script>
+    <script src="../js/dungeon.js?v=1250120850" defer></script>
     <script src="../js/offline.js?v=1620359751" defer></script>
 </head>
 <body>
@@ -175,7 +178,7 @@
           <li>Defeat the final boss and you win. If your health reaches zero, the run is over and you start again with a new character.</li>
         </ul>
         <h3>Characters and extras</h3>
-        <p>There are eight characters, each with different health, strengths and an active skill that you use now and then and that needs time to recharge. Three are ready from the start, and the others unlock as you go deeper, beat a boss, win or play more runs. In the Archive you can spend credits on permanent upgrades, view your medals, the bestiary and your history. The Daily challenge gives everyone the same dungeon for that day, and after a win you can choose a higher access level, which makes monsters tougher. You can also watch a bot play a run.</p>
+        <p>There are eight characters, each with different health, strengths and an active skill that you use now and then and that needs time to recharge. Three are ready from the start, and the others unlock as you go deeper, beat a boss, win or play more runs. In the Archive you can spend credits on permanent upgrades, view your medals, the bestiary and your history. The Daily challenge gives everyone the same dungeon and the same hero for that day: with an account your first try enters the leaderboard, after the server has played your moves again to check them, and then you can watch how the others did. After a win you can choose a higher access level, which makes monsters tougher. You can also watch a bot play a run, and turn on the music in the Menu.</p>
         <h3>Controls</h3>
         <p>On a touch screen, tap a tile to walk there, tap an enemy to attack, hold something to read its card, and use the bottom bar for Wait, Search, Bag and four quick slots. You can switch to a D-pad in the menu. On a keyboard use the arrows or WASD, space to wait, C to search, I for the bag, E to explore, F for your skill and 1 to 4 for quick slots. The game saves by itself after each turn.</p>
         <h3>Strategy tips</h3>
@@ -203,7 +206,7 @@
           <li>Sconfiggi il boss finale e vinci. Se la salute arriva a zero, la partita finisce e ricominci con un nuovo personaggio.</li>
         </ul>
         <h3>Personaggi e altro</h3>
-        <p>I personaggi sono otto, ognuno con salute e punti di forza diversi e un'abilità attiva che usi ogni tanto e che ha bisogno di tempo per ricaricarsi. Tre sono disponibili da subito, gli altri si sbloccano andando più in profondità, battendo un boss, vincendo o giocando più partite. Nell'Archivio puoi spendere i crediti in miglioramenti permanenti e consultare medaglie, bestiario e storia. La Sfida del giorno dà a tutti lo stesso dungeon per quella giornata, e dopo una vittoria puoi scegliere un livello di accesso più alto, che rende i mostri più duri. Puoi anche guardare un bot che gioca una partita.</p>
+        <p>I personaggi sono otto, ognuno con salute e punti di forza diversi e un'abilità attiva che usi ogni tanto e che ha bisogno di tempo per ricaricarsi. Tre sono disponibili da subito, gli altri si sbloccano andando più in profondità, battendo un boss, vincendo o giocando più partite. Nell'Archivio puoi spendere i crediti in miglioramenti permanenti e consultare medaglie, bestiario e storia. La Sfida del giorno dà a tutti lo stesso dungeon e lo stesso personaggio per quella giornata: con un account il primo tentativo entra in classifica, dopo che il server ha rigiocato le tue mosse per controllarle, e poi puoi guardare come hanno fatto gli altri. Dopo una vittoria puoi scegliere un livello di accesso più alto, che rende i mostri più duri. Puoi anche guardare un bot che gioca una partita e accendere la musica dal Menu.</p>
         <h3>Comandi</h3>
         <p>Su uno schermo touch, tocca una casella per andarci, tocca un nemico per attaccarlo, tieni premuto su qualcosa per leggerne la scheda e usa la barra in basso per Aspetta, Cerca, Zaino e quattro slot rapidi. Dal menu puoi passare alla croce direzionale. Con la tastiera usa le frecce o WASD, spazio per aspettare, C per cercare, I per lo zaino, E per esplorare, F per l'abilità e da 1 a 4 per gli slot rapidi. Il gioco salva da solo dopo ogni turno.</p>
         <h3>Consigli di strategia</h3>

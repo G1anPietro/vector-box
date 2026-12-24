@@ -694,6 +694,39 @@ function migrateV73(PDO $db): void {
     )");
 }
 
+/**
+ * v91: the Dungeon's Daily challenge (api/dungeon_lib.php): the seed of each day and the one run of each account in the leaderboard.
+ * A run is 'playing', then 'pending' (sent, its numbers are only what the page said), then 'ok' (played again by the server), 'bad' or 'old' (other rules).
+ */
+function migrateV91(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS dungeon_days (
+        day TEXT PRIMARY KEY,                            -- YYYY-MM-DD, Europe/Rome
+        seed INTEGER NOT NULL
+    ) WITHOUT ROWID");
+    $db->exec("CREATE TABLE IF NOT EXISTS dungeon_runs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        day TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'playing',
+        started_at INTEGER NOT NULL,
+        sent_at INTEGER NULL,
+        rules INTEGER NULL,
+        moves TEXT NULL,                                 -- js/rogue/replay.js; emptied by retention.php
+        quit INTEGER NOT NULL DEFAULT 0,
+        won INTEGER NOT NULL DEFAULT 0,
+        depth INTEGER NOT NULL DEFAULT 0,
+        kills INTEGER NOT NULL DEFAULT 0,
+        turns INTEGER NOT NULL DEFAULT 0,
+        bosses INTEGER NOT NULL DEFAULT 0,
+        lvl INTEGER NOT NULL DEFAULT 0,
+        tries INTEGER NOT NULL DEFAULT 0,
+        checked_at INTEGER NOT NULL DEFAULT 0,
+        UNIQUE (user_id, day)
+    )");
+    $db->exec("CREATE INDEX IF NOT EXISTS idx_dungeon_runs_board ON dungeon_runs(day, status)");
+    $db->exec("CREATE INDEX IF NOT EXISTS idx_dungeon_runs_pending ON dungeon_runs(checked_at) WHERE status = 'pending'");
+}
+
 /** v94: the achievements an account has earned (list and rules: api/profilo_lib.php). Written once, with the date. */
 function migrateV94(PDO $db): void {
     $db->exec("CREATE TABLE IF NOT EXISTS achievements (
@@ -1869,6 +1902,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 90) {
             migrateV90($db);
+        }
+        if ($current < 91) {
+            migrateV91($db);
         }
         if ($current < 93) {
             migrateV93($db);

@@ -147,7 +147,7 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano e ing
   150 in inglese, poi si ricomincia), **Nonogramma** (5×5 e 10×10), **Sudoku** (tre livelli, più il modo libero), **Problemi di scacchi** (facile, medio,
   difficile, più l'allenamento con 1500 problemi di Lichess). Giorni di fila e partita restano nel browser; funzionano senza internet; nessuna classifica.
 - **Altri giochi da soli:** **Blackjack**, **Tetris**, **Parola del giorno** (serie salvata sull'account), **Il Dungeon del
-  Server** (roguelike, vedi `docs/ROGUELIKE.md`), **Skill check**, **Subnetting rush** (domande IPv4 in 90 secondi, giudicate
+  Server** (roguelike, con la Sfida del giorno, la classifica e i replay; vedi `docs/ROGUELIKE.md`), **Skill check**, **Subnetting rush** (domande IPv4 in 90 secondi, giudicate
   dal server), **Trova la vulnerabilità** (una riga vulnerabile in un pezzo di codice), **Phishing o no?** (messaggi
   inventati: veri o truffa?), **Difendi il server**, **Gioco della vita**. Tetris, 2048, Snake, Campo minato e Subnetting
   rush hanno una classifica Top 10 (`pages/classifiche.php`); i record personali stanno nella sezione Record dell'Account.
@@ -449,6 +449,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V76 | `accounts.can_mail_out` (chi può scrivere a indirizzi fuori dal sito) |
 | V85 | chat: `transmissions.reply_to`, `changed_at`, `chat_polls`, `chat_poll_votes`, `chat_reactions` |
 | V86 | messaggi privati: `dm_messages.deleted_at`, `from_key`, `to_key`; `dm_keys` (chiavi della cifratura) |
+| V91 | `dungeon_days` (seme del giorno), `dungeon_runs` (partite della Sfida del giorno: mosse, stato della verifica, risultato) |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente
@@ -579,6 +580,7 @@ Tipi di materiale (`kind`): `appunti`, `slide`, `libro`, `domande`, `prova`, `al
 | `lang.php` | tutti | quale lingua vede il visitatore |
 | `records.php` | registrati | record personali dei giochi da soli (`submit`, `sync`) |
 | `game_scores.php` | tutti / registrati | classifiche Top 10 (Tetris, 2048, Snake, Campo minato, Subnetting rush) |
+| `dungeon.php` | tutti / registrati | Sfida del giorno del Dungeon: seme, classifica di oggi e di ieri, invio delle mosse (rigiocate dal server), replay |
 | `parola.php` | registrati | serie, statistiche e partita di oggi della Parola del giorno |
 | `roulette.php` | tutti (saldo con account) | roulette europea con fiches finte: `spin` (estrae e paga il server, `play_id` contro il doppio invio), `refill` una volta al giorno |
 | `subnet.php`, `vuln.php` | tutti | Subnetting rush e Trova la vulnerabilità: il server sceglie e giudica (la risposta non parte prima) |
@@ -702,6 +704,8 @@ Si parte da `.env.example`, che spiega ogni voce.
 | `SUPPORT_EMAIL` | indirizzo della pagina Contatti (predefinito `support@MAIL_DOMAIN`) |
 | `NEWS_TOKEN` | permette a `tools/news.php --remote` di scrivere nella pagina Novità (vuoto = solo l'admin dal browser) |
 | `GEOIP_AUTO` | `false` = non scarica ogni mese il database dei paesi per la mappa delle statistiche |
+| `RETENTION_DUNGEON_DAYS` | giorni per cui restano le mosse della Sfida del giorno (predefinito 7); il risultato resta |
+| `NODE_BIN` | percorso di Node per rigiocare le partite del Dungeon, se non è in `/usr/bin` o `/usr/local/bin` |
 | `EBOOK_CONVERT` | percorso di `ebook-convert` (Calibre) per convertire MOBI, AZW3, FB2 e LIT in EPUB |
 | `GEMINI_SMART2_RPM`, `GEMINI_SMART2_RPD`, `GEMINI_SMART3_RPM`, `GEMINI_SMART3_RPD` | limiti dei modelli di riserva |
 | `AI_CLASSIFY` | `false` = l'AI non controlla i caricamenti (non è in `.env.example`; predefinito acceso) |

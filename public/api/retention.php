@@ -11,12 +11,13 @@
 //   RETENTION_NOTIF_DAYS   notifications                                   180
 //   RETENTION_SESSIONS_DAYS signed-in device rows idle for this long        90
 //   RETENTION_SHARE_DAYS   temporary links, after they expired             30
+//   RETENTION_DUNGEON_DAYS moves of the Dungeon's Daily challenge             7    (the result stays, the replay goes)
 //   RETENTION_MAILQ_DAYS   outgoing mail queue: copies already sent/failed 90   (and data/mail.log is cut at 5 MB)
 //   RETENTION_ROULETTE_DAYS single spins of the roulette                   30   (the chips stay)
 require_once __DIR__ . '/helpers.php';
 
 function retentionDays(string $key): int {
-    static $defaults = ['VISITS' => 90, 'BOTS' => 30, 'IP' => 90, 'CHAT' => 365, 'DM' => 365, 'NOTIF' => 180, 'SHARE' => 30, 'ADMINLOG' => 365, 'SESSIONS' => 90, 'MAILQ' => 90, 'ROULETTE' => 30];
+    static $defaults = ['VISITS' => 90, 'BOTS' => 30, 'IP' => 90, 'CHAT' => 365, 'DM' => 365, 'NOTIF' => 180, 'SHARE' => 30, 'ADMINLOG' => 365, 'SESSIONS' => 90, 'MAILQ' => 90, 'ROULETTE' => 30, 'DUNGEON' => 7];
     $n = (int)envValue('RETENTION_' . $key . '_DAYS', (string)$defaults[$key]);
     return $n >= 1 ? $n : $defaults[$key];
 }
@@ -55,6 +56,10 @@ function runRetention(PDO $db): array {
     // a row still pointing at attachments keeps them (their files are cleaned with the message they belong to)
     $run('mail_queue', "DELETE FROM mail_queue WHERE status IN ('sent', 'failed') AND created_at < :t AND id NOT IN (SELECT queue_id FROM mail_files WHERE queue_id IS NOT NULL)", [':t' => $day(retentionDays('MAILQ'))]);
     $run('roulette_spins', 'DELETE FROM roulette_spins WHERE created_at < :t', [':t' => $day(retentionDays('ROULETTE'))]);
+    $dungeon = date('Y-m-d', $day(retentionDays('DUNGEON')));
+    $run('dungeon_unfinished', "DELETE FROM dungeon_runs WHERE status IN ('playing', 'pending') AND day < :d", [':d' => $dungeon]);
+    $run('dungeon_moves', 'UPDATE dungeon_runs SET moves = NULL WHERE moves IS NOT NULL AND day < :d', [':d' => $dungeon]);
+    $run('dungeon_days', 'DELETE FROM dungeon_days WHERE day < :d', [':d' => $dungeon]);
     $run('bot_stats', 'DELETE FROM bot_stats WHERE day < :d', [':d' => date('Y-m-d', $day(400))]);
 
     $visitsCutoff = date('Y-m-d', $day(retentionDays('VISITS')));
