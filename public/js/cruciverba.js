@@ -30,12 +30,12 @@
         across: 'Orizzontali', down: 'Verticali', del: 'Cancella',
         help: 'Tocca una casella e scrivi. Tocca di nuovo la stessa casella per passare da orizzontale a verticale. Tastiera: lettere, frecce, Spazio cambia direzione, Invio va alla parola dopo.',
         c_cell: 'riga {r}, colonna {c}, {v}. {w}', c_empty: 'vuota', c_wrong: '{v}, sbagliata', dir_a: '{n} orizzontale', dir_d: '{n} verticale',
-        won: 'Finito in {t}!', won_hints: 'Finito in {t}, con {n} lettere di aiuto.', full: 'La griglia è piena, ma qualche lettera non torna.', wrong_n: 'Lettere sbagliate: {n}. Sono segnate in rosso.', wrong_0: 'Fin qui è tutto giusto.',
+        won: 'Finito in {t}!', won_hints: 'Finito in {t}. Lettere di aiuto: {n}.', full: 'La griglia è piena, ma qualche lettera non torna.', wrong_n: 'Lettere sbagliate: {n}. Sono segnate in rosso.', wrong_0: 'Fin qui è tutto giusto.',
         noload: 'Non riesco a caricare il cruciverba: controlla la connessione e riapri la pagina.', sh_name: 'Cruciverba mini', sh_hints: 'aiuti: {n}',
     });
     VBI18N.add('en', {
         c_cell: 'row {r}, column {c}, {v}. {w}', c_empty: 'empty', c_wrong: '{v}, wrong', dir_a: '{n} across', dir_d: '{n} down',
-        won: 'Finished in {t}!', won_hints: 'Finished in {t}, with {n} letters of help.', full: 'The grid is full, but some letters are wrong.', wrong_n: 'Wrong letters: {n}. They are marked in red.', wrong_0: 'All correct so far.',
+        won: 'Finished in {t}!', won_hints: 'Finished in {t}. Letters of help: {n}.', full: 'The grid is full, but some letters are wrong.', wrong_n: 'Wrong letters: {n}. They are marked in red.', wrong_0: 'All correct so far.',
         noload: 'Cannot load the crossword: check the connection and open the page again.', sh_name: 'Mini crossword', sh_hints: 'hints: {n}',
     });
 

@@ -3,7 +3,6 @@
 (function (root) {
     'use strict';
     const node = typeof module !== 'undefined' && module.exports;
-    const makeRng = (node ? require('./parola-logic.js') : root.ParolaLogic).makeRng;
 
     /** The lengths of the filled runs of a line (a bit mask of n cells, bit 0 = the first one); an empty line is [0]. */
     function runs(mask, n) {
@@ -53,7 +52,7 @@
             if (solve(c)) return rows;
         }
     }
-    const daily = (day, n) => generate(n, makeRng(day * 100 + n));
+    const daily = (day, n) => generate(n, (node ? require('./parola-logic.js') : root.ParolaLogic).makeRng(day * 100 + n));
 
     const api = { runs, clues, solve, generate, daily };
     if (node) { module.exports = api; return; }

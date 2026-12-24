@@ -21,13 +21,13 @@
         go_w: 'Muove il Bianco: trova la mossa migliore.', go_b: 'Muove il Nero: trova la mossa migliore.', opp: 'L’avversario muove…', reply: 'L’avversario gioca {m}. Tocca a te.', good: 'Giusto!',
         wrong: 'Non è questa: riprova.', hint1: 'Muovi il pezzo segnato.', hint2: 'Portalo sulla casella segnata.', won: 'Problema risolto!', won_help: 'Risolto, con qualche aiuto o errore.', seen: 'Questa era la soluzione.',
         noload: 'Non riesco a caricare i problemi: controlla la connessione e riapri la pagina.', sh_name: 'Problemi di scacchi',
-        c_empty: 'vuota', c_piece: '{p} {s}', c_sel: 'scelto', c_can: 'puoi andare qui', w: 'bianco', b: 'nero', p: 'pedone', n: 'cavallo', bi: 'alfiere', r: 'torre', q: 'donna', k: 're',
+        c_empty: 'vuota', c_piece: '{p} {s}', c_sel: 'scelto', c_can: 'puoi andare qui', w: 'bianco', b: 'nero', wf: 'bianca', bf: 'nera', p: 'pedone', n: 'cavallo', bi: 'alfiere', r: 'torre', q: 'donna', k: 're',
     });
     VBI18N.add('en', {
         go_w: 'White to move: find the best move.', go_b: 'Black to move: find the best move.', opp: 'The opponent moves…', reply: 'The opponent plays {m}. Your turn.', good: 'Right!',
         wrong: 'Not this one: try again.', hint1: 'Move the marked piece.', hint2: 'Take it to the marked square.', won: 'Problem solved!', won_help: 'Solved, with a hint or a mistake.', seen: 'This was the solution.',
         noload: 'Cannot load the problems: check the connection and open the page again.', sh_name: 'Chess problems', white: 'White', black: 'Black', easy: 'Easy', medium: 'Medium', hard: 'Hard',
-        c_empty: 'empty', c_piece: '{s} {p}', c_sel: 'chosen', c_can: 'you can go here', w: 'white', b: 'black', p: 'pawn', n: 'knight', bi: 'bishop', r: 'rook', q: 'queen', k: 'king',
+        c_empty: 'empty', c_piece: '{s} {p}', c_sel: 'chosen', c_can: 'you can go here', w: 'white', b: 'black', wf: 'white', bf: 'black', p: 'pawn', n: 'knight', bi: 'bishop', r: 'rook', q: 'queen', k: 'king',
     });
 
     // the pieces, drawn for this page (45 x 45)
@@ -53,7 +53,7 @@
         const say = (key, vars) => { msg = key ? [key, vars] : null; $('sc-msg').textContent = key ? T(key, vars) : ''; };
         const today = () => { const s = G.load(SAVE); return s.day === day ? s : { day }; };
         const kindName = (p) => T(p.toLowerCase() === 'b' ? 'bi' : p.toLowerCase());
-        const pieceName = (p) => T('c_piece', { p: kindName(p), s: T(R.colour(p)) });
+        const pieceName = (p) => T('c_piece', { p: kindName(p), s: T(R.colour(p) + ('rq'.includes(p.toLowerCase()) ? 'f' : '')) });   // in Italian a rook and a queen are feminine
         const flip = () => g && g.me === 'b';
         const at = (d) => (flip() ? 63 - d : d);   // the square shown in place d of the board
 
@@ -102,7 +102,7 @@
         const later = (f, ms) => { clearTimeout(timer); timer = setTimeout(f, ms); };
         function reply(first) {
             g.busy = true; paint();
-            later(() => { const m = advance(); g.busy = false; if (first) say('go_' + g.me); else say('reply', { m }); paint(); }, first ? 700 : 450);
+            later(() => { const m = advance(); g.busy = false; if (first) say(g.me === 'w' ? 'go_w' : 'go_b'); else say('reply', { m }); paint(); }, first ? 700 : 450);
         }
 
         function open(row, solved) {
@@ -189,7 +189,7 @@
             if (to >= 0 && to < 64) { cells[cur].tabIndex = -1; cur = to; cells[cur].tabIndex = 0; cells[cur].focus({ preventScroll: true }); }
         });
 
-        $('sc-hint').addEventListener('click', () => { if (!myTurn()) return; g.hint = Math.min(2, g.hint + 1); g.result = 2; g.bad = []; say('hint' + g.hint); paint(); });
+        $('sc-hint').addEventListener('click', () => { if (!myTurn()) return; g.hint = Math.min(2, g.hint + 1); g.result = 2; g.bad = []; say(g.hint === 1 ? 'hint1' : 'hint2'); paint(); });
         $('sc-solution').addEventListener('click', () => {
             if (!myTurn()) return;
             g.result = 3; g.busy = true; $('sc-promo').hidden = true;
