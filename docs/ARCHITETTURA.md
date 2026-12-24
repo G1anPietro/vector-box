@@ -242,6 +242,12 @@ Modello: Tris. Copia i suoi file e cambia il nome (qui `nuovo`).
 - *Nonogramma*: generato dalla data; si tiene solo un disegno che `solve()` finisce senza tentativi (quindi una sola soluzione).
 - *Scacchi*: regole in `js/scacchi-regole.js` (provate con perft), 1500 problemi in `assets/scacchi/problemi.json` scelti da `tools/build-scacchi.js` dal database di Lichess (CC0).
 
+Giochi di carte: `js/carte.js` disegna le carte (anche del Solitario) ed è il tavolo di Spider e FreeCell (trascinamento, tasti, annulla,
+salvataggio); un solitario nuovo scrive solo le regole, come `js/freecell.js` (l'elenco delle funzioni è in cima a `carte.js`). La partita
+salvata è il numero più la lista delle mosse: se cambi le regole o `shuffled()`, le partite in corso si perdono.
+I livelli di Sokoban (`js/sokoban-livelli.js`) li scrive `tools/sokoban-genera.js` (seme fisso, circa 3 minuti); i record sono per numero di
+livello: livelli nuovi vanno aggiunti in fondo, non in mezzo.
+
 Le pagine che non sono giochi ma servono al gruppo (`segnapunti.html`, `sorteggio.html`) stanno in `$GAMES` con il tipo `table`:
 si vedono nello scaffale in gruppo ma non entrano nel conto dei giochi.
 

@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const { visibleText, looksItalian } = require('./lang-helpers');
 
 const PUB = path.join(__dirname, '..', 'public');
-const ARCADE = ['minato', 'sudoku', 'dueamila', 'memory', 'tris', 'snake', 'forza4', 'dama', 'impiccato', 'simon', 'tetris', 'parola', 'vita', 'difesa', 'blackjack', 'roulette', 'phishing', 'cruciverba', 'nonogramma', 'scacchi'];
+const ARCADE = ['minato', 'sudoku', 'dueamila', 'memory', 'tris', 'snake', 'forza4', 'dama', 'impiccato', 'simon', 'tetris', 'parola', 'vita', 'difesa', 'blackjack', 'roulette', 'phishing', 'cruciverba', 'nonogramma', 'scacchi', 'spider', 'freecell', 'sokoban'];
 const PARTY = ['spia', 'lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'nonhomai', 'solitario', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive', 'codenames', 'dadi', 'navale', 'tavolo', 'disegna'];
 const read = (p) => fs.readFileSync(path.join(PUB, p), 'utf8');
 
@@ -51,6 +51,7 @@ for (const g of ARCADE) {
                 for (const k of m[1].matchAll(/(\w+):/g)) d[l][k[1]] = true;
             }
         }
+        if (html.includes('js/carte.js')) for (const [l, t] of Object.entries(dictionaries(read('js/carte.js')))) d[l] = { ...t, ...d[l] };   // Spider and FreeCell share the table and its texts
         const keys = new Set();
         for (const m of html.matchAll(/data-i18n="([^"]+)"/g)) keys.add(m[1]);
         for (const m of html.matchAll(/data-i18n-attr="([^"]+)"/g)) m[1].split(';').forEach((p) => keys.add(p.split(':')[1].trim()));
