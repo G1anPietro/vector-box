@@ -83,11 +83,11 @@
         mines_left: 'Mine rimaste', new_game: 'Nuova partita', seconds: 'Secondi', flag: '⚑ Bandierina', field: 'Campo',
         help: 'Clic per aprire, clic destro o tocco lungo per la bandierina (o il tasto qui sopra). Su un numero con le bandierine giuste, un clic apre tutti i vicini. Tastiera: frecce, Spazio, F, P per la pausa. Il primo clic è sempre sicuro.',
         c_mine: 'mina', c_near: '{n} mine vicine', c_empty: 'vuota', c_flag: 'bandiera', c_covered: 'coperta',
-        won: 'Hai vinto in {s} secondi!', lost: 'Boom. Riprova con la faccina.',
+        won: 'Hai vinto in {s} secondi!', lost: 'Boom. Riprova con la faccina.', wide: 'Il campo è più largo dello schermo: scorri di lato.',
     });
     VBI18N.add('en', {
         c_mine: 'mine', c_near: '{n} neighbouring mines', c_empty: 'empty', c_flag: 'flag', c_covered: 'covered',
-        won: 'You won in {s} seconds!', lost: 'Boom. Try again with the smiley.',
+        won: 'You won in {s} seconds!', lost: 'Boom. Try again with the smiley.', wide: 'The field is wider than the screen: scroll sideways.',
     });
 
     // ------------------------------ the page ------------------------------
@@ -135,7 +135,7 @@
             if (g.status === 'won') {
                 const s = secs();
                 VS.submit('minato', level, clock.elapsed(), clock.elapsed());   // the pausable clock: time spent paused does not count
-                if (!best[level] || s < best[level]) { best[level] = s; saveBest(); }
+                if (!best[level] || s < best[level]) { best[level] = s; saveBest(); paintHead(); }
                 showMsg('won', { s }); VBFx.play('win');
             } else if (g.status === 'lost') {
                 showMsg('lost'); VBFx.play('boom');
@@ -171,15 +171,16 @@
                 board.append(b); cells.push(b);
             }
             document.querySelectorAll('[data-level]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.level === level)));
-            showMsg(null);
+            showMsg(board.parentNode.scrollWidth > board.parentNode.clientWidth ? 'wide' : null);
             paintAll();
             VS.show('minato', level);
         }
 
         // click, right click, long press (a phone has no right button) and the flag switch
         let press = null;
-        board.addEventListener('contextmenu', (e) => { e.preventDefault(); const c = e.target.closest('button'); if (c) act(+c.dataset.i, true); });
+        board.addEventListener('contextmenu', (e) => { e.preventDefault(); if (press) return; const c = e.target.closest('button'); if (c) act(+c.dataset.i, true); });   // a finger held down: the timer below has already done it (Android sends both)
         board.addEventListener('pointerdown', (e) => {
+            press = null;
             const c = e.target.closest('button'); if (!c || e.pointerType === 'mouse') return;
             press = { c, long: false, timer: setTimeout(() => { press.long = true; act(+c.dataset.i, true); }, 420) };
         });
