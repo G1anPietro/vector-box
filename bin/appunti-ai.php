@@ -15,6 +15,7 @@ require_once __DIR__ . '/../public/api/stato_lib.php';
 require_once __DIR__ . '/../public/api/partite_lib.php';
 require_once __DIR__ . '/../public/api/spia_lib.php';
 require_once __DIR__ . '/../public/api/nascondino_lib.php';
+require_once __DIR__ . '/../public/api/mailer.php';
 
 $now = time();
 foreach ($argv as $arg) {
@@ -35,7 +36,7 @@ if (in_array('--models', $argv, true)) {
     exit(isset($json['models']) ? 0 : 1);
 }
 
-// "Next lesson" pushes and test reminders come before the lock: a long AI run must not delay them.
+// "Next lesson" pushes, the e-mail queue and test reminders come before the lock: a long AI run must not delay them.
 // --bells-only does just this (for an optional timer every minute, more punctual than every 5).
 $bellsDb = getDbConnection();
 try { if (strtolower((string)envValue('DEMO_CLASS', 'true')) !== 'false' && demoEnsure($bellsDb)) echo date('Y-m-d H:i:s') . " example class refreshed\n"; } catch (Throwable $e) { echo date('Y-m-d H:i:s') . ' example class failed: ' . $e->getMessage() . "\n"; }
@@ -48,6 +49,9 @@ $reviews = $safe('review reminders', fn() => reviewRemindRun($bellsDb, $now));
 $matches = $safe('matches by turns', fn() => matchesRun($bellsDb, $now));
 $safe('hide and seek positions', fn() => nascondinoWipe($bellsDb));   // the places of the matches nobody came back to
 $safe('status measure', fn() => statoMeasure($bellsDb, time()));   // the public status page (bin/mail-worker.php does it too)
+// the e-mail queue, last: a slow mail service must not delay the bells (bin/mail-worker.php may run too, each message is claimed by one run)
+$mail = $safe('mail queue', fn() => mailProcessQueue($bellsDb, 10));
+if ($mail && ($mail['sent'] || $mail['failed'])) echo date('Y-m-d H:i:s') . " mail: sent {$mail['sent']}, given up {$mail['failed']}, waiting {$mail['left']}\n";
 if ($reviews) echo date('Y-m-d H:i:s') . " review reminders: $reviews\n";
 if ($digests) echo date('Y-m-d H:i:s') . " weekly digests: $digests\n";
 if ($turnsSent) echo date('Y-m-d H:i:s') . " turn reminders: $turnsSent\n";

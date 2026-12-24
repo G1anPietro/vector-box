@@ -162,7 +162,8 @@ nascosto e uno che non esiste danno la stessa risposta), i traguardi (`achieveme
 gioca una persona sola e hanno giocato almeno due persone diverse. Prima di mostrare un numero dell'anno guarda in `retention.php` se i dati restano tutto l'anno.
 
 **E-mail.** Chi vuole mandare un messaggio chiama `mailEnqueue()` (`api/mailer.php`): una riga nella coda. La coda la
-svuota `bin/mail-worker.php` (ogni minuto) con `mailProcessQueue()` → `mailTransport()`. Con `MAIL_DRIVER` vuoto non
+svuotano `bin/appunti-ai.php` (ogni minuto, dopo le campanelle) e, se installato, `bin/mail-worker.php`, con `mailProcessQueue()` → `mailTransport()`:
+attese crescenti (`MAIL_WAITS`), stessa `Idempotency-Key` a ogni tentativo, niente parte dopo 24 ore; se una mail di una persona è persa, `mailGiveUp()` la avvisa. Con `MAIL_DRIVER` vuoto non
 parte niente; con `log` finisce in `data/mail.log` (così lavorano i test). I link dentro le e-mail (conferma, disiscrizione)
 sono firmati con `mailToken()` e arrivano a `api/mail_link.php`.
 

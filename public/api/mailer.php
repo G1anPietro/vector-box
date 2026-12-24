@@ -10,7 +10,14 @@ require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/classi_lib.php';   // appSetting / appSettingSet
 require_once __DIR__ . '/mail_files_lib.php';
 
-const MAIL_MAX_ATTEMPTS = 5;
+const MAIL_WAITS = [60, 300, 1800, 7200, 14400, 28800];   // seconds before each new attempt (about 14 hours in all): 'sent_at' of a pending row is its last attempt
+const MAIL_MAX_AGE = 86400;        // never sent later than this: an old message would arrive out of the blue, and the service remembers our Idempotency-Key for 24 hours only
+const MAIL_MAX_AGE_BULK = 604800;  // news: MAIL_DAILY_LIMIT can spread them over some days
+const MAIL_TOO_OLD = 'it could not be sent in time';
+const MAIL_RUN_SEC = 20;           // a run starts no new message after this long: the class bells share the same minute
+
+/** The service said no to this very message (bad address, bad attachment...): trying again is useless. */
+class MailRefused extends RuntimeException {}
 
 function mailDriver(): string {
     $d = strtolower(trim((string)envValue('MAIL_DRIVER', '')));
@@ -132,33 +139,70 @@ function mailTransport(array $row): void {
             CURLOPT_POST => true,
             CURLOPT_POSTFIELDS => json_encode(['from' => $from, 'to' => [$row['to_email']], 'subject' => $row['subject'] !== '' ? $row['subject'] : '(no subject)', 'text' => trim($row['body']) !== '' ? $row['body'] : ' ', 'html' => mailHtml((string)$row['body'])]
                 + ($files ? ['attachments' => array_map(fn($f) => ['filename' => $f['name'], 'content' => base64_encode((string)file_get_contents(mfPath($f)))], $files)] : []), JSON_UNESCAPED_UNICODE),
-            CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $key],
-            CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_SSL_VERIFYPEER => true,
+            // the same key at every attempt: when an answer got lost on the way, the service does not send the message a second time
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $key, "Idempotency-Key: vector-box-{$row['id']}-{$row['created_at']}"],
+            CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 15, CURLOPT_SSL_VERIFYPEER => true,
         ]);
         $out = curl_exec($ch);
         $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         $err = curl_error($ch);
         curl_close($ch);
-        if ($out === false || $code < 200 || $code >= 300) throw new RuntimeException("mail service answered HTTP $code $err");
-        return;
+        if ($out !== false && $code >= 200 && $code < 300) return;
+        $why = json_decode((string)$out, true);
+        if ($code === 409 && ($why['name'] ?? '') === 'invalid_idempotent_request') return;   // it already accepted this message at an earlier attempt
+        $text = trim("mail service answered HTTP $code $err " . mailLine(is_string($why['message'] ?? null) ? $why['message'] : ''));
+        // 401 and 403 are about our key or domain, not about the message: worth another try once the settings are right
+        if ($code >= 400 && $code < 500 && !in_array($code, [401, 403, 408, 409, 425, 429], true)) throw new MailRefused($text);
+        throw new RuntimeException($text);
     }
     throw new RuntimeException('MAIL_DRIVER is not set');
 }
 
+/** Gives a queued row up. Who wrote it from the personal mail is told: a message in their inbox and a notification. */
+function mailGiveUp(PDO $db, array $row, string $why): void {
+    $up = $db->prepare("UPDATE mail_queue SET status = 'failed', last_error = :e, sent_at = NULL WHERE id = :id AND status IN ('pending', 'sending')");
+    $up->execute([':e' => textCut($why, 300), ':id' => $row['id']]);
+    if ($up->rowCount() !== 1) return;   // another run did it
+    try {
+        mfDrop($db, 'queue_id = ?', [$row['id']]);
+        if ($row['kind'] !== 'user' || !(int)$row['account_id']) return;
+        require_once __DIR__ . '/webmail.php';
+        require_once __DIR__ . '/notifiche_lib.php';
+        $me = (int)$row['account_id'];
+        $subject = $row['subject'] !== '' ? $row['subject'] : '-';
+        $day = date('d/m/Y H:i', (int)$row['created_at']);
+        $perche = str_replace(MAIL_TOO_OLD, 'non è stato possibile spedirla in tempo', $why);
+        $it = ["Non consegnata: $subject", "La mail che hai scritto il $day a {$row['to_email']} non è stata consegnata.\nMotivo: $perche\n\nIl testo è ancora in \"Inviata\": controlla l'indirizzo e mandala di nuovo."];
+        $en = ["Not delivered: $subject", "The mail you wrote on $day to {$row['to_email']} was not delivered.\nReason: $why\n\nThe text is still in \"Sent\": check the address and send it again."];
+        [$title, $body] = accountLang($db, $me) === 'it' ? $it : $en;
+        wmStore($db, $me, 'inbox', mailLine((string)envValue('MAIL_FROM', 'vector-box')), (string)$row['from_email'], $title, $body, 0);
+        notifyUsers($db, [$me], null, 'posta', mailLine($it[0], 100), $row['to_email'], '/pages/mail.php', true, true, null, [mailLine($en[0], 100), $row['to_email']]);
+    } catch (Throwable $e) {
+        logSystemError('MAIL_GIVE_UP', $e->getMessage());   // the queue goes on
+    }
+}
+
 /**
- * Sends up to $limit pending rows (oldest first, or only $ids), within the daily limit. Each row is CLAIMED first (a conditional
- * update), so the worker, "send now" and the account page can overlap without sending twice. News (kind bulk) are re-checked
- * at the moment of sending: a person who unsubscribed, removed or changed the address since is skipped. A failed row is
- * retried (up to MAIL_MAX_ATTEMPTS), then marked failed. Returns ['sent','failed','left','off'].
+ * Sends up to $limit pending rows that are due (people's messages first, or only $ids), within the daily limit. Each row is CLAIMED
+ * first (a conditional update), so the workers, "send now" and the account page can overlap without sending twice. News (kind bulk) are
+ * re-checked at the moment of sending: a person who unsubscribed, removed or changed the address since is skipped. A failed row is tried
+ * again after MAIL_WAITS; a refused, too old or always failing one is given up. The first failure of the service ends the run: the others
+ * would wait for the same timeout. Returns ['sent','failed','left','off','errors' => ["address: reason"]].
  */
 function mailProcessQueue(PDO $db, int $limit = 20, ?array $ids = null): array {
-    $out = ['sent' => 0, 'failed' => 0, 'left' => 0, 'off' => mailDriver() === ''];
+    $out = ['sent' => 0, 'failed' => 0, 'left' => 0, 'off' => mailDriver() === '', 'errors' => []];
     if (!$out['off']) {
+        $start = time();
         // a row claimed by a run that died is given back after ten minutes
-        $db->prepare("UPDATE mail_queue SET status = 'pending' WHERE status = 'sending' AND sent_at < :t")->execute([':t' => time() - 600]);
+        $db->prepare("UPDATE mail_queue SET status = 'pending' WHERE status = 'sending' AND sent_at < :t")->execute([':t' => $start - 600]);
+        $old = $db->prepare("SELECT * FROM mail_queue WHERE status = 'pending' AND created_at < CASE kind WHEN 'bulk' THEN CAST(:b AS INTEGER) ELSE CAST(:t AS INTEGER) END");
+        $old->execute([':b' => $start - MAIL_MAX_AGE_BULK, ':t' => $start - MAIL_MAX_AGE]);
+        foreach ($old->fetchAll() as $row) { mailGiveUp($db, $row, MAIL_TOO_OLD . ($row['last_error'] !== '' ? " ({$row['last_error']})" : '')); $out['failed']++; }
         $room = max(0, (int)envValue('MAIL_DAILY_LIMIT', '200') - mailSentToday($db));
         if ($ids === null) {
-            $st = $db->prepare("SELECT * FROM mail_queue WHERE status = 'pending' ORDER BY id LIMIT :l");
+            $wait = 'CASE attempts WHEN 0 THEN 0'; foreach (MAIL_WAITS as $i => $sec) $wait .= ' WHEN ' . ($i + 1) . " THEN $sec"; $wait .= ' ELSE 0 END';
+            $st = $db->prepare("SELECT * FROM mail_queue WHERE status = 'pending' AND COALESCE(sent_at, 0) + $wait <= :now ORDER BY kind = 'bulk', id LIMIT :l");
+            $st->bindValue(':now', $start, PDO::PARAM_INT);
             $st->bindValue(':l', min($limit, $room), PDO::PARAM_INT);
             $st->execute();
             $rows = $st->fetchAll();
@@ -170,29 +214,37 @@ function mailProcessQueue(PDO $db, int $limit = 20, ?array $ids = null): array {
                 if ($r = $st->fetch()) $rows[] = $r;
             }
         }
-        $claim = $db->prepare("UPDATE mail_queue SET status = 'sending', sent_at = :t WHERE id = :id AND status = 'pending'");
+        $claim = $db->prepare("UPDATE mail_queue SET status = 'sending', sent_at = :t WHERE id = :id AND status = 'pending' AND attempts = :n");
         foreach ($rows as $row) {
-            $claim->execute([':t' => time(), ':id' => $row['id']]);
-            if ($claim->rowCount() !== 1) continue;                // somebody else took it
+            if (time() - $start >= MAIL_RUN_SEC) break;
+            $claim->execute([':t' => time(), ':id' => $row['id'], ':n' => $row['attempts']]);
+            if ($claim->rowCount() !== 1) continue;                // somebody else took it (or just tried it)
             try {
                 if ($row['kind'] === 'bulk' || $row['kind'] === 'direct') {   // kind 'user' (webmail): the address was chosen by the writer, nothing to re-check
                     // news need the consent too; a direct message from the admin only needs the address to be the confirmed one
                     $ok = $db->prepare('SELECT 1 FROM accounts WHERE id = :a AND email = :e AND email_verified = 1' . ($row['kind'] === 'bulk' ? ' AND email_optin = 1 AND is_banned = 0' : ''));
                     $ok->execute([':a' => (int)$row['account_id'], ':e' => $row['to_email']]);
-                    if (!$ok->fetchColumn()) {
-                        $db->prepare("UPDATE mail_queue SET status = 'failed', last_error = 'no longer subscribed', sent_at = NULL WHERE id = :id")->execute([':id' => $row['id']]);
-                        continue;
-                    }
+                    if (!$ok->fetchColumn()) { mailGiveUp($db, $row, 'no longer subscribed'); continue; }
                 }
                 mailTransport($row);
-                mfDrop($db, 'queue_id = ?', [$row['id']]);   // sent: the Sent folder keeps its own copy
+            } catch (Throwable $e) {
+                if ($e instanceof MailRefused || (int)$row['attempts'] >= count(MAIL_WAITS)) {
+                    mailGiveUp($db, $row, $e->getMessage());
+                    $out['failed']++; $out['errors'][] = $row['to_email'] . ': ' . $e->getMessage();
+                } else {
+                    $db->prepare("UPDATE mail_queue SET status = 'pending', attempts = attempts + 1, last_error = :e, sent_at = :t WHERE id = :id")
+                       ->execute([':e' => textCut($e->getMessage(), 300), ':t' => time(), ':id' => $row['id']]);
+                }
+                if ($e instanceof MailRefused) continue;
+                break;
+            }
+            // sent: from here on an error of ours must not put it back in the queue
+            try {
                 $db->prepare("UPDATE mail_queue SET status = 'sent', sent_at = :t, attempts = attempts + 1, last_error = '' WHERE id = :id")->execute([':t' => time(), ':id' => $row['id']]);
                 $out['sent']++;
+                mfDrop($db, 'queue_id = ?', [$row['id']]);   // the Sent folder keeps its own copy
             } catch (Throwable $e) {
-                $final = (int)$row['attempts'] + 1 >= MAIL_MAX_ATTEMPTS;
-                $db->prepare('UPDATE mail_queue SET status = :s, attempts = attempts + 1, last_error = :e, sent_at = NULL WHERE id = :id')
-                   ->execute([':s' => $final ? 'failed' : 'pending', ':e' => textCut($e->getMessage(), 300), ':id' => $row['id']]);
-                if ($final) { $out['failed']++; mfDrop($db, 'queue_id = ?', [$row['id']]); }
+                logSystemError('MAIL_SENT_MARK', $e->getMessage());   // the row stays 'sending' and is tried again in ten minutes, with the same key
             }
         }
     }

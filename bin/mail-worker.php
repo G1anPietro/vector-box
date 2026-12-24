@@ -1,5 +1,5 @@
 <?php
-// bin/mail-worker.php — sends what waits in the e-mail queue. Run every minute as the PHP user, e.g. cron:
+// bin/mail-worker.php — sends what waits in the e-mail queue. bin/appunti-ai.php does it too: this is for a server without its timer. Every minute as the PHP user, e.g. cron:
 //   * * * * * www-data php /var/www/vector-box/bin/mail-worker.php
 // Does nothing (and says so) while MAIL_DRIVER is empty in .env.
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }

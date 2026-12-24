@@ -385,6 +385,7 @@ try {
             if (!$canOut) jsonFail('admin_only', 'Only the admin and the people the admin allows can write to addresses outside the site', 403);
         }
         if ($external) {
+            foreach ($files as $f) if ((int)$f['size'] === 0) jsonFail('empty_file', 'This file is empty and cannot go to an outside address: ' . $f['name']);   // the mail service refuses the whole message
             // one hit per outside recipient: 10 per message would otherwise eat the site-wide MAIL_DAILY_LIMIT that verification mails share
             foreach ($external as $_) if (!checkRateLimit('webmail_out', 40, 86400, 'user:' . $me)) jsonFail('daily_limit', 'You reached today\'s limit of messages to other addresses', 429);
             if (!mailEnabled()) jsonFail('mail_off', 'Sending to other addresses is not switched on yet', 503);
@@ -409,8 +410,8 @@ try {
             if ($db->inTransaction()) $db->exec('ROLLBACK');
             throw $e;
         }
-        $res = $queued ? mailProcessQueue($db, 5, $queued) : ['sent' => 0, 'left' => 0];
-        jsonResponse(['success' => true, 'delivered_here' => count($to) - count($queued), 'external' => count($queued), 'sent_now' => $res['sent']]);
+        $res = $queued ? mailProcessQueue($db, 5, $queued) : ['sent' => 0, 'errors' => []];
+        jsonResponse(['success' => true, 'delivered_here' => count($to) - count($queued), 'external' => count($queued), 'sent_now' => $res['sent'], 'refused' => $res['errors']]);
     }
 
     jsonFail('unknown_action', 'Unknown action');

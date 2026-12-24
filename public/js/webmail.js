@@ -348,7 +348,7 @@ if (typeof module !== 'undefined') module.exports = { linkParts };
             const r = await api('', { action: 'send', draft_id: job.draftId, ...job.p }, keepalive);
             if (keepalive) return;
             boot().catch(() => {}); await load().catch(() => {});   // load() clears the note line: say "sent" after it
-            note(r.external && !r.sent_now ? t('sentext') : t('sent'));
+            note(r.refused.length ? t('refused') + r.refused.join('; ') : r.external && !r.sent_now ? t('sentext') : t('sent'));
         } catch (x) {
             if (keepalive) return;
             note(t('not_sent') + x.message);

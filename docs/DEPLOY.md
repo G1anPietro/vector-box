@@ -227,11 +227,17 @@ and `.timer` (`OnCalendar=*-*-* *:*:30`, `AccuracySec=5s`). Each push is sent on
 Nothing is sent while `MAIL_DRIVER` is empty: the admin box (`pages/mail.php`) still works and messages wait in the
 queue. To try it without a provider set `MAIL_DRIVER=log` (messages are written to `data/mail.log`). To really send:
 `MAIL_DRIVER=http`, `MAIL_HTTP_URL` (an https address; the body is Resend's JSON shape), `MAIL_API_KEY`, `MAIL_FROM`
-and `MAIL_DAILY_LIMIT` in the server's `.env` (the key goes only there). Then the worker, every minute, as the PHP user:
+and `MAIL_DAILY_LIMIT` in the server's `.env` (the key goes only there). The queue is emptied by `bin/appunti-ai.php`, so the timers of the class notes are enough
+(the one of section 4d, every minute; without it every 5 minutes). Only a server without them needs a job of its own, as
+the PHP user (both together are fine, each message is claimed by one run):
 
 ```bash
 echo '* * * * * www-data php /var/www/vector-box/bin/mail-worker.php >/dev/null 2>&1' | sudo tee /etc/cron.d/vector-box-mail
 ```
+
+When the mail service does not answer, a message is tried again after 1, 5 and 30 minutes, then 2, 4 and 8 hours. A message
+refused for good (HTTP 400, 422...), always failing, or waiting for more than 24 hours (7 days for the news) becomes
+`failed` and never leaves later; who wrote it from the personal mail finds "Not delivered" in the inbox and among the notifications.
 
 "Send now" in the box does the same by hand. The links inside the messages (`api/mail_link.php`) are built from
 `SITE_URL`, so it must be the public address.
@@ -316,8 +322,8 @@ Then `sudo nginx -t && sudo systemctl reload nginx`. Optional: fail2ban with a j
 
 ## Public status page
 
-`pages/stato.php` needs nothing new on the server: the two jobs that already run as `www-data` (`bin/mail-worker.php`, every minute, and
-`bin/appunti-ai.php`, every 5) ask `SITE_URL/api/stato.php` once every 5 minutes and count the answers in `status_days`. A 5xx, a refused
+`pages/stato.php` needs nothing new on the server: the job that already runs as `www-data` (`bin/appunti-ai.php`,
+or `bin/mail-worker.php` where it is installed) asks `SITE_URL/api/stato.php` once every 5 minutes and counts the answers in `status_days`. A 5xx, a refused
 connection or a timeout is "down"; any other answer that is not ours is no measure. `STATUS_MEASURE=false` in `.env` stops it (for
 example if the server cannot reach its own public address: the page would show it as always down).
 
