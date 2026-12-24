@@ -18,14 +18,17 @@
     <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
     <meta name="twitter:card" content="summary">
     <script src="../js/i18n.js?v=1550120119"></script>
-    <link rel="stylesheet" href="../css/arcade-scores.css?v=1476223320">
+    <link rel="stylesheet" href="../css/arcade-scores.css?v=1658970916">
     <script src="../js/csrf.js?v=1507642355" defer></script>
-    <script src="../js/arcade-scores.js?v=1111238841" defer></script>
+    <script src="../js/arcade-scores.js?v=1246714320" defer></script>
     <link rel="icon" href="../assets/sudoku/icon.svg?v=1" type="image/svg+xml">
     <link rel="stylesheet" href="../css/arcade.css?v=1462513088">
+    <link rel="stylesheet" href="../css/giorno.css?v=1145213402">
     <link rel="stylesheet" href="../css/sudoku.css?v=1156092372">
     <script src="../js/arcade-fx.js?v=1279619657" defer></script>
-    <script src="../js/sudoku.js?v=1071170582" defer></script>
+    <script src="../js/parola-logic.js?v=1913933361" defer></script>
+    <script src="../js/giorno.js?v=1220563087" defer></script>
+    <script src="../js/sudoku.js?v=1878540967" defer></script>
     <script src="../js/offline.js?v=1620359751" defer></script>
     <link rel="manifest" href="../assets/giochi/manifest.json">
     <link rel="apple-touch-icon" href="../assets/giochi/icon-192.png">
@@ -54,6 +57,7 @@
     </div>
     <div id="su-msg" class="ar-msg" role="status"></div>
     <p class="ar-help" data-i18n="help">Every row, every column and every 3×3 box holds the numbers from 1 to 9, once each. Tap a cell, then a number. Keyboard: arrows, 1-9, N notes, Del erase, U undo, H hint, P pauses.</p>
+    <nav id="gi-nav"></nav>
     </main>
 <section class="vb-guide" aria-labelledby="vbg-h">
   <div class="g-en" lang="en">
@@ -66,7 +70,7 @@
       <li>"Notes" writes small numbers in a cell: use them to remember which digits are still possible there. When you write a number, the same note disappears from the cells around it.</li>
       <li>Two equal digits in the same row, column or box turn red at once. "Check" also marks the numbers that break no rule yet but are not the right ones.</li>
       <li>"Hint" fills one cell for you. A game solved with hints does not count as a best time.</li>
-      <li>There are three puzzles a day (easy, medium and hard), the same for everybody, and as many others as you like in the Endless mode. Your game is saved on your device: you can close the page and finish later.</li>
+      <li>There are three puzzles a day (easy, medium and hard), the same for everybody and new at midnight in Italy, and as many others as you like in the Endless mode. Your game is saved on your device: you can close the page and finish later.</li>
     </ul>
     <h3>Strategy tips</h3>
     <ul>
@@ -89,7 +93,7 @@
       <li>"Appunti" scrive numeri piccoli nella casella: servono a ricordare quali cifre sono ancora possibili lì. Quando scrivi un numero, lo stesso appunto sparisce dalle caselle collegate.</li>
       <li>Due cifre uguali nella stessa riga, colonna o riquadro diventano subito rosse. "Controlla" segna anche i numeri che non violano ancora nessuna regola ma non sono quelli giusti.</li>
       <li>"Aiuto" riempie una casella al posto tuo. Una partita risolta con gli aiuti non conta per il record.</li>
-      <li>Ci sono tre schemi al giorno (facile, medio e difficile), uguali per tutti, e quanti altri ne vuoi nella modalità Libero. La partita resta salvata sul tuo dispositivo: puoi chiudere la pagina e finirla dopo.</li>
+      <li>Ci sono tre schemi al giorno (facile, medio e difficile), uguali per tutti e nuovi a mezzanotte in Italia, e quanti altri ne vuoi nella modalità Libero. La partita resta salvata sul tuo dispositivo: puoi chiudere la pagina e finirla dopo.</li>
     </ul>
     <h3>Consigli di strategia</h3>
     <ul>

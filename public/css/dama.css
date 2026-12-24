@@ -1,0 +1,24 @@
+/* public/css/dama.css — the draughts board and the grid of js/dama-campo.js, for pages/dama.html and pages/tavolo.html.
+ * A walnut and maple board. A goal is a ring, a king wears a crown: the marks differ in shape, not only in colour. */
+.gr {
+    --light: #e3c79a; --dark: #7a4b2b; --white-man: #fbf3e2; --white-edge: #b99f72; --black-man: #26211f; --black-edge: #8d8078; --sign: #ffd35c;
+    display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); width: 100%; user-select: none; touch-action: manipulation;
+}
+.gr > button { cursor: pointer; }
+.gr > button[aria-disabled] { cursor: default; }
+.gr:has(> .dm-c) { width: min(100%, 520px); margin: 0 auto; border: 6px solid #4a2c18; border-radius: 6px; }
+.dm-c { position: relative; aspect-ratio: 1; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: var(--light); display: grid; place-items: center; }
+.dm-c.dark, button.dm-c.dark:active { background: var(--dark); transform: none; box-shadow: none; }
+.dm-c.last { background: #93613a; }
+.dm-c.p::before { content: ""; width: 78%; aspect-ratio: 1; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--edge); background: radial-gradient(circle, var(--man) 38%, var(--edge) 40% 44%, var(--man) 46%); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45); }
+.dm-c.w { --man: var(--white-man); --edge: var(--white-edge); }
+.dm-c.b { --man: var(--black-man); --edge: var(--black-edge); }
+.dm-c.king::before { background: var(--man); }
+.dm-c.king::after { content: ""; position: absolute; width: 44%; height: 34%; background: var(--crown); clip-path: polygon(0 12%, 25% 50%, 50% 0, 75% 50%, 100% 12%, 88% 100%, 12% 100%); }
+.dm-c.w.king { --crown: #a3431c; }
+.dm-c.b.king { --crown: var(--sign); }
+.dm-c.must::before, .dm-c.on::before { outline: 3px solid var(--sign); outline-offset: 1px; }
+.dm-c.on { background: #a4713f; }
+.dm-c.gone::before, .dm-c.gone::after { opacity: 0.35; }
+.dm-c.goal::after { content: ""; position: absolute; width: 40%; height: auto; aspect-ratio: 1; border-radius: 50%; box-sizing: border-box; border: 4px solid var(--sign); background: none; clip-path: none; }
+button.dm-c:focus-visible { outline: 3px solid #fff; outline-offset: -3px; z-index: 1; }

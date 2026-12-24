@@ -10,7 +10,7 @@
     let lang = I.initial(saved, LANGS, (late) => { lang = document.documentElement.lang = late; if (view) draw(); else if (!key) entry(); });
     document.documentElement.lang = lang;
     const PREFIX = { lupus: 'lw_', cucu: 'cu_', botola: 'bo_', probabile: 'pr_', preferiresti: 'pf_', bomba: 'bm_', undercover: 'uc_', mimo: 'mm_', obbligo: 'ob_', proibita: 'pb_', indovina: 'iv_', bugiardo: 'lb_',
-        bandiere: 'bd_', bingo: 'bg_', storia: 'st_', scommessa: 'sc_', inventato: 'vi_', dieci: 'dz_', nomi: 'nm_', quizlive: 'ql_', codenames: 'cn_', dadi: 'db_', navale: 'bn_', disegna: 'di_', spia: '' };
+        bandiere: 'bd_', bingo: 'bg_', storia: 'st_', scommessa: 'sc_', inventato: 'vi_', dieci: 'dz_', nomi: 'nm_', quizlive: 'ql_', codenames: 'cn_', dadi: 'db_', navale: 'bn_', tavolo: 'tv_', disegna: 'di_', spia: '' };
 
     // The words of this page: it, en, es, fr, de. The rest comes from the texts of each game.
     const W = {
@@ -251,6 +251,15 @@
             };
             return { now: g.phase === 'play' ? g.shooter : null, done: g.phase === 'setup' ? g.teams.filter((x, i) => g.ready[i]).flat() : [],
                 body: [big(g.result ? won(g.teams[g.result.winner] || []) : g.phase === 'setup' ? w('ships') : w('shoots', { p: name(g.shooter) })), h('div', 'teams', g.boards.map(sea))] };
+        },
+        tavolo(g) {   // four boards: X and O, discs, cards, draughts
+            const won = g.result && g.result.winner, seat = (s) => ({ name: name(g.seats[s]), score: g.kind === 'memory' ? g.owner.filter((o) => o === s).length / 2 : undefined, on: g.result ? won === s : g.turn === s, players: [] });
+            const face = { tris: (v) => 'XO'[v] || '', forza4: () => '', dama: (v) => (/[WB]/.test(v) ? '♛' : '') }[g.kind];
+            const cells = g.kind === 'memory' ? g.cards.map((c, i) => h('i', c ? 'up' + (g.owner[i] !== null ? ' s' + g.owner[i] : '') : '', c || ''))
+                : [...g.board].map((v, i) => h('i', (g.kind === 'dama' && (i + (i >> 3)) % 2 === 0 ? 'dark ' : '') + (v === '.' ? '' : 's' + ({ w: 0, b: 1 }[v.toLowerCase()] ?? v)) + ((g.line || []).includes(i) ? ' win' : (g.last || []).includes(i) ? ' last' : ''), face(v) && h('b', '', face(v))));
+            const el = h('div', 'grid k-' + g.kind, cells);
+            el.style.setProperty('--n', { tris: 3, forza4: 7, memory: 5, dama: 8 }[g.kind]);
+            return { now: g.result ? null : g.seats[g.turn], top: t('tv_k_' + g.kind), body: h('div', 'table2', el, h('div', 'aside', huge(g.result ? (won === null ? t('tv_draw') : w('winner', { p: name(g.seats[won]) })) : w('turn_of', { p: name(g.seats[g.turn]) })), h('div', 'teams seats', [0, 1].map((s) => { const x = teams([seat(s)]).firstChild; x.classList.add('s' + s); return x; })))) };
         },
         disegna(g) {
             const top = w('round', { n: g.turn, m: g.turns });

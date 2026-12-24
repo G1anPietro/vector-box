@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" data-lang-switch>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#16141c">
+    <title data-i18n="title">Italian draughts — Talvera · vector-box</title>
+    <!-- link previews; the domain is written out here (static page): change it with the domain -->
+    <meta name="description" content="Free Italian draughts (dama) in your browser with the official rules: against the computer at three levels, two players on one screen or a phone each. No account." data-i18n-attr="content:desc">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="vector-box">
+    <meta property="og:title" content="Italian draughts — Talvera · vector-box">
+    <meta property="og:description" content="Free Italian draughts (dama) in your browser with the official rules: against the computer at three levels, two players on one screen or a phone each. No account.">
+    <meta property="og:url" content="https://talvera.site/pages/dama.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/dama.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/dama.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/dama.html">
+    <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
+    <meta name="twitter:card" content="summary">
+    <script src="../js/i18n.js?v=1550120119"></script>
+    <link rel="icon" href="../assets/dama/icon.svg?v=1" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/arcade.css?v=1462513088">
+    <link rel="stylesheet" href="../css/dama.css?v=1264903308">
+    <script src="../js/arcade-fx.js?v=1279619657" defer></script>
+    <script src="../js/dama-regole.js?v=1783038632" defer></script>
+    <script src="../js/dama-campo.js?v=1534981789" defer></script>
+    <script src="../js/dama.js?v=1203532059" defer></script>
+    <script src="../js/offline.js?v=1620359751" defer></script>
+    <link rel="manifest" href="../assets/giochi/manifest.json">
+    <link rel="apple-touch-icon" href="../assets/giochi/icon-192.png">
+</head>
+<body>
+    <header class="ar-top"><a href="giochi.php?g=solo" data-i18n="back">← Games</a><h1 data-i18n="h1">Italian draughts</h1><span class="ar-hbtns"><span id="fx-toggle"></span><button type="button" id="dm-new" data-i18n="new">New</button></span></header>
+    <main class="ar-main">
+    <div class="ar-bar" role="group" aria-label="Opponent" data-i18n-attr="aria-label:opponent">
+        <button type="button" data-mode="easy" aria-pressed="true" data-i18n="easy">Easy CPU</button>
+        <button type="button" data-mode="medium" aria-pressed="false" data-i18n="medium">Medium CPU</button>
+        <button type="button" data-mode="hard" aria-pressed="false" data-i18n="hard">Hard CPU</button>
+        <button type="button" data-mode="two" aria-pressed="false" data-i18n="two">Two players</button>
+    </div>
+    <div class="ar-bar"><div class="ar-box"><small data-i18n="score">Score</small><strong id="dm-score">—</strong></div></div>
+    <div id="dm-board"></div>
+    <div id="dm-msg" class="ar-msg" role="status"></div>
+    <p class="ar-end"><a href="tavolo.html?gioco=dama" data-i18n="friend">Play with a friend, a phone each</a></p>
+    <p class="ar-help" data-i18n="help">Tap a piece, then the square where it goes. Capturing is compulsory. Against the computer you swap colours after every game. With a keyboard: arrows and Enter.</p>
+    <div id="vb-lang" style="text-align:center;margin:10px 0"></div>
+    </main>
+<section class="vb-guide" aria-labelledby="vbg-h">
+  <div class="g-en" lang="en">
+    <h2 id="vbg-h">How to play Italian draughts</h2>
+    <p>Italian draughts (dama) is played on the 64 squares of a chessboard, only on the dark ones. Each player has 12 men. You win by capturing every enemy piece, or by leaving the opponent with no move to make. Here you can play against the computer at three levels, with a friend on the same screen, or with a phone each. The rules are the official ones of the Italian Draughts Federation.</p>
+    <h3>Rules</h3>
+    <ul>
+      <li>The board has a dark corner at the right hand of each player. White always moves first.</li>
+      <li>A man moves one square forward, diagonally. When it reaches the last row it becomes a king, and its move ends there.</li>
+      <li>A king also moves one square at a time, but forward and backward.</li>
+      <li>You capture by jumping over an enemy piece next to yours, onto the free square behind it. If from there you can capture again, you go on in the same move.</li>
+      <li>A man captures only forward, and it can never capture a king. Only a king can capture a king.</li>
+      <li>Capturing is compulsory. If you have more than one way, you must take the most pieces. If they are equal, you capture with a king rather than with a man; then you take the most kings; then you go where you meet a king first.</li>
+      <li>The game is a draw when the same position comes up for the third time, or after 40 moves each with no capture and no man moved.</li>
+    </ul>
+    <p>When you must capture, the pieces that can do it are marked. If you tap a piece that cannot move, the page tells you why.</p>
+    <h3>Opponents</h3>
+    <ul>
+      <li>Easy computer: it looks one move ahead and often plays at random.</li>
+      <li>Medium computer: it looks four moves ahead.</li>
+      <li>Hard computer: it thinks for about a second and looks as far as it can.</li>
+    </ul>
+    <h3>Strategy tips</h3>
+    <ul>
+      <li>Before every move, look at what the opponent will be forced to capture. Giving away one man to take two is the heart of the game.</li>
+      <li>Keep your men close together: a man with another one behind it cannot be captured.</li>
+      <li>Leave some men on your first row as long as you can, so the opponent does not get a king.</li>
+      <li>Men in the centre have two ways to go, those at the edge only one.</li>
+      <li>When you have more pieces, exchange them one for one: the advantage grows.</li>
+    </ul>
+    <h3>Did you know?</h3>
+    <p>There are many kinds of draughts. In the international game the board has 100 squares and the king flies along the whole diagonal. The Italian rule that a man cannot capture a king makes every king precious.</p>
+  </div>
+  <div class="g-it" lang="it">
+    <h2>Come si gioca a dama italiana</h2>
+    <p>La dama italiana si gioca sulle 64 caselle di una scacchiera, usando solo quelle scure. Ogni giocatore ha 12 pedine. Vince chi mangia tutti i pezzi avversari, o chi lascia l'avversario senza mosse. Qui puoi giocare contro il computer a tre livelli, con un amico sullo stesso schermo o con un telefono a testa. Le regole sono quelle ufficiali della Federazione Italiana Dama.</p>
+    <h3>Regole</h3>
+    <ul>
+      <li>La damiera ha una casella scura nell'angolo alla destra di ogni giocatore. Comincia sempre il bianco.</li>
+      <li>La pedina muove di una casella in avanti, in diagonale. Quando arriva all'ultima riga diventa dama, e la mossa finisce lì.</li>
+      <li>Anche la dama muove di una casella alla volta, ma in avanti e indietro.</li>
+      <li>Si mangia saltando un pezzo avversario vicino, nella casella libera subito dietro. Se da lì si può mangiare ancora, si continua nella stessa mossa.</li>
+      <li>La pedina mangia solo in avanti e non può mai mangiare una dama. Solo una dama può mangiare una dama.</li>
+      <li>Mangiare è obbligatorio. Se ci sono più modi, si prendono più pezzi possibile. A parità si mangia con la dama e non con la pedina; poi si prendono più dame; poi si va dove una dama si incontra per prima.</li>
+      <li>La partita è patta quando la stessa posizione si presenta per la terza volta, o dopo 40 mosse a testa senza prese e senza muovere pedine.</li>
+    </ul>
+    <p>Quando devi mangiare, i pezzi che possono farlo sono segnati. Se tocchi un pezzo che non può muovere, la pagina ti dice perché.</p>
+    <h3>Avversari</h3>
+    <ul>
+      <li>PC facile: guarda una mossa avanti e spesso gioca a caso.</li>
+      <li>PC medio: guarda quattro mosse avanti.</li>
+      <li>PC difficile: pensa per circa un secondo e guarda più lontano che può.</li>
+    </ul>
+    <h3>Consigli di strategia</h3>
+    <ul>
+      <li>Prima di ogni mossa guarda che cosa l'avversario sarà obbligato a mangiare. Dare una pedina per prenderne due è il cuore del gioco.</li>
+      <li>Tieni le pedine vicine: una pedina con un'altra dietro non si può mangiare.</li>
+      <li>Lascia qualche pedina sulla tua prima riga finché puoi, così l'avversario non fa dama.</li>
+      <li>Le pedine al centro hanno due strade, quelle sul bordo una sola.</li>
+      <li>Quando hai più pezzi, fai cambi uno a uno: il vantaggio cresce.</li>
+    </ul>
+    <h3>Lo sapevi?</h3>
+    <p>Esistono molti tipi di dama. In quella internazionale la damiera ha 100 caselle e la dama vola lungo tutta la diagonale. La regola italiana per cui la pedina non può mangiare la dama rende ogni dama preziosa.</p>
+  </div>
+</section>
+</body>
+</html>

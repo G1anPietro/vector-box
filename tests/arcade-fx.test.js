@@ -104,7 +104,7 @@ test('pausable clock: no time lost or gained across pause/resume; idle and done 
 });
 
 const PAUSE = { snake: 'sn-pause', memory: 'ar-pause', simon: 'sm-pause', minato: 'mn-pause', sudoku: 'su-pause' };
-const SOUND = ['snake', 'memory', 'simon', 'minato', 'sudoku', 'dueamila', 'tris', 'forza4', 'impiccato', 'parola', 'tetris', 'blackjack'];
+const SOUND = ['snake', 'memory', 'simon', 'minato', 'sudoku', 'dueamila', 'tris', 'forza4', 'dama', 'impiccato', 'parola', 'tetris', 'blackjack', 'roulette'];
 
 test('pause: each timed game has the button, uses bindPause (P key, hidden tab) and mentions P in both help texts', () => {
     const fx = read('js/arcade-fx.js');

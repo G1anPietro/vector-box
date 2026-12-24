@@ -1,7 +1,7 @@
 <?php
 // public/api/chat_typing.php
 // "X is typing..." signal. Relayed live through the Node chat hub only; nothing is stored.
-require_once __DIR__ . '/database.php';
+require_once __DIR__ . '/chat_lib.php';
 require_once __DIR__ . '/rate_limiter.php';
 
 initSession();
@@ -19,13 +19,7 @@ $username = (string)($_SESSION['username'] ?? 'guest');
 
 try {
     $db = getDbConnection();
-    $stmt = $db->prepare("SELECT is_private, is_hidden FROM rooms WHERE id = :id");
-    $stmt->execute([':id' => $roomId]);
-    $room = $stmt->fetch();
-
-    $hidden = $room && (int)$room['is_hidden'] === 1;
-    $readOnly = $roomId === 'announcements' || $roomId === 'news' || ($room && (int)$room['is_private'] === 1);
-    if (($hidden || $readOnly) && !$isAdmin) {
+    if (chatRoomRefusal($db, $roomId, $isAdmin)) {
         jsonResponse(['success' => false, 'error' => 'FORBIDDEN'], 403);
     }
 
@@ -37,7 +31,7 @@ try {
 
     notifyChatHub([
         'type'     => 'typing',
-        'hidden'   => $hidden,
+        'hidden'   => isRoomHidden($db, $roomId),
         'room_id'  => $roomId,
         'username' => textCut($username, 50),
     ]);

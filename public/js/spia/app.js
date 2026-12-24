@@ -6,7 +6,7 @@
     'use strict';
     const API = '../api/spia.php';
     // The same app runs both games: <html data-game="lupus"> on pages/lupus.html
-    const GAME = ['lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive', 'codenames', 'dadi', 'navale', 'disegna'].includes(document.documentElement.dataset.game) ? document.documentElement.dataset.game : 'spia';
+    const GAME = ['lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive', 'codenames', 'dadi', 'navale', 'tavolo', 'disegna'].includes(document.documentElement.dataset.game) ? document.documentElement.dataset.game : 'spia';
     // Games other than the spy game are "modules" (js/lupus/game.js, js/cucu/game.js, js/botola/game.js, js/probabile/game.js, js/preferiresti/game.js, js/bomba/game.js) with the same interface:
     // playView(), resultCard(), summary(), settings(). META holds their texts; M is null for the spy game.
     const META = {
@@ -83,10 +83,13 @@
     META.disegna = { key: 'disegna', title: 'di_title', tagline: 'di_tagline', note: 'di_one_phone_note', need: 'di_need_three',
         start: 'di_start', again: 'di_new_match', intro: 'intro_di_', nextMatch: 'di_settings_next_match',
         topics: ['di_basics', 'di_draw', 'di_guess', 'di_host', 'phones', 'di_settings'] };
+    META.tavolo = { key: 'tavolo', title: 'tv_title', tagline: 'tv_tagline', note: 'tv_one_phone_note', need: 'tv_need_two',
+        start: 'tv_start', again: 'tv_new_match', intro: 'intro_tv_', nextMatch: 'tv_settings_next_match',
+        topics: ['tv_basics', 'tv_lines', 'tv_memory', 'tv_dama', 'tv_host', 'phones'] };
     const M = META[GAME] || null;
     const K = (k) => `${GAME}_${k}`; // per-game storage keys (spia_token, lupus_token, ...)
-    const PAGES = { spia: 'spia.html', lupus: 'lupus.html', cucu: 'cucu.html', botola: 'botola.html', probabile: 'probabile.html', preferiresti: 'preferiresti.html', bomba: 'bomba.html', undercover: 'undercover.html', mimo: 'mimo.html', obbligo: 'obbligo.html', proibita: 'proibita.html', indovina: 'indovina.html', dieci: 'dieci.html', bugiardo: 'bugiardo.html', bandiere: 'bandiere.html', inventato: 'inventato.html', bingo: 'bingo.html', storia: 'storia.html', scommessa: 'scommessa.html', nomi: 'nomi.html', quizlive: 'quizlive.html', codenames: 'codenames.html', dadi: 'dadi.html', navale: 'navale.html', disegna: 'disegna.html', catena: 'catena.html' };
-    const MIN_PLAYERS = { lupus: 4, cucu: 2, botola: 2, probabile: 3, preferiresti: 3, bomba: 3, undercover: 3, mimo: 2 , obbligo: 3, proibita: 2, indovina: 3, bugiardo: 3, bandiere: 2, bingo: 2, storia: 3, scommessa: 3, inventato: 2, dieci: 3, nomi: 1, quizlive: 1, codenames: 4, dadi: 2, navale: 2, disegna: 3 }[GAME] || 3;
+    const PAGES = { spia: 'spia.html', lupus: 'lupus.html', cucu: 'cucu.html', botola: 'botola.html', probabile: 'probabile.html', preferiresti: 'preferiresti.html', bomba: 'bomba.html', undercover: 'undercover.html', mimo: 'mimo.html', obbligo: 'obbligo.html', proibita: 'proibita.html', indovina: 'indovina.html', dieci: 'dieci.html', bugiardo: 'bugiardo.html', bandiere: 'bandiere.html', inventato: 'inventato.html', bingo: 'bingo.html', storia: 'storia.html', scommessa: 'scommessa.html', nomi: 'nomi.html', quizlive: 'quizlive.html', codenames: 'codenames.html', dadi: 'dadi.html', navale: 'navale.html', tavolo: 'tavolo.html', disegna: 'disegna.html', catena: 'catena.html' };
+    const MIN_PLAYERS = { lupus: 4, cucu: 2, botola: 2, probabile: 3, preferiresti: 3, bomba: 3, undercover: 3, mimo: 2 , obbligo: 3, proibita: 2, indovina: 3, bugiardo: 3, bandiere: 2, bingo: 2, storia: 3, scommessa: 3, inventato: 2, dieci: 3, nomi: 1, quizlive: 1, codenames: 4, dadi: 2, navale: 2, tavolo: 2, disegna: 3 }[GAME] || 3;
     let LG = null; // the module's screens (js/lupus/game.js or js/cucu/game.js), set up in boot()
     const POLL_MS = 2000;
     const POLL_HIDDEN_MS = 8000;
@@ -323,6 +326,8 @@
         if (typeof s.now === 'number') serverOffset = s.now * 1000 - Date.now();
         // Cards marked seen while offline stay seen until the server confirms
         if (pending.length && s.cards) s.cards.forEach((c) => { if (isPending(c.player_id)) c.seen = true; });
+        const over = (x) => { const m = x && (M ? x[M.key] : x.round); return !!m && m.status === 'ended'; };
+        if (mode === 'online' && state && !over(state) && over(s)) import('/js/traguardi.js').then((m) => m.check()).catch(() => {});
         state = s;
         if (mode === 'online') store.set(K('state'), s);
         const names = myPlayers().map((p) => p.name);
@@ -396,7 +401,7 @@
 
     async function createRoom() {
         try {
-            const r = await api('POST', { action: 'create', game: GAME, players: [], settings: LG && LG.createSettings ? LG.createSettings() : {} });
+            const r = await api('POST', { action: 'create', game: GAME, players: [], settings: LG && LG.lobbySettings ? LG.lobbySettings() : undefined });
             enterOnline(r.token);
         } catch (e) {
             if (e.code === 'offline' && GAME === 'spia') askConfirm(t('offline_create'), t('play_offline'), () => enterLocal());
@@ -603,6 +608,7 @@
                 h('h1', { class: 'stencil' }, gameTitle()),
                 h('p', null, M ? t(M.tagline) : t('tagline'))),
             h('div', { class: 'lobby-actions' },
+                LG && LG.lobbyTop ? LG.lobbyTop() : null,
                 h('button', { class: 'btn primary big', onclick: createRoom }, t('create_room')),
                 GAME === 'spia' ? [
                     h('button', { class: 'btn big', onclick: () => enterLocal() }, t('play_offline')),
@@ -673,7 +679,7 @@
 
     const inviteBody = () => h('div', { class: 'invite-ways' }, inviteQr(),
         h('div', null, h('p', null, t('scan_qr')), h('button', { class: 'btn', onclick: shareRoom }, t('send_link')),
-            h('a', { class: 'btn ghost', href: '../tv.html?room=' + state.code, target: '_blank', rel: 'noopener' }, t('tv_show')), h('p', { class: 'muted small' }, t('tv_how', { url: location.host + '/tv.html' }))));
+            h('a', { class: 'btn ghost', href: '../tv.html?room=' + state.code, target: '_blank', rel: 'noopener' }, t('screen_show')), h('p', { class: 'muted small' }, t('screen_how', { url: location.host + '/tv.html' }))));
 
     function section(title, ...body) {
         return h('section', { class: 'panel' }, h('h2', null, title), body);
@@ -1334,6 +1340,7 @@
         if (GAME === 'dadi') LG = window.DadiGame.init(core());
         if (GAME === 'navale') LG = window.NavaleGame.init(core());
         if (GAME === 'disegna') LG = window.DisegnaGame.init(core());
+        if (GAME === 'tavolo') LG = window.TavoloGame.init(core());
 
         const invited = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
         if (invited) history.replaceState(history.state, '', location.pathname);   // the code leaves the address: a reload must not join again

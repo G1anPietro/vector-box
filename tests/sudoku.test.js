@@ -42,7 +42,7 @@ test('the page is served, has no inline script, and the game list and sitemap kn
         const html = await (await fetch(`${site.base}/pages/sudoku.html`)).text();
         assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(html), 'no inline scripts (the CSP allows files only)');
         for (const f of ['/js/sudoku.js', '/css/sudoku.css', '/assets/sudoku/icon.svg']) assert.equal((await fetch(site.base + f)).status, 200, f);
-        assert.match(await (await fetch(`${site.base}/pages/giochi.php?g=solo`)).text(), /data-id="sudoku" data-kind="puzzle"/);
+        assert.match(await (await fetch(`${site.base}/pages/giochi.php?g=solo`)).text(), /data-id="sudoku" data-kind="daily"/);
         assert.match(await (await fetch(`${site.base}/sitemap.php`)).text(), /pages\/sudoku\.html/);
         assert.match(await (await fetch(`${site.base}/pages/pagina-it.php?p=sudoku`)).text(), /<html lang="it"/);
     } finally { await site.stop(); }

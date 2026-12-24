@@ -14,6 +14,7 @@ after(() => site.stop());
 const ROOT = path.join(__dirname, '..');
 const API = path.join(ROOT, 'public', 'api');
 const GAMES = [...fs.readFileSync(path.join(API, 'spia_lib.php'), 'utf8').match(/const PARTY_GAMES = \[([^\]]+)\]/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
+const SETTINGS = { tavolo: { kind: 'memory' } };   // of the four games for two, the one with a secret
 const PLAYERS = { lupus: 6, codenames: 4, navale: 4, proibita: 4, mimo: 4, undercover: 5 };   // the others: 3
 
 class Phone {
@@ -73,6 +74,7 @@ const MOVES = {
     catena: () => [{ action: 'move', title: 'Roma' }],
     dadi: (v) => [{ action: 'bid', n: (v.bid ? v.bid.n : 0) + 1, f: any([2, 3, 4, 5, 6]) }, { action: 'doubt' }],
     navale: () => [{ action: 'ready' }, { action: 'shoot', cell: any([...Array(64).keys()]) }],
+    tavolo: () => [{ action: 'move', move: any([...Array(20).keys()]) }],
     disegna: () => [{ action: 'pick', choice: any([0, 1, 2]) }, { action: 'guess', text: 'something' }],
     spia: (v, id, ids) => [{ action: 'seen' }, { action: 'vote_call' }, { action: 'vote', target: any(ids) }, { action: 'guess', location_id: 1 }],
 };
@@ -177,6 +179,7 @@ const SECRETS = {
         const shot = g.shots.flat(), free = [...Array(64).keys()].filter((c) => !shot.includes(c) && !fleet.flat().includes(c));
         return fleet.map((s, i) => !s.some((c) => shot.includes(c)) && (fleet[i] = s.map(() => free.pop()), true)).some(Boolean);
     }).some(Boolean),
+    tavolo: (g) => { const down = Object.keys(g.cards).filter((i) => g.owner[i] === null && !g.open.includes(+i)); return turn(g.cards, (i) => down.includes(i)); },   // Memory: the cards face down
     disegna: (g) => {
         g.opts.reverse();
         if (g.phase === 'choose') return true;
@@ -194,7 +197,7 @@ describe('every game', { concurrency: 4 }, () => { for (const game of GAMES) {  
         const list = fs.readFileSync(path.join(API, 'tv_lib.php'), 'utf8');
         assert.match(list, new RegExp(`^    '${game}' => \\[`, 'm'), 'add the public fields of the game to TV_FIELDS');
         assert.ok(MOVES[game] && SECRETS[game], 'add the moves and the secrets of the game to this test');
-        const r = await room(game);
+        const r = await room(game, SETTINGS[game]);
         let changed = 0;
         const times = {};
         const seen = await play(r, async (tv) => {
@@ -209,7 +212,7 @@ describe('every game', { concurrency: 4 }, () => { for (const game of GAMES) {  
             try { assert.equal(still(await r.tv()), before, 'a secret of the match is on the television'); } finally { r.save(real); }
         });
         assert.ok(changed, 'the secrets were really changed at least once');
-        assert.ok(seen.size > 1 || game === 'catena', 'the match went through its phases: ' + [...seen]);
+        assert.ok(seen.size > 1 || ['bingo', 'catena', 'tavolo'].includes(game), 'the match went through its phases (three games have only one): ' + [...seen]);
     });
 } });
 
@@ -250,6 +253,23 @@ test('the key: only through the code, limited; a television is not a phone, not 
     assert.equal((await get(r.c, 'tv', r.key)).status, 404, 'the room is closed');
 });
 
+test('tavolo: of a Memory the television gets only the cards that are face up; the other boards are open', async () => {
+    const r = await room('tavolo', { kind: 'memory' });
+    await r.a.post({ action: 'start' });
+    let v = (await r.tv()).play;
+    assert.deepEqual(v.cards, Array(20).fill(null));
+    const g = r.load();
+    await r.phones[r.ids.indexOf(g.seats[g.turn])].post({ action: 'move', player_id: g.seats[g.turn], move: 7 });
+    v = (await r.tv()).play;
+    assert.deepEqual(v.cards.map((c, i) => (c ? i : null)).filter((i) => i !== null), [7]);
+    for (const [kind, size] of [['tris', 9], ['forza4', 42], ['dama', 64]]) {
+        const q = await room('tavolo', { kind });
+        await q.a.post({ action: 'start' });
+        v = (await check(q)).play;
+        assert.equal(v.board.length, size); assert.ok(!('cards' in v));
+    }
+});
+
 test('disegna: the television gets the drawing, with its key only', async () => {
     const r = await room('disegna');
     await r.a.post({ action: 'start' });
@@ -281,5 +301,5 @@ test('the page: its files, a board for every game, its words in five languages, 
     assert.match(fs.readFileSync(path.join(ROOT, 'public', 'js', 'spia', 'app.js'), 'utf8'), /tv\.html\?room=/);
     assert.match(fs.readFileSync(path.join(ROOT, 'public', 'js', 'catena.js'), 'utf8'), /tv\.html\?room=/);
     const i18n = fs.readFileSync(path.join(ROOT, 'public', 'js', 'spia', 'i18n.js'), 'utf8');
-    for (const k of ['tv_show', 'tv_how']) assert.equal(i18n.match(new RegExp(`^        ${k}: `, 'gm')).length, 5, k);
+    for (const k of ['screen_show', 'screen_how']) assert.equal(i18n.match(new RegExp(`^        ${k}: `, 'gm')).length, 5, k);
 });

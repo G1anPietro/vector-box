@@ -72,6 +72,7 @@
             paint();
             say('m_over', { s: f.score, r: f.right, t: f.total }, f.improved ? 'm_saved' : (f.saved || !f.score ? '' : 'm_guest'));
             if (window.VBScores) VBScores.show('subnet', level);
+            if (f.saved) import('/js/traguardi.js').then((m) => m.check()).catch(() => {});
             VBFx.end($('sn-new'), true);
         }
 

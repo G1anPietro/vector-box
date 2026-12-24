@@ -256,7 +256,7 @@ window.DisegnaGame = (() => {
         init(core) {
             C = core;
             return { playView, resultCard, summary, settings, patch,
-                createSettings: () => ({ lang: window.SpiaApp.lang }),   // the words start in the language of who opens the room
+                lobbySettings: () => ({ lang: window.SpiaApp.lang }),   // the words start in the language of who opens the room
                 pollMs: () => (G() && G().phase === 'draw' ? STATE_MS : 0) };
         },
     };

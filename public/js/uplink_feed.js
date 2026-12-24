@@ -14,6 +14,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!chatLog) return;
 
+    const el = (tag, cls, text) => {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text !== undefined) e.textContent = text;
+        return e;
+    };
+
     window.activeRoomId = 'general';
     window.chatRooms = [];
     
@@ -100,6 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 window.SESSION_STATE.isAdmin = data.is_admin === 1;
                 window.SESSION_STATE.csrfToken = data.csrf_token || '';
                 window.SESSION_STATE.username = data.username || '';
+                window.SESSION_STATE.loggedIn = !!data.logged_in;
                 // cookie: true = same-origin hub, the token travels in an HttpOnly cookie (not in the URL)
                 chatHub = data.chat_stream && data.chat_stream.url && (data.chat_stream.token || data.chat_stream.cookie)
                     ? data.chat_stream : null;
@@ -183,6 +191,140 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
+    // ---- quotes, polls, reactions ------------------------------------------
+    const EMOJI = ['👍', '❤️', '😂', '😮', '😢', '🎉'];   // the same list as in api/chat_lib.php
+    let replyTo = null;       // the message being answered: { id, username, message }
+
+    // The answer being written, above the text field
+    const replyBar = el('div', 'chat-replying');
+    replyBar.hidden = true;
+    chatInput?.closest('.os-row').insertAdjacentElement('beforebegin', replyBar);
+    const setReply = (data) => {
+        replyTo = data;
+        replyBar.hidden = !data;
+        if (!data) return;
+        const off = el('button', 'chat-x', '×');
+        off.type = 'button';
+        off.setAttribute('aria-label', VBLang.t('ch_reply_off'));
+        off.addEventListener('click', () => { setReply(null); chatInput.focus(); });
+        replyBar.replaceChildren(el('span', '', VBLang.t('ch_replying', { u: data.username }) + ' ' + data.message), off);
+        chatInput.focus();
+    };
+
+    /** Where this visitor may write: not in the rooms of the announcements. Voting and reacting need an account too. */
+    const mayWrite = (roomId) => {
+        const room = window.chatRooms.find((r) => r.id === roomId);
+        return window.SESSION_STATE.isAdmin || !(roomId === 'announcements' || roomId === 'news' || (room && Number(room.is_private) === 1));
+    };
+    const mayReact = (roomId) => window.SESSION_STATE.loggedIn && mayWrite(roomId);
+
+    // The numbers of a message changed. An answer older than what is shown is dropped; without "my" (the hub speaks to everybody) my own choices stay.
+    const handleUpdate = (u) => {
+        const m = u && roomStates[u.room_id] && roomStates[u.room_id].messages.find((x) => x.id === u.id);
+        if (!m || u.rev < m.rev) return;
+        m.rev = u.rev;
+        m.reactions = u.reactions;
+        if (u.my) m.my = u.my;
+        if (u.poll && m.poll) {
+            m.poll.votes = u.poll.votes;
+            if ('mine' in u.poll) m.poll.mine = u.poll.mine;
+        }
+        const p = document.getElementById(`msg-${m.id}`);
+        if (p) renderExtras(p, m);
+    };
+
+    const say = (message, kind) => appendMessageToUI({
+        created_at: new Date().toTimeString().slice(0, 8), username: 'SYSTEM', message: `>> ${message}`
+    }, getRoomState(window.activeRoomId), kind);
+
+    const react = async (body) => {
+        try {
+            const res = await fetch('api/chat_react.php', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            if (data.success) handleUpdate(data.update);
+            else say(data.error || VBLang.t('ch_send_fail'), true);
+        } catch (err) { say(VBLang.t('ch_send_fail'), true); }
+    };
+
+    const reactionButton = (data, emoji, n) => {
+        const mine = (data.my || []).includes(emoji);
+        const b = el('button', 'chat-chip', n ? `${emoji} ${n}` : emoji);
+        b.type = 'button';
+        b.dataset.k = 'e' + emoji;
+        b.setAttribute('aria-pressed', String(mine));
+        b.disabled = !mayReact(data.room_id);
+        b.addEventListener('click', () => react({ action: 'react', id: data.id, emoji, on: !(data.my || []).includes(emoji) }));
+        return b;
+    };
+
+    // Poll and reactions, under the text. Drawn again at every change: the keyboard stays on the button it was on.
+    const renderExtras = (p, data) => {
+        let box = p.querySelector('.chat-extras');
+        if (!box) { box = el('div', 'chat-extras'); p.appendChild(box); }
+        const focus = box.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+        box.replaceChildren();
+        if (data.poll) {
+            const total = data.poll.votes.reduce((a, b) => a + b, 0);
+            const poll = el('div', 'chat-poll');
+            poll.setAttribute('role', 'group');
+            poll.setAttribute('aria-label', data.message);
+            data.poll.options.forEach((text, i) => {
+                const n = data.poll.votes[i], b = el('button', 'chat-choice');
+                b.type = 'button';
+                b.dataset.k = 'v' + i;
+                b.append(el('span', '', text), el('b', '', String(n)));
+                b.style.setProperty('--part', `${total ? Math.round(100 * n / total) : 0}%`);
+                b.setAttribute('aria-pressed', String(data.poll.mine === i));
+                b.disabled = !mayReact(data.room_id);
+                b.addEventListener('click', () => { if (data.poll.mine !== i) react({ action: 'vote', id: data.id, choice: i }); });
+                poll.appendChild(b);
+            });
+            const votes = VBLang.t(total === 1 ? 'ch_vote1' : 'ch_votes', { n: total });
+            poll.appendChild(el('small', '', window.SESSION_STATE.loggedIn ? votes : `${votes} · ${VBLang.t('ch_vote_login')}`));
+            box.appendChild(poll);
+        }
+        EMOJI.filter((e) => data.reactions && data.reactions[e]).forEach((e) => box.appendChild(reactionButton(data, e, data.reactions[e])));
+        if (focus) [...box.querySelectorAll('[data-k]')].find((b) => b.dataset.k === focus)?.focus();
+    };
+
+    // "⋯" next to a message: answer it, react to it. One open at a time.
+    const actionsButton = (p, data) => {
+        const b = el('button', 'chat-x chat-more', '⋯');
+        b.type = 'button';
+        b.setAttribute('aria-label', VBLang.t('ch_actions', { u: data.username }));
+        b.setAttribute('aria-expanded', 'false');
+        const close = () => { p.querySelector('.chat-actions')?.remove(); b.setAttribute('aria-expanded', 'false'); };
+        b.addEventListener('click', () => {
+            const wasOpen = b.getAttribute('aria-expanded') === 'true';
+            chatLog.querySelectorAll('.chat-more[aria-expanded="true"]').forEach((x) => { x.setAttribute('aria-expanded', 'false'); x.closest('.chat-msg-row').querySelector('.chat-actions')?.remove(); });
+            if (wasOpen) return;
+            const box = el('div', 'chat-actions');
+            const reply = el('button', 'chat-chip', VBLang.t('ch_reply'));
+            reply.type = 'button';
+            reply.addEventListener('click', () => { close(); setReply(data); });
+            box.appendChild(reply);
+            if (mayReact(data.room_id)) EMOJI.forEach((e) => {
+                const c = reactionButton(data, e, 0);
+                c.addEventListener('click', () => { close(); b.focus(); });
+                box.appendChild(c);
+            });
+            p.appendChild(box);
+            b.setAttribute('aria-expanded', 'true');
+            box.scrollIntoView({ block: 'nearest' });
+        });
+        return b;
+    };
+
+    const quoteElement = (reply) => {
+        if (reply.deleted) return el('span', 'chat-quote', VBLang.t('ch_quote_gone'));
+        const q = el('button', 'chat-quote', `${reply.username}: ${reply.text}`);
+        q.type = 'button';
+        q.addEventListener('click', () => document.getElementById(`msg-${reply.id}`)?.scrollIntoView({ block: 'center' }));
+        return q;
+    };
+
     // Names for @-completion: online users + recent authors
     const knownNames = () => {
         const names = new Set(onlineUsers);
@@ -233,7 +375,10 @@ document.addEventListener("DOMContentLoaded", () => {
         timeSpan.className = 'chat-time-tag';
         timeSpan.textContent = `[${(data.date ? vbLocalStamp(`${data.date} ${data.created_at}`).slice(11) : data.created_at) || 'LOGGED'}]`;
 
-        const userSpan = document.createElement('span');
+        // a registered name opens the profile (guest_ is reserved to the guests)
+        const known = data.id && data.username && !/^guest_/i.test(data.username);
+        const userSpan = document.createElement(known ? 'a' : 'span');
+        if (known) userSpan.href = `pages/profilo.php?u=${encodeURIComponent(data.username)}`;
         userSpan.className = 'chat-user-tag';
         userSpan.textContent = `${data.username || 'guest'}:`;
 
@@ -246,8 +391,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (isError) textSpan.style.color = isError === 'notice' ? 'var(--ok, #33ff77)' : 'var(--no, #ff3333)';
         appendTextWithLinks(textSpan, data.message || '');
 
+        if (data.reply) p.appendChild(quoteElement(data.reply));
         p.appendChild(prefixContainer);
         p.appendChild(textSpan);
+        if (data.id) {
+            if (mayWrite(data.room_id)) p.appendChild(actionsButton(p, data));
+            renderExtras(p, data);
+        }
 
         return p;
     };
@@ -399,6 +549,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     window.switchChatRoom = async (roomId) => {
+        setReply(null);
         window.activeRoomId = roomId;
         typers.clear();
         renderStatusBar();
@@ -442,8 +593,13 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!data || !data.id) return;
         const state = roomStates[data.room_id];
         if (state) state.messages = state.messages.filter((m) => m.id !== data.id);
-        const el = document.getElementById(`msg-${data.id}`);
-        if (el) el.remove();
+        document.getElementById(`msg-${data.id}`)?.remove();
+        if (replyTo && replyTo.id === data.id) setReply(null);
+        // no quote keeps the words of a removed message
+        (state ? state.messages : []).filter((m) => m.reply && m.reply.id === data.id && !m.reply.deleted).forEach((m) => {
+            m.reply = { id: data.id, deleted: true };
+            document.querySelector(`#msg-${m.id} .chat-quote`)?.replaceWith(quoteElement(m.reply));
+        });
     };
 
     // The hub could not replay what we missed (first connect, Node restart, long
@@ -462,6 +618,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const data = await res.json();
             if (!data.success || rId !== window.activeRoomId) return;
             const state = getRoomState(rId);
+            data.messages.forEach(handleUpdate);   // votes and reactions we did not hear about
             const fresh = data.messages.filter((m) => m.id > state.latestId);
             if (fresh.length === data.messages.length && state.latestId > 0 && fresh.length > 0) {
                 // Missed more than one page: rebuild the room from scratch
@@ -534,6 +691,10 @@ document.addEventListener("DOMContentLoaded", () => {
             track(event);
             try { handleDeletedMessage(JSON.parse(event.data)); } catch (err) {}
         });
+        es.addEventListener('update', (event) => {
+            track(event);
+            try { handleUpdate(JSON.parse(event.data)); } catch (err) {}
+        });
         es.addEventListener('ready', (event) => {
             track(event);
             resyncFromServer();
@@ -564,6 +725,9 @@ document.addEventListener("DOMContentLoaded", () => {
         eventSource.addEventListener('delete', (event) => {
             try { handleDeletedMessage(JSON.parse(event.data)); } catch (err) {}
         });
+        eventSource.addEventListener('update', (event) => {
+            try { handleUpdate(JSON.parse(event.data)); } catch (err) {}
+        });
         eventSource.onmessage = (event) => {
             if (event.lastEventId) streamResumeId = Math.max(streamResumeId, Number(event.lastEventId) || 0);
             if (!event.data || !event.data.trim()) return;
@@ -574,7 +738,11 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         };
 
+        let lastReady = 0;
         eventSource.addEventListener('ready', (event) => {
+            // a cycle lasts 20 s and says again the changes of the last minute: after a longer sleep, ask for them
+            if (lastReady && Date.now() - lastReady > 60000) resyncFromServer();
+            lastReady = Date.now();
             if (event.lastEventId) streamResumeId = Math.max(streamResumeId, Number(event.lastEventId) || 0);
         });
 
@@ -630,18 +798,21 @@ document.addEventListener("DOMContentLoaded", () => {
                 const text = chatInput.value.trim();
                 if (!text || isSubmitting) return;
 
+                if (text.toLowerCase() === '/help') {
+                    chatInput.value = '';
+                    ['ch_help_poll', 'ch_help_more', 'ch_help_mention'].forEach((k) => say(VBLang.t(k), 'notice'));
+                    return;
+                }
+
                 // Local command: enable desktop notifications for @mentions
                 if (text.toLowerCase() === '/notify') {
                     chatInput.value = '';
-                    const say = (message, kind) => appendMessageToUI({
-                        created_at: new Date().toTimeString().slice(0, 8), username: 'SYSTEM', message
-                    }, getRoomState(window.activeRoomId), kind);
                     if (!('Notification' in window)) {
-                        say('>> This browser does not support notifications.', true);
+                        say('This browser does not support notifications.', true);
                     } else {
                         const perm = await Notification.requestPermission();
-                        if (perm === 'granted') say('>> Notifications enabled: you will be alerted when someone @mentions you.', 'notice');
-                        else say('>> Notifications blocked. Allow them in the browser site settings.', true);
+                        if (perm === 'granted') say('Notifications enabled: you will be alerted when someone @mentions you.', 'notice');
+                        else say('Notifications blocked. Allow them in the browser site settings.', true);
                     }
                     return;
                 }
@@ -655,7 +826,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         method: 'POST',
                         headers: headers,
                         credentials: 'same-origin',
-                        body: JSON.stringify({ message: text, room_id: window.activeRoomId })
+                        body: JSON.stringify({ message: text, room_id: window.activeRoomId, reply_to: replyTo ? replyTo.id : undefined })
                     });
                     
                     const responseText = await res.text();
@@ -667,22 +838,14 @@ document.addEventListener("DOMContentLoaded", () => {
                         data = { success: false, error: "Server returned non-JSON response." };
                     }
 
+                    if (data.code === 'quote_gone') setReply(null);
                     if (data.success) {
                         chatInput.value = '';
-                        if (data.notice) {
-                            appendMessageToUI({
-                                created_at: new Date().toTimeString().slice(0, 8),
-                                username: 'SYSTEM',
-                                message: `>> ${data.notice}`
-                            }, getRoomState(window.activeRoomId), 'notice');
-                        }
+                        setReply(null);
+                        if (data.notice) say(data.notice, 'notice');
                     } else {
-                        const state = getRoomState(window.activeRoomId);
-                        appendMessageToUI({
-                            created_at: new Date().toTimeString().slice(0, 8),
-                            username: 'SYSTEM',
-                            message: `>> ${VBLang.t('warning')}: ${data.error || VBLang.t('ch_send_fail')}`
-                        }, state, true);
+                        const why = { poll_usage: 'ch_help_poll', quote_gone: 'ch_quote_gone_send' }[data.code];
+                        say(`${VBLang.t('warning')}: ${why ? VBLang.t(why) : data.error || VBLang.t('ch_send_fail')}`, true);
                     }
                 } catch (err) {
                     console.error("Send Error:", err);

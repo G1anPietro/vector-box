@@ -89,6 +89,36 @@ body { margin: 0; background: var(--bar); }
 .sea .hit { background: var(--sun); box-shadow: inset 0 0 0 0.3rem var(--bad); }
 .sea .sunk { background: var(--bad); }
 
+.table2 { display: grid; grid-template: minmax(0, 1fr) / auto minmax(0, 1fr); align-items: center; gap: 2rem; width: 100%; height: 100%; }
+.table2 .huge { font-size: 4rem; }
+.table2 .aside { gap: 2.4rem; }
+.seats { flex-direction: column; }
+.seats .team { flex: none; font-weight: 700; }
+.grid { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 0.4rem; height: 100%; aspect-ratio: 1; }
+.grid i { display: grid; place-items: center; min-width: 0; border-radius: 0.6rem; background: var(--bar); color: var(--ink); font-style: normal; font-weight: 800; }
+.k-tris i { font-size: 10rem; line-height: 1; }
+.k-tris .s0, .seats .s0 > span { color: var(--link); }
+.k-tris .s1, .seats .s1 > span { color: var(--bad); }
+.k-forza4 { aspect-ratio: 7 / 6; height: auto; width: 46rem; }
+.k-forza4 i { aspect-ratio: 1; border-radius: 50%; }
+.k-forza4 .s0 { background: var(--link); }
+.k-forza4 .s1 { background: var(--bad); }
+.k-memory { aspect-ratio: 5 / 4; height: auto; width: 46rem; }
+.k-memory i { font-size: 5.5rem; line-height: 1; background: var(--field); }
+.k-memory .up { background: var(--card); border: 0.2rem solid var(--line); }
+.k-memory .s0 { border-color: var(--link); }
+.k-memory .s1 { border-color: var(--bad); }
+.k-dama { gap: 0; }
+.k-dama i { position: relative; border-radius: 0; background: var(--card); }
+.k-dama .dark { background: var(--field); }
+.k-dama i b { position: relative; font-size: 2.6rem; line-height: 1; }
+.k-dama .s0::before, .k-dama .s1::before { content: ""; position: absolute; inset: 12%; border: 0.25rem solid var(--ink); border-radius: 50%; background: #fffaf3; }
+.k-dama .s1::before { background: #241a3a; border-color: #fffaf3; }
+.k-dama .s0 b { color: #241a3a; }
+.k-dama .s1 b { color: #fffaf3; }
+.g-tavolo .win { outline: 0.5rem solid var(--good); outline-offset: -0.2rem; }
+.g-tavolo .last { outline: 0.25rem solid var(--ink); outline-offset: -0.25rem; }
+
 .g-disegna { padding: 1.2rem; }
 .drawing { display: grid; grid-template: minmax(0, 1fr) / auto minmax(0, 1fr); gap: 1.6rem; width: 100%; height: 100%; }
 .tela { height: 100%; box-sizing: border-box; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 1rem; }
@@ -119,6 +149,8 @@ body { margin: 0; background: var(--bar); }
     .crowd { flex: none; }
     .drawing { display: flex; flex-direction: column; align-items: center; height: auto; }
     .tela { width: 100%; height: auto; }
+    .table2 { display: flex; flex-direction: column; height: auto; }
+    .grid { width: 100%; height: auto; }
     .invite { flex-direction: column; text-align: center; gap: 2rem; }
     .entry { margin: auto; }
 }

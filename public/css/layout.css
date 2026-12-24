@@ -81,6 +81,7 @@
     padding: 40px;
     max-width: 600px;
 }
+.credits-box a { color: inherit; }
 
 @keyframes fadeUp {
     0% { opacity: 0; transform: translateY(30px); }

@@ -81,9 +81,13 @@ Sotto le app ci sono i collegamenti alle pagine private (Dossier, Libri, Statist
 
 - Scegli la stanza dalle schede in alto. Alcune stanze sono solo per gli annunci (scrive solo l'admin).
 - Scrivi `@nome` per menzionare qualcuno: il messaggio si evidenzia e, se ha la scheda in background, riceve una notifica.
+- **Sondaggi:** `/poll Pizza o sushi? | Pizza | Sushi` (da 2 a 6 scelte). Un voto a testa, modificabile, solo con un account.
+- Il pulsante `⋯` accanto a un messaggio serve per **rispondere** citandolo o per mettere una **reazione** (si toglie ripremendola). `/help` ricorda i comandi.
 - Quando il collegamento in tempo reale è attivo, sotto la chat vedi chi è online e chi sta scrivendo.
 - **Messaggi privati (DM):** cerca un utente per nome e scrivigli. Puoi **bloccare** qualcuno: nessuno dei due potrà più
-  scrivere all'altro. Scorrendo verso l'alto i messaggi più vecchi si caricano da soli. L'admin non ha un modo per leggerli.
+  scrivere all'altro. Scorrendo verso l'alto i messaggi più vecchi si caricano da soli. Con la × elimini un tuo messaggio (sparisce per
+  tutti e due), "Visto" dice fin dove l'altra persona ha letto, **Opzioni** elenca le persone bloccate
+  e accende la **cifratura da un capo all'altro**, che vale quando l'hanno accesa tutti e due (serve una frase di recupero da conservare). L'admin non ha un modo per leggerli.
 
 ## Biblioteca
 
@@ -127,7 +131,7 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano e ing
 - **Giochi da soli, senza account** (pagine statiche, record nel browser): **Campo minato** (3 livelli, bandierine,
   tocco lungo, tastiera), **2048** (scorrimento, frecce, WASD), **Memory** (3 livelli), **Tris** (facile, medio,
   imbattibile, o in due), **Snake** (scorrimento o tasti; si ferma quando la scheda è nascosta), **Forza 4** (computer
-  a tre livelli o in due), **Impiccato** (parole italiane, 5 argomenti, serie di vittorie), **Simon** (luci e suoni).
+  a tre livelli o in due), **Dama italiana** (regole FID, computer a tre livelli o in due), **Impiccato** (parole italiane, 5 argomenti, serie di vittorie), **Simon** (luci e suoni).
 - **Node Breach**: trova la sequenza esadecimale nella griglia in 15 secondi.
 - **ARG Vault**: le chiavi sono nascoste in giro per il sito.
 - **Poker**: pagina `pages/poker.php` (nella pagina Giochi): Texas Hold'em a fiches finte, fino a 4 al tavolo; stanze pubbliche o private con codice, bot che riempiono i posti e si ritirano quando entrano persone, classifica (solo account).
@@ -135,10 +139,13 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano e ing
   in caso di parità); chi esce a metà mano passa il turno senza bloccare il tavolo.
 - **Altri giochi da festa** (stanze con codice, un telefono a testa o uno da passare, vista LIVE dell'admin): Chi è più
   probabile che…, Obbligo o verità, Scommessa tra amici, Storia a catena, Undercover, Mimo, La bomba, Parola proibita,
-  Preferiresti…?, **Codenames**, 10 su 10 ma…, Chi è il bugiardo, **Dadi bugiardi**, **Battaglia navale**, **Nomi, cose, città**, **Quiz live** (domande scritte da
+  Preferiresti…?, **Codenames**, 10 su 10 ma…, Chi è il bugiardo, **Dadi bugiardi**, **Battaglia navale**, **Tavolo per due** (Tris, Forza 4, Memory e dama con un telefono a testa), **Nomi, cose, città**, **Quiz live** (domande scritte da
   chi ospita, su uno schermo), Indovina cosa, Bingo della lezione, **Botola** (quiz a eliminazione, 961 domande scritte per
   il sito, facili/medie/difficili, in italiano e inglese; anche da soli), Vero o inventato, Bandiere. Elenco completo e
   testi in `$GAMES` di `pages/giochi.php`.
+- **Rompicapi del giorno**, uguali per tutti e nuovi a mezzanotte in Italia: **Parola del giorno**, **Cruciverba mini** 5×5 (150 griglie in italiano e
+  150 in inglese, poi si ricomincia), **Nonogramma** (5×5 e 10×10), **Sudoku** (tre livelli, più il modo libero), **Problemi di scacchi** (facile, medio,
+  difficile, più l'allenamento con 1500 problemi di Lichess). Giorni di fila e partita restano nel browser; funzionano senza internet; nessuna classifica.
 - **Altri giochi da soli:** **Blackjack**, **Tetris**, **Parola del giorno** (serie salvata sull'account), **Il Dungeon del
   Server** (roguelike, vedi `docs/ROGUELIKE.md`), **Skill check**, **Subnetting rush** (domande IPv4 in 90 secondi, giudicate
   dal server), **Trova la vulnerabilità** (una riga vulnerabile in un pezzo di codice), **Phishing o no?** (messaggi
@@ -288,7 +295,7 @@ Si scrivono nella finestra TERMINAL. `help <comando>` spiega un comando.
 | **Aspetto** | `theme` (elenco) e `theme <nome>` (monochrome, cyan, matrix, amber, cyberpunk, dracula, synthwave, nord, blood, catppuccin, gruvbox, solarized, tokyonight, rosepine, ocean, forest, sunset, ice), `rice`, `matrix <on|off|colore>`, `cmatrix`, `glitch`, `nuke`, `1999 [on|off]`, `clear` |
 | **Chat** | `rooms`, `join <stanza>`, `create <id> [nome]`, `whois <utente>` |
 | **Finestre e giochi** | `poker …`, `vault`, `tools`, `hack` |
-| **Varie** | `fortune`/`quote`, `ascii <testo>`, `decrypt`, `sudo` |
+| **Varie** | `fortune`/`quote`, `ascii <testo>`, `cowsay <testo>`, `meteo <città>` (dati Open-Meteo.com), `suoni on\|off` (spenti di partenza), `decrypt`, `sudo` |
 | **Solo admin** | `/ban <utente>`, `/timeout <utente> [minuti]`, `/unban <utente>`, `/grantbook`/`/revokebook <utente>` (biblioteca), `/grantcv`/`/revokecv <utente>` (curriculum), `/badge`, `/donor`, `/adsfree` (sostenitori), `syslog` (log degli errori) |
 
 ---
@@ -303,7 +310,7 @@ Si scrivono nella finestra TERMINAL. `help <comando>` spiega un comando.
 | **Desktop** (`public/desktop.php`) | Finestre trascinabili; su telefono un'app alla volta (`js/window_manager.js`, `css/os.css`). |
 | **Terminale** | `js/terminal.js`, `js/commands.js`, `js/admin_commands.js`. |
 | **Chat** | Stanze pubbliche, private (solo l'admin scrive) e nascoste (solo l'admin legge). |
-| **Messaggi privati** | `api/dm.php`, `js/dm.js`. Nessuna via di accesso per l'admin nelle API. |
+| **Messaggi privati** | `api/dm.php`, `js/dm.js`, cifratura in `js/dm-cifra.js`. Nessuna via di accesso per l'admin nelle API. |
 | **Lettore di libri** | `pages/reader.php`, `js/reader.js` (epub.js e pdf.js da CDN), `api/books.php`. |
 | **Giochi** | Pagine statiche `pages/<gioco>.html`. Da festa: tutti sulle stanze di `api/spia.php`, con un motore `api/<gioco>_lib.php` per gioco e domande/parole in `lib/<gioco>-q.json`. Da soli: regole nel `js/` del gioco (provate in Node), record nel browser e sull'account (`api/records.php`), classifiche in `api/game_scores.php`; alcuni hanno un endpoint che giudica (`subnet.php`, `vuln.php`, `parola.php`). Poker: `pages/poker.php`, `api/poker.php`, `js/poker.js`. |
 | **Pagine pubbliche** | Giochi, Supporta (`ads.php`), Dona (`dona.php`), Dove vanno i soldi (`soldi.php`), Privacy, Sicurezza (`sicurezza.php`, con `/.well-known/security.txt`), Il progetto, Credits. Curriculum (`resume.php`) privato. |
@@ -399,6 +406,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V82 | `poker_players.last_seen` (chi chiude la scheda: passa dopo 90 s se tocca a lui, lascia il posto dopo 5 minuti) |
 | V83 | `dadi_games` (Dadi bugiardi: stato della partita in JSON, come gli altri giochi da festa) |
 | V84 | `navale_games` (Battaglia navale: stato della partita in JSON) |
+| V87 | `tavolo_games` (Tavolo per due: stato della partita in JSON) |
 | V21 | `custom_quizzes` (quiz su misura) |
 | V22 | `class_log` (registro delle modifiche di una classe) |
 | V23 | `review_cards.fails` |
@@ -439,6 +447,8 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V74 | `secrets` (segreto che si autodistrugge: solo il testo cifrato) |
 | V75 | `accounts.can_use_hunter` |
 | V76 | `accounts.can_mail_out` (chi può scrivere a indirizzi fuori dal sito) |
+| V85 | chat: `transmissions.reply_to`, `changed_at`, `chat_polls`, `chat_poll_votes`, `chat_reactions` |
+| V86 | messaggi privati: `dm_messages.deleted_at`, `from_key`, `to_key`; `dm_keys` (chiavi della cifratura) |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente
@@ -461,7 +471,8 @@ a ogni `fetch` verso il sito (il token arriva da `check_session.php`).
 | `login.php` | tutti | POST `{username, password}`; registrazione `{action:"register", username, password}` | `username`, `is_admin`, `theme`, `csrf_token`. La registrazione vuole anche `accept_terms` (privacy letta, almeno 14 anni). Limiti: 10 tentativi/5 min per IP, 5 per coppia utente + IP; 5 registrazioni/ora per IP; se il limitatore si guasta qui si rifiuta. Nomi unici senza distinguere maiuscole (v34), nomi da staff riservati |
 | `logout.php` | tutti | GET o POST (rifiutato se parte da un altro sito) | redirect a `pages/login.php`, o JSON con `Accept: application/json` |
 | `save_theme.php` | registrati | POST `{theme}` | `theme` |
-| `get_user_profile.php` | tutti | GET `?username=` | `username`, `is_admin`, `created_at`, `bio` |
+| `get_user_profile.php` | tutti | GET `?username=` | `username`, `is_admin`, `created_at`, `bio`; un profilo nascosto risponde 404 come uno che non esiste |
+| `profilo.php` | login | POST `check` / `settings` (`vis`: `''`, `none`, `users`; `books`) | traguardi appena presi; chi vede il proprio profilo |
 | `get_ip.php` | tutti | GET | `ip` |
 
 ### Chat
@@ -470,9 +481,10 @@ a ogni `fetch` verso il sito (il token arriva da `check_session.php`).
 |---|---|---|---|
 | `rooms.php` | tutti / admin | GET: elenco (le nascoste solo all'admin). POST (admin) `{id, name, is_private, is_hidden}` | `rooms` / `room` |
 | `get_feed.php` | tutti* | GET `?room_id=&limit=&before_id=` | `messages`, `has_more`, `latest_id` |
-| `uplink_send.php` | utenti | POST `{room_id, message}` | il messaggio salvato (nelle stanze private scrive solo l'admin) |
+| `uplink_send.php` | utenti | POST `{room_id, message, reply_to?}`; `/poll domanda \| scelta \| scelta` crea un sondaggio | il messaggio salvato (nelle stanze private scrive solo l'admin) |
 | `uplink_stream.php` | tutti* | GET `?last_id=` (SSE) | flusso di messaggi, riprende dall'ultimo id |
 | `delete_message.php` | admin | POST `{id}` | `id`, `room_id` |
+| `chat_react.php` | registrati, dove possono scrivere | POST `{action:"vote", id, choice}` · `{action:"react", id, emoji, on}` | `update` (nuovi totali, `my` = le mie reazioni) |
 | `chat_typing.php` | utenti | POST `{room_id}` | segnale "sta scrivendo" (solo via hub, non salvato) |
 | `command.php` | tutti (CSRF) | POST `{message}` (max 500 caratteri, 2 ogni 30 s) | invia una notifica ntfy all'admin |
 
@@ -484,10 +496,13 @@ a ogni `fetch` verso il sito (il token arriva da `check_session.php`).
 |---|---|
 | GET `?action=conversations` | le mie conversazioni (ultimo messaggio, non letti) |
 | GET `?action=thread&with=ID[&before=ID]` | 50 messaggi con un utente in ordine cronologico, `more` se ce ne sono altri; segna come letti |
-| GET `?action=since&after=ID` | i miei messaggi più nuovi di ID (polling) |
+| GET `?action=since&after=ID[&with=ID]` | i miei messaggi più nuovi di ID (polling); con `with` anche `seen` (ultimo mio letto) e `deleted` (eliminati di recente) |
+| GET `?action=unread` | quanti messaggi non ho letto (il numero nella barra) |
 | GET `?action=users&q=TESTO` | utenti registrati il cui nome inizia con TESTO |
 | GET `?action=blocks` | utenti che ho bloccato |
-| POST `{action:"send", to, body}` · `{action:"block"|"unblock", user_id}` | esito |
+| GET `?action=my_key` | la mia chiave (pubblica, e la privata avvolta con la frase) |
+| POST `{action:"key", public, wrapped, replace}` · `{action:"enc", on}` | chiave nuova · cifratura accesa o spenta |
+| POST `{action:"send", to, body[, from_key, to_key]}` (con le chiavi il testo è cifrato; 409 `needs_encryption`, `encryption_off`, `key_changed`) · `{action:"delete", id}` (solo i miei) · `{action:"block"|"unblock", user_id}` | esito |
 
 ### Biblioteca (autorizzati)
 
@@ -565,6 +580,7 @@ Tipi di materiale (`kind`): `appunti`, `slide`, `libro`, `domande`, `prova`, `al
 | `records.php` | registrati | record personali dei giochi da soli (`submit`, `sync`) |
 | `game_scores.php` | tutti / registrati | classifiche Top 10 (Tetris, 2048, Snake, Campo minato, Subnetting rush) |
 | `parola.php` | registrati | serie, statistiche e partita di oggi della Parola del giorno |
+| `roulette.php` | tutti (saldo con account) | roulette europea con fiches finte: `spin` (estrae e paga il server, `play_id` contro il doppio invio), `refill` una volta al giorno |
 | `subnet.php`, `vuln.php` | tutti | Subnetting rush e Trova la vulnerabilità: il server sceglie e giudica (la risposta non parte prima) |
 | `botola_solo.php`, `bandiere_solo.php`, `inventato_solo.php` | tutti | domande per le modalità senza stanza |
 | `dialetti.php` | tutti / registrati / admin | dizionario dei dialetti: lettura, invio con audio, segnalazioni, approvazione dell'admin |
@@ -574,6 +590,8 @@ Tipi di materiale (`kind`): `appunti`, `slide`, `libro`, `domande`, `prova`, `al
 | `news.php`, `news_ideas.php` | tutti / admin | pagina Novità e idee proposte (voti per chi ha un account) |
 | `hunter_hide.php` | admin o `can_use_hunter` | salva o nasconde un annuncio nelle proprie liste di Hunter |
 | `hunter_mail.php` | token `HUNTER_MAIL_TOKEN` | GET: e-mail non ancora lette da hunter.py nella casella `HUNTER_MAIL_ADDRESS` (predefinito `hunter@` + dominio); POST `{done, skip}`: segna lette/etichettate |
+| `meteo.php` | tutti | il tempo di una città per il terminale: Open-Meteo.com, risultati tenuti 30 minuti, spento con `METEO=false`. **L'API gratuita è solo per uso non commerciale** |
+| `stato.php` | tutti | sito, chat, giochi, appunti, posta: funziona / non funziona / spenta; la pagina `pages/stato.php` aggiunge gli ultimi 90 giorni |
 | `health.php` | tutti | "il sito è su?" per un monitor esterno (200/503, nessun dettaglio) |
 | `attacks.php`, `geoip.php`, `traceroute.php` | admin | attacchi degli ultimi 7 giorni, paese degli IP e mappa dei pacchetti per le statistiche |
 

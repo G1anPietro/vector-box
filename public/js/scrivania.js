@@ -3,6 +3,29 @@
 (() => {
     'use strict';
     const it = document.documentElement.lang === 'it';
+
+    // Private messages not read yet: the number in the bar and in the list of the desktop's apps. One small request when the page opens, then one a minute while somebody looks at it.
+    const bar = document.querySelector('.deskbar .dmcount');
+    if (bar) {
+        const url = new URL('api/dm.php?action=unread', bar.href), app = document.querySelector('#tb-win-dm .unread-badge');
+        let last = 0;
+        const ask = async () => {
+            last = Date.now();
+            try {
+                const n = (await (await fetch(url, { cache: 'no-store' })).json()).unread || 0, shown = n > 99 ? '99+' : String(n);
+                bar.hidden = !n;
+                bar.querySelector('b').textContent = shown;
+                bar.setAttribute('aria-label', (it ? 'Messaggi privati non letti: ' : 'Unread private messages: ') + n);
+                if (app) { app.hidden = !n; app.textContent = shown; app.setAttribute('aria-label', it ? n + ' non letti' : n + ' unread'); }
+            } catch (e) { /* offline: the next round */ }
+        };
+        const tick = () => { if (!document.hidden && Date.now() - last > 55000) ask(); };
+        window.vbDmUnread = ask;   // js/dm.js: something was just read
+        ask();
+        setInterval(tick, 60000);
+        document.addEventListener('visibilitychange', tick);
+    }
+
     let top = 1;
     document.querySelectorAll('.win > .winbar').forEach((bar) => {
         const win = bar.parentElement, name = bar.textContent.trim();

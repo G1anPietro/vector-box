@@ -40,13 +40,13 @@ data/                   (non in git, FUORI da public/) database SQLite, sessioni
 | Tipo | File | Note |
 |---|---|---|
 | Fondamenta | `helpers.php`, `database.php`, `rate_limiter.php`, `debug_logger.php` | incluse da quasi tutto |
-| Controllo e attacchi | `health.php`, `attacks.php` (+ `bin/attacks-collect.php`) | `health.php`: pubblico, per il monitor esterno (200/503, nessun dettaglio). `attacks.php`: riepilogo attacchi, velocità (`speed`), digest giornaliero (`data/digest.state`) |
-| Sessione e account | `login.php`, `logout.php`, `check_session.php`, `save_theme.php`, `account_data.php` (+ `account_data_lib.php`), `get_user_profile.php`, `sessions.php` (+ `sessions_lib.php`), `passkeys.php` (+ `webauthn_lib.php`), `totp.php` (+ `totp_lib.php`), `password_reset_lib.php`, `lang.php` | `totp.php` solo per l'admin |
-| Chat | `get_feed.php`, `uplink_send.php`, `uplink_stream.php`, `rooms.php`, `delete_message.php`, `chat_typing.php`, `dm.php`, `guestbook.php`, `report.php`, `command.php` | stanze nascoste: vedi sezione 3 |
+| Controllo e attacchi | `health.php`, `stato.php`, `attacks.php` (+ `bin/attacks-collect.php`) | `stato.php` (+ `stato_lib.php`): pagina pubblica `pages/stato.php`, un controllo al minuto al massimo; le misure (ogni 5 minuti, tabella `status_days`) le fanno `bin/mail-worker.php` o `bin/appunti-ai.php`. `health.php`: pubblico, per il monitor esterno (200/503, nessun dettaglio). `attacks.php`: riepilogo attacchi, velocità (`speed`), digest giornaliero (`data/digest.state`) |
+| Sessione e account | `login.php`, `logout.php`, `check_session.php`, `save_theme.php`, `account_data.php` (+ `account_data_lib.php`), `get_user_profile.php`, `profilo.php` (+ `profilo_lib.php`), `sessions.php` (+ `sessions_lib.php`), `passkeys.php` (+ `webauthn_lib.php`), `totp.php` (+ `totp_lib.php`), `password_reset_lib.php`, `lang.php` | `totp.php` solo per l'admin |
+| Chat | `get_feed.php`, `uplink_send.php`, `uplink_stream.php`, `rooms.php`, `delete_message.php`, `chat_typing.php`, `chat_react.php`, `chat_lib.php`, `dm.php`, `guestbook.php`, `report.php`, `command.php` | stanze nascoste: vedi sezione 3 |
 | Biblioteca | `books.php` (+ `books_lib.php`), `bookmarks.php`, `highlights.php`, `progress.php`, `reading_stats.php`, `book_tags.php`, `book_convert.php`, `cover_lib.php`, `epub_meta.php`, `moderate_book_access.php` | |
 | Giochi con server | `poker.php` (+ `poker_stats.php`, `poker_leaderboard.php`), `spia.php` + `spia_lib.php` e un `<gioco>_lib.php` per ogni gioco da festa (`lupus_lib.php`, `botola_lib.php`, `codenames_lib.php`, `catena_lib.php` per Wikisprint con gli amici, ...), `botola_solo.php`, `bandiere_solo.php`, `inventato_solo.php` | tutti i giochi da festa usano le stanze di `spia.php`; i `_solo` servono le modalità senza stanza |
-| Giochi da soli e record | `records.php` (+ `records_lib.php`), `game_scores.php` (+ `game_scores_lib.php`), `parola.php`, `subnet.php` (+ `subnet_lib.php`), `vuln.php` | record sull'account, classifiche Top 10, serie della Parola del giorno |
-| Strumenti e pagine pubbliche | `domain_check.php` (+ `domain_check_lib.php`), `segreto.php`, `viaggio.php`, `cofano.php`, `dialetti.php` (+ `dialetti_lib.php`), `tempmail.php` (+ `tempmail_lib.php`), `news.php` (+ `news_lib.php`, `news_ideas.php`) | |
+| Giochi da soli e record | `records.php` (+ `records_lib.php`), `game_scores.php` (+ `game_scores_lib.php`), `parola.php`, `subnet.php` (+ `subnet_lib.php`), `vuln.php`, `roulette.php` (+ `roulette_lib.php`) | record sull'account, classifiche Top 10, serie della Parola del giorno |
+| Strumenti e pagine pubbliche | `meteo.php` (comando `meteo` del terminale; Open-Meteo gratis solo per uso non commerciale: `METEO=false` prima di mettere pubblicità), `domain_check.php` (+ `domain_check_lib.php`), `segreto.php`, `viaggio.php`, `cofano.php`, `dialetti.php` (+ `dialetti_lib.php`), `tempmail.php` (+ `tempmail_lib.php`), `news.php` (+ `news_lib.php`, `news_ideas.php`) | |
 | Appunti di classe | `classi.php`, `appunti.php`, `calendario.php`, `bacheca.php`, `classifica.php`, `notifiche.php`, `condividi.php` | librerie: `classi_lib.php`, `appunti_lib.php`, `classifica_lib.php`, `notifiche_lib.php` |
 | AI degli Appunti | `appunti_ai.php`, `classi_ai.php`, `gemini.php`, `appunti_zip.php`, `appunti_pptx.php`, `pdf_lib.php`, `appunti_demo.php` | l'AI gira dal lavoratore `bin/appunti-ai.php` |
 | E-mail | `mailer.php` (coda e invio), `mail.php` (newsletter dell'admin), `webmail.php` (caselle personali, + `mail_files_lib.php` per gli allegati), `mail_inbound.php` (posta in arrivo dal Cloudflare Email Worker), `mail_link.php` (link nelle e-mail) | invio spento finché manca `MAIL_DRIVER` |
@@ -121,7 +121,16 @@ mandano il punteggio alle classifiche di `api/game_scores.php` (`js/arcade-score
 Node, se configurato: `chatStreamConfig()` in `helpers.php`). Si scrive con `api/uplink_send.php`, che salva nel
 database e avvisa l'hub con `notifyChatHub()`. Le stanze sono in `api/rooms.php`: `is_private = 1` = scrive solo
 l'admin, `is_hidden = 1` = legge solo l'admin (`isRoomHidden()`); una stanza nascosta va filtrata **in tutti e tre**:
-feed, stream, invio. I messaggi privati sono a parte, in `api/dm.php` e `js/dm.js`.
+feed, stream, invio (e in voti, reazioni e citazioni). Sondaggi (`/poll`), citazioni e reazioni: `api/chat_lib.php` compone il
+messaggio per tutti e tre (`chatMessages()`) e dice chi può scrivere (`chatRoomRefusal()`), `api/chat_react.php` riceve voti e
+reazioni, poi parte l'evento `update` (hub: solo i totali; stream PHP: segue `transmissions.changed_at`). Un messaggio tolto
+porta via sondaggio e reazioni con un trigger. I messaggi privati sono a parte, in `api/dm.php` e `js/dm.js`.
+
+**Privati cifrati.** `js/dm-cifra.js` fa i conti (ECDH P-256, HKDF, AES-GCM; chiave privata avvolta con la frase via PBKDF2),
+`js/dm.js` decide quando (`loadCtx()`: `plain`, `sealed`, `locked`, `changed`, `stopped`; si scrive solo nei primi due), il server
+conserva e rifiuta un testo in chiaro se tutti e due hanno la cifratura accesa. `dm_keys`: l'ultima riga di una persona è la sua chiave;
+delle vecchie resta la parte pubblica. Il browser ricorda in IndexedDB (`vb-dm-<id>`) la propria chiave e quelle viste degli altri:
+se una cambia, avvisa e si ferma. Chi tocca questo codice non deve mai far tornare in chiaro una conversazione da sola.
 
 **Appunti di classe.** Le classi, i membri, i ruoli e l'orario sono di `api/classi.php` (+ `classi_lib.php`); il
 materiale, i documenti, i quiz e le verifiche di `api/appunti.php` (+ `appunti_lib.php`); argomenti, compiti e
@@ -137,7 +146,13 @@ Lato browser: `js/appunti-common.js` (funzioni comuni a tutte le pagine degli Ap
 **Giochi.** L'elenco è `$GAMES` in `pages/giochi.php`. Giochi da festa: stato in JSON per stanza, cambiato dentro
 transazioni in `spia_lib.php` e nel `<gioco>_lib.php` di ciascuno, tutti dietro `api/spia.php`; domande e parole stanno in `lib/<gioco>-q.json`. Poker: `api/poker.php`,
 ogni mossa in una sola transazione `BEGIN IMMEDIATE`. Giochi da soli: tutto nel browser, le regole in un file JS che
-funziona anche in Node (così i test le provano senza browser).
+funziona anche in Node (così i test le provano senza browser). Roulette: estrae e paga `api/roulette.php`, con fiches sue (`roulette_accounts`; il poker non ha un saldo
+dell'account, le fiches stanno sul posto al tavolo); `play_id` è l'id del giro: ripetuto, ridà lo stesso risultato. Una casella è l'insieme dei suoi numeri e paga 36 / quanti sono.
+
+**Profili.** `api/profilo_lib.php` è l'unica fonte dei numeri di un account, per tre cose: `pages/profilo.php` (`profileView()` decide chi vede cosa: un profilo
+nascosto e uno che non esiste danno la stessa risposta), i traguardi (`achievementsCheck()`, a fine partita e all'apertura del profilo) e `pages/anno.php`
+(`yearOf()`). Le partite delle stanze stanno in `room_months`, un conto per mese senza giorno né ora, dalla data `room_stats_since`: contano solo se sul telefono
+gioca una persona sola e hanno giocato almeno due persone diverse. Prima di mostrare un numero dell'anno guarda in `retention.php` se i dati restano tutto l'anno.
 
 **E-mail.** Chi vuole mandare un messaggio chiama `mailEnqueue()` (`api/mailer.php`): una riga nella coda. La coda la
 svuota `bin/mail-worker.php` (ogni minuto) con `mailProcessQueue()` → `mailTransport()`. Con `MAIL_DRIVER` vuoto non
@@ -173,6 +188,21 @@ Ogni ricetta elenca **tutti** i file da toccare. Alla fine, sempre: `bash tools/
    `pages/giochi.php` (`$KIND_OF`), `sitemap.php`; poi `php tools/stamp-assets.php`.
 4. Un test come `tests/bugiardo.test.js`, e il nome nell'elenco `PARTY` di `tests/traduzioni-giochi.test.js`.
 
+5. Il profilo conta da solo le partite finite (`partyFinished()` in `api/profilo_lib.php`). Basta che lo stato abbia `status` `play` → `ended`, i giocatori in
+   `order` e i vincitori in `result.winners` (elenco di id) o `result.winner` (un id); se si vince a squadre o a ruoli, una funzione `<gioco>Winners($g)`.
+   Una partita interrotta ha come `result.reason` uno di `ROOM_UNFINISHED` e non conta.
+
+### Aggiungere un traguardo
+
+Una voce in `ACHIEVEMENTS` (`api/profilo_lib.php`): testo IT/EN, icona di `ACHIEVEMENT_ICONS`, `stat` e `min`. `stat` è una chiave di `profileNumbers()`;
+per un gioco delle stanze `x` ci sono già `played_x` e `won_x`. Solo numeri che il server conta o giudica: mai punteggi, serie o letture mandati dal browser.
+Per l'avviso a fine partita, una riga nel gioco: `import('/js/traguardi.js').then((m) => m.check()).catch(() => {});` (le stanze di `js/spia/app.js` ce l'hanno già).
+
+**Giochi in due con un telefono a testa** (`tavolo.html`, gioco `tavolo`): Tris, Forza 4, Memory e dama stanno in un solo modulo, `api/tavolo_lib.php`,
+e in una sola tabella; l'impostazione `kind` dice quale. Per aggiungerne uno: il nome in `TAVOLO_KINDS`, la mossa in `tavoloMove()`, che cosa vedono i
+telefoni in `tavoloView()`, il disegno in `js/tavolo/game.js` e i testi `tv_*`. Le regole della dama esistono due volte, `js/dama-regole.js` (pagina e
+computer) e `api/dama_lib.php` (server): si cambiano insieme, `tests/dama.test.js` le confronta su migliaia di posizioni.
+
 ### Aggiungere un gioco da soli (pagina statica)
 
 Modello: Tris. Copia i suoi file e cambia il nome (qui `nuovo`).
@@ -192,6 +222,12 @@ Modello: Tris. Copia i suoi file e cambia il nome (qui `nuovo`).
 8. Quando poi cambi il JS o il CSS: `php tools/stamp-assets.php`.
 9. Se il gioco non usa il server: `js/offline.js` e il manifest `assets/giochi/manifest.json` nella pagina, così si apre senza internet
    (service worker `pages/giochi-sw.js`, uno `scope` per pagina: `/pages/` è di `appunti-sw.js`).
+
+**Rompicapi del giorno** (scaffale `daily`: Parola, Cruciverba, Nonogramma, Sudoku, Scacchi): `js/giorno.js` dà il giorno di Roma, la serie di giorni di fila
+(solo nel browser, `vb_giorno`), Condividi, il tempo con la pausa e l'elenco `<nav id="gi-nav">`; per aggiungerne uno: una riga in `GAMES` lì, `Giorno.win()` quando è risolto.
+- *Cruciverba*: griglie in `assets/cruciverba/{it,en}.json`, fatte da `node tools/build-cruciverba.js` con le parole e definizioni nostre di `tools/cruciverba/*.txt`. Rifarle cambia la griglia di ogni giorno.
+- *Nonogramma*: generato dalla data; si tiene solo un disegno che `solve()` finisce senza tentativi (quindi una sola soluzione).
+- *Scacchi*: regole in `js/scacchi-regole.js` (provate con perft), 1500 problemi in `assets/scacchi/problemi.json` scelti da `tools/build-scacchi.js` dal database di Lichess (CC0).
 
 Le pagine che non sono giochi ma servono al gruppo (`segnapunti.html`, `sorteggio.html`) stanno in `$GAMES` con il tipo `table`:
 si vedono nello scaffale in gruppo ma non entrano nel conto dei giochi.

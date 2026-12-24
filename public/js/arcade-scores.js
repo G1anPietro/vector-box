@@ -34,7 +34,7 @@
                 const ol = document.createElement('ol');
                 d.top.forEach((r) => {
                     const li = document.createElement('li');
-                    const n = document.createElement('span'); n.className = 'vbs-name'; n.textContent = r.name;
+                    const n = document.createElement('a'); n.className = 'vbs-name'; n.href = '/pages/profilo.php?u=' + encodeURIComponent(r.name); n.textContent = r.name;
                     const s = document.createElement('b'); s.textContent = fmt(st.game, r.score);
                     const w = document.createElement('time'); w.textContent = new Date(r.at * 1000).toLocaleDateString();
                     li.append(n, s, w); ol.append(li);

@@ -68,6 +68,7 @@ function deskBar(string $base, string $lang, string $here, ?array $keep = []): s
     $other = $it ? 'en' : 'it';
     $h .= '</nav>' . nightButton($lang);
     if ($keep !== null) $h .= '<a class="lang" href="?' . htmlspecialchars(http_build_query(array_filter($keep) + ['lang' => $other])) . '" hreflang="' . $other . '" aria-label="' . ($it ? 'English version' : 'Versione italiana') . '">' . strtoupper($other) . '</a>';
+    if ($in) $h .= '<a class="dmcount" href="' . $base . 'desktop.php#dm" hidden>' . deskIcon('mail') . '<b class="unread-badge"></b></a>';   // js/scrivania.js shows it when something is unread
     return $h . '<a class="user" href="' . $base . ($in ? 'pages/account.php' : 'pages/login.php') . '">' . ($in ? htmlspecialchars($user) : ($it ? 'Accedi' : 'Log in')) . '</a></header>';
 }
 

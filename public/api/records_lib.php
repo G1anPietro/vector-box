@@ -61,6 +61,7 @@ function recordLabels(): array {
         'dueamila'   => ['2048', '2048', 'punti', 'points', ['' => ['Classifica', 'Leaderboard']]],
         'snake'      => ['Snake', 'Snake', 'punti', 'points', ['' => ['Classifica', 'Leaderboard']]],
         'subnet'     => ['Subnetting rush', 'Subnetting rush', 'punti', 'points', ['easy' => ['Facile', 'Easy'], 'medium' => ['Medio', 'Medium'], 'hard' => ['Difficile', 'Hard']]],
+        'roulette'   => ['Roulette', 'Roulette', 'fiches', 'chips', ['' => ['Saldo più alto', 'Highest balance']]],
         'minato'     => ['Campo minato', 'Minesweeper', 's', 's', ['easy' => ['Facile', 'Easy'], 'medium' => ['Medio', 'Medium'], 'hard' => ['Difficile', 'Hard']]],
     ];
 }

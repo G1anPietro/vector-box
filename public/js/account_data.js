@@ -23,6 +23,7 @@
             });
             var data = await res.json();
             if (data.success) {
+                if (window.indexedDB) indexedDB.deleteDatabase('vb-dm-' + out.dataset.user);   // the encryption key of the private messages (js/dm-cifra.js)
                 say(VBLang.t('ad_done'));
                 setTimeout(function () { window.location.href = '../index.php'; }, 2500);
                 return;

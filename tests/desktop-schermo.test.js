@@ -63,6 +63,7 @@ test('a window dropped under the top bar, or saved on a bigger screen, can still
     await p.reload();
     const r = await p.locator('#win-terminal').boundingBox();
     assert.ok(r.x <= 1366 - 80 && r.y <= 768 - 40, JSON.stringify(r));
+    await p.click('#tb-win-terminal');   // the chat may be in front of it: the list brings it up
     await p.click('#win-terminal .window-header', { position: { x: 20, y: 10 }, timeout: 3000 });
     await p.context().close();
 });

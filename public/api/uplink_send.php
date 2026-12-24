@@ -8,7 +8,7 @@ for ($i = 0; $i < ob_get_level(); $i++) {
     @ob_end_clean();
 }
 
-require_once __DIR__ . '/database.php';
+require_once __DIR__ . '/chat_lib.php';
 require_once __DIR__ . '/rate_limiter.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -156,48 +156,57 @@ try {
         }
     }
 
+    // A poll: the question is the message, the choices go in chat_polls
+    $poll = null;
+    if (preg_match('~^/poll(\s.*)?$~is', $message, $m)) {
+        $poll = chatParsePoll($m[1] ?? '');
+        if (!$poll) jsonResponse(['success' => false, 'code' => 'poll_usage', 'error' => 'USAGE: /poll Question? | choice | choice (2 to 6 different choices, at most 80 characters each)'], 400);
+        $message = $poll[0];
+    }
+
     // A command this file does not know (a typo, or one of the terminal's: /donor, /grantcv...) must never end up in the room, in front of everybody
     if (preg_match('~^/[a-z]\w*(\s|$)~i', $message)) {
         jsonResponse(['success' => false, 'error' => 'UNKNOWN_COMMAND: nothing was sent'], 400);
     }
 
     // Verifica permessi canale
-    $stmt = $db->prepare("SELECT is_private, is_hidden FROM rooms WHERE id = :id");
-    $stmt->execute([':id' => $roomId]);
-    $room = $stmt->fetch();
+    $refusal = chatRoomRefusal($db, $roomId, $isAdmin);
+    if ($refusal === 'hidden') jsonResponse(['success' => false, 'error' => 'FORBIDDEN: Restricted room'], 403);
+    if ($refusal) jsonResponse(['success' => false, 'error' => "READ_ONLY: Room '#{$roomId}' is an announcement channel. Only administrators can post."], 403);
 
-    if ($room && (int)$room['is_hidden'] === 1 && !$isAdmin) {
-        http_response_code(403);
-        echo json_encode(['success' => false, 'error' => 'FORBIDDEN: Restricted room']);
-        exit();
+    // A quote: only of a message still there, in the same room (nothing can be quoted out of a hidden one)
+    $replyTo = (int)($input['reply_to'] ?? 0) ?: null;
+
+    $db->exec('BEGIN IMMEDIATE');
+    if ($replyTo) {
+        $stmt = $db->prepare('SELECT 1 FROM transmissions WHERE id = :id AND room_id = :rid AND COALESCE(is_deleted, 0) = 0');
+        $stmt->execute([':id' => $replyTo, ':rid' => $roomId]);
+        if (!$stmt->fetchColumn()) {
+            $db->exec('ROLLBACK');
+            jsonResponse(['success' => false, 'code' => 'quote_gone', 'error' => 'The message you are answering is not there any more'], 404);
+        }
     }
-
-    $isAnnouncementRoom = ($roomId === 'announcements' || $roomId === 'news' || ($room && (int)$room['is_private'] === 1));
-
-    if ($isAnnouncementRoom && !$isAdmin) {
-        http_response_code(403);
-        echo json_encode(['success' => false, 'error' => "READ_ONLY: Room '#{$roomId}' is an announcement channel. Only administrators can post."]);
-        exit();
-    }
-
-    $stmt = $db->prepare("INSERT INTO transmissions (room_id, user_id, username, message, sender_ip) VALUES (:rid, :uid, :uname, :msg, :ip)");
+    $stmt = $db->prepare("INSERT INTO transmissions (room_id, user_id, username, message, sender_ip, reply_to) VALUES (:rid, :uid, :uname, :msg, :ip, :reply)");
     $stmt->execute([
         ':rid' => $roomId,
         ':uid' => $userId,
         ':uname' => $username,
         ':msg' => $message,
-        ':ip' => $clientIp
+        ':ip' => $clientIp,
+        ':reply' => $replyTo
     ]);
+    $newId = (int)$db->lastInsertId();
+    if ($poll) $db->prepare('INSERT INTO chat_polls (message_id, options) VALUES (:id, :o)')->execute([':id' => $newId, ':o' => json_encode($poll[1])]);
+    $db->exec('COMMIT');
 
     // Push to the Node chat hub (no-op when it isn't configured)
-    $newId = (int)$db->lastInsertId();
-    $stmt = $db->prepare("SELECT id, room_id, username, message, created_at FROM transmissions WHERE id = :id");
+    $stmt = $db->prepare("SELECT id, room_id, username, message, created_at, reply_to, changed_at FROM transmissions WHERE id = :id");
     $stmt->execute([':id' => $newId]);
     if ($row = $stmt->fetch()) {
         notifyChatHub([
             'type'    => 'message',
-            'hidden'  => $room && (int)$room['is_hidden'] === 1,
-            'message' => formatTransmission($row),
+            'hidden'  => isRoomHidden($db, $roomId),
+            'message' => chatMessages($db, [$row])[0],
         ]);
     }
 
@@ -205,5 +214,6 @@ try {
     exit();
 
 } catch (Throwable $e) {
+    try { getDbConnection()->exec('ROLLBACK'); } catch (Throwable $ignored) { /* no active transaction */ }
     failInternal('UPLINK_SEND', $e, 'DB_ERROR');
 }

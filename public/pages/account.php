@@ -223,6 +223,10 @@ require_once __DIR__ . '/../includes/scrivania.php';
         <!-- PROFILE -->
         <section id="profile" class="group" aria-labelledby="h-profile">
             <h2 id="h-profile"><?= tt('Profile', 'Profilo') ?></h2>
+            <div class="card links">
+                <a href="profilo.php" class="btn ghost"><?= tt('My profile and achievements', 'Il mio profilo e i traguardi') ?></a>
+                <a href="anno.php" class="btn ghost"><?= tt('My year on Talvera', 'Il mio anno su Talvera') ?></a>
+            </div>
 
             <form method="POST" action="account.php" class="card">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
@@ -323,7 +327,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
                 <?php if (!$mine): ?>
                     <p class="hint"><?= tt('No records yet. Play Skill check, Botola, Memory, Simon or the other solo games while you are signed in: your best results appear here and follow you from phone to phone.', 'Ancora nessun record. Gioca a Skill check, Botola, Memory, Simon o agli altri giochi da soli mentre sei connesso: i tuoi risultati migliori compaiono qui e ti seguono da un telefono all’altro.') ?></p>
                 <?php else: ?>
-                    <p class="hint"><?= tt('Only you see these. They are saved while you are signed in.', 'Li vedi solo tu. Si salvano mentre sei connesso.') ?></p>
+                    <p class="hint"><?= tt('They are saved while you are signed in. Others see them only if you choose to show your whole profile.', 'Si salvano mentre sei connesso. Gli altri li vedono solo se scegli di mostrare tutto il profilo.') ?></p>
                     <dl class="records">
                     <?php foreach ($mine as $game => $variants): $L = $labels[$game]; ?>
                         <div class="rec-game">
@@ -358,7 +362,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
                     <label class="field" for="delete-password"><?= tt('Your password, to confirm', 'La tua password, per confermare') ?></label>
                     <input type="password" id="delete-password" class="input" autocomplete="current-password" required>
                     <div class="actions"><button type="submit" class="btn danger"><?= tt('Delete account for good', 'Elimina l\'account per sempre') ?></button></div>
-                    <div id="delete-result" class="hint" role="status"></div>
+                    <div id="delete-result" data-user="<?= (int)$account['id'] ?>" class="hint" role="status"></div>
                 </form>
             </details>
             <?php endif; ?>

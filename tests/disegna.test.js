@@ -238,6 +238,24 @@ test('host tools, deleting the room, the admin LIVE view', async () => {
     for (const table of ['disegna_games', 'disegna_strokes']) assert.equal(site.db(`SELECT COUNT(*) AS n FROM ${table} WHERE room_id = ?`, [id])[0].n, 0, table);
 });
 
+test('the profile counts the matches that got to the end, not the ones stopped by the host', async () => {
+    const r = await room({ rounds: 1 });
+    const ada = await new Client(site).init();
+    await ada.register('disegna_ada'); await ada.login('disegna_ada');
+    const p = new Phone(ada);
+    await p.post({ action: 'join', code: r.code }); await p.post({ action: 'player_add', name: 'Ada' });
+    r.phones.push(p); r.ids.push((await r.a.state()).players.at(-1).id);
+    const me = r.ids.at(-1), rows = () => site.db("SELECT played, won FROM room_months WHERE game = 'disegna'");
+    await r.a.post({ action: 'start' });
+    await r.a.post({ action: 'end' });
+    assert.deepEqual(rows(), []);
+    await r.a.post({ action: 'start' });
+    r.setGame((g) => { g.scores[me] = 500; });
+    for (let i = 0; i < 20 && (await r.a.state()).disegna.status === 'play'; i++) await r.a.post({ action: 'next' });
+    assert.deepEqual((await r.a.state()).disegna.result.winners, [me]);
+    assert.deepEqual(rows(), [{ played: 1, won: 1 }]);
+});
+
 test('the bank: at least 250 words in each language, none twice, short enough for the answer', () => {
     assert.ok(BANK.length >= 250);
     for (const [i, l] of LANGS.entries()) {

@@ -32,6 +32,8 @@ const TV_FIELDS = [
     'catena' => ['status', 'phase', 'round', 'total', 'alive', 'points', 'challenge' => ['start', 'target', 'best'], 'prog' => ['*' => ['clicks', 'done']], 'winner', 'left', 'next_left', 'result' => ['reason', 'winners']],
     'dadi' => ['status', 'phase', 'round', 'alive', 'left', 'total', 'turn', 'bid', 'shown' => ['bid', 'by', 'count', 'true', 'loser', 'hands'], 'next_left', 'result' => ['winner', 'reason']],
     'navale' => ['status', 'phase', 'rules' => ['size'], 'teams', 'ready', 'boards' => ['*' => ['shots', 'hits', 'sunk']], 'turn', 'shooter', 'last' => ['team', 'p', 'cell', 'hit', 'sunk'], 'result' => ['winner', 'reason']],
+    // Memory: 'cards' has a drawing only for the cards that are face up (tavoloView)
+    'tavolo' => ['status', 'phase', 'kind', 'seats', 'turn', 'last', 'line', 'board', 'cards', 'open', 'owner', 'result' => ['winner', 'reason']],
     'disegna' => ['status', 'phase', 'active', 'turn', 'turns', 'tid', 'beat', 'drawer', 'scores', 'got', 'feed', 'mask', 'left', 'last', 'result'],
 ];
 /** "Who's the Spy" keeps its round in tables of its own: the same list, for the field "round" of spiaView(). */

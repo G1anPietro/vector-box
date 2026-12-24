@@ -4,7 +4,7 @@
 // Each event carries "id: <message id>", so the browser's automatic reconnect
 // (Last-Event-ID) resumes exactly where it left off and no message is lost
 // between the 20-second cycles.
-require_once __DIR__ . '/database.php';
+require_once __DIR__ . '/chat_lib.php';
 require_once __DIR__ . '/rate_limiter.php';
 
 // Read-only session: released immediately so the stream never holds the lock
@@ -39,6 +39,7 @@ while (ob_get_level() > 0) {
 @ob_implicit_flush(true);
 
 $isAdmin = sessionIsAdmin();
+$me = (int)($_SESSION['user_id'] ?? 0);
 $db = getDbConnection();
 
 // Resume point: Last-Event-ID (automatic reconnect) wins over ?last_id (first connect)
@@ -70,10 +71,17 @@ echo "id: {$lastId}\nevent: ready\ndata: {}\n\n";
 foreach ($deleted as $d) echo "event: delete\ndata: " . json_encode(['id' => (int)$d['id'], 'room_id' => $d['room_id'] ?: 'general']) . "\n\n";
 @flush();
 
-$stmt = $db->prepare("SELECT id, room_id, username, message, created_at
+$stmt = $db->prepare("SELECT id, room_id, username, message, created_at, reply_to, changed_at
                       FROM transmissions
                       WHERE id > :last_id AND (is_deleted = 0 OR is_deleted IS NULL)" . $hiddenFilter . "
                       ORDER BY id ASC LIMIT 200");
+
+// Votes and reactions: the event "update" (no id, the numbers are whole, so hearing one twice does no harm). It starts a minute back to cover the pause between two cycles
+$changed = $db->prepare("SELECT id, room_id, username, message, created_at, reply_to, changed_at
+                         FROM transmissions
+                         WHERE changed_at > :since AND (is_deleted = 0 OR is_deleted IS NULL)" . $hiddenFilter . "
+                         ORDER BY changed_at LIMIT 100");
+$since = (time() - 60) * 1000;
 
 $startTime = time();
 $maxDuration = 20; // 20-second clean cycle to avoid PHP-FPM worker exhaustion
@@ -91,13 +99,20 @@ while ((time() - $startTime) < $maxDuration) {
 
         if (!empty($messages)) {
             $lastActivity = time();
-            foreach ($messages as $msg) {
-                $lastId = (int)$msg['id'];
-                echo "id: {$lastId}\ndata: " . json_encode(formatTransmission($msg)) . "\n\n";
+            foreach (chatMessages($db, $messages, $me) as $msg) {
+                $lastId = $msg['id'];
+                echo "id: {$lastId}\ndata: " . json_encode($msg) . "\n\n";
             }
         } else {
             // SSE comment: keep-alive, ignored by EventSource
             echo ": heartbeat\n\n";
+        }
+
+        $changed->execute([':since' => $since]);
+        foreach (chatMessages($db, $changed->fetchAll(), $me) as $msg) {
+            $since = $msg['rev'];
+            $lastActivity = time();
+            echo "event: update\ndata: " . json_encode(chatUpdate($msg)) . "\n\n";
         }
 
         @flush();

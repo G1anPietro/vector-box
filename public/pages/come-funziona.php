@@ -90,6 +90,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
     <footer class="foot">
         <a href="privacy.php">Privacy</a>
         <a href="sicurezza.php"><?= $it ? 'Sicurezza' : 'Security' ?></a>
+        <a href="stato.php"><?= $it ? 'Stato del sito' : 'Site status' ?></a>
         <a href="../index.php"><?= $it ? 'Menu' : 'Menu' ?></a>
     </footer>
 </body>

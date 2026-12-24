@@ -110,6 +110,30 @@ test.describe('chat hub', { skip: !hasDeps && 'node_modules missing (run npm ins
         assert.equal(forUser.events[0].event, 'ready', 'fresh connection starts with ready');
     });
 
+    test('polls, quotes and reactions travel through the hub without saying who; a hidden room only to admins', async () => {
+        const run = async () => {
+            await user.send('general', '/poll Hub? | A | B');
+            const { id } = (await user.get('/api/get_feed.php?room_id=general&limit=1')).json.messages[0];
+            await user.post('/api/uplink_send.php', { room_id: 'general', message: 'hub-quote', reply_to: id });
+            await user.post('/api/chat_react.php', { action: 'vote', id, choice: 1 });
+            await user.post('/api/chat_react.php', { action: 'react', id, emoji: '🎉', on: true });
+            await admin.send('admin', 'hub-hidden-2');
+            const hidden = (await admin.get('/api/get_feed.php?room_id=admin&limit=1')).json.messages[0].id;
+            await admin.post('/api/chat_react.php', { action: 'react', id: hidden, emoji: '👍', on: true });
+            return [id, hidden];
+        };
+        let ids;
+        const [forUser, forAdmin] = await Promise.all([hubStream(user, async () => { ids = await run(); }), hubStream(admin, null, { ms: 2500 })]);
+        const of = (s, event) => s.events.filter((e) => e.event === event).map((e) => e.json);
+        assert.deepEqual(of(forUser, 'message').find((m) => m.message === 'Hub?').poll, { votes: [0, 0], options: ['A', 'B'] });
+        assert.deepEqual(of(forUser, 'message').find((m) => m.message === 'hub-quote').reply, { id: ids[0], username: 'hub_user', text: 'Hub?' });
+        const update = of(forUser, 'update').at(-1);
+        assert.deepEqual([update.id, update.poll, update.reactions], [ids[0], { votes: [0, 1] }, { '🎉': 1 }]);
+        assert.ok(!('my' in update));
+        assert.ok(!of(forUser, 'update').some((u) => u.id === ids[1]));
+        assert.ok(of(forAdmin, 'update').some((u) => u.id === ids[1]));
+    });
+
     test('reconnect replays missed events from the buffer', async () => {
         const first = await hubStream(user, null, { ms: 100 });
         const lastId = first.events.filter((e) => e.id).at(-1).id;

@@ -1,6 +1,6 @@
 // js/sudoku.js — Sudoku. The rules (no DOM) are at the top and can be tested from Node; the page is below.
 // Every puzzle has one solution and can be solved by reasoning: the generator keeps only grids that logic() finishes without guessing.
-// The three puzzles of the day come from the date, so everybody gets the same ones and nothing is asked of the server.
+// The three puzzles of the day come from the date in Rome (js/giorno.js), so everybody gets the same ones and nothing is asked of the server.
 (function (root) {
     'use strict';
 
@@ -98,7 +98,7 @@
         }
     }
 
-    const dayNumber = (d) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);   // the day of the player's own calendar
+    const dayNumber = (d) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);   // the page gives it the date in Rome
     const daily = (day, level) => generate(level, makeRng(day * 10 + Object.keys(LEVELS).indexOf(level)));
 
     /** Cells that break the rule: the same digit twice in a row, a column or a box. */
@@ -112,7 +112,7 @@
     VBI18N.add('it', {
         title: 'Sudoku — Talvera · vector-box', desc: 'Sudoku gratis nel browser: tre schemi nuovi al giorno e partite infinite, appunti, aiuti, tastiera e record. Si risolve sempre ragionando. Nessun account.',
         back: '← Giochi', h1: 'Sudoku', new_game: 'Nuova', mode: 'Schema', daily: 'Del giorno', free: 'Libero', level: 'Livello', easy: 'Facile', medium: 'Medio', hard: 'Difficile',
-        time: 'Tempo', best: 'Record', board: 'Griglia del sudoku', keys: 'Numeri', notes: 'Appunti', erase: 'Cancella', undo: 'Annulla', check: 'Controlla', hint: 'Aiuto',
+        time: 'Tempo', best: 'Record', sh_hints: 'aiuti: {n}', board: 'Griglia del sudoku', keys: 'Numeri', notes: 'Appunti', erase: 'Cancella', undo: 'Annulla', check: 'Controlla', hint: 'Aiuto',
         help: 'Ogni riga, ogni colonna e ogni riquadro 3×3 contiene i numeri da 1 a 9, una volta sola. Tocca una casella, poi un numero. Tastiera: frecce, 1-9, N appunti, Canc cancella, U annulla, H aiuto, P per la pausa.',
         c_cell: 'riga {r}, colonna {c}: {v}', c_empty: 'vuota', c_given: '{v}, dato', c_notes: 'appunti {v}', c_wrong: '{v}, in conflitto', c_left: '{d}, ne mancano {n}',
         won: 'Risolto in {t}!', won_hints: 'Risolto in {t}, con {n} aiuti: non conta per il record.', wrong_n: 'Numeri sbagliati: {n}. Sono segnati in rosso.', wrong_0: 'Fin qui è tutto giusto.',
@@ -121,7 +121,7 @@
     VBI18N.add('en', {
         c_cell: 'row {r}, column {c}: {v}', c_empty: 'empty', c_given: '{v}, given', c_notes: 'notes {v}', c_wrong: '{v}, clashes', c_left: '{d}, {n} left',
         won: 'Solved in {t}!', won_hints: 'Solved in {t}, with {n} hints: it does not count as a best time.', wrong_n: 'Wrong numbers: {n}. They are marked in red.', wrong_0: 'All correct so far.',
-        full: 'The grid is full, but something is wrong.', sure: 'Leave this puzzle and start a new one?',
+        sh_hints: 'hints: {n}', easy: 'Easy', medium: 'Medium', hard: 'Hard', full: 'The grid is full, but something is wrong.', sure: 'Leave this puzzle and start a new one?',
     });
 
     // ------------------------------ the page ------------------------------
@@ -129,7 +129,7 @@
         const $ = (id) => document.getElementById(id);
         const board = $('su-board');
         if (!board) return;
-        const T = (k, v) => VBLang.t(k, v);
+        const T = (k, v) => VBLang.t(k, v), G = window.Giorno, today = () => dayNumber(G.romeDate());
         const load = (key) => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; } };
         const store = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* private mode */ } };
         const SAVE = 'vb_sudoku', BEST = 'vb_sudoku_best';
@@ -219,16 +219,23 @@
                 g.done = true; clearInterval(timer); clock.stop();
                 const ms = elapsed();
                 if (!g.hints && (!best[level] || ms < best[level])) { best[level] = ms; store(BEST, best); }
+                if (mode === 'daily') G.win('sudoku', puzzleDay());   // the day of the puzzle, also when it is finished after midnight
                 finished(); VBFx.play('win');
             } else if (g.vals.every(Boolean)) say('full');
             save(); paint();
         }
-        function finished() { say(g.hints ? 'won_hints' : 'won', { t: clockText(elapsed()), n: g.hints }); VBFx.end($('su-new'), false); $('ar-end').scrollIntoView({ block: 'nearest' }); }
+        const puzzleDay = () => g.seed - today() + G.today();   // Giorno counts from 2026-01-01, the seeds from 1970
+        function finished() {
+            say(g.hints ? 'won_hints' : 'won', { t: clockText(elapsed()), n: g.hints });
+            VBFx.end($('su-new'), false);
+            if (mode === 'daily') G.share(() => G.shareText('Sudoku ' + T(level).toLowerCase(), puzzleDay(), clockText(elapsed()) + (g.hints ? ' (' + T('sh_hints', { n: g.hints }) + ')' : ''), 'sudoku'));
+            $('ar-end').scrollIntoView({ block: 'nearest' });
+        }
 
         function start(m, lv, fresh) {
             mode = m; level = lv;
             VBFx.endClear(); clearInterval(timer); clock.reset(); marked.clear(); say(null); pz.reset();
-            const day = dayNumber(new Date()), old = saved[slot()] = load(SAVE)[slot()];
+            const day = today(), old = saved[slot()] = load(SAVE)[slot()];
             const same = !fresh && old && Number.isInteger(old.seed) && (mode === 'free' || old.seed === day);
             const seed = mode === 'daily' ? day : same ? old.seed : Math.floor(Math.random() * 2147483647);
             g = { seed, ...(mode === 'daily' ? daily(seed, level) : generate(level, makeRng(seed))), notes: Array(81).fill(0), past: [], hints: 0, done: false };
@@ -272,6 +279,7 @@
         document.querySelectorAll('[data-level]').forEach((b) => b.addEventListener('click', () => { save(); start(mode, b.dataset.level); }));
         window.addEventListener('vb-lang', () => { if (msg) say(...msg); paint(); });
         window.addEventListener('pagehide', () => { if (g) save(); });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && mode === 'daily' && g.seed !== today()) start(mode, level); });   // left open over midnight
         pz = VBFx.bindPause({ button: $('su-pause'), cover: board, can: () => clock.state === 'run',
             onPause: () => { clock.pause(); clearInterval(timer); save(); head(); },
             onResume: () => { clock.resume(); timer = setInterval(head, 500); head(); } });

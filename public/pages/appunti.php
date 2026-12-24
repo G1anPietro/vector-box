@@ -328,6 +328,7 @@ $v .= '-' . filemtime(__DIR__ . '/../js/i18n.js') . '-' . filemtime(__DIR__ . '/
     <footer class="foot">
         <a href="privacy.php"><?= tr(['en' => 'Privacy', 'it' => 'Privacy']) ?></a>
         <a href="sicurezza.php"><?= tr(['en' => 'Security', 'it' => 'Sicurezza']) ?></a>
+        <a href="stato.php"><?= tr(['en' => 'Site status', 'it' => 'Stato del sito']) ?></a>
         <a href="../index.php"><?= tr(['en' => 'Back to the site', 'it' => 'Torna al sito']) ?></a>
     </footer>
 </body>

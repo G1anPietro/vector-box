@@ -5,7 +5,7 @@
 .vbs ol { list-style: none; counter-reset: r; margin: 0; padding: 0; }
 .vbs li { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; border-top: 1px solid #2c2839; }
 .vbs li::before { counter-increment: r; content: counter(r) "."; width: 1.6em; color: #a9a5ba; }
-.vbs-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vbs-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; }
 .vbs li b { font-family: "Courier Prime", ui-monospace, monospace; }
 .vbs time { color: #a9a5ba; font-size: 0.75rem; }
 .vbs-note { margin: 6px 0 0; color: #a9a5ba; }

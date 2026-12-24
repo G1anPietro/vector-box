@@ -1,4 +1,28 @@
 // public/terminal.js
+
+/** The sounds of an old terminal (command "suoni on|off"): off until asked for, made with WebAudio, no files. */
+const TermSound = {
+    KEY: 'vb_term_sound',
+    // [frequency Hz, length s, start s, wave, volume]
+    NOTES: { key: [[1500, 0.02, 0, 'square', 0.03]], enter: [[660, 0.04, 0, 'square', 0.04], [990, 0.05, 0.04, 'square', 0.04]], error: [[150, 0.22, 0, 'sawtooth', 0.06]] },
+    ctx: null,
+    on: (() => { try { return localStorage.getItem('vb_term_sound') === '1'; } catch (e) { return false; } })(),
+    set(v) { this.on = v; try { localStorage.setItem(this.KEY, v ? '1' : '0'); } catch (e) { /* private mode: until the page closes */ } },
+    play(name) {
+        if (!this.on) return;
+        try {
+            this.ctx = this.ctx || new AudioContext();   // made at the first sound, which always follows a key press
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+            for (const [f, len, at, wave, vol] of this.NOTES[name]) {
+                const t = this.ctx.currentTime + at, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+                o.type = wave; o.frequency.value = f;
+                g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+                o.connect(g); g.connect(this.ctx.destination); o.start(t); o.stop(t + len);
+            }
+        } catch (e) { /* no audio here */ }
+    },
+};
+
 document.addEventListener("DOMContentLoaded", () => {
     // Primary DOM Cache
     const guestCmdInput = document.getElementById('guest-cmd-input');
@@ -109,6 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         guestTermLog.appendChild(p);
+        if (color === '#ff3333') TermSound.play('error');   // the colour of every error (COLORS.ERROR)
         scrollToBottom();
     };
 
@@ -193,6 +218,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 .map(match => `${parts[0]} ${match}`);
         }
 
+        if (cmdName === 'suoni') return ['on', 'off'].filter(v => v.startsWith(argPrefix)).map(v => `${parts[0]} ${v}`);
+
         if (cmdName === 'theme') {
             const presets = typeof window.THEME_PRESETS !== 'undefined' 
                 ? Object.keys(window.THEME_PRESETS) 
@@ -230,6 +257,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Dynamic Autocomplete Input Event
     guestCmdInput.addEventListener('input', () => {
+        TermSound.play('key');
         tabMatchList = [];
         tabMatchIndex = -1;
         lastTabPrefix = "";
@@ -241,6 +269,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const rawVal = guestCmdInput.value.trim();
         const cmd = rawVal.toLowerCase();
         if (!rawVal) return;
+        TermSound.play('enter');
 
         if (cmdHistory[cmdHistory.length - 1] !== rawVal) {
             cmdHistory.push(rawVal);

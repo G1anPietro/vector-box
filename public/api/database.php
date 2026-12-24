@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 88;
+const DB_SCHEMA_VERSION = 94;
 
 /**
  * Session bootstrap.
@@ -694,6 +694,73 @@ function migrateV73(PDO $db): void {
     )");
 }
 
+/** v94: the achievements an account has earned (list and rules: api/profilo_lib.php). Written once, with the date. */
+function migrateV94(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS achievements (
+        user_id INTEGER NOT NULL,
+        achievement TEXT NOT NULL,
+        earned_at INTEGER NOT NULL,
+        PRIMARY KEY (user_id, achievement)
+    ) WITHOUT ROWID");
+}
+
+/** v90: roulette (play chips of an account and its spins; the UNIQUE play id is what stops a spin sent twice from paying twice);
+ *  the measures of the public status page (api/stato_lib.php), one row per day and part; the last weather results (api/meteo.php). */
+function migrateV90(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS roulette_accounts (
+        user_id INTEGER PRIMARY KEY,
+        chips INTEGER NOT NULL,
+        refill_day TEXT NOT NULL DEFAULT '',        -- the last day of the free refill
+        full_hits INTEGER NOT NULL DEFAULT 0        -- winning bets on one number (an achievement)
+    )");
+    $db->exec("CREATE TABLE IF NOT EXISTS roulette_spins (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        play_id TEXT NOT NULL,
+        bets TEXT NOT NULL,                         -- {spot: chips}
+        number INTEGER NOT NULL,
+        staked INTEGER NOT NULL,
+        paid INTEGER NOT NULL,
+        created_at INTEGER NOT NULL,
+        UNIQUE (user_id, play_id)
+    )");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_roulette_spins_user ON roulette_spins(user_id)');   // the last numbers, by id
+    $db->exec("CREATE TABLE IF NOT EXISTS status_days (
+        day TEXT NOT NULL,
+        part TEXT NOT NULL,                         -- site | chat | games | notes | mail
+        ok INTEGER NOT NULL DEFAULT 0,              -- measures of that day that found it working, and not
+        bad INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (day, part)
+    ) WITHOUT ROWID");
+    $db->exec("INSERT OR IGNORE INTO app_settings (key, value) VALUES ('status_measured', '0')");   // when the last measure was made
+    $db->exec("CREATE TABLE IF NOT EXISTS weather_cache (
+        key TEXT PRIMARY KEY,                       -- language:city
+        body TEXT NOT NULL,
+        at INTEGER NOT NULL
+    )");
+}
+
+/**
+ * v93: profiles. profile_vis: '' = never chosen (name, month of registration and bio, already public), 'none' = nobody, 'users' = everything but the reading.
+ * room_months counts the matches played in the rooms by an account: only the month is kept, never the hour. It starts empty: 'room_stats_since' says from when.
+ */
+function migrateV93(PDO $db): void {
+    addColumnIfMissing($db, 'accounts', 'profile_vis', "TEXT NOT NULL DEFAULT ''");
+    addColumnIfMissing($db, 'accounts', 'profile_books', 'INTEGER NOT NULL DEFAULT 0');
+    addColumnIfMissing($db, 'spia_devices', 'user_id', 'INTEGER NULL');   // the account signed in on that phone; the row goes away with the room
+    $db->exec("CREATE TABLE IF NOT EXISTS room_months (
+        user_id INTEGER NOT NULL,
+        month TEXT NOT NULL,                             -- YYYY-MM
+        game TEXT NOT NULL,
+        played INTEGER NOT NULL DEFAULT 0,
+        won INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (user_id, month, game)
+    ) WITHOUT ROWID");
+    $db->prepare("INSERT OR IGNORE INTO app_settings (key, value) VALUES ('room_stats_since', :t)")->execute([':t' => (string)time()]);
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_transmissions_user ON transmissions(user_id, created_at)');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_guestbook_user ON guestbook(user_id)');
+}
+
 function migrateV88(PDO $db): void {
     // "Disegna e indovina" (disegna, on the shared rooms): the match as JSON (the word included), and the drawing in batches of strokes, so that a
     // phone asks only for those it has not got yet. AUTOINCREMENT: the number of a deleted batch must not come back (the phones count from it)
@@ -711,6 +778,61 @@ function migrateV88(PDO $db): void {
         ops TEXT NOT NULL
     )");
     $db->exec('CREATE INDEX IF NOT EXISTS idx_disegna_strokes ON disegna_strokes (room_id, turn, id)');
+}
+
+function migrateV87(PDO $db): void {
+    // "Table for two" (tavolo, on the shared rooms: tic-tac-toe, Connect Four, Memory, draughts): the whole match state as JSON, like navale_games
+    $db->exec("CREATE TABLE IF NOT EXISTS tavolo_games (
+        room_id INTEGER PRIMARY KEY,
+        state TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+    )");
+}
+
+function migrateV86(PDO $db): void {
+    // private messages: a message its author deleted (the row stays, the text is gone for both)
+    addColumnIfMissing($db, 'dm_messages', 'deleted_at', 'DATETIME');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_dm_deleted ON dm_messages(deleted_at) WHERE deleted_at IS NOT NULL');
+    // end-to-end encryption (js/dm-cifra.js): the body is ciphertext when from_key is set. dm_keys: the last row of a person is their key, active = encryption on;
+    // of the older ones only the public half stays, so the other person can still read the old messages
+    addColumnIfMissing($db, 'dm_messages', 'from_key', 'INTEGER');
+    addColumnIfMissing($db, 'dm_messages', 'to_key', 'INTEGER');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_dm_sealed ON dm_messages(sender_id, recipient_id) WHERE from_key IS NOT NULL');
+    $db->exec('CREATE TABLE IF NOT EXISTS dm_keys (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        public_key TEXT NOT NULL,
+        wrapped TEXT NOT NULL,
+        active INTEGER NOT NULL DEFAULT 1,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_dm_keys_user ON dm_keys(user_id, id)');
+}
+
+function migrateV85(PDO $db): void {
+    // chat: quotes, polls (the question is the message itself) and reactions. changed_at (ms) moves at every vote or reaction: the PHP stream follows it
+    addColumnIfMissing($db, 'transmissions', 'reply_to', 'INTEGER');
+    addColumnIfMissing($db, 'transmissions', 'changed_at', 'INTEGER');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_transmissions_changed ON transmissions(changed_at) WHERE changed_at IS NOT NULL');
+    $db->exec('CREATE TABLE IF NOT EXISTS chat_polls (message_id INTEGER PRIMARY KEY, options TEXT NOT NULL)');
+    $db->exec('CREATE TABLE IF NOT EXISTS chat_poll_votes (
+        message_id INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+        choice INTEGER NOT NULL,
+        PRIMARY KEY (message_id, user_id)
+    ) WITHOUT ROWID');
+    $db->exec('CREATE TABLE IF NOT EXISTS chat_reactions (
+        message_id INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+        emoji TEXT NOT NULL,
+        PRIMARY KEY (message_id, user_id, emoji)
+    ) WITHOUT ROWID');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_chat_votes_user ON chat_poll_votes(user_id)');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_chat_reactions_user ON chat_reactions(user_id)');
+    // whoever removes a message (an admin, the retention, a deleted account) removes these too
+    $clean = 'DELETE FROM chat_polls WHERE message_id = old.id; DELETE FROM chat_poll_votes WHERE message_id = old.id; DELETE FROM chat_reactions WHERE message_id = old.id;';
+    $db->exec("CREATE TRIGGER IF NOT EXISTS chat_removed AFTER UPDATE OF is_deleted ON transmissions WHEN new.is_deleted = 1 BEGIN $clean END");
+    $db->exec("CREATE TRIGGER IF NOT EXISTS chat_erased AFTER DELETE ON transmissions BEGIN $clean END");
 }
 
 function migrateV84(PDO $db): void {
@@ -1755,8 +1877,26 @@ function runMigrations(PDO $db): void {
         if ($current < 84) {
             migrateV84($db);
         }
+        if ($current < 85) {
+            migrateV85($db);
+        }
+        if ($current < 86) {
+            migrateV86($db);
+        }
+        if ($current < 87) {
+            migrateV87($db);
+        }
         if ($current < 88) {
             migrateV88($db);
+        }
+        if ($current < 90) {
+            migrateV90($db);
+        }
+        if ($current < 93) {
+            migrateV93($db);
+        }
+        if ($current < 94) {
+            migrateV94($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');
