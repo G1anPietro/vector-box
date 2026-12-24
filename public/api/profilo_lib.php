@@ -85,11 +85,15 @@ function roomWinners(string $game, array $g): array {
     return $top > 0 ? array_column(array_filter($res['rows'], fn($r) => $r['pts'] === $top), 'p') : [];
 }
 
+/** Who played a room match, as player ids ('in_game' is Lupus, 'teams' the games that keep only those). */
+function roomPlayers(array $g): array {
+    return $g['order'] ?? $g['in_game'] ?? array_merge(...array_values($g['teams'] ?? []));
+}
+
 /** A match of a room game has just ended (called inside the room's transaction, exactly once per match). */
 function partyFinished(PDO $db, array $room, array $g): void {
     if (in_array($g['result']['reason'] ?? '', ROOM_UNFINISHED, true)) return;
-    $in = $g['order'] ?? $g['in_game'] ?? [];   // in_game: Lupus
-    roomCount($db, (int)$room['id'], (string)$room['game'], $in, roomWinners((string)$room['game'], $g));
+    roomCount($db, (int)$room['id'], (string)$room['game'], roomPlayers($g), roomWinners((string)$room['game'], $g));
 }
 
 /**
