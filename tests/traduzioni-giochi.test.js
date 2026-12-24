@@ -9,7 +9,7 @@ const { visibleText, looksItalian } = require('./lang-helpers');
 
 const PUB = path.join(__dirname, '..', 'public');
 const ARCADE = ['minato', 'sudoku', 'dueamila', 'memory', 'tris', 'snake', 'forza4', 'dama', 'impiccato', 'simon', 'tetris', 'parola', 'vita', 'difesa', 'blackjack', 'roulette', 'phishing', 'cruciverba', 'nonogramma', 'scacchi', 'spider', 'freecell', 'sokoban'];
-const PARTY = ['spia', 'lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'nonhomai', 'solitario', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive', 'codenames', 'dadi', 'navale', 'tavolo', 'disegna'];
+const PARTY = ['spia', 'lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'nonhomai', 'solitario', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive', 'codenames', 'dadi', 'navale', 'tavolo', 'disegna', 'nascondino'];
 const read = (p) => fs.readFileSync(path.join(PUB, p), 'utf8');
 
 /** Runs a game script in a sandbox with a fake VBI18N/VBLang and returns the dictionaries it registered. */
@@ -27,7 +27,7 @@ function dictionaries(js) {
 
 for (const g of [...ARCADE, ...PARTY]) {
     test(g + ': HTML is English, i18n.js in <head> without defer', () => {
-        const html = read(`pages/${g}.html`);
+        const html = read(`pages/${g}.${g === 'nascondino' ? 'php' : 'html'}`).replace(/<\?[\s\S]*?\?>/g, '');
         assert.ok(!looksItalian(visibleText(html.replace(/<div class="g-it"[\s\S]*?<\/section>/, ''))), 'visible text looks Italian');   // the guide's Italian block is meant to be Italian
         const head = html.slice(0, html.indexOf('</head>'));
         if (ARCADE.includes(g)) assert.match(head, /<script src="\.\.\/js\/i18n\.js[^"]*"><\/script>/, 'i18n.js in head, no defer');

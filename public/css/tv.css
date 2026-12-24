@@ -154,3 +154,4 @@ body { margin: 0; background: var(--bar); }
     .invite { flex-direction: column; text-align: center; gap: 2rem; }
     .entry { margin: auto; }
 }
+.g-nascondino .lines { flex-direction: column; align-items: center; }

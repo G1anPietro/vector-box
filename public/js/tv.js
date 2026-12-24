@@ -10,7 +10,7 @@
     let lang = I.initial(saved, LANGS, (late) => { lang = document.documentElement.lang = late; if (view) draw(); else if (!key) entry(); });
     document.documentElement.lang = lang;
     const PREFIX = { lupus: 'lw_', cucu: 'cu_', botola: 'bo_', probabile: 'pr_', preferiresti: 'pf_', bomba: 'bm_', undercover: 'uc_', mimo: 'mm_', obbligo: 'ob_', proibita: 'pb_', indovina: 'iv_', bugiardo: 'lb_',
-        bandiere: 'bd_', bingo: 'bg_', storia: 'st_', scommessa: 'sc_', inventato: 'vi_', dieci: 'dz_', nomi: 'nm_', quizlive: 'ql_', codenames: 'cn_', dadi: 'db_', navale: 'bn_', tavolo: 'tv_', disegna: 'di_', spia: '' };
+        bandiere: 'bd_', bingo: 'bg_', storia: 'st_', scommessa: 'sc_', inventato: 'vi_', dieci: 'dz_', nomi: 'nm_', quizlive: 'ql_', codenames: 'cn_', dadi: 'db_', navale: 'bn_', tavolo: 'tv_', disegna: 'di_', nascondino: 'hs_', spia: '' };
 
     // The words of this page: it, en, es, fr, de. The rest comes from the texts of each game.
     const W = {
@@ -272,6 +272,16 @@
             return { points: g.scores, now: g.drawer, done: g.got, top, notes: g.last && Object.fromEntries(Object.entries(g.last.gain).map(([p, n]) => [p, '+' + n])),
                 body: h('div', 'drawing', sheet.el, h('div', 'aside', note(w('draws', { p: name(g.drawer) })), word, said)) };
         },
+        /** No map here: where the seekers are is on their phones only. */
+        nascondino(g) {
+            const min = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, far = (n) => (n >= 1000 ? `${(n / 1000).toLocaleString(lang)} km` : `${n} m`);
+            const said = (c) => (c.kind === 'radar' ? t('hs_l_radar_' + c.ans, { p: name(c.target), r: far(c.r) }) : c.kind !== 'ask' || c.ans === 'late' ? t('hs_l_' + c.ans + (c.ans === 'late' && !c.r ? '_no' : ''), { p: name(c.target) }) : [t('hs_q' + c.q), ' ', h('b', '', `${name(c.target)}: ${c.text}`)]);
+            const found = Object.fromEntries(g.found.map((f) => [f.p, t('hs_p_found', { t: min(f.t) })]));
+            const notes = { ...Object.fromEntries([...g.seekers.map((p) => [p, t('hs_p_seeks')]), ...g.hiders.map((p) => [p, t(g.phase === 'hide' && !g.ready.includes(p) ? 'hs_p_moving' : 'hs_p_hides')])]), ...found };
+            if (g.result) return { notes: found, body: [huge(g.result.reason === 'found' ? t('hs_win_s') : won(g.result.winners)), big(t('hs_reason_' + g.result.reason))] };
+            if (g.phase === 'hide') return { notes, done: g.ready, body: [huge(t('hs_ready_n', { n: g.ready.filter((p) => g.loose.includes(p)).length, m: g.loose.length })), note(t('hs_safety'))] };
+            return { notes, done: g.found.map((f) => f.p), body: [huge(t('hs_seeking', { n: g.loose.length })), lines(g.clues.slice(-6).reverse().map((c) => h('li', '', h('span', '', said(c)))))] };
+        },
     };
     const PIPS = ['', '4', '08', '048', '0268', '02468', '023568'];
     function die(f) {
@@ -304,7 +314,7 @@
 
     // ---------- the page ----------
     const root = document.getElementById('tv');
-    const joinUrl = () => `${location.origin}/pages/${view.game}.html?room=${view.code}`;
+    const joinUrl = () => `${location.origin}/pages/${view.game}.${view.game === 'nascondino' ? 'php' : 'html'}?room=${view.code}`;
     function qr() {
         const q = window.qrcode(0, 'M');
         q.addData(joinUrl()); q.make();

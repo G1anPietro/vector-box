@@ -14,7 +14,7 @@ after(() => site.stop());
 const ROOT = path.join(__dirname, '..');
 const API = path.join(ROOT, 'public', 'api');
 const GAMES = [...fs.readFileSync(path.join(API, 'spia_lib.php'), 'utf8').match(/const PARTY_GAMES = \[([^\]]+)\]/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
-const SETTINGS = { tavolo: { kind: 'memory' } };   // of the four games for two, the one with a secret
+const SETTINGS = { tavolo: { kind: 'memory' }, nascondino: { lat: 45.5, lng: 9.2, move: true } };   // of the four games for two, the one with a secret; a place for the hide and seek
 const PLAYERS = { lupus: 6, codenames: 4, navale: 4, proibita: 4, mimo: 4, undercover: 5 };   // the others: 3
 
 class Phone {
@@ -76,6 +76,7 @@ const MOVES = {
     navale: () => [{ action: 'ready' }, { action: 'shoot', cell: any([...Array(64).keys()]) }],
     tavolo: () => [{ action: 'move', move: any([...Array(20).keys()]) }],
     disegna: () => [{ action: 'pick', choice: any([0, 1, 2]) }, { action: 'guess', text: 'something' }],
+    nascondino: (v) => { const at = { lat: 45.5 + Math.random() / 1000, lng: 9.2 + Math.random() / 1000, acc: 5 }, target = (v.loose || [])[0]; return [{ action: 'pos', ...at }, { action: 'hidden', ...at }, { action: 'answer', text: 'a tree' }, { action: 'ask', target, kind: 'radar', r: any(v.radar || [0]), ...at }, { action: 'ask', target, kind: 'ask', ...at }]; },
     spia: (v, id, ids) => [{ action: 'seen' }, { action: 'vote_call' }, { action: 'vote', target: any(ids) }, { action: 'guess', location_id: 1 }],
 };
 const FIRST = {   // what a room needs before the start
@@ -180,6 +181,7 @@ const SECRETS = {
         return fleet.map((s, i) => !s.some((c) => shot.includes(c)) && (fleet[i] = s.map(() => free.pop()), true)).some(Boolean);
     }).some(Boolean),
     tavolo: (g) => { const down = Object.keys(g.cards).filter((i) => g.owner[i] === null && !g.open.includes(+i)); return turn(g.cards, (i) => down.includes(i)); },   // Memory: the cards face down
+    nascondino: (g) => (spin(g.pos, ([lat, lng, ...x]) => [lat + 0.001, lng - 0.001, ...x]), spin(g.spot, (x) => (Array.isArray(x) ? [x[0] + 0.001, ...x.slice(1)] : x)), spin(g.codes, (c) => String((+c + 1) % 10000).padStart(4, '0'))),
     disegna: (g) => {
         g.opts.reverse();
         if (g.phase === 'choose') return true;

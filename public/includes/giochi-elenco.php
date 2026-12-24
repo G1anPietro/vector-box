@@ -84,6 +84,14 @@ return [
         'how'  => ['it' => 'un telefono a testa', 'en' => 'one phone each'],
     ],
     [
+        'group' => 'friends', 'href' => 'nascondino.php', 'icon' => '../assets/nascondino/icon.svg',
+        'name' => ['it' => 'Nascondino in città', 'en' => 'Hide and seek in town'],
+        'line' => ['it' => 'All’aperto, con il GPS: qualcuno si nasconde dentro un cerchio sulla mappa, gli altri lo cercano con gli indizi.',
+                   'en' => 'Outdoors, with GPS: somebody hides inside a circle on the map, the others look for them with hints.'],
+        'who'  => ['it' => '2–20 giocatori', 'en' => '2–20 players'],
+        'how'  => ['it' => 'un telefono a testa', 'en' => 'one phone each'],
+    ],
+    [
         'group' => 'friends', 'href' => 'navale.html', 'icon' => '../assets/navale/icon.svg',
         'name' => ['it' => 'Battaglia navale', 'en' => 'Battleship'],
         'line' => ['it' => 'Due squadre, due flotte nascoste: spara a turno e affonda tutte le navi avversarie.',
