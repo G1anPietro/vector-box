@@ -39,10 +39,10 @@ $KIND_OF = [
     'nonhomai' => 'talk', 'dieci' => 'talk', 'storia' => 'talk', 'probabile' => 'talk', 'preferiresti' => 'talk', 'obbligo' => 'talk', 'bingo' => 'talk', 'nomi' => 'quiz', 'quizlive' => 'quiz',
     'bomba' => 'action', 'codenames' => 'action', 'mimo' => 'action', 'navale' => 'action', 'proibita' => 'action', 'scommessa' => 'action',
     'botola' => 'quiz', 'indovina' => 'quiz', 'bandiere' => 'quiz', 'inventato' => 'quiz', 'parola' => 'quiz', 'impiccato' => 'quiz', 'vuln' => 'quiz', 'phishing' => 'quiz', 'subnet' => 'quiz', 'dogana' => 'quiz', 'catena' => 'quiz',
-    'cucu' => 'cards', 'desktop' => 'cards', 'solitario' => 'cards', 'blackjack' => 'cards',
+    'cucu' => 'cards', 'desktop' => 'cards', 'solitario' => 'cards', 'spider' => 'cards', 'freecell' => 'cards', 'blackjack' => 'cards',
     'segnapunti' => 'table', 'sorteggio' => 'table',
     'skillcheck' => 'arcade', 'simon' => 'arcade', 'snake' => 'arcade', 'tetris' => 'arcade', 'difesa' => 'arcade', 'dungeon' => 'arcade', 'hack' => 'arcade',
-    'dueamila' => 'puzzle', 'sudoku' => 'puzzle', 'minato' => 'puzzle', 'vita' => 'puzzle', 'memory' => 'puzzle', 'forza4' => 'puzzle', 'tris' => 'puzzle', 'vault' => 'puzzle',
+    'dueamila' => 'puzzle', 'sudoku' => 'puzzle', 'sokoban' => 'puzzle', 'minato' => 'puzzle', 'vita' => 'puzzle', 'memory' => 'puzzle', 'forza4' => 'puzzle', 'tris' => 'puzzle', 'vault' => 'puzzle',
 ];
 /** id (file name without extension), kind, and the player range read from the English "who" text ("3–20 players", "2 or more players"). */
 function gameMeta(array $g, array $kindOf): array {

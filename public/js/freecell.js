@@ -110,7 +110,7 @@
         C.table(R, {
             key: 'vb_freecell', first: random, choose: (v) => (v === 'number' ? { n: +input.value } : random()),
             valid: (o) => Number.isInteger(o.n) && o.n > 0 && o.n <= MAX,
-            status: (g, o) => ['st', { n: o.n, k: limit(g) }],
+            status: (g, o) => ['st', { n: o.n, k: Math.min(13, limit(g)) }],
             mark: (id) => (SUIT[id] ? C.SYM[SUIT[id]] : ''),
             finish,
         });

@@ -124,6 +124,11 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano e ing
   clic su una pila raccoglie tutto quello che può salire). Suggerimento, annulla/ripeti, punteggio, quattro tavoli
   (Classico, Neon, Legno, Notte). Sul computer ha menu e scorciatoie: Ctrl+Z, Ctrl+Y, H (suggerimento), D (distribuisci),
   F2 (nuova partita).
+- **Spider** (uno, due o quattro semi) e **FreeCell** (partite numerate, le stesse della versione classica di Windows):
+  trascinamento, tocco, tastiera, annulla senza limiti, partita salvata nel browser, avviso quando non restano mosse.
+  L'aiuto di FreeCell cerca una strada completa per vincere e mostra la prima mossa.
+- **Sokoban**: 50 livelli originali da una a cinque casse, tre sempre aperti, record di mosse per livello, avviso quando
+  una cassa è finita in un punto da cui non arriva a nessuna meta.
 - **Giochi da soli, senza account** (pagine statiche, record nel browser): **Campo minato** (3 livelli, bandierine,
   tocco lungo, tastiera), **2048** (scorrimento, frecce, WASD), **Memory** (3 livelli), **Tris** (facile, medio,
   imbattibile, o in due), **Snake** (scorrimento o tasti; si ferma quando la scheda è nascosta), **Forza 4** (computer
