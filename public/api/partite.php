@@ -47,7 +47,7 @@ try {
             if ($same && time() - (int)$m[$seen] < MATCH_HERE_SEC / 2) jsonResponse(['success' => true, 'same' => true]);
             // the board is on the screen: its notification has done its job
             $db->prepare("UPDATE turn_matches SET $seen = :t WHERE id = :id")->execute([':t' => time(), ':id' => $m['id']]);
-            $db->prepare("UPDATE notifications SET read_at = :t WHERE user_id = :u AND kind = 'partita' AND url = :l AND read_at IS NULL")->execute([':t' => time(), ':u' => $me, ':l' => '/pages/partita.php?id=' . $m['id']]);
+            $db->prepare("UPDATE notifications SET read_at = :t WHERE user_id = :u AND kind = 'partita' AND url IN (:l, :c) AND read_at IS NULL")->execute([':t' => time(), ':u' => $me, ':l' => '/pages/partita.php?id=' . $m['id'], ':c' => '/pages/partite.php#sfida-' . $m['id']]);
             jsonResponse(['success' => true] + ($same ? ['same' => true] : ['match' => matchView($m, $me, true)]));
         }
         if ($action === 'invite') {

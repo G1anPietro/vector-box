@@ -39,7 +39,7 @@ test('a challenge by name: accept, play to the end, each one is told when it is 
     assert.equal(view.opponent, 'pt_anna');
     assert.deepEqual(view.game.names, ['pt_bruno', 'pt_anna']);
     assert.deepEqual(view.game.me, [0]);
-    await wait(() => bells('pt_bruno').some((n) => n.title === 'pt_anna ti sfida' && n.url === '/pages/partite.php'));
+    await wait(() => bells('pt_bruno').some((n) => n.title === 'pt_anna ti sfida' && /^\/pages\/partite\.php#sfida-\d+$/.test(n.url)));
     assert.equal((await a.get('/api/dm.php?action=unread')).json.turns, 0);
     assert.equal((await b.get('/api/dm.php?action=unread')).json.turns, 1);
 
@@ -157,8 +157,11 @@ test('a week without a move: one warning a day before, then the other one wins',
 test('retention: ended matches go after 30 days, unanswered challenges after 14', async () => {
     const add = (status, days) => site.db('INSERT INTO turn_matches (kind, a_id, b_id, status, created_at, moved_at) VALUES (?, ?, ?, ?, ?, ?)', ['tris', idOf('pt_anna'), idOf('pt_bruno'), status, now() - days * DAY, now() - days * DAY]);
     add('ended', 31); add('ended', 29); add('wait', 15); add('wait', 13); add('play', 40);
+    for (const { id } of site.db('SELECT id FROM turn_matches')) for (const url of ['/pages/partita.php?id=', '/pages/partite.php#sfida-']) site.db("INSERT INTO notifications (user_id, kind, title, url, created_at) VALUES (?, 'partita', 'x', ?, ?)", [idOf('pt_anna'), url + id, now()]);
     execFileSync('php', [path.join(site.root, 'public/api/retention.php')]);
     assert.deepEqual(site.db('SELECT status FROM turn_matches ORDER BY id').map((r) => r.status), ['ended', 'wait', 'play']);
+    const urls = site.db("SELECT url FROM notifications WHERE kind = 'partita'").map((n) => Number(/\d+$/.exec(n.url)[0])), left = site.db('SELECT id FROM turn_matches').map((r) => r.id);
+    assert.deepEqual(urls, left.flatMap((id) => [id, id]), 'the notifications of a match go with it');
 });
 
 /* ---------- the notifications of the Android app ---------- */
@@ -216,4 +219,13 @@ test('the pages open without PHP errors, a guest sees only the invitation, and o
     assert.doesNotMatch((await a.request('GET', '/pages/partite.php')).text, /data-avvisi="ask"/);
     assert.match((await a.request('GET', '/pages/partite.php', app)).text, /data-avvisi="ask"/);
     assert.match((await a.request('GET', '/pages/account.php')).text, /data-avvisi="full"/);
+});
+
+test('two challenges are two notifications: the second does not take the place of the first', async () => {
+    await post(a, { action: 'new', kind: 'tris', to: 'pt_carla' });
+    const { id } = (await post(b, { action: 'new', kind: 'dama', to: 'pt_carla' })).json.match;
+    await wait(() => bells('pt_carla').length === 2);
+    assert.deepEqual(bells('pt_carla').map((n) => n.title), ['pt_anna ti sfida', 'pt_bruno ti sfida']);
+    await get(c, `action=match&id=${id}`);
+    assert.deepEqual(bells('pt_carla').map((n) => !!n.read_at), [false, true], 'opening the match reads its challenge');
 });

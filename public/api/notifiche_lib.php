@@ -71,7 +71,7 @@ function notifyUsers(PDO $db, array $userIds, ?int $classId, string $kind, strin
     $delivered = 0;
     foreach ($subs as $sub) {
         try {
-            $code = webpushSend($sub, ['title' => $title, 'body' => $body, 'url' => $url, 'tag' => $kind . ':' . $classId]);
+            $code = webpushSend($sub, ['title' => $title, 'body' => $body, 'url' => $url, 'tag' => $kind . ':' . ($classId ?? $url)]);
         } catch (Throwable $e) {
             $code = 0;     // our own side (VAPID key file, openssl, bad keys): neither "subscription gone" nor the subscriber's fault
             logSystemError('PUSH_SEND', get_class($e));

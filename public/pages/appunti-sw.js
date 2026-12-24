@@ -17,6 +17,7 @@ self.addEventListener('push', (event) => {
         icon: '../assets/appunti/icon-192.png',
         badge: '../assets/appunti/icon-192.png',
         tag: data.tag ? String(data.tag) : undefined,
+        renotify: !!data.tag,   // the one that takes its place rings too
         data: { url: String(data.url || '/pages/appunti.php') },
     }));
 });

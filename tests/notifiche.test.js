@@ -241,3 +241,23 @@ test('a browser no longer signed in gets nothing: a new password and "sign out e
         body: new URLSearchParams({ csrf_token: token, action: 'change_password', old_password: 'password123', new_password: 'password456' }) });
     assert.equal(await devices(), 0);
 });
+
+test('pushes of different matches do not take the place of each other on the phone', async () => {
+    site.db('DELETE FROM rate_limits');
+    const toad = new Client(site); await toad.login('nt_toad', 'password456');
+    const dev = newDevice('/ok/toad-2');
+    await nt(toad, { action: 'subscribe', ...dev.sub });
+    pushed.length = 0;
+    for (const c of [mario, luigi]) await c.post('/api/partite.php', { action: 'new', kind: 'tris', to: 'nt_toad' });
+    for (let i = 0; i < 40 && pushed.length < 2; i++) await new Promise((r) => setTimeout(r, 50));
+    const tags = pushed.map((p) => decrypt(dev, p.body).tag);
+    assert.equal(new Set(tags).size, 2, tags.join());
+});
+
+test('the service worker: a notification that takes the place of another one still rings', () => {
+    const on = {}, shown = [];
+    const self = { addEventListener: (n, f) => { on[n] = f; }, navigator: { language: 'it' }, registration: { showNotification: async (t, o) => { shown.push(o); } } };
+    require('vm').runInNewContext(require('fs').readFileSync(path.join(__dirname, '../public/pages/appunti-sw.js'), 'utf8'), { self });
+    for (const data of [{ title: 'x', tag: 'annuncio:1' }, { title: 'x' }]) on.push({ data: { json: () => data }, waitUntil() {} });
+    assert.deepEqual(shown.map((o) => o.renotify), [true, false], 'without a tag the browser refuses renotify');
+});
