@@ -8,14 +8,15 @@
         six: '6 lettere', guest_hint: 'Accedi per tenere la serie su tutti i dispositivi.',
         help: 'Indovina la parola (5 lettere, o 6 nella modalità 6 lettere) in 6 tentativi. Dopo ogni tentativo: ● lettera giusta al posto giusto, ◆ lettera nella parola ma altrove, × lettera assente. Vale solo una parola italiana (senza accenti).',
         t_c: 'giusta', t_p: 'altrove', t_a: 'assente', t_empty: 'vuota', k_state: '{l}: {s}',
-        short: 'Servono {n} lettere.', unknown: 'Parola non in elenco.', won: 'Bravo! Indovinata in {n} tentativi.', lost: 'Peccato! La parola era: {w}', done_today: 'Hai già giocato oggi. Torna domani per la prossima.',
+        short: 'Servono {n} lettere.', unknown: 'Parola non in elenco.', won: 'Bravo! Indovinata al tentativo {n}.', lost: 'Peccato! La parola era: {w}', done_today: 'Hai già giocato oggi. Torna domani per la prossima.',
         copied: 'Risultato copiato negli appunti.', nocopy: 'Non riesco a copiare: seleziona il testo a mano.', share_title: 'Parola del giorno', free_title: 'Parola libera', six_title: 'Parola 6 lettere', dist: 'Tentativi: {d}',
     });
     VBI18N.add('en', {
+        enter: 'Enter', del: 'Delete',
         copy_res: 'Copy result', copied_ok: 'Copied!', top_h: 'Streak leaderboard', top_cur: 'Current streak', top_best: 'Best streak', top_none: 'Nobody yet.',
         t_c: 'right place', t_p: 'elsewhere', t_a: 'absent', t_empty: 'empty', k_state: '{l}: {s}',
         six: '6 letters', guest_hint: 'Log in to keep your streak on every device.',
-        short: '{n} letters are needed.', unknown: 'Not in the word list.', won: 'Well done! Solved in {n} tries.', lost: 'Too bad! The word was: {w}', done_today: 'You already played today. Come back tomorrow for the next one.',
+        short: '{n} letters are needed.', unknown: 'Not in the word list.', won: 'Well done! Solved on try {n}.', lost: 'Too bad! The word was: {w}', done_today: 'You already played today. Come back tomorrow for the next one.',
         copied: 'Result copied to the clipboard.', nocopy: 'Cannot copy: select the text by hand.', share_title: 'Parola del giorno', free_title: 'Parola libera', six_title: 'Parola 6 lettere', dist: 'Tries: {d}',
     });
 
@@ -232,7 +233,7 @@
         $('pa-keys').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) press(b.dataset.k); });
         document.addEventListener('keydown', (e) => {
             if (e.ctrlKey || e.metaKey || e.altKey) return;
-            if (e.target.closest && e.target.closest('button') && !e.target.classList.contains('pa-key') && (e.key === 'Enter' || e.key === ' ')) return;   // let a focused button act
+            if (e.target.closest && e.target.closest('button, a') && !e.target.classList.contains('pa-key') && (e.key === 'Enter' || e.key === ' ')) return;   // let a focused button or link act
             if (e.key === 'Enter') { e.preventDefault(); press('enter'); }
             else if (e.key === 'Backspace') { e.preventDefault(); press('back'); }
             else if (/^[a-zA-Z]$/.test(e.key)) press(e.key.toLowerCase());

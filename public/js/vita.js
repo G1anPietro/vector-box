@@ -115,7 +115,8 @@
         $('vi-pat').addEventListener('change', (e) => load(e.target.value ? withPattern(e.target.value) : empty()));
         $('vi-speed').addEventListener('input', () => { if (timer) setRunning(true); });
         document.addEventListener('keydown', (e) => {
-            if (e.target && /^(INPUT|SELECT|BUTTON|TEXTAREA)$/.test(e.target.tagName)) return;
+            const on = e.target && e.target.tagName;   // Space on a button presses that button
+            if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(on) || (on === 'BUTTON' && e.key === ' ')) return;
             if (e.key === ' ') { e.preventDefault(); setRunning(!timer); }
             else if (e.key === 's' || e.key === 'S') { setRunning(false); tick(); }
         });

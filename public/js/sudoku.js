@@ -115,12 +115,12 @@
         time: 'Tempo', best: 'Record', sh_hints: 'aiuti: {n}', board: 'Griglia del sudoku', keys: 'Numeri', notes: 'Appunti', erase: 'Cancella', undo: 'Annulla', check: 'Controlla', hint: 'Aiuto',
         help: 'Ogni riga, ogni colonna e ogni riquadro 3×3 contiene i numeri da 1 a 9, una volta sola. Tocca una casella, poi un numero. Tastiera: frecce, 1-9, N appunti, Canc cancella, U annulla, H aiuto, P per la pausa.',
         c_cell: 'riga {r}, colonna {c}: {v}', c_empty: 'vuota', c_given: '{v}, dato', c_notes: 'appunti {v}', c_wrong: '{v}, in conflitto', c_left: '{d}, ne mancano {n}',
-        won: 'Risolto in {t}!', won_hints: 'Risolto in {t}, con {n} aiuti: non conta per il record.', wrong_n: 'Numeri sbagliati: {n}. Sono segnati in rosso.', wrong_0: 'Fin qui è tutto giusto.',
+        won: 'Risolto in {t}!', won_hints: 'Risolto in {t}. Aiuti usati: {n}, quindi non conta per il record.', wrong_n: 'Numeri sbagliati: {n}. Sono segnati in rosso.', wrong_0: 'Fin qui è tutto giusto.',
         full: 'La griglia è piena, ma qualcosa non torna.', sure: 'Lasci questo schema e ne inizi uno nuovo?',
     });
     VBI18N.add('en', {
         c_cell: 'row {r}, column {c}: {v}', c_empty: 'empty', c_given: '{v}, given', c_notes: 'notes {v}', c_wrong: '{v}, clashes', c_left: '{d}, {n} left',
-        won: 'Solved in {t}!', won_hints: 'Solved in {t}, with {n} hints: it does not count as a best time.', wrong_n: 'Wrong numbers: {n}. They are marked in red.', wrong_0: 'All correct so far.',
+        won: 'Solved in {t}!', won_hints: 'Solved in {t}. Hints used: {n}, so it does not count as a best time.', wrong_n: 'Wrong numbers: {n}. They are marked in red.', wrong_0: 'All correct so far.',
         sh_hints: 'hints: {n}', easy: 'Easy', medium: 'Medium', hard: 'Hard', full: 'The grid is full, but something is wrong.', sure: 'Leave this puzzle and start a new one?',
     });
 
