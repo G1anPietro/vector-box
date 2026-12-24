@@ -294,6 +294,12 @@ require_once __DIR__ . '/../includes/scrivania.php';
         <section id="preferences" class="group" aria-labelledby="h-preferences">
             <h2 id="h-preferences"><?= tt('Preferences', 'Preferenze') ?></h2>
 
+            <!-- Notifications on this device: the app, or web push (js/avvisi.js) -->
+            <div class="card">
+                <h3><?= tt('Notifications on this device', 'Notifiche su questo dispositivo') ?></h3>
+                <?= noticesBox('../', 'full') ?>
+            </div>
+
             <!-- Language: the switch reloads the page and remembers the choice on the account (e-mails and notifications follow it) -->
             <div class="card">
                 <h3><?= tt('Language', 'Lingua') ?></h3>

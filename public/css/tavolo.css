@@ -75,3 +75,10 @@ body { font-size: 18px; }
 .panel .gr > .win { box-shadow: 0 0 0 4px var(--stamp); }
 .panel .tv-b-forza4 .win { box-shadow: 0 0 0 4px #fff; }
 .tv-result .result-stamp { text-transform: none; overflow-wrap: anywhere; }
+
+/* a match by turns (pages/partita.php): the same board, with a real <dialog> for the questions */
+dialog.modal { margin: auto; border: 0; max-width: min(400px, calc(100vw - 40px)); }
+dialog.modal:not([open]) { display: none; }
+dialog.modal::backdrop { background: rgba(10, 14, 28, 0.66); }
+dialog.modal p { margin-bottom: 18px; }
+.by-turns .stack { flex: none; }

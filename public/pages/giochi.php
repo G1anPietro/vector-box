@@ -109,6 +109,7 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
                 <div class="row">
                     <div class="ways">
                         <a class="btn" href="?g=friends"><?= $it ? 'Siamo in gruppo: ' . $count['friends'] . ' giochi' : 'We are a group: ' . $count['friends'] . ' games' ?></a>
+                        <a class="btn quiet" href="partite.php"><?= $it ? 'A turni con un amico' : 'By turns with a friend' ?></a>
                         <a class="btn quiet" href="?g=solo"><?= $it ? 'Gioco da solo: ' . $count['solo'] . ' giochi' : 'I play alone: ' . $count['solo'] . ' games' ?></a>
                     </div>
                     <?= deskCode('../', $lang) ?>

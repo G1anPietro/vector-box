@@ -9,6 +9,7 @@ initSession();       // a visitor with no account may open this page (example cl
 $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES);
 $v = filemtime(__DIR__ . '/../js/appunti-impostazioni.js') . '-' . filemtime(__DIR__ . '/../js/appunti-common.js') . '-' . filemtime(__DIR__ . '/../css/appunti.css') . '-' . filemtime(__DIR__ . '/../js/dropzone.js') . '-' . filemtime(__DIR__ . '/../js/appunti-upload.js') . '-' . filemtime(__DIR__ . '/../css/dropzone.css');
 $v .= '-' . filemtime(__DIR__ . '/../js/csrf.js');   // the cache buster covers csrf.js too (the files are cached for a year)
+$v .= '-' . filemtime(__DIR__ . '/../js/avvisi.js');
 $v .= '-' . filemtime(__DIR__ . '/../js/i18n.js') . '-' . filemtime(__DIR__ . '/../js/i18n/appunti-en.js') . '-' . filemtime(__DIR__ . '/../js/i18n/appunti-it.js');   // the translations are inside the cache buster too
 ?>
 <!DOCTYPE html>
@@ -31,6 +32,7 @@ $v .= '-' . filemtime(__DIR__ . '/../js/i18n.js') . '-' . filemtime(__DIR__ . '/
     <script src="../js/appunti-common.js?v=<?= $e($v) ?>" defer></script>
     <script src="../js/dropzone.js?v=<?= $e($v) ?>" defer></script>
     <script src="../js/appunti-upload.js?v=<?= $e($v) ?>" defer></script>
+    <script src="../js/avvisi.js?v=<?= $e($v) ?>" defer></script>
     <script src="../js/appunti-impostazioni.js?v=<?= $e($v) ?>" defer></script>
 </head>
 <body>

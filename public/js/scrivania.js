@@ -4,15 +4,18 @@
     'use strict';
     const it = document.documentElement.lang === 'it';
 
-    // Private messages not read yet: the number in the bar and in the list of the desktop's apps. One small request when the page opens, then one a minute while somebody looks at it.
-    const bar = document.querySelector('.deskbar .dmcount');
+    // Private messages not read yet and matches where it is my turn: the numbers in the bar (and in the list of the desktop's apps). One small request when the page opens, then one a minute while somebody looks at it.
+    const bar = document.querySelector('.deskbar .dmcount'), turns = document.querySelector('.deskbar .turncount');
     if (bar) {
         const url = new URL('api/dm.php?action=unread', bar.href), app = document.querySelector('#tb-win-dm .unread-badge');
         let last = 0;
         const ask = async () => {
             last = Date.now();
             try {
-                const n = (await (await fetch(url, { cache: 'no-store' })).json()).unread || 0, shown = n > 99 ? '99+' : String(n);
+                const all = await (await fetch(url, { cache: 'no-store' })).json(), n = all.unread || 0, shown = n > 99 ? '99+' : String(n);
+                turns.hidden = !all.turns;
+                turns.querySelector('b').textContent = all.turns || '';
+                turns.setAttribute('aria-label', (it ? 'Partite che aspettano te: ' : 'Matches waiting for you: ') + (all.turns || 0));
                 bar.hidden = !n;
                 bar.querySelector('b').textContent = shown;
                 bar.setAttribute('aria-label', (it ? 'Messaggi privati non letti: ' : 'Unread private messages: ') + n);

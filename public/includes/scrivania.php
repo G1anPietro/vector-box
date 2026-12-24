@@ -68,8 +68,16 @@ function deskBar(string $base, string $lang, string $here, ?array $keep = []): s
     $other = $it ? 'en' : 'it';
     $h .= '</nav>' . nightButton($lang);
     if ($keep !== null) $h .= '<a class="lang" href="?' . htmlspecialchars(http_build_query(array_filter($keep) + ['lang' => $other])) . '" hreflang="' . $other . '" aria-label="' . ($it ? 'English version' : 'Versione italiana') . '">' . strtoupper($other) . '</a>';
-    if ($in) $h .= '<a class="dmcount" href="' . $base . 'desktop.php#dm" hidden>' . deskIcon('mail') . '<b class="unread-badge"></b></a>';   // js/scrivania.js shows it when something is unread
-    return $h . '<a class="user" href="' . $base . ($in ? 'pages/account.php' : 'pages/login.php') . '">' . ($in ? htmlspecialchars($user) : ($it ? 'Accedi' : 'Log in')) . '</a></header>';
+    if ($in) $h .= '<a class="turncount" href="' . $base . 'pages/partite.php" hidden>' . deskIcon('games') . '<b class="unread-badge"></b></a>'
+        . '<a class="dmcount" href="' . $base . 'desktop.php#dm" hidden>' . deskIcon('mail') . '<b class="unread-badge"></b></a>';   // js/scrivania.js shows it when something is unread
+    return $h . '<a class="user" href="' . $base . ($in ? 'pages/account.php' : 'pages/login.php') . '">' . ($in ? htmlspecialchars($user) : ($it ? 'Accedi' : 'Log in')) . '</a></header>'
+        . ($in && str_contains((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), ' TalveraApp/') ? noticesBox($base, 'ask') : '');   // the app offers its notifications once
+}
+
+/** Where js/avvisi.js offers the notifications on this device ($kind: 'ask', 'on' or 'full', see there). */
+function noticesBox(string $base, string $kind): string {
+    $v = fn(string $f) => $base . $f . '?v=' . filemtime(__DIR__ . '/../' . $f);
+    return '<div data-avvisi="' . $kind . '" hidden></div><script src="' . $v('js/avvisi.js') . '" defer></script>';
 }
 
 /** The title bar of a window (without a title: the name of the page, as a text file); js/scrivania.js adds the button that rolls it up and lets it be dragged. */

@@ -54,8 +54,8 @@ button { cursor: pointer; }
 .desknav { display: flex; margin-right: auto; }
 .deskbar a:hover, .desknav [aria-current] { box-shadow: inset 0 -4px 0 var(--red); }
 .deskbar a[hidden] { display: none; }
-.dmcount { gap: 6px; }
-.dmcount .di { width: 22px; height: 22px; }
+:is(.dmcount, .turncount) { gap: 6px; }
+:is(.dmcount, .turncount) .di { width: 22px; height: 22px; }
 .unread-badge { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--red); color: #fff; font-size: 13px; line-height: 20px; text-align: center; }
 .deskbar .user { max-width: 14em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
@@ -116,7 +116,8 @@ main.win { width: calc(100% - 32px); margin: 26px auto 40px; padding: 0; }
     /* full screen (the app): the strip under the clock stays covered when "Talvera" scrolls into it */
     body::after { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 51; background: var(--win); }
     .deskbar .nightbtn { margin-left: auto; }
-    .dmcount:not([hidden]) + .user { max-width: calc(100vw - 290px); }   /* a long name must not push the row onto two lines */
+    .deskbar :is(.dmcount, .turncount) { padding: 0 8px; }
+    .dmcount:not([hidden]) + .user, .turncount:not([hidden]) ~ .user { max-width: calc(100vw - 290px); }   /* a long name must not push the row onto two lines */
     .desknav { order: 1; flex: 1 0 100%; margin: 0 0 0 -10px; }
     .desknav a { flex: 1 0 auto; justify-content: center; padding: 0 4px; }
     .in { padding: 16px 16px 20px; }
@@ -124,3 +125,8 @@ main.win { width: calc(100% - 32px); margin: 26px auto 40px; padding: 0; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 @media print { body { background: none; } body::before, body::after { display: none; } }   /* the landscape is not ink */
+
+/* ---------- notifications on this device (js/avvisi.js) ---------- */
+[data-avvisi]:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; background: var(--pick); border: 1px solid var(--link); border-radius: 10px; }
+div[data-avvisi] p { flex: 1 1 220px; margin: 0; }
+[data-avvisi="ask"]:not([hidden]) { margin: 12px auto 0; width: calc(100% - 32px); max-width: 780px; background: var(--win); }

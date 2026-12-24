@@ -8,7 +8,7 @@ const { startSite, Client } = require('./helpers');
 const { visibleText, looksItalian, looksEnglish } = require('./lang-helpers');
 
 const JS = path.join(__dirname, '..', 'public', 'js');
-const PAGES = ['appunti.php', 'appunti-carica.php', 'appunti-archivio.php', 'appunti-impostazioni.php', 'appunti-chiedi.php', 'appunti-simulazione.php', 'appunti-guida.php', 'condiviso.php'];
+const PAGES = ['appunti.php', 'appunti-carica.php', 'appunti-archivio.php', 'appunti-impostazioni.php', 'appunti-chiedi.php', 'appunti-flashcard.php', 'appunti-simulazione.php', 'appunti-guida.php', 'condiviso.php'];
 const SCRIPTS = fs.readdirSync(JS).filter((f) => /^(appunti.*|condiviso)\.js$/.test(f));
 
 /** The dictionary of a language: runs the dictionary file with a fake VBI18N. */

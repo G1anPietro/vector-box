@@ -870,6 +870,30 @@ html, body { overflow-x: clip; }
 .prompt-lib summary { cursor: pointer; color: var(--accent); }
 .fails-note { font-size: 13px; color: var(--accent); margin: 2px 0 4px; }
 
+/* ---------- flashcards (pages/appunti-flashcard.php) ---------- */
+.fl-deck { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.fl-deck > div:first-child { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+.fl-deck b { display: block; font-size: 18px; }
+.fl-deck .row-actions { flex: 0 1 auto; flex-wrap: wrap; gap: 8px; }
+.cta-card .row-actions { flex: 0 1 auto; flex-wrap: wrap; }
+#fl-new { margin: 18px 0; }
+#fl-new .ghost-link { display: inline-block; padding: 11px 16px; font-size: 16px; font-weight: 700; background: var(--text); color: var(--bg); }
+#fl-cards { list-style: none; }
+#fl-cards li { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+#fl-cards textarea { min-height: 62px; }
+#fl-cards button { min-width: 44px; padding: 0; font-size: 20px; }
+.fl-save { margin-top: 18px; align-items: center; }
+.fl-big { min-height: 260px; display: grid; align-content: center; gap: 16px; padding: 22px; }
+.fl-big .fc-q { display: block; font-size: 24px; font-weight: 700; text-align: center; overflow-wrap: anywhere; }
+.fl-big .fc-answer { margin: 0; font-size: 19px; text-align: center; overflow-wrap: anywhere; }
+.fl-grades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.fl-grades button { min-height: 56px; padding: 8px; }
+.fl-show { width: 100%; min-height: 56px; margin-top: 14px; }
+@media (max-width: 640px) {
+    #fl-cards li { grid-template-columns: 1fr auto; }
+    #fl-cards textarea:nth-of-type(2) { grid-area: 2 / 1; }
+}
+
 /* Left-handed mode: what sits on the right goes to the left, so the thumb does not cross the screen */
 html.lefty .top, html.lefty .top-right, html.lefty .arch-top, html.lefty .arch-bar, html.lefty .bb-head, html.lefty .test-head, html.lefty .ai-bar-row, html.lefty .doc-row,
 html.lefty .day-head, html.lefty .sr-head, html.lefty .pv-head, html.lefty .card-head, html.lefty .cal-view, html.lefty .mc-head, html.lefty .asked-tools,

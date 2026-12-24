@@ -51,6 +51,7 @@
     const when = (t) => new Date(t * 1000).toLocaleString(VBLang.t('locale'), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
     async function pushBox(box, devices) {
+        if (window.VBAvvisi && window.VBAvvisi.inApp) { box.dataset.avvisi = 'full'; window.VBAvvisi.fill(box); return; }   // the Android app has its own way
         if (!pushSupported) {
             box.replaceChildren(el('span', { text: isIos && !isStandalone
                 ? VBLang.t('to_receive_reminders_on_the_iphone')

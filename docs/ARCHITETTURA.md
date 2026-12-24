@@ -141,6 +141,8 @@ in `data/appunti/<classe>/`. I documenti dell'AI **non si scrivono mai in una ri
 funzioni di `api/appunti_ai.php` e `api/notifiche_lib.php`. L'indice di ricerca (`notes_fts`) è tenuto da trigger:
 basta scrivere il materiale con INSERT/UPDATE/DELETE normali. Le risposte dei quiz le giudica il server
 (`quiz_answer`, `review_answer`): la risposta giusta non va mai mandata alla pagina prima.
+Le flashcard (`pages/appunti-flashcard.php`, `api/flashcard.php`) hanno le tabelle `flash_decks`, `flash_cards` e `flash_progress`; quando torna una carta lo
+decide `flashNext()` in `api/flashcard_lib.php`.
 «Chiedi agli appunti» (`ask`) e «Verifica simulata» (`exam_*`, tabella `exam_sims`) stanno in `api/appunti_studio_lib.php`: qui l'AI risponde
 mentre la persona aspetta, con **una sola chiamata** (`no_retry`) del modello veloce, limiti al giorno per persona e per sito e l'interruttore
 `AI_STUDY`. Materiale, domande e risposte degli studenti partono sempre come JSON nella parte utente, mai nelle istruzioni; fonti e punteggi
@@ -210,6 +212,14 @@ rileggere lo stato. Il formato è in `js/disegna/tela.js` e lo controlla `disegn
 Una voce in `ACHIEVEMENTS` (`api/profilo_lib.php`): testo IT/EN, icona di `ACHIEVEMENT_ICONS`, `stat` e `min`. `stat` è una chiave di `profileNumbers()`;
 per un gioco delle stanze `x` ci sono già `played_x` e `won_x`. Solo numeri che il server conta o giudica: mai punteggi, serie o letture mandati dal browser.
 Per l'avviso a fine partita, una riga nel gioco: `import('/js/traguardi.js').then((m) => m.check()).catch(() => {});` (le stanze di `js/spia/app.js` ce l'hanno già).
+
+**Partite a turni** (`pages/partite.php` elenco, `pages/partita.php?id=` campo): gli stessi quattro giochi tra due account, una mossa quando si ha tempo.
+Una riga di `turn_matches` è una partita (`api/partite_lib.php`, `api/partite.php`); le regole sono quelle di `tavolo_lib.php` (`tavoloNew`, `tavoloMove`,
+`tavoloPublic`), con gli id degli account al posto dei giocatori, e il campo lo disegna `js/tavolo/game.js` tramite `js/partita.js`. Chi accetta muove per primo;
+7 giorni senza muovere = sconfitta (`matchesRun`, dal lavoratore). Un gioco aggiunto a `TAVOLO_KINDS` arriva anche qui: servono il nome in `MATCH_NAMES` e in `js/partite.js`.
+
+**Notifiche dell'app Android**: `js/avvisi.js` (blocco `noticesBox()` di `includes/scrivania.php`) chiede il permesso e un codice (`notifiche.php`, `app_on`,
+tabella `app_devices`); il telefono lo usa ogni 15 minuti con `api/app_notifiche.php`, senza sessione. Tutto ciò che passa da `notifyUsers()` arriva anche lì.
 
 **Giochi in due con un telefono a testa** (`tavolo.html`, gioco `tavolo`): Tris, Forza 4, Memory e dama stanno in un solo modulo, `api/tavolo_lib.php`,
 e in una sola tabella; l'impostazione `kind` dice quale. Per aggiungerne uno: il nome in `TAVOLO_KINDS`, la mossa in `tavoloMove()`, che cosa vedono i
