@@ -211,11 +211,13 @@
         pic.setAttribute('class', 'pc-scene');
         pic.setAttribute('aria-hidden', 'true');
         const [far, near] = SCENES[cat] || SCENES.custom;
+        const loc = place === null ? h('span', { class: 'pc-censored', role: 'img', 'aria-label': '?' }) : h('strong', { class: 'card-loc' + (place.length > 18 ? ' long' : '') }, place);
+        if (place) loc.style.setProperty('--len', Math.max(...place.split(/[\s-]+/).map((w) => w.length)));   // the letters get smaller for "Hochsicherheitsgefängnis"
         pic.append(shape('M160 30a52 52 0 1 0 .1 0Z', 'sun'), shape(far, 'far'), shape(near, 'near'));
         return h('div', { class: 'pc-picture' }, pic,
             h('div', { class: 'pc-title' },
                 h('span', { class: 'pc-from' }, t('greetings_from')),
-                place === null ? h('span', { class: 'pc-censored', role: 'img', 'aria-label': '?' }) : h('strong', { class: 'card-loc' + (place.length > 18 ? ' long' : '') }, place),
+                loc,
                 more));
     }
     const locCat = (id) => (/^c\d+$/.test(id || '') ? 'custom' : (locById[id] || {}).cat);
@@ -680,6 +682,9 @@
         return h('ol', { class: 'steps' }, [1, 2, 3].map((i) => h('li', null, h('strong', null, t(`${pre}${i}_t`)), h('span', null, t(pre + i)))));
     }
 
+    /** Only the host takes over a sleeping phone, or anyone when the host's own phone sleeps (same rule as api/spia.php). */
+    const canTake = () => state.is_host || !state.devices.some((d) => d.host && d.online);
+
     // ----- room (between rounds) -----
     function roomView() {
         const s = state;
@@ -782,7 +787,7 @@
             const mine = d.id === s.device_id;
             const names = d.players.map((id) => pname(id));
             const actions = [];
-            if (!mine && !d.online) {
+            if (!mine && !d.online && canTake()) {
                 actions.push(h('button', { class: 'btn small', onclick: () => run('take', { device_id: d.id }, t('took_players')) }, t('take_players')));
             }
             if (s.is_host && !mine) {
@@ -965,11 +970,11 @@
         const parts = [];
         if (mode === 'online' && !netOk) parts.push(offlineBanner());
         if (mode === 'online' && netOk) {
-            // Another phone dropped out: anyone can take over its players and keep playing
+            // Another phone dropped out: the host can take over its players and keep playing
             state.devices.filter((d) => !d.online && d.id !== state.device_id && d.players.length).forEach((d) => {
                 parts.push(h('div', { class: 'banner warn' },
                     h('div', null, t('phone_offline', { names: d.players.map((id) => pname(id)).join(', ') })),
-                    h('button', { class: 'btn small', onclick: () => run('take', { device_id: d.id }, t('took_players')) }, t('take_players'))));
+                    canTake() ? h('button', { class: 'btn small', onclick: () => run('take', { device_id: d.id }, t('took_players')) }, t('take_players')) : null));
             });
         }
 

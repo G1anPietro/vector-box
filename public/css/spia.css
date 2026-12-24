@@ -404,6 +404,7 @@ h2 { font-size: 17px; font-weight: 700; }
 
 .scores { list-style: none; display: flex; flex-direction: column; counter-reset: rank; }
 .scores li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dotted var(--ink-soft); counter-increment: rank; }
+.scores li span, .result-list li span { min-width: 0; overflow-wrap: anywhere; }
 .scores li span::before { content: counter(rank) ". "; color: var(--ink-soft); }
 
 /* ---------- the stamp ---------- */
