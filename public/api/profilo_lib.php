@@ -29,6 +29,7 @@ const ACHIEVEMENT_ICONS = [
     'bulb'   => '<path d="M9 18h6M10 21h4M9 18c0-3-3-4-3-8a6 6 0 0 1 12 0c0 4-3 5-3 8"/>',
     'word'   => '<path d="M12 6v14M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1z"/>',
     'net'    => '<circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v5M12 12l-6 5M12 12l6 5"/>',
+    'stairs' => '<path d="M4 5h4v4h4v4h4v4h4v3H4z"/>',
     'tick'   => '<path d="M5 3h14v18H5zM8 8l1.5 1.5L12 7M14 8h2M8 14l1.5 1.5L12 13M14 14h2"/>',
 ];
 
@@ -61,6 +62,8 @@ const ACHIEVEMENTS = [
     'dialect_10'  => ['it' => ['Custode del dialetto', '10 tue parole sono nel dizionario dei dialetti.'], 'en' => ['Keeper of the dialect', '10 of your words are in the dialect dictionary.'], 'icon' => 'word', 'stat' => 'dialect', 'min' => 10],
     'subnet_1'    => ['it' => ['Maschera giusta', 'Fai almeno 50 punti a Subnetting rush.'], 'en' => ['Right mask', 'Score at least 50 points in Subnetting rush.'], 'icon' => 'net', 'stat' => 'subnet', 'min' => 50],
     'subnet_hard' => ['it' => ['Amministratore di rete', 'Fai almeno 100 punti a Subnetting rush, livello difficile.'], 'en' => ['Network administrator', 'Score at least 100 points in Subnetting rush, hard level.'], 'icon' => 'net', 'stat' => 'subnet_hard', 'min' => 100],
+    'dungeon_10'  => ['it' => ['Sotto la scuola', 'Arriva al piano 10 nella Sfida del giorno del Dungeon.'], 'en' => ['Under the school', "Reach floor 10 in the Dungeon's Daily challenge."], 'icon' => 'stairs', 'stat' => 'dungeon_floor', 'min' => 10],
+    'dungeon_7'   => ['it' => ['Turno di guardia', 'Arriva al piano 5 nella Sfida del giorno del Dungeon in 7 giorni diversi.'], 'en' => ['Night shift', "Reach floor 5 in the Dungeon's Daily challenge on 7 different days."], 'icon' => 'stairs', 'stat' => 'dungeon_days', 'min' => 7],
     'quiz_10'     => ['it' => ['Ripasso fatto', 'Dai 10 risposte giuste nei quiz degli Appunti.'], 'en' => ['Revision done', 'Give 10 right answers in the Notes quizzes.'], 'icon' => 'tick', 'stat' => 'quiz_right', 'min' => 10, 'private' => true],
     'quiz_100'    => ['it' => ['Secchione', 'Dai 100 risposte giuste nei quiz degli Appunti.'], 'en' => ['Bookworm', 'Give 100 right answers in the Notes quizzes.'], 'icon' => 'tick', 'stat' => 'quiz_right', 'min' => 100, 'private' => true],
 ];
@@ -167,6 +170,8 @@ function profileNumbers(PDO $db, int $userId): array {
         (SELECT COALESCE(SUM(correct), 0) FROM quiz_answers WHERE user_id = a.id) AS quiz_right,
         (SELECT COALESCE(MAX(score), 0) FROM game_scores WHERE user_id = a.id AND game = 'subnet') AS subnet,
         (SELECT COALESCE(MAX(score), 0) FROM game_scores WHERE user_id = a.id AND game = 'subnet' AND variant = 'hard') AS subnet_hard,
+        (SELECT COALESCE(MAX(depth), 0) FROM dungeon_runs WHERE user_id = a.id AND status = 'ok') AS dungeon_floor,
+        (SELECT COUNT(*) FROM dungeon_runs WHERE user_id = a.id AND status = 'ok' AND depth >= 5) AS dungeon_days,
         COALESCE(p.hands_played, 0) AS poker_played, COALESCE(p.hands_won, 0) AS poker_won, COALESCE(p.biggest_pot, 0) AS poker_pot,
         CAST(COALESCE(julianday('now') - julianday(a.created_at), 0) AS INTEGER) AS days
         FROM accounts a LEFT JOIN poker_stats p ON p.user_id = a.id WHERE a.id = :u");
