@@ -31,8 +31,7 @@ window.LupusGame = (() => {
         const g = G();
         const key = `${g.match}-${g.day}-${g.phase}-${g.vote.open ? 'v' : ''}`;
         if (!C.ui.lw || C.ui.lw.key !== key) {
-            C.ui.lw = { key, pick: null, pick2: NOBODY, picks: [], heal: false, kill: NOBODY, judge: false, seerShow: C.ui.lw && C.ui.lw.seerShow, review: null };
-            if (g.phase !== 'night') C.ui.lw.seerShow = null;
+            C.ui.lw = { key, pick: null, pick2: NOBODY, picks: [], heal: false, kill: NOBODY, judge: false, seerShow: C.ui.lw && C.ui.lw.match === g.match ? C.ui.lw.seerShow : null, match: g.match, review: null };
         }
         return C.ui.lw;
     }
@@ -53,13 +52,13 @@ window.LupusGame = (() => {
     function pickList(options, selected, onPick) {
         return h('div', { class: 'pick-list' }, options.map((o) => h('button', {
             class: 'btn big pick' + ((Array.isArray(selected) ? selected.includes(o.id) : selected === o.id) ? ' selected' : '') + (o.id === NOBODY ? ' nospy' : ''),
-            disabled: !!o.disabled,
+            disabled: !!o.disabled, 'aria-pressed': (Array.isArray(selected) ? selected.includes(o.id) : selected === o.id) ? 'true' : 'false',
             onclick: () => onPick(o.id),
         }, o.label)));
     }
 
     function waitView(big, small, extra = null) {
-        return h('div', { class: 'pass' },
+        return h('div', { class: 'pass' }, C.sleepingPhones(),
             h('div', { class: 'pass-name small-name' }, big),
             small ? h('p', { class: 'muted center' }, small) : null,
             extra);
@@ -87,6 +86,7 @@ window.LupusGame = (() => {
             m.bitten ? h('p', { class: 'card-text' }, t('lw_bitten_note')) : null,
             m.turned ? h('p', { class: 'card-text' }, t('lw_turned_note')) : null,
             m.shaman_info ? h('p', { class: 'card-text' }, shamanLine(m.shaman_info)) : null,
+            (m.seen_results || []).length ? h('p', { class: 'card-text' }, m.seen_results.map((x) => `${C.pname(x.p)}: ${t(x.wolf ? 'lw_is_wolf' : 'lw_not_wolf')}`).join(' · ')) : null,
             m.power_lost ? h('p', { class: 'card-text' }, t('lw_power_lost')) : null,
             !m.alive ? h('p', { class: 'card-text' }, t('lw_you_are_dead')) : null);
     }
@@ -142,12 +142,35 @@ window.LupusGame = (() => {
         return d && d.role ? t('lw_lynch_role', { name: C.pname(g.lynch.p), role: roleName(d.role) }) : t('lw_lynch', { name: C.pname(g.lynch.p) });
     }
 
-    function nightWait(msg) {
+    /**
+     * Who died after the dawn of that day, in the order it happened: the hunter's shot, a broken heart.
+     * `afterVote`: only what came after the execution (the rest was already on the page of the day).
+     */
+    function laterDeaths(day, afterVote) {
         const g = G();
-        const lines = [lastLynchLine()];
+        const named = (d) => C.pname(d.p) + (d.role ? ` (${roleName(d.role)})` : '');
+        const today = g.dead.filter((d) => d.day === day);
+        const lynched = g.lynch && g.lynch.day === day ? today.findIndex((d) => d.p === g.lynch.p) : -1;
+        if (afterVote && lynched < 0) return [];
+        const atDawn = g.dawn && g.dawn.day === day ? g.dawn.died : [];
+        const shot = g.log.find((e) => e.t === 'shot' && e.day === day && e.target);
+        return today.slice(afterVote ? lynched + 1 : 0).filter((d) => !atDawn.includes(d.p)).map((d) => {
+            if (d.cause === 'hunter' && shot) return t('lw_hunter_shot', { hunter: C.pname(shot.p), name: named(d) });
+            return d.cause === 'love' ? t('lw_died_love', { name: named(d) }) : null;
+        }).filter(Boolean);
+    }
+
+    /** How yesterday's vote ended: night falls at once, so this is the first screen that can say it. */
+    function yesterday() {
+        const g = G();
+        const lines = [lastLynchLine(), ...laterDeaths(g.day - 1, true)];
         if (g.log.some((e) => e.t === 'powers_lost' && e.day === g.day - 1)) lines.push(t('lw_powers_lost_line'));
         const shown = lines.filter(Boolean);
-        return waitView(t('lw_night_n', { n: g.day }), msg, h('div', null, timerChip(), shown.length ? h('div', { class: 'banner' }, shown.join(' ')) : null));
+        return shown.length ? h('div', { class: 'banner', role: 'status' }, shown.join(' ')) : null;
+    }
+
+    function nightWait(msg) {
+        return waitView(t('lw_night_n', { n: G().day }), msg, h('div', null, timerChip(), yesterday()));
     }
 
     function nightActView(m) {
@@ -234,12 +257,13 @@ window.LupusGame = (() => {
                 if (extra && s.pick2) body.target2 = s.pick2;
                 const r = await C.run('night', body);
                 if (!r) return;
-                if (role === 'seer') s.seerShow = pid; else C.ui.passed = null;
+                if (role === 'seer') lw().seerShow = pid;   // not `s`: the night may have ended with this very choice
+                else C.ui.passed = null;
                 s.pick = null; s.pick2 = NOBODY; s.picks = [];
                 C.vibrate(15);
                 C.scheduleRender(true);
             };
-            return h('div', { class: 'stack' },
+            return h('div', { class: 'stack' }, yesterday(),
                 h('div', { class: 'center' },
                     h('div', { class: 'muted small' }, t('lw_night_who', { n: g.day, name: C.pname(pid), role: roleName(m.role) })),
                     h('h2', null, title),
@@ -276,7 +300,7 @@ window.LupusGame = (() => {
                 h('h2', null, v ? t('lw_witch_victim', { name: C.pname(v) }) : t('lw_witch_no_victim')))];
             if (v && potions.heal) {
                 parts.push(h('button', {
-                    class: 'btn big pick' + (s.heal ? ' selected' : ''), onclick: () => { s.heal = !s.heal; C.scheduleRender(); },
+                    class: 'btn big pick' + (s.heal ? ' selected' : ''), 'aria-pressed': String(!!s.heal), onclick: () => { s.heal = !s.heal; C.scheduleRender(); },
                 }, t('lw_witch_heal', { name: C.pname(v) })));
             }
             if (potions.kill) {
@@ -376,9 +400,7 @@ window.LupusGame = (() => {
             if (g.dawn.growl) lines.push(t('lw_dawn_growl'));
             if (g.dawn.crow && isAlive(g.dawn.crow)) lines.push(t('lw_dawn_crow', { name: C.pname(g.dawn.crow) }));
         }
-        for (const ev of g.log.filter((e) => e.day === g.day && e.t === 'shot' && e.target)) {
-            lines.push(t('lw_hunter_shot', { hunter: C.pname(ev.p), name: C.pname(ev.target) }));
-        }
+        lines.push(...laterDeaths(g.day, false));
         for (const ev of g.log.filter((e) => e.day === g.day && e.t === 'left')) lines.push(t('lw_left', { name: C.pname(ev.p) }));
         return lines;
     }
@@ -406,7 +428,7 @@ window.LupusGame = (() => {
     function dayView() {
         const g = G();
         if (lw().haunt) return hauntView(lw().haunt);
-        const parts = [];
+        const parts = C.sleepingPhones();
         const myAlive = g.me.filter((m) => m.alive);
         if (g.me.length && !myAlive.length) parts.push(h('div', { class: 'banner' }, t('lw_dead_note')));
         if (!g.me.length) parts.push(h('div', { class: 'banner' }, t('lw_spectator')));
@@ -489,7 +511,7 @@ window.LupusGame = (() => {
                     h('h2', null, t('lw_vote_title')),
                     g.vote.forced ? h('div', { class: 'chip warn' }, t('final_vote')) : null),
                 m && m.judge_available ? h('button', {
-                    class: 'btn big pick' + (hammer ? ' selected' : ''),
+                    class: 'btn big pick' + (hammer ? ' selected' : ''), 'aria-pressed': String(hammer),
                     onclick: () => { s.judge = !s.judge; if (s.judge && s.pick === NOBODY) s.pick = null; C.scheduleRender(); },
                 }, t('lw_judge_hammer')) : null,
                 hammer ? h('p', { class: 'muted small center' }, t('lw_judge_note')) : null,
@@ -502,6 +524,7 @@ window.LupusGame = (() => {
     function playView() {
         const g = G();
         const s = lw();
+        if (s.seerShow && meOf(s.seerShow)) return seerResultView(s.seerShow);   // read it in peace, even if morning has come
         if (s.review) return reviewView();
         const mine = g.me;
         const seq = secretTurn();
@@ -512,7 +535,6 @@ window.LupusGame = (() => {
                 return m ? revealView(m) : waitView(t('lw_title'), t('lw_wait_reveal', { n: g.seen.length, total: g.alive.length }));
             }
             case 'night': {
-                if (s.seerShow && meOf(s.seerShow)) return seerResultView(s.seerShow);
                 const m = mine.find((x) => x.alive && !x.acted);
                 return m ? nightActView(m) : nightWait(t('lw_wait_night', { n: g.acted, total: g.alive.length }));
             }

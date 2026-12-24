@@ -146,6 +146,8 @@ h2 { font-weight: 700; }
     font-size: 44px;
     padding: 4px 16px 8px;
 }
+.pass .stamp { color: #ff8f86; }   /* on the dark page, not on a card */
+.roster li.out > span:first-child { opacity: 0.75; }
 .result-stamp { font-size: 34px; }
 .card-back.spy .stamp { font-size: clamp(44px, 14vw, 60px); }
 

@@ -964,19 +964,20 @@
     }
 
     // ----- round in progress -----
+    /** Another phone dropped out: the host can take over its players and keep playing. */
+    function sleepingPhones() {
+        if (mode !== 'online' || !netOk) return [];
+        return state.devices.filter((d) => !d.online && d.id !== state.device_id && d.players.length).map((d) => h('div', { class: 'banner warn' },
+            h('div', null, t('phone_offline', { names: d.players.map((id) => pname(id)).join(', ') })),
+            canTake() ? h('button', { class: 'btn small', onclick: () => run('take', { device_id: d.id }, t('took_players')) }, t('take_players')) : null));
+    }
+
     function gameView() {
         const r = state.round;
         const al = alive();
         const parts = [];
         if (mode === 'online' && !netOk) parts.push(offlineBanner());
-        if (mode === 'online' && netOk) {
-            // Another phone dropped out: the host can take over its players and keep playing
-            state.devices.filter((d) => !d.online && d.id !== state.device_id && d.players.length).forEach((d) => {
-                parts.push(h('div', { class: 'banner warn' },
-                    h('div', null, t('phone_offline', { names: d.players.map((id) => pname(id)).join(', ') })),
-                    canTake() ? h('button', { class: 'btn small', onclick: () => run('take', { device_id: d.id }, t('took_players')) }, t('take_players')) : null));
-            });
-        }
+        parts.push(...sleepingPhones());
 
         const head = h('section', { class: 'round-head' },
             h('div', { class: 'round-line' },
@@ -1193,6 +1194,9 @@
         items.push(h('button', { class: 'btn big', onclick: () => openSheet('lang') }, `${t('language')}: ${LANGS[lang]}`));
         if (GAME === 'spia' && state && state.is_host && state.round && state.round.status === 'play') {
             items.push(h('button', { class: 'btn big danger', onclick: () => { closeSheet(); askEndRound(); } }, t('end_round')));
+        }
+        if (GAME === 'lupus' && state && state.is_host && state.lupus && state.lupus.status === 'play') {   // at night too, when the page has no button for it
+            items.push(h('button', { class: 'btn big danger', onclick: () => { closeSheet(); askConfirm(t('lw_end_q'), t('lw_end'), () => run('end'), true); } }, t('lw_end')));
         }
         items.push(h('button', {
             class: 'btn big danger',
@@ -1426,7 +1430,7 @@
     function core() {
         return {
             h, t, ui, run, act, toast, askConfirm, vibrate, svg,
-            scheduleRender, passView, holdCard, inviteQr, section, plainSection, pname, playerById, myPlayers, openSheet,
+            scheduleRender, passView, holdCard, inviteQr, sleepingPhones, section, plainSection, pname, playerById, myPlayers, openSheet,
             get state() { return state; },
             get netOk() { return netOk; },
             get mode() { return mode; },
