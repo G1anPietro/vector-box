@@ -76,6 +76,14 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
+        'group' => 'friends', 'href' => 'disegna.html', 'icon' => '../assets/disegna/icon.svg',
+        'name' => ['it' => 'Disegna e indovina', 'en' => 'Draw and guess'],
+        'line' => ['it' => 'Uno disegna col dito, gli altri scrivono che cos’è: più siete veloci, più punti prendete tutti e due.',
+                   'en' => 'One draws with a finger, the others write what it is: the faster you are, the more points you both get.'],
+        'who'  => ['it' => '3–12 giocatori', 'en' => '3–12 players'],
+        'how'  => ['it' => 'un telefono a testa', 'en' => 'one phone each'],
+    ],
+    [
         'group' => 'friends', 'href' => 'navale.html', 'icon' => '../assets/navale/icon.svg',
         'name' => ['it' => 'Battaglia navale', 'en' => 'Battleship'],
         'line' => ['it' => 'Due squadre, due flotte nascoste: spara a turno e affonda tutte le navi avversarie.',
