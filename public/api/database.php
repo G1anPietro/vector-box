@@ -816,6 +816,25 @@ function migrateV92(PDO $db): void {
     $db->exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_exam_sims_open ON exam_sims(user_id, class_id) WHERE state = 'open'");   // one running test per person and class
 }
 
+function migrateV88(PDO $db): void {
+    // "Disegna e indovina" (disegna, on the shared rooms): the match as JSON (the word included), and the drawing in batches of strokes, so that a
+    // phone asks only for those it has not got yet. AUTOINCREMENT: the number of a deleted batch must not come back (the phones count from it)
+    $db->exec("CREATE TABLE IF NOT EXISTS disegna_games (
+        room_id INTEGER PRIMARY KEY,
+        state TEXT NOT NULL,
+        beat INTEGER NOT NULL DEFAULT 0,
+        updated_at INTEGER NOT NULL
+    )");
+    $db->exec("CREATE TABLE IF NOT EXISTS disegna_strokes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        room_id INTEGER NOT NULL,
+        turn INTEGER NOT NULL,
+        pts INTEGER NOT NULL,
+        ops TEXT NOT NULL
+    )");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_disegna_strokes ON disegna_strokes (room_id, turn, id)');
+}
+
 function migrateV87(PDO $db): void {
     // "Table for two" (tavolo, on the shared rooms: tic-tac-toe, Connect Four, Memory, draughts): the whole match state as JSON, like navale_games
     $db->exec("CREATE TABLE IF NOT EXISTS tavolo_games (
@@ -1921,6 +1940,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 87) {
             migrateV87($db);
+        }
+        if ($current < 88) {
+            migrateV88($db);
         }
         if ($current < 90) {
             migrateV90($db);

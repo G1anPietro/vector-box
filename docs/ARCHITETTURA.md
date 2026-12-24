@@ -197,6 +197,14 @@ Ogni ricetta elenca **tutti** i file da toccare. Alla fine, sempre: `bash tools/
    `order` e i vincitori in `result.winners` (elenco di id) o `result.winner` (un id); se si vince a squadre o a ruoli, una funzione `<gioco>Winners($g)`.
    Una partita interrotta ha come `result.reason` uno di `ROOM_UNFINISHED` e non conta.
 
+6. La **vista TV** (`tv.html`, `js/tv.js`, `api/tv_lib.php`): i campi che tutti possono vedere vanno in `TV_FIELDS` (elenco di quelli permessi: un campo non
+   scritto non esce), il disegno in `BOARDS` di `js/tv.js`, le mosse e i segreti del gioco in `tests/tv.test.js` (il test fallisce finché mancano).
+   La TV non è un telefono della stanza: legge con una chiave firmata (`X-Spia-Tv`), presa con il codice (`?action=tv&code=`, limitata), e non può fare mosse.
+
+**Disegna e indovina** (`disegna`): il disegno non sta nello stato della partita. Ogni gruppo di tratti è una riga di `disegna_strokes` (`strokes`, con limiti
+su punti, dimensione e frequenza) e chi guarda chiede solo le righe dopo l'ultima che ha (`GET ?action=draw&turn=&since=`, sola lettura); `beat` dice quando
+rileggere lo stato. Il formato è in `js/disegna/tela.js` e lo controlla `disegnaCleanOps()`: si cambiano insieme. Parole in `lib/disegna-q.json`.
+
 ### Aggiungere un traguardo
 
 Una voce in `ACHIEVEMENTS` (`api/profilo_lib.php`): testo IT/EN, icona di `ACHIEVEMENT_ICONS`, `stat` e `min`. `stat` è una chiave di `profileNumbers()`;

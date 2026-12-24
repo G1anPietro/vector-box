@@ -5,11 +5,14 @@
 //
 // Rooms host one of the games: "spia" (Who's the Spy), "catena" (Wikisprint, catena_lib.php), "lupus" (werewolf, lupus_lib.php), "cucu" (cucu_lib.php) "botola" (quiz, botola_lib.php) "probabile" (most likely to, probabile_lib.php) "preferiresti" (would you rather, preferiresti_lib.php) "bomba" (hot potato bomb, bomba_lib.php) or "obbligo" (truth or dare, obbligo_lib.php).
 // GET  ?action=state                  -> this phone's view of the room (polled every ~2s)
+// GET  ?action=draw&turn=&since=      -> "Draw and guess": the strokes after the last batch this phone (or television) has
+// GET  ?action=tv&code=ABCD           -> the key of a television for that room; ?action=tv with the header X-Spia-Tv -> what it shows (tv_lib.php)
 // POST {action: create|join|leave|kick|host|take|player_add|player_remove|settings|
 //               start|seen|vote_call|vote|vote_close|guess|end|reset_scores, ...}
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/rate_limiter.php';
 require_once __DIR__ . '/spia_lib.php';
+require_once __DIR__ . '/tv_lib.php';
 foreach (PARTY_GAMES as $partyGame) require_once __DIR__ . '/' . $partyGame . '_lib.php';
 
 initSession();
@@ -108,16 +111,31 @@ try {
             if (!in_array($cat, NOMI_CATS, true) || !preg_match('/^[A-Z]$/', $letter)) spiaFail('bad_request', 400);
             jsonResponse(['success' => true, 'word' => nomiRareWord($cat, $letter, (string)($_GET['lang'] ?? 'it'))]);
         }
-        if ($action !== 'state') spiaUnknown();
+        if ($action === 'tv') {   // read only: a television never moves the game on, the phones do
+            if (!isset($_SERVER['HTTP_X_SPIA_TV'])) {
+                if (!checkRateLimit('spia_join', 30, 600)) spiaFail('slow_down', 429);
+                $st = $db->prepare('SELECT * FROM spia_rooms WHERE code = :c');
+                $st->execute([':c' => strtoupper((string)($_GET['code'] ?? ''))]);
+                $room = $st->fetch() ?: spiaFail('room_not_found', 404);
+                jsonResponse(['success' => true, 'key' => tvKey($db, $room)]);
+            }
+            jsonResponse(tvView($db, tvRoom($db, (string)$_SERVER['HTTP_X_SPIA_TV']) ?? spiaFail('gone', 404)));
+        }
+        if ($action !== 'state' && $action !== 'draw') spiaUnknown();
+        $turn = (int)($_GET['turn'] ?? 0); $since = (int)($_GET['since'] ?? 0);
+        if ($action === 'draw' && isset($_SERVER['HTTP_X_SPIA_TV'])) {
+            jsonResponse(disegnaStrokesSince($db, (int)(tvRoom($db, (string)$_SERVER['HTTP_X_SPIA_TV']) ?? spiaFail('gone', 404))['id'], $turn, $since));
+        }
 
         // check the phone BEFORE taking the write lock: anonymous polls must not queue behind the chat and poker writes
         $tk = (string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '');
         if (!preg_match('/^[a-f0-9]{48}$/', $tk)) spiaFail('no_device', 401);
-        $known = $db->prepare('SELECT 1 FROM spia_devices WHERE token_hash = :h');
+        $known = $db->prepare('SELECT room_id FROM spia_devices WHERE token_hash = :h');
         $known->execute([':h' => spiaTokenHash($tk)]);
         $exists = $known->fetchColumn();
         $known = null;   // free the read before the write lock (see poker.php)
         if (!$exists) spiaFail('gone', 404);
+        if ($action === 'draw') jsonResponse(disegnaStrokesSince($db, (int)$exists, $turn, $since));
 
         $db->exec('BEGIN IMMEDIATE');
         $device = spiaDevice($db);
@@ -181,6 +199,7 @@ try {
     // Wikisprint: one request per article opened, so its own, larger bucket
     if (in_array($action, ['move', 'sabotage'], true) && !checkRateLimit('catena_move', 120, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
     if (in_array($action, ['clue', 'guess', 'pass'], true) && !checkRateLimit('party_act', 90, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
+    if ($action === 'strokes' && !checkRateLimit('disegna_draw', 150, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
     $db->exec('BEGIN IMMEDIATE');
     $device = spiaDevice($db);
     $room = spiaRoom($db, (int)$device['room_id']);
@@ -203,6 +222,10 @@ try {
         $r = $late ? true : ($room['game'] . 'Handle')(...$args);
         if (is_string($r)) $fail($r, in_array($r, PARTY_FORBIDDEN, true) ? 403 : 409);
         $handled = $r === true;
+        if ($handled && $action === 'strokes') {   // the drawing travels apart (?action=draw): no new state for anybody
+            $db->exec('COMMIT');
+            jsonResponse(['success' => true]);
+        }
         if (($before['status'] ?? '') === 'play') {
             $after = ($room['game'] . 'Load')($db, (int)$room['id']);
             if ($after['status'] === 'ended') partyFinished($db, $room, $after);

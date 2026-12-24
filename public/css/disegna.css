@@ -1,0 +1,116 @@
+/* public/css/disegna.css — "Draw and guess" theme, loaded after spia.css on pages/disegna.html only.
+ * The colours are those of the site's own look (css/scrivania.css), by day and by night (js/tema.js): the drawing is the loud thing here.
+ * The sheet is white at night too, so that everybody sees the same colours. */
+:root {
+    --desk: #fffaf3;
+    --desk-2: #efe3d6;
+    --desk-line: #8a7a93;
+    --chalk: #241a3a;
+    --faded: #5b4a68;
+    --paper: #ffffff;
+    --sheet: #ffffff;
+    --paper-edge: #3b1f4d;
+    --ink: #241a3a;
+    --ink-soft: #5b4a68;
+    --rule: #dccdbd;
+    --stamp: #a32614;
+    --archive: #17683f;
+    --main: #5b2a86;
+    --on-main: #fffaf3;
+    --good-bg: #e6f3ea;
+    --type: "Onest", system-ui, sans-serif;
+    --stencil: var(--type);
+    color-scheme: light;
+}
+html.night {
+    --desk: #241b33;
+    --desk-2: #35294a;
+    --desk-line: #9385a5;
+    --chalk: #f6ecdf;
+    --faded: #c6b8d1;
+    --paper: #2d2340;
+    --sheet: #2d2340;
+    --paper-edge: #120b1e;
+    --ink: #f6ecdf;
+    --ink-soft: #c6b8d1;
+    --rule: #4c3e64;
+    --stamp: #ff9c8a;
+    --archive: #86d9a4;
+    --main: #d3a9f5;
+    --on-main: #241b33;
+    --good-bg: #1f3d33;
+    color-scheme: dark;
+}
+@font-face { font-family: "Onest"; src: url("../assets/desk/fonts/onest.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+.hero h1 { font-size: clamp(40px, 13vw, 68px); line-height: 1; letter-spacing: -0.02em; }
+.hero::before, .card-front::before { display: none; }
+.panel { border: 1px solid var(--rule); border-radius: 12px; box-shadow: none; }
+.btn { border-radius: 10px; }
+.btn.primary, .panel .btn.primary, .btn.primary:active:not(:disabled) { background: var(--main); color: var(--on-main); border-bottom-color: var(--paper-edge); }
+.btn.primary:disabled { background: transparent; color: var(--faded); border: 2px dashed var(--desk-line); }
+.btn.danger, .panel .btn.danger { color: var(--stamp); border-color: var(--stamp); }
+.chip.code { background: var(--main); color: var(--on-main); }
+.chip.warn { background: var(--stamp); color: var(--desk); }
+:focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }
+
+/* ---------- a turn ---------- */
+.di { gap: 12px; padding-bottom: 24px; }
+.di-head { display: flex; flex-direction: column; gap: 6px; }
+.di-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--faded); overflow-wrap: anywhere; }
+.di-clock { flex: none; min-width: 2.2em; padding: 2px 10px; border-radius: 10px; background: var(--desk-2); color: var(--chalk); font: 800 24px/1.3 var(--type); text-align: center; font-variant-numeric: tabular-nums; }
+.di-clock.low { background: var(--stamp); color: var(--desk); }
+.di-word { font-size: 22px; }
+.di-mask { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; min-height: 34px; }
+.di-part { display: inline-flex; gap: 4px; }
+.di-gap, .di-letter { width: 16px; height: 30px; border-bottom: 3px solid var(--chalk); font: 800 22px/28px var(--type); text-align: center; text-transform: uppercase; }
+.di-letter { color: var(--main); }
+/* the sheet takes the width, but never so much height that the answer box goes off the screen */
+.di-sheet { align-self: center; width: min(100%, 62vh); width: min(100%, 62svh); aspect-ratio: 1; border: 1px solid var(--paper-edge); border-radius: 12px; overflow: hidden; background: #ffffff; }
+.tela { display: block; width: 100%; height: 100%; }
+.drawing .tela { touch-action: none; cursor: crosshair; }
+
+.di-tools { display: flex; flex-direction: column; gap: 10px; }
+.di-color { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px; }
+.di-tool { display: grid; place-items: center; min-width: 0; height: 44px; padding: 0; border: 2px solid transparent; border-radius: 10px; background: none; }
+.di-tool[aria-pressed="true"] { border-color: var(--main); background: var(--desk-2); }
+.di-color .di-dot { width: min(26px, 80%); aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--desk-line); }
+.di-color .color0 .di-dot { border-radius: 5px; transform: rotate(-14deg); }
+.di-row { display: flex; align-items: center; gap: 8px; }
+.di-row .btn { flex: 1; min-height: 44px; padding-inline: 8px; }
+.di-size { display: flex; gap: 2px; }
+.di-size .di-tool { width: 44px; }
+.di-size .di-dot { border-radius: 50%; background: var(--chalk); }
+
+.di-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.di-form input { min-height: 48px; padding: 8px 14px; border: 2px solid var(--desk-line); border-radius: 10px; background: var(--paper); color: var(--ink); font-size: 18px; }
+.di-note { text-align: center; padding: 12px; border-radius: 10px; background: var(--desk-2); overflow-wrap: anywhere; }
+.di-note.good, .di-near { background: var(--good-bg); color: var(--archive); font-weight: 700; }
+.di-note.big { font-size: 22px; padding: 40px 16px; }
+.di-near { padding: 8px 12px; border-radius: 10px; margin-bottom: 6px; overflow-wrap: anywhere; }
+.di-feed ul { list-style: none; display: flex; flex-direction: column; gap: 2px; max-height: 8.4em; overflow-y: auto; }
+.di-feed li { overflow-wrap: anywhere; }
+.di-feed .ok { color: var(--archive); font-weight: 700; }
+.di-was { text-align: center; display: flex; flex-direction: column; }
+.di-was strong { font-size: 28px; line-height: 1.2; overflow-wrap: anywhere; }
+.di-choose { display: flex; flex-direction: column; gap: 12px; padding: 20px 0; }
+.di-choose h2 { text-align: center; font-size: 22px; }
+.di-choice { font-size: 22px; min-height: 64px; background: var(--paper); }
+
+.di-crowd { list-style: none; display: flex; flex-direction: column; border-top: 1px solid var(--rule); }
+.di-crowd li { display: flex; gap: 10px; align-items: baseline; padding: 7px 4px; border-bottom: 1px solid var(--rule); }
+.di-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.di-crowd .got .di-name::after { content: " ✓"; color: var(--archive); font-weight: 800; }
+.di-crowd .draws .di-name { font-weight: 800; text-decoration: underline; text-decoration-color: var(--main); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.di-crowd .gone { opacity: 0.5; text-decoration: line-through; }
+.di-gain { color: var(--archive); }
+.di-pts { font-variant-numeric: tabular-nums; }
+.di-host summary { cursor: pointer; font-weight: 700; }
+.di-win { font-size: 28px; }
+.panel h2.di-win { font-size: 28px; }
+.di-standings { text-align: left; padding-left: 1.6em; }
+.di-standings li { padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.di-standings li::marker { font-weight: 800; }
+.di-standings .di-name { display: inline-block; width: calc(100% - 5em); vertical-align: top; }
+.di-standings b { display: inline-block; width: 5em; text-align: right; }
+.di-standings .win { font-weight: 800; }
+.di-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }

@@ -38,7 +38,7 @@ $KINDS = [
 $KIND_OF = [
     'spia' => 'bluff', 'lupus' => 'bluff', 'undercover' => 'bluff', 'bugiardo' => 'bluff', 'dadi' => 'bluff',
     'nonhomai' => 'talk', 'dieci' => 'talk', 'storia' => 'talk', 'probabile' => 'talk', 'preferiresti' => 'talk', 'obbligo' => 'talk', 'bingo' => 'talk', 'nomi' => 'quiz', 'quizlive' => 'quiz',
-    'bomba' => 'action', 'codenames' => 'action', 'mimo' => 'action', 'navale' => 'action', 'proibita' => 'action', 'scommessa' => 'action',
+    'bomba' => 'action', 'codenames' => 'action', 'disegna' => 'action', 'mimo' => 'action', 'navale' => 'action', 'proibita' => 'action', 'scommessa' => 'action',
     'botola' => 'quiz', 'indovina' => 'quiz', 'bandiere' => 'quiz', 'inventato' => 'quiz', 'impiccato' => 'quiz', 'vuln' => 'quiz', 'phishing' => 'quiz', 'subnet' => 'quiz', 'dogana' => 'quiz', 'catena' => 'quiz',
     'parola' => 'daily', 'cruciverba' => 'daily', 'nonogramma' => 'daily', 'sudoku' => 'daily', 'scacchi' => 'daily',
     'cucu' => 'cards', 'tavolo' => 'cards', 'desktop' => 'cards', 'solitario' => 'cards', 'blackjack' => 'cards', 'roulette' => 'cards',

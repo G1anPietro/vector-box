@@ -24,6 +24,7 @@ $pages = [
     ['/pages/bugiardo.html', 'monthly', '0.8'],
     ['/pages/dadi.html', 'monthly', '0.8'],
     ['/pages/navale.html', 'monthly', '0.8'],
+    ['/pages/disegna.html', 'monthly', '0.8'],
     ['/pages/tavolo.html', 'monthly', '0.8'],
     ['/pages/bingo.html', 'monthly', '0.8'],
     ['/pages/bandiere.html', 'monthly', '0.8'],

@@ -320,7 +320,7 @@ h2 { font-size: 17px; font-weight: 700; }
 .invite-code span { display: grid; place-items: center; min-height: 72px; border: 2px solid currentColor; border-radius: 4px; font-size: 40px; font-weight: 700; line-height: 1; }
 
 .invite-ways { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
-.invite-ways > div { flex: 1; min-width: 0; display: grid; gap: 10px; line-height: 1.35; }
+.invite-ways > div { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; line-height: 1.35; overflow-wrap: anywhere; }
 .qr { flex: none; width: min(40vw, 150px); height: auto; border-radius: 6px; background: #fff; }
 
 /* in a room on a narrow phone the code matters more than the name of the game (still read by screen readers) */
