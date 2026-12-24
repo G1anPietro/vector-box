@@ -484,13 +484,18 @@ const commandHandlers = {
         setTimeout(() => { window.location.href = 'pages/strumenti.php'; }, 600);
     },
 
-    join(args, printGuestLog) {
+    async join(args, printGuestLog) {
         const targetRoom = args[0]?.toLowerCase().replace(/^#/, '');
         if (!targetRoom) {
             printGuestLog(">> ERROR: Usage: join <room_id>", COLORS.ERROR);
             return;
         }
         if (typeof window.switchChatRoom === 'function') {
+            await window.fetchChatRooms();
+            if (!window.chatRooms.some((r) => r.id === targetRoom)) {
+                printGuestLog(`>> ERROR: No room #${targetRoom}. Type 'rooms' for the list.`, COLORS.ERROR, true);
+                return;
+            }
             window.switchChatRoom(targetRoom);
             printGuestLog(`>> UPLINK SWITCH: Connected terminal feed to #${targetRoom}`, COLORS.PRIMARY);
         } else {

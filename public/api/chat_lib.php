@@ -4,14 +4,15 @@ require_once __DIR__ . '/database.php';
 
 const CHAT_EMOJI = ['👍', '❤️', '😂', '😮', '😢', '🎉'];   // the same list as in js/uplink_feed.js
 
-/** Why this visitor may not write (nor vote, nor react) in the room: 'hidden', 'read_only', or null when they may. */
+/** Why this visitor may not write (nor vote, nor react) in the room: 'hidden', 'read_only', 'missing' (rooms are made by the administrators: rooms.php), or null when they may. */
 function chatRoomRefusal(PDO $db, string $roomId, bool $isAdmin): ?string {
-    if ($isAdmin) return null;
     $st = $db->prepare('SELECT is_private, is_hidden FROM rooms WHERE id = :id');
     $st->execute([':id' => $roomId]);
     $room = $st->fetch();
+    if ($isAdmin) return $room ? null : 'missing';
     if ($room && (int)$room['is_hidden'] === 1) return 'hidden';
-    return in_array($roomId, ['announcements', 'news'], true) || ($room && (int)$room['is_private'] === 1) ? 'read_only' : null;
+    if (in_array($roomId, ['announcements', 'news'], true) || ($room && (int)$room['is_private'] === 1)) return 'read_only';
+    return $room ? null : 'missing';
 }
 
 /** "/poll Question | choice | choice" -> [question, choices], or null when it is not written well. */

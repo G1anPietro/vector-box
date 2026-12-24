@@ -6,6 +6,14 @@ window.vbLocalStamp = (utc) => {
     return isNaN(d) ? String(utc || '') : new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19).replace('T', ' ');
 };
 
+// The APIs answer in English: the refusals people meet most, in the language of the page (dm.js uses it too)
+window.vbRefusal = (data) => {
+    const left = data.code === 'restricted' && /(\d+) more minute/.exec(data.error);
+    const key = left ? 'no_write_min' : { restricted: 'no_write', slow_down: 'no_fast', too_long: 'no_long', read_only: 'no_read_only', unknown_command: 'no_command', no_room: 'no_room',
+        poll_usage: 'ch_help_poll', quote_gone: 'ch_quote_gone_send', blocked: 'dm_cannot' }[data.code];
+    return key ? VBLang.t(key, { n: left && left[1] }) : data.error || VBLang.t('ch_send_fail');
+};
+
 document.addEventListener("DOMContentLoaded", () => {
     const chatLog = document.getElementById('uplink-chat-log');
     const chatInput = document.getElementById('chat-feed-input');
@@ -182,7 +190,7 @@ document.addEventListener("DOMContentLoaded", () => {
         updateTitle();
         if ('Notification' in window && Notification.permission === 'granted') {
             try {
-                const n = new Notification(`${data.username} mentioned you in #${data.room_id || 'general'}`, {
+                const n = new Notification(VBLang.t('ch_called', { u: data.username, r: data.room_id || 'general' }), {
                     body: String(data.message).slice(0, 140),
                     tag: `vb-mention-${data.id}`
                 });
@@ -244,7 +252,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
             const data = await res.json();
             if (data.success) handleUpdate(data.update);
-            else say(data.error || VBLang.t('ch_send_fail'), true);
+            else say(window.vbRefusal(data), true);
         } catch (err) { say(VBLang.t('ch_send_fail'), true); }
     };
 
@@ -465,6 +473,8 @@ document.addEventListener("DOMContentLoaded", () => {
             fragment.appendChild(createMessageElement(msg));
         });
 
+        const top = chatLog.firstElementChild;
+        if (top && top.className === 'date-separator' && top.dataset.date === currentGroupDate) top.remove();   // the same day goes on
         chatLog.insertBefore(fragment, chatLog.firstChild);
         chatLog.scrollTop = chatLog.scrollHeight - oldScrollHeight;
     };
@@ -511,9 +521,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     streamResumeId = data.latest_id;
                 }
                 if (data.success && data.messages.length > 0) {
-                    state.messages = data.messages;
+                    const last = data.messages[data.messages.length - 1].id;
+                    state.messages = [...data.messages, ...state.messages.filter((m) => m.id > last)];   // some may have come from the stream meanwhile
                     state.oldestId = data.messages[0].id;
-                    state.latestId = data.messages[data.messages.length - 1].id;
+                    state.latestId = state.messages[state.messages.length - 1].id;
                     state.hasMore = data.has_more;
                 } else {
                     state.hasMore = false;
@@ -808,11 +819,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (text.toLowerCase() === '/notify') {
                     chatInput.value = '';
                     if (!('Notification' in window)) {
-                        say('This browser does not support notifications.', true);
+                        say(VBLang.t('ch_notify_none'), true);
                     } else {
                         const perm = await Notification.requestPermission();
-                        if (perm === 'granted') say('Notifications enabled: you will be alerted when someone @mentions you.', 'notice');
-                        else say('Notifications blocked. Allow them in the browser site settings.', true);
+                        if (perm === 'granted') say(VBLang.t('ch_notify_on'), 'notice');
+                        else say(VBLang.t('ch_notify_off'), true);
                     }
                     return;
                 }
@@ -844,8 +855,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         setReply(null);
                         if (data.notice) say(data.notice, 'notice');
                     } else {
-                        const why = { poll_usage: 'ch_help_poll', quote_gone: 'ch_quote_gone_send' }[data.code];
-                        say(`${VBLang.t('warning')}: ${why ? VBLang.t(why) : data.error || VBLang.t('ch_send_fail')}`, true);
+                        say(`${VBLang.t('warning')}: ${window.vbRefusal(data)}`, true);
                     }
                 } catch (err) {
                     console.error("Send Error:", err);

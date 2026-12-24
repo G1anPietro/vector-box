@@ -26,7 +26,7 @@ try {
 
     $senderKey = !empty($_SESSION['user_id']) ? 'u' . $_SESSION['user_id'] : getClientIp();
     if (empty($_SESSION['is_admin']) && !checkRateLimit('chat_send', 8, 10, $senderKey)) {
-        jsonResponse(['success' => false, 'error' => 'RATE_LIMIT: Slow down'], 429);
+        jsonResponse(['success' => false, 'code' => 'slow_down', 'error' => 'RATE_LIMIT: Slow down'], 429);
     }
 
     $rawInput = file_get_contents('php://input');
@@ -43,7 +43,7 @@ try {
     $msgLength = function_exists('mb_strlen') ? mb_strlen($message) : strlen($message);
     if ($msgLength > 500) {
         http_response_code(400);
-        echo json_encode(['success' => false, 'error' => 'MESSAGE_TOO_LONG: Maximum length is 500 characters']);
+        echo json_encode(['success' => false, 'code' => 'too_long', 'error' => 'MESSAGE_TOO_LONG: Maximum length is 500 characters']);
         exit();
     }
 
@@ -55,7 +55,7 @@ try {
     $db = getDbConnection();
 
     if ($reason = accountRestriction($db, $userId ? (int)$userId : null)) {
-        jsonResponse(['success' => false, 'error' => $reason], 403);
+        jsonResponse(['success' => false, 'code' => 'restricted', 'error' => $reason], 403);
     }
 
     // Intercetta i comandi di moderazione e permessi riservati agli admin
@@ -165,14 +165,15 @@ try {
     }
 
     // A command this file does not know (a typo, or one of the terminal's: /donor, /grantcv...) must never end up in the room, in front of everybody
-    if (preg_match('~^/[a-z]\w*(\s|$)~i', $message)) {
-        jsonResponse(['success' => false, 'error' => 'UNKNOWN_COMMAND: nothing was sent'], 400);
+    if (preg_match('~^/[a-z][\w-]*(\s|$)~i', $message)) {
+        jsonResponse(['success' => false, 'code' => 'unknown_command', 'error' => 'UNKNOWN_COMMAND: nothing was sent'], 400);
     }
 
     // Verifica permessi canale
     $refusal = chatRoomRefusal($db, $roomId, $isAdmin);
     if ($refusal === 'hidden') jsonResponse(['success' => false, 'error' => 'FORBIDDEN: Restricted room'], 403);
-    if ($refusal) jsonResponse(['success' => false, 'error' => "READ_ONLY: Room '#{$roomId}' is an announcement channel. Only administrators can post."], 403);
+    if ($refusal === 'missing') jsonResponse(['success' => false, 'code' => 'no_room', 'error' => "NO_ROOM: There is no room '#{$roomId}'. Nothing was sent"], 404);
+    if ($refusal) jsonResponse(['success' => false, 'code' => 'read_only', 'error' => "READ_ONLY: Room '#{$roomId}' is an announcement channel. Only administrators can post."], 403);
 
     // A quote: only of a message still there, in the same room (nothing can be quoted out of a hidden one)
     $replyTo = (int)($input['reply_to'] ?? 0) ?: null;

@@ -146,3 +146,79 @@ test('notifications in a browser: logging out stops them, and the next person ne
     assert.equal(await p.evaluate(() => localStorage.getItem('gone')), '1');
     await p.context().close();
 });
+
+const log = (p) => p.locator('#uplink-chat-log .chat-msg-body').allInnerTexts();
+const say = async (p, text) => { await p.fill('#chat-feed-input', text); await p.press('#chat-feed-input', 'Enter'); };
+
+test('the terminal never sends a path to the chat, and join does not open rooms that do not exist', opts, async () => {
+    site.db('DELETE FROM rate_limits');
+    const p = await open(null), n = () => site.db('SELECT COUNT(*) AS n FROM transmissions')[0].n, before = n();
+    await run(p, '/bin/ls', 'not found|unknown|Unknown');
+    await run(p, '/etc/passwd', 'not found|unknown|Unknown');
+    await run(p, '/bna mario', 'UNKNOWN_COMMAND');
+    assert.equal(n(), before);
+    await run(p, 'join genral', 'genral');
+    assert.equal(await p.evaluate(() => window.activeRoomId), 'general');
+    await run(p, 'join dev', 'Connected');
+    assert.equal(await p.evaluate(() => window.activeRoomId), 'dev');
+    await p.context().close();
+});
+
+test('the refusals of the chat are in the language of the page', opts, async () => {
+    const lia = new Client(site); site.db('DELETE FROM rate_limits'); await lia.register('ds_lia');
+    const p = await open(lia, { locale: 'it-IT' });
+    assert.equal(await p.evaluate(() => VBLang.lang), 'it');
+    assert.equal(await p.getAttribute('#chat-feed-input', 'maxlength'), '500');
+    await say(p, '/boh');
+    await p.locator('#uplink-chat-log', { hasText: 'comando sconosciuto' }).waitFor({ timeout: 5000 });
+    site.db("UPDATE accounts SET banned_until = datetime('now', '+1 day') WHERE username = 'ds_lia'");
+    await say(p, 'ciao');
+    await p.locator('#uplink-chat-log', { hasText: /non puoi scrivere ancora per \d+ minuti/ }).waitFor({ timeout: 5000 });
+    await p.context().close();
+});
+
+test('the chat: one line for each day while the old pages come in, and what arrives while a room opens stays', opts, async () => {
+    site.db('DELETE FROM rate_limits');
+    for (let i = 0; i < 60; i++) site.db("INSERT INTO transmissions (room_id, username, message, sender_ip) VALUES ('dev', 'mario', ?, '')", ['m' + i]);
+    const mario = new Client(site); await mario.login('mario');
+    const p = await open(null);
+    await p.locator('.chat-tab', { hasText: 'Dev' }).click();
+    for (let i = 0; i < 20 && (await log(p)).length < 60; i++) { await p.evaluate(() => { const l = document.getElementById('uplink-chat-log'); l.scrollTop = 0; l.dispatchEvent(new Event('scroll')); }); await p.waitForTimeout(200); }
+    assert.equal((await log(p)).length, 60);
+    assert.equal(await p.locator('#uplink-chat-log .date-separator').count(), 1);
+
+    await mario.send('lounge', 'prima');
+    let answer; const held = new Promise((ok) => { answer = ok; });
+    await p.route('**/get_feed.php?room_id=lounge*', async (route) => { const r = await route.fetch(); await held; await route.fulfill({ response: r }); });
+    await p.locator('.chat-tab', { hasText: 'Lounge' }).click();
+    await p.waitForTimeout(300);
+    await mario.send('lounge', 'in mezzo');
+    await p.locator('#uplink-chat-log', { hasText: 'in mezzo' }).waitFor({ timeout: 10000 });
+    answer();
+    await p.waitForFunction(() => !document.getElementById('uplink-chat-log').textContent.includes('m59'), null, { timeout: 5000 });   // drawn again: the room before is gone
+    assert.deepEqual(await log(p), ['prima', 'in mezzo']);
+    await p.context().close();
+});
+
+test('private messages: what is being written stays with its person', opts, async () => {
+    site.db('DELETE FROM rate_limits');
+    const ugo = new Client(site); await ugo.register('ds_ugo');
+    const id = (n) => site.db('SELECT id FROM accounts WHERE username = ?', [n])[0].id;
+    for (const n of ['ds_ada', 'ds_cleo']) site.db('INSERT INTO dm_messages (sender_id, recipient_id, body) VALUES (?, ?, ?)', [id(n), id('ds_ugo'), 'ciao']);
+    const p = await open(ugo);
+    await p.evaluate(() => { location.hash = '#dm'; }); await p.reload();
+    const to = async (n) => { await p.locator('.dm-item', { hasText: n }).click(); await p.waitForFunction((x) => document.getElementById('dm-with').textContent === x && document.querySelectorAll('#dm-thread .dm-msg').length > 0, n); };
+    await to('ds_ada');
+    await p.fill('#dm-text', 'solo per ada');
+    await to('ds_cleo');
+    assert.equal(await p.inputValue('#dm-text'), '');
+    await p.fill('#dm-text', 'per cleo');
+    await to('ds_ada');
+    assert.equal(await p.inputValue('#dm-text'), 'solo per ada');
+    await p.press('#dm-text', 'Enter');
+    await p.waitForFunction(() => document.getElementById('dm-text').value === '');
+    await to('ds_cleo');
+    assert.equal(await p.inputValue('#dm-text'), 'per cleo');
+    assert.deepEqual(site.db('SELECT recipient_id, body FROM dm_messages WHERE sender_id = ?', [id('ds_ugo')]), [{ recipient_id: id('ds_ada'), body: 'solo per ada' }]);
+    await p.context().close();
+});

@@ -112,7 +112,7 @@ test('moderation commands: admin gets a success notice, users are refused', asyn
 });
 
 test('a command the server does not know is refused, never shown to the room', async () => {
-    for (const m of ['/donor add 20 user=alice name=Alice', '/whois alice', '/bna alice', '/donor\tadd 5']) {
+    for (const m of ['/donor add 20 user=alice name=Alice', '/whois alice', '/bna alice', '/donor\tadd 5', '/grant-cv alice']) {
         const r = await admin.send('general', m);
         assert.equal(r.status, 400, m);
         assert.match(r.json.error, /UNKNOWN_COMMAND/);
@@ -120,6 +120,18 @@ test('a command the server does not know is refused, never shown to the room', a
     assert.equal((await user.send('general', '/24 are 256 addresses, see /etc/hosts')).status, 200, 'not a command');
     const feed = (await guest.get('/api/get_feed.php?room_id=general&limit=50')).json.messages.map((m) => m.message);
     assert.ok(!feed.some((m) => /donor|whois|bna/.test(m)));
+});
+
+test('nobody writes in a room that does not exist: nothing waits there for the day it is made', async () => {
+    site.db('DELETE FROM rate_limits');
+    for (const [who, room] of [[guest, 'avvisi'], [user, 'genral'], [admin, 'genral'], [user, '!!!']]) {
+        const r = await who.send(room, 'scritto prima');
+        assert.deepEqual([r.status, r.json.code], [404, 'no_room'], room);
+    }
+    assert.equal(site.db("SELECT COUNT(*) AS n FROM transmissions WHERE message = 'scritto prima'")[0].n, 0);
+    assert.equal((await admin.post('/api/rooms.php', { id: 'avvisi', name: 'Avvisi', is_private: true })).json.success, true);
+    assert.equal((await admin.send('avvisi', 'ora si')).status, 200);
+    assert.equal((await guest.send('avvisi', 'io no')).json.code, 'read_only');
 });
 
 test('parameters sent as arrays or not in UTF-8 get an answer, not an empty 500', async () => {

@@ -93,7 +93,7 @@ function osWindow(string $id, string $style, bool $open = false): void {
             <div class="window-content-inner" id="feed-term-box">
                 <div id="uplink-chat-log"></div>
                 <div class="os-row">
-                    <input type="text" id="chat-feed-input" placeholder="<?= tt('Write a message', 'Scrivi un messaggio') ?>" aria-label="<?= tt('Message for the chat', 'Messaggio per la chat') ?>" autocomplete="off">
+                    <input type="text" id="chat-feed-input" maxlength="500" placeholder="<?= tt('Write a message', 'Scrivi un messaggio') ?>" aria-label="<?= tt('Message for the chat', 'Messaggio per la chat') ?>" autocomplete="off">
                     <button type="button" id="chat-send-btn" class="btn"><?= tt('Send', 'Invia') ?></button>
                 </div>
             </div>

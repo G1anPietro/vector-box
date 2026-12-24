@@ -294,7 +294,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     printGuestLog(` ${index + 1}  ${item}`, "#8ab4f8", true);   // typed text: never parsed as HTML
                 });
             }
-        } else if (rawVal.startsWith('/') && !(typeof commandHandlers !== 'undefined' && Object.hasOwn(commandHandlers, cmd.split(/\s+/)[0]))) {   // /whois and the admin's commands run here, the rest is for the server
+        } else if (/^\/[a-z][\w-]*(\s|$)/i.test(rawVal) && !(typeof commandHandlers !== 'undefined' && Object.hasOwn(commandHandlers, cmd.split(/\s+/)[0]))) {   // /whois and the admin's commands run here, the rest is for the server; a path (/bin/ls) is not a command of the chat
             try {
                 const res = await fetch('api/uplink_send.php', {
                     method: 'POST',

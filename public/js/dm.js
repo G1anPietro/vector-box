@@ -18,6 +18,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const results = $('dm-search-results');
 
     let current = null;   // { id, username }
+    let writingTo = null; // id of the person the text in the field is for
+    const drafts = new Map();   // id -> what was being written to them
     // Older pages of the open conversation: loaded by themselves when scrolling up
     let threadGen = 0;    // bumped on every openThread(): late answers for another conversation are dropped
     let oldestId = 0;
@@ -48,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const res = await fetch('api/dm.php' + (query || ''), opts);
         const data = await res.json().catch(() => ({ success: false, error: 'Bad response' }));
-        if (!data.success) throw Object.assign(new Error(data.error || 'Error'), { code: data.code });
+        if (!data.success) throw Object.assign(new Error(window.vbRefusal(data)), { code: data.code });
         return data;
     }
 
@@ -267,6 +269,11 @@ document.addEventListener('DOMContentLoaded', () => {
         withEl.textContent = user.username;
         withEl.className = '';
         say('');
+        if (writingTo !== user.id) {
+            drafts.set(writingTo, text.value);
+            text.value = drafts.get(user.id) || '';
+            writingTo = user.id;
+        }
         try {
             const t = await api(`?action=thread&with=${encodeURIComponent(user.id)}`);
             const c = await loadCtx(user, t.me, t.enc);
@@ -313,7 +320,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 Object.assign(msg, { body: await F.encrypt(key, c.me, c.user.id, body), from_key: c.enc.me.id, to_key: c.enc.other.id });
             }
             const r = await api('', msg);
-            if (text.value.trim() === body) text.value = '';
+            if (writingTo !== c.user.id) drafts.delete(c.user.id);   // another conversation was opened meanwhile
+            else if (text.value.trim() === body) text.value = '';
             if (ctx === c) {
                 addMessage({ ...r.message, body });
                 threadEl.scrollTop = threadEl.scrollHeight;
