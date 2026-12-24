@@ -142,6 +142,7 @@ function osWindow(string $id, string $style, bool $open = false): void {
                     <input type="text" id="dm-search" class="dm-input" placeholder="<?= tt('Find a user...', 'Cerca un utente...') ?>" aria-label="<?= tt('Find a user', 'Cerca un utente') ?>" autocomplete="off" maxlength="32">
                     <div id="dm-search-results" class="dm-results"></div>
                     <div id="dm-convs" class="dm-convs"></div>
+                    <button type="button" id="dm-options-btn" class="btn quiet"><?= tt('Options', 'Opzioni') ?></button>
                 </aside>
                 <section class="dm-main">
                     <div class="dm-head">
@@ -156,6 +157,12 @@ function osWindow(string $id, string $style, bool $open = false): void {
                         <button type="submit" class="btn"><?= tt('Send', 'Invia') ?></button>
                     </form>
                 </section>
+                <dialog id="dm-options" class="dm-dialog" aria-labelledby="dm-options-h">
+                    <h2 id="dm-options-h"><?= tt('Private messages: options', 'Messaggi privati: opzioni') ?></h2>
+                    <h3><?= tt('Blocked people', 'Persone bloccate') ?></h3>
+                    <ul id="dm-blocked"></ul>
+                    <button type="button" id="dm-options-close" class="btn"><?= tt('Close', 'Chiudi') ?></button>
+                </dialog>
             </div>
         </section>
         <?php endif; ?>

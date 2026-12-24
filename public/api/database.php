@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 85;
+const DB_SCHEMA_VERSION = 86;
 
 /**
  * Session bootstrap.
@@ -692,6 +692,12 @@ function migrateV73(PDO $db): void {
         state TEXT NOT NULL,
         updated_at INTEGER NOT NULL
     )");
+}
+
+function migrateV86(PDO $db): void {
+    // private messages: a message its author deleted (the row stays, the text is gone for both)
+    addColumnIfMissing($db, 'dm_messages', 'deleted_at', 'DATETIME');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_dm_deleted ON dm_messages(deleted_at) WHERE deleted_at IS NOT NULL');
 }
 
 function migrateV85(PDO $db): void {
@@ -1764,6 +1770,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 85) {
             migrateV85($db);
+        }
+        if ($current < 86) {
+            migrateV86($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

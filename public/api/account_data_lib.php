@@ -57,7 +57,7 @@ function accountExport(PDO $db, int $userId): array {
         'admin_actions_on_this_account' => $all('SELECT script, action, detail, created_at FROM admin_log WHERE target_user_id = :i OR (target_user_id IS NULL AND target_name = :n)', $name),
         'news_ideas' => $all('SELECT id, text, status, reply, created_at FROM news_ideas WHERE user_id = :i', [':i' => $userId]),
         'guestbook' => $all('SELECT id, message, sender_ip, created_at FROM guestbook WHERE user_id = :i OR username = :n', $name),
-        'private_messages' => $all('SELECT m.id, s.username AS "from", r.username AS "to", m.body, m.created_at, m.read_at FROM dm_messages m
+        'private_messages' => $all('SELECT m.id, s.username AS "from", r.username AS "to", m.body, m.created_at, m.read_at, m.deleted_at FROM dm_messages m
                                     LEFT JOIN accounts s ON s.id = m.sender_id LEFT JOIN accounts r ON r.id = m.recipient_id
                                     WHERE m.sender_id = :i OR m.recipient_id = :i ORDER BY m.id', $u),
         'blocked_users' => $all('SELECT a.username, b.created_at FROM dm_blocks b LEFT JOIN accounts a ON a.id = b.blocked_id WHERE b.blocker_id = :i', $u),

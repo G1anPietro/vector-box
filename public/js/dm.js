@@ -63,8 +63,8 @@ document.addEventListener('DOMContentLoaded', () => {
         for (const c of list) {
             const b = el('button', 'dm-item' + (current && current.id === c.user.id ? ' active' : ''));
             if (c.unread) b.appendChild(el('span', 'dm-unread', String(c.unread)));
-            b.appendChild(el('span', 'dm-name', c.user.username + (c.blocked ? ' (blocked)' : '')));
-            b.appendChild(el('span', 'dm-preview', (c.last.mine ? 'you: ' : '') + c.last.body.replace(/\s+/g, ' ')));
+            b.appendChild(el('span', 'dm-name', c.user.username + (c.blocked ? ` (${VBLang.t('dm_blocked')})` : '')));
+            b.appendChild(el('span', 'dm-preview', (c.last.mine ? VBLang.t('dm_you') + ' ' : '') + (c.last.deleted ? VBLang.t('dm_deleted') : c.last.body.replace(/\s+/g, ' '))));
             b.addEventListener('click', () => openThread(c.user));
             convsEl.appendChild(b);
         }
@@ -75,10 +75,37 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function messageEl(m) {
-        const d = el('div', 'dm-msg ' + (m.mine ? 'mine' : 'theirs'), m.body);
+        const d = el('div', 'dm-msg ' + (m.mine ? 'mine' : 'theirs'));
         d.dataset.id = m.id;
-        d.appendChild(el('span', 'dm-time', vbLocalStamp(m.created_at).slice(5, 16)));
+        d.appendChild(el('span', 'dm-body', m.body));
+        const foot = el('span', 'dm-time', vbLocalStamp(m.created_at).slice(5, 16));
+        d.appendChild(foot);
+        if (m.deleted) markDeleted(d);
+        else if (m.mine) {
+            const x = el('button', 'dm-del', '×');
+            x.type = 'button';
+            x.title = VBLang.t('dm_delete');
+            x.setAttribute('aria-label', x.title);
+            x.addEventListener('click', async () => {
+                if (!confirm(VBLang.t('dm_confirm_delete'))) return;
+                try { await api('', { action: 'delete', id: m.id }); markDeleted(d); loadConvs(); } catch (e) { say(e.message); }
+            });
+            foot.appendChild(x);
+        }
         return d;
+    }
+
+    function markDeleted(d) {
+        d.classList.add('deleted');
+        d.querySelector('.dm-body').textContent = VBLang.t('dm_deleted');
+        d.querySelector('.dm-del')?.remove();
+    }
+
+    /** "Seen" under the last of my messages that the other person has read. */
+    function showSeen(id) {
+        threadEl.querySelector('.dm-seen')?.remove();
+        const last = [...threadEl.querySelectorAll('.dm-msg.mine')].filter((x) => +x.dataset.id <= id).pop();
+        if (last) last.querySelector('.dm-time').append(el('span', 'dm-seen', VBLang.t('dm_seen')));
     }
 
     function addMessage(m) {
@@ -145,6 +172,7 @@ document.addEventListener('DOMContentLoaded', () => {
             topEl = el('div', 'dm-top');
             threadEl.replaceChildren(topEl);
             t.messages.forEach(addMessage);
+            showSeen(Math.max(0, ...t.messages.filter((m) => m.mine && m.read).map((m) => m.id)));
             oldestId = t.messages.length ? Math.min(...t.messages.map((m) => m.id)) : 0;
             hasMore = !!t.more && t.messages.length > 0;
             setTop(hasMore || !t.messages.length ? '' : 'start');
@@ -178,7 +206,8 @@ document.addEventListener('DOMContentLoaded', () => {
         clearTimeout(pollTimer);
         if (isOpen()) {
             try {
-                const r = await api(`?action=since&after=${lastId}`);
+                const gen = threadGen;
+                const r = await api(`?action=since&after=${lastId}${current ? `&with=${current.id}` : ''}`);
                 if (r.messages.length) {
                     const forThread = r.messages.filter((m) => current && (m.from === current.id || m.to === current.id));
                     const known = knownIds();
@@ -192,6 +221,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                     loadConvs();
                     updateCount();
+                }
+                if (r.deleted && gen === threadGen) {
+                    r.deleted.forEach((id) => { const d = threadEl.querySelector(`.dm-msg[data-id="${id}"]:not(.deleted)`); if (d) markDeleted(d); });
+                    showSeen(r.seen);
                 }
             } catch (e) { /* offline: try again later */ }
         }
@@ -212,6 +245,31 @@ document.addEventListener('DOMContentLoaded', () => {
             openThread(current);
         } catch (e) { say(e.message); }
     });
+
+    // The options: who I blocked, with the way back
+    const dlg = $('dm-options');
+    async function loadBlocks() {
+        const list = $('dm-blocked');
+        try {
+            const { users } = await api('?action=blocks');
+            list.replaceChildren(...users.map((u) => {
+                const li = el('li', '', u.username), b = el('button', 'btn quiet', VBLang.t('dm_unblock'));
+                b.type = 'button';
+                b.setAttribute('aria-label', `${b.textContent}: ${u.username}`);
+                b.addEventListener('click', async () => {
+                    try { await api('', { action: 'unblock', user_id: u.id }); } catch (e) { b.textContent = e.message; return; }
+                    loadBlocks();
+                    loadConvs();
+                    if (current && current.id === u.id) openThread(current);
+                });
+                li.appendChild(b);
+                return li;
+            }));
+            if (!users.length) list.replaceChildren(el('li', '', VBLang.t('dm_noblocks')));
+        } catch (e) { list.replaceChildren(el('li', '', e.message)); }
+    }
+    $('dm-options-btn').addEventListener('click', () => { loadBlocks(); dlg.showModal(); });
+    $('dm-options-close').addEventListener('click', () => dlg.close());
 
     search.addEventListener('input', () => {
         clearTimeout(searchTimer);
@@ -237,6 +295,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const open = isOpen();
         if (open && !wasOpen) { loadConvs(); poll(); }
         wasOpen = open;
+        if (dlg.open && !win.getClientRects().length) dlg.close();   // "back" on a phone: a dialog left behind would lock the page
     };
     new MutationObserver(watch).observe(win, { attributes: true, attributeFilter: ['class', 'style'] });
     document.addEventListener('visibilitychange', watch);

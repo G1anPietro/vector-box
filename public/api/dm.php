@@ -6,11 +6,11 @@
 //
 // GET  ?action=conversations              -> my conversations (last message, unread count)
 // GET  ?action=thread&with=ID[&before=ID] -> messages with one user (newest 50), marks them read
-// GET  ?action=since&after=ID             -> my messages newer than ID (live polling)
+// GET  ?action=since&after=ID[&with=ID]   -> my messages newer than ID (live polling); of the open conversation also the last of mine that was read and the ones deleted lately
 // GET  ?action=unread                   -> how many messages wait for me (the number in the bar, js/scrivania.js)
 // GET  ?action=users&q=TEXT               -> registered users whose name starts with TEXT
 // GET  ?action=blocks                     -> users I blocked
-// POST {action:"send", to, body} | {action:"block"|"unblock", user_id}
+// POST {action:"send", to, body} | {action:"delete", id} (my own: the text goes for both) | {action:"block"|"unblock", user_id}
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/rate_limiter.php';
 
@@ -45,6 +45,7 @@ function dmFormat(array $m, int $me): array {
         'body' => $m['body'],
         'created_at' => $m['created_at'],
         'read' => $m['read_at'] !== null,
+        'deleted' => $m['deleted_at'] !== null,
     ];
 }
 
@@ -55,7 +56,7 @@ try {
         $action = (string)($_GET['action'] ?? '');
 
         if ($action === 'unread') {
-            $st = $db->prepare('SELECT COUNT(*) FROM dm_messages WHERE recipient_id = :me AND read_at IS NULL');
+            $st = $db->prepare('SELECT COUNT(*) FROM dm_messages WHERE recipient_id = :me AND read_at IS NULL AND deleted_at IS NULL');
             $st->execute([':me' => $me]);
             jsonResponse(['success' => true, 'unread' => (int)$st->fetchColumn()]);
         }
@@ -70,7 +71,7 @@ try {
             $rows = $st->fetchAll();
 
             $msg = $db->prepare('SELECT * FROM dm_messages WHERE id = :id');
-            $unread = $db->prepare('SELECT COUNT(*) FROM dm_messages WHERE recipient_id = :me AND sender_id = :p AND read_at IS NULL');
+            $unread = $db->prepare('SELECT COUNT(*) FROM dm_messages WHERE recipient_id = :me AND sender_id = :p AND read_at IS NULL AND deleted_at IS NULL');
             $blocked = $db->prepare('SELECT 1 FROM dm_blocks WHERE blocker_id = :me AND blocked_id = :p');
             $out = [];
             foreach ($rows as $r) {
@@ -124,7 +125,16 @@ try {
             $st->bindValue(':me', $me, PDO::PARAM_INT);
             $st->bindValue(':after', (int)($_GET['after'] ?? 0), PDO::PARAM_INT);
             $st->execute();
-            jsonResponse(['success' => true, 'messages' => array_map(fn($m) => dmFormat($m, $me), $st->fetchAll())]);
+            $out = ['success' => true, 'messages' => array_map(fn($m) => dmFormat($m, $me), $st->fetchAll())];
+            if ($with = (int)($_GET['with'] ?? 0)) {
+                $st = $db->prepare('SELECT id FROM dm_messages WHERE sender_id = :me AND recipient_id = :o AND read_at IS NOT NULL ORDER BY id DESC LIMIT 1');
+                $st->execute([':me' => $me, ':o' => $with]);
+                $out['seen'] = (int)$st->fetchColumn();
+                $st = $db->prepare("SELECT id FROM dm_messages WHERE deleted_at >= datetime('now', '-1 day') AND ((sender_id = :me AND recipient_id = :o) OR (sender_id = :o AND recipient_id = :me))");
+                $st->execute([':me' => $me, ':o' => $with]);
+                $out['deleted'] = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
+            }
+            jsonResponse($out);
         }
 
         if ($action === 'users') {
@@ -170,6 +180,15 @@ try {
         $st = $db->prepare('SELECT * FROM dm_messages WHERE id = :id');
         $st->execute([':id' => $db->lastInsertId()]);
         jsonResponse(['success' => true, 'message' => dmFormat($st->fetch(), $me)]);
+    }
+
+    if ($action === 'delete') {
+        if (!checkRateLimit('dm_delete', 60, 60, 'user:' . $me)) jsonFail('slow_down', 'Too many requests, slow down', 429);
+        $db->exec('PRAGMA secure_delete = ON');   // the old text is overwritten in the file too, not only unlinked
+        $st = $db->prepare("UPDATE dm_messages SET body = '', deleted_at = CURRENT_TIMESTAMP WHERE id = :id AND sender_id = :me AND deleted_at IS NULL");
+        $st->execute([':id' => (int)($in['id'] ?? 0), ':me' => $me]);
+        if (!$st->rowCount()) jsonFail('not_found', 'Message not found', 404);
+        jsonResponse(['success' => true]);
     }
 
     if ($action === 'block' || $action === 'unblock') {
