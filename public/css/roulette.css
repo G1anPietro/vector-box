@@ -47,3 +47,11 @@ button:disabled { opacity: 0.45; }
 .rl-side { width: 100%; display: grid; gap: 14px; justify-items: center; }
 .rl-felt { width: 100%; display: grid; gap: 12px; justify-items: center; }
 @media (prefers-reduced-motion: reduce) { #rl-rotor { transition: none; } }
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 640px) {   /* a phone on its side: the wheel stays beside the table */
+    .rl-play { max-width: 900px; grid-template-columns: 1fr 1.2fr; column-gap: 14px; align-items: start; }
+    .rl-side { position: sticky; top: 6px; gap: 6px; }
+    .rl-wheel { width: 128px; }
+    #rl-last { height: 30px; overflow: hidden; }
+    .rl-side .ar-msg { min-height: 48px; padding: 4px 10px; font-size: 1rem; }
+    .rl-side .ar-bar:last-child { gap: 5px; } .rl-side button { padding-inline: 9px; min-width: 0; }
+}

@@ -262,8 +262,12 @@
             });
             if (best) { rove(best); best.focus(); }
         });
-        $('rl-spin').addEventListener('click', spin);
-        $('rl-clear').addEventListener('click', () => { bets = {}; paint(); });
+        $('rl-spin').addEventListener('click', async () => {
+            const kept = document.activeElement === $('rl-spin');   // a disabled button loses the focus: it comes back when the wheel is still
+            await spin();
+            if (kept && document.activeElement === document.body) $($('rl-spin').disabled ? 'rl-again' : 'rl-spin').focus({ preventScroll: true });
+        });
+        $('rl-clear').addEventListener('click', () => { bets = {}; paint(); table.querySelector('[tabindex="0"]').focus({ preventScroll: true }); });
         $('rl-again').addEventListener('click', () => {
             if (Object.values(before).reduce((a, b) => a + b, 0) > chips) return say('m_chips');
             bets = { ...before }; paint();
