@@ -4,7 +4,7 @@
 //
 // Erasure rules (kept in step with the privacy page):
 //  - chat, guestbook and private messages written or received by the account are deleted (both sides of a conversation);
-//  - progress, bookmarks, highlights and notes, book labels, reading log, notifications, push subscriptions, quizzes, scores, share links and class membership are deleted;
+//  - progress, bookmarks, highlights and notes, book labels, reading log, notifications, push subscriptions, quizzes, scores, room matches, achievements, share links and class membership are deleted;
 //  - class material the person made (notes, files, calendar entries, documents): deleted when $deleteMaterials, otherwise it
 //    stays in the class with no author (author_id 0, which the pages show as nobody);
 //  - the library keeps the books (shared content) without the uploader's name;
@@ -36,7 +36,7 @@ function accountEraseBlocker(PDO $db, int $userId): ?string {
 function accountExport(PDO $db, int $userId): array {
     $one = function (string $sql, array $p = []) use ($db) { $st = $db->prepare($sql); $st->execute($p); return $st->fetch() ?: null; };
     $all = function (string $sql, array $p = []) use ($db) { $st = $db->prepare($sql); $st->execute($p); return $st->fetchAll(); };
-    $acc = $one('SELECT id, username, theme, is_admin, can_read_books, can_upload_books, is_banned, banned_until, created_at, bio, can_view_resume, ads_free, can_use_mail, can_use_hunter, lang, email, email_verified, email_optin, email_optin_at
+    $acc = $one('SELECT id, username, theme, is_admin, can_read_books, can_upload_books, is_banned, banned_until, created_at, bio, can_view_resume, ads_free, can_use_mail, can_use_hunter, lang, email, email_verified, email_optin, email_optin_at, profile_vis, profile_books
                  FROM accounts WHERE id = :i', [':i' => $userId]);
     if (!$acc) return [];
     $u = [':i' => $userId];
@@ -86,6 +86,8 @@ function accountExport(PDO $db, int $userId): array {
         'scores' => $all('SELECT kind, points, ref, created_at FROM score_events WHERE user_id = :i', $u),
         'share_links' => $all('SELECT kind, title, expires_at, views, revoked, created_at FROM share_links WHERE user_id = :i', $u),
         'game_scores' => $all('SELECT game, variant, score, created_at FROM game_scores WHERE user_id = :i', $u),
+        'room_matches' => $all('SELECT month, game, played, won FROM room_months WHERE user_id = :i ORDER BY month, game', $u),
+        'achievements' => $all('SELECT achievement, earned_at FROM achievements WHERE user_id = :i ORDER BY earned_at', $u),
         'parola_stats' => $all('SELECT stats, daily, updated_at FROM parola_stats WHERE user_id = :i', $u),
         'passkeys' => $all('SELECT name, created_at, last_used FROM passkeys WHERE user_id = :i', $u),
         'dialect_entries' => $all('SELECT dialect, kind, term, meaning_it, example, status, audio_ms, created_at FROM dialect_words WHERE author_id = :i', $u),
@@ -120,9 +122,10 @@ function accountErase(PDO $db, int $userId, bool $deleteMaterials): array {
         $run("UPDATE poker_tables SET creator_username = 'deleted' WHERE creator_username = :n", [':n' => $username]);
         $run("UPDATE books SET uploaded_by = 'deleted' WHERE uploaded_by = :n", [':n' => $username]);
         foreach (['reading_progress', 'bookmarks', 'book_highlights', 'book_tags', 'reading_log', 'personal_records', 'read_progress', 'notifications', 'push_subscriptions', 'review_cards', 'custom_quizzes',
-                  'quiz_answers', 'quiz_seen', 'score_events', 'game_scores', 'class_log', 'share_links', 'class_members'] as $t) {
+                  'quiz_answers', 'quiz_seen', 'score_events', 'game_scores', 'class_log', 'share_links', 'class_members', 'room_months', 'achievements'] as $t) {
             $run("DELETE FROM $t WHERE user_id = :i", $u);
         }
+        $run('UPDATE spia_devices SET user_id = NULL WHERE user_id = :i', $u);   // a match that ends later must not count for a deleted account
         $run('DELETE FROM account_sessions WHERE user_id = :i', $u);
         $run('DELETE FROM passkeys WHERE user_id = :i', $u);
         $ds = $db->prepare('SELECT audio_file FROM dialect_words WHERE author_id = :i AND audio_file IS NOT NULL'); $ds->execute($u);

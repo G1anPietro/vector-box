@@ -44,8 +44,8 @@ function spiaDevice(PDO $db): array {
 
 function spiaNewDevice(PDO $db, int $roomId): array {
     $token = bin2hex(random_bytes(24));
-    $db->prepare('INSERT INTO spia_devices (room_id, token_hash, joined_at, last_seen) VALUES (:r, :h, :t, :t)')
-       ->execute([':r' => $roomId, ':h' => spiaTokenHash($token), ':t' => time()]);
+    $db->prepare('INSERT INTO spia_devices (room_id, token_hash, joined_at, last_seen, user_id) VALUES (:r, :h, :t, :t, :u)')
+       ->execute([':r' => $roomId, ':h' => spiaTokenHash($token), ':t' => time(), ':u' => $_SESSION['user_id'] ?? null]);
     return ['id' => (int)$db->lastInsertId(), 'token' => $token];
 }
 
@@ -198,10 +198,15 @@ try {
         $args = [$db, $room, $device, $isHost, $in, $action];
         if ($room['game'] === 'cucu') $args[] = $isAdmin;
         // "next" pressed twice, or while the game was moving on by itself: the phone says which phase it saw, a late press changes nothing
-        $late = $action === 'next' && isset($in['phase']) && (($room['game'] . 'Load')($db, (int)$room['id'])['phase'] ?? null) !== $in['phase'];
+        $before = ($room['game'] . 'Load')($db, (int)$room['id']);
+        $late = $action === 'next' && isset($in['phase']) && ($before['phase'] ?? null) !== $in['phase'];
         $r = $late ? true : ($room['game'] . 'Handle')(...$args);
         if (is_string($r)) $fail($r, in_array($r, PARTY_FORBIDDEN, true) ? 403 : 409);
         $handled = $r === true;
+        if (($before['status'] ?? '') === 'play') {
+            $after = ($room['game'] . 'Load')($db, (int)$room['id']);
+            if ($after['status'] === 'ended') partyFinished($db, $room, $after);
+        }
         // not an action of that game: only the room actions shared by every game are allowed
         if (!$handled && !in_array($action, ['leave', 'kick', 'host', 'take', 'player_add', 'player_remove', 'reset_scores', 'me'], true)) {
             $fail('unknown_action');

@@ -2,6 +2,7 @@
 // public/api/spia_lib.php
 // "Who's the Spy" game engine: rooms, dealing, votes, guesses, scores, per-device views.
 // Every mutating function expects to run inside the caller's BEGIN IMMEDIATE transaction.
+require_once __DIR__ . '/profilo_lib.php';   // partyFinished, roomCount: the matches on the profile
 
 const SPIA_MAX_PLAYERS = 20;
 const SPIA_MAX_DEVICES = 20;
@@ -26,6 +27,7 @@ function partySave(PDO $db, array $room, array &$g, string $was): void {
     $award = $room['game'] . 'SaveAndAward';
     (function_exists($award) ? $award : $room['game'] . 'Save')($db, (int)$room['id'], $g);
     if ($room['game'] === 'lupus' && $was === 'play' && $g['status'] === 'ended') lupusAwardScores($db, $g);
+    if ($was === 'play' && $g['status'] === 'ended') partyFinished($db, $room, $g);
 }
 
 /** Advances the room's game when its clock says so. True = the state changed. */
@@ -407,6 +409,11 @@ function spiaEndRound(PDO $db, array $room, array $round, string $winner, string
             }
             if ($d) $add->execute([':d' => $d, ':id' => $pid]);
         }
+    }
+
+    if (in_array($winner, ['spies', 'civilians'], true) && !in_array($reason, ROOM_UNFINISHED, true)) {
+        $won = array_filter($assign, fn($a) => $winner === 'civilians' ? (int)$a['is_spy'] === 0 : (int)$a['is_spy'] === 1 && $a['out_reason'] === null);
+        roomCount($db, (int)$room['id'], 'spia', array_keys($assign), array_keys($won));
     }
 
     $roles = [];
