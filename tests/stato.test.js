@@ -55,6 +55,9 @@ test('mail: not working when a message has been waiting for more than an hour', 
     site.db("INSERT INTO mail_queue (account_id, to_email, subject, body, kind, status, created_at) VALUES (1, 'a@example.org', 's', 'b', 'x', 'pending', CAST(strftime('%s','now') AS INTEGER) - 4000)");
     fresh();
     assert.equal((await c.get('/api/stato.php')).json.now.mail, false);
+    site.db("INSERT INTO mail_queue (account_id, to_email, subject, body, kind, status, created_at, sent_at) VALUES (1, 'b@example.org', 's', 'b', 'x', 'sent', CAST(strftime('%s','now') AS INTEGER) - 60, CAST(strftime('%s','now') AS INTEGER) - 60)");
+    fresh();
+    assert.equal((await c.get('/api/stato.php')).json.now.mail, true, 'another one left after it: only that message was refused');
     site.db('DELETE FROM mail_queue');
     env({ MAIL_DRIVER: '' });
     fresh();

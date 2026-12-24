@@ -30,10 +30,11 @@ function statoNow(): array {
         'chat'  => $try(fn() => (bool)$db->query('SELECT 1 FROM rooms LIMIT 1')->fetchColumn() && $read('transmissions')),
         'games' => $try(fn() => $read('spia_rooms') && $read('game_scores') && is_readable("$root/lib/botola-q.json")),
         'notes' => $try(fn() => $read('class_items') && $read('class_docs') && is_writable(is_dir("$root/data/appunti") ? "$root/data/appunti" : "$root/data")),
-        // mail: off without a sender; not working when a message has been waiting for more than an hour
+        // mail: off without a sender; not working when a message has been waiting for more than an hour and nothing was sent after it (one refused address is not a fault)
         'mail'  => (string)envValue('MAIL_DRIVER', '') === '' ? null
             : $try(function () use ($db) {
-                $st = $db->prepare("SELECT 1 FROM mail_queue WHERE status = 'pending' AND created_at < CAST(:t AS INTEGER) LIMIT 1");
+                $st = $db->prepare("SELECT 1 FROM mail_queue WHERE status = 'pending' AND created_at < CAST(:t AS INTEGER)
+                    AND created_at > (SELECT COALESCE(MAX(sent_at), 0) FROM mail_queue WHERE status = 'sent') LIMIT 1");
                 $st->execute([':t' => time() - 3600]);
                 return !$st->fetchColumn();
             }),
