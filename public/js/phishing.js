@@ -119,7 +119,7 @@
         const box = $('ph-device');
         if (!box || !root.PhishData) return;
         const BANK = root.PhishData;
-        const KEY = 'vb_phish_best';
+        const KEY = 'vb_phish_best', GAME = 'vb_phish_game';
         let best = {};
         try { best = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { /* private mode */ }
         let level = 'mix', g, last = null, pinned = false;   // last = {s, said, right} after an answer
@@ -272,19 +272,32 @@
                 best[level] = g.score; last.record = true;
                 try { localStorage.setItem(KEY, JSON.stringify(best)); } catch (e) { /* private mode */ }
             }
-            draw();
-            $('ph-next').focus();
-            if (g.done) VBFx.end(null, false, $('ph-next'));
+            draw(); store();
+            if (g.done) { $('ph-info').focus({ preventScroll: true }); $('ph-info').scrollIntoView(); VBFx.end(null, false, $('ph-next')); }   // the score comes right after: the button is under it
+            else $('ph-next').focus();
         }
 
-        function start(lv) { VBFx.endClear(); if (lv) level = lv; g = newGame(BANK, level); last = null; draw(); }
+        function start(lv) { VBFx.endClear(); if (lv) level = lv; g = newGame(BANK, level); last = null; draw(); store(); }
+        /** The game in play is kept: a phone reloads a tab left in the background. */
+        function store() { try { localStorage.setItem(GAME, JSON.stringify(g.done ? null : { level, ids: g.list.map((s) => s.id), said: g.answers.map((a, k) => a.right === g.list[k].phish) })); } catch (e) { /* private mode */ } }
+        function restore() {
+            let o = null;
+            try { o = JSON.parse(localStorage.getItem(GAME)); } catch (e) { /* private mode */ }
+            const list = o && LEVELS.includes(o.level) && Array.isArray(o.ids) && Array.isArray(o.said) ? o.ids.map((id) => BANK.find((s) => s.id === id)) : [];
+            if (list.length !== ROUNDS || !list.every(Boolean) || o.said.length >= ROUNDS) return start();
+            level = o.level; g = { level, list, i: 0, score: 0, answers: [], done: false };
+            o.said.forEach((x) => answer(g, x === true));
+            draw();
+        }
+        /** The next message from its top: the situation above it is part of the question. */
+        function top() { $('ph-device').focus({ preventScroll: true }); $($('ph-ctx').hidden ? 'ph-device' : 'ph-ctx').scrollIntoView(); }
 
         $('ph-yes').addEventListener('click', () => pick(true));
         $('ph-no').addEventListener('click', () => pick(false));
-        $('ph-next').addEventListener('click', () => { if (g.done) start(); else { last = null; draw(); $('ph-device').focus(); } });
+        $('ph-next').addEventListener('click', () => { if (g.done) start(); else { last = null; draw(); } top(); });
         $('ph-new').addEventListener('click', () => start());
         document.querySelectorAll('[data-level]').forEach((b) => b.addEventListener('click', () => start(b.dataset.level)));
         window.addEventListener('vb-lang', () => draw());
-        start();
+        restore();
     });
 })(typeof window !== 'undefined' ? window : globalThis);

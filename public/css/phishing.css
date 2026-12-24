@@ -20,7 +20,7 @@
 .ph-bubble { margin: 0; max-width: 88%; background: #fff; border: 1px solid #e2dfea; border-radius: 4px 14px 14px 14px; padding: 8px 11px; font-size: 0.9rem; line-height: 1.4; overflow-wrap: anywhere; }
 .ph-time { font-size: 0.7rem; color: #6f6a82; margin-left: 4px; }
 /* links look like links, but are buttons: they only reveal where they go */
-.ph-link { display: inline; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: #1f5fd1; text-decoration: underline; font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.ph-link { display: inline; min-height: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; color: #1f5fd1; text-decoration: underline; font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
 .ph-link:hover, .ph-link:focus-visible { color: #0b3f9e; background: #e3ebfb; outline: 2px solid #1f5fd1; outline-offset: 1px; }
 .ph-file { display: inline-flex; gap: 6px; align-items: center; margin: 2px 12px 8px; background: #fff; color: #1d1b24; border: 1px solid #cfcbdc; border-radius: 8px; padding: 6px 10px; font: 0.82rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; min-height: 36px; }
 .ph-qr { display: flex; align-items: center; gap: 10px; margin: 4px 12px 8px; background: #fff; color: #3d3950; border: 1px dashed #b9b4cb; border-radius: 8px; padding: 8px; font-size: 0.8rem; text-align: left; }
@@ -47,4 +47,6 @@
 #ph-list li.wrong .ph-mark { color: #ff5e5e; }
 .ph-kind { flex: none; font-size: 0.7rem; text-transform: uppercase; color: var(--muted); min-width: 3.6em; }
 .ph-rule { border-left: 3px solid var(--accent); padding-left: 10px; }
+#ph-next, .ph-choice button { min-height: 44px; }
+#ph-info { outline: none; }
 #ph-next { margin-top: 12px; border-color: var(--accent); color: var(--accent); min-width: 140px; }

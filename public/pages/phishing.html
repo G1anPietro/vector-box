@@ -49,13 +49,12 @@
         <button type="button" id="ph-yes" data-i18n="yes">Phishing</button>
         <button type="button" id="ph-no" data-i18n="no">Legit</button>
     </div>
-    <section id="ph-info" hidden>
+    <section id="ph-info" tabindex="-1" hidden>
         <h2 id="ph-verdict"></h2>
         <p id="ph-why"></p>
         <p class="ph-label" data-i18n="clues">Clues</p>
         <ul id="ph-clues"></ul>
     </section>
-    <button type="button" id="ph-next" hidden>Next</button>
     <section id="ph-end" hidden>
         <h2 data-i18n="sum_title">How it went</h2>
         <p id="ph-final"></p>
@@ -65,6 +64,7 @@
         <p id="ph-false" hidden></p>
         <p class="ph-rule" data-i18n="sum_rule">Golden rule: read the domain from the right (sender and link) and ask what they want. Password, codes, card, ID, money or a file to open? Not from a link: go to the site or app yourself.</p>
     </section>
+    <button type="button" id="ph-next" hidden>Next</button>
     <p class="ar-help" data-i18n="help">Every message is made up (brands, people and domains do not exist). Hover over a link, or long-press it on a phone, to see where it really goes; tap a QR code to "scan" it. Then choose: phishing or legit? The signals that really count are two: the domain of the sender and of the link, and what they ask you to do.</p>
     <div id="vb-lang" style="text-align:center;margin:10px 0"></div>
     </main>
