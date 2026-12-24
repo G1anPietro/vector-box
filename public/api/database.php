@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 84;
+const DB_SCHEMA_VERSION = 88;
 
 /**
  * Session bootstrap.
@@ -692,6 +692,25 @@ function migrateV73(PDO $db): void {
         state TEXT NOT NULL,
         updated_at INTEGER NOT NULL
     )");
+}
+
+function migrateV88(PDO $db): void {
+    // "Disegna e indovina" (disegna, on the shared rooms): the match as JSON (the word included), and the drawing in batches of strokes, so that a
+    // phone asks only for those it has not got yet. AUTOINCREMENT: the number of a deleted batch must not come back (the phones count from it)
+    $db->exec("CREATE TABLE IF NOT EXISTS disegna_games (
+        room_id INTEGER PRIMARY KEY,
+        state TEXT NOT NULL,
+        beat INTEGER NOT NULL DEFAULT 0,
+        updated_at INTEGER NOT NULL
+    )");
+    $db->exec("CREATE TABLE IF NOT EXISTS disegna_strokes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        room_id INTEGER NOT NULL,
+        turn INTEGER NOT NULL,
+        pts INTEGER NOT NULL,
+        ops TEXT NOT NULL
+    )");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_disegna_strokes ON disegna_strokes (room_id, turn, id)');
 }
 
 function migrateV84(PDO $db): void {
@@ -1735,6 +1754,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 84) {
             migrateV84($db);
+        }
+        if ($current < 88) {
+            migrateV88($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');
