@@ -33,7 +33,7 @@ body { font-size: 17px; font-weight: 450; }
 .brand { font: 400 23px/1.1 var(--stencil); letter-spacing: 0; }
 .brand-icon { border-radius: 50%; }
 .topbar { border-bottom: none; }
-.icon-btn { border-radius: 50%; min-width: 42px; height: 42px; border-width: 1.5px; font-weight: 600; }
+.icon-btn { border-radius: 50%; min-width: 44px; height: 44px; border-width: 1.5px; font-weight: 600; }
 .icon-btn:focus-visible, .btn:focus-visible, .link:focus-visible, .chip:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 .sheet :focus-visible, .modal :focus-visible, .panel :focus-visible { outline-color: var(--archive); }
 
@@ -179,9 +179,8 @@ html:not([lang="it"]) .hero h1 { font-size: clamp(40px, 13vw, 84px); }   /* long
 .people .btn:active:not(:disabled) { background: #e3eff1; }
 .people .btn.nospy { grid-column: 1 / -1; justify-content: center; background: transparent; color: var(--chalk); border: 1.5px solid var(--desk-line); box-shadow: none; }
 .people .btn.selected { outline: 4px solid var(--sun); outline-offset: 0; background: var(--sheet); }
-.people .btn.selected:not(.nospy) { padding-right: 58px; }
 .people .btn.nospy.selected { background: var(--sheet); color: var(--ink); }
-.people .btn.selected::after { content: ""; position: absolute; right: 8px; top: 50%; width: 46px; height: 46px; margin-top: -23px; background: url("../assets/spia/timbro-voto.svg") center / contain no-repeat; animation: postmark 0.2s cubic-bezier(0.3, 1.5, 0.6, 1) both; pointer-events: none; }
+.people .btn.selected::after { content: ""; position: absolute; right: -7px; top: -11px; width: 40px; height: 40px; border-radius: 50%; background: var(--sheet) url("../assets/spia/timbro-voto.svg") center / contain no-repeat; animation: postmark 0.2s cubic-bezier(0.3, 1.5, 0.6, 1) both; pointer-events: none; }
 @keyframes postmark { from { transform: scale(1.8) rotate(6deg); opacity: 0; } to { transform: rotate(-8deg); opacity: 0.9; } }
 
 /* ---------- the places ---------- */
