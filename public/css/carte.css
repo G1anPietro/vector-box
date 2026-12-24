@@ -1,0 +1,29 @@
+/* css/carte.css — Spider and FreeCell (js/carte.js): the frame, the cards and the four tables are css/solitario.css; here only what they need more. */
+[hidden] { display: none !important; }
+.board { margin: 8px 3px 0; }
+.sol-actions { width: 100%; max-width: 640px; margin: 0 auto; }
+.sol-actions .btn { padding: 0 4px; }
+.status { min-height: 1.4em; font-size: 13px; color: var(--bar-text); text-align: center; }
+.sol-msg { white-space: normal; }
+.sol-msg.warn { font-weight: 700; }
+.slot { font-weight: 700; }
+
+/* narrow cards (ten columns on a phone): a big number with its suit and one large suit under it, nothing else */
+html[data-theme] .board.tiny :is(.pips, .court, .ace) { display: none; }
+html[data-theme] .board.tiny .pip { display: block; right: 6%; bottom: 3%; font-size: calc(var(--cw) * 0.66); }
+html[data-theme] .board.tiny .corner b { font-size: calc(var(--cw) * 0.5); }
+html[data-theme] .board.tiny .corner i { font-size: calc(var(--cw) * 0.4); margin-left: 0; }
+.board.tiny .corner.tl { top: 2px; left: 2px; letter-spacing: -0.08em; }
+
+.ct-left { position: absolute; inset: auto 3px 3px auto; min-width: 1.5em; padding: 1px 4px; border-radius: 1em; background: var(--btn); color: var(--btn-text); font-size: 13px; font-weight: 700; text-align: center; }
+.card-sol[data-p="s"], .slot[data-p="s"] { cursor: pointer; }
+.card-sol:focus-visible, .slot:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; z-index: 500 !important; }
+
+dialog.win { margin: auto; max-width: min(380px, calc(100vw - 32px)); }
+dialog.win:not([open]) { display: none; }
+dialog.win::backdrop { background: rgba(5, 7, 12, 0.6); }
+dialog.win form { display: flex; flex-direction: column; gap: 10px; }
+dialog.win p:empty { display: none; }
+dialog.win .btn { flex: none; }
+dialog.win input { width: 100%; min-height: 46px; margin-top: 4px; padding: 0 12px; border: 1px solid var(--btn-line); border-radius: 8px; background: var(--btn); color: var(--btn-text); font: inherit; }
+#vb-lang { margin: 24px 0 0; justify-content: center; width: 100%; }

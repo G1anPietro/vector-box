@@ -9,10 +9,8 @@
     'use strict';
     const LANGS = { it: 'Italiano', en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch' };
     const SUITS = ['h', 'd', 'c', 's'];
-    const SYM = { h: '♥', d: '♦', c: '♣', s: '♠' };
-    const RANK = [null, 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    const { SYM, red, cardEl } = window.VBCarte;   // js/carte.js
     const THEMES = { classic: '#2c6a3a', neon: '#0b0e14', wood: '#3a2416', night: '#000000' };
-    const red = (c) => c.s === 'h' || c.s === 'd';
 
     const store = {
         get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -280,51 +278,6 @@
         const e = document.createElement(tag);
         if (cls) e.className = cls;
         if (text !== undefined) e.textContent = text;
-        return e;
-    }
-
-    // Pip positions (x%, y%, upside-down) inside the card's centre box, as on real cards
-    const PIPS = {
-        2: [[50, 0], [50, 100, 1]],
-        3: [[50, 0], [50, 50], [50, 100, 1]],
-        4: [[0, 0], [100, 0], [0, 100, 1], [100, 100, 1]],
-        5: [[0, 0], [100, 0], [50, 50], [0, 100, 1], [100, 100, 1]],
-        6: [[0, 0], [100, 0], [0, 50], [100, 50], [0, 100, 1], [100, 100, 1]],
-        7: [[0, 0], [100, 0], [50, 25], [0, 50], [100, 50], [0, 100, 1], [100, 100, 1]],
-        8: [[0, 0], [100, 0], [50, 25], [0, 50], [100, 50], [50, 75, 1], [0, 100, 1], [100, 100, 1]],
-        9: [[0, 0], [100, 0], [0, 33], [100, 33], [50, 50], [0, 67, 1], [100, 67, 1], [0, 100, 1], [100, 100, 1]],
-        10: [[0, 0], [100, 0], [50, 17], [0, 33], [100, 33], [0, 67, 1], [100, 67, 1], [50, 83, 1], [0, 100, 1], [100, 100, 1]],
-    };
-
-    function cardEl(c) {
-        const e = el('div', 'card-sol' + (c.up ? (red(c) ? ' up red' : ' up') : ' down'));
-        if (!c.up) return e;
-        const corner = (cls) => {
-            const k = el('span', 'corner ' + cls);
-            k.appendChild(el('b', null, RANK[c.r]));
-            k.appendChild(el('i', null, SYM[c.s]));
-            return k;
-        };
-        e.appendChild(corner('tl'));
-        e.appendChild(corner('br'));
-        e.appendChild(el('span', 'pip', SYM[c.s]));
-        if (c.r === 1) e.appendChild(el('span', 'ace', SYM[c.s]));
-        else if (c.r > 10) {
-            const court = el('span', 'court');
-            court.appendChild(el('b', null, RANK[c.r]));
-            court.appendChild(el('i', null, SYM[c.s]));
-            e.appendChild(court);
-        } else {
-            const box = el('span', 'pips');
-            PIPS[c.r].forEach(([px, py, flip]) => {
-                const p = el('span', flip ? 'flip' : '', SYM[c.s]);
-                p.style.left = px + '%';
-                p.style.top = py + '%';
-                box.appendChild(p);
-            });
-            e.appendChild(box);
-        }
-        e.setAttribute('aria-label', RANK[c.r] + ' ' + SYM[c.s]);
         return e;
     }
 
