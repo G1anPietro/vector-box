@@ -22,6 +22,11 @@ VBI18N.add('en', {
     ad_done: 'Done: your account and data were deleted. Goodbye!', ad_fail: 'Could not delete the account.', ad_net: 'Network error: try again.',
     ch_online: '● {n} online', ch_typing1: '{u} is typing…', ch_typingn: '{u} are typing…', ch_typing_many: 'several people are typing…',
     ch_delete: 'Delete transmission', ch_send_fail: 'Failed to send message.',
+    ch_reply: 'Reply', ch_replying: 'Reply to {u}:', ch_reply_off: 'Do not reply to this message', ch_actions: 'Reply or react to {u}', ch_quote_gone: 'This message was removed',
+    ch_quote_gone_send: 'the message you were answering was removed. Send again without the quote.', ch_votes: '{n} votes', ch_vote1: '1 vote', ch_vote_login: 'log in to vote',
+    ch_help_poll: 'Poll: /poll Pizza or sushi? | Pizza | Sushi (2 to 6 different choices, at most 80 characters each). Everybody with an account has one vote and can change it.',
+    ch_help_more: 'The ⋯ button next to a message: reply to it or react. Press your reaction again to remove it.',
+    ch_help_mention: '@name calls somebody. /notify turns on the notifications for when somebody calls you.',
     rp_title: 'Report to the administrators', rp_sure: 'Report this message to the administrators?', rp_done: 'Reported', rp_fail: 'Report not sent: try again later.'
 });
 VBI18N.add('it', {
@@ -46,6 +51,11 @@ VBI18N.add('it', {
     ad_done: 'Fatto: account e dati eliminati. Ciao!', ad_fail: 'Non sono riuscito a eliminare l\'account.', ad_net: 'Errore di rete: riprova.',
     ch_online: '● {n} online', ch_typing1: '{u} sta scrivendo…', ch_typingn: '{u} stanno scrivendo…', ch_typing_many: 'più persone stanno scrivendo…',
     ch_delete: 'Elimina messaggio', ch_send_fail: 'Invio non riuscito.',
+    ch_reply: 'Rispondi', ch_replying: 'Risposta a {u}:', ch_reply_off: 'Non rispondere a questo messaggio', ch_actions: 'Rispondi o reagisci a {u}', ch_quote_gone: 'Questo messaggio è stato tolto',
+    ch_quote_gone_send: 'il messaggio a cui rispondevi è stato tolto. Invia di nuovo senza la citazione.', ch_votes: '{n} voti', ch_vote1: '1 voto', ch_vote_login: 'accedi per votare',
+    ch_help_poll: 'Sondaggio: /poll Pizza o sushi? | Pizza | Sushi (da 2 a 6 scelte diverse, al massimo 80 caratteri l\'una). Chi ha un account ha un voto e può cambiarlo.',
+    ch_help_more: 'Il pulsante ⋯ accanto a un messaggio: rispondi o metti una reazione. Premi di nuovo la tua reazione per toglierla.',
+    ch_help_mention: '@nome chiama qualcuno. /notify accende le notifiche per quando qualcuno ti chiama.',
     rp_title: 'Segnala agli amministratori', rp_sure: 'Segnalare questo messaggio agli amministratori?', rp_done: 'Segnalato', rp_fail: 'Segnalazione non inviata: riprova più tardi.'
 });
 

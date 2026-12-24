@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 84;
+const DB_SCHEMA_VERSION = 85;
 
 /**
  * Session bootstrap.
@@ -692,6 +692,32 @@ function migrateV73(PDO $db): void {
         state TEXT NOT NULL,
         updated_at INTEGER NOT NULL
     )");
+}
+
+function migrateV85(PDO $db): void {
+    // chat: quotes, polls (the question is the message itself) and reactions. changed_at (ms) moves at every vote or reaction: the PHP stream follows it
+    addColumnIfMissing($db, 'transmissions', 'reply_to', 'INTEGER');
+    addColumnIfMissing($db, 'transmissions', 'changed_at', 'INTEGER');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_transmissions_changed ON transmissions(changed_at) WHERE changed_at IS NOT NULL');
+    $db->exec('CREATE TABLE IF NOT EXISTS chat_polls (message_id INTEGER PRIMARY KEY, options TEXT NOT NULL)');
+    $db->exec('CREATE TABLE IF NOT EXISTS chat_poll_votes (
+        message_id INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+        choice INTEGER NOT NULL,
+        PRIMARY KEY (message_id, user_id)
+    ) WITHOUT ROWID');
+    $db->exec('CREATE TABLE IF NOT EXISTS chat_reactions (
+        message_id INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+        emoji TEXT NOT NULL,
+        PRIMARY KEY (message_id, user_id, emoji)
+    ) WITHOUT ROWID');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_chat_votes_user ON chat_poll_votes(user_id)');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_chat_reactions_user ON chat_reactions(user_id)');
+    // whoever removes a message (an admin, the retention, a deleted account) removes these too
+    $clean = 'DELETE FROM chat_polls WHERE message_id = old.id; DELETE FROM chat_poll_votes WHERE message_id = old.id; DELETE FROM chat_reactions WHERE message_id = old.id;';
+    $db->exec("CREATE TRIGGER IF NOT EXISTS chat_removed AFTER UPDATE OF is_deleted ON transmissions WHEN new.is_deleted = 1 BEGIN $clean END");
+    $db->exec("CREATE TRIGGER IF NOT EXISTS chat_erased AFTER DELETE ON transmissions BEGIN $clean END");
 }
 
 function migrateV84(PDO $db): void {
@@ -1735,6 +1761,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 84) {
             migrateV84($db);
+        }
+        if ($current < 85) {
+            migrateV85($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

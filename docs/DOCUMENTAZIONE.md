@@ -81,6 +81,8 @@ Sotto le app ci sono i collegamenti alle pagine private (Dossier, Libri, Statist
 
 - Scegli la stanza dalle schede in alto. Alcune stanze sono solo per gli annunci (scrive solo l'admin).
 - Scrivi `@nome` per menzionare qualcuno: il messaggio si evidenzia e, se ha la scheda in background, riceve una notifica.
+- **Sondaggi:** `/poll Pizza o sushi? | Pizza | Sushi` (da 2 a 6 scelte). Un voto a testa, modificabile, solo con un account.
+- Il pulsante `⋯` accanto a un messaggio serve per **rispondere** citandolo o per mettere una **reazione** (si toglie ripremendola). `/help` ricorda i comandi.
 - Quando il collegamento in tempo reale è attivo, sotto la chat vedi chi è online e chi sta scrivendo.
 - **Messaggi privati (DM):** cerca un utente per nome e scrivigli. Puoi **bloccare** qualcuno: nessuno dei due potrà più
   scrivere all'altro. Scorrendo verso l'alto i messaggi più vecchi si caricano da soli. L'admin non ha un modo per leggerli.
@@ -439,6 +441,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V74 | `secrets` (segreto che si autodistrugge: solo il testo cifrato) |
 | V75 | `accounts.can_use_hunter` |
 | V76 | `accounts.can_mail_out` (chi può scrivere a indirizzi fuori dal sito) |
+| V85 | chat: `transmissions.reply_to`, `changed_at`, `chat_polls`, `chat_poll_votes`, `chat_reactions` |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente
@@ -470,9 +473,10 @@ a ogni `fetch` verso il sito (il token arriva da `check_session.php`).
 |---|---|---|---|
 | `rooms.php` | tutti / admin | GET: elenco (le nascoste solo all'admin). POST (admin) `{id, name, is_private, is_hidden}` | `rooms` / `room` |
 | `get_feed.php` | tutti* | GET `?room_id=&limit=&before_id=` | `messages`, `has_more`, `latest_id` |
-| `uplink_send.php` | utenti | POST `{room_id, message}` | il messaggio salvato (nelle stanze private scrive solo l'admin) |
+| `uplink_send.php` | utenti | POST `{room_id, message, reply_to?}`; `/poll domanda \| scelta \| scelta` crea un sondaggio | il messaggio salvato (nelle stanze private scrive solo l'admin) |
 | `uplink_stream.php` | tutti* | GET `?last_id=` (SSE) | flusso di messaggi, riprende dall'ultimo id |
 | `delete_message.php` | admin | POST `{id}` | `id`, `room_id` |
+| `chat_react.php` | registrati, dove possono scrivere | POST `{action:"vote", id, choice}` · `{action:"react", id, emoji, on}` | `update` (nuovi totali, `my` = le mie reazioni) |
 | `chat_typing.php` | utenti | POST `{room_id}` | segnale "sta scrivendo" (solo via hub, non salvato) |
 | `command.php` | tutti (CSRF) | POST `{message}` (max 500 caratteri, 2 ogni 30 s) | invia una notifica ntfy all'admin |
 
@@ -485,6 +489,7 @@ a ogni `fetch` verso il sito (il token arriva da `check_session.php`).
 | GET `?action=conversations` | le mie conversazioni (ultimo messaggio, non letti) |
 | GET `?action=thread&with=ID[&before=ID]` | 50 messaggi con un utente in ordine cronologico, `more` se ce ne sono altri; segna come letti |
 | GET `?action=since&after=ID` | i miei messaggi più nuovi di ID (polling) |
+| GET `?action=unread` | quanti messaggi non ho letto (il numero nella barra) |
 | GET `?action=users&q=TESTO` | utenti registrati il cui nome inizia con TESTO |
 | GET `?action=blocks` | utenti che ho bloccato |
 | POST `{action:"send", to, body}` · `{action:"block"|"unblock", user_id}` | esito |

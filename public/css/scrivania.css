@@ -116,6 +116,7 @@ main.win { width: calc(100% - 32px); margin: 26px auto 40px; padding: 0; }
     /* full screen (the app): the strip under the clock stays covered when "Talvera" scrolls into it */
     body::after { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 51; background: var(--win); }
     .deskbar .nightbtn { margin-left: auto; }
+    .dmcount:not([hidden]) + .user { max-width: calc(100vw - 290px); }   /* a long name must not push the row onto two lines */
     .desknav { order: 1; flex: 1 0 100%; margin: 0 0 0 -10px; }
     .desknav a { flex: 1 0 auto; justify-content: center; padding: 0 4px; }
     .in { padding: 16px 16px 20px; }
