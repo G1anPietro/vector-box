@@ -48,7 +48,7 @@ data/                   (non in git, FUORI da public/) database SQLite, sessioni
 | Giochi da soli e record | `records.php` (+ `records_lib.php`), `game_scores.php` (+ `game_scores_lib.php`), `parola.php`, `subnet.php` (+ `subnet_lib.php`), `vuln.php` | record sull'account, classifiche Top 10, serie della Parola del giorno |
 | Strumenti e pagine pubbliche | `domain_check.php` (+ `domain_check_lib.php`), `segreto.php`, `viaggio.php`, `cofano.php`, `dialetti.php` (+ `dialetti_lib.php`), `tempmail.php` (+ `tempmail_lib.php`), `news.php` (+ `news_lib.php`, `news_ideas.php`) | |
 | Appunti di classe | `classi.php`, `appunti.php`, `calendario.php`, `bacheca.php`, `classifica.php`, `notifiche.php`, `condividi.php` | librerie: `classi_lib.php`, `appunti_lib.php`, `classifica_lib.php`, `notifiche_lib.php` |
-| AI degli Appunti | `appunti_ai.php`, `classi_ai.php`, `gemini.php`, `appunti_zip.php`, `appunti_pptx.php`, `pdf_lib.php`, `appunti_demo.php` | l'AI gira dal lavoratore `bin/appunti-ai.php` |
+| AI degli Appunti | `appunti_ai.php`, `classi_ai.php`, `gemini.php`, `appunti_studio_lib.php`, `appunti_zip.php`, `appunti_pptx.php`, `pdf_lib.php`, `appunti_demo.php` | l'AI gira dal lavoratore `bin/appunti-ai.php` |
 | E-mail | `mailer.php` (coda e invio), `mail.php` (newsletter dell'admin), `webmail.php` (caselle personali, + `mail_files_lib.php` per gli allegati), `mail_inbound.php` (posta in arrivo dal Cloudflare Email Worker), `mail_link.php` (link nelle e-mail) | invio spento finché manca `MAIL_DRIVER` |
 | Admin e stato | `admin_users.php`, `moderate_user.php`, `donors.php`, `get_log.php`, `status.php`, `pihole.php`, `telemetry.php`, `geoip.php`, `traceroute.php` (+ `traceroute_lib.php`), `hunter_hide.php`, `hunter_mail.php` | `hunter_hide.php`: anche per chi ha `can_use_hunter`; `hunter_mail.php`: solo con il token `HUNTER_MAIL_TOKEN` (per hunter.py) |
 | Visite e pulizia | `visits.php`, `visit.php`, `bots.php`, `retention.php`, `webpush.php` | chiamate da `includes/head.php` |
@@ -127,10 +127,14 @@ feed, stream, invio. I messaggi privati sono a parte, in `api/dm.php` e `js/dm.j
 materiale, i documenti, i quiz e le verifiche di `api/appunti.php` (+ `appunti_lib.php`); argomenti, compiti e
 turni di `api/calendario.php`; annunci di `api/bacheca.php`; punti di `api/classifica.php`; campanella e Web Push di
 `api/notifiche.php`. I file caricati passano dalla coda a pezzi (`js/appunti-upload.js` → azioni `upload_*`) e finiscono
-in `data/appunti/<classe>/`. L'AI **non gira mai in una richiesta web**: `bin/appunti-ai.php` (ogni 5 minuti) chiama le
+in `data/appunti/<classe>/`. I documenti dell'AI **non si scrivono mai in una richiesta web**: `bin/appunti-ai.php` (ogni 5 minuti) chiama le
 funzioni di `api/appunti_ai.php` e `api/notifiche_lib.php`. L'indice di ricerca (`notes_fts`) è tenuto da trigger:
 basta scrivere il materiale con INSERT/UPDATE/DELETE normali. Le risposte dei quiz le giudica il server
 (`quiz_answer`, `review_answer`): la risposta giusta non va mai mandata alla pagina prima.
+«Chiedi agli appunti» (`ask`) e «Verifica simulata» (`exam_*`, tabella `exam_sims`) stanno in `api/appunti_studio_lib.php`: qui l'AI risponde
+mentre la persona aspetta, con **una sola chiamata** (`no_retry`) del modello veloce, limiti al giorno per persona e per sito e l'interruttore
+`AI_STUDY`. Materiale, domande e risposte degli studenti partono sempre come JSON nella parte utente, mai nelle istruzioni; fonti e punteggi
+li controlla il server. Una verifica la legge solo chi l'ha fatta: ogni query ha `user_id`, anche per l'admin.
 Lato browser: `js/appunti-common.js` (funzioni comuni a tutte le pagine degli Appunti), poi uno script per pagina
 (`appunti.js`, `appunti-archivio.js`, `appunti-carica.js`, `appunti-impostazioni.js`...).
 

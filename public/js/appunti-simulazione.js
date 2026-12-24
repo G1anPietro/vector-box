@@ -23,6 +23,7 @@
         const running = info.tests.find((t) => t.state === 'open');
         if (running) { await open(running.id); return; }
         run.hidden = true;
+        run.replaceChildren();      // a correction still on its way must not bring its page back
         $('#ex-home').hidden = false;
         const off = !info.on || info.ai === 'demo';
         form.hidden = off;
@@ -153,8 +154,8 @@
     async function correct(test) {
         const box = $('#ex-ai');
         box.replaceChildren(el('p', { role: 'status', text: VBLang.t('ex_correcting') }));
-        try { const r = await C.rawPost(API, { action: 'exam_grade', id: test.id }); if (box.isConnected) results(r.test); }
-        catch (e) { retry(test, e.message); }
+        try { const r = await C.rawPost(API, { action: 'exam_grade', id: test.id }); if (box.isConnected) results(r.test); else if (run.hidden) await home(); }
+        catch (e) { if (box.isConnected) retry(test, e.message); }
     }
     const retry = (test, why) => $('#ex-ai').replaceChildren(el('p', { role: 'status', text: `${why} ${VBLang.t('ex_kept')}` }),
         el('button', { type: 'button', text: VBLang.t('try_again'), onclick: () => correct(test) }));
