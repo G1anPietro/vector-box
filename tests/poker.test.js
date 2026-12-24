@@ -93,3 +93,38 @@ test('a hand: leaving on your turn passes it on, leaving when one player is left
     await form(alice, 'action=play&table_id=t-leave', { user_action: 'raise', raise_amount: '40' });
     assert.equal(site.db("SELECT chips FROM poker_players WHERE table_id = 't-leave' AND seat = 1")[0].chips, 1000, 'no chips taken after the showdown');
 });
+
+test('everyone else folds: the cards of the winner stay face down, also after somebody sits down; at a real showdown they are shown', async () => {
+    site.db('DELETE FROM rate_limits');
+    const carl = new Client(site); await carl.register('pk_carl');
+    const seat = (table, n, user, cards, folded = 0) => site.db("INSERT INTO poker_players (table_id, user_id, username, seat, chips, current_bet, hole_cards, is_folded, is_bot, last_seen) VALUES (?, (SELECT id FROM accounts WHERE username = ?), ?, ?, 1000, 0, ?, ?, 0, strftime('%s', 'now'))", [table, user, user, n, JSON.stringify(cards), folded]);
+    const table = (id, stage, board) => site.db("INSERT INTO poker_tables (id, creator_username, bot_count, max_players, pot, current_bet, community_cards, game_stage, current_turn_seat) VALUES (?, 'x', 0, 4, 100, 0, ?, ?, 0)", [id, JSON.stringify(board), stage]);
+    const act = (c, q, fields = {}) => fetch(`${site.base}/api/poker.php?${q}`, { method: 'POST', body: new URLSearchParams(fields), headers: { Cookie: c.cookieHeader(), 'X-CSRF-Token': c.csrf } });
+    const state = async (c, id) => (await c.get('/api/poker.php?action=state&table_id=' + id)).json;
+    const cards = (s, name) => s.players.find((p) => p.username === name).hole_cards;
+
+    table('t-fold', 'flop', ['2C', '7D', '9S']); seat('t-fold', 0, 'pk_alice', ['3H', '4D']); seat('t-fold', 1, 'pk_bob', ['QH', 'KD']);
+    await act(alice, 'action=play&table_id=t-fold', { user_action: 'fold' });
+    const s = await state(alice, 't-fold');
+    assert.equal(s.table.game_stage, 'SHOWDOWN');
+    assert.match(s.table.last_winner_msg, /pk_bob won 100 CR/);
+    assert.deepEqual(cards(s, 'pk_bob'), ['??', '??']);
+    assert.ok(!/QH|KD/.test(JSON.stringify(s)));
+    assert.deepEqual(cards(await state(bob, 't-fold'), 'pk_bob'), ['QH', 'KD'], 'the winner still sees their own');
+    await act(carl, 'action=join&table_id=t-fold');
+    for (const c of [alice, carl]) assert.ok(!/QH|KD/.test(JSON.stringify(await state(c, 't-fold'))), 'a new player at the table does not turn them');
+
+    table('t-show', 'river', ['2C', '7D', '9S', 'JC', '3S']); seat('t-show', 0, 'pk_alice', ['3H', '4D']); seat('t-show', 1, 'pk_bob', ['QH', 'KD']);
+    await act(alice, 'action=play&table_id=t-show', { user_action: 'call' });
+    assert.deepEqual(cards(await state(alice, 't-show'), 'pk_bob'), ['??', '??'], 'not before the end');
+    await act(bob, 'action=play&table_id=t-show', { user_action: 'call' });
+    assert.deepEqual(cards(await state(alice, 't-show'), 'pk_bob'), ['QH', 'KD']);
+});
+
+test('the leaderboard leaves out the banned accounts, also when it counts your place', async () => {
+    const places = async () => { const d = (await alice.get('/api/poker_leaderboard.php')).json; return [d.top.map((r) => r.username).filter((n) => n !== 'pk_carl'), d.me.rank]; };
+    site.db("UPDATE poker_stats SET hands_won = 50 WHERE username = 'pk_bob'");
+    assert.deepEqual(await places(), [['pk_bob', 'pk_alice'], 2]);
+    site.db("UPDATE accounts SET is_banned = 1 WHERE username = 'pk_bob'");
+    assert.deepEqual(await places(), [['pk_alice'], 1]);
+});

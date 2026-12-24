@@ -7,9 +7,9 @@ initSession();
 
 try {
     $db = getDbConnection();
-    $top = $db->query("SELECT user_id, username, hands_played, hands_won, chips_won, biggest_pot
-                       FROM poker_stats WHERE hands_played > 0
-                       ORDER BY hands_won DESC, chips_won DESC, hands_played ASC LIMIT 10")->fetchAll();
+    $top = $db->query("SELECT s.username, s.hands_played, s.hands_won, s.chips_won, s.biggest_pot
+                       FROM poker_stats s JOIN accounts a ON a.id = s.user_id WHERE s.hands_played > 0 AND a.is_banned = 0
+                       ORDER BY s.hands_won DESC, s.chips_won DESC, s.hands_played ASC LIMIT 10")->fetchAll();
 
     $fmt = fn($r, $rank = null) => [
         'rank'         => $rank,
@@ -29,8 +29,8 @@ try {
         $stmt = $db->prepare("SELECT * FROM poker_stats WHERE user_id = :id");
         $stmt->execute([':id' => (int)$_SESSION['user_id']]);
         if ($mine = $stmt->fetch()) {
-            $stmt = $db->prepare("SELECT COUNT(*) + 1 FROM poker_stats
-                                  WHERE hands_won > :w OR (hands_won = :w AND chips_won > :c)");
+            $stmt = $db->prepare("SELECT COUNT(*) + 1 FROM poker_stats s JOIN accounts a ON a.id = s.user_id
+                                  WHERE a.is_banned = 0 AND (s.hands_won > :w OR (s.hands_won = :w AND s.chips_won > :c))");
             $stmt->execute([':w' => (int)$mine['hands_won'], ':c' => (int)$mine['chips_won']]);
             $me = $fmt($mine, (int)$stmt->fetchColumn());
         }

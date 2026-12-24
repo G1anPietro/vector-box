@@ -494,7 +494,10 @@ try {
         $stmt->execute([':tid' => $tableId]);
         $players = $stmt->fetchAll();
 
-        $isShowdown = ($table['game_stage'] === 'showdown');
+        // the cards are shown only when at least two hands were compared: whoever wins because the others folded shows nothing
+        // (somebody who sits down after the hand is not folded, but has no cards)
+        $isShowdown = $table['game_stage'] === 'showdown'
+            && count(array_filter($players, fn($p) => !(int)$p['is_folded'] && json_decode($p['hole_cards'], true))) > 1;
 
         $sanitizedPlayers = array_map(function($p) use ($username, $isShowdown) {
             $isOwner = $p['username'] === $username && !(int)$p['is_bot'];   // an account can have the name of a bot
