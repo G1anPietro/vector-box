@@ -131,3 +131,48 @@ test('older pages: before + more, no duplicates, oldest first inside a page', as
     assert.equal(all[0], 'm1');
     assert.equal(all[119], 'm120');
 });
+
+test('unread: a number for whoever is signed in, back to zero after reading, nothing for guests', async () => {
+    const unread = async (c) => (await c.get('/api/dm.php?action=unread')).json.unread;
+    site.db('UPDATE dm_messages SET read_at = CURRENT_TIMESTAMP');
+    assert.equal(await unread(bob), 0);
+    await send(alice, ids.dm_bob, 'uno'); await send(alice, ids.dm_bob, 'due');
+    assert.equal(await unread(bob), 2);
+    assert.equal(await unread(alice), 0, 'my own messages do not count');
+    await bob.get(`/api/dm.php?action=thread&with=${ids.dm_alice}`);
+    assert.equal(await unread(bob), 0);
+
+    const guest = await new Client(site).init();
+    assert.equal((await guest.get('/api/dm.php?action=unread')).status, 401);
+    assert.match((await bob.get('/desktop.php')).text, /class="dmcount" href="desktop.php#dm"/);
+    assert.match((await bob.get('/pages/giochi.php')).text, /class="dmcount" href="..\/desktop.php#dm"/);
+    assert.ok(!(await guest.get('/pages/giochi.php')).text.includes('dmcount'), 'the guests are not even asked');
+});
+
+test('deleting my own message: the text leaves the database, both see it is gone; nobody deletes the messages of others', async () => {
+    const { id } = (await send(alice, ids.dm_bob, 'parola-da-cancellare')).json.message;
+    const del = (c, opts) => c.post('/api/dm.php', { action: 'delete', id }, opts);
+    assert.equal((await del(bob)).status, 404, 'the one who received it cannot');
+    assert.equal((await del(admin)).status, 404);
+    assert.equal((await del(alice, { csrf: false })).status, 403);
+    assert.equal((await del(await new Client(site).init())).status, 401);
+    assert.equal((await del(alice)).json.success, true);
+    assert.equal((await del(alice)).status, 404, 'once');
+    assert.equal(site.db('SELECT body FROM dm_messages WHERE id = ?', [id])[0].body, '');
+    site.db('PRAGMA wal_checkpoint(TRUNCATE)');
+    assert.ok(!require('fs').readFileSync(require('path').join(site.root, 'data', 'vector_uplink.sqlite')).includes('parola-da-cancellare'), 'not even in the file');
+    const since = (await bob.get(`/api/dm.php?action=since&after=0&with=${ids.dm_alice}`)).json;
+    assert.ok(since.deleted.includes(id));
+    const mine = since.messages.find((m) => m.id === id);
+    assert.deepEqual([mine.deleted, mine.body], [true, '']);
+    assert.equal((await bob.get('/api/dm.php?action=unread')).json.unread, 0, 'a deleted message is not something to read');
+    assert.ok(!(await carol.get(`/api/dm.php?action=since&after=0&with=${ids.dm_alice}`)).json.deleted.includes(id), 'only in the conversation it belongs to');
+});
+
+test('seen: the last of my messages that was read', async () => {
+    const seen = async () => (await alice.get(`/api/dm.php?action=since&after=0&with=${ids.dm_bob}`)).json.seen;
+    const { id } = (await send(alice, ids.dm_bob, 'letto?')).json.message;
+    assert.ok(await seen() < id);
+    await bob.get(`/api/dm.php?action=thread&with=${ids.dm_alice}`);
+    assert.equal(await seen(), id);
+});

@@ -734,6 +734,52 @@ function migrateV87(PDO $db): void {
     )");
 }
 
+function migrateV86(PDO $db): void {
+    // private messages: a message its author deleted (the row stays, the text is gone for both)
+    addColumnIfMissing($db, 'dm_messages', 'deleted_at', 'DATETIME');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_dm_deleted ON dm_messages(deleted_at) WHERE deleted_at IS NOT NULL');
+    // end-to-end encryption (js/dm-cifra.js): the body is ciphertext when from_key is set. dm_keys: the last row of a person is their key, active = encryption on;
+    // of the older ones only the public half stays, so the other person can still read the old messages
+    addColumnIfMissing($db, 'dm_messages', 'from_key', 'INTEGER');
+    addColumnIfMissing($db, 'dm_messages', 'to_key', 'INTEGER');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_dm_sealed ON dm_messages(sender_id, recipient_id) WHERE from_key IS NOT NULL');
+    $db->exec('CREATE TABLE IF NOT EXISTS dm_keys (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        public_key TEXT NOT NULL,
+        wrapped TEXT NOT NULL,
+        active INTEGER NOT NULL DEFAULT 1,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_dm_keys_user ON dm_keys(user_id, id)');
+}
+
+function migrateV85(PDO $db): void {
+    // chat: quotes, polls (the question is the message itself) and reactions. changed_at (ms) moves at every vote or reaction: the PHP stream follows it
+    addColumnIfMissing($db, 'transmissions', 'reply_to', 'INTEGER');
+    addColumnIfMissing($db, 'transmissions', 'changed_at', 'INTEGER');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_transmissions_changed ON transmissions(changed_at) WHERE changed_at IS NOT NULL');
+    $db->exec('CREATE TABLE IF NOT EXISTS chat_polls (message_id INTEGER PRIMARY KEY, options TEXT NOT NULL)');
+    $db->exec('CREATE TABLE IF NOT EXISTS chat_poll_votes (
+        message_id INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+        choice INTEGER NOT NULL,
+        PRIMARY KEY (message_id, user_id)
+    ) WITHOUT ROWID');
+    $db->exec('CREATE TABLE IF NOT EXISTS chat_reactions (
+        message_id INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+        emoji TEXT NOT NULL,
+        PRIMARY KEY (message_id, user_id, emoji)
+    ) WITHOUT ROWID');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_chat_votes_user ON chat_poll_votes(user_id)');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_chat_reactions_user ON chat_reactions(user_id)');
+    // whoever removes a message (an admin, the retention, a deleted account) removes these too
+    $clean = 'DELETE FROM chat_polls WHERE message_id = old.id; DELETE FROM chat_poll_votes WHERE message_id = old.id; DELETE FROM chat_reactions WHERE message_id = old.id;';
+    $db->exec("CREATE TRIGGER IF NOT EXISTS chat_removed AFTER UPDATE OF is_deleted ON transmissions WHEN new.is_deleted = 1 BEGIN $clean END");
+    $db->exec("CREATE TRIGGER IF NOT EXISTS chat_erased AFTER DELETE ON transmissions BEGIN $clean END");
+}
+
 function migrateV84(PDO $db): void {
     // "Battaglia navale" (navale, on the shared rooms): the whole match state as JSON (both fleets included), like dadi_games
     $db->exec("CREATE TABLE IF NOT EXISTS navale_games (
@@ -1775,6 +1821,12 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 84) {
             migrateV84($db);
+        }
+        if ($current < 85) {
+            migrateV85($db);
+        }
+        if ($current < 86) {
+            migrateV86($db);
         }
         if ($current < 87) {
             migrateV87($db);

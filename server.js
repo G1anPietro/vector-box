@@ -544,6 +544,28 @@ function schedulePresence() {
 const isStr = (v, max) => typeof v === 'string' && v.length <= max;
 const isRoomId = (v) => typeof v === 'string' && /^[a-z0-9_-]{1,50}$/.test(v);
 const isPosInt = (v) => Number.isInteger(v) && v > 0;
+const isCount = (v) => Number.isInteger(v) && v >= 0;
+
+// Quote, poll and reactions of a message (api/chat_lib.php), field by field; null when something is not as it should be
+function chatExtras(m) {
+    const out = { rev: m.rev || 0, reactions: m.reactions || {} };
+    if (!isCount(out.rev) || Object.keys(out.reactions).length > 20 || !Object.entries(out.reactions).every(([k, n]) => isStr(k, 16) && isPosInt(n))) return null;
+    if (m.reply) {
+        if (!isPosInt(m.reply.id)) return null;
+        if (!m.reply.deleted && !(isStr(m.reply.username, 100) && isStr(m.reply.text, 500))) return null;
+        out.reply = m.reply.deleted ? { id: m.reply.id, deleted: true } : { id: m.reply.id, username: m.reply.username, text: m.reply.text };
+    }
+    if (m.poll) {
+        const { options, votes } = m.poll;
+        if (!Array.isArray(votes) || votes.length > 6 || !votes.every(isCount)) return null;
+        out.poll = { votes };
+        if (options) {
+            if (!Array.isArray(options) || options.length !== votes.length || !options.every((o) => isStr(o, 400))) return null;
+            out.poll.options = options;
+        }
+    }
+    return out;
+}
 
 app.post('/internal/chat/publish', (req, res) => {
     // Only PHP on this machine may publish: loopback, not via the proxy, with the shared secret
@@ -559,14 +581,20 @@ app.post('/internal/chat/publish', (req, res) => {
 
     if (ev.type === 'message') {
         const m = ev.message || {};
-        if (!isPosInt(m.id) || !isRoomId(m.room_id) || !isStr(m.username, 100) || !isStr(m.message, 4000)
+        const extras = chatExtras(m);
+        if (!extras || !isPosInt(m.id) || !isRoomId(m.room_id) || !isStr(m.username, 100) || !isStr(m.message, 4000)
             || !isStr(m.date, 10) || !isStr(m.created_at, 8)) {
             return res.status(400).json({ success: false });
         }
         chatPublish(hidden, null, {
             id: m.id, room_id: m.room_id, username: m.username,
-            message: m.message, date: m.date, created_at: m.created_at
+            message: m.message, date: m.date, created_at: m.created_at, ...extras
         });
+    } else if (ev.type === 'update') {
+        const u = ev.update || {};
+        const extras = chatExtras(u);
+        if (!extras || !isPosInt(u.id) || !isRoomId(u.room_id)) return res.status(400).json({ success: false });
+        chatPublish(hidden, 'update', { id: u.id, room_id: u.room_id, ...extras });
     } else if (ev.type === 'delete') {
         if (!isPosInt(ev.id) || !isRoomId(ev.room_id)) return res.status(400).json({ success: false });
         chatPublish(hidden, 'delete', { id: ev.id, room_id: ev.room_id });

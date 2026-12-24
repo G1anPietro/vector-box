@@ -362,7 +362,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
                     <label class="field" for="delete-password"><?= tt('Your password, to confirm', 'La tua password, per confermare') ?></label>
                     <input type="password" id="delete-password" class="input" autocomplete="current-password" required>
                     <div class="actions"><button type="submit" class="btn danger"><?= tt('Delete account for good', 'Elimina l\'account per sempre') ?></button></div>
-                    <div id="delete-result" class="hint" role="status"></div>
+                    <div id="delete-result" data-user="<?= (int)$account['id'] ?>" class="hint" role="status"></div>
                 </form>
             </details>
             <?php endif; ?>
