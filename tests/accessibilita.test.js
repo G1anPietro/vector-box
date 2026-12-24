@@ -7,7 +7,7 @@ const path = require('node:path');
 const { startSite, Client, makeAdmin } = require('./helpers');
 
 const PUB = path.join(__dirname, '..', 'public');
-const ARCADE = ['tris', 'forza4', 'impiccato', 'memory', 'simon', 'snake', 'minato', 'sudoku', 'dueamila', 'tetris', 'parola', 'vita', 'difesa', 'skillcheck', 'blackjack', 'vuln', 'phishing', 'dogana', 'catena', 'segnapunti', 'sorteggio'];
+const ARCADE = ['tris', 'forza4', 'dama', 'impiccato', 'memory', 'simon', 'snake', 'minato', 'sudoku', 'dueamila', 'tetris', 'parola', 'vita', 'difesa', 'skillcheck', 'blackjack', 'vuln', 'phishing', 'dogana', 'catena', 'segnapunti', 'sorteggio'];
 
 let site;
 test.before(async () => { site = await startSite(); });

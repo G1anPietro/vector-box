@@ -725,6 +725,15 @@ function migrateV93(PDO $db): void {
     $db->exec('CREATE INDEX IF NOT EXISTS idx_guestbook_user ON guestbook(user_id)');
 }
 
+function migrateV87(PDO $db): void {
+    // "Table for two" (tavolo, on the shared rooms: tic-tac-toe, Connect Four, Memory, draughts): the whole match state as JSON, like navale_games
+    $db->exec("CREATE TABLE IF NOT EXISTS tavolo_games (
+        room_id INTEGER PRIMARY KEY,
+        state TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+    )");
+}
+
 function migrateV84(PDO $db): void {
     // "Battaglia navale" (navale, on the shared rooms): the whole match state as JSON (both fleets included), like dadi_games
     $db->exec("CREATE TABLE IF NOT EXISTS navale_games (
@@ -1766,6 +1775,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 84) {
             migrateV84($db);
+        }
+        if ($current < 87) {
+            migrateV87($db);
         }
         if ($current < 93) {
             migrateV93($db);

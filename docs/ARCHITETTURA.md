@@ -188,6 +188,11 @@ Una voce in `ACHIEVEMENTS` (`api/profilo_lib.php`): testo IT/EN, icona di `ACHIE
 per un gioco delle stanze `x` ci sono già `played_x` e `won_x`. Solo numeri che il server conta o giudica: mai punteggi, serie o letture mandati dal browser.
 Per l'avviso a fine partita, una riga nel gioco: `import('/js/traguardi.js').then((m) => m.check()).catch(() => {});` (le stanze di `js/spia/app.js` ce l'hanno già).
 
+**Giochi in due con un telefono a testa** (`tavolo.html`, gioco `tavolo`): Tris, Forza 4, Memory e dama stanno in un solo modulo, `api/tavolo_lib.php`,
+e in una sola tabella; l'impostazione `kind` dice quale. Per aggiungerne uno: il nome in `TAVOLO_KINDS`, la mossa in `tavoloMove()`, che cosa vedono i
+telefoni in `tavoloView()`, il disegno in `js/tavolo/game.js` e i testi `tv_*`. Le regole della dama esistono due volte, `js/dama-regole.js` (pagina e
+computer) e `api/dama_lib.php` (server): si cambiano insieme, `tests/dama.test.js` le confronta su migliaia di posizioni.
+
 ### Aggiungere un gioco da soli (pagina statica)
 
 Modello: Tris. Copia i suoi file e cambia il nome (qui `nuovo`).
