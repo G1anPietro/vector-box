@@ -14,7 +14,7 @@ $db = getDbConnection();
 try {
     if ($method === 'GET') {
         if (($_GET['action'] ?? '') !== 'export') jsonResponse(['success' => false, 'error' => 'Invalid action.'], 400);
-        if (!checkRateLimit('account_export', 5, 3600, 'user:' . $userId)) jsonResponse(['success' => false, 'error' => 'Too many exports: try again later.'], 429);
+        if (!checkRateLimit('account_export', 5, 3600, 'user:' . $userId)) jsonResponse(['success' => false, 'error' => tt('Too many exports: try again later.', 'Troppi download: riprova più tardi.')], 429);
         $data = accountExport($db, $userId);
         header('Content-Type: application/json; charset=utf-8');
         header('Content-Disposition: attachment; filename="vector-box-' . preg_replace('/[^A-Za-z0-9_-]/', '', (string)$_SESSION['username']) . '-' . date('Y-m-d') . '.json"');
@@ -26,13 +26,13 @@ try {
     requireCsrf();
     $in = readJsonBody();
     if (($in['action'] ?? '') !== 'delete') jsonResponse(['success' => false, 'error' => 'Invalid action.'], 400);
-    if (!checkRateLimit('account_delete', 5, 3600, 'user:' . $userId)) jsonResponse(['success' => false, 'error' => 'Too many attempts: try again later.'], 429);
+    if (!checkRateLimit('account_delete', 5, 3600, 'user:' . $userId)) jsonResponse(['success' => false, 'error' => tt('Too many attempts: try again later.', 'Troppi tentativi: riprova più tardi.')], 429);
 
     $st = $db->prepare('SELECT password_hash FROM accounts WHERE id = :i');
     $st->execute([':i' => $userId]);
     $hash = (string)$st->fetchColumn();
     if ($hash === '' || !password_verify(trim((string)($in['password'] ?? '')), $hash)) {
-        jsonResponse(['success' => false, 'error' => 'Wrong password.'], 403);
+        jsonResponse(['success' => false, 'error' => tt('Wrong password.', 'Password sbagliata.')], 403);
     }
     $blocker = accountEraseBlocker($db, $userId);
     if ($blocker !== null) jsonResponse(['success' => false, 'error' => $blocker], 409);

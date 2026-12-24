@@ -3,11 +3,11 @@
     const it = document.documentElement.lang === 'it';
     const T = it ? {
         off: 'Spento. Con la verifica in due passaggi, la password da sola non basta per entrare.', on: (n) => 'Attivo. Codici di emergenza rimasti: ' + n + '.',
-        start: 'Attiva', key: 'Chiave da inserire nell’app (Aegis, Google Authenticator…):', open: 'Apri nell’app', copyKey: 'Copia la chiave', copyLink: 'Copia il link', copied: 'Copiato', qr: 'Oppure inquadra il QR con l’app (da un altro dispositivo):', code: 'Codice a 6 cifre', confirm: 'Conferma',
+        start: 'Attiva', key: 'Chiave da inserire nell’app (Aegis, Google Authenticator…):', open: 'Apri nell’app', copyKey: 'Copia la chiave', copyCodes: 'Copia i codici', copyLink: 'Copia il link', copied: 'Copiato', qr: 'Oppure inquadra il QR con l’app (da un altro dispositivo):', code: 'Codice a 6 cifre', confirm: 'Conferma',
         saveCodes: 'Codici di emergenza: salvali ADESSO in un posto sicuro, ognuno vale una volta sola e non si rivedono.', pw: 'Password', newCodes: 'Nuovi codici di emergenza', off2: 'Disattiva', err: 'Non è andata: controlla i dati.', wait: 'Riprova tra qualche minuto.' }
       : {
         off: 'Off. With two-step login, the password alone is not enough to get in.', on: (n) => 'On. Backup codes left: ' + n + '.',
-        start: 'Turn on', key: 'Key to enter in the app (Aegis, Google Authenticator…):', open: 'Open in app', copyKey: 'Copy the key', copyLink: 'Copy the link', copied: 'Copied', qr: 'Or scan the QR with the app (from another device):', code: '6-digit code', confirm: 'Confirm',
+        start: 'Turn on', key: 'Key to enter in the app (Aegis, Google Authenticator…):', open: 'Open in app', copyKey: 'Copy the key', copyCodes: 'Copy the codes', copyLink: 'Copy the link', copied: 'Copied', qr: 'Or scan the QR with the app (from another device):', code: '6-digit code', confirm: 'Confirm',
         saveCodes: 'Backup codes: save them NOW somewhere safe, each works once and they are never shown again.', pw: 'Password', newCodes: 'New backup codes', off2: 'Turn off', err: 'That did not work: check the details.', wait: 'Try again in a few minutes.' };
     const $ = (id) => document.getElementById(id);
     const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'text') n.textContent = v; else n.setAttribute(k, v); } n.append(...kids); return n; };
@@ -42,7 +42,7 @@
     const say = (msg) => { $('totp-state').textContent = msg; };
     function showCodes(codes) {
         const pre = el('pre', { class: 'codes', text: codes.join('\n') });
-        $('totp-body').replaceChildren(el('p', { class: 'hint', text: T.saveCodes }), pre, btn(T.copyKey.replace(/chiave|key/, it ? 'i codici' : 'the codes'), (e) => copy(codes.join('\n'), e.target)), btn('OK', render, 'btn'));
+        $('totp-body').replaceChildren(el('p', { class: 'hint', text: T.saveCodes }), pre, btn(T.copyCodes, (e) => copy(codes.join('\n'), e.target)), btn('OK', render, 'btn'));
     }
     async function render() {
         const s = await api();

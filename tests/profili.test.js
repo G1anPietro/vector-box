@@ -250,6 +250,14 @@ test('your year: the numbers of the year, an honest "from" where the site does n
     assert.ok(!(await bea.get('/pages/anno.php?lang=en&u=pr_carl')).text.includes('40 '), 'no way to ask for somebody else');
 });
 
+test('too many profiles in a minute: the page says so, not "private page"', async () => {
+    let r;
+    for (let i = 0; i <= 60; i++) r = await page(carl);
+    site.db('DELETE FROM rate_limits');
+    assert.equal(r.status, 429);
+    assert.match(r.text, /<h1>Too many requests<\/h1>/);
+});
+
 test('the new queries use an index', () => {
     site.db('DELETE FROM sqlite_stat1');   // the statistics of a few rows (PRAGMA optimize) would prefer a scan
     const plan = (sql) => site.db('EXPLAIN QUERY PLAN ' + sql).map((r) => r.detail).join(' | ');

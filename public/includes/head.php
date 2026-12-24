@@ -29,7 +29,7 @@ function denyPage(string $it, string $en, int $code = 403): never {
     header('X-Robots-Tag: noindex');
     $lang = pageLang();
     $isIt = $lang === 'it';
-    $title = $code === 404 ? ($isIt ? 'Pagina non trovata' : 'Page not found') : ($isIt ? 'Pagina privata' : 'Private page');
+    $title = match ($code) { 404 => $isIt ? 'Pagina non trovata' : 'Page not found', 429 => $isIt ? 'Troppe richieste' : 'Too many requests', default => $isIt ? 'Pagina privata' : 'Private page' };
     $guest = $code !== 404 && empty($_SESSION['user_id']);
     $self = basename((string)parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH));
     require_once __DIR__ . '/scrivania.php';
