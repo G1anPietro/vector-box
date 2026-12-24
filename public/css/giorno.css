@@ -1,0 +1,16 @@
+/* The puzzles of the day (js/giorno.js): the line with the time, the tool row and the list of today's puzzles */
+.gi-info { display: flex; gap: 24px; justify-content: center; margin-bottom: 10px; color: var(--muted); }
+.gi-info strong { font: 700 1.15rem var(--digits); color: var(--ink); }
+.gi-tools { width: min(100%, 480px); display: flex; gap: 6px; margin-top: 12px; }
+.gi-tools button { flex: 1 1 0; min-height: 44px; padding: 8px 4px; }
+.gi-tools button:disabled { opacity: 0.5; }
+.gi-tools button[hidden] { display: none; }
+#gi-nav { width: 100%; max-width: 560px; margin-top: 22px; }
+#gi-nav h2 { margin: 0 0 8px; font: 700 1.15rem var(--serif); }
+#gi-nav ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 6px; }
+#gi-nav a { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 10px; color: var(--ink); text-decoration: none; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+#gi-nav a:hover { border-color: var(--muted); }
+#gi-nav a[aria-current] { border-color: var(--accent); }
+#gi-nav img { flex: none; border-radius: 6px; }
+#gi-nav b, #gi-nav small { display: block; line-height: 1.2; }
+#gi-nav small { color: var(--muted); font-size: 0.88rem; }
