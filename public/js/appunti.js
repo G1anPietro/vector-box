@@ -1254,7 +1254,7 @@
 
     /* ---------- notifications: bell and push ---------- */
 
-    /** ?class=ID&tab=study (links from notifications) */
+    /** ?class=ID&tab=study[&doc=ID] (links from notifications and from the sources) */
     async function applyParams(params) {
         const cid = Number(params.get('class'));
         const tab = params.get('tab') || startTab;
@@ -1263,6 +1263,8 @@
             await openClass(cid);
         }
         if (TABS.includes(tab) && current && tab !== currentTab) showTab(tab);
+        const doc = Number(params.get('doc'));      // a source of "Ask the notes" or of a practice test
+        if (doc && current) { await showDoc(doc); return; }
         // a reload (or coming back from another page) reopens the document you were reading
         const lastDoc = Number(stored(DOC_KEY));
         if (!params.get('tab') && tab === 'study' && lastDoc && current) {

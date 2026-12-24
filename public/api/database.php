@@ -794,6 +794,28 @@ function migrateV93(PDO $db): void {
     $db->exec('CREATE INDEX IF NOT EXISTS idx_guestbook_user ON guestbook(user_id)');
 }
 
+function migrateV92(PDO $db): void {
+    // practice tests of the class notes: one row per test, only its owner reads it. items holds the right answers: never sent before the delivery
+    $db->exec("CREATE TABLE IF NOT EXISTS exam_sims (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        class_id INTEGER NOT NULL,
+        subject_id INTEGER NOT NULL,
+        minutes INTEGER NOT NULL,
+        items TEXT NOT NULL,
+        answers TEXT NOT NULL DEFAULT '{}',
+        result TEXT NOT NULL DEFAULT '{}',
+        grade REAL,
+        state TEXT NOT NULL DEFAULT 'open',              -- open, to_grade, grading, failed, done
+        started_at INTEGER NOT NULL,
+        ends_at INTEGER NOT NULL,
+        submitted_at INTEGER,
+        grading_at INTEGER
+    )");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_exam_sims ON exam_sims(user_id, class_id)');
+    $db->exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_exam_sims_open ON exam_sims(user_id, class_id) WHERE state = 'open'");   // one running test per person and class
+}
+
 function migrateV87(PDO $db): void {
     // "Table for two" (tavolo, on the shared rooms: tic-tac-toe, Connect Four, Memory, draughts): the whole match state as JSON, like navale_games
     $db->exec("CREATE TABLE IF NOT EXISTS tavolo_games (
@@ -1905,6 +1927,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 91) {
             migrateV91($db);
+        }
+        if ($current < 92) {
+            migrateV92($db);
         }
         if ($current < 93) {
             migrateV93($db);

@@ -448,6 +448,28 @@ function notesFormatEvent(array $e, int $me, bool $canManage): array {
 }
 
 
+/**
+ * Full-text search in the material of ONE class (the index has no quizzes and no unfinished documents). $match: FTS5 expression;
+ * $text: the SQL that gives the 'snip' column (a snippet, or the whole body). Best rows first. The caller has already checked the class.
+ */
+function notesSearchRows(PDO $db, int $classId, string $match, int $subjectId, string $text, int $limit): array {
+    // the index holds only the text; subject, day and the rest come from the real rows (the row number of the index says which: migrateV81)
+    $st = $db->prepare("SELECT notes_fts.kind, notes_fts.rowid / 3 AS id, notes_fts.title, $text AS snip,
+                           COALESCE(i.subject_id, d.subject_id) AS subject_id, COALESCE(i.lesson_date, d.lesson_date) AS lesson_date,
+                           f.original_name, f.mime, f.size, f.text_status, i.id AS item_id, i.kind AS item_kind, i.title AS item_title, i.body AS item_body,
+                           CASE WHEN LENGTH(cm.display_name) > 0 THEN cm.display_name ELSE a.username END AS author, d.kind AS doc_kind, d.author_id AS doc_author
+                    FROM notes_fts
+                    LEFT JOIN class_item_files f ON notes_fts.kind = 'file' AND f.id = notes_fts.rowid / 3
+                    LEFT JOIN class_items i ON i.id = CASE notes_fts.kind WHEN 'item' THEN notes_fts.rowid / 3 WHEN 'file' THEN f.item_id END
+                    LEFT JOIN class_docs d ON notes_fts.kind = 'doc' AND d.id = notes_fts.rowid / 3
+                    LEFT JOIN accounts a ON a.id = i.author_id
+                    LEFT JOIN class_members cm ON cm.class_id = i.class_id AND cm.user_id = i.author_id
+                    WHERE CAST(notes_fts.class_id AS INTEGER) = :c AND notes_fts MATCH :m AND COALESCE(i.id, d.id) IS NOT NULL"
+                 . ($subjectId ? ' AND COALESCE(i.subject_id, d.subject_id) = CAST(:s AS INTEGER)' : '') . " ORDER BY rank LIMIT $limit");
+    $st->execute([':c' => $classId, ':m' => $match] + ($subjectId ? [':s' => $subjectId] : []));
+    return $st->fetchAll();
+}
+
 /* ---------- question pools: custom quizzes and the questions asked in class ---------- */
 
 /** The multiple-choice questions of the class quizzes: [{doc_id, q, question, options, answer, explanation, prof, topic, subject_id}]. */
@@ -477,10 +499,10 @@ function notesWords(string $s): array {
 
 /**
  * The open questions asked in class (documents "domande"), the same question asked on different days counted together:
- * [{domanda, risposta, origine, count, dates[], subject_id}] with the most asked first (the teacher's before the AI's).
+ * [{domanda, risposta, origine, count, dates[], subject_id, doc_id, topic_id}] (the document the answer comes from) with the most asked first (the teacher's before the AI's).
  */
 function notesAskedQuestions(PDO $db, int $classId, int $subjectId = 0): array {
-    $st = $db->prepare("SELECT subject_id, lesson_date, content FROM class_docs WHERE class_id = :c AND kind = 'domande' AND status = 'ok'" . ($subjectId ? ' AND subject_id = :s' : '') . ' ORDER BY lesson_date');
+    $st = $db->prepare("SELECT id, topic_id, subject_id, lesson_date, content FROM class_docs WHERE class_id = :c AND kind = 'domande' AND status = 'ok'" . ($subjectId ? ' AND subject_id = :s' : '') . ' ORDER BY lesson_date');
     $st->execute($subjectId ? [':c' => $classId, ':s' => $subjectId] : [':c' => $classId]);
     $groups = [];
     foreach ($st->fetchAll() as $d) {
@@ -498,12 +520,13 @@ function notesAskedQuestions(PDO $db, int $classId, int $subjectId = 0): array {
             $prof = ($q['origine'] ?? '') === 'prof';
             if ($hit === null) {
                 $groups[] = ['domanda' => (string)$q['domanda'], 'risposta' => (string)($q['risposta'] ?? ''), 'origine' => $prof ? 'prof' : 'ai', 'words' => $w,
-                             'count' => $prof ? 1 : 0, 'dates' => $d['lesson_date'] ? [$d['lesson_date']] : [], 'subject_id' => (int)$d['subject_id']];
+                             'count' => $prof ? 1 : 0, 'dates' => $d['lesson_date'] ? [$d['lesson_date']] : [], 'subject_id' => (int)$d['subject_id'],
+                             'doc_id' => (int)$d['id'], 'topic_id' => (int)$d['topic_id']];
             } else {
                 $g = &$groups[$hit];
                 if ($prof) { $g['count']++; $g['origine'] = 'prof'; }
                 if ($d['lesson_date'] && !in_array($d['lesson_date'], $g['dates'], true)) $g['dates'][] = $d['lesson_date'];
-                if ($g['risposta'] === '' && !empty($q['risposta'])) $g['risposta'] = (string)$q['risposta'];
+                if ($g['risposta'] === '' && !empty($q['risposta'])) [$g['risposta'], $g['doc_id'], $g['topic_id']] = [(string)$q['risposta'], (int)$d['id'], (int)$d['topic_id']];
                 unset($g);
             }
         }

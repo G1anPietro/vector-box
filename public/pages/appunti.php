@@ -148,6 +148,16 @@ $v .= '-' . filemtime(__DIR__ . '/../js/i18n.js') . '-' . filemtime(__DIR__ . '/
             <div id="study-list">
                 <div class="card ai-bar" id="ai-bar"></div>
                 <div class="card review-box" id="review-box" hidden></div>
+                <div class="card cta-card">
+                    <div>
+                        <b><?= tr(['en' => 'Study with the class material', 'it' => 'Studia con il materiale della classe']) ?></b>
+                        <span class="muted small"><?= tr(['en' => 'Ask a question and see where the answer is, or try a timed test.', 'it' => 'Fai una domanda e vedi dove sta la risposta, oppure prova una verifica a tempo.']) ?></span>
+                    </div>
+                    <div class="row-actions">
+                        <a class="ghost-link" href="appunti-chiedi.php"><?= tr(['en' => 'Ask the notes', 'it' => 'Chiedi agli appunti']) ?></a>
+                        <a class="ghost-link" href="appunti-simulazione.php"><?= tr(['en' => 'Practice test', 'it' => 'Verifica simulata']) ?></a>
+                    </div>
+                </div>
                 <details class="card fold" id="custom-quiz">
                     <summary><?= tr(['en' => 'Custom quiz', 'it' => 'Quiz su misura']) ?></summary>
                     <form id="cq-form" class="stack">

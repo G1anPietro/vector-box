@@ -407,6 +407,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V83 | `dadi_games` (Dadi bugiardi: stato della partita in JSON, come gli altri giochi da festa) |
 | V84 | `navale_games` (Battaglia navale: stato della partita in JSON) |
 | V87 | `tavolo_games` (Tavolo per due: stato della partita in JSON) |
+| V92 | `exam_sims` (verifiche simulate: domande con le risposte giuste, risposte date, correzione, voto; le vede solo chi le ha fatte) |
 | V21 | `custom_quizzes` (quiz su misura) |
 | V22 | `class_log` (registro delle modifiche di una classe) |
 | V23 | `review_cards.fails` |
@@ -709,6 +710,9 @@ Si parte da `.env.example`, che spiega ogni voce.
 | `EBOOK_CONVERT` | percorso di `ebook-convert` (Calibre) per convertire MOBI, AZW3, FB2 e LIT in EPUB |
 | `GEMINI_SMART2_RPM`, `GEMINI_SMART2_RPD`, `GEMINI_SMART3_RPM`, `GEMINI_SMART3_RPD` | limiti dei modelli di riserva |
 | `AI_CLASSIFY` | `false` = l'AI non controlla i caricamenti (non è in `.env.example`; predefinito acceso) |
+| `AI_STUDY` | `false` = spegne «Chiedi agli appunti» e «Verifica simulata» (predefinito acceso; lo storico resta leggibile e cancellabile) |
+| `AI_ASK_PER_DAY`, `AI_ASK_SITE_PER_DAY`, `AI_EXAM_PER_DAY`, `AI_EXAM_SITE_PER_DAY` | limiti ogni 24 ore: domande agli appunti per persona (15) e per sito (100), verifiche con domande aperte per persona (3), correzioni per sito (30) |
+| `RETENTION_EXAMS_DAYS` | giorni di conservazione delle verifiche simulate (365) |
 | `BOT_BLOCK_AI` | `true` = rifiuta anche i crawler di AI (non è in `.env.example`; predefinito spento) |
 | `NODE_ENV`, `COOKIE_SECURE`, `NODE_SESSION_DB` | Node: modalità, cookie solo in HTTPS, file delle sessioni del pannello (predefinito `data/node_sessions.sqlite`) |
 

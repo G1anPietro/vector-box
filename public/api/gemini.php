@@ -107,7 +107,7 @@ function geminiRetryWaits(): array {
  * One generateContent call. $parts: list of ['text' => ...] or ['mime' => ..., 'data' => raw bytes].
  * Returns the text of the answer. Throws GeminiError (->quota when the daily/minute quota is used up, ->busy when
  * Google stays overloaded after the retries). $opts: json, max_tokens, deadline (microtime: give up before it,
- * for requests a browser is waiting on).
+ * for requests a browser is waiting on), no_retry (one call only, whatever GEMINI_RETRY_WAITS says).
  */
 function geminiGenerate(PDO $db, string $tier, string $system, array $parts, array $opts = []): string {
     static $lastCall = [];
@@ -143,7 +143,7 @@ function geminiGenerate(PDO $db, string $tier, string $system, array $parts, arr
     $base = rtrim((string)envValue('GEMINI_BASE_URL', GEMINI_DEFAULT_BASE), '/');
     $payload = json_encode($body);
     $deadline = $opts['deadline'] ?? null;
-    $waits = geminiRetryWaits();
+    $waits = empty($opts['no_retry']) ? geminiRetryWaits() : [];
     for ($attempt = 0; ; $attempt++) {
         $timeout = 300;
         if ($deadline !== null) {

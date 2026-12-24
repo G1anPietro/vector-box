@@ -196,6 +196,10 @@ $login = 'login.php?next=appunti.php';
                     (tutte, quelle del prof, quelle che sbagli). Le domande sbagliate tornano nel ripasso di ogni giorno. In
                     <em>Domande fatte in classe</em> vedi quante volte il prof ha chiesto la stessa domanda, le studi a carte, le
                     esporti per Anki o le dai a un'altra AI che ti interroga.</li>
+                <li><strong>Chiedi agli appunti</strong> (Studio): fai una domanda e l'AI risponde solo con il materiale della classe, con le
+                    fonti numerate da aprire. Se la risposta non c'è, lo dice. C'è un limite di domande al giorno.</li>
+                <li><strong>Verifica simulata</strong> (Studio): scegli materia, argomenti, domande e minuti. Il tempo lo conta il sito e continua
+                    anche se chiudi la pagina; le risposte si salvano mentre scrivi. Il voto è indicativo: può sbagliare e lo vedi solo tu.</li>
                 <li><strong>Classifica:</strong> 10 punti per ogni risposta giusta al primo tentativo in un quiz e 5 per ogni domanda giusta del
                     ripasso. I punti li conta il sito, non si possono inventare. Puoi uscire quando vuoi: i tuoi punti vengono cancellati.</li>
                 <li><strong>Trascina i file</strong> da qualsiasi parte delle pagine Appunti: compare "Mettili qui" e si aprono nella pagina Carica.
@@ -425,6 +429,10 @@ $login = 'login.php?next=appunti.php';
                     (all, the teacher's, the ones you get wrong). Wrong questions come back in the daily review. In
                     <em>Questions asked in class</em> you see how many times the teacher asked the same question, you study them with cards, you
                     export them for Anki or give them to another AI that questions you.</li>
+                <li><strong>Ask the notes</strong> (Study): ask a question and the AI answers only with the material of the class, with numbered
+                    sources to open. If the answer is not there, it says so. There is a daily limit of questions.</li>
+                <li><strong>Practice test</strong> (Study): choose the subject, topics, questions and minutes. The site keeps the time, which goes on
+                    even if you close the page; answers are saved while you write. The grade is indicative: it can be wrong and only you see it.</li>
                 <li><strong>Leaderboard:</strong> 10 points for each right answer on the first try in a quiz and 5 for each right question in the
                     review. The site counts the points, they cannot be made up. You can leave whenever you want: your points are deleted.</li>
                 <li><strong>Drag files</strong> from anywhere on the Notes pages: "Drop them here" appears and they open in the Upload page.

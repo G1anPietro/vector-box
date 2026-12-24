@@ -6,7 +6,6 @@
     const { el, getJson, md } = C;
     const $ = (s) => document.querySelector(s);
 
-    let classes = [];
     let classId = null;
     let tree = [];          // subjects with days
     let docs = [];          // AI documents of the class (no text)
@@ -599,20 +598,13 @@
 
     (async () => {
         try {
-            const mine = await getJson('../api/classi.php?action=mine');
-            classes = mine.classes;
-            if (mine.demo && (mine.guest || C.stored('vb_appunti_demo') === '1' || Number(new URLSearchParams(location.search).get('class')) === mine.demo.id)) classes = [...classes, mine.demo];   // the example class, read-only
-            if (!classes.length) { location.href = 'appunti.php'; return; }
-            const want = Number(new URLSearchParams(location.search).get('class') || C.stored(C.CLASS_KEY));
-            const pick = classes.find((c) => c.id === want) || classes[0];
-            const select = $('#class-select');
-            select.replaceChildren(...classes.map((c) => el('option', { value: c.id, text: c.demo ? VBLang.t('example_class', { name: c.name }) : `${c.name} · ${c.school}`, selected: c.id === pick.id })));
-            select.hidden = classes.length < 2;
-            select.addEventListener('change', () => openClass(Number(select.value)));
-            await openClass(pick.id);
+            await C.pickClass($('#class-select'), openClass);
             // a link from the calendar: straight into a subject
             const wantSubject = Number(new URLSearchParams(location.search).get('subject'));
-            if (wantSubject && tree.some((x) => x.id === wantSubject)) { sel.subject = wantSubject; sel.folder = null; sel.entry = null; renderAll(); setLevel(1); }
+            const wantOpen = /^([ft])(\d+)$/.exec(new URLSearchParams(location.search).get('open') || '');   // a source of "Ask the notes"
+            if (wantOpen && tree.some((x) => x.id === wantSubject)) {
+                await goToResult({ subject_id: wantSubject, lesson_date: new URLSearchParams(location.search).get('day'), [wantOpen[1] === 'f' ? 'file' : 'item']: { id: Number(wantOpen[2]) } });
+            } else if (wantSubject && tree.some((x) => x.id === wantSubject)) { sel.subject = wantSubject; sel.folder = null; sel.entry = null; renderAll(); setLevel(1); }
             else await restoreState();
             const wantQ = new URLSearchParams(location.search).get('q');
             if (wantQ) { $('#search-input').value = wantQ; runSearch(wantQ); }
