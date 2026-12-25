@@ -31,7 +31,7 @@
     };
     const left = (t) => {
         const h = Math.max(0, Math.round((t - Date.now() / 1000) / 3600));
-        return h < 48 ? T(`${h} hours left`, h === 1 ? 'resta 1 ora' : `restano ${h} ore`) : T(`${Math.round(h / 24)} days left`, `restano ${Math.round(h / 24)} giorni`);
+        return h < 48 ? T(h === 1 ? '1 hour left' : `${h} hours left`, h === 1 ? 'resta 1 ora' : `restano ${h} ore`) : T(`${Math.round(h / 24)} days left`, `restano ${Math.round(h / 24)} giorni`);
     };
     const link = (c) => location.origin + location.pathname + '?sfida=' + c;
     async function share(m) {

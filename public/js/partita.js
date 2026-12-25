@@ -16,6 +16,13 @@
         el.append(...kids.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false));
         return el;
     }
+    const FAILED = T('That did not work: try again.', 'Non ha funzionato: riprova.');
+    const ERRORS = {   // the codes of api/partite.php; after a move that came too late the board is asked again and says it all
+        bad_move: t('err_bad_move'), not_your_turn: T('It is not your turn any more.', 'Non tocca più a te.'), gone: T('This match is already over.', 'Questa partita è già finita.'),
+        refused: T('You cannot challenge this person.', 'Non puoi sfidare questa persona.'), too_many: T('You have too many matches open: finish one first.', 'Hai troppe partite aperte: prima finiscine una.'),
+        slow_down: T('Too fast: try again in a while.', 'Troppo veloce: riprova tra un po’.'), restricted: T('Your account cannot do this now.', 'Il tuo account ora non può farlo.'),
+        already: T('You already sent this challenge: it waits for an answer.', 'Hai già mandato questa sfida: aspetta la risposta.'),
+    };
     const say = (text) => { msg.textContent = text; };
     const offline = () => { core.netOk = false; draw(); };
 
@@ -23,7 +30,7 @@
         let r;
         try { r = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, id, move: body.move }) })).json(); } catch (e) { offline(); return; }
         core.netOk = true;
-        if (r.success) { say(''); take(r.match); } else { say(r.code === 'bad_move' ? t('err_bad_move') : r.error); poll(true); }
+        if (r.success) { say(''); take(r.match); } else { say(ERRORS[r.code] || FAILED); poll(true); }
     }
 
     const ask = document.getElementById('ask');
@@ -64,7 +71,7 @@
         let r;
         try { r = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'new', kind: match.kind, to: match.opponent }) })).json(); } catch (e) { r = {}; }
         if (r.success && r.match.status === 'play') location.href = 'partita.php?id=' + r.match.id;
-        else say(r.success ? T('Challenge sent: we tell you when they accept.', 'Sfida mandata: ti avvisiamo quando accetta.') : r.code === 'already' ? T('You already sent this challenge: it waits for an answer.', 'Hai già mandato questa sfida: aspetta la risposta.') : (r.error || t('connection_lost')));
+        else say(r.success ? T('Challenge sent: we tell you when they accept.', 'Sfida mandata: ti avvisiamo quando accetta.') : (ERRORS[r.code] || FAILED));
     }
     let asking = false;
     async function poll(whole) {
