@@ -137,7 +137,7 @@ se una cambia, avvisa e si ferma. Chi tocca questo codice non deve mai far torna
 materiale, i documenti, i quiz e le verifiche di `api/appunti.php` (+ `appunti_lib.php`); argomenti, compiti e
 turni di `api/calendario.php`; annunci di `api/bacheca.php`; punti di `api/classifica.php`; campanella e Web Push di
 `api/notifiche.php`. I file caricati passano dalla coda a pezzi (`js/appunti-upload.js` → azioni `upload_*`) e finiscono
-in `data/appunti/<classe>/`; ogni lavoro della coda porta l'account che l'ha creato (`owner`) e il server lo rifiuta (`other_account`) se è entrato qualcun altro. I documenti dell'AI **non si scrivono mai in una richiesta web**: `bin/appunti-ai.php` (ogni 5 minuti) chiama le
+in `data/appunti/<classe>/`; ogni lavoro della coda porta l'account che l'ha creato (`owner`) e il server lo rifiuta (`other_account`) se è entrato qualcun altro. I file in coda di chi non torna su quel dispositivo per 30 giorni li cancella la visita di un altro account. I documenti dell'AI **non si scrivono mai in una richiesta web**: `bin/appunti-ai.php` (ogni 5 minuti) chiama le
 funzioni di `api/appunti_ai.php` e `api/notifiche_lib.php`. L'indice di ricerca (`notes_fts`) è tenuto da trigger:
 basta scrivere il materiale con INSERT/UPDATE/DELETE normali. Le risposte dei quiz le giudica il server
 (`quiz_answer`, `review_answer`): la risposta giusta non va mai mandata alla pagina prima.

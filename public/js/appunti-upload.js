@@ -52,6 +52,9 @@
     async function loadJobs() {
         const all = (ME ? await tx(['jobs'], 'readonly', (t) => req(t.objectStore('jobs').getAll())) : []).sort((a, b) => a.created - b.created);
         unknown = all.filter((j) => !j.owner && !(j.not || []).includes(ME));
+        // files of somebody who has not come back to this device for a month are deleted (never mine, never the ones still to ask about)
+        const old = all.filter((j) => j.owner !== ME && !unknown.includes(j) && j.created < Date.now() - 30 * 86400000);
+        for (const j of old) await removeJob(j).catch(() => {});
         return all.filter((j) => j.owner === ME);
     }
     const blobKey = (job, i) => `${job.id}:${i}`;

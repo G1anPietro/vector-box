@@ -81,7 +81,7 @@ test('a queue saved before the jobs had an owner is not sent by itself: "not min
         const r = indexedDB.open('vb-appunti-up', 1);
         r.onsuccess = () => {
             const t = r.result.transaction(['jobs', 'blobs'], 'readwrite');
-            t.objectStore('jobs').put({ id: '1700000000000-vecchio', class_id, label: '', status: 'queued', created: 1700000000000, fields: { subject_id, kind: 'appunti', lesson_date, period: '', title: '', body: '' },
+            t.objectStore('jobs').put({ id: '1700000000000-vecchio', class_id, label: '', status: 'queued', created: Date.now() - 86400000, fields: { subject_id, kind: 'appunti', lesson_date, period: '', title: '', body: '' },
                 files: [{ name: 'vecchio.txt', size: 7, hash: '', upload_id: null, received: 0 }] });
             t.objectStore('blobs').put(new Blob(['vecchio']), '1700000000000-vecchio:0');
             t.oncomplete = resolve;
@@ -99,6 +99,35 @@ test('a queue saved before the jobs had an owner is not sent by itself: "not min
     await p.click('.up-widget button:has-text("È mio")');
     await until('sent', () => authorOf('vecchio.txt').length);
     assert.deepEqual(authorOf('vecchio.txt'), ['pg_ada']);
+    await p.context().close();
+});
+
+test('a shared computer: the files of somebody who does not come back are deleted after a month; mine, the recent ones and the ones still to ask about stay', opts, async () => {
+    const p = await browse(bea, 'appunti.php');
+    const me = Number(await p.getAttribute('.app-top', 'data-user'));
+    const left = () => p.evaluate(() => new Promise((resolve) => {
+        const r = indexedDB.open('vb-appunti-up', 1);
+        r.onsuccess = () => {
+            const t = r.result.transaction(['jobs', 'blobs']), jobs = t.objectStore('jobs').getAllKeys(), blobs = t.objectStore('blobs').getAllKeys();
+            t.oncomplete = () => { r.result.close(); resolve([jobs.result, blobs.result]); };
+        };
+    }));
+    await p.evaluate(([me, class_id, subject_id]) => new Promise((resolve) => {
+        const r = indexedDB.open('vb-appunti-up', 1);
+        r.onsuccess = () => {
+            const t = r.result.transaction(['jobs', 'blobs'], 'readwrite');
+            const add = (id, days, more) => {
+                t.objectStore('jobs').put({ id, class_id, label: '', status: 'failed', error: 'x', created: Date.now() - days * 86400000, fields: { subject_id }, files: [{ name: id, size: 1, hash: '', upload_id: null, received: 0 }], ...more });
+                t.objectStore('blobs').put(new Blob(['x']), id + ':0');
+            };
+            add('a-mine-old', 40, { owner: me }); add('b-other-old', 31, { owner: me + 1000 }); add('c-other-new', 29, { owner: me + 1000 });
+            add('d-refused-old', 31, { not: [me] }); add('e-to-ask-old', 31, {});
+            t.oncomplete = () => { r.result.close(); resolve(); };
+        };
+    }), [me, A, sub.Storia]);
+    await go(p, 'appunti.php');
+    await until('deleted', async () => (await left())[0].length === 3);
+    assert.deepEqual(await left(), [['a-mine-old', 'c-other-new', 'e-to-ask-old'], ['a-mine-old:0', 'c-other-new:0', 'e-to-ask-old:0']]);
     await p.context().close();
 });
 
