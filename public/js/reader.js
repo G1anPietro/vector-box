@@ -23,6 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const catalogContainer = document.getElementById('book-catalog');
 
     let currentBookId = null;
+    let opening = 0;   // changes every time a book is opened or closed: what arrives late for an older one is dropped
     let currentFormat = null;
     let epubBook = null;
     let epubRendition = null;
@@ -334,9 +335,12 @@ document.addEventListener('DOMContentLoaded', () => {
         saveUserTheme(btn.dataset.theme);
     }));
 
-    document.addEventListener('keydown', (e) => {
+    // also for the keys pressed inside the EPUB's own frame, which do not reach this document
+    function onReaderKey(e) {
         if (!viewerModal.classList.contains('active')) return;
-        if (e.target && e.target.tagName === 'INPUT') return;
+        const tag = (e.target && e.target.tagName || '').toUpperCase();
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+        if (e.key === ' ' && ['BUTTON', 'A', 'SUMMARY'].includes(tag)) return;   // the space bar presses the button that has the focus
         if (e.key === 'ArrowLeft' || e.key === 'PageUp') turnPage(-1);
         if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); turnPage(1); }
         if (e.key === '+' || e.key === '=') zoom(1);
@@ -346,7 +350,8 @@ document.addEventListener('DOMContentLoaded', () => {
             else if (viewerModal.classList.contains('bars-hidden')) toggleBars(false);
             else closeViewer();
         }
-    });
+    }
+    document.addEventListener('keydown', onReaderKey);
 
     async function loadCatalog(query = '') {
         if (!catalogContainer) return;
@@ -616,6 +621,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function openBook(book) {
         currentBookId = book.id;
+        const turn = ++opening;
         currentFormat = book.format.toLowerCase();
         viewerTitle.textContent = book.title;
 
@@ -641,12 +647,13 @@ document.addEventListener('DOMContentLoaded', () => {
         loadBookmarks();
 
         const savedProgress = await getSavedProgress(book.id);
+        if (turn !== opening) return;
         const fileUrl = `../api/books.php?action=stream&id=${book.id}`;
 
         if (currentFormat === 'epub') {
-            initEpubReader(book.id, fileUrl, savedProgress?.cfi_or_page, Math.round(savedProgress?.percentage || 0));
+            initEpubReader(turn, book.id, fileUrl, savedProgress?.cfi_or_page, Math.round(savedProgress?.percentage || 0));
         } else if (currentFormat === 'pdf') {
-            initPdfReader(fileUrl, savedProgress?.cfi_or_page);
+            initPdfReader(turn, fileUrl, savedProgress?.cfi_or_page);
         }
     }
 
@@ -667,6 +674,7 @@ document.addEventListener('DOMContentLoaded', () => {
         epubBook = null;
         pdfDoc = null;
         currentBookId = null;
+        opening++;
         if (topPageForm) topPageForm.hidden = true;
         document.dispatchEvent(new CustomEvent('reader:close'));
         // Refresh progress bars / continue shelf after reading (give the debounced save time to land)
@@ -684,10 +692,11 @@ document.addEventListener('DOMContentLoaded', () => {
         bookmarks = [];
         renderBookmarks();
         if (!currentBookId) return;
+        const turn = opening;
         try {
             const res = await fetch(`../api/bookmarks.php?book_id=${encodeURIComponent(currentBookId)}`);
             const data = await res.json();
-            if (data.success) {
+            if (data.success && turn === opening) {
                 bookmarks = data.bookmarks;
                 renderBookmarks();
             }
@@ -858,12 +867,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    async function initEpubReader(bookId, url, savedCfi, savedPct) {
+    function bookFailed(turn, err) {
+        if (turn !== opening) return;
+        console.error(err);
+        toast('Non riesco ad aprire il libro: controlla la connessione e riprova.', 7000);
+    }
+
+    async function initEpubReader(turn, bookId, url, savedCfi, savedPct) {
         epubStage.style.display = 'block';
-        if (typeof ePub === 'undefined') return;
 
         try {
+            if (typeof ePub === 'undefined') throw new Error('epub.js is not loaded');
             const buffer = await getCachedBookBuffer(bookId, url);
+            if (turn !== opening) return;
             if (!buffer) throw new Error("Could not download book file.");
 
             epubBook = ePub(buffer);
@@ -906,10 +922,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (contents && contents.document) {
                     applyEpubThemeToDoc(contents.document, currentTheme);
                     addSwipe(contents.document);
+                    contents.document.addEventListener('keydown', onReaderKey);
                 }
             });
 
             await epubRendition.display(savedCfi || undefined);
+            if (turn !== opening) return;
             document.dispatchEvent(new CustomEvent('reader:ready'));
 
             const book = epubBook;
@@ -926,17 +944,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 const currentLocation = epubRendition.currentLocation();
                 if (currentLocation && currentLocation.start) {
                     updateEpubPageNumber(currentLocation.start.cfi);
-                    currentPct = Math.round(epubBook.locations.percentageFromCfi(currentLocation.start.cfi) * 100);
+                    currentPct = currentLocation.atEnd ? 100 : Math.round(epubBook.locations.percentageFromCfi(currentLocation.start.cfi) * 100);
                     updateProgressLine(currentPct);
                     saveProgress(bookId, currentLocation.start.cfi, currentPct);
                 }
             });
 
             epubRendition.on('relocated', (location) => {
-                if (!location || !location.start) return;
+                if (!location || !location.start || turn !== opening) return;
                 const cfi = location.start.cfi;
-                // until the pages are counted (locations.generate) epub.js answers 0: keep the percentage that was saved
-                const percentage = epubBook.locations.total ? Math.round((location.start.percentage || 0) * 100) : savedPct;
+                // the last page is the end, wherever it begins (a short book never got to 99%); until the pages are counted
+                // (locations.generate) epub.js answers 0: keep the percentage that was saved
+                const percentage = location.atEnd ? 100 : epubBook.locations.total ? Math.round((location.start.percentage || 0) * 100) : savedPct;
 
                 if (epubRendition.getContents) {
                     const contents = epubRendition.getContents();
@@ -949,12 +968,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 currentLocation = cfi;
                 currentPct = percentage;
                 updateProgressLine(percentage);
-                saveProgress(currentBookId, cfi, percentage);
+                saveProgress(bookId, cfi, percentage);
                 document.dispatchEvent(new CustomEvent('reader:page'));
             });
 
         } catch (err) {
-            console.error(err);
+            bookFailed(turn, err);
         }
     }
 
@@ -970,13 +989,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    async function initPdfReader(url, savedPage) {
+    async function initPdfReader(turn, url, savedPage) {
         pdfStage.style.display = 'block';
-        if (typeof pdfjsLib === 'undefined') return;
 
         try {
+            if (typeof pdfjsLib === 'undefined') throw new Error('pdf.js is not loaded');
             pdfjsLib.GlobalWorkerOptions.workerSrc = await verifiedPdfWorker();
-            pdfDoc = await pdfjsLib.getDocument({ url, isEvalSupported: false }).promise;
+            const doc = await pdfjsLib.getDocument({ url, isEvalSupported: false }).promise;
+            if (turn !== opening) { doc.destroy(); return; }
+            pdfDoc = doc;
             pdfTotalPages = pdfDoc.numPages;
             pdfCurrentPage = parseInt(savedPage, 10) || 1;
 
@@ -987,7 +1008,7 @@ document.addEventListener('DOMContentLoaded', () => {
             renderPdfPage(pdfCurrentPage);
             document.dispatchEvent(new CustomEvent('reader:ready'));
         } catch (err) {
-            console.error(err);
+            bookFailed(turn, err);
         }
     }
 
@@ -995,7 +1016,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!pdfDoc) return;
         pdfCurrentPage = pageNum;
 
-        const page = await pdfDoc.getPage(pageNum);
+        const doc = pdfDoc, page = await doc.getPage(pageNum);
+        if (doc !== pdfDoc) return;
         // Zoom 100% = the whole page fits the screen (one page at a time); more = bigger, moved with the finger
         const base = page.getViewport({ scale: 1 });
         const boxW = Math.max(200, pdfStage.clientWidth - 16);
@@ -1019,7 +1041,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (e) {
             return;   // cancelled by a newer page turn
         }
-        if (pdfCurrentPage !== pageNum) return;
+        if (pdfCurrentPage !== pageNum || doc !== pdfDoc) return;
         pdfStage.replaceChildren(canvas);
         pdfStage.scrollTop = 0;
         viewerModal.classList.toggle('zoomed', pdfZoom > 1);
