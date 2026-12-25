@@ -68,6 +68,9 @@ test('the page asks only for news, and opening the board reads the notification'
     assert.equal((await get(a, `action=match&id=${id}&v=${full.version}`)).json.same, true);
     await post(a, { action: 'move', id, move: 3 });
     assert.equal((await get(a, `action=match&id=${id}&v=${full.version}`)).json.match.version, full.version + 1);
+    await post(b, { action: 'resign', id });
+    await wait(() => bells('pt_anna').some((n) => n.title === 'Hai vinto'));
+    assert.equal(bells('pt_anna').length, 1, 'one line a match in the list, also after reading');
 });
 
 test('Memory never sends the cards that are face down', async () => {

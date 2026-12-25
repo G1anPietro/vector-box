@@ -55,10 +55,10 @@ function matchAccept(PDO $db, array $m, int $me): ?string {
     return null;
 }
 
-/** Tells $user something about a match; it takes the place of the last notification of that match that was not read. $text: [en title, it title, en body, it body]. */
+/** Tells $user something about a match; it takes the place of the one before about that match, read or not: a long match would fill the list (NOTIFY_KEEP) and push out the others. $text: [en title, it title, en body, it body]. */
 function matchNotify(PDO $db, int $user, int $matchId, array $text, bool $board = true, bool $push = true): void {
     $url = $board ? '/pages/partita.php?id=' . $matchId : '/pages/partite.php#sfida-' . $matchId;
-    $db->prepare("DELETE FROM notifications WHERE user_id = :u AND kind = 'partita' AND url = :l AND read_at IS NULL")->execute([':u' => $user, ':l' => $url]);
+    $db->prepare("DELETE FROM notifications WHERE user_id = :u AND kind = 'partita' AND url = :l")->execute([':u' => $user, ':l' => $url]);
     notifyUsers($db, [$user], null, 'partita', $text[1], $text[3], $url, $push, true, null, [$text[0], $text[2]]);
 }
 
