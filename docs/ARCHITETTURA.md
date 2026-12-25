@@ -15,9 +15,9 @@ Con `--fast` controlla solo la sintassi, in pochi secondi.
 public/                 l'unica cartella servita da nginx
   index.php             il menu della home (giochi, appunti, Wikipedia, strumenti, dialetti, desktop, account, novità, progetto,
                         mail temporanea; lettore, posta, Hunter e statistiche solo per chi può) e la pagina 404
-  desktop.php           il desktop (finestre, terminale, chat)
+  desktop.php           il desktop (finestre, terminale)
   sitemap.php           elenco delle pagine pubbliche per i motori di ricerca
-  pages/                una pagina per file: *.php passano da PHP, *.html sono giochi statici
+  pages/                una pagina per file: *.php passano da PHP, *.html sono giochi statici (pages/chat.php: stanze e messaggi privati in un'app sola)
   api/                  endpoint JSON (un file = un indirizzo) e librerie (*_lib.php, helpers.php, database.php)
   includes/             pezzi di pagina: head.php (ogni pagina PHP), appunti-top.php (barra degli Appunti), ads.php,
                         home-access.php (chi vede le voci private della home e del desktop)
@@ -118,17 +118,17 @@ le mosse, non il punteggio: `api/dungeon_lib.php` le rigioca con Node (`lib/dung
 
 ## 3. Come girano i dati
 
-**Chat.** `js/uplink_feed.js` legge con `api/get_feed.php` e resta in ascolto su `api/uplink_stream.php` (o sull'hub
+**Chat.** `pages/chat.php` + `js/chat.js` (stile in `css/chat.css`) è l'app unica di stanze e messaggi privati: indirizzi `#room/<id>`, `#dm`, `#dm/<nome>`, nessuna dipendenza dal desktop. Legge con `api/get_feed.php` e resta in ascolto su `api/uplink_stream.php` (o sull'hub
 Node, se configurato: `chatStreamConfig()` in `helpers.php`). Si scrive con `api/uplink_send.php`, che salva nel
 database e avvisa l'hub con `notifyChatHub()`. Le stanze sono in `api/rooms.php`: `is_private = 1` = scrive solo
 l'admin, `is_hidden = 1` = legge solo l'admin (`isRoomHidden()`); una stanza nascosta va filtrata **in tutti e tre**:
 feed, stream, invio (e in voti, reazioni e citazioni). Sondaggi (`/poll`), citazioni e reazioni: `api/chat_lib.php` compone il
 messaggio per tutti e tre (`chatMessages()`) e dice chi può scrivere (`chatRoomRefusal()`), `api/chat_react.php` riceve voti e
 reazioni, poi parte l'evento `update` (hub: solo i totali; stream PHP: segue `transmissions.changed_at`). Un messaggio tolto
-porta via sondaggio e reazioni con un trigger. I messaggi privati sono a parte, in `api/dm.php` e `js/dm.js`.
+porta via sondaggio e reazioni con un trigger. I messaggi privati sono a parte, in `api/dm.php` (stessa pagina, `js/chat.js`): `thread` segna letto, `thread&peek=1` no (si usa quando la conversazione non è davvero visibile).
 
 **Privati cifrati.** `js/dm-cifra.js` fa i conti (ECDH P-256, HKDF, AES-GCM; chiave privata avvolta con la frase via PBKDF2),
-`js/dm.js` decide quando (`loadCtx()`: `plain`, `sealed`, `locked`, `changed`, `stopped`; si scrive solo nei primi due), il server
+`js/chat.js` decide quando (`loadCtx()`: `plain`, `sealed`, `locked`, `changed`, `stopped`; si scrive solo nei primi due), il server
 conserva e rifiuta un testo in chiaro se tutti e due hanno la cifratura accesa. `dm_keys`: l'ultima riga di una persona è la sua chiave;
 delle vecchie resta la parte pubblica. Il browser ricorda in IndexedDB (`vb-dm-<id>`) la propria chiave e quelle viste degli altri:
 se una cambia, avvisa e si ferma. Chi tocca questo codice non deve mai far tornare in chiaro una conversazione da sola.
@@ -186,7 +186,7 @@ Ogni endpoint admin chiama `requireAdmin()` (che rilegge dal database se l'accou
 css della pagina, `deskBar('../', pageLang(), '<sezione>', [parametri da tenere nel cambio lingua])` all'inizio del `<body>` e
 `<main class="doc win"><?= deskTitle() ?><div class="in">…</div></main>`. Colori e bottoni sono in `css/scrivania.css` (`--win --card --line --ink --ink-2 --link`, `.btn`, `.btn.quiet`, `.cta`).
 Modalità notte: `js/tema.js` mette `html.night` (segue il dispositivo; il pulsante nella barra è `nightButton()`), e le variabili cambiano valore da sole. Quindi mai `#fff` o altri colori scritti a mano: `--card` per un riquadro, `--win` per il testo su `--ink`, `--bad --good --warn --info` per gli esiti. Una pagina senza `deskHead()` chiama `nightScript('../')` prima del suo css.
-I singoli giochi e il poker tengono il loro aspetto. `desktop.php` usa questo, con `css/os.css` sopra ai vecchi `base/layout/components/widgets.css` (in comune con i due giochi di hacking).
+I singoli giochi e il poker tengono il loro aspetto. `pages/chat.php` (con `css/chat.css`) e `desktop.php` usano questo, il desktop con `css/os.css` sopra ai vecchi `base/layout/components/widgets.css` (in comune con i due giochi di hacking).
 
 Ogni ricetta elenca **tutti** i file da toccare. Alla fine, sempre: `bash tools/check.sh`.
 

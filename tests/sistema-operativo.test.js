@@ -17,7 +17,7 @@ const open = async (options = {}) => {
 };
 const PHONE = { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true };
 const box = (p, sel) => p.locator(sel).boundingBox();
-const drag = async (p, id, x, y) => { const b = await box(p, `#${id} .window-header`); await p.mouse.move(b.x + 90, b.y + 12); await p.mouse.down(); await p.waitForFunction(() => document.body.classList.contains('os-drag')); await p.mouse.move(x, y, { steps: 5 }); await p.mouse.up(); await p.waitForFunction(() => !document.body.classList.contains('os-drag')); };
+const drag = async (p, id, x, y) => { const b = await box(p, `#${id} .window-header`); await p.mouse.move(b.x + 90, b.y + 12); await p.mouse.down(); await p.waitForFunction(() => document.body.classList.contains('os-drag')); await p.mouse.move(x, y, { steps: 5 }); await p.mouse.up(); await p.waitForFunction(() => !document.body.classList.contains('os-drag')); await p.waitForTimeout(60); };   // the reduced motion of the old stylesheet is a transition of 0.01 ms
 
 test('the four styles: chosen in Appearance, remembered, on the pages inside the windows too', opts, async () => {
     const p = await open(), has = (c) => p.evaluate((x) => document.documentElement.classList.contains(x), c), win = () => p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--win').trim());

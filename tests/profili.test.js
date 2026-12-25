@@ -277,7 +277,7 @@ test('the new queries use an index', () => {
 
 test('the names lead to the profile; export and erasure', async () => {
     const read = (f) => require('node:fs').readFileSync(path.join(site.root, 'public', f), 'utf8');
-    for (const f of ['js/uplink_feed.js', 'js/arcade-scores.js', 'js/parola.js', 'js/poker.js']) assert.ok(read(f).includes('profilo.php?u='), f);
+    for (const f of ['js/chat.js', 'js/arcade-scores.js', 'js/parola.js', 'js/poker.js']) assert.ok(read(f).includes('profilo.php?u='), f);
     const data = (await ada.get('/api/account_data.php?action=export')).json;
     assert.equal(data.account.profile_vis, 'users');
     assert.ok(data.room_matches.some((r) => r.game === 'quizlive') && data.achievements.length > 0);

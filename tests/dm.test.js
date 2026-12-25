@@ -141,11 +141,18 @@ test('unread: a number for whoever is signed in, back to zero after reading, not
     assert.equal(await unread(alice), 0, 'my own messages do not count');
     await bob.get(`/api/dm.php?action=thread&with=${ids.dm_alice}`);
     assert.equal(await unread(bob), 0);
+    // peek=1: the page shows the list or is in the background, so nothing is read yet
+    await send(alice, ids.dm_bob, 'tre');
+    const peek = await bob.get(`/api/dm.php?action=thread&with=${ids.dm_alice}&peek=1`);
+    assert.equal(peek.json.messages.at(-1).body, 'tre');
+    assert.equal(await unread(bob), 1, 'peeked, not read');
+    await bob.get(`/api/dm.php?action=thread&with=${ids.dm_alice}`);
+    assert.equal(await unread(bob), 0);
 
     const guest = await new Client(site).init();
     assert.equal((await guest.get('/api/dm.php?action=unread')).status, 401);
-    assert.match((await bob.get('/desktop.php')).text, /class="dmcount" href="desktop.php#dm"/);
-    assert.match((await bob.get('/pages/giochi.php')).text, /class="dmcount" href="..\/desktop.php#dm"/);
+    assert.match((await bob.get('/desktop.php')).text, /class="dmcount" href="pages\/chat.php#dm"/);
+    assert.match((await bob.get('/pages/giochi.php')).text, /class="dmcount" href="..\/pages\/chat.php#dm"/);
     assert.ok(!(await guest.get('/pages/giochi.php')).text.includes('dmcount'), 'the guests are not even asked');
 });
 

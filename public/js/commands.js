@@ -135,6 +135,10 @@ function saveFileSystem() {
 const fileSystem = loadFileSystem();
 let currentPath = ['~'];
 
+async function fetchChatRooms() {
+    try { const d = await (await fetch('api/rooms.php')).json(); if (d.success) window.chatRooms = d.rooms; } catch (e) { /* offline: the rooms known until now */ }
+}
+
 function syncVFSChannelLogs() {
     if (!fileSystem['~']?.children) return;
     if (fileSystem['~'].children['chat']?.type !== 'dir') {
@@ -209,15 +213,17 @@ function getAvailableCommands() {
     return baseSystemCommands;
 }
 
-function loadAdminCommandsIfEligible() {
-    if (window.SESSION_STATE && window.SESSION_STATE.isAdmin) {
-        if (!document.getElementById('admin-commands-script')) {
-            const script = document.createElement('script');
-            script.id = 'admin-commands-script';
-            script.src = 'js/admin_commands.js';
-            document.head.appendChild(script);
-        }
-    }
+window.SESSION_STATE = { isAdmin: false, csrfToken: '' };
+/** Who is here: the prompt, the wall (js/guestbook.js) and, for the admin, their commands. */
+async function loadSession() {
+    try {
+        const d = await (await fetch('api/check_session.php', { credentials: 'same-origin' })).json();
+        Object.assign(window.SESSION_STATE, { isAdmin: d.is_admin === 1, csrfToken: d.csrf_token || '', username: d.username || '', loggedIn: !!d.logged_in });
+    } catch (e) { return; /* offline: a guest */ }
+    if (!window.SESSION_STATE.isAdmin) return;
+    const script = document.createElement('script');
+    script.src = 'js/admin_commands.js';
+    document.head.appendChild(script);
 }
 
 const themeNames = () => Object.keys(window.THEMES || {});
@@ -490,30 +496,23 @@ const commandHandlers = {
             printGuestLog(">> ERROR: Usage: join <room_id>", COLORS.ERROR);
             return;
         }
-        if (typeof window.switchChatRoom === 'function') {
-            await window.fetchChatRooms();
-            if (!window.chatRooms.some((r) => r.id === targetRoom)) {
-                printGuestLog(`>> ERROR: No room #${targetRoom}. Type 'rooms' for the list.`, COLORS.ERROR, true);
-                return;
-            }
-            window.switchChatRoom(targetRoom);
-            printGuestLog(`>> UPLINK SWITCH: Connected terminal feed to #${targetRoom}`, COLORS.PRIMARY);
-        } else {
-            printGuestLog(">> ERROR: Chat engine unavailable.", COLORS.ERROR);
+        await fetchChatRooms();
+        if (!(window.chatRooms || []).some((r) => r.id === targetRoom)) {
+            printGuestLog(`>> ERROR: No room #${targetRoom}. Type 'rooms' for the list.`, COLORS.ERROR, true);
+            return;
         }
+        window.openChatRoom(targetRoom);
+        printGuestLog(`>> UPLINK SWITCH: Connected to #${targetRoom}`, COLORS.PRIMARY);
     },
 
     async rooms(args, printGuestLog) {
-        if (typeof window.fetchChatRooms === 'function') {
-            await window.fetchChatRooms();
-        }
+        await fetchChatRooms();
         syncVFSChannelLogs();
         const rooms = window.chatRooms || [];
         printGuestLog("=================== PUBLIC CHATTING ROOMS ===================", COLORS.INFO);
         rooms.forEach(r => {
-            const isCurrent = r.id === window.activeRoomId ? " (ACTIVE)" : "";
             const isPriv = parseInt(r.is_private, 10) === 1 ? " [READ-ONLY / ANNOUNCEMENT]" : "";
-            printGuestLog(` # ${r.id.padEnd(14)} - ${r.name}${isPriv}${isCurrent}`, COLORS.PRIMARY);
+            printGuestLog(` # ${r.id.padEnd(14)} - ${r.name}${isPriv}`, COLORS.PRIMARY);
         });
         printGuestLog("==========================================================", COLORS.INFO);
     },
@@ -537,11 +536,9 @@ const commandHandlers = {
 
             if (data.success) {
                 printGuestLog(`>> CHANNEL CREATED: Room #${roomId} is now active!`, COLORS.PRIMARY);
-                if (typeof window.fetchChatRooms === 'function') {
-                    await window.fetchChatRooms();
-                    syncVFSChannelLogs();
-                    window.switchChatRoom(roomId);
-                }
+                await fetchChatRooms();
+                syncVFSChannelLogs();
+                window.openChatRoom(roomId);
             } else {
                 printGuestLog(`>> ERROR: ${data.error}`, COLORS.ERROR);
             }
@@ -954,7 +951,7 @@ commandHandlers.dir = commandHandlers.ls;
 commandHandlers.quote = commandHandlers.fortune;
 
 async function handleCommand(rawVal, printGuestLog, renderNativeAscii) {
-    loadAdminCommandsIfEligible();
+    loadSession();
     const trimmedInput = rawVal.trim();
     if (!trimmedInput) return;
 

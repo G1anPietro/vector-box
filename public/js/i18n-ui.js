@@ -143,6 +143,27 @@ VBI18N.add('it', {
     au_noaddr: 'Questa persona non ha indicato un indirizzo e-mail.', au_hist: 'Ultime e-mail a questa persona'
 });
 
+// The database writes the time in UTC: "2026-01-01 23:30:00" in the reader's own time (guestbook.js and chat.js use it too)
+window.vbLocalStamp = (utc) => {
+    const d = new Date(String(utc || '').replace(' ', 'T').replace(/Z?$/, 'Z'));
+    return isNaN(d) ? String(utc || '') : new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19).replace('T', ' ');
+};
+
+// The APIs answer in English: the refusals people meet most, in the language of the page (chat.js uses it too)
+window.vbRefusal = (data) => {
+    const left = data.code === 'restricted' && /(\d+) more minute/.exec(data.error);
+    const key = left ? 'no_write_min' : { restricted: 'no_write', slow_down: 'no_fast', too_long: 'no_long', read_only: 'no_read_only', unknown_command: 'no_command', no_room: 'no_room',
+        poll_usage: 'ch_help_poll', quote_gone: 'ch_quote_gone_send', blocked: 'dm_cannot' }[data.code];
+    return key ? VBLang.t(key, { n: left && left[1] }) : data.error || VBLang.t('ch_send_fail');
+};
+
+VBI18N.add('en', {
+    cx_no_user: 'There is nobody with that name.', cx_ro: 'Only the admins write here', cx_unread: '{n} unread',
+});
+VBI18N.add('it', {
+    cx_no_user: 'Non c\'è nessuno con questo nome.', cx_ro: 'Qui scrivono solo gli admin', cx_unread: '{n} non letti',
+});
+
 /** The "[!]" next to a message somebody else wrote (chat, guestbook): asks, then tells the administrators (api/report.php). */
 window.vbReportButton = (kind, id) => {
     const b = document.createElement('button');

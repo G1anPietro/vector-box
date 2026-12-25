@@ -12,7 +12,7 @@ const ROOT = path.join(__dirname, '..'), PUB = path.join(ROOT, 'public');
 const LANGS = ['es', 'fr', 'de'];
 const files = (glob) => execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', glob], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
 /** Question banks, word lists and stories of the games: they are content in two languages, not the interface. */
-const CONTENT = /vendor\/|lingue|spia\/i18n|phishing-data|dogana-data|catena-sfide|cruciverba-|parola-words|uplink_feed|appunti-it|appunti-prompts|\/rogue\/|dungeon/;
+const CONTENT = /vendor\/|lingue|spia\/i18n|phishing-data|dogana-data|catena-sfide|cruciverba-|parola-words|appunti-it|appunti-prompts|\/rogue\/|dungeon/;
 
 /** The English strings of a script: T('en', 'it'), it ? 'it' : 'en', { en: …, it: … }, VBI18N.add('en', …). */
 function fromScript(code) {

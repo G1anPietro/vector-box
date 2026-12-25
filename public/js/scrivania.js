@@ -11,7 +11,7 @@
     // Private messages not read yet and matches where it is my turn: the numbers in the bar. One small request when the page opens, then one a minute while somebody looks at it.
     const bar = document.querySelector('.dmcount'), turns = document.querySelector('.turncount');
     if (bar) {
-        const url = new URL('api/dm.php?action=unread', bar.href);
+        const url = new URL('../api/dm.php?action=unread', bar.href);
         let last = 0;
         const ask = async () => {
             last = Date.now();
@@ -26,7 +26,7 @@
             } catch (e) { /* offline: the next round */ }
         };
         const tick = () => { if (!document.hidden && Date.now() - last > 55000) ask(); };
-        window.vbDmUnread = ask;   // js/dm.js: something was just read
+        window.vbDmUnread = ask;   // js/chat.js: something was just read
         ask();
         setInterval(tick, 60000);
         document.addEventListener('visibilitychange', tick);

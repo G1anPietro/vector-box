@@ -52,7 +52,8 @@
         };
         const filter = () => { for (const b of all('.os-apps button')) b.hidden = !window.vbFind(b.textContent, find.value); };
         /** Shows an address of the site in the window of an app. */
-        const goIn = (id, href) => { $(id).querySelector('iframe').src = href; window.openWindow(id); };
+        const goIn = (id, href) => { if (PHONE.matches) { location.href = href; return; } $(id).querySelector('iframe').src = href; window.openWindow(id); };
+        window.openChatRoom = (room) => goIn('win-chat', 'pages/chat.php#room/' + room);   // the terminal commands `join` and `create`
         menu.addEventListener('click', () => showStart(start.hidden));
         find.addEventListener('input', filter);
         find.addEventListener('keydown', (e) => { if (e.key === 'Enter') start.querySelector('.os-apps button:not([hidden])')?.click(); });
@@ -69,7 +70,7 @@
         });
         for (const [sel, id] of [['.taskbar .dmcount', 'win-chat'], ['.taskbar .turncount', 'win-games']]) {
             const a = document.querySelector(sel);
-            a?.addEventListener('click', (e) => { if (!PHONE.matches) { e.preventDefault(); goIn(id, a.href); } });
+            a?.addEventListener('click', (e) => { e.preventDefault(); goIn(id, a.href); });
         }
 
         // ---------- windows ----------

@@ -29,12 +29,11 @@ html.retro1999 body {
 }
 html.retro1999 #canvas { display: none; }
 html.retro1999 body.scanlines-active::after { display: none !important; }
-html.retro1999 .chat-tab-bar { background: var(--r99-face) !important; }
 html.retro1999 :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px dotted #000 !important; outline-offset: 1px; }
 html.retro1999 .terminal-box :focus-visible { outline-color: #fff !important; }
 
 /* bevels: raised (buttons, windows) and sunken (fields) */
-html.retro1999 :is(.cyber-panel, .taskbar, .os-start, .os-context, .btn, .win-btn, #os-menu, .taskbar-btn, .r99-btn, .chat-tab, .r99-dial-win) {
+html.retro1999 :is(.cyber-panel, .taskbar, .os-start, .os-context, .btn, .win-btn, #os-menu, .taskbar-btn, .r99-btn, .r99-dial-win) {
     background: var(--r99-face) !important;
     color: #000 !important;
     border: 2px solid !important;
@@ -46,8 +45,8 @@ html.retro1999 :is(.cyber-panel, .taskbar, .os-start, .os-context, .btn, .win-bt
     font-family: 'Times New Roman', Times, serif !important;
     transition: none !important;
 }
-html.retro1999 :is(.btn, .win-btn, #os-menu, .taskbar-btn, .r99-btn, .chat-tab):active,
-html.retro1999 :is(.taskbar-btn.active, #os-menu[aria-expanded="true"], .chat-tab.active, .r99-btn[aria-pressed="true"]) {
+html.retro1999 :is(.btn, .win-btn, #os-menu, .taskbar-btn, .r99-btn):active,
+html.retro1999 :is(.taskbar-btn.active, #os-menu[aria-expanded="true"], .r99-btn[aria-pressed="true"]) {
     border-color: var(--r99-dark) var(--r99-hi) var(--r99-hi) var(--r99-dark) !important;
     box-shadow: inset 1px 1px 0 var(--r99-lo) !important;
     background: #d4d4d4 !important;

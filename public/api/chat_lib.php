@@ -2,7 +2,7 @@
 // public/api/chat_lib.php — what the chat endpoints share: who may write in a room, and a message with its quote, poll and reactions.
 require_once __DIR__ . '/database.php';
 
-const CHAT_EMOJI = ['👍', '❤️', '😂', '😮', '😢', '🎉'];   // the same list as in js/uplink_feed.js
+const CHAT_EMOJI = ['👍', '❤️', '😂', '😮', '😢', '🎉'];   // the same list as in js/chat.js
 
 /** Why this visitor may not write (nor vote, nor react) in the room: 'hidden', 'read_only', 'missing' (rooms are made by the administrators: rooms.php), or null when they may. */
 function chatRoomRefusal(PDO $db, string $roomId, bool $isAdmin): ?string {

@@ -185,7 +185,7 @@ test('the app gets what is new since last time: matches, notices, and private me
     await b.post('/api/dm.php', { action: 'send', to: idOf('pt_anna'), body: 'un segreto' });
     await b.post('/api/dm.php', { action: 'send', to: idOf('pt_anna'), body: 'un altro' });
     r = await (await app(token, from)).json();
-    assert.deepEqual(r.items.map((i) => [i.channel, i.title, i.body, i.url]), [['partite', 'Tocca a te', 'Tris con pt_bruno', `/pages/partita.php?id=${id}`], ['messaggi', 'pt_bruno', '2 messaggi privati', '/desktop.php#dm']]);
+    assert.deepEqual(r.items.map((i) => [i.channel, i.title, i.body, i.url]), [['partite', 'Tocca a te', 'Tris con pt_bruno', `/pages/partita.php?id=${id}`], ['messaggi', 'pt_bruno', '2 messaggi privati', '/pages/chat.php#dm']]);
     assert.doesNotMatch(JSON.stringify(r), /segreto/);
     assert.deepEqual((await (await app(token, `?n=${r.n}&m=${r.m}`)).json()).items, []);
     await a.get(`/api/partite.php?action=match&id=${id}`);
