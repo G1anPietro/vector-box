@@ -331,3 +331,38 @@ test('sources: the names of now, and none after the account is erased, not even 
     assert.ok(!/Verdi|author/.test(saved()));
     assert.deepEqual(await seen(), [[1, null, 'è "così"'], [2, 'student', 'è "così"'], [3, null, 'è "così"']]);
 });
+
+test('the questions asked in class: the same answer as comparing each one with all the others, and quick on a year of lessons', async () => {
+    const code = `require $argv[1] . '/public/api/database.php'; require $argv[1] . '/public/api/appunti_lib.php'; $db = getDbConnection(); mt_srand(7);
+        function slow(PDO $db, int $c): array {   // the plain way: every question with every group
+            $groups = [];
+            foreach ($db->query("SELECT subject_id, content FROM class_docs WHERE class_id = $c AND kind = 'domande' ORDER BY lesson_date")->fetchAll() as $d) foreach (json_decode($d['content'], true)['domande'] as $q) {
+                $w = notesWords($q['domanda']); $hit = null;
+                foreach ($groups as $k => $g) {
+                    if ($g['s'] !== (int)$d['subject_id']) continue;
+                    $common = count(array_intersect($w, $g['w'])); $small = min(count($w), count($g['w']));
+                    if ($small > 0 && $common >= min(2, $small) && $common / $small >= ($small <= 3 ? 0.8 : 0.6)) { $hit = $k; break; }
+                }
+                if ($hit === null) $groups[] = ['s' => (int)$d['subject_id'], 'w' => $w, 'q' => $q['domanda'], 'n' => 1]; else $groups[$hit]['n']++;
+            }
+            $out = array_map(fn($g) => $g['s'] . '|' . $g['q'] . '|' . $g['n'], $groups); sort($out); return $out;
+        }
+        $fill = function (int $c, int $days, int $vocab) use ($db) {
+            $db->beginTransaction();
+            $ins = $db->prepare("INSERT INTO class_docs (class_id, doc_key, subject_id, kind, lesson_date, title, content, status, created_at, updated_at) VALUES (?, ?, ?, 'domande', ?, 'D', ?, 'ok', 1, 1)");
+            for ($s = 1; $s <= 3; $s++) for ($d = 0; $d < $days; $d++) {
+                $qs = [];
+                for ($i = 0; $i < 10; $i++) { $t = []; for ($k = mt_rand(1, 7); $k > 0; $k--) $t[] = 'parola' . mt_rand(1, $vocab); $qs[] = ['domanda' => implode(' ', $t), 'risposta' => 'r', 'origine' => 'prof']; }
+                $ins->execute([$c, "domande:$s:$d", $s, date('Y-m-d', 1700000000 + $d * 86400), json_encode(['domande' => $qs])]);
+            }
+            $db->commit();
+        };
+        $fill(9001, 12, 25); $fill(9002, 200, 3000);
+        $fast = array_map(fn($g) => $g['subject_id'] . '|' . $g['domanda'] . '|' . $g['count'], notesAskedQuestions($db, 9001)); sort($fast);
+        $t = microtime(true); $n = count(notesAskedQuestions($db, 9002));
+        echo json_encode([$fast === slow($db, 9001), count($fast), $n, microtime(true) - $t]);`;
+    const [same, groups, many, seconds] = JSON.parse((await run('php', ['-r', code, site.root])).stdout);
+    assert.ok(same && groups > 10 && groups < 360, 'same groups, some put together: ' + groups);
+    assert.ok(many > 3000 && seconds < 2, `${many} groups in ${seconds} s`);
+    site.db('DELETE FROM class_docs WHERE class_id > 9000');
+});

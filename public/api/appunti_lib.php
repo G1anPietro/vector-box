@@ -512,13 +512,17 @@ function notesAskedQuestions(PDO $db, int $classId, int $subjectId = 0): array {
     $st = $db->prepare("SELECT id, topic_id, subject_id, lesson_date, content FROM class_docs WHERE class_id = :c AND kind = 'domande' AND status = 'ok'" . ($subjectId ? ' AND subject_id = :s' : '') . ' ORDER BY lesson_date');
     $st->execute($subjectId ? [':c' => $classId, ':s' => $subjectId] : [':c' => $classId]);
     $groups = [];
+    $index = [];   // "subject:word" => the groups with that word: only those can be the same question (a year of lessons has thousands)
     foreach ($st->fetchAll() as $d) {
         foreach ((json_decode($d['content'], true)['domande'] ?? []) as $q) {
             if (!is_array($q) || trim((string)($q['domanda'] ?? '')) === '') continue;
             $w = notesWords((string)$q['domanda']);
             $hit = null;
-            foreach ($groups as $k => $g) {
-                if ($g['subject_id'] !== (int)$d['subject_id']) continue;
+            $near = [];
+            foreach ($w as $x) $near += array_flip($index[$d['subject_id'] . ':' . $x] ?? []);
+            ksort($near);
+            foreach (array_keys($near) as $k) {
+                $g = $groups[$k];
                 $common = count(array_intersect($w, $g['words']));
                 $small = min(count($w), count($g['words']));
                 // the same question in other words: most of the shorter one's words are in the other (a very short one must match almost fully)
@@ -526,6 +530,7 @@ function notesAskedQuestions(PDO $db, int $classId, int $subjectId = 0): array {
             }
             $prof = ($q['origine'] ?? '') === 'prof';
             if ($hit === null) {
+                foreach ($w as $x) $index[$d['subject_id'] . ':' . $x][] = count($groups);
                 $groups[] = ['domanda' => (string)$q['domanda'], 'risposta' => (string)($q['risposta'] ?? ''), 'origine' => $prof ? 'prof' : 'ai', 'words' => $w,
                              'count' => $prof ? 1 : 0, 'dates' => $d['lesson_date'] ? [$d['lesson_date']] : [], 'subject_id' => (int)$d['subject_id'],
                              'doc_id' => (int)$d['id'], 'topic_id' => (int)$d['topic_id']];
