@@ -106,6 +106,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         const input = document.getElementById('fc-n');
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); document.querySelector('button[value="number"]').click(); } });   // Enter would press the first button: a random game
         const random = () => { let n; do n = 1 + Math.floor(Math.random() * 32000); while (n === LOST); return { n }; };
         C.table(R, {
             key: 'vb_freecell', first: random, choose: (v) => (v === 'number' ? { n: +input.value } : random()),
