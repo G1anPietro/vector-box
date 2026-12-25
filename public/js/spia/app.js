@@ -241,7 +241,8 @@
         return c ? lname(c.name) : id;
     }
     const playerById = (id) => (state ? state.players.find((p) => p.id === id) : null);
-    const pname = (id) => { const p = playerById(id); return p ? p.name : t('someone'); };
+    const known = new Map();   // the names seen in this visit: "X left" can still say who
+    const pname = (id) => { const p = playerById(id); if (p) known.set(id, p.name); return known.get(id) || t('someone'); };
     const myPlayers = () => (state ? state.players.filter((p) => p.device_id === state.device_id) : []);
     const isPending = (pid) => pending.some((x) => x.player_id === pid);
     function alive() {
