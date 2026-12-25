@@ -140,6 +140,14 @@ return [
         'how'  => ['it' => 'un telefono a testa (i capitani ne hanno uno loro)', 'en' => 'one phone each (captains need their own)'],
     ],
     [
+        'group' => 'friends', 'href' => 'vergogna.html', 'icon' => '../assets/vergogna/icon.svg',
+        'name' => ['it' => 'Carte senza vergogna', 'en' => 'Cards Without Shame'],
+        'line' => ['it' => 'Riempi il buco della carta nera con la tua carta peggiore: il giudice premia la più divertente. Umorismo nero e attualità.',
+                   'en' => 'Fill the gap of the black card with your worst card: the judge rewards the funniest one. Dark humour and recent news.'],
+        'who'  => ['it' => '3–20 giocatori', 'en' => '3–20 players'],
+        'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
+    ],
+    [
         'group' => 'friends', 'href' => 'dieci.html', 'icon' => '../assets/dieci/icon.svg',
         'name' => ['it' => '10 su 10, ma…', 'en' => '10 out of 10, but…'],
         'line' => ['it' => 'Uno è un 10/10… ma: tutti scrivono il suo difetto più buffo, poi si vota in segreto la frase più divertente.',

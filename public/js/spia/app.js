@@ -6,7 +6,7 @@
     'use strict';
     const API = '../api/spia.php';
     // The same app runs both games: <html data-game="lupus"> on pages/lupus.html
-    const GAME = ['lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive', 'codenames', 'dadi', 'navale', 'tavolo', 'disegna', 'nascondino'].includes(document.documentElement.dataset.game) ? document.documentElement.dataset.game : 'spia';
+    const GAME = ['lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive', 'codenames', 'dadi', 'navale', 'tavolo', 'disegna', 'nascondino', 'vergogna'].includes(document.documentElement.dataset.game) ? document.documentElement.dataset.game : 'spia';
     // Games other than the spy game are "modules" (js/lupus/game.js, js/cucu/game.js, js/botola/game.js, js/probabile/game.js, js/preferiresti/game.js, js/bomba/game.js) with the same interface:
     // playView(), resultCard(), summary(), settings(). META holds their texts; M is null for the spy game.
     const META = {
@@ -68,6 +68,9 @@
     META.dieci = { key: 'dieci', title: 'dz_title', tagline: 'dz_tagline', note: 'dz_one_phone_note', need: 'dz_need_three',
         start: 'dz_start', again: 'dz_new_match', intro: 'intro_dz_', nextMatch: 'dz_settings_next_match',
         topics: ['dz_basics', 'dz_write', 'dz_vote', 'dz_host', 'phones', 'dz_settings'] };
+    META.vergogna = { key: 'vergogna', title: 'vg_title', tagline: 'vg_tagline', note: 'vg_one_phone_note', need: 'vg_need_three',
+        start: 'vg_start', again: 'vg_new_match', intro: 'intro_vg_', nextMatch: 'vg_settings_next_match',
+        topics: ['vg_basics', 'vg_play', 'vg_judge', 'vg_host', 'phones', 'vg_settings'] };
     META.quizlive = { key: 'quizlive', title: 'ql_title', tagline: 'ql_tagline', note: 'ql_one_phone_note', need: 'ql_need_one',
         start: 'ql_start', again: 'ql_new_match', intro: 'intro_ql_', nextMatch: 'ql_settings_next_match',
         topics: ['ql_basics', 'ql_screen', 'ql_scoring', 'ql_host', 'phones', 'ql_settings'] };
@@ -91,8 +94,8 @@
         topics: ['tv_basics', 'tv_lines', 'tv_memory', 'tv_dama', 'tv_host', 'phones'] };
     const M = META[GAME] || null;
     const K = (k) => `${GAME}_${k}`; // per-game storage keys (spia_token, lupus_token, ...)
-    const PAGES = { spia: 'spia.html', lupus: 'lupus.html', cucu: 'cucu.html', botola: 'botola.html', probabile: 'probabile.html', preferiresti: 'preferiresti.html', bomba: 'bomba.html', undercover: 'undercover.html', mimo: 'mimo.html', obbligo: 'obbligo.html', proibita: 'proibita.html', indovina: 'indovina.html', dieci: 'dieci.html', bugiardo: 'bugiardo.html', bandiere: 'bandiere.html', inventato: 'inventato.html', bingo: 'bingo.html', storia: 'storia.html', scommessa: 'scommessa.html', nomi: 'nomi.html', quizlive: 'quizlive.html', codenames: 'codenames.html', dadi: 'dadi.html', navale: 'navale.html', tavolo: 'tavolo.html', disegna: 'disegna.html', nascondino: 'nascondino.php', catena: 'catena.html' };
-    const MIN_PLAYERS = { lupus: 4, cucu: 2, botola: 2, probabile: 3, preferiresti: 3, bomba: 3, undercover: 3, mimo: 2 , obbligo: 3, proibita: 2, indovina: 3, bugiardo: 3, bandiere: 2, bingo: 2, storia: 3, scommessa: 3, inventato: 2, dieci: 3, nomi: 1, quizlive: 1, codenames: 4, dadi: 2, navale: 2, tavolo: 2, disegna: 3, nascondino: 2 }[GAME] || 3;
+    const PAGES = { spia: 'spia.html', lupus: 'lupus.html', cucu: 'cucu.html', botola: 'botola.html', probabile: 'probabile.html', preferiresti: 'preferiresti.html', bomba: 'bomba.html', undercover: 'undercover.html', mimo: 'mimo.html', obbligo: 'obbligo.html', proibita: 'proibita.html', indovina: 'indovina.html', dieci: 'dieci.html', vergogna: 'vergogna.html', bugiardo: 'bugiardo.html', bandiere: 'bandiere.html', inventato: 'inventato.html', bingo: 'bingo.html', storia: 'storia.html', scommessa: 'scommessa.html', nomi: 'nomi.html', quizlive: 'quizlive.html', codenames: 'codenames.html', dadi: 'dadi.html', navale: 'navale.html', tavolo: 'tavolo.html', disegna: 'disegna.html', nascondino: 'nascondino.php', catena: 'catena.html' };
+    const MIN_PLAYERS = { lupus: 4, cucu: 2, botola: 2, probabile: 3, preferiresti: 3, bomba: 3, undercover: 3, mimo: 2 , obbligo: 3, proibita: 2, indovina: 3, bugiardo: 3, bandiere: 2, bingo: 2, storia: 3, scommessa: 3, inventato: 2, dieci: 3, nomi: 1, quizlive: 1, codenames: 4, dadi: 2, navale: 2, tavolo: 2, disegna: 3, nascondino: 2, vergogna: 3 }[GAME] || 3;
     let LG = null; // the module's screens (js/lupus/game.js or js/cucu/game.js), set up in boot()
     const POLL_MS = 2000;
     const POLL_HIDDEN_MS = 8000;
@@ -1417,6 +1420,7 @@
         if (GAME === 'proibita') LG = window.ProibitaGame.init(core());
         if (GAME === 'mimo') LG = window.MimoGame.init(core());
         if (GAME === 'preferiresti') LG = window.PreferirestiGame.init(core());
+        if (GAME === 'vergogna') LG = window.VergognaGame.init(core());
         if (GAME === 'dieci') LG = window.DieciGame.init(core());
         if (GAME === 'codenames') LG = window.CodenamesGame.init(core());
         if (GAME === 'dadi') LG = window.DadiGame.init(core());

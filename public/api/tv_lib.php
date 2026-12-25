@@ -26,6 +26,7 @@ const TV_FIELDS = [
     'scommessa' => ['status', 'phase', 'round', 'rounds', 'active', 'cur', 'target', 'stake', 'card' => ['text'], 'chips', 'voted', 'left', 'reveal' => ['result', 'ok', 'no'], 'next_left', 'result' => ['reason', 'winners']],
     'inventato' => ['status', 'phase', 'round', 'total', 'active', 'points', 'answered', 'q' => ['text', 'left'], 'reveal' => ['truth', 'explain', 'gain'], 'next_left', 'result' => ['reason', 'winners']],
     'dieci' => ['status', 'phase', 'round', 'rounds', 'active', 'target', 'scores', 'wrote', 'voted', 'q' => ['left'], 'items' => ['*' => ['text']], 'reveal' => ['rows'], 'next_left', 'result' => ['reason', 'rows']],
+    'vergogna' => ['status', 'phase', 'round', 'rules' => ['goal'], 'active', 'judge', 'scores', 'black', 'played', 'q' => ['left'], 'answers', 'reveal' => ['p', 'i'], 'next_left', 'result' => ['reason', 'winners']],
     'nomi' => ['status', 'phase', 'round', 'rounds', 'active', 'letter', 'scores', 'sent', 'q' => ['left'], 'rules' => ['cats'], 'review' => ['round', 'next_left'], 'result' => ['reason', 'rows']],
     'quizlive' => ['status', 'phase', 'n', 'total', 'board', 'answered', 'q' => ['text', 'options', 'left'], 'reveal' => ['right', 'counts', 'gains'], 'next_left', 'result' => ['reason', 'winners', 'ranking']],
     'codenames' => ['status', 'phase', 'team', 'cap', 'turn', 'clue', 'made', 'left', 'cards' => ['*' => ['w', 'up', 'c']], 'result' => ['winner', 'reason']],

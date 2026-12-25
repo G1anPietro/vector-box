@@ -1,0 +1,209 @@
+// public/js/vergogna/game.js
+// "Cards Without Shame" screens. Runs inside public/js/spia/app.js (rooms, phones, settings, help, render loop); this file draws the match.
+// Every round one player is the judge; the others fill the gaps of the black card with their white cards, in secret. The answers come without
+// names, the judge picks one and the server says only who wrote that one. On a shared phone each local player gets their hand behind a "pass the
+// phone" screen. Countdowns are drawn from the time left that the server reports, so a wrong clock changes nothing. Texts go in with textContent (h()).
+window.VergognaGame = (() => {
+    'use strict';
+    let C = null;
+    let ticker = null;
+
+    const G = () => C.state.vergogna;
+    const t = (k, v) => C.t(k, v);
+    const h = (...a) => C.h(...a);
+    const name = (id) => C.pname(id) || t('someone');
+    const mine = () => C.myPlayers().map((p) => p.id);
+    const isMine = (pid) => mine().includes(pid);
+    const isHost = () => !!C.state.is_host;
+    const tx = (x) => x[(window.SpiaApp && window.SpiaApp.lang) || 'en'] || x.en;
+    const LOUD = ['start', 'win', 'left', 'excluded'];
+
+    /** Per match UI state: deadline anchor (a new poll does not restart the countdown), the cards picked, flashes, timers. */
+    function ui() {
+        const g = G();
+        if (!C.ui.vg || C.ui.vg.match !== g.match) C.ui.vg = { match: g.match, lastEvent: 0, flash: [], flashUntil: 0, anchor: null, timer: null, picks: [], pickKey: '' };
+        return C.ui.vg;
+    }
+
+    /** What is picked now: forgotten when the round, the phase or the player with the phone changes. */
+    function picks(who) {
+        const u = ui(), g = G(), key = `${g.round}:${g.phase}:${who}`;
+        if (u.pickKey !== key) { u.pickKey = key; u.picks = []; }
+        return u.picks;
+    }
+
+    function endsAt(kind, left) {
+        const u = ui(), g = G();
+        const key = `${kind}:${g.round}`, due = C.state.now + left;   // the server can move the end: a shared phone that goes to its next player
+        if (!u.anchor || u.anchor.key !== key || Math.abs(due - u.anchor.due) > 1.5) u.anchor = { key, due, at: Date.now() + left * 1000 };
+        clearTimeout(u.timer);   // one refresh right after the time is up, without waiting for the next poll
+        u.timer = setTimeout(() => { if (window.SpiaApp) window.SpiaApp.refresh(); }, Math.max(150, u.anchor.at - Date.now() + 250));
+        return u.anchor.at;
+    }
+
+    const secondsTo = (at) => String(Math.max(0, Math.ceil((at - Date.now()) / 1000)));
+
+    function counter(at) {
+        const num = h('span', { class: 'vg-count', 'aria-live': 'off' }, secondsTo(at));
+        clearInterval(ticker);
+        ticker = setInterval(() => {
+            if (!num.isConnected) { clearInterval(ticker); return; }
+            num.textContent = secondsTo(at);
+        }, 250);
+        return num;
+    }
+
+    function countdown(at, total) {
+        const left = Math.max(0, (at - Date.now()) / 1000);
+        return h('div', { class: 'vg-clock' },
+            h('div', { class: 'vg-bar', 'aria-hidden': 'true' }, h('div', { class: 'vg-bar-fill', style: `animation-duration:${total}s;animation-delay:-${Math.max(0, total - left).toFixed(2)}s` })),
+            counter(at));
+    }
+
+    const evText = (e) => t('vg_ev_' + e.t, { p: e.p ? name(e.p) : '' });
+
+    function announce() {
+        const u = ui(), evs = G().events;
+        const loud = evs.filter((e) => e.id > u.lastEvent && LOUD.includes(e.t));
+        if (u.lastEvent && loud.length) {
+            C.vibrate(loud.some((e) => e.t === 'win' && isMine(e.p)) ? [200, 60, 200] : [60, 40, 60]);
+            u.flash = loud.slice(-2);
+            u.flashUntil = Date.now() + 5000;
+            setTimeout(() => C.scheduleRender(), 5100);
+        }
+        if (evs.length) u.lastEvent = evs[evs.length - 1].id;
+        return Date.now() < u.flashUntil ? u.flash : [];
+    }
+
+    /** The row of players: points, who judges, who has already played (never what). */
+    function stage() {
+        const g = G();
+        return h('ul', { class: 'vg-crowd', 'aria-label': t('vg_players') }, g.order.filter((id) => C.playerById(id)).map((id) => {
+            const judge = g.judge === id, done = g.played.includes(id);
+            return h('li', { class: 'vg-chip' + (g.active.includes(id) ? '' : ' gone') + (isMine(id) ? ' me' : '') + (judge ? ' judge' : '') },
+                h('span', { class: 'vg-chip-name' }, name(id)),
+                judge ? h('span', { class: 'vg-chip-judge' }, t('vg_judge')) : null,
+                done ? h('span', { class: 'vg-chip-done', 'aria-hidden': 'true' }, '✓') : null,
+                done ? h('span', { class: 'sr-only' }, t('vg_played_mark')) : null,
+                h('b', { class: 'vg-chip-n' }, String(g.scores[id])));
+        }));
+    }
+
+    /** The sentence of the black card with these white cards in its gaps. */
+    function sentence(whites) {
+        return window.VergognaFill(tx(G().black.text), whites.map(tx)).map((p) => (p.k === 'w' ? h('b', { class: 'vg-in' }, p.t)
+            : p.k === 'gap' ? h('span', { class: 'vg-gap', role: 'img', 'aria-label': t('vg_gap') }, p.t) : p.t));
+    }
+    const blackCard = (whites = [], cls = '') => h('p', { class: 'vg-black ' + cls }, sentence(whites));
+
+    function handView(m) {
+        const g = G(), u = ui(), sel = picks(m.player_id), want = g.black.pick, shared = mine().length > 1;
+        const at = endsAt('p', g.q.left);
+        const tap = (c) => {
+            C.vibrate(15);
+            const i = sel.indexOf(c);
+            if (i >= 0) sel.splice(i, 1); else { if (sel.length === want) sel.pop(); sel.push(c); }
+            C.scheduleRender(true);
+        };
+        const send = async () => {
+            C.vibrate(25);
+            if (await C.run('play', { player_id: m.player_id, cards: [...sel] })) { C.ui.passed = null; u.picks = []; }
+        };
+        return C.section(shared ? t('vg_hand_of', { p: name(m.player_id) }) : t('vg_your_hand'), countdown(at, g.q.time),
+            blackCard(sel.map((c) => m.hand.find((x) => x.c === c)).filter(Boolean).map((x) => x.text)),
+            h('p', { class: 'vg-hint' }, t(want === 2 ? 'vg_pick_two' : 'vg_pick_one')),
+            h('div', { class: 'vg-hand', role: 'group', 'aria-label': t('vg_your_hand') }, m.hand.map((x) => h('button', {
+                class: 'vg-white' + (sel.includes(x.c) ? ' on' : ''), 'aria-pressed': String(sel.includes(x.c)), onclick: () => tap(x.c),
+            }, tx(x.text), want === 2 && sel.includes(x.c) ? h('span', { class: 'vg-no' }, String(sel.indexOf(x.c) + 1)) : null))),
+            h('button', { class: 'btn primary big vg-send', disabled: sel.length !== want, onclick: send }, t('vg_send')));
+    }
+
+    function roundView() {
+        const g = G(), todo = g.me.find((m) => m.active && !m.judge && !m.played);
+        if (todo) {
+            if (mine().length > 1 && C.ui.passed !== todo.player_id) {
+                endsAt('p', g.q.left);
+                return C.passView(todo.player_id, t('vg_pass_to'), () => { C.ui.passed = todo.player_id; C.ui.heldOnce = null; C.scheduleRender(); });
+            }
+            return handView(todo);
+        }
+        const v = { n: g.played.length, m: g.active.length - 1 }, judge = g.me.some((m) => m.judge && m.active);
+        return C.section(judge ? t('vg_you_judge') : t('vg_judge_is', { p: name(g.judge) }), countdown(endsAt('p', g.q.left), g.q.time), blackCard(),
+            h('p', { class: 'vg-wait' }, !g.me.length ? t('lw_spectator') : !g.me.some((m) => m.active) ? t('vg_gone') : t(judge ? 'vg_wait_judge' : 'vg_wait_play', v)));
+    }
+
+    function judgeView() {
+        const g = G(), judge = g.me.find((m) => m.judge && m.active), sel = picks('judge');
+        const at = endsAt('j', g.q.left);
+        const list = g.answers.map((whites, i) => (judge ? h('button', {
+            class: 'vg-answer' + (sel[0] === i ? ' on' : ''), 'aria-pressed': String(sel[0] === i),
+            onclick: () => { C.vibrate(15); sel[0] = i; C.scheduleRender(true); },
+        }, sentence(whites)) : h('p', { class: 'vg-answer' }, sentence(whites))));
+        return C.section(judge ? t('vg_you_judge') : t('vg_answers'), countdown(at, g.q.time),
+            h('p', { class: 'vg-hint' }, judge ? t('vg_choose_hint') : t('vg_judge_thinks', { p: name(g.judge) })),
+            h('div', { class: 'vg-answers' }, list),
+            judge ? h('button', { class: 'btn primary big vg-send', disabled: sel[0] === undefined, onclick: () => { C.vibrate(25); C.run('choose', { player_id: judge.player_id, idx: sel[0] }); } }, t('vg_choose')) : null);
+    }
+
+    function revealView() {
+        const g = G(), r = g.reveal, at = endsAt('r', g.next_left || 0);
+        const rest = g.answers.filter((_, i) => i !== r.i);
+        return C.section(r.p ? t('vg_wins', { p: name(r.p) }) : t('vg_nobody'), blackCard(r.i === null ? [] : g.answers[r.i], r.p ? 'won' : ''),
+            rest.length ? h('h3', { class: 'vg-h3' }, t(r.p ? 'vg_others' : 'vg_answers')) : null,
+            rest.length ? h('ul', { class: 'vg-rest' }, rest.map((whites) => h('li', null, whites.map(tx).join(' + ')))) : null,
+            h('p', { class: 'vg-next muted small' }, t(r.last ? 'vg_results_in' : 'vg_next_in'), ' ', counter(at)),
+            isHost() ? h('button', { class: 'btn ghost', onclick: () => C.run('next') }, t(r.last ? 'vg_see_results' : 'vg_next')) : null);
+    }
+
+    function hostPanel() {
+        if (!isHost()) return null;
+        return h('details', { class: 'panel vg-host' },
+            h('summary', null, t('vg_host_tools')),
+            h('div', { class: 'vg-exclude' }, G().active.filter((id) => C.playerById(id)).map((id) => h('button', {
+                class: 'btn small ghost', onclick: () => C.askConfirm(t('vg_exclude_q', { p: name(id) }), t('vg_exclude', { p: name(id) }), () => C.run('exclude', { player_id: id }), true),
+            }, t('vg_exclude', { p: name(id) })))),
+            h('button', { class: 'btn ghost', onclick: () => C.askConfirm(t('vg_end_q'), t('vg_end'), () => C.run('end'), true) }, t('vg_end')));
+    }
+
+    function playView() {
+        const g = G(), flash = announce();
+        return h('div', { class: 'stack vg' },
+            !C.netOk ? h('div', { class: 'banner warn' }, t('connection_lost')) : null,
+            flash.length ? h('div', { class: 'vg-flash', role: 'status' }, flash.map((e) => h('div', null, evText(e)))) : null,
+            h('div', { class: 'vg-top' }, h('span', null, t('vg_round_n', { n: g.round })), h('span', null, t('vg_goal_n', { n: g.rules.goal }))),
+            stage(),
+            g.phase === 'play' ? roundView() : g.phase === 'judge' ? judgeView() : revealView(),
+            hostPanel());
+    }
+
+    function resultCard() {
+        const res = G().result || { reason: 'host_ended', rows: [], winners: [] };
+        return h('section', { class: 'panel result vg-result' },
+            h('div', { class: 'stamp result-stamp' }, t('vg_standings')),
+            h('div', { class: 'muted' }, t('vg_reason_' + res.reason)),
+            h('ol', { class: 'vg-standings' }, res.rows.filter((r) => C.playerById(r.p)).map((r, i) => h('li', { class: 'vg-stand' + (res.winners.includes(r.p) ? ' first' : '') },
+                h('span', { class: 'vg-stand-rank', 'aria-hidden': 'true' }, String(i + 1)),
+                h('b', { class: 'vg-stand-name' }, name(r.p)),
+                h('span', { class: 'vg-stand-n' }, t('vg_pts_n', { n: r.pts }))))));
+    }
+
+    function summary() {
+        const s = C.state.settings;
+        return h('div', { class: 'chips' }, [t('vg_goal_n', { n: s.goal }), t('vg_seconds_n', { n: s.time }), s.news ? t('vg_set_news') : null].filter(Boolean).map((c) => h('span', { class: 'chip soft' }, c)));
+    }
+
+    function settings(s, { set, toggle, host }) {
+        const choice = (key, values, title, desc, text) => h('div', { class: 'set-row' },
+            h('div', { class: 'set-text' }, h('span', { class: 'set-title' }, t(title)), h('span', { class: 'set-desc' }, t(desc))),
+            h('div', { class: 'vg-choices', role: 'group', 'aria-label': t(title) }, values.map((v) => h('button', {
+                class: 'btn small' + (s[key] === v ? ' primary' : ' ghost'), disabled: !host, 'aria-pressed': String(s[key] === v), onclick: () => set({ [key]: v }),
+            }, text(v)))));
+        return [
+            toggle('news', t('vg_set_news'), t('vg_set_news_d')),
+            choice('goal', [3, 5, 7, 10], 'vg_set_goal', 'vg_set_goal_d', String),
+            choice('time', [45, 60, 90], 'vg_set_time', 'vg_set_time_d', (v) => t('vg_seconds_n', { n: v })),
+        ];
+    }
+
+    return { init(core) { C = core; return { playView, resultCard, summary, settings }; } };
+})();

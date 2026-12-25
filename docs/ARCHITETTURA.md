@@ -218,6 +218,11 @@ telefoni: ogni campo nuovo di `nascondinoView()` va controllato con quel test. L
 `nascondinoWipe()` (abbandonate, la chiama anche il worker `bin/appunti-ai.php`); `tools/backup.sh` le toglie dalla copia. La mappa è Leaflet (`js/vendor/leaflet.js`) in
 `js/nascondino/mappa.js`; la pagina di gioco è a pezzi (`PARTS` in `game.js`), ognuno ridisegnato solo quando cambia ciò che mostra.
 
+**Carte senza vergogna** (`vergogna`): le carte stanno in `lib/vergogna-q.json`, una riga ciascuna, `[mazzo, it, en, es, fr, de]` (mazzo 0 = sempre, 1 = attualità).
+La partita ricorda il numero della carta: quelle nuove si aggiungono in fondo all'elenco. Una carta nera ha uno o due `____` (gli stessi in ogni lingua) o nessuno (domanda);
+il buco non va mai dopo una preposizione, perché le bianche hanno l'articolo; in tedesco le bianche sono al nominativo, quindi il buco va dopo i due punti.
+Le notizie: satira su chi ha potere, mai sulle vittime o su persone private, e solo fatti pubblici verificati. `VergognaFill()` (`js/vergogna/texts.js`) mette insieme la frase, anche per la TV.
+
 ### Aggiungere un traguardo
 
 Una voce in `ACHIEVEMENTS` (`api/profilo_lib.php`): testo IT/EN, icona di `ACHIEVEMENT_ICONS`, `stat` e `min`. `stat` è una chiave di `profileNumbers()`;

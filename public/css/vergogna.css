@@ -1,0 +1,106 @@
+/* public/css/vergogna.css — "Cards Without Shame" theme, loaded after spia.css on pages/vergogna.html only.
+ * Direction: a red-faced table (the colour of a blush) with real cards on it: the black one holds the sentence, the white ones fill it.
+ * Black text on the red (6.9:1), white text only on black. The white cards lean a little, like cards held in a hand. */
+:root {
+    --desk: #ff6a5c;
+    --desk-2: #ff5646;
+    --desk-line: #1a0906;
+    --chalk: #1a0906;
+    --faded: #3d0a04;
+    --paper: #fffdfb;
+    --sheet: #fff0ec;
+    --paper-edge: #1a0906;
+    --ink: #1a0906;
+    --ink-soft: rgba(26, 9, 6, 0.8);
+    --rule: rgba(26, 9, 6, 0.2);
+    --stamp: #b3190a;
+    --archive: #1a0906;
+    --black: #1a0906;
+    --blush: #ffb3a8;
+    --type: "Helvetica Neue", "Arial Nova", Arial, system-ui, sans-serif;
+    --stencil: "Helvetica Neue", "Arial Nova", Arial, system-ui, sans-serif;
+    color-scheme: light;
+}
+body { font: 17px/1.45 var(--type); background: var(--desk); }
+.brand, .hero h1, .panel h2, .sheet-head h2 { font-family: var(--type); letter-spacing: -0.02em; font-weight: 800; }
+.hero h1 { font-size: clamp(36px, 11.5vw, 58px); line-height: 0.98; color: var(--black); }
+.hero::before { display: none; }
+.panel { border: 2px solid var(--black); border-radius: 14px; box-shadow: 0 5px 0 var(--black); }
+.bottom-bar { background: linear-gradient(to bottom, rgba(255, 106, 92, 0), var(--desk) 28%); }
+:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; }
+.btn.primary { background: var(--black); color: #fff; font-weight: 800; }
+.panel .btn.primary:not(:disabled) { color: #fff; }
+.btn.primary:active:not(:disabled) { background: var(--black); }
+.btn.primary:disabled { background: transparent; color: var(--faded); border: 2px dashed var(--black); opacity: 0.7; }
+.btn.danger { color: var(--stamp); border-color: var(--stamp); }
+.link { color: var(--black); }
+.chip.code { background: var(--black); color: #fff; }
+.chip.warn { color: #fff; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- the match ---------- */
+.vg-top { display: flex; justify-content: space-between; font-weight: 700; color: var(--faded); padding: 0 2px; }
+.vg-crowd { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.vg-chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 5px 6px 5px 12px; border: 2px solid var(--black); border-radius: 10px; background: var(--paper); }
+.vg-chip-name { font-weight: 700; overflow-wrap: anywhere; line-height: 1.15; }
+.vg-chip-judge { font-size: 14px; font-weight: 700; }
+.vg-chip-n { min-width: 26px; padding: 2px 6px; border-radius: 6px; background: var(--sheet); text-align: center; font-variant-numeric: tabular-nums; }
+.vg-chip-done { font-weight: 900; }
+.vg-chip.me { border-width: 3px; }
+.vg-chip.judge { background: var(--black); color: #fff; }
+.vg-chip.judge .vg-chip-n { color: var(--black); }
+.vg-chip.gone { opacity: 0.55; text-decoration: line-through; }
+
+.vg-clock { display: flex; align-items: center; gap: 12px; }
+.vg-bar { flex: 1; height: 8px; border-radius: 4px; background: var(--blush); overflow: hidden; }
+.vg-bar-fill { height: 100%; background: var(--black); transform-origin: left; animation: vg-drain linear forwards; }
+@keyframes vg-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.vg-count { font-weight: 800; font-variant-numeric: tabular-nums; }
+.vg-clock .vg-count { min-width: 1.6em; text-align: right; font-size: 22px; line-height: 1; }
+
+.vg-black { margin: 0; min-height: 132px; padding: 18px; border-radius: 14px; background: var(--black); color: #fff; font: 700 clamp(21px, 6vw, 27px)/1.28 var(--type); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.vg-gap { border-bottom: 3px solid var(--blush); white-space: pre; }
+.vg-in { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.vg-black .vg-in { color: var(--blush); }
+.vg-black.won { animation: vg-land 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+@keyframes vg-land { from { transform: rotate(-3deg) scale(0.94); } }
+.vg-hint, .vg-wait { margin: 0; }
+.vg-wait { font-weight: 700; }
+
+.vg-hand { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.vg-white { position: relative; min-height: 112px; padding: 12px; display: flex; align-items: flex-start; text-align: left; border: 2px solid var(--black); border-radius: 12px; background: #fff; color: var(--black); font: 700 17px/1.25 var(--type); overflow-wrap: anywhere; hyphens: auto; cursor: pointer; transition: transform 0.12s; }
+.vg-white:nth-child(odd) { transform: rotate(-0.6deg); }
+.vg-white:nth-child(even) { transform: rotate(0.6deg); }
+.vg-white.on { transform: translateY(-5px); background: var(--blush); box-shadow: 0 5px 0 var(--black); }
+.vg-no { position: absolute; right: 8px; bottom: 8px; width: 26px; height: 26px; border-radius: 50%; background: var(--black); color: #fff; text-align: center; font-size: 15px; line-height: 26px; }
+.vg-send { width: 100%; }
+
+.vg-answers { display: flex; flex-direction: column; gap: 10px; }
+.vg-answer { width: 100%; margin: 0; padding: 14px; border: 2px solid var(--black); border-radius: 12px; background: #fff; color: var(--black); font: 500 18px/1.35 var(--type); text-align: left; overflow-wrap: anywhere; }
+button.vg-answer { min-height: 56px; cursor: pointer; }
+.vg-answer.on { background: var(--blush); box-shadow: 0 5px 0 var(--black); }
+.vg-h3 { margin: 4px 0 0; font-size: 17px; }
+.vg-rest { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.vg-rest li { padding: 8px 12px; border-radius: 8px; background: var(--sheet); overflow-wrap: anywhere; }
+.vg-next { text-align: center; margin: 0; }
+
+.vg-flash { position: sticky; top: 6px; z-index: 5; padding: 10px 14px; border-radius: 10px; background: var(--black); color: #fff; font-weight: 700; }
+.vg-host summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.vg-exclude { display: flex; flex-wrap: wrap; gap: 8px; }
+.vg-choices { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+/* the standings */
+.vg-standings { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.vg-stand { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 2px solid var(--black); border-radius: 12px; background: #fff; }
+.vg-stand.first { background: var(--black); color: #fff; }
+.vg-stand-rank { flex: none; min-width: 1.2em; font: 800 26px/1 var(--type); text-align: center; }
+.vg-stand-name { flex: 1; min-width: 0; font-size: 19px; overflow-wrap: anywhere; }
+.vg-stand-n { flex: none; font-weight: 700; }
+
+/* the "pass the phone" screen of a shared phone: the name must be loud (spia.css paints it with --paper) */
+.pass-name { color: #fff; background: var(--black); padding: 8px 20px; border-radius: 12px; font-family: var(--type); font-weight: 800; }
+
+@media (prefers-reduced-motion: reduce) {
+    .vg-black.won { animation: none; }
+    .vg-white, .vg-white:nth-child(n) { transform: none; transition: none; }
+}

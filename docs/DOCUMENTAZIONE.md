@@ -147,7 +147,7 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano, ingl
   in caso di parità); chi esce a metà mano passa il turno senza bloccare il tavolo.
 - **Altri giochi da festa** (stanze con codice, un telefono a testa o uno da passare, vista LIVE dell'admin): Chi è più
   probabile che…, Obbligo o verità, Scommessa tra amici, Storia a catena, Undercover, Mimo, La bomba, Parola proibita,
-  Preferiresti…?, **Codenames**, 10 su 10 ma…, Chi è il bugiardo, **Dadi bugiardi**, **Battaglia navale**, **Tavolo per due** (Tris, Forza 4, Memory e dama con un telefono a testa), **Disegna e indovina** (3-12, un telefono a testa, 285 parole in cinque lingue), **Nascondino in città** (2-20, all'aperto con il GPS), **Nomi, cose, città**, **Quiz live** (domande scritte da
+  Preferiresti…?, **Codenames**, 10 su 10 ma…, **Carte senza vergogna** (3-20, 74 carte nere e 218 bianche scritte per il sito, con un mazzo di attualità che si può spegnere), Chi è il bugiardo, **Dadi bugiardi**, **Battaglia navale**, **Tavolo per due** (Tris, Forza 4, Memory e dama con un telefono a testa), **Disegna e indovina** (3-12, un telefono a testa, 285 parole in cinque lingue), **Nascondino in città** (2-20, all'aperto con il GPS), **Nomi, cose, città**, **Quiz live** (domande scritte da
   chi ospita, su uno schermo), Indovina cosa, Bingo della lezione, **Botola** (quiz a eliminazione, 961 domande scritte per
   il sito, facili/medie/difficili, in italiano e inglese; anche da soli), Vero o inventato, Bandiere. Elenco completo e
   testi in `includes/giochi-elenco.php`.
@@ -387,7 +387,7 @@ data/              (non in git) database, sessioni, libri, copertine, log, appun
 
 ## 4. Database
 
-SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi **96**): le modifiche sono funzioni
+SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi **97**): le modifiche sono funzioni
 `migrateVN()` in `public/api/database.php`, eseguite una sola volta sotto lock.
 
 | Versione | Cosa aggiunge |
@@ -471,6 +471,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V94 | `achievements` (traguardi) |
 | V95 | app Android: `app_devices`; partite a turni: `turn_matches`; flashcard: `flash_decks`, `flash_cards`, `flash_progress` |
 | V96 | `nascondino_games` (Nascondino in città: stato della partita in JSON, con l'ultima posizione di ogni telefono finché si gioca) |
+| V97 | `vergogna_games` (Carte senza vergogna: stato della partita in JSON) |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente

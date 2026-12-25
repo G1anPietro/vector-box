@@ -10,7 +10,7 @@
     let lang = I.initial(saved, LANGS, (late) => { lang = document.documentElement.lang = late; if (view) draw(); else if (!key) entry(); });
     document.documentElement.lang = lang;
     const PREFIX = { lupus: 'lw_', cucu: 'cu_', botola: 'bo_', probabile: 'pr_', preferiresti: 'pf_', bomba: 'bm_', undercover: 'uc_', mimo: 'mm_', obbligo: 'ob_', proibita: 'pb_', indovina: 'iv_', bugiardo: 'lb_',
-        bandiere: 'bd_', bingo: 'bg_', storia: 'st_', scommessa: 'sc_', inventato: 'vi_', dieci: 'dz_', nomi: 'nm_', quizlive: 'ql_', codenames: 'cn_', dadi: 'db_', navale: 'bn_', tavolo: 'tv_', disegna: 'di_', nascondino: 'hs_', spia: '' };
+        bandiere: 'bd_', bingo: 'bg_', storia: 'st_', scommessa: 'sc_', inventato: 'vi_', dieci: 'dz_', nomi: 'nm_', quizlive: 'ql_', codenames: 'cn_', dadi: 'db_', navale: 'bn_', tavolo: 'tv_', disegna: 'di_', nascondino: 'hs_', vergogna: 'vg_', spia: '' };
 
     // The words of this page: it, en, es, fr, de. The rest comes from the texts of each game.
     const W = {
@@ -233,6 +233,13 @@
         dieci: (g) => ({ points: g.scores, now: g.target, done: g.phase === 'vote' ? g.voted : g.wrote, top: w('round', { n: g.round, m: g.rounds }), body: g.result ? huge(won(best(g.result.rows)))
             : g.reveal ? [note(name(g.target)), g.reveal.rows.length ? null : big(t('dz_rv_none')), answers(g.reveal.rows.map((r) => h('li', r.win || r.prize ? 'on' : '', r.text, h('small', '', name(r.p) + ' · ' + r.n))))]
                 : g.items ? [note(w('vote') + ' · ' + name(g.target)), answers(g.items.map((x) => h('li', '', x.text)))] : huge(w('about', { p: name(g.target) })) }),
+        vergogna(g) {
+            const say = (cards) => window.VergognaFill(tx(g.black.text), cards.map(tx)).map((p) => (p.k === 'w' ? h('b', '', p.t) : p.k === 'gap' ? '____' : p.t));
+            const winner = g.reveal && g.reveal.p, rest = (g.answers || []).filter((x, i) => !g.reveal || i !== g.reveal.i);
+            return { points: g.scores, now: g.result ? null : g.judge, done: g.played, top: w('round_n', { n: g.round }), body: g.result ? huge(won(g.result.winners))
+                : [winner ? note(t('vg_wins', { p: name(winner) })) : null, huge(say(winner ? g.answers[g.reveal.i] : [])), g.reveal && !winner ? big(t('vg_nobody')) : null,
+                    rest.length ? answers(rest.map((x) => h('li', '', x.map(tx).join(' + ')))) : null] };
+        },
         nomi: (g) => ({ points: g.scores, done: g.sent, top: w('round', { n: g.round, m: g.rounds }), notes: g.review && Object.fromEntries(Object.entries(g.review.round || {}).map(([p, n]) => [p, '+' + n])),
             body: g.result ? huge(won(best(g.result.rows))) : [note(w('letter')), h('p', 'letter', g.letter), h('ul', 'pool', g.rules.cats.map((c) => h('li', '', t('nm_cat_' + c))))] }),
         codenames(g) {

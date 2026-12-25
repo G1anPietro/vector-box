@@ -68,6 +68,7 @@ const MOVES = {
     scommessa: (v, id, ids) => [{ action: 'pick', target: any(ids), stake: 1 }, { action: 'accept' }, { action: 'bet', v: any([0, 1, true, false, 'yes', 'no']) }, { action: 'done' }, { action: 'vote', v: any([0, 1, true, false, 'yes', 'no']) }],
     inventato: () => [{ action: 'answer', choice: any([0, 1, true, false]) }],
     dieci: () => [{ action: 'write', text: 'idea ' + any('abcdefghijklmnopqrstuvwxyz'.split('')) + any('abcdefghijklmnopqrstuvwxyz'.split('')) }, { action: 'vote', idx: any([0, 1, 2]), prize: any(['best', 'fun', 'laugh', 0, 1]) }],
+    vergogna: (v, id) => { const me = (v.me || []).find((m) => m.player_id === id) || { hand: [] }; return [{ action: 'play', cards: me.hand.slice(0, v.black ? v.black.pick : 1).map((x) => x.c) }, { action: 'choose', idx: 0 }]; },
     nomi: () => [{ action: 'submit', answers: ['Anna', 'Roma', 'Albero', 'Ape', 'Arancia', 'Ago', 'Avvocato', 'Austria'] }],
     quizlive: () => [{ action: 'answer', choice: any([0, 1, 2, 3]) }],
     codenames: () => [{ action: 'clue', word: any(['zebrastripe', 'moonwalker']), number: 1 }, { action: 'guess', idx: any([...Array(25).keys()]) }, { action: 'pass' }],
@@ -171,6 +172,13 @@ const SECRETS = {
     scommessa: (g) => (g.phase === 'pick' ? (g.card = g.card ? 0 : 1, true) : g.phase === 'vote' && spin(g.votes, (x) => (x === 'ok' ? 'no' : 'ok'))),
     inventato: (g) => g.phase === 'question' && spin(g.answers, (a) => ({ ...a, c: 1 - a.c })),
     dieci: (g) => (g.phase === 'write' ? spin(g.texts, () => 'another idea') : g.phase === 'vote' && spin(g.votes, () => ({}))),
+    vergogna: (g) => {   // the hands; while they play, what is on the table; then whose answer each one is
+        g.deck.white.reverse(); spin(g.hands, (c) => c.map((x) => (x + 1) % 176));
+        if (g.phase === 'play') return spin(g.plays, (c) => c.map((x) => (x + 1) % 176)) || true;
+        const k = Object.keys(g.plays);
+        g.show = g.show.map((p) => +k[(k.indexOf(String(p)) + k.length - 1) % k.length]);
+        return g.phase === 'judge' && turn(g.plays);
+    },
     nomi: (g) => g.phase === 'write' && (spin(g.answers, (a) => a.map(() => 'Zorro')), g.letters = g.letters.map((l, i) => (i < g.round ? l : 'Z')), true),
     quizlive: (g) => g.phase === 'question' && (answers(g), g.qs.forEach((q, i) => { q.r = (q.r + 1) % q.o.length; if (i >= g.n) q.q = 'another question'; }), true),
     codenames: (g) => turn(g.map, (i) => !g.up[i]),
