@@ -255,6 +255,15 @@ test('the key: only through the code, limited; a television is not a phone, not 
     assert.equal((await get(r.c, 'tv', r.key)).status, 404, 'the room is closed');
 });
 
+test('quizlive: with the questions written and the match not started, the television shows the invitation, not a board without a question', async () => {
+    const r = await room('quizlive');
+    await r.a.post({ action: 'load_sample', lang: 'en' });
+    assert.equal((await r.a.state()).quizlive.status, 'lobby');
+    assert.equal((await r.tv()).play, null);
+    await r.a.post({ action: 'start' });
+    assert.equal((await r.tv()).play.status, 'play');
+});
+
 test('tavolo: of a Memory the television gets only the cards that are face up; the other boards are open', async () => {
     const r = await room('tavolo', { kind: 'memory' });
     await r.a.post({ action: 'start' });

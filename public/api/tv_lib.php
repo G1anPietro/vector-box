@@ -60,7 +60,8 @@ function tvView(PDO $db, array $room): array {
     $out = ['success' => true, 'now' => $all['now'], 'code' => $room['code'], 'game' => $game,
         'players' => array_map(fn($p) => tvPick($p, ['id', 'name', 'score']), $all['players'])];
     $state = $game === 'spia' ? $all['round'] : $all[$game];
-    $out['play'] = $state ? tvPick($state, $game === 'spia' ? TV_ROUND_FIELDS : (TV_FIELDS[$game] ?? [])) : null;
+    // Quiz live has a state before the match too (the questions written by the host, 'lobby'): the television still shows the code of the room
+    $out['play'] = $state && $state['status'] !== 'lobby' ? tvPick($state, $game === 'spia' ? TV_ROUND_FIELDS : (TV_FIELDS[$game] ?? [])) : null;
     return $out;
 }
 
