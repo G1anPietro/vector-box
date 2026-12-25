@@ -185,6 +185,7 @@ input:-webkit-autofill:focus {
 }
 
 .hack-reset-btn {
+    min-height: 44px;
     max-width: 200px;
     width: 100%;
     font-weight: bold;

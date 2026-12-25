@@ -8,7 +8,7 @@ require_once __DIR__ . '/../includes/head.php';
     <?php renderHead("TERMINAL // DEC_BREACH", true, ['js/hack.js']); ?>
 </head>
 <body>
-    <canvas id="canvas"></canvas>
+    <canvas id="canvas" aria-hidden="true"></canvas>
 
     <header class="cyber-header">
         <div class="glitch">// VECTOR-BOX // DEC_BREACH_PROTOCOL</div>
@@ -30,7 +30,7 @@ require_once __DIR__ . '/../includes/head.php';
 
             <div id="hex-grid" class="hex-grid"></div>
 
-            <div id="hack-result" class="hack-result"></div>
+            <div id="hack-result" role="status" class="hack-result"></div>
 
             <div class="hack-btn-container">
                 <button id="reset-hack-btn" class="nav-btn hack-reset-btn">>_ <?= tt('RESTART BREACH', 'RICOMINCIA') ?></button>

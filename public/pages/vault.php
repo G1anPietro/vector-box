@@ -8,7 +8,7 @@ require_once __DIR__ . '/../includes/head.php';
     <?php renderHead("SYSTEM // CIPHER_VAULT", true, ['js/arg.js']); ?>
 </head>
 <body>
-    <canvas id="canvas"></canvas>
+    <canvas id="canvas" aria-hidden="true"></canvas>
 
     <header class="cyber-header">
         <div class="glitch">// ENCRYPTED_VAULT // ARG_DECRYPTOR</div>
@@ -23,12 +23,12 @@ require_once __DIR__ . '/../includes/head.php';
             
             <div class="terminal-input-line">
                 <span class="prompt-symbol"><?= tt('KEY', 'CHIAVE') ?>:</span>
-                <input type="text" id="vault-key-input" class="terminal-input" placeholder="<?= tt('Enter key...', 'Inserisci la chiave...') ?>" autocomplete="off">
+                <input type="text" id="vault-key-input" aria-label="<?= tt('Key', 'Chiave') ?>" autocapitalize="characters" spellcheck="false" class="terminal-input" placeholder="<?= tt('Enter key...', 'Inserisci la chiave...') ?>" autocomplete="off">
             </div>
 
             <button id="vault-unlock-btn" class="nav-btn hack-reset-btn">>_ <?= tt('SUBMIT KEY', 'INVIA CHIAVE') ?></button>
 
-            <div id="vault-output" class="vault-output-box"></div>
+            <div id="vault-output" role="status" class="vault-output-box"></div>
         </div>
     </main>
 </body>

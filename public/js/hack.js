@@ -60,6 +60,8 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById(`target-${currentStep}`).classList.add("matched");
             btn.disabled = true;
             currentStep++;
+            const next = hexGrid.querySelector(".hex-btn:not(:disabled)");   // the keyboard goes on from the grid
+            if (next && currentStep < targetSeq.length) next.focus({ preventScroll: true });
 
             if (currentStep === targetSeq.length) {
                 endGame(true, '>> ' + VBLang.t('hk_ok'));
@@ -72,7 +74,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function endGame(success, message) {
         clearInterval(timerInterval);
         document.querySelectorAll(".hex-btn").forEach(btn => btn.disabled = true);
-        
+        resetBtn.focus({ preventScroll: true });
         if (success) {
             hackResult.innerHTML = `<span class="hack-result-success">${message}</span>`;
         } else {
