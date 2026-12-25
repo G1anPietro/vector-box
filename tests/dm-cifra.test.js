@@ -173,11 +173,12 @@ test('two browsers: switch on, write, compare the number, a new device with the 
             p.errors = [];
             p.on('pageerror', (e) => p.errors.push(e.message));
             p.on('dialog', (d) => d.accept());
-            await p.goto(site.base + '/desktop.php#dm');
+            await p.goto(site.base + '/pages/chat.php#dm');
             return p;
         };
+        const options = async (p) => { await p.click('#cx-more'); await p.click('#dm-options-btn'); };
         const switchOn = async (p) => {
-            await p.click('#dm-options-btn');
+            await options(p);
             await p.click('#dm-enc button:has-text("Switch on")');
             const phrase = await p.locator('#dm-enc output').innerText();
             await p.check('.dm-saved input');
@@ -186,9 +187,9 @@ test('two browsers: switch on, write, compare the number, a new device with the 
             await p.click('#dm-options-close');
             return phrase;
         };
-        const talk = async (p, name) => { await p.fill('#dm-search', name); await p.click(`#dm-search-results button:has-text("${name}")`); await p.waitForFunction(() => document.querySelector('#dm-state summary').textContent); };
-        const write = async (p, text) => { await p.fill('#dm-text', text); await p.press('#dm-text', 'Enter'); };
-        const sees = (p, text, sel = '.dm-body') => p.waitForSelector(`#dm-thread ${sel}:has-text("${text}")`, { timeout: 9000 });
+        const talk = async (p, name) => { await p.fill('#cx-search', name); await p.click(`#cx-people .cx-item:has-text("${name}")`); await p.waitForFunction(() => document.querySelector('#dm-state summary').textContent); };
+        const write = async (p, text) => { await p.fill('#cx-text', text); await p.press('#cx-text', 'Enter'); };
+        const sees = (p, text, sel = '.m-body') => p.waitForSelector(`#cx-log ${sel}:has-text("${text}")`, { timeout: 9000 });
         const state = (p, text) => p.waitForFunction((t) => document.querySelector('#dm-state summary').textContent === t, text, { timeout: 9000 });
         const last = () => site.db('SELECT body, from_key FROM dm_messages ORDER BY id DESC LIMIT 1')[0];
         const number = async (p) => { await p.waitForFunction(() => document.querySelector('#dm-number').textContent.length === 47); return p.locator('#dm-number').textContent(); };
@@ -206,7 +207,7 @@ test('two browsers: switch on, write, compare the number, a new device with the 
         assert.ok(last().from_key && !last().body.includes('only'));
         await write(ben, 'answer'); await sees(ann, 'answer');
         assert.equal(await number(ann), await number(ben));
-        await sees(ben, 'not encrypted', '.dm-msg:has-text("readable for now") .dm-open');
+        await sees(ben, 'not encrypted', '.m:has-text("readable for now") .dm-open');
 
         // another browser of ann: closed until the phrase
         const ann2 = await open('ann', true);
@@ -217,14 +218,14 @@ test('two browsers: switch on, write, compare the number, a new device with the 
         await write(ann2, 'must not go');
         await ann2.waitForFunction(() => document.querySelector('#dm-note').textContent.startsWith('Not sent'));
         assert.equal(last().body, before);
-        assert.equal(await ann2.inputValue('#dm-text'), 'must not go', 'what was written is still there');
+        assert.equal(await ann2.inputValue('#cx-text'), 'must not go', 'what was written is still there');
         await ann2.fill('.dm-phrase input', 'WRONG'); await ann2.click('.dm-phrase button');
         await ann2.waitForSelector('.dm-phrase :text("not right")');
         await ann2.fill('.dm-phrase input', annPhrase.toLowerCase()); await ann2.click('.dm-phrase button');
         await sees(ann2, 'only for you'); await sees(ann2, 'answer');
 
         // ben makes new keys: ann is warned and nothing goes until she says so
-        await ben.click('#dm-options-btn'); await ben.click('#dm-enc button:has-text("new keys")');
+        await options(ben); await ben.click('#dm-enc button:has-text("new keys")');
         await ben.check('.dm-saved input'); await ben.click('#dm-enc button:has-text("Switch on")');
         await ben.waitForSelector('#dm-enc :text("your key is in this browser")'); await ben.click('#dm-options-close');
         await ann.waitForSelector('#dm-alert:has-text("has changed")', { timeout: 9000 });
@@ -237,7 +238,7 @@ test('two browsers: switch on, write, compare the number, a new device with the 
         await sees(ben, 'only for you'); await sees(ann, 'answer');   // both still read the old ones
 
         // ben switches it off: ann's page does not write readable text by itself
-        await ben.click('#dm-options-btn'); await ben.click('#dm-enc button:has-text("Switch off")'); await ben.waitForSelector('#dm-enc :text("Off.")'); await ben.click('#dm-options-close');
+        await options(ben); await ben.click('#dm-enc button:has-text("Switch off")'); await ben.waitForSelector('#dm-enc :text("Off.")'); await ben.click('#dm-options-close');
         await ann.waitForSelector('#dm-alert:has-text("switched the encryption off")', { timeout: 9000 });
         const sealed = last().body;
         await write(ann, 'readable again');

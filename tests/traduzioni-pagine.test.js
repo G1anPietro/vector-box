@@ -12,8 +12,8 @@ test.before(async () => {
 });
 test.after(async () => { await site.stop(); });
 
-const PAGES = ['/index.php', '/desktop.php', '/pages/login.php', '/pages/hack.php', '/pages/vault.php', '/pages/credits.php', '/pages/ads.php', '/pages/soldi.php', '/pages/dona.php'];
-const ADMIN_PAGES = ['/index.php', '/desktop.php', '/pages/account.php', '/pages/stats.php', '/pages/mail.php', '/pages/admin_users.php'];
+const PAGES = ['/index.php', '/desktop.php', '/pages/chat.php', '/pages/login.php', '/pages/hack.php', '/pages/vault.php', '/pages/credits.php', '/pages/ads.php', '/pages/soldi.php', '/pages/dona.php'];
+const ADMIN_PAGES = ['/index.php', '/desktop.php', '/pages/chat.php', '/pages/account.php', '/pages/stats.php', '/pages/mail.php', '/pages/admin_users.php'];
 
 test('public pages: English page reads English, Italian page reads Italian', async () => {
     for (const p of PAGES) {
