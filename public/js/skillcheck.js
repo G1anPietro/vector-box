@@ -82,16 +82,18 @@
             pause = setTimeout(next, 450);
         }
         function step(now) {
-            angle += zone.speed * (now - last) / 1000; last = now;
+            angle += zone.speed * Math.min(now - last, 100) / 1000; last = now;   // capped: back from another tab the needle goes on from where it was
             needle.style.transform = 'rotate(' + (angle % 360) + 'deg)';
             if (!endless && passed(angle, zone.start, zone.size)) return result('miss');
             raf = requestAnimationFrame(step);
         }
         const press = () => { if (running && zone) result(tap(angle, zone.start, zone.size)); };
-        function start() { VBFx.endClear(); score = 0; streak = 0; lives = LIVES; best = loadBest(); zone = null; clearTimeout(pause); cancelAnimationFrame(raf); running = true; go.hidden = true; $('sc-tap').disabled = false; say(null); paint(); angle = 0; last = performance.now(); next(); if (endless) raf = requestAnimationFrame(step); }
+        function start() { VBFx.endClear(); score = 0; streak = 0; lives = LIVES; best = loadBest(); zone = null; clearTimeout(pause); cancelAnimationFrame(raf); running = true; go.hidden = true; $('sc-tap').disabled = false; $('sc-tap').focus({ preventScroll: true }); say(null); paint(); angle = 0; last = performance.now(); next(); if (endless) raf = requestAnimationFrame(step); }
 
-        $('sc-tap').addEventListener('click', press);
-        document.addEventListener('keydown', (e) => { if (e.code === 'Space' && running) { e.preventDefault(); press(); } });
+        // the finger going down counts, not coming up; a click without a pointer (Enter, a screen reader) has detail 0
+        $('sc-tap').addEventListener('pointerdown', (e) => { if (e.button === 0) press(); });
+        $('sc-tap').addEventListener('click', (e) => { if (e.detail === 0) press(); });
+        document.addEventListener('keydown', (e) => { if (e.code === 'Space' && running) { e.preventDefault(); if (!e.repeat) press(); } });
         const pick = (attr, set) => document.querySelectorAll('[data-' + attr + ']').forEach((b) => b.addEventListener('click', () => {
             set(b.dataset[attr]); document.querySelectorAll('[data-' + attr + ']').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
             VBFx.endClear(); running = false; zone = null; clearTimeout(pause); cancelAnimationFrame(raf); go.hidden = false; $('sc-tap').disabled = true; say(null); score = 0; streak = 0; lives = LIVES; best = loadBest(); paint();

@@ -2,5 +2,15 @@
     background: conic-gradient(from var(--zs), #00c853 0 var(--zsz), #2a2639 var(--zsz) 360deg); }
 #sc-needle { position: absolute; left: calc(50% - 2px); top: 0; width: 4px; height: 50%; background: #fff; transform-origin: 50% 100%; border-radius: 2px; }
 #sc-tap, #sc-go { width: min(90vw, 360px); min-height: 56px; font-size: 1.1rem; background: var(--accent-bg); border-color: var(--accent); margin-bottom: 8px; }
+#sc-tap:disabled { opacity: 0.45; }
 #sc-go[hidden] { display: none; }
 #sc-lives { color: #ff6b6b; letter-spacing: 2px; }
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 600px) {   /* a phone on its side: the dial on the left, the button beside it */
+    .ar-top { margin-bottom: 6px; padding-bottom: 4px; }
+    .ar-main { width: 100%; max-width: 720px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; align-items: center; justify-items: center; }
+    .ar-main > * { grid-column: 2; }
+    #sc-dial { grid-area: 1 / 1 / span 6; width: min(280px, calc(100svh - 90px)); margin: 0; }
+    .ar-main > .ar-bar { margin-bottom: 6px; }
+    #sc-tap, #sc-go { width: 100%; }
+    .ar-main > .ar-help, .ar-main > #vb-lang { grid-column: 1 / -1; }
+}
