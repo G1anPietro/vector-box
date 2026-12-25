@@ -27,32 +27,35 @@ sicurezza e **Sotto il cofano** (`pages/cofano.php`: la strada di una richiesta 
 
 ## Il desktop
 
-Il desktop (`desktop.php`, icona "Sistema operativo" della home) ha l'aspetto del resto del sito: la stessa barra in alto, l'**elenco delle app** a sinistra e le loro
-**finestre** a destra. Un clic nell'elenco apre l'app, porta avanti una finestra coperta o chiude quella davanti; l'icona piena vuol dire "aperta". Le finestre si trascinano,
-si allargano dai bordi, si ingrandiscono e si chiudono, e il browser ricorda dove erano (`js/window_manager.js`, `css/os.css`).
+Il desktop (`desktop.php`, icona "Sistema operativo" della home) è un piccolo sistema operativo: icone sullo sfondo, **finestre**, una barra in basso con le finestre aperte
+e l'orologio, il **menu delle app** con la ricerca, il menu del tasto destro. Le finestre si trascinano, si allargano dai bordi, si riducono a icona, si ingrandiscono e si
+agganciano ai lati dello schermo; il browser ricorda dove erano (`js/window_manager.js`, `js/os.js`, `css/os.css`).
 
-La finestra **Aspetto** ha: lo sfondo Matrix (spento finché non lo si accende; anche `matrix on|off`), la sua velocità, i colori del terminale, il terminale trasparente, le righe da
-vecchio monitor e la modalità 1999. I temi valgono per il terminale e sono un elenco solo, in `js/theme.js` (`THEMES`) e in `api/helpers.php` (`SYSTEM_THEMES`; `tests/temi.test.js`
-controlla che coincidano): la finestra Aspetto e il terminale (`theme`, `rice`) usano lo stesso `setSystemTheme`, che salva la scelta sull'account (`api/save_theme.php`); le pagine scrivono il
-tema dell'account in `<meta name="vb-theme">` e `theme.js` lo applica. I temi del lettore di libri restano nel browser e non toccano questo. Per il resto vale la modalità notte del sito.
+Le pagine del sito si aprono **dentro una finestra** e prendono lo stile del desktop; il pulsante "Apri come pagina" le apre da sole.
 
-| Finestra | A cosa serve |
+| App | A cosa serve |
 |---|---|
 | **Terminale** | Riga di comando: `help` mostra tutti i comandi (elenco più sotto). |
-| **Chat** | La chat pubblica, divisa in stanze (in alto). |
-| **Scrivi all'admin** | Lascia un messaggio privato a chi gestisce il sito: arriva come notifica sul suo telefono. |
-| **Cassaforte** | Il caveau dell'ARG: inserisci le chiavi trovate in giro per il sito. |
-| **Stato del server** | Stato del server: da quanto è acceso, carico, memoria, servizi. |
+| **Chat** | Stanze e messaggi privati (`pages/chat.php`). |
+| **File** | Le cartelle finte del terminale: si aprono, si modificano e si creano file; restano nel browser. |
+| **Giochi, Appunti, Strumenti, Wikipedia** | Le pagine del sito, in finestra. |
+| **Posta, Libri, Statistiche, Dossier** | Solo per chi ha il permesso (`includes/home-access.php`). |
 | **Bacheca** | Lascia una firma visibile a tutti. |
-| **Messaggi** | Messaggi privati con gli altri utenti registrati. |
+| **Scrivi all'admin** | Lascia un messaggio privato a chi gestisce il sito: arriva come notifica sul suo telefono. |
+| **Stato del server** | Da quanto è acceso, carico, memoria, servizi. |
+| **Cassaforte** | Il caveau dell'ARG: inserisci le chiavi trovate in giro per il sito. |
+| **Aspetto** | Stile, sfondo, colori del terminale. |
 
-Sotto le app ci sono i collegamenti alle pagine private (Dossier, Libri, Statistiche) per chi può vederle. I comandi `poker` e `tools` aprono le loro pagine.
+**Aspetto** ha quattro stili, ricordati dal browser (`css/os-stili.css`, `css/retro1999.css`): **Talvera** (quello del sito), **Cyberpunk** (il primo aspetto del desktop, l'unico con la
+pioggia Matrix), **Frutiger Aero** (vetro, acqua e prato) e **1999** (finestre grigie, contatore di visite, schermata di connessione con il suono del modem; anche il comando `1999`).
+Con Cyberpunk le pagine nelle finestre sono scure, con Frutiger Aero e 1999 chiare; con Talvera vale la modalità notte del sito.
 
-**Modalità 1999**: dalla finestra Aspetto o con il comando `1999` il desktop si mostra come in un browser del 1999
-(finestre grigie, contatore di visite, schermata di connessione con il suono del modem); la scelta resta nel browser.
+I temi del terminale sono un elenco solo, in `js/theme.js` (`THEMES`) e in `api/helpers.php` (`SYSTEM_THEMES`; `tests/temi.test.js` controlla che coincidano): la finestra Aspetto e il
+terminale (`theme`, `rice`) usano lo stesso `setSystemTheme`, che salva la scelta sull'account (`api/save_theme.php`); le pagine scrivono il tema dell'account in
+`<meta name="vb-theme">` e `theme.js` lo applica. I temi del lettore di libri restano nel browser e non toccano questo.
 
-**Sul telefono** la prima schermata è l'elenco delle app; un'app aperta occupa tutto lo schermo e si torna all'elenco con la freccia in alto o con
-"indietro" del telefono.
+**Sul telefono** le icone sono la schermata iniziale e la barra sta in alto; un'app occupa tutto lo schermo e si torna indietro con la freccia o con "indietro" del telefono.
+Le app che sono pagine del sito si aprono come pagine normali.
 
 <img src="img/desktop-telefono.png" alt="Il desktop sul telefono" width="300">
 
@@ -314,9 +317,9 @@ Si scrivono nella finestra TERMINAL. `help <comando>` spiega un comando.
 | Parte | Cosa fa |
 |---|---|
 | **Home** (`public/index.php`) | "Cosa vuoi fare?": quattro riquadri (`$DOORS`: studiare, giocare, strumenti, leggere) e sotto le icone del resto (`$CARDS`); le voci private le decide `includes/home-access.php`. |
-| **Desktop** (`public/desktop.php`) | Finestre trascinabili; su telefono un'app alla volta (`js/window_manager.js`, `css/os.css`). |
+| **Desktop** (`public/desktop.php`) | Icone, finestre, barra e menu; quattro stili; su telefono un'app alla volta (`js/os.js`, `js/window_manager.js`, `css/os.css`, `css/os-stili.css`). |
 | **Terminale** | `js/terminal.js`, `js/commands.js`, `js/admin_commands.js`. |
-| **Chat** | Stanze pubbliche, private (solo l'admin scrive) e nascoste (solo l'admin legge). |
+| **Chat** (`pages/chat.php`) | Stanze pubbliche, private (solo l'admin scrive) e nascoste (solo l'admin legge). |
 | **Messaggi privati** | `api/dm.php`, `pages/chat.php` + `js/chat.js`, cifratura in `js/dm-cifra.js`. Nessuna via di accesso per l'admin nelle API. |
 | **Lettore di libri** | `pages/reader.php`, `js/reader.js` (epub.js e pdf.js da CDN), `api/books.php`. |
 | **Giochi** | Pagine statiche `pages/<gioco>.html`. Da festa: tutti sulle stanze di `api/spia.php`, con un motore `api/<gioco>_lib.php` per gioco e domande/parole in `lib/<gioco>-q.json`. Da soli: regole nel `js/` del gioco (provate in Node), record nel browser e sull'account (`api/records.php`), classifiche in `api/game_scores.php`; alcuni hanno un endpoint che giudica (`subnet.php`, `vuln.php`, `parola.php`). Poker: `pages/poker.php`, `api/poker.php`, `js/poker.js`. |
@@ -363,7 +366,7 @@ Si scrivono nella finestra TERMINAL. `help <comando>` spiega un comando.
 ```
 public/            radice del sito (l'unica cartella servita da nginx)
   index.php        il menu della home (e la pagina 404)
-  desktop.php      il desktop
+  desktop.php      il desktop (piccolo sistema operativo)
   pages/           pagine: giochi, lettore, appunti, account, privacy, sicurezza, supporta, pannelli admin, giochi statici
   api/             endpoint JSON e librerie condivise (helpers, database, rate limiter, motori dei giochi, visite, posta)
   includes/        head.php (intestazioni di sicurezza, versione, registro visite), ads.php, appunti-top.php

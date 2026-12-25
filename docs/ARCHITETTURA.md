@@ -15,7 +15,7 @@ Con `--fast` controlla solo la sintassi, in pochi secondi.
 public/                 l'unica cartella servita da nginx
   index.php             il menu della home (giochi, appunti, Wikipedia, strumenti, dialetti, desktop, account, novità, progetto,
                         mail temporanea; lettore, posta, Hunter e statistiche solo per chi può) e la pagina 404
-  desktop.php           il desktop (finestre, terminale)
+  desktop.php           il desktop: icone, finestre, barra, menu ($APPS = elenco delle app; con una pagina, la finestra la mostra in un iframe)
   sitemap.php           elenco delle pagine pubbliche per i motori di ricerca
   pages/                una pagina per file: *.php passano da PHP, *.html sono giochi statici (pages/chat.php: stanze e messaggi privati in un'app sola)
   api/                  endpoint JSON (un file = un indirizzo) e librerie (*_lib.php, helpers.php, database.php)
@@ -23,7 +23,7 @@ public/                 l'unica cartella servita da nginx
                         home-access.php (chi vede le voci private della home e del desktop)
   js/                   uno script per pagina/finestra; una sottocartella per ogni gioco da festa (spia/ lupus/ botola/ codenames/ ...),
                         rogue/ per il Dungeon, strumenti/ per gli strumenti, i18n/ per le traduzioni, vendor/ per le librerie esterne
-  css/                  uno stile per pagina; os/base/layout/components/widgets sono del desktop
+  css/                  uno stile per pagina; os/os-stili/base/layout/components/widgets sono del desktop
   assets/ errors/       icone, font, immagini; pagine di errore statiche (generate da tools/make-error-pages.py)
 bin/                    programmi da riga di comando (cron/systemd), mai chiamati dal web
 lib/                    codice Node usato da server.js e i JSON delle domande/parole dei giochi (letti dai *_lib.php)
@@ -186,7 +186,7 @@ Ogni endpoint admin chiama `requireAdmin()` (che rilegge dal database se l'accou
 css della pagina, `deskBar('../', pageLang(), '<sezione>', [parametri da tenere nel cambio lingua])` all'inizio del `<body>` e
 `<main class="doc win"><?= deskTitle() ?><div class="in">…</div></main>`. Colori e bottoni sono in `css/scrivania.css` (`--win --card --line --ink --ink-2 --link`, `.btn`, `.btn.quiet`, `.cta`).
 Modalità notte: `js/tema.js` mette `html.night` (segue il dispositivo; il pulsante nella barra è `nightButton()`), e le variabili cambiano valore da sole. Quindi mai `#fff` o altri colori scritti a mano: `--card` per un riquadro, `--win` per il testo su `--ink`, `--bad --good --warn --info` per gli esiti. Una pagina senza `deskHead()` chiama `nightScript('../')` prima del suo css.
-I singoli giochi e il poker tengono il loro aspetto. `pages/chat.php` (con `css/chat.css`) e `desktop.php` usano questo, il desktop con `css/os.css` sopra ai vecchi `base/layout/components/widgets.css` (in comune con i due giochi di hacking).
+I singoli giochi e il poker tengono il loro aspetto. `pages/chat.php` (con `css/chat.css`) e `desktop.php` usano questo, il desktop con `css/os.css` sopra ai vecchi `base/layout/components/widgets.css` (in comune con i due giochi di hacking). Gli stili del desktop sono classi di `<html>` (`cyber`, `aero`, `retro1999`; nessuna = Talvera) in `css/os-stili.css` e `css/retro1999.css`; le loro variabili stanno in `css/scrivania.css`. Una pagina aperta in una finestra ha `html.inwin` e prende lo stile da `window.vbDress()` (`js/os.js`), quindi con le variabili di `scrivania.css` funziona senza altro. Aggiungere un'app: una riga in `$APPS` di `desktop.php`.
 
 Ogni ricetta elenca **tutti** i file da toccare. Alla fine, sempre: `bash tools/check.sh`.
 
