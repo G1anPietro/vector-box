@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { startSite, Client, makeAdmin } = require('./helpers');
-const APP = require('fs').existsSync(require('path').join(__dirname, '../public/assets/app/talvera.apk')) ? ['pages/app.php'] : [];   // the card of the Android app is there when its APK is
+const APP = require('fs').existsSync(require('path').join(__dirname, '../public/assets/app/talvera.apk')) ? ['pages/app.php'] : [];   
 
 let site;
 test.before(async () => { site = await startSite(); });
@@ -18,7 +18,8 @@ test('the home page is the menu: four doors and five cards for everyone, the OS 
             assert.ok(r.text.includes(`href="${href}"`), p + ' links to ' + href);
         }
         assert.deepEqual([...r.text.matchAll(/class="win door (\w+)"/g)].map((m) => m[1]), ['notes', 'games', 'toolbox', 'wiki'], 'four doors, study first');
-        assert.equal((r.text.match(/class="mcard /g) || []).length, 5 + APP.length);
+        assert.equal((r.text.match(/class="mcard /g) || []).length, 5);
+        assert.equal(r.text.includes('class="win wide getapp"') && r.text.includes('href="pages/app.php"'), APP.length === 1, 'the box of the Android app is there when its APK is');
         assert.ok(!r.text.includes('win-terminal') && !r.text.includes('id="canvas"'), 'the desktop is not on the menu');
         assert.match(r.text, /Operating system/);
     }
@@ -29,10 +30,10 @@ test('the home page is the menu: four doors and five cards for everyone, the OS 
 test('the cards come in this order: book reader*, desktop, account, news, project, temporary mail, mail*, hunter*, statistics*  (* only for who may see them)', async () => {
     const order = (html) => [...html.matchAll(/class="mcard [a-z]+" href="([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(order((await new Client(site).get('/?lang=en')).text),
-        ['desktop.php', 'pages/login.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php', ...APP]);
+        ['desktop.php', 'pages/login.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php']);
     const admin = await makeAdmin(site, 'order_admin');
     assert.deepEqual(order((await admin.get('/?lang=en')).text),
-        ['pages/reader.php', 'desktop.php', 'pages/account.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php', ...APP, 'pages/mail.php', 'pages/hunter.php', 'pages/stats.php']);
+        ['pages/reader.php', 'desktop.php', 'pages/account.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php', 'pages/mail.php', 'pages/hunter.php', 'pages/stats.php']);
 });
 
 test('"Support vector-box" is a banner under the cards, not a footer link, in both languages', async () => {

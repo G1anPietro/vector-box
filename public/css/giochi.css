@@ -132,3 +132,8 @@
     .box .line { -webkit-line-clamp: 2; line-clamp: 2; }
 }
 @media (max-width: 370px) { .code label { flex-basis: 100%; } }
+
+/* the Android app on the home page: icon, words, button (one under the other when there is no room) */
+.getapp .in { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.getapp .in > div { flex: 1 1 220px; }
+.getapp h2, .getapp p { margin: 0; }

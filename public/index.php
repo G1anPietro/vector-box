@@ -80,11 +80,6 @@ $CARDS = [
                    'en' => 'A throwaway e-mail address for one hour, no account needed.'],
     ],
     [
-        'look' => 'app', 'href' => 'pages/app.php', 'show' => is_file(__DIR__ . '/assets/app/talvera.apk'),
-        'name' => ['it' => 'App per Android', 'en' => 'Android app'],
-        'line' => ['it' => 'I giochi sul telefono, anche senza internet.', 'en' => 'The games on your phone, even without internet.'],
-    ],
-    [
         'look' => 'mail', 'href' => 'pages/mail.php', 'private' => true, 'show' => $access['mail'],
         'name' => ['it' => 'Posta', 'en' => 'Mail'],
         'line' => ['it' => 'La tua casella e-mail @talvera.site: leggi, scrivi e rispondi. Solo per chi è stato abilitato.',
@@ -180,6 +175,15 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — appunti di classe, giochi, s
             </section>
             <?php endforeach; ?>
         </div>
+
+        <?php if (is_file(__DIR__ . '/assets/app/talvera.apk') && !str_contains((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), ' TalveraApp/')): ?>
+        <section class="win wide getapp"><div class="in">
+            <img src="assets/app/icon.png" alt="" width="56" height="56" loading="lazy">
+            <div><h2><?= tt('Talvera on your Android phone', 'Talvera sul tuo telefono Android') ?></h2>
+            <p class="lead"><?= tt('The games also without internet, and the notifications.', 'I giochi anche senza internet, e le notifiche.') ?></p></div>
+            <a class="btn" href="pages/app.php"><?= tt('Download the app', 'Scarica l’app') ?></a>
+        </div></section>
+        <?php endif; ?>
 
         <section class="win wide">
         <?= deskTitle($lang === 'it' ? 'Il resto del sito' : 'The rest of the site') ?>
