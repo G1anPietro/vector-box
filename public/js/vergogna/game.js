@@ -189,7 +189,7 @@ window.VergognaGame = (() => {
 
     function summary() {
         const s = C.state.settings;
-        return h('div', { class: 'chips' }, [t('vg_goal_n', { n: s.goal }), t('vg_seconds_n', { n: s.time }), s.news ? t('vg_set_news') : null].filter(Boolean).map((c) => h('span', { class: 'chip soft' }, c)));
+        return h('div', { class: 'chips' }, [t('vg_goal_n', { n: s.goal }), t('vg_seconds_n', { n: s.time }), s.news ? t('vg_set_news') : null, s.adult ? t('vg_set_adult') : null].filter(Boolean).map((c) => h('span', { class: 'chip soft' }, c)));
     }
 
     function settings(s, { set, toggle, host }) {
@@ -200,6 +200,7 @@ window.VergognaGame = (() => {
             }, text(v)))));
         return [
             toggle('news', t('vg_set_news'), t('vg_set_news_d')),
+            toggle('adult', t('vg_set_adult'), t('vg_set_adult_d')),
             choice('goal', [3, 5, 7, 10], 'vg_set_goal', 'vg_set_goal_d', String),
             choice('time', [45, 60, 90], 'vg_set_time', 'vg_set_time_d', (v) => t('vg_seconds_n', { n: v })),
         ];

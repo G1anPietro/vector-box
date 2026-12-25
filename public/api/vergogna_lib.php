@@ -6,7 +6,7 @@
 // play the white cards that fill it, in secret. When all have played (or the time is up: the missing ones are skipped) the answers are shown to
 // everybody in a random order, without names, and the judge picks the best one: its player scores 1. Only the winner's name comes out, the other
 // answers stay anonymous. The first one with "goal" points wins. Three rounds in a row without a point (nobody is playing any more) end the match.
-// Cards: lib/vergogna-q.json, {black: [[deck, it, en, es, fr, de], ...], white: [...]}, deck 0 = always, 1 = the news (setting "news"). A match
+// Cards: lib/vergogna-q.json, {black: [[deck, it, en, es, fr, de], ...], white: [...]}, deck 0 = always, 1 = the news (setting "news"), 2 = 18+ (setting "adult", off until the host turns it on). A match
 // keeps the NUMBERS of the cards: add new ones at the end of their list. Each phone gets the five languages and shows its own.
 
 const VERGOGNA_MIN_PLAYERS = 3;
@@ -17,14 +17,14 @@ const VERGOGNA_IDLE_ROUNDS = 3;
 const VERGOGNA_LANGS = ['it', 'en', 'es', 'fr', 'de'];
 
 function vergognaDefaultSettings(): array {
-    return ['goal' => 5, 'time' => 60, 'news' => true];
+    return ['goal' => 5, 'time' => 60, 'news' => true, 'adult' => false];
 }
 
 function vergognaSanitizeSettings(array $in, array $base): array {
     $s = array_merge(vergognaDefaultSettings(), array_intersect_key($base, vergognaDefaultSettings()));
     if (isset($in['goal']) && in_array($in['goal'], [3, 5, 7, 10], true)) $s['goal'] = $in['goal'];
     if (isset($in['time']) && in_array($in['time'], [45, 60, 90], true)) $s['time'] = $in['time'];
-    $s['news'] = isset($in['news']) && is_bool($in['news']) ? $in['news'] : (bool)$s['news'];
+    foreach (['news', 'adult'] as $k) $s[$k] = isset($in[$k]) && is_bool($in[$k]) ? $in[$k] : (bool)$s[$k];
     return $s;
 }
 
@@ -171,7 +171,7 @@ function vergognaStart(PDO $db, array $room): ?string {
     if (count($players) < VERGOGNA_MIN_PLAYERS) return 'need_players_vergogna';
     $bank = vergognaBank();
     if (!$bank['black']) return 'no_questions';
-    $deck = fn(string $kind) => vergognaShuffle(array_keys(array_filter($bank[$kind], fn($c) => $s['news'] || $c[0] === 0)));
+    $deck = fn(string $kind) => vergognaShuffle(array_keys(array_filter($bank[$kind], fn($c) => [true, $s['news'], $s['adult']][$c[0]])));
     $order = vergognaShuffle(array_map(fn($p) => (int)$p['id'], $players));
     $prev = vergognaLoad($db, (int)$room['id']);
     $keys = array_map('strval', $order);

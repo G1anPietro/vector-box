@@ -55,28 +55,30 @@ async function room({ n = 3, settings = {}, black = 0 } = {}) {
 test('the cards: five languages, the same gaps in each, no repeats, enough for 20 hands without the news', () => {
     for (const [kind, max] of [['black', 130], ['white', 80]]) {
         for (const [i, c] of BANK[kind].entries()) {
-            assert.equal(c.length, 6, kind + i); assert.ok([0, 1].includes(c[0]));
+            assert.equal(c.length, 6, kind + i); assert.ok([0, 1, 2].includes(c[0]));
             for (const x of c.slice(1)) assert.ok(typeof x === 'string' && x === x.trim() && x && [...x].length <= max && !/[<>|]/.test(x), `${kind} ${i}: ${x}`);
             assert.equal(new Set(c.slice(1).map(gaps)).size, 1, 'the same gaps: ' + c[1]);
             assert.ok(gaps(c[1]) <= (kind === 'black' ? 2 : 0));
         }
         for (let l = 1; l < 6; l++) assert.equal(new Set(BANK[kind].map((c) => c[l])).size, BANK[kind].length, kind + ' repeated, language ' + l);
-        assert.ok(BANK[kind].some((c) => c[0] === 1));
+        assert.ok(BANK[kind].some((c) => c[0] === 1)); assert.ok(BANK[kind].some((c) => c[0] === 2));
     }
     // a white card starts with an article: "di ____" would read "di il gatto"
     for (const c of BANK.black) assert.ok(!/(^|\s)(di|a|da|in|su|de|von|mit) ____/i.test(c.slice(1).join(' ')), c[1]);
     assert.ok(BANK.white.filter((c) => c[0] === 0).length >= 20 * 7 + 19, 'twenty hands and one more card each');
 });
 
-test('settings are cleaned, three players are needed; without the news no card of the news is in the match', async () => {
+test('settings are cleaned, three players are needed; the news and the 18+ cards are in the match only with their setting', async () => {
     const a = await Phone.fresh();
-    await a.post({ action: 'create', game: 'vergogna', players: ['A', 'B'], settings: { goal: 99, time: 1, news: 'no' } });
-    assert.deepEqual((await a.state()).settings, { goal: 5, time: 60, news: true });
+    await a.post({ action: 'create', game: 'vergogna', players: ['A', 'B'], settings: { goal: 99, time: 1, news: 'no', adult: 1 } });
+    assert.deepEqual((await a.state()).settings, { goal: 5, time: 60, news: true, adult: false });
     const no = await a.post({ action: 'start' });
     assert.equal(no.status, 409); assert.equal(no.json.error, 'need_players_vergogna');
     const decks = (g) => [...g.deck.white, ...Object.values(g.hands).flat()].map((i) => BANK.white[i][0]).concat([...g.deck.black, g.black].map((i) => BANK.black[i][0]));
     assert.ok(!decks((await room({ settings: { news: false } })).game()).includes(1));
-    assert.ok(decks((await room()).game()).includes(1));
+    const usual = decks((await room()).game());
+    assert.ok(usual.includes(1)); assert.ok(!usual.includes(2), 'the 18+ cards are off until the host turns them on');
+    assert.ok(decks((await room({ settings: { adult: true } })).game()).includes(2));
 });
 
 test('a round: secret hands, answers without names, only the winner is named, the hands are full again and the judge changes', async () => {
