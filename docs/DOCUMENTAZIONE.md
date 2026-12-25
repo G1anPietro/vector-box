@@ -1,6 +1,6 @@
 # vector-box — documentazione
 
-> Aggiornata al 2026-12-25 (schema del database **v96**, circa @TESTIT@ test in @FILE@ file). Mappa del codice: [`ARCHITETTURA.md`](ARCHITETTURA.md). Codice: <https://github.com/G1anPietro/vector-box>
+> Aggiornata al 2026-12-25 (schema del database **v96**, circa 1.800 test in 212 file). Mappa del codice: [`ARCHITETTURA.md`](ARCHITETTURA.md). Codice: <https://github.com/G1anPietro/vector-box>
 
 vector-box è un sito personale: una home a schede e un piccolo sistema operativo nel browser (app, finestre e terminale). Dentro ci sono una chat con stanze e messaggi privati, un lettore di libri privato, giochi da festa per
 telefono e giochi da soli, gli **Appunti di classe** (appunti condivisi per classe, riassunti e dispense scritti da un'AI,
@@ -751,7 +751,7 @@ cp .env.example .env              # e riempirlo
 npm install
 php -S 127.0.0.1:8080 -t public   # PHP_CLI_SERVER_WORKERS=4 per provare SSE e concorrenza
 npm start                         # hub Node (facoltativo)
-npm test                          # circa @TESTIT@ test: account, CSRF, stanze, chat, hub, giochi, DM, visite, permessi, appunti, posta, strumenti…
+npm test                          # circa 1.800 test: account, CSRF, stanze, chat, hub, giochi, DM, visite, permessi, appunti, posta, strumenti…
 php bin/appunti-ai.php            # un giro del lavoratore degli Appunti (serve GEMINI_API_KEY per la parte AI)
 ```
 

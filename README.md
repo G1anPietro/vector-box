@@ -85,7 +85,7 @@ npm test                          # needs only PHP and Node on the PATH, no npm 
 node --test tests/chat.test.js    # one file
 ```
 
-About @TEST@ tests in @FILE@ files (`node:test`). Each suite starts a throwaway copy of the site on a free port with an empty database, so
+About 1,800 tests in 212 files (`node:test`). Each suite starts a throwaway copy of the site on a free port with an empty database, so
 the real one is never touched. Before a commit: `npm test`, `php -l` on every PHP file touched and `node --check` on
 every JS file touched. Every new endpoint or page gets a test.
 

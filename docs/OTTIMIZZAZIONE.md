@@ -196,6 +196,30 @@ banda (il server è in una casa) e a tenere pulito il sistema. Parti dalle voci 
 - [no] **Docker/Kubernetes**: complessità senza vantaggio su un solo server di casa.
 - [ok?] **Varnish**: nginx con `fastcgi_cache` fa lo stesso con un componente in meno.
 
+## 16. Misure prima e dopo (25/12/2026)
+
+Copia locale del sito dietro un proxy con gzip, rete 4G lenta simulata, processore rallentato 4 volte, prima visita, mediana di 3.
+Il tempo è quello in cui compare l'elemento più grande della pagina (LCP); i KB sono tutto quello che si scarica.
+
+| Pagina | ms prima | ms dopo | | KB prima | KB dopo | |
+|---|---|---|---|---|---|---|
+| `/` | 520 | 536 | +3% | 53 | 53 | +0% |
+| `/pages/giochi.php` | 528 | 524 | -1% | 69 | 70 | +1% |
+| `/desktop.php` | 1520 | 1524 | +0% | 153 | 154 | +1% |
+| `/pages/appunti-guida.php` | 868 | 784 | -10% | 104 | 85 | -18% |
+| `/pages/appunti.php` | 1652 | 1536 | -7% | 172 | 156 | -9% |
+| `/pages/spia.html` | 1708 | 1524 | -11% | 191 | 156 | -18% |
+| `/pages/lupus.html` | 1476 | 1008 | -32% | 221 | 165 | -25% |
+| `/pages/bomba.html` | 1448 | 972 | -33% | 158 | 100 | -37% |
+| `/pages/nascondino.php` | 1916 | 1448 | -24% | 255 | 197 | -23% |
+| `/pages/nonhomai.html` | 1076 | 892 | -17% | 183 | 147 | -20% |
+| `/pages/solitario.html` | 480 | 488 | +2% | 92 | 56 | -39% |
+| `/pages/progetto.php` | 1060 | 672 | -37% | 133 | 87 | -35% |
+| `/pages/come-funziona.php` | 1104 | 956 | -13% | 99 | 75 | -24% |
+
+Da dove viene: i testi dei giochi e degli appunti divisi per lingua (si scarica solo la propria) e le immagini in WebP. La home, la pagina dei
+giochi e il desktop erano già al minimo utile: lì il tempo è quasi tutto rete e disegno della pagina.
+
 ---
 
 ## Ordine consigliato (più resa, meno rischio)
