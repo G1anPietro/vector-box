@@ -79,6 +79,12 @@ function spiaAddPlayer(PDO $db, array $room, array $device, string $rawName, boo
        ->execute([':r' => $room['id'], ':d' => $device['id'], ':n' => $name, ':o' => $isOwner, ':t' => time()]);
     $player = ['id' => (int)$db->lastInsertId(), 'is_owner' => $isOwner];
 
+    $joined = $room['game'] . 'PlayerJoined';   // a game that lets people in while it is being played
+    if (function_exists($joined) && ($g = ($room['game'] . 'Load')($db, (int)$room['id']))) {
+        $joined($g, $player['id']);
+        ($room['game'] . 'Save')($db, (int)$room['id'], $g);
+    }
+
     $round = spiaRound($db, $room['round_id'] ? (int)$room['round_id'] : null);
     if ($round && $round['status'] === 'play') {
         spiaDealLate($db, $round, $player);

@@ -7,14 +7,15 @@
 // everybody in a random order, without names, and the judge picks the best one: its player scores 1. Only the winner's name comes out, the other
 // answers stay anonymous. As it starts there are no points to reach and no clock (goal 0, time 0): everybody takes their time, the host skips who is missing and
 // says when they are done. With a goal the first one with those points wins; with a clock three rounds in a row without a point end the match.
-// Cards: lib/vergogna-q.json, {black: [[deck, it, en, es, fr, de], ...], white: [...]}, deck 0 = always, 1 = the news (setting "news"), 2 = 18+ (setting "adult", on until the host turns it off). A match
+// Cards: lib/vergogna-q.json, {black: [[deck, it, en, es, fr, de], ...], white: [...]}, deck 0 = always, 1 = the news (setting "news"), 2 = 18+ (setting "adult", on until the host turns it off), 3 = Italy: its politicians and its news (setting "italy", the page turns it on for who reads it in Italian). A match
 // keeps the NUMBERS of the cards: add new ones at the end of their list. Each phone gets the five languages and shows its own.
 // People's cards: table vergogna_cards, numbered VERGOGNA_OWN + id, one language only. The ones of the room are always in its matches; the ones an
 // admin approved (api/vergogna_carte.php) are in the matches of whoever reads the site in their language. With the setting "write" cards are written
 // during the match too: a white one instead of a card of the hand, the black one by the judge before anybody has played.
 
 const VERGOGNA_MIN_PLAYERS = 3;
-const VERGOGNA_HAND = 7;
+const VERGOGNA_HAND = 10;
+const VERGOGNA_SWAPS = 4;
 const VERGOGNA_JUDGE_SECONDS = 60;
 const VERGOGNA_REVEAL_SECONDS = 12;
 const VERGOGNA_IDLE_ROUNDS = 3;
@@ -23,14 +24,14 @@ const VERGOGNA_OWN = 1000000;
 const VERGOGNA_ROOM_CARDS = 300;
 
 function vergognaDefaultSettings(): array {
-    return ['goal' => 0, 'time' => 0, 'news' => true, 'adult' => true, 'write' => false];
+    return ['goal' => 0, 'time' => 0, 'news' => true, 'adult' => true, 'italy' => false, 'write' => false];
 }
 
 function vergognaSanitizeSettings(array $in, array $base): array {
     $s = array_merge(vergognaDefaultSettings(), array_intersect_key($base, vergognaDefaultSettings()));
     if (isset($in['goal']) && in_array($in['goal'], [0, 3, 5, 7, 10], true)) $s['goal'] = $in['goal'];
     if (isset($in['time']) && in_array($in['time'], [0, 45, 60, 90], true)) $s['time'] = $in['time'];
-    foreach (['news', 'adult', 'write'] as $k) $s[$k] = isset($in[$k]) && is_bool($in[$k]) ? $in[$k] : (bool)$s[$k];
+    foreach (['news', 'adult', 'italy', 'write'] as $k) $s[$k] = isset($in[$k]) && is_bool($in[$k]) ? $in[$k] : (bool)$s[$k];
     return $s;
 }
 
@@ -93,7 +94,7 @@ function vergognaRoomFull(PDO $db, int $roomId): bool {
 
 /** How many cards every deck has, for the settings: [[black, white], ...] with the approved ones in this language; the cards of the room are counted apart. */
 function vergognaDeckSizes(PDO $db, int $roomId): array {
-    $n = array_fill(0, 3, [0, 0]);
+    $n = array_fill(0, 4, [0, 0]);
     foreach (['black', 'white'] as $k => $kind) foreach (vergognaBank()[$kind] as $c) $n[$c[0]][$k]++;
     $st = $db->prepare("SELECT deck, kind, COUNT(*) AS n FROM vergogna_cards WHERE status = 'ok' AND lang = :l AND room_id != :r GROUP BY deck, kind");
     $st->execute([':l' => uiLang(), ':r' => $roomId]);
@@ -156,6 +157,13 @@ function vergognaDraw(array &$g, string $kind): ?int {
     return array_pop($g['deck'][$kind]);
 }
 
+/** Fills a hand: ten cards, fewer when the decks that are on do not have ten for each player. */
+function vergognaFill(array &$g, int $pid): void {
+    $all = count($g['deck']['white']) + count($g['used']['white']) + array_sum(array_map('count', $g['hands']));
+    $size = min(VERGOGNA_HAND, intdiv($all, count(vergognaActive($g))));
+    while (count($g['hands'][(string)$pid]) < $size && ($c = vergognaDraw($g, 'white')) !== null) $g['hands'][(string)$pid][] = $c;
+}
+
 /** The clock of a phase; a match without time has none (deadline null). */
 function vergognaClock(array $g, int $seconds, float $now): array {
     return $g['rules']['time'] ? ['time' => $seconds, 'deadline' => $now + $seconds] : ['time' => 0, 'deadline' => null];
@@ -182,10 +190,8 @@ function vergognaStartRound(array &$g, ?float $now = null): void {
     do { $at = ($at + 1) % count($g['order']); } while (!in_array($g['order'][$at], $active, true));
     $g['judge'] = $g['order'][$at];
     $g['black'] = vergognaDraw($g, 'black');
-    $g['plays'] = []; $g['show'] = []; $g['reveal'] = null; $g['next_at'] = null;
-    foreach ($active as $p) {
-        while (count($g['hands'][(string)$p]) < VERGOGNA_HAND && ($c = vergognaDraw($g, 'white')) !== null) $g['hands'][(string)$p][] = $c;
-    }
+    $g['plays'] = []; $g['show'] = []; $g['swaps'] = []; $g['reveal'] = null; $g['next_at'] = null;
+    foreach ($active as $p) vergognaFill($g, $p);
     $g['q'] = vergognaClock($g, (int)$g['rules']['time'], $now);
     $g['phase'] = 'play';
     vergognaEvent($g, ['t' => 'round', 'n' => $g['round'], 'p' => $g['judge']]);
@@ -248,7 +254,7 @@ function vergognaStart(PDO $db, array $room): ?string {
     $bank = vergognaBank();
     if (!$bank['black']) return 'no_questions';
     $order = vergognaShuffle(array_map(fn($p) => (int)$p['id'], $players));
-    $decks = array_keys(array_filter([true, $s['news'], $s['adult']]));
+    $decks = array_keys(array_filter([true, $s['news'], $s['adult'], $s['italy']]));
     // the cards the room has written come out early (the end of the list is drawn first): among hundreds nobody would see them
     $deck = function (string $kind, int $early) use ($db, $room, $bank, $decks): array {
         [$ours, $approved] = vergognaOwn($db, (int)$room['id'], $kind, $decks);
@@ -264,7 +270,7 @@ function vergognaStart(PDO $db, array $room): ?string {
         'status' => 'play', 'phase' => 'play', 'rules' => $s, 'order' => $order, 'gone' => [],
         'deck' => ['black' => $deck('black', 4), 'white' => $deck('white', VERGOGNA_HAND * count($order))], 'used' => ['black' => [], 'white' => []],
         'hands' => array_fill_keys($keys, []), 'scores' => array_fill_keys($keys, 0),
-        'round' => 0, 'judge' => end($order), 'black' => null, 'plays' => [], 'show' => [], 'q' => null, 'reveal' => null, 'next_at' => null, 'idle' => 0,
+        'round' => 0, 'judge' => end($order), 'black' => null, 'plays' => [], 'show' => [], 'swaps' => [], 'q' => null, 'reveal' => null, 'next_at' => null, 'idle' => 0,
         'events' => [], 'event_seq' => (int)($prev['event_seq'] ?? 0), 'result' => null,
     ];
     vergognaEvent($g, ['t' => 'start']);
@@ -284,6 +290,16 @@ function vergognaPlayerLeft(array &$g, int $pid, string $ev = 'left'): void {
     vergognaEvent($g, ['t' => $ev, 'p' => $pid]);
     if (count(vergognaActive($g)) < VERGOGNA_MIN_PLAYERS) { vergognaEnd($g, 'too_few'); return; }
     if ($g['phase'] !== 'reveal' && $g['judge'] === $pid) vergognaStartRound($g);
+}
+
+/** Somebody comes in while the others play: a full hand and zero points, in this round when it still waits for the cards, or in the next one. */
+function vergognaPlayerJoined(array &$g, int $pid): void {
+    if ($g['status'] !== 'play' || in_array($pid, $g['order'], true)) return;
+    $g['order'][] = $pid;
+    $g['scores'][(string)$pid] = 0;
+    $g['hands'][(string)$pid] = [];
+    vergognaFill($g, $pid);
+    vergognaEvent($g, ['t' => 'joined', 'p' => $pid]);
 }
 
 /** Room actions for the game. Returns true (handled), null (not one of its actions) or an error code. */
@@ -383,6 +399,24 @@ function vergognaHandle(PDO $db, array $room, array $device, bool $isHost, array
             $g['q'] = $v['q'];
             vergognaTick($g);
             break;
+        case 'swap':   // other cards for the ones that are no use: up to four a round, before playing
+            if (!$playing || $g['phase'] !== 'play') return 'not_now';
+            $pid = $own($in['player_id'] ?? 0);
+            if ($pid === null) return 'not_your_player';
+            $k = (string)$pid;
+            if (!in_array($pid, vergognaActive($g), true)) return 'you_are_out';
+            if ($pid === $g['judge']) return 'judge_waits';
+            if (isset($g['plays'][$k])) return 'already_played';
+            $cards = $in['cards'] ?? null;
+            if (!is_array($cards) || !$cards || !array_is_list($cards) || array_filter($cards, fn($c) => !is_int($c) || !in_array($c, $g['hands'][$k], true)) || count(array_unique($cards)) !== count($cards)) return 'bad_cards';
+            if (count($cards) + ($g['swaps'][$k] ?? 0) > VERGOGNA_SWAPS) return 'too_many_swaps';
+            $new = [];   // the new ones come out first: nobody gets back what they gave
+            foreach ($cards as $_) if (($c = vergognaDraw($g, 'white')) !== null) $new[] = $c;
+            $cards = array_slice($cards, 0, count($new));   // the deck is over: the rest stays in the hand
+            $g['hands'][$k] = array_merge(array_values(array_diff($g['hands'][$k], $cards)), $new);
+            array_push($g['used']['white'], ...$cards);
+            $g['swaps'][$k] = ($g['swaps'][$k] ?? 0) + count($cards);
+            break;
         case 'black':   // the judge writes the black card, as long as nobody has played on the one that came out
             if (!$playing || $g['phase'] !== 'play' || empty($g['rules']['write']) || $g['plays']) return 'not_now';
             $pid = $own($in['player_id'] ?? 0);
@@ -427,7 +461,7 @@ function vergognaView(PDO $db, array $room, array $device, bool $adminSession): 
     foreach (array_values(array_intersect($mine, $g['order'])) as $pid) {
         $k = (string)$pid;
         $me[] = [
-            'player_id' => $pid, 'active' => !in_array($pid, $g['gone'], true), 'judge' => $pid === $g['judge'], 'played' => isset($g['plays'][$k]),
+            'player_id' => $pid, 'active' => !in_array($pid, $g['gone'], true), 'judge' => $pid === $g['judge'], 'played' => isset($g['plays'][$k]), 'swaps' => VERGOGNA_SWAPS - ($g['swaps'][$k] ?? 0),
             'hand' => array_map(fn($c) => ['c' => $c, 'text' => vergognaText('white', $c)], $g['status'] === 'play' ? $g['hands'][$k] : []),
         ];
     }

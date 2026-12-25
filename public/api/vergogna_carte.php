@@ -24,7 +24,7 @@ try {
     $status = $in['status'] ?? '';
     $deck = $in['deck'] ?? 0;
     $text = vergognaClean($card['kind'], is_string($in['text'] ?? null) ? $in['text'] : $card['text']);
-    if (!in_array($status, ['ok', 'no'], true) || !in_array($deck, [0, 1, 2], true) || $text === null) jsonFail('BAD_INPUT', 'Check the text of the card');
+    if (!in_array($status, ['ok', 'no'], true) || !in_array($deck, [0, 1, 2, 3], true) || $text === null) jsonFail('BAD_INPUT', 'Check the text of the card');
     $db->prepare('UPDATE vergogna_cards SET status = :s, deck = :d, text = :t WHERE id = :i')->execute([':s' => $status, ':d' => $deck, ':t' => $text, ':i' => (int)$in['id']]);
     jsonResponse(['success' => true]);
 } catch (Throwable $e) {

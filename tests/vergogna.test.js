@@ -56,7 +56,7 @@ async function room({ n = 3, settings = {}, black = 0 } = {}) {
 test('the cards: five languages, the same gaps in each, no repeats, enough for 20 hands without the news', () => {
     for (const [kind, max] of [['black', 130], ['white', 80]]) {
         for (const [i, c] of BANK[kind].entries()) {
-            assert.equal(c.length, 6, kind + i); assert.ok([0, 1, 2].includes(c[0]));
+            assert.equal(c.length, 6, kind + i); assert.ok([0, 1, 2, 3].includes(c[0]));
             for (const x of c.slice(1)) assert.ok(typeof x === 'string' && x === x.trim() && x && [...x].length <= max && !/[<>|]/.test(x), `${kind} ${i}: ${x}`);
             assert.equal(new Set(c.slice(1).map(gaps)).size, 1, 'the same gaps: ' + c[1]);
             assert.ok(gaps(c[1]) <= (kind === 'black' ? 2 : 0));
@@ -72,7 +72,7 @@ test('the cards: five languages, the same gaps in each, no repeats, enough for 2
 test('settings are cleaned, three players are needed; the news and the 18+ cards are in the match only with their setting', async () => {
     const a = await Phone.fresh();
     await a.post({ action: 'create', game: 'vergogna', players: ['A', 'B'], settings: { goal: 99, time: 1, news: 'no', adult: 1 } });
-    assert.deepEqual((await a.state()).settings, { goal: 0, time: 0, news: true, adult: true, write: false });
+    assert.deepEqual((await a.state()).settings, { goal: 0, time: 0, news: true, adult: true, italy: false, write: false });
     const no = await a.post({ action: 'start' });
     assert.equal(no.status, 409); assert.equal(no.json.error, 'need_players_vergogna');
     const decks = (g) => [...g.deck.white, ...Object.values(g.hands).flat()].map((i) => BANK.white[i][0]).concat([...g.deck.black, g.black].map((i) => BANK.black[i][0]));
@@ -80,13 +80,14 @@ test('settings are cleaned, three players are needed; the news and the 18+ cards
     const usual = decks((await room()).game());
     assert.ok(usual.includes(1)); assert.ok(!usual.includes(2), 'the 18+ cards are off until the host turns them on');
     assert.ok(decks((await room({ settings: { adult: true } })).game()).includes(2));
+    assert.ok(!usual.includes(3), 'the Italian cards are for who asks for them'); assert.ok(decks((await room({ settings: { italy: true } })).game()).includes(3));
 });
 
 test('a round: secret hands, answers without names, only the winner is named, the hands are full again and the judge changes', async () => {
     const r = await room({ n: 4 });
     const judge = r.game().judge, [p1, p2, p3] = r.players();
     const mine = await r.view(p1);
-    assert.equal(mine.me[0].hand.length, 7); assert.deepEqual(Object.keys(mine.me[0].hand[0].text), ['it', 'en', 'es', 'fr', 'de']);
+    assert.equal(mine.me[0].hand.length, 10); assert.deepEqual(Object.keys(mine.me[0].hand[0].text), ['it', 'en', 'es', 'fr', 'de']);
     const secret = BANK.white[r.game().hands[p2][0]][2];
     assert.ok(!JSON.stringify(await r.view(p1)).includes(JSON.stringify(secret)), 'the hand of another player');
     assert.equal((await r.play(judge, [1])).json.error, 'judge_waits');
@@ -113,7 +114,7 @@ test('a round: secret hands, answers without names, only the winner is named, th
     assert.equal((await r.a.post({ action: 'next' })).status, 200);
     const g = r.game();
     assert.equal(g.round, 2); assert.notEqual(g.judge, judge); assert.equal(g.used.white.length, 3);
-    for (const p of g.order) assert.equal(g.hands[p].length, 7);
+    for (const p of g.order) assert.equal(g.hands[p].length, 10);
 });
 
 test('a black card with two gaps wants two cards and keeps their order', async () => {
@@ -195,7 +196,7 @@ test('who leaves: without the judge the round starts again; under three players 
     await r.phone(judge).post({ action: 'leave' });
     let g = r.game();
     assert.equal(g.round, 2); assert.notEqual(g.judge, judge); assert.deepEqual(Object.keys(g.plays), []); assert.deepEqual(g.hands[judge], []);
-    assert.equal(g.hands[p1].length, 7);
+    assert.equal(g.hands[p1].length, 10);
     const out = g.order.filter((p) => p !== host && !g.gone.includes(p));
     assert.equal((await r.phone(out[0]).post({ action: 'exclude', player_id: host })).status, 403);
     assert.equal((await r.a.post({ action: 'exclude', player_id: out[0] })).status, 200);
@@ -264,7 +265,7 @@ test('texts: the same keys and placeholders in five languages, every key the gam
 
 test('the page and its files are served, the game is in the list and in the sitemap', async () => {
     const html = await (await fetch(`${site.base}/pages/vergogna.html`)).text();
-    assert.match(html, /<html lang="en" data-game="vergogna">/); assert.ok(!html.includes('dieci'));
+    assert.match(html, /<html lang="en" data-game="vergogna">/); assert.ok(!/js\/dieci|css\/dieci/.test(html));
     for (const f of ['/js/vergogna/game.js', '/js/vergogna/texts.js', '/css/vergogna.css', '/assets/vergogna/icon.svg', '/assets/vergogna/manifest.json']) assert.equal((await fetch(site.base + f)).status, 200, f);
     assert.ok((await (await fetch(`${site.base}/pages/giochi.php`)).text()).includes('vergogna.html'));
     assert.ok((await (await fetch(`${site.base}/sitemap.php`)).text()).includes('pages/vergogna.html'));
@@ -272,7 +273,7 @@ test('the page and its files are served, the game is in the list and in the site
 
 test('how many cards there are: in the room for every deck, and the right numbers in the guide', async () => {
     const r = await room(), n = (kind, d) => BANK[kind].filter((c) => c[0] === d).length;
-    assert.deepEqual((await r.a.state()).cards.decks, [0, 1, 2].map((d) => [n('black', d), n('white', d)]));
+    assert.deepEqual((await r.a.state()).cards.decks, [0, 1, 2, 3].map((d) => [n('black', d), n('white', d)]));
     const page = fs.readFileSync(path.join(__dirname, '../public/pages/vergogna.html'), 'utf8'), [b, w] = [BANK.black.length, BANK.white.length], adult = n('black', 2) + n('white', 2);
     assert.ok(page.includes(`There are ${b + w} cards: ${b} black and ${w} white. ${adult} of them`)); assert.ok(page.includes(`Le carte sono ${b + w}: ${b} nere e ${w} bianche. Di queste, ${adult} sono`));
 });
@@ -343,7 +344,7 @@ test('with "write" a card is written during the match: the white one by who play
     for (const [bad, e] of [[['a goat', 'a  goat'], 'bad_cards'], [['a ____', 'a goat'], 'bad_card'], [['a goat'], 'bad_cards'], [[hand[0], null], 'bad_cards']]) assert.equal((await play(p1, bad)).json.error, e, JSON.stringify(bad));
     assert.equal((await play(p1, [hand[0], ' a  goat '], { black: g.black })).status, 200);
     assert.equal((await black(judge, 'Too late: ____.')).json.error, 'not_now');
-    g = r.game(); assert.equal(g.hands[p1].length, 6, 'only the card of the hand is gone');
+    g = r.game(); assert.equal(g.hands[p1].length, 9, 'only the card of the hand is gone');
     await play(p2, ['a goat', 'a boat']); await play(p3, r.game().hands[p3].slice(0, 2));
     const v = await r.view(); assert.equal(v.phase, 'judge'); assert.equal(v.answers.flat().filter((x) => x.en === 'a goat').length, 2);
     const rows = site.db("SELECT text, status FROM vergogna_cards WHERE room_id = (SELECT id FROM spia_rooms WHERE code = ?) AND kind = 'white' ORDER BY id", [r.code]).map((c) => c.text + ' ' + c.status);
@@ -358,4 +359,49 @@ test('with "write" a card is written during the match: the white one by who play
     const cards = [{ kind: 'white', text: 'a goat' }, { kind: 'black', text: 'Again ____.' }, { kind: 'white', text: '____' }, 7, { kind: 'white', text: 'a goat' }];
     assert.equal((await off.a.post({ action: 'card_add', cards })).status, 200);
     assert.deepEqual((await off.a.state()).cards.mine.map((c) => c.text), ['a goat', 'Again ____.']);
+});
+
+test('cards can be changed: up to four a round, before playing, never by the judge; new round, four more', async () => {
+    const r = await room({ n: 4 }), [p1, p2] = r.players(), judge = r.game().judge;
+    const swap = (id, cards, by = id) => r.phone(by).post({ action: 'swap', player_id: id, cards });
+    const before = r.game().hands[p1], total = (g) => [...g.deck.white, ...g.used.white, ...Object.values(g.hands).flat(), ...Object.values(g.plays).flat()].sort().join();
+    const all = total(r.game());
+    assert.equal((await swap(judge, r.game().hands[judge].slice(0, 1))).json.error, 'judge_waits');
+    assert.equal((await swap(p1, before.slice(0, 1), p2)).status, 403);
+    for (const bad of [[], 'x', ['1'], [before[0], before[0]], r.game().hands[p2].slice(0, 1)]) assert.equal((await swap(p1, bad)).json.error, 'bad_cards');
+    assert.equal((await swap(p1, before.slice(0, 5))).json.error, 'too_many_swaps');
+    assert.equal((await swap(p1, before.slice(0, 3))).status, 200);
+    let g = r.game();
+    assert.equal(g.hands[p1].length, 10); assert.ok(!before.slice(0, 3).some((c) => g.hands[p1].includes(c))); assert.ok(before.slice(3).every((c) => g.hands[p1].includes(c)));
+    assert.equal(total(g), all, 'no card is lost'); assert.equal((await r.view(p1)).me[0].swaps, 1);
+    assert.equal((await swap(p1, g.hands[p1].slice(0, 2))).json.error, 'too_many_swaps');
+    await r.play(p1); assert.equal((await swap(p1, r.game().hands[p1].slice(0, 1))).json.error, 'already_played');
+    r.set((x) => { x.deck.white = []; x.used.white = []; });
+    assert.equal((await swap(p2, r.game().hands[p2].slice(0, 2))).status, 200); assert.equal((await r.view(p2)).me[0].swaps, 4, 'no new cards: the hand stays');
+    r.set((x) => { x.phase = 'reveal'; x.reveal = { p: null, i: null, last: false }; });
+    await r.a.post({ action: 'next' });
+    assert.equal((await r.view(r.players()[0])).me[0].swaps, 4);
+});
+
+test('somebody joins in the middle of a round: cards at once, the round waits for them', async () => {
+    const r = await room({ n: 3 }), [p1, p2] = r.players();
+    const come = async (name) => { const p = await Phone.fresh(); await p.post({ action: 'join', code: r.code }); return [p, await p.post({ action: 'player_add', name })]; };
+    await r.play(p1);
+    const [late, added] = await come('Late'); assert.equal(added.status, 200);
+    let v = (await late.state()).vergogna; const me = v.me[0];
+    assert.equal(me.hand.length, 10); assert.equal(v.scores[me.player_id], 0); assert.ok(v.active.includes(me.player_id)); assert.ok(v.events.some((e) => e.t === 'joined' && e.p === me.player_id));
+    await r.play(p2); assert.equal((await r.view()).phase, 'play', 'the new one has not played yet');
+    const pick = Math.max(1, gaps(BANK.black[r.game().black][2]));
+    assert.equal((await late.post({ action: 'play', player_id: me.player_id, cards: me.hand.slice(0, pick).map((x) => x.c) })).status, 200);
+    assert.equal((await r.view()).phase, 'judge');
+    const [later] = await come('Later'); v = (await later.state()).vergogna;
+    assert.equal(v.me[0].hand.length, 10); assert.equal(v.answers.length, 3, 'the answers on the table stay the same');
+    assert.equal((await later.post({ action: 'play', player_id: v.me[0].player_id, cards: [v.me[0].hand[0].c] })).json.error, 'not_now');
+    await r.choose(0); await r.a.post({ action: 'next' });
+    v = (await later.state()).vergogna; assert.equal(v.round, 2); assert.equal(v.active.length, 5); assert.ok(!v.me[0].played);
+});
+
+test('twenty players with only the base deck: everybody has a hand', async () => {
+    const r = await room({ n: 20, settings: { news: false, adult: false } }), sizes = Object.values(r.game().hands).map((x) => x.length);
+    assert.equal(new Set(sizes).size, 1); assert.ok(sizes[0] >= 7);
 });
