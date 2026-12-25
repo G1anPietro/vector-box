@@ -147,7 +147,7 @@ window.PreferirestiGame = (() => {
         const at = endsAt('r', g.next_left || 0);
         refreshAt(at);
         const total = r.a + r.b;
-        const pa = total ? Math.round((r.a / total) * 100) : 50, pb = total ? 100 - pa : 50;
+        const pa = total ? Math.round((r.a / total) * 100) : 0, pb = total ? 100 - pa : 0;
         const side = (s, pct, n) => {
             const who = Object.keys(r.choices).map(Number).filter((id) => r.choices[id] === s && C.playerById(id));
             return h('div', { class: `pf-half rv ${s}` + (r.minority === s ? ' min' : ''), style: `--w:${Math.max(pct, 22)}` },
@@ -164,7 +164,7 @@ window.PreferirestiGame = (() => {
         const meFly = r.scorers.some(isMine);
         return h('section', { class: 'pf-round' },
             h('h2', { class: 'pf-title' }, t('pf_reveal_title')),
-            h('div', { class: 'pf-split rv', style: `--pa:${pa}` }, side('a', pa, r.a), h('div', { class: 'pf-line', 'aria-hidden': 'true' }, h('span', null, t('pf_or'))), side('b', pb, r.b)),
+            h('div', { class: 'pf-split rv', style: `--pa:${total ? pa : 50}` }, side('a', pa, r.a), h('div', { class: 'pf-line', 'aria-hidden': 'true' }, h('span', null, t('pf_or'))), side('b', pb, r.b)),
             h('p', { class: 'pf-verdict' + (meFly ? ' hit' : ''), role: 'status' }, headline),
             r.minority ? h('p', { class: 'pf-explain' }, t('pf_explain')) : null,
             h('p', { class: 'pf-next muted small' }, t(r.last ? 'pf_results_in' : 'pf_next_in'), ' ', h('b', { class: 'pf-count' }, String(Math.ceil(Math.max(0, (at - Date.now()) / 1000))))),

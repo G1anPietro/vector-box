@@ -54,7 +54,8 @@ body { font-size: 17px; background: var(--desk); }
 
 /* the split screen */
 .pf-split { display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; border: 3px solid #fff; background: #fff; }
-.pf-split.rv { height: clamp(380px, 62vh, 560px); }
+.pf-split.rv { min-height: clamp(380px, 62vh, 560px); }   /* it grows with many names */
+.pf-split.waiting { padding: 0; font: inherit; }
 .pf-half {
     position: relative; flex: 1 1 0; min-height: 132px; padding: 18px 64px 18px 16px; border: 0; border-radius: 0; text-align: left; cursor: pointer;
     display: flex; flex-direction: column; justify-content: center; gap: 6px; font-family: var(--type);
@@ -80,7 +81,7 @@ body { font-size: 17px; background: var(--desk); }
 .pf-lock { width: 100%; margin-top: 4px; }
 
 /* the reveal: the halves grow with the votes, the line slides */
-.pf-half.rv { flex: var(--w, 50) 1 0; animation: pf-grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; justify-content: flex-start; }
+.pf-half.rv { flex: var(--w, 50) 0 auto; animation: pf-grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; justify-content: flex-start; }
 @keyframes pf-grow { from { flex-grow: 50; } }
 .pf-half.rv { cursor: default; }
 .pf-pct { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; font: 900 clamp(34px, 11vw, 48px)/1 var(--type); font-variant-numeric: tabular-nums; }
