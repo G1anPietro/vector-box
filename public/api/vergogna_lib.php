@@ -70,6 +70,16 @@ function vergognaOwn(PDO $db, int $roomId, string $kind, array $decks): array {
     return $out;
 }
 
+/** How many cards every deck has, for the settings: [[black, white], ...] with the approved ones in this language; the cards of the room are counted apart. */
+function vergognaDeckSizes(PDO $db, int $roomId): array {
+    $n = array_fill(0, 3, [0, 0]);
+    foreach (['black', 'white'] as $k => $kind) foreach (vergognaBank()[$kind] as $c) $n[$c[0]][$k]++;
+    $st = $db->prepare("SELECT deck, kind, COUNT(*) AS n FROM vergogna_cards WHERE status = 'ok' AND lang = :l AND room_id != :r GROUP BY deck, kind");
+    $st->execute([':l' => uiLang(), ':r' => $roomId]);
+    foreach ($st->fetchAll() as $c) $n[(int)$c['deck']][$c['kind'] === 'black' ? 0 : 1] += (int)$c['n'];
+    return $n;
+}
+
 /** What the waiting room shows: how many cards the room has written, and the ones of this phone. */
 function vergognaRoomCards(PDO $db, int $roomId, int $deviceId): array {
     $st = $db->prepare('SELECT id, device_id, kind, text FROM vergogna_cards WHERE room_id = :r ORDER BY id');
@@ -344,7 +354,7 @@ function vergognaView(PDO $db, array $room, array $device, bool $adminSession): 
     $view['settings'] = vergognaSanitizeSettings([], json_decode($room['settings'], true) ?: []);
     $g = vergognaLoad($db, (int)$room['id']);
     $view['vergogna'] = null;
-    $view['cards'] = vergognaRoomCards($db, (int)$room['id'], (int)$device['id']);
+    $view['cards'] = vergognaRoomCards($db, (int)$room['id'], (int)$device['id']) + ['decks' => vergognaDeckSizes($db, (int)$room['id'])];
     if (!$g) return $view;
     $now = microtime(true);
     $mine = array_map(fn($p) => (int)$p['id'], array_filter($view['players'], fn($p) => $p['device_id'] === (int)$device['id']));

@@ -239,6 +239,13 @@ test('the page and its files are served, the game is in the list and in the site
     assert.ok((await (await fetch(`${site.base}/sitemap.php`)).text()).includes('pages/vergogna.html'));
 });
 
+test('how many cards there are: in the room for every deck, and the right numbers in the guide', async () => {
+    const r = await room(), n = (kind, d) => BANK[kind].filter((c) => c[0] === d).length;
+    assert.deepEqual((await r.a.state()).cards.decks, [0, 1, 2].map((d) => [n('black', d), n('white', d)]));
+    const page = fs.readFileSync(path.join(__dirname, '../public/pages/vergogna.html'), 'utf8'), [b, w] = [BANK.black.length, BANK.white.length], adult = n('black', 2) + n('white', 2);
+    assert.ok(page.includes(`There are ${b + w} cards: ${b} black and ${w} white. ${adult} of them`)); assert.ok(page.includes(`Le carte sono ${b + w}: ${b} nere e ${w} bianche. Di queste, ${adult} sono`));
+});
+
 test('people write cards: they are in the matches of their room, and in everybody\'s deck (same language) only when an admin approves them', async () => {
     const OWN = 1000000, admin = await makeAdmin(site, 'vg_admin');
     const all = (g) => ({ white: [...g.deck.white, ...Object.values(g.hands).flat()], black: [...g.deck.black, g.black] });
@@ -272,6 +279,7 @@ test('people write cards: they are in the matches of their room, and in everybod
     assert.equal((await set(w.id, { status: 'ok', deck: 2, text: 'a parrot with two lawyers' })).status, 200);
     assert.ok(!all((await room()).game()).white.includes(OWN + w.id), 'an 18+ card waits for its setting');
     assert.ok(all((await room({ settings: { adult: true } })).game()).white.includes(OWN + w.id));
+    assert.equal((await (await room()).a.state()).cards.decks[2][1], BANK.white.filter((c) => c[0] === 2).length + 1, 'an approved card is counted');
     site.db("UPDATE vergogna_cards SET lang = 'de' WHERE id = ?", [w.id]);
     assert.ok(!all((await room({ settings: { adult: true } })).game()).white.includes(OWN + w.id), 'only for who reads the site in that language');
     await set(k.id, { status: 'no', deck: 0 });

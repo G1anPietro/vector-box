@@ -187,9 +187,13 @@ window.VergognaGame = (() => {
                 h('span', { class: 'vg-stand-n' }, t('vg_pts_n', { n: r.pts }))))));
     }
 
+    /** How many cards a deck has: 0 always, 1 news, 2 18+. */
+    const deckSize = (i) => { const [b, w] = C.state.cards.decks[i]; return t('vg_deck_n', { b, w }); };
+
     function summary() {
-        const s = C.state.settings;
-        return h('div', { class: 'chips' }, [t('vg_goal_n', { n: s.goal }), t('vg_seconds_n', { n: s.time }), s.news ? t('vg_set_news') : null, s.adult ? t('vg_set_adult') : null].filter(Boolean).map((c) => h('span', { class: 'chip soft' }, c)));
+        const s = C.state.settings, c = C.state.cards;
+        const all = c.n + c.decks.reduce((n, [b, w], i) => n + ([true, s.news, s.adult][i] ? b + w : 0), 0);
+        return h('div', { class: 'chips' }, [t('vg_cards_n', { n: all }), t('vg_goal_n', { n: s.goal }), t('vg_seconds_n', { n: s.time }), s.news ? t('vg_set_news') : null, s.adult ? t('vg_set_adult') : null].filter(Boolean).map((c) => h('span', { class: 'chip soft' }, c)));
     }
 
     function settings(s, { set, toggle, host }) {
@@ -199,8 +203,8 @@ window.VergognaGame = (() => {
                 class: 'btn small' + (s[key] === v ? ' primary' : ' ghost'), disabled: !host, 'aria-pressed': String(s[key] === v), onclick: () => set({ [key]: v }),
             }, text(v)))));
         return [
-            toggle('news', t('vg_set_news'), t('vg_set_news_d')),
-            toggle('adult', t('vg_set_adult'), t('vg_set_adult_d')),
+            toggle('news', t('vg_set_news'), t('vg_set_news_d') + ' ' + deckSize(1)),
+            toggle('adult', t('vg_set_adult'), t('vg_set_adult_d') + ' ' + deckSize(2)),
             choice('goal', [3, 5, 7, 10], 'vg_set_goal', 'vg_set_goal_d', String),
             choice('time', [45, 60, 90], 'vg_set_time', 'vg_set_time_d', (v) => t('vg_seconds_n', { n: v })),
         ];
