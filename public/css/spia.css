@@ -789,3 +789,4 @@ h2 { font-size: 17px; font-weight: 700; }
 html[lang="it"] .vb-guide .g-it { display: block; }
 html[lang="it"] .vb-guide .g-en { display: none; }
 .in-play .vb-guide { display: none; }
+details.panel > summary { padding: 10px 0; cursor: pointer; }

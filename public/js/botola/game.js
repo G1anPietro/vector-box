@@ -126,7 +126,7 @@ window.BotolaGame = (() => {
         const mineAns = g.me.filter((m) => m.alive || (r.answers[m.player_id] !== undefined));
         let headline;
         if (r.nobody) headline = t('bo_rv_nobody');
-        else if (r.slowest) headline = t('bo_rv_slowest', { p: name(r.slowest) });
+        else if (r.slowest) headline = t(r.fell.length ? 'bo_rv_slowest' : 'bo_rv_slowest_life', { p: name(r.slowest) });
         else if (r.fell.length) headline = t('bo_rv_fell', { p: r.fell.map(name).join(', ') });
         else headline = t('bo_rv_life', { p: r.hit.map(name).join(', ') });
         const meHit = r.hit.some(isMine);
@@ -175,6 +175,8 @@ window.BotolaGame = (() => {
         return h('section', { class: 'panel result bo-result' },
             h('div', { class: 'stamp result-stamp' }, res.winner ? t('bo_winner', { p: name(res.winner) }) : t('bo_no_winner')),
             h('div', { class: 'muted' }, t('bo_reason_' + res.reason)),
+            // the last question ends the match at once: its answer is told here
+            res.reason === 'last_standing' && g.q && g.reveal ? h('p', { class: 'bo-last' }, qText(g.q), ' ', h('b', null, '✓ ' + qOptions(g.q)[g.reveal.right])) : null,
             h('ul', { class: 'result-list' }, order.map((id) => h('li', { class: id === res.winner ? 'win' : '' },
                 h('span', null, name(id)), h('span', { class: 'role' }, id === res.winner ? '★' : t('bo_fell_short'))))));
     }
@@ -269,7 +271,7 @@ window.BotolaGame = (() => {
         if (pass) {
             kids.push(h('h3', { class: 'set-group' }, t('bo_players')));
             solo.names.forEach((n, i) => kids.push(h('div', { class: 'bo-row' },
-                h('input', { value: n, maxlength: '20', placeholder: t('bo_name_n', { n: i + 1 }), 'aria-label': t('bo_name_n', { n: i + 1 }), oninput: (e) => { solo.names[i] = e.target.value; store.set('vb_botola_pass_names', solo.names); } }),
+                h('input', { value: n, maxlength: '24', placeholder: t('bo_name_n', { n: i + 1 }), 'aria-label': t('bo_name_n', { n: i + 1 }), oninput: (e) => { solo.names[i] = e.target.value; store.set('vb_botola_pass_names', solo.names); } }),
                 solo.names.length > 2 ? h('button', { class: 'btn small ghost', 'aria-label': t('bo_remove'), onclick: () => { solo.names.splice(i, 1); store.set('vb_botola_pass_names', solo.names); render(); } }, '×') : null)));
             if (solo.names.length < 8) kids.push(h('button', { class: 'btn ghost', onclick: () => { solo.names.push(''); render(); } }, '+ ' + t('bo_add_player')));
             kids.push(h('div', { class: 'set-row' }, h('div', { class: 'set-text' }, h('span', { class: 'set-title' }, t('bo_set_lives')), h('span', { class: 'set-desc' }, t('bo_set_lives_d'))),
@@ -286,9 +288,8 @@ window.BotolaGame = (() => {
 
     async function beginSolo() {
         if (solo.kind === 'pass') {
-            const names = solo.names.map((n) => n.trim()).filter(Boolean);
+            const names = solo.names.map((n, i) => n.trim() || t('bo_name_n', { n: i + 1 }));   // an empty box is called as its hint says
             if (new Set(names.map((n) => n.toLowerCase())).size !== names.length) { C.toast(t('err_name_taken')); return; }
-            if (names.length < 2) { C.toast(t('bo_need_two')); return; }
             solo.players = names.map((name) => ({ name, lives: solo.lives }));
         } else solo.players = [{ name: '', lives: 3 }];
         Object.assign(solo, { round: 1, score: 0, seen: [] });
@@ -399,7 +400,7 @@ window.BotolaGame = (() => {
         let verdict;
         if (solo.kind === 'single') verdict = r.right ? t('bo_right') : (r.timeup ? t('bo_timeup') : t('bo_wrong'));
         else if (r.nobody) verdict = t('bo_rv_nobody');
-        else if (r.slowest !== null) verdict = t('bo_rv_slowest', { p: solo.players[r.slowest].name });
+        else if (r.slowest !== null) verdict = t(r.fell.length ? 'bo_rv_slowest' : 'bo_rv_slowest_life', { p: solo.players[r.slowest].name });
         else if (r.fell.length) verdict = t('bo_rv_fell', { p: r.fell.map((k) => solo.players[k].name).join(', ') });
         else verdict = r.hit.length ? t('bo_rv_life', { p: r.hit.map((k) => solo.players[k].name).join(', ') }) : t('bo_right');
         const done = solo.players.filter((p) => p.lives > 0).length < (solo.kind === 'single' ? 1 : 2);

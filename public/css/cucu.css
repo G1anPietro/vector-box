@@ -78,7 +78,7 @@ body {
 .cu-pick { display: flex; align-items: center; gap: 10px; margin: 8px 0; flex-wrap: wrap; }
 .cu-pick select, .cu-host select { font: inherit; min-height: 44px; min-width: 60px; padding: 6px 8px; border-radius: 4px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); }
 .cu-host .btn.small { min-width: 44px; }
-.cu-host summary { padding: 10px 0; cursor: pointer; font-weight: 700; }
+.cu-host summary { font-weight: 700; }
 .cu-host > .btn { margin-top: 10px; }
 .cu-host-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) { .cu-flash { animation: none; } }

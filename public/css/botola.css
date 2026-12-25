@@ -35,13 +35,13 @@ body {
 .bo .bo-top { display: flex; justify-content: space-between; color: var(--faded); font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; padding: 0 2px; }
 .bo-stage { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .bo-pod {
-    position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px 10px;
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 10px;
     border: 2px solid var(--desk-line); border-radius: 8px; background: var(--desk-2); text-align: center; overflow: hidden;
 }
 .bo-pod::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: repeating-linear-gradient(-45deg, var(--hazard) 0 8px, #1b1230 8px 16px); }
 .bo-pod.me { border-color: var(--hazard); }
 .bo-pod.done { border-color: var(--archive); }
-.bo-pod-name { font-weight: 800; overflow-wrap: anywhere; line-height: 1.15; }
+.bo-pod-name { font-size: 14px; font-weight: 800; overflow-wrap: anywhere; line-height: 1.15; }
 .bo-pod-state { min-height: 1.3em; color: var(--archive); font-weight: 800; font-size: 15px; letter-spacing: 0.1em; }
 .bo-pod.fell { border-color: #000; background: #07041a; color: var(--faded); }
 .bo-pod.fell::after { background: #000; height: 100%; opacity: 0.55; }
@@ -64,21 +64,22 @@ body {
     border: 0; border-bottom: 5px solid rgba(0, 0, 0, 0.35); border-radius: 10px; background: var(--tile); color: #fff;
     font: 700 18px/1.2 system-ui, sans-serif; cursor: pointer; width: 100%;
 }
-.bo-opt.o0 { --tile: #d6334f; } .bo-opt.o1 { --tile: #2f6fe0; } .bo-opt.o2 { --tile: #c98d00; } .bo-opt.o3 { --tile: #1f9a5e; }
+.bo-opt.o0 { --tile: #d6334f; } .bo-opt.o1 { --tile: #2f6fe0; } .bo-opt.o2 { --tile: #8f6400; } .bo-opt.o3 { --tile: #17784a; }
 button.bo-opt:active { transform: translateY(3px); border-bottom-width: 2px; }
 .bo-shape { flex: none; width: 34px; text-align: center; font-size: 26px; line-height: 1; }
 .bo-opt-text { flex: 1; overflow-wrap: anywhere; }
 .bo-opts.reveal .bo-opt { cursor: default; }
 .bo-opt.good { outline: 4px solid var(--archive); filter: none; }
 .bo-opt.bad { outline: 4px solid var(--stamp); }
-.bo-opt.dim { opacity: 0.38; }
+.bo-opt.dim { --tile: #3a2d63; color: var(--faded); }
+.bo-opts.reveal .bo-opt { min-height: 48px; padding: 6px 14px; }
 .bo-wait { text-align: center; font-weight: 700; color: var(--faded); margin: 10px 0 4px; }
 .bo-verdict { text-align: center; font: 800 22px/1.2 var(--type); text-transform: uppercase; margin: 14px 0 4px; color: var(--hazard); }
 .bo-verdict.hit { color: var(--stamp); }
 .bo-next { text-align: center; }
 
 .bo-flash {
-    position: sticky; top: 62px; z-index: 5; background: var(--stamp); color: #fff; border-radius: 8px; padding: 10px 14px; font-weight: 800;
+    position: sticky; top: 62px; z-index: 5; background: var(--stamp); color: #1b1230; border-radius: 8px; padding: 10px 14px; font-weight: 800;
     box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45); animation: bo-in 0.3s ease-out;
 }
 @keyframes bo-in { from { transform: translateY(-8px) scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -90,8 +91,15 @@ button.bo-opt:active { transform: translateY(3px); border-bottom-width: 2px; }
 .bo-result .result-list li.win { color: var(--hazard); font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { .bo-flash { animation: none; } .bo-bar-fill { animation-duration: 0.001s !important; } button.bo-opt:active { transform: none; } }
 
+/* low screens: the question with its clock first, the podiums at the end */
+@media (max-height: 700px) { .bo > .bo-stage { order: 1; } }
+@media (max-height: 480px) { .bo-opts { grid-template-columns: 1fr 1fr; } }
+.bo-last { margin: 8px 0; }
+.bo-last b { color: var(--archive); }
+
 /* ---------- alone / one phone ---------- */
 .bo-row { display: flex; gap: 8px; margin: 6px 0; }
-.bo-row input { flex: 1; min-height: 46px; padding: 0 12px; border-radius: 8px; border: 2px solid var(--desk-line); background: var(--desk-2); color: var(--chalk); font: inherit; }
+.bo-row .btn { flex: none; min-width: 46px; }
+.bo-row input { flex: 1; min-width: 0; min-height: 46px; padding: 0 12px; border-radius: 8px; border: 2px solid var(--desk-line); background: var(--desk-2); color: var(--chalk); font: inherit; }
 .bo-pass { margin: 6px 0 0; text-align: center; color: var(--faded); }
 .bo-pass-name { margin: 0 0 14px; text-align: center; font: 800 clamp(32px, 10vw, 44px)/1.05 var(--type); color: var(--hazard); overflow-wrap: anywhere; text-transform: uppercase; }

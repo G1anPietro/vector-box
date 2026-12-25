@@ -595,7 +595,7 @@
         }
         if (mode === 'online' && !netOk) chips.push(h('span', { class: 'chip warn' }, t('offline')));
         document.title = gameTitle();   // the tab title follows the chosen language too
-        const inside = !!(state && state.code) || mode === 'local';   // out of a room the page's own h1 is the big title
+        const inside = !!(state && state.code) || mode === 'local' || soloOn();   // out of a room the page's own h1 is the big title
         return h('header', { class: 'topbar' + (state && state.code ? ' in-room' : '') },
             mode || soloOn()
                 ? h('button', { class: 'icon-btn back-btn', onclick: goBack, 'aria-label': t('back') }, '←')
@@ -734,7 +734,7 @@
             h('a', { class: 'btn ghost', href: '../tv.html?room=' + state.code, target: '_blank', rel: 'noopener' }, t('screen_show')), h('p', { class: 'muted small' }, t('screen_how', { url: location.host + '/tv.html' }))));
 
     function section(title, ...body) {
-        return h('section', { class: 'panel' }, h('h2', null, title), body);
+        return h('section', { class: 'panel' }, title ? h('h2', null, title) : null, body);
     }
     function plainSection(title, ...body) {
         return h('section', { class: 'plain' }, h('h2', null, title), body);
