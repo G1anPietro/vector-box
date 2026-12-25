@@ -323,7 +323,7 @@ window.StoriaGame = (() => {
         }, text(v))));
         const row = (title, desc, ctrl) => h('div', { class: 'set-row' }, h('div', { class: 'set-text' }, h('span', { class: 'set-title' }, title), h('span', { class: 'set-desc' }, desc)), ctrl);
         const own = h('input', {
-            type: 'text', class: 'st-own', maxlength: String(MAX), disabled: !host, value: s.own || '', 'aria-label': t('st_set_own'), placeholder: t('st_set_own_ph'),
+            id: 'st-own', type: 'text', class: 'st-own', maxlength: String(MAX), disabled: !host, value: s.own || '', 'aria-label': t('st_set_own'), placeholder: t('st_set_own_ph'),
             onchange: (e) => set({ own: e.target.value }),
         });
         return [

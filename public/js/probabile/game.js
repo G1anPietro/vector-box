@@ -27,10 +27,8 @@ window.ProbabileGame = (() => {
 
     function endsAt(kind, left) {
         const u = ui(), g = G();
-        const key = `${kind}:${g.round}:${g.phase}`;
-        // the server gives more time when a shared phone goes to its next player
-        const more = u.anchor && Date.now() + left * 1000 > u.anchor.at + 1500;
-        if (!u.anchor || u.anchor.key !== key || more) u.anchor = { key, at: Date.now() + left * 1000 };
+        const key = `${kind}:${g.round}:${g.phase}`, due = C.state.now + left;   // the server can move the end: a shared phone that goes to its next player
+        if (!u.anchor || u.anchor.key !== key || Math.abs(due - u.anchor.due) > 1.5) u.anchor = { key, due, at: Date.now() + left * 1000 };
         return u.anchor.at;
     }
 
