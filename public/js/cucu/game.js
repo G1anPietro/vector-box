@@ -15,7 +15,6 @@ window.CucuGame = (() => {
     const isAlive = (pid) => G().alive.includes(pid);
     const isHost = () => !!C.state.is_host;
 
-    const SUIT = { d: 'denari', c: 'coppe', s: 'spade', b: 'bastoni' };
     const rankName = (r) => ({ 1: t('cu_ace'), 8: t('cu_fante'), 9: t('cu_cavallo'), 10: t('cu_re') }[r] || String(r));
     const cardText = (c) => t('cu_card', { rank: rankName(c[1]), suit: t('cu_suit_' + c[0]) });
 
@@ -38,9 +37,10 @@ window.CucuGame = (() => {
     /** The big card: rank on top, suit below, suit colour from the Italian deck. */
     function card(c, small = false) {
         if (!c) return h('div', { class: 'cu-card back' + (small ? ' small' : '') }, h('span', null, '?'));
-        return h('div', { class: `cu-card suit-${c[0]}${c[1] === 10 ? ' king' : ''}${small ? ' small' : ''}`, 'aria-label': cardText(c) },
-            h('span', { class: 'rank' }, c[1] > 7 || c[1] === 1 ? (small ? rankName(c[1]).charAt(0) : rankName(c[1])) : String(c[1])),
-            h('span', { class: 'suit' }, SUIT[c[0]]));
+        const rank = rankName(c[1]);
+        return h('div', { class: `cu-card suit-${c[0]}${c[1] === 10 ? ' king' : ''}${small ? ' small' : ''}`, role: 'img', 'aria-label': cardText(c) },
+            h('span', { class: 'rank', style: `--len:${rank.length}` }, rank),
+            h('span', { class: 'suit' }, t('cu_suit_' + c[0])));
     }
 
     function evText(e) {
@@ -165,18 +165,18 @@ window.CucuGame = (() => {
         const u = ui();
         const living = g.alive.filter((id) => id !== g.dealer);
         const dead = g.order.filter((id) => !g.alive.includes(id) && C.playerById(id));
-        const pick = (key, list) => h('select', { onchange: (e) => { u[key] = +e.target.value; } },
+        const pick = (key, list, label) => h('select', { 'aria-label': label, onchange: (e) => { u[key] = +e.target.value; } },
             h('option', { value: '' }, '—'), list.map((id) => h('option', { value: id, selected: u[key] === id }, name(id))));
-        return h('details', { class: 'panel cu-host' },
+        return h('details', { class: 'panel cu-host', open: !!u.tools, ontoggle: (e) => { u.tools = e.target.open; } },
             h('summary', null, t('cu_host_tools')),
             h('div', { class: 'cu-host-row' },
-                h('span', null, t('cu_talk_label')), pick('living', living), h('span', null, '→'), pick('dead', dead),
+                h('span', null, t('cu_talk_label')), pick('living', living, t('cu_talk_label')), h('span', null, '→'), pick('dead', dead, t('cu_pick_both')),
                 h('button', { class: 'btn small', disabled: !dead.length, onclick: () => {
                     if (!u.living || !u.dead) { C.toast(t('cu_pick_both')); return; }
                     C.run('talk', { player_id: u.living, dead_id: u.dead });
                 } }, t('cu_talk_btn'))),
             h('div', { class: 'cu-host-row' },
-                h('span', null, t('cu_life_label')), pick('target', g.order.filter((id) => C.playerById(id))),
+                h('span', null, t('cu_life_label')), pick('target', g.order.filter((id) => C.playerById(id)), t('cu_life_label')),
                 h('button', { class: 'btn small', onclick: () => u.target && C.run('life', { player_id: u.target, delta: -1 }) }, '−1'),
                 h('button', { class: 'btn small', onclick: () => u.target && C.run('life', { player_id: u.target, delta: 1 }) }, '+1')),
             h('p', { class: 'small muted' }, t('cu_host_note')),
@@ -188,6 +188,7 @@ window.CucuGame = (() => {
         const flash = announce();
         return h('div', { class: 'stack cu' },
             !C.netOk ? h('div', { class: 'banner warn' }, t('connection_lost')) : null,
+            C.sleepingPhones(),
             flash.length ? h('div', { class: 'cu-flash', role: 'status' }, flash.map((e) => h('div', null, evText(e)))) : null,
             h('div', { class: 'cu-top' }, h('span', null, t('cu_hand_n', { n: g.hand })), h('span', null, t('cu_dealer_is', { p: name(g.dealer) }))),
             phaseView(),
