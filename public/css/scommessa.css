@@ -57,7 +57,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 6px; z-i
 .sc-seat.tar { border-color: #8fc4ff; box-shadow: 0 0 0 2px #8fc4ff; }
 .sc-seat.out, .sc-seat.gone { opacity: 0.62; }
 .sc-seat.gone .sc-seat-name { text-decoration: line-through; }
-.sc-tag { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 7px; border-radius: 999px; background: var(--gold); color: var(--gold-ink); }
+.sc-tag { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.01em; max-width: 100%; padding: 2px 7px; border-radius: 999px; background: var(--gold); color: var(--gold-ink); }
 .sc-tag.alt { background: #8fc4ff; }
 .sc-tag.ok { background: #7fe0a8; }
 

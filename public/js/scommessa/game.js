@@ -22,9 +22,11 @@ window.ScommessaGame = (() => {
     const CATS = ['easy', 'company', 'move', 'mind'];
     const chipsOf = (id) => (G().chips[id] === undefined ? 0 : G().chips[id]);
 
+    const chipsText = (n) => (n === 1 ? t('sc_chips_1') : t('sc_chips_n', { n }));
+
     function ui() {
         const g = G();
-        if (!C.ui.sc || C.ui.sc.match !== g.match) C.ui.sc = { match: g.match, lastEvent: 0, flash: [], flashUntil: 0, seen: '', anchor: null, timer: null, busy: false, target: null, stake: 1, betWith: {} };
+        if (!C.ui.sc || C.ui.sc.match !== g.match) C.ui.sc = { match: g.match, lastEvent: 0, flash: [], flashUntil: 0, seen: '', anchor: null, timer: null, busy: false, target: null, stake: 1, betRound: 0, betWith: {} };
         return C.ui.sc;
     }
 
@@ -41,16 +43,19 @@ window.ScommessaGame = (() => {
         u.timer = setTimeout(() => { if (window.SpiaApp) window.SpiaApp.refresh(); }, Math.max(150, at - Date.now() + 250));
     }
 
+    /** The seconds left, counting down by themselves between two polls. */
+    function seconds(at, tag) {
+        const left = () => String(Math.max(0, Math.ceil((at - Date.now()) / 1000)));
+        const num = h(tag, { class: 'sc-count' }, left());
+        clearInterval(ticker);
+        ticker = setInterval(() => { if (!num.isConnected) clearInterval(ticker); else num.textContent = left(); }, 250);
+        return num;
+    }
+
     function countdown(at, total) {
         const left = Math.max(0, (at - Date.now()) / 1000);
         const bar = h('div', { class: 'sc-bar', 'aria-hidden': 'true' }, h('div', { class: 'sc-bar-fill', style: `animation-duration:${total}s;animation-delay:-${Math.max(0, total - left).toFixed(2)}s` }));
-        const num = h('span', { class: 'sc-count' }, String(Math.ceil(left)));
-        clearInterval(ticker);
-        ticker = setInterval(() => {
-            if (!num.isConnected) { clearInterval(ticker); return; }
-            num.textContent = String(Math.max(0, Math.ceil((at - Date.now()) / 1000)));
-        }, 250);
-        return h('div', { class: 'sc-clock' }, bar, num);
+        return h('div', { class: 'sc-clock' }, bar, seconds(at, 'span'));
     }
 
     function evText(e) {
@@ -93,7 +98,7 @@ window.ScommessaGame = (() => {
             const bet = live && g.betted.includes(id);
             return h('li', { class: 'sc-seat' + (present ? '' : ' gone') + (out ? ' out' : '') + (isMine(id) ? ' me' : '') + (cur ? ' cur' : '') + (tar ? ' tar' : '') },
                 h('span', { class: 'sc-seat-name' }, name(id)),
-                h('span', { class: 'sc-seat-chips' }, stack(chipsOf(id)), h('b', null, t('sc_chips_n', { n: chipsOf(id) }))),
+                h('span', { class: 'sc-seat-chips' }, stack(chipsOf(id)), h('b', null, chipsText(chipsOf(id)))),
                 cur ? h('span', { class: 'sc-tag' }, t('sc_challenger_mark')) : null,
                 tar ? h('span', { class: 'sc-tag alt' }, t('sc_target_mark')) : null,
                 voted ? h('span', { class: 'sc-tag ok' }, '✓', h('span', { class: 'sr-only' }, ' ' + t('sc_voted_mark'))) : null,
@@ -165,7 +170,7 @@ window.ScommessaGame = (() => {
             h('div', { class: 'sc-picks', role: 'group', 'aria-label': t('sc_pick_who') }, targets.map((id) => h('button', {
                 class: 'sc-pick who' + (u.target === id ? ' on' : ''), 'aria-pressed': String(u.target === id),
                 onclick: () => { u.target = id; C.scheduleRender(); },
-            }, h('span', null, name(id)), h('small', null, t('sc_chips_n', { n: chipsOf(id) }))))),
+            }, h('span', null, name(id)), h('small', null, chipsText(chipsOf(id)))))),
             h('h3', { class: 'sc-ask' }, t('sc_pick_stake')),
             h('div', { class: 'sc-stakes', role: 'group', 'aria-label': t('sc_pick_stake') }, [1, 2, 3].map((n) => h('button', {
                 class: 'sc-stake' + (u.stake === n ? ' on' : ''), disabled: n > maxStake, 'aria-pressed': String(u.stake === n),
@@ -198,6 +203,7 @@ window.ScommessaGame = (() => {
         const g = G(), u = ui();
         const at = endsAt('v', g.left || 0);
         refreshAt(at);
+        if (u.betRound !== g.round) { u.betRound = g.round; u.betWith = {}; }   // the tick is for one round: it must not bet again by itself
         const todo = g.me.filter((m) => m.can_vote && !m.voted);
         const top = [head(), countdown(at, 40), stakeLine(), card('open')];
         if (todo.length) {
@@ -241,7 +247,7 @@ window.ScommessaGame = (() => {
         if (!r) return null;
         const at = endsAt('r', g.next_left || 0);
         refreshAt(at);
-        const p = name(g.target), q = name(g.cur), n = t('sc_chips_n', { n: r.amount });
+        const p = name(g.target), q = name(g.cur), n = chipsText(r.amount);
         const verdict = r.result === 'done' ? t('sc_rv_done', { p, q, n }) : r.result === 'failed' ? t('sc_rv_failed', { p, q, n }) : t('sc_rv_refused', { p, q, n });
         const winner = r.result === 'done' ? g.target : g.cur;
         const loser = r.result === 'done' ? g.cur : g.target;
@@ -260,7 +266,7 @@ window.ScommessaGame = (() => {
             ] : null,
             r.bets.length ? h('ul', { class: 'sc-bets' }, r.bets.map((b) => h('li', { class: b.win ? 'win' : 'lose' },
                 t(b.win ? 'sc_bet_won' : 'sc_bet_lost', { p: name(b.p) })))) : null,
-            h('p', { class: 'sc-next sc-small' }, t(last ? 'sc_results_in' : 'sc_next_in'), ' ', h('b', { class: 'sc-count' }, String(Math.ceil(Math.max(0, (at - Date.now()) / 1000))))),
+            h('p', { class: 'sc-next sc-small' }, t(last ? 'sc_results_in' : 'sc_next_in'), ' ', seconds(at, 'b')),
             isHost() ? h('button', { class: 'btn ghost', onclick: () => C.run('next') }, t(last ? 'sc_see_results' : 'sc_next')) : null);
     }
 
@@ -289,7 +295,7 @@ window.ScommessaGame = (() => {
             h('div', { class: 'sc-fake', role: 'note' }, h('b', null, t('sc_fake')), h('span', null, t('sc_fake_d'))),
             flash.length ? h('div', { class: 'sc-flash', role: 'status' }, flash.map((e) => h('div', null, evText(e)))) : null,
             h('div', { class: 'sc-top' }, h('span', null, t('sc_round_n', { n: g.round, m: g.rounds }))),
-            seats(), body,
+            body, seats(),   // first what is happening and the buttons, then the table
             C.section(t('sc_feed_title'), feed()),
             hostPanel());
     }
@@ -305,9 +311,9 @@ window.ScommessaGame = (() => {
             h('div', { class: 'stamp result-stamp' }, w.length === 1 ? t('sc_winner', { p: w[0] }) : w.length > 1 ? t('sc_tie', { p: w.join(', ') }) : t('sc_standings')),
             h('div', { class: 'muted' }, t('sc_reason_' + res.reason)),
             h('ol', { class: 'sc-standings' }, rows.map((r) => h('li', { class: 'sc-stand' + (res.winners.includes(r.p) ? ' win' : '') },
-                h('span', { class: 'sc-stand-main' }, h('b', null, name(r.p)), stack(r.chips), h('span', { class: 'sc-stand-pts' }, t('sc_chips_n', { n: r.chips }))),
+                h('span', { class: 'sc-stand-main' }, h('b', null, name(r.p)), stack(r.chips), h('span', { class: 'sc-stand-pts' }, chipsText(r.chips))),
                 h('span', { class: 'sc-stand-n' }, t('sc_stand_n', { a: r.acc, r: r.ref }))))),
-            titles.length ? h('h3', { class: 'sc-ask' }, t('sc_titles_h')) : null,
+            titles.length ? h('h2', { class: 'sc-ask' }, t('sc_titles_h')) : null,
             titles.length ? h('ul', { class: 'sc-titles' }, titles.map((x) => h('li', null,
                 h('b', null, t('sc_title_' + x.k)), ' — ', x.ps.filter((id) => C.playerById(id)).map(name).join(', '), h('span', { class: 'sc-small' }, ' (' + t('sc_title_' + x.k + '_d') + ')')))) : null);
     }
