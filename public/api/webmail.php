@@ -213,11 +213,14 @@ try {
                 $ids = array_unique([(int)$m['id'], ...array_slice($ids, 0, 50)]);   // the newest 50, and always the one that was opened
                 $msgs = $db->query("SELECT $cols FROM mail_inbox WHERE id IN (" . implode(',', array_map('intval', $ids)) . ') ORDER BY created_at, id')->fetchAll();
             }
-            $fs = $db->prepare('SELECT id, name, size, mime FROM mail_files WHERE message_id = :m AND account_id = :a ORDER BY id');
+            $in = implode(',', array_map('intval', array_column($msgs, 'id')));   // one read and one write for the whole conversation
+            $db->exec("UPDATE mail_inbox SET is_read = 1 WHERE id IN ($in) AND folder = 'inbox' AND is_read = 0");
+            $fs = $db->prepare("SELECT message_id, id, name, size, mime FROM mail_files WHERE message_id IN ($in) AND account_id = :a ORDER BY id");
+            $fs->execute([':a' => $me]);
+            $files = $fs->fetchAll(PDO::FETCH_GROUP);
             foreach ($msgs as &$x) {
-                if ((int)$x['is_read'] === 0 && $x['folder'] === 'inbox') { $db->prepare('UPDATE mail_inbox SET is_read = 1 WHERE id = :id')->execute([':id' => $x['id']]); $x['is_read'] = 1; }
-                $fs->execute([':m' => $x['id'], ':a' => $me]);
-                $x['files'] = array_map(fn($f) => ['id' => (int)$f['id'], 'name' => $f['name'], 'size' => (int)$f['size'], 'mime' => (string)$f['mime']], $fs->fetchAll());
+                if ($x['folder'] === 'inbox') $x['is_read'] = 1;
+                $x['files'] = array_map(fn($f) => ['id' => (int)$f['id'], 'name' => $f['name'], 'size' => (int)$f['size'], 'mime' => (string)$f['mime']], $files[$x['id']] ?? []);
             }
             unset($x);
             jsonResponse(['success' => true, 'messages' => $msgs]);

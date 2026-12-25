@@ -196,6 +196,8 @@ test.describe('webmail', () => {
         assert.equal(rr.status, 200);
         const inc = (await admin.get('/api/webmail.php?action=list&folder=inbox')).json.rows.find((r) => r.subject === 'incoming files');
         assert.equal(inc.nfiles, 1);
+        const conv = (await admin.get('/api/webmail.php?action=thread&id=' + inc.id)).json.messages;
+        assert.deepEqual(conv.map((m) => [m.is_read, m.files.map((f) => f.name)]), [[1, ['a.txt']]], 'the conversation carries the files of each message');
         const got = (await admin.get('/api/webmail.php?action=get&id=' + inc.id)).json.message;
         assert.match(got.body, /Not saved: .*bad\.bin.*huge\.iso/);
         assert.equal(await (await fetch(`${site.base}/api/webmail.php?action=file&id=${got.files[0].id}`, { headers: { Cookie: admin.cookieHeader() } })).text(), 'incoming file');
