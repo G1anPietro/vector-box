@@ -65,6 +65,7 @@
             }
             for (const d of ['a', 'd']) $('cw-' + d).replaceChildren(...g.words.filter((w) => w.dir === d).map((w) => {
                 const li = el('li'), b = el('button', '', w.n + '. ' + w.clue);
+                b.translate = false;   // the grid is in English: a translated clue would not match its word (js/lingue.js)
                 b.type = 'button'; b.addEventListener('click', () => { goWord(w); board.scrollIntoView({ block: 'nearest' }); });
                 w.button = b; li.append(b); return li;
             }));
