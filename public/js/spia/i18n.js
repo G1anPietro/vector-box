@@ -3010,7 +3010,8 @@ window.SpiaI18n = (() => {
         const first = detect(available);
         if (!siteCookie() && window.fetch && here) {
             fetch(new URL('../../api/lang.php', here).href, { credentials: 'same-origin' }).then((r) => r.json()).then((j) => {
-                if (j && available.includes(j.lang) && j.lang !== first && !getSaved()) onLate(j.lang);
+                // only the country is news: from the browser's languages the server picks en or it, while here there are also es, fr, de
+                if (j && j.source === 'country' && available.includes(j.lang) && j.lang !== first && !getSaved()) onLate(j.lang);
             }).catch(() => { /* keep the browser's language */ });
         }
         return first;

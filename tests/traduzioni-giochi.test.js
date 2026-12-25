@@ -97,3 +97,20 @@ test('party games: language order saved choice > ?lang= > cookie > browser > Eng
     assert.equal(mk('', ['en-US'], 'en', '?lang=it'), 'en', 'own saved choice beats the address');
     assert.equal(mk('', ['en-US'], null, '?lang=xx'), 'en');
 });
+
+test('party games: the late answer of the server changes the language only for the country (a Spanish phone stays in Spanish)', async () => {
+    const src = read('js/spia/i18n.js');
+    const late = async (answer) => {
+        const got = [];
+        const sb = { location: { search: '' }, document: { currentScript: { src: 'http://x/js/spia/i18n.js' }, cookie: '' }, navigator: { languages: ['es-ES'] }, URL,
+            fetch: async () => ({ json: async () => answer }) };
+        sb.window = sb;
+        vm.runInNewContext(src, sb);
+        assert.equal(sb.SpiaI18n.initial(() => null, ['it', 'en', 'es', 'fr', 'de'], (l) => got.push(l)), 'es');
+        await new Promise((r) => setTimeout(r, 10));
+        return got;
+    };
+    assert.deepEqual(await late({ lang: 'en', source: 'default' }), []);
+    assert.deepEqual(await late({ lang: 'en', source: 'browser' }), []);
+    assert.deepEqual(await late({ lang: 'it', source: 'country' }), ['it']);
+});
