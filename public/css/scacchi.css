@@ -28,3 +28,10 @@
 #sc-promo-list { display: flex; gap: 8px; justify-content: center; }
 #sc-promo-list button { width: 60px; height: 60px; padding: 4px; background: var(--light); }
 .ar-help a { color: var(--gold); }
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 600px) {   /* a phone on its side: the buttons beside the board */
+    .ar-main { display: grid; grid-template-columns: 300px minmax(0, 320px); column-gap: 24px; justify-content: center; align-items: start; }
+    #sc-board { grid-area: 1 / 1 / span 6; width: 300px; }
+    .ar-main > .ar-bar, .ar-main > .gi-info, .ar-main > .gi-tools, .ar-main > .ar-msg, #sc-promo, #ar-end { grid-column: 2; margin-top: 0; margin-bottom: 6px; }
+    .ar-main > .ar-help, #gi-nav, .ar-main > #vb-lang { grid-column: 1 / -1; }
+    .ar-top { margin-bottom: 6px; padding-bottom: 4px; }
+}

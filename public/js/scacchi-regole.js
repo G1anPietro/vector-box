@@ -1,4 +1,4 @@
-// js/scacchi-regole.js — the rules of chess, no DOM (tested with perft in tests/scacchi.test.js; tools/build-scacchi.js checks the puzzles with it).
+// js/scacchi-regole.js — the rules of chess, no DOM (tested with perft in tests/giorno.test.js; tools/build-scacchi.js checks the puzzles with it).
 // Squares are 0..63 from a8 (0) to h1 (63). Pieces are the letters of FEN: capitals are White, '' is an empty square.
 (function (root) {
     'use strict';

@@ -76,6 +76,7 @@
             document.querySelectorAll('[data-level]').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.level === level)); b.textContent = T(b.dataset.level) + (mode === 'daily' && done[b.dataset.level] ? ' ✓' : ''); });
             $('sc-next').hidden = mode === 'daily';
             if (!g) return;
+            const had = document.activeElement;
             const can = sel < 0 ? [] : R.moves(g.pos).filter((m) => m.from === sel).map((m) => m.to);
             const want = g.hint && !g.over ? R.parse(g.pos, g.line[g.step]) : null;
             cells.forEach((b, d) => {
@@ -91,6 +92,7 @@
             $('sc-side').textContent = T(g.me === 'w' ? 'white' : 'black');
             $('sc-link').href = 'https://lichess.org/training/' + g.id;
             $('sc-hint').disabled = !myTurn() || g.hint > 1; $('sc-solution').disabled = !myTurn();
+            if (had.disabled) cells[cur].focus({ preventScroll: true });   // a disabled button loses the keyboard
         }
 
         /** Plays the next move of the line on the board; the words for it. */
@@ -115,10 +117,12 @@
         function start() {
             day = G.today();
             const list = data[level];
-            if (mode === 'daily') open(list[dailyIndex(day, list.length)], today()[level]);
+            if (mode === 'daily') { open(list[dailyIndex(day, list.length)], today()[level]); g.result = today()[level] || today()['now_' + level] || 1; }
             else open(list[Math.floor(Math.random() * list.length)]);
         }
 
+        /** A hint or a mistake counts also after a reload or a change of level. */
+        function helped(n) { g.result = Math.max(n, g.result); if (mode === 'daily') G.store(SAVE, { ...today(), ['now_' + level]: g.result }); }
         function end() {
             g.over = true;
             if (mode === 'daily') { const t = today(); if (!t[level]) { t[level] = g.result; G.store(SAVE, t); } if (g.result < 3) G.win('scacchi', day); }
@@ -134,7 +138,7 @@
             const want = R.parse(g.pos, g.line[g.step]), same = m.from === want.from && m.to === want.to && m.promo === want.promo;
             const mate = !same && R.isMate(R.play(g.pos, m));   // another mate is as good as the one of the line
             sel = -1;
-            if (!same && !mate) { g.result = 2; g.bad = [m.from, m.to]; say('wrong'); VBFx.play('bad'); paint(); return; }
+            if (!same && !mate) { helped(2); g.bad = [m.from, m.to]; say('wrong'); VBFx.play('bad'); paint(); return; }
             if (mate) { g.pos = R.play(g.pos, m); g.last = [m.from, m.to]; g.step = g.line.length; } else advance();
             if (g.step >= g.line.length) { end(); return; }
             say('good'); VBFx.play('good'); reply(false);
@@ -189,10 +193,10 @@
             if (to >= 0 && to < 64) { cells[cur].tabIndex = -1; cur = to; cells[cur].tabIndex = 0; cells[cur].focus({ preventScroll: true }); }
         });
 
-        $('sc-hint').addEventListener('click', () => { if (!myTurn()) return; g.hint = Math.min(2, g.hint + 1); g.result = 2; g.bad = []; say(g.hint === 1 ? 'hint1' : 'hint2'); paint(); });
+        $('sc-hint').addEventListener('click', () => { if (!myTurn()) return; g.hint = Math.min(2, g.hint + 1); helped(2); g.bad = []; say(g.hint === 1 ? 'hint1' : 'hint2'); paint(); });
         $('sc-solution').addEventListener('click', () => {
             if (!myTurn()) return;
-            g.result = 3; g.busy = true; $('sc-promo').hidden = true;
+            helped(3); g.busy = true; $('sc-promo').hidden = true;
             const next = () => { advance(); paint(); if (g.step < g.line.length) later(next, 900); else { g.busy = false; end(); } };
             next();
         });
