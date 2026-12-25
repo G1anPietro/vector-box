@@ -306,8 +306,11 @@ test('exam: daily limit at the start, only for the ones the AI has to correct', 
     wipe();
     try {
         setEnv({ AI_EXAM_PER_DAY: 1 });
+        setEnv({ AI_EXAM_PER_DAY: 2 });
         const t = (await start(luigi, { closed: 1, open: 1 })).json.test;
+        for (let i = 0; i < 3; i++) assert.equal((await start(luigi, { closed: 1, open: 1 })).json.code, 'exam_running', 'a second tap costs nothing');
         await ap(luigi, { action: 'exam_delete', id: t.id });
+        await ap(luigi, { action: 'exam_delete', id: (await start(luigi, { closed: 1, open: 1 })).json.test.id });
         assert.equal((await start(luigi, { closed: 1, open: 1 })).json.code, 'ai_day');
         assert.equal((await start(luigi, { closed: 1, open: 0 })).status, 200);
     } finally { setEnv(); }

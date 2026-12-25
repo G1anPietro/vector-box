@@ -1294,7 +1294,9 @@ try {
         if (!$items) apFail('empty_pool', 'There are no questions yet for this choice', 404);
         $st = $db->prepare("SELECT id FROM exam_sims WHERE user_id = :u AND class_id = :c AND state = 'open'");
         $st->execute([':u' => $me, ':c' => $classId]);
-        if ($running = $st->fetchColumn()) examTouch($db, (int)$running, $me);      // over: delivered, and out of the way
+        $running = $st->fetchColumn();
+        // over: delivered, and out of the way; still running: refused before it costs one of the tests of the day
+        if ($running && (examTouch($db, (int)$running, $me)['state'] ?? '') === 'open') apFail('exam_running', 'Finish the test you have already started', 409);
         // the correction of a test already started is never refused for this limit
         if (end($items)['type'] === 'open' && !checkRateLimit('notes_exam_start', studyLimits('EXAM')[0], 86400, 'user:' . $me, true, true)) apStudyFail('ai_day');
         $now = time();
