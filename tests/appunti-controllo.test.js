@@ -321,6 +321,18 @@ test('the summary time in the last minutes of the day still has its run', async 
     assert.equal(await at('23:59'), 0, 'once');
 });
 
+test('a topic deleted from the calendar: the documents of its split day no longer point at it', async () => {
+    const C = await makeClass('5G');
+    const topic = async (name) => (await ca(rep, { action: 'save_topic', class_id: C.id, subject_id: C.Storia, name, start: day(-9) })).json.id;
+    const [t1, t2] = [await topic('T1'), await topic('T2')];
+    for (const t of [t1, t2]) await upload(stu, { class_id: C.id, subject_id: C.Storia, lesson_date: day(-1), body: 'testo ' + t, topic_id: t });
+    ask(C.id); await worker();
+    const topics = () => site.db("SELECT topic_id FROM class_docs WHERE class_id = ? AND kind = 'lezione' ORDER BY id", [C.id]).map((d) => d.topic_id);
+    assert.deepEqual(topics(), [t1, t2]);
+    await ca(rep, { action: 'delete_topic', id: t2 });
+    assert.deepEqual(topics(), [t1, null]);
+});
+
 test('sources: the names of now, and none after the account is erased, not even in the documents of before', async () => {
     const C = await makeClass('5H');
     const luigi = new Client(site); await luigi.register('luigi_v');
@@ -340,6 +352,20 @@ test('sources: the names of now, and none after the account is erased, not even 
     assert.equal(gone.status, 200, gone.text);
     assert.ok(!/Verdi|author/.test(saved()));
     assert.deepEqual(await seen(), [[1, null, 'è "così"'], [2, 'student', 'è "così"'], [3, null, 'è "così"']]);
+});
+
+test('class deleted: no notification, reminder or run note stays; subject deleted: its decks stay without a subject', async () => {
+    const C = await makeClass('5L');
+    const deck = (await stu.post('/api/flashcard.php', { action: 'save', class_id: C.id, title: 'M', subject_id: C.Fisica, cards: [{ front: 'a', back: 'b' }] })).json.id;
+    assert.equal((await cl(rep, { action: 'delete_subject', id: C.id, subject_id: C.Fisica })).status, 200);
+    assert.equal(site.db('SELECT subject_id FROM flash_decks WHERE id = ?', [deck])[0].subject_id, null);
+    const ev = (await ap(rep, { action: 'add_event', class_id: C.id, subject_id: C.Storia, kind: 'verifica', date: day(5) })).json.id;
+    site.db("INSERT INTO class_event_reminders (event_id, slot, sent_at) VALUES (?, 'd7', 1)", [ev]);
+    site.db("INSERT INTO notifications (user_id, class_id, kind, title, created_at) VALUES (1, ?, 'promemoria', 'x', 1)", [C.id]);
+    site.db("INSERT INTO app_settings (key, value) VALUES (?, '{}')", ['ai_last_run:' + C.id]);
+    await cl(admin, { action: 'delete_class', id: C.id });
+    const n = (sql, v) => site.db('SELECT COUNT(*) AS n FROM ' + sql, [v])[0].n;
+    assert.deepEqual([n('notifications WHERE class_id = ?', C.id), n('class_event_reminders WHERE event_id = ?', ev), n('app_settings WHERE key = ?', 'ai_last_run:' + C.id)], [0, 0, 0]);
 });
 
 test('a proposed test that is already in the calendar is not written twice', async () => {

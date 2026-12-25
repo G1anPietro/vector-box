@@ -198,9 +198,11 @@ function classDelete(PDO $db, int $id): void {
         $db->prepare('DELETE FROM quiz_seen WHERE doc_id IN (SELECT id FROM class_docs WHERE class_id = :id)')->execute([':id' => $id]);   // no class_id column
         $db->prepare('DELETE FROM flash_progress WHERE card_id IN (SELECT c.id FROM flash_cards c JOIN flash_decks d ON d.id = c.deck_id WHERE d.class_id = :id)')->execute([':id' => $id]);
         $db->prepare('DELETE FROM flash_cards WHERE deck_id IN (SELECT id FROM flash_decks WHERE class_id = :id)')->execute([':id' => $id]);
+        $db->prepare('DELETE FROM class_event_reminders WHERE event_id IN (SELECT id FROM class_events WHERE class_id = :id)')->execute([':id' => $id]);
+        $db->prepare('DELETE FROM app_settings WHERE key = :k')->execute([':k' => 'ai_last_run:' . $id]);
         foreach (['class_members', 'class_subjects', 'class_timetables', 'class_items', 'class_item_files', 'class_events', 'class_docs', 'class_bell_sent', 'review_cards',
                   'class_roles', 'class_topics', 'class_homework', 'class_days_off', 'class_turns', 'class_board',
-                  'share_links', 'class_log', 'quiz_answers', 'custom_quizzes', 'exam_sims', 'score_events', 'flash_decks'] as $table) {
+                  'share_links', 'class_log', 'quiz_answers', 'custom_quizzes', 'exam_sims', 'score_events', 'flash_decks', 'notifications'] as $table) {
             $db->prepare("DELETE FROM $table WHERE class_id = :id")->execute([':id' => $id]);
         }
         $db->prepare('DELETE FROM school_classes WHERE id = :id')->execute([':id' => $id]);

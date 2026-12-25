@@ -437,6 +437,7 @@ try {
                     $db->prepare("UPDATE $t SET subject_id = :to WHERE class_id = :c AND subject_id = :s")->execute($p);
                 }
             }
+            else $db->prepare('UPDATE flash_decks SET subject_id = NULL WHERE class_id = :c AND subject_id = :s')->execute([':c' => $id, ':s' => $from]);   // the decks stay, with no subject
             // Timetable versions: the hours of the old subject become the new one's (merge) or free hours (delete)
             $tts = $db->prepare('SELECT id, slots FROM class_timetables WHERE class_id = :c');
             $tts->execute([':c' => $id]);

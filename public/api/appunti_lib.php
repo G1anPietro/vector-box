@@ -617,7 +617,7 @@ function notesAssignTopics(PDO $db, int $classId, int $subjectId = 0): void {
     $day = $db->prepare('SELECT DISTINCT topic_id FROM class_items WHERE class_id = :c AND subject_id = :s AND lesson_date = :d');
     $upd = $db->prepare('UPDATE class_docs SET topic_id = :t WHERE id = :id');
     foreach ($docs->fetchAll() as $d) {
-        if (preg_match('/:t(\d+)$/', $d['doc_key'], $m)) { $want = (int)$m[1]; }       // split by topic: the key says it
+        if (preg_match('/:t(\d+)$/', $d['doc_key'], $m)) { $want = in_array((int)$m[1], array_column($topics[(int)$d['subject_id']] ?? [], 'id')) ? (int)$m[1] : null; }       // split by topic: the key says it (unless the topic was deleted)
         else {
             $day->execute([':c' => $classId, ':s' => $d['subject_id'], ':d' => $d['lesson_date']]);
             $vals = $day->fetchAll(PDO::FETCH_COLUMN);
