@@ -87,3 +87,19 @@ test('parseLocal and countdown and zones', () => {
     t.ZONES.forEach((z) => assert.ok(t.validZone(z), z));
     assert.equal(t.offsetLabel(-330, true), '-05:30');
 });
+
+test('difference across a clock change: hours are real time and agree with the total', () => {
+    const z = 'Europe/Rome', hm = (a, b) => { const r = t.diff(a, b, z); return [r.years, r.months, r.days, r.hours, r.minutes, r.totalHours]; };
+    assert.deepEqual(hm(W(2026, 10, 25, 1), W(2026, 10, 25, 4)), [0, 0, 0, 4, 0, 4]);
+    assert.deepEqual(hm(W(2027, 3, 28, 1, 30), W(2027, 3, 28, 2, 30)), [0, 0, 0, 1, 0, 1]);
+    assert.deepEqual(hm(W(2027, 3, 27, 12), W(2027, 3, 28, 12)), [0, 0, 1, 0, 0, 23], 'the same hour of the next day is one day');
+    assert.deepEqual(hm(W(2026, 10, 24, 1), W(2026, 10, 25, 4)), [0, 0, 1, 4, 0, 28]);
+    assert.deepEqual(hm(U(2026, 10, 25, 0, 50), U(2026, 10, 25, 1, 10)), [0, 0, 0, 0, 20, 1 / 3], '02:50 to 02:10 while the clocks go back');
+    assert.deepEqual(hm(U(2026, 10, 25, 1, 10), U(2026, 10, 25, 1, 40)), [0, 0, 0, 0, 30, 0.5], 'inside the second 2 o\'clock');
+});
+test('a timestamp with a decimal comma; commas between thousands still work', () => {
+    assert.equal(t.parseTimestamp('1700000000,5').ms, 1700000000500);
+    assert.equal(t.parseTimestamp('1700000000,123').ms, 1700000000123);
+    assert.equal(t.parseTimestamp('1,700,000,000').ms, 1700000000000);
+    assert.equal(t.parseTimestamp('86,400').ms, 86400000);
+});

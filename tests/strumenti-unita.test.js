@@ -121,3 +121,10 @@ test('capital letters that change the unit; the Italian comma', () => {
     assert.equal(u.parseNumber('1,609', false), 1609);
     assert.equal(u.parseNumber('1,234,567', true), 1234567);
 });
+
+test('Kb and Tb are bits like Mb and Gb', () => {
+    const go = (q) => { const r = u.parseQuery(q); return r && u.convert(r.value, r.cat, r.from, r.to); };
+    assert.equal(go('8 Kb in kB'), 1);
+    assert.equal(go('8 Tb in TB'), 1);
+    assert.equal(go('8 kb in kB'), 8, 'small letters stay bytes');
+});

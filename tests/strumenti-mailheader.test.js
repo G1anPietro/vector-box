@@ -246,3 +246,11 @@ test('parseReceived: the address in (...) wins over the [..] the client claimed 
     const r = m.parseReceived('Received: from [10.0.0.5] (unknown [203.0.113.7]) by mx.example.org with SMTPSA id z9; Mon, 30 Nov 2026 09:59:58 -0800');
     assert.equal(r.ip, '203.0.113.7');
 });
+
+test('a very long From line without <...> does not block the page; plain addresses are still found', () => {
+    const from = Date.now();
+    m.analyse('From: ' + 'a.'.repeat(60000));
+    assert.ok(Date.now() - from < 1000);
+    assert.equal(m.parseAddress('  Ada, ada@example.org (home)').addr, 'ada@example.org');
+    assert.equal(m.parseAddress('bob@example.org').addr, 'bob@example.org');
+});

@@ -120,3 +120,9 @@ test('the ?tool=crack page in both languages, and the script never talks to the 
     for (const bad of ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'innerHTML', 'WebSocket']) assert.ok(!src.includes(bad), 'crack.js uses ' + bad);
     assert.match(src, /autocomplete: 'off', spellcheck: false/);
 });
+
+test('what comes after the first 100 characters adds nothing: 300 times the same letter is as weak as 100', () => {
+    assert.equal(c.estimate('a'.repeat(300)).label, 'veryWeak');
+    assert.equal(c.estimate('a'.repeat(300)).length, 300);
+    assert.equal(c.estimate('password'.repeat(13)).label, 'veryWeak');
+});

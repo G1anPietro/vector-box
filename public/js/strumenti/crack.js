@@ -306,6 +306,7 @@ pizza pasta caffe birra vino cioccolato nutella gelato
         return out;
     }
 
+    // ---- (what comes after MAX_LEN characters is not looked at and adds nothing: it may be the same letter again)
     // ---- the cheapest cover of the password: product of the pieces' guesses times l! (the attacker does not know which pieces, in which order)
     const LOG2_FACT = [0]; for (let i = 1; i <= MAX_LEN + 1; i++) LOG2_FACT[i] = LOG2_FACT[i - 1] + Math.log2(i);
     function estimate(pw) {
@@ -331,7 +332,7 @@ pizza pasta caffe birra vino cioccolato nutella gelato
         for (const [l, v] of best[n]) { const t = v + LOG2_FACT[Math.min(l, MAX_LEN + 1)]; if (t < bits) { bits = t; L = l; } }
         const sequence = [];
         for (let k = n, l = L; k > 0;) { const [i, pl, m] = back[k].get(l); sequence.unshift(m || { pattern: 'brute', i, j: k - 1, token: s.slice(i, k).join(''), pool }); k = i; l = pl; }
-        if (all.length > n) { bits += (all.length - n) * bitsPerChar; sequence.push({ pattern: 'brute', i: n, j: all.length - 1, token: all.slice(n).join(''), pool }); }
+        if (all.length > n) { sequence.push({ pattern: 'brute', i: n, j: all.length - 1, token: all.slice(n).join(''), pool }); }
         return { bits, log10: bits * Math.LOG10E * Math.LN2, sequence, length: all.length, classes: cls, pool, label: label(bits * Math.LOG10E * Math.LN2) };
     }
     // by log10(guesses): under 10^6 falls online; under 10^10 in seconds offline; 10^13 is decades against bcrypt; 10^17 is a year even on a fast-hash rig

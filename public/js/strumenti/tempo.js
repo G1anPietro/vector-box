@@ -31,7 +31,9 @@
     // |n| < 1e11 seconds (until year 5138), < 1e14 milliseconds, otherwise microseconds
     function detect(n) { const a = Math.abs(n); return a < 1e11 ? 's' : a < 1e14 ? 'ms' : 'us'; }
     function parseTimestamp(str) {
-        const t = String(str).trim().replace(/[\s_,]/g, '');
+        let t = String(str).trim().replace(/[\s_]/g, '');
+        if (/^-?\d+,\d+$/.test(t) && !/^-?\d{1,3},\d{3}$/.test(t)) t = t.replace(',', '.');   // one comma that cannot be a thousands separator
+        t = t.replace(/,/g, '');
         if (!/^-?\d+(\.\d+)?$/.test(t)) return null;
         const n = Number(t), unit = detect(n), ms = unit === 's' ? n * 1000 : unit === 'ms' ? n : n / 1000;
         if (!isFinite(ms) || Math.abs(ms) > 8.64e15) return null;
@@ -73,10 +75,12 @@
         let tm = (w2.y - w1.y) * 12 + (w2.mo - w1.mo);
         if (naive(addMonths(w1, tm)) > naive(w2)) tm--;
         let rest = naive(w2) - naive(addMonths(w1, tm));
-        const days = Math.floor(rest / DAY); rest -= days * DAY;
+        let days = Math.floor(rest / DAY);
+        const el = m2 - m1;
+        if (naive(w1) > naive(w2)) { tm = days = 0; rest = el; }   // less than an hour, while the clocks go back
+        else rest = tm || days ? Math.max(0, m2 - add(m1, tz, { months: tm, days }, 1)) : el;   // what is left is real time: the clocks may have changed in between
         const hours = Math.floor(rest / 3600000); rest -= hours * 3600000;
         const minutes = Math.floor(rest / 60000); rest -= minutes * 60000;
-        const el = m2 - m1;
         return { negative: neg, years: Math.floor(tm / 12), months: tm % 12, days, hours, minutes, seconds: Math.floor(rest / 1000), totalDays: el / DAY, totalHours: el / 3600000, totalSeconds: el / 1000 };
     }
     // years/months/days move the wall clock (Jan 31 + 1 month = last day of Feb; a day across DST keeps the same wall time); hours/minutes/seconds are real elapsed time

@@ -123,7 +123,7 @@
         const d = decodeWords(String(v || '')).trim();
         const m = /^(.*)<([^<>]+)>\s*$/.exec(d) || /^(.*?)<([^<>]+)>/.exec(d);
         if (m) return { name: m[1].replace(/^\s*"|"\s*$/g, '').trim(), addr: m[2].trim().toLowerCase() };
-        const b = /([^\s<>"(),;]+@[^\s<>"(),;]+)/.exec(d);
+        const b = /(?:^|[\s<>"(),;])([^\s<>"(),;]+@[^\s<>"(),;]+)/.exec(d);   // only from the start of a word: a very long line must not be read again from every letter
         return { name: '', addr: b ? b[1].toLowerCase() : d.toLowerCase() };
     }
     const domainOf = (a) => (a && a.includes('@') ? a.split('@').pop().replace(/[>\s]/g, '').toLowerCase() : '');

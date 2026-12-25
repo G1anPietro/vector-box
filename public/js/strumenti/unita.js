@@ -54,7 +54,7 @@
             ['turn', 'turn', 'giro', '360', ['turn', 'turns', 'rev', 'giro', 'giri']], ['arcmin', 'arcminute', 'primo', '1/60', ['arcmin', 'arcminute', "′"]], ['arcsec', 'arcsecond', 'secondo d\'arco', '1/3600', ['arcsec', 'arcsecond', '″']]] },
         { id: 'data', base: 'B', units: [
             ['bit', 'bit', 'bit', '1/8', ['bit', 'bits']], ['B', 'byte', 'byte', '1', ['b', 'byte', 'bytes']],
-            ['kbit', 'kilobit', 'kilobit', '125', ['kilobit']], ['Mbit', 'megabit', 'megabit', '125000', ['megabit']], ['Gbit', 'gigabit', 'gigabit', '1.25e8', ['gigabit']],
+            ['kbit', 'kilobit', 'kilobit', '125', ['kilobit']], ['Mbit', 'megabit', 'megabit', '125000', ['megabit']], ['Gbit', 'gigabit', 'gigabit', '1.25e8', ['gigabit']], ['Tbit', 'terabit', 'terabit', '1.25e11', ['terabit']],
             ['kB', 'kilobyte (1000 B)', 'kilobyte (1000 B)', '1e3', ['kb', 'kilobyte'], 'dec'], ['MB', 'megabyte (10^6 B)', 'megabyte (10^6 B)', '1e6', ['mb', 'megabyte'], 'dec'], ['GB', 'gigabyte (10^9 B)', 'gigabyte (10^9 B)', '1e9', ['gb', 'gigabyte'], 'dec'],
             ['TB', 'terabyte (10^12 B)', 'terabyte (10^12 B)', '1e12', ['tb', 'terabyte'], 'dec'], ['PB', 'petabyte (10^15 B)', 'petabyte (10^15 B)', '1e15', ['pb', 'petabyte'], 'dec'],
             ['KiB', 'kibibyte (1024 B)', 'kibibyte (1024 B)', '1024', ['kib', 'kibibyte'], 'bin'], ['MiB', 'mebibyte (1024² B)', 'mebibyte (1024² B)', '1048576', ['mib', 'mebibyte'], 'bin'], ['GiB', 'gibibyte (1024³ B)', 'gibibyte (1024³ B)', '1073741824', ['gib', 'gibibyte'], 'bin'],
@@ -130,7 +130,7 @@
     const ALIAS = {};
     CATS.forEach((c) => c.units.forEach((u) => u.aliases.forEach((a) => { const k = a.toLowerCase(); if (!ALIAS[k]) ALIAS[k] = []; if (!ALIAS[k].some((e) => e.cat === c.id && e.id === u.id)) ALIAS[k].push({ cat: c.id, id: u.id }); })));
     // spellings where capital letters change the meaning (null = a unit this tool does not have)
-    const CASED = { mW: { cat: 'power', id: 'mW' }, Mb: { cat: 'data', id: 'Mbit' }, Gb: { cat: 'data', id: 'Gbit' }, mPa: null };
+    const CASED = { mW: { cat: 'power', id: 'mW' }, Mb: { cat: 'data', id: 'Mbit' }, Gb: { cat: 'data', id: 'Gbit' }, Kb: { cat: 'data', id: 'kbit' }, Tb: { cat: 'data', id: 'Tbit' }, mPa: null };
     function unitLookup(s, prefCat) {
         if (Object.hasOwn(CASED, s.trim())) return CASED[s.trim()];
         const k = s.trim().toLowerCase().replace(/\s+/g, ' ').replace(/^°(?=[a-z])/, '°');
