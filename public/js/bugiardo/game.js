@@ -98,7 +98,7 @@ window.BugiardoGame = (() => {
                     ctl = h('div', { class: 'bg-choices', role: 'group', 'aria-label': t('lb_choose_hint') }, g.opts.map((o, i) => h('button', {
                         class: 'bg-opt' + (u.pick === i ? ' on' : ''), 'aria-pressed': String(u.pick === i), lang: L(), onclick: () => choose(i) }, tx(o))));
                 } else {
-                    const input = h('input', { class: 'bg-input', type: 'text', maxlength: '40', autocomplete: 'off', spellcheck: 'false', 'aria-label': t('lb_type_hint'), value: u.text });
+                    const input = h('input', { id: 'bg-text', class: 'bg-input', type: 'text', maxlength: '40', autocomplete: 'off', spellcheck: 'false', 'aria-label': t('lb_type_hint'), value: u.text });
                     input.addEventListener('input', () => { u.text = input.value; btn.disabled = !ready(); });
                     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
                     ctl = input;
@@ -236,7 +236,7 @@ window.BugiardoGame = (() => {
         return h('section', { class: 'panel result bg-result' },
             h('div', { class: 'bg-verdict-word' }, names.length === 1 ? t('lb_winner', { p: names[0] }) : (names.length ? t('lb_winners', { p: names.join(', ') }) : t('lb_no_winner'))),
             h('div', { class: 'muted' }, t('lb_reason_' + res.reason)),
-            h('h3', { class: 'bg-standings-title' }, t('lb_standings')),
+            h('h2', { class: 'bg-standings-title' }, t('lb_standings')),
             h('ol', { class: 'bg-standings' }, rows.map((r) => h('li', { class: 'bg-stand' }, h('b', null, name(r.p)), h('span', null, pts(r.pts))))));
     }
 

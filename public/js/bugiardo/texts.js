@@ -115,7 +115,7 @@
         "lb_guess_right_line": ["Ha indovinato la domanda vera e ruba il round.", "He guessed the real question and steals the round.", "Adivinó la pregunta verdadera y se lleva la ronda.", "Il a deviné la vraie question et vole la manche.", "Er hat die echte Frage erraten und stiehlt die Runde."],
         "lb_all_got": ["Tutti gli altri", "Everybody else", "Todos los demás", "Tous les autres", "Alle anderen"],
         "lb_liar_got": ["Il bugiardo", "The liar", "El mentiroso", "Le menteur", "Der Lügner"],
-        "lb_votes_n": ["{n} voti", "{n} votes", "{n} votos", "{n} voix", "{n} Stimmen"],
+        "lb_votes_n": ["Voti: {n}", "Votes: {n}", "Votos: {n}", "Votes : {n}", "Stimmen: {n}"],
         "lb_next_in": ["Prossimo round tra", "Next round in", "Próxima ronda en", "Manche suivante dans", "Nächste Runde in"],
         "lb_results_in": ["Classifica tra", "Standings in", "Clasificación en", "Classement dans", "Rangliste in"],
         "lb_next": ["Avanti", "Next", "Siguiente", "Suivant", "Weiter"],
