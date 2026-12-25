@@ -63,6 +63,7 @@ test('answer formats: spaces, CIDR or dotted mask, thousands, yes/no words; unre
         [q('ip', [ip2n('192.168.1.64'), 26]), '192.168.1.64 255.255.255.192', true],
         [q('ip', [ip2n('192.168.1.64'), 26]), '192.168.1.64/24', false],
         [q('ip', [ip2n('192.168.1.64'), 26]), '192.168.1.65', false],
+        [q('ip', [ip2n('192.168.1.64'), 26]), '192,168,1,64', true],   // the Italian number keyboard of an iPhone has no dot
         [q('ip', [ip2n('192.168.1.64'), 26]), '192.168.1', null],
         [q('ip', [ip2n('192.168.1.64'), 26]), '192.168.1.300', null],
         [q('ip', [ip2n('192.168.1.64'), 26]), '192.168.1.64 255.0.255.0', null],

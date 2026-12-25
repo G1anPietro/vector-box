@@ -13,3 +13,10 @@
 .sn-last.ok { border-left-color: var(--ok); }
 .sn-last p { margin: 0 0 6px; color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
 .sn-last pre { margin: 0; font: 0.8rem/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ar-bar > [data-level]:disabled:not([aria-pressed="true"]) { opacity: 0.45; }
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 600px) {   /* a phone on its side: levels and score on one line, the question at once under them */
+    .ar-top { margin-bottom: 6px; padding-bottom: 4px; }
+    .ar-main { width: 100%; max-width: 720px; display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: center; align-items: center; column-gap: 12px; }
+    .ar-main > * { grid-column: 1 / -1; }
+    .ar-main > .ar-bar { grid-column: auto; margin-bottom: 8px; }
+}

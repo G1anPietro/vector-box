@@ -39,6 +39,7 @@
             if (j) { $('sn-score').textContent = String(j.score); $('sn-streak').textContent = String(j.streak); }
             $('sn-best').textContent = String(getBest());
         };
+        const lock = () => lvls.forEach((b) => { b.disabled = playing; });   // the level cannot change during a game
         const hint = () => { $('sn-hint').textContent = q ? VBLang.t('h_' + q.input) : ''; };
 
         async function call(body) {
@@ -66,7 +67,7 @@
         }
 
         function over(f) {
-            playing = false; clearInterval(tick); show(null);
+            playing = false; lock(); clearInterval(tick); show(null);
             $('sn-time').textContent = '0';
             if (f.score > getBest()) { try { localStorage.setItem(bestKey(), String(f.score)); } catch (e) { /* private mode */ } }
             paint();
@@ -92,7 +93,7 @@
             try {
                 const { j } = await call({ action: 'start', level, lang: VBLang.lang });
                 if (!j || !j.success) throw new Error('start');
-                playing = true; retryAt = 0; endAt = Date.now() + j.left * 1000;
+                playing = true; lock(); retryAt = 0; endAt = Date.now() + j.left * 1000;
                 paint(j); show(j.question); say('m_start');
                 tick = setInterval(clock, 250); clock();
             } catch (e) { say('m_err'); }
@@ -131,7 +132,6 @@
         });
         $('sn-new').addEventListener('click', start);
         lvls.forEach((b) => b.addEventListener('click', () => {
-            if (playing) return;   // the level cannot change during a game
             level = b.dataset.level;
             lvls.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
             paint();

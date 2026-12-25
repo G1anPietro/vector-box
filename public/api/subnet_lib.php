@@ -49,6 +49,7 @@ function snCheck(array $q, $raw): ?bool {
     if (!is_string($raw) && !is_int($raw)) return null;
     $s = strtolower(str_replace('Ì', 'ì', trim((string)$raw)));   // mbstring may be missing
     if (strlen($s) > 64) return null;
+    if (in_array($q['input'], ['ip', 'net', 'mask'], true)) $s = str_replace(',', '.', $s);   // the number keyboard of an Italian iPhone has a comma, no dot
     switch ($q['input']) {
         case 'ip':
         case 'net':
