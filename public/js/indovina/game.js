@@ -175,7 +175,7 @@ window.IndovinaGame = (() => {
                 show ? h('span', { class: 'iv-word', lang: L() }, word) : h('span', { class: 'iv-word hidden' }, t('iv_word_hidden')), peek),
             h('p', { class: 'iv-keeper-hint' }, t('iv_keeper_hint')),
             h('div', { class: 'iv-answers', role: 'group', 'aria-label': t('iv_answer_group') }, ['y', 'n', 'm'].map((a) => h('button', {
-                class: 'iv-ans a-' + a, disabled: full || u.busy, onclick: () => answer(a),
+                class: 'iv-ans a-' + a, disabled: full, onclick: () => answer(a),
             }, h('span', { class: 'iv-ans-mark', 'aria-hidden': 'true' }, MARK[a]), t('iv_a_' + a)))),
             full ? h('p', { class: 'iv-limit' }, t('iv_limit_note')) : null,
             g.answers.length ? h('button', { class: 'btn small ghost iv-undo', onclick: () => C.run('undo', { player_id: m.player_id }) }, t('iv_undo')) : null);
@@ -214,7 +214,7 @@ window.IndovinaGame = (() => {
                 h('p', { class: 'iv-try-once' }, t('iv_try_once')),
                 h('div', { class: 'row2' },
                     h('button', { class: 'btn ghost', onclick: () => { u.guessing = null; u.text = ''; C.ui.passed = null; C.scheduleRender(true); } }, t('iv_guess_cancel')),
-                    h('button', { class: 'btn primary', disabled: u.busy, onclick: send }, t('iv_guess_send')))) };
+                    h('button', { class: 'btn primary', onclick: send }, t('iv_guess_send')))) };
         }
         return h('section', { class: 'iv-try' },
             can.length ? h('div', { class: 'iv-try-btns', role: 'group', 'aria-label': t('iv_try_group') }, can.map((m) => h('button', {

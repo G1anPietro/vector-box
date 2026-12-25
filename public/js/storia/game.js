@@ -154,7 +154,7 @@ window.StoriaGame = (() => {
             h('p', { class: 'st-only' }, t('st_only_last')),
             h('label', { class: 'st-label', for: 'st-text' }, t('st_write_label')), input,
             h('div', { class: 'st-meta' }, count, h('span', { class: 'st-rule-note' }, t('st_rule_note'))),
-            h('button', { class: 'btn primary big', disabled: u.busy, onclick: send }, t('st_send'))) };
+            h('button', { class: 'btn primary big', onclick: send }, t('st_send'))) };
     }
 
     function waitScreen() {
@@ -230,7 +230,7 @@ window.StoriaGame = (() => {
                 })),
                 h('div', { class: 'row2' },
                     h('button', { class: 'btn ghost', onclick: () => { u.voting = null; C.ui.passed = null; C.scheduleRender(true); } }, t('st_cancel')),
-                    h('button', { class: 'btn primary', disabled: u.busy || u.pick[pid] === undefined, onclick: send }, t('st_vote_send')))) };
+                    h('button', { class: 'btn primary', disabled: u.pick[pid] === undefined, onclick: send }, t('st_vote_send')))) };
         }
         return h('section', { class: 'st-vote' },
             h('h2', { class: 'st-title' }, t('st_vote_title')),

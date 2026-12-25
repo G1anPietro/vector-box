@@ -89,7 +89,7 @@ window.BugiardoGame = (() => {
                     try { const r = await C.run('answer', { player_id: pid, value }); if (r) { C.ui.passed = null; u.key = ''; } } finally { u.busy = false; }
                 };
                 const choose = (i) => { C.vibrate(15); u.pick = i; C.scheduleRender(true); };
-                const btn = h('button', { class: 'btn primary big', disabled: !ready() || u.busy, onclick: send }, t('lb_lock'));
+                const btn = h('button', { class: 'btn primary big', disabled: !ready(), onclick: send }, t('lb_lock'));
                 let ctl;
                 if (g.qtype === 'n') {
                     ctl = h('div', { class: 'bg-scale', role: 'group', 'aria-label': t('lb_scale_hint') }, Array.from({ length: 11 }, (_, i) => h('button', {
@@ -99,7 +99,7 @@ window.BugiardoGame = (() => {
                         class: 'bg-opt' + (u.pick === i ? ' on' : ''), 'aria-pressed': String(u.pick === i), lang: L(), onclick: () => choose(i) }, tx(o))));
                 } else {
                     const input = h('input', { class: 'bg-input', type: 'text', maxlength: '40', autocomplete: 'off', spellcheck: 'false', 'aria-label': t('lb_type_hint'), value: u.text });
-                    input.addEventListener('input', () => { u.text = input.value; btn.disabled = !ready() || u.busy; });
+                    input.addEventListener('input', () => { u.text = input.value; btn.disabled = !ready(); });
                     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
                     ctl = input;
                 }
@@ -151,7 +151,7 @@ window.BugiardoGame = (() => {
                         class: 'bg-opt' + (u.pick === id ? ' on' : ''), 'aria-pressed': String(u.pick === id),
                         onclick: () => { C.vibrate(15); u.pick = id; C.scheduleRender(true); } }, name(id)))),
                     h('button', {
-                        class: 'btn primary big', disabled: u.pick === null || u.busy,
+                        class: 'btn primary big', disabled: u.pick === null,
                         onclick: async () => {
                             const target = u.pick;
                             if (target === null || u.busy) return;
@@ -178,7 +178,7 @@ window.BugiardoGame = (() => {
                 class: 'bg-opt' + (u.pick === i ? ' on' : ''), 'aria-pressed': String(u.pick === i), lang: L(),
                 onclick: () => { C.vibrate(15); u.pick = i; C.scheduleRender(true); } }, tx(o)))),
             h('button', {
-                class: 'btn primary big', disabled: u.pick === null || u.busy,
+                class: 'btn primary big', disabled: u.pick === null,
                 onclick: async () => {
                     const pick = u.pick;
                     if (pick === null || u.busy) return;
