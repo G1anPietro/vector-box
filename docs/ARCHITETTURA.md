@@ -237,7 +237,7 @@ Per l'avviso a fine partita, una riga nel gioco: `import('/js/traguardi.js').the
 Una riga di `turn_matches` è una partita (`api/partite_lib.php`, `api/partite.php`); le regole sono quelle di `tavolo_lib.php` (`tavoloNew`, `tavoloMove`,
 `tavoloPublic`), con gli id degli account al posto dei giocatori, e il campo lo disegna `js/tavolo/game.js` tramite `js/partita.js`. Chi accetta muove per primo;
 7 giorni senza muovere = sconfitta (`matchesRun`, dal lavoratore). Un gioco aggiunto a `TAVOLO_KINDS` arriva anche qui: servono il nome in `MATCH_NAMES` e in `js/partite.js`.
-Gli scacchi sono solo qui (non nelle stanze) e hanno la loro pagina: `scacchiera.html#match-ID`; orologio, patta ed Elo in `api/scacchi_lib.php`.
+Gli scacchi qui hanno la loro pagina, `scacchiera.html#match-ID`; orologio, patta, Elo (`api/scacchi_lib.php`) e ricerca di un avversario (`matchFind`) ci sono solo tra account, non nelle stanze.
 
 **Notifiche dell'app Android**: `js/avvisi.js` (blocco `noticesBox()` di `includes/scrivania.php`) chiede il permesso e un codice (`notifiche.php`, `app_on`,
 tabella `app_devices`); il telefono lo usa ogni 15 minuti con `api/app_notifiche.php`, senza sessione. Tutto ciò che passa da `notifyUsers()` arriva anche lì.
