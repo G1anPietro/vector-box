@@ -230,7 +230,7 @@ window.NascondinoGame = (() => {
     function gpsLine(inRoom) {
         const again = h('button', { class: 'btn small', onclick: turnOn }, t(gps.yes ? 'hs_retry' : 'hs_gps_on'));
         if (gps.error === 'denied') return h('div', { class: 'hs-alert' }, h('p', null, t(inApp ? 'hs_gps_app' : 'hs_gps_denied')), again);
-        if (gps.watch === null) return h('div', { class: 'hs-box' }, h('h3', null, t('hs_gps_title')), h('p', null, t(inApp ? 'hs_gps_app' : 'hs_gps_why')), h('button', { class: 'btn primary', onclick: turnOn }, t('hs_gps_on')));
+        if (gps.watch === null) return h('div', { class: 'hs-box' }, h('h3', null, t('hs_gps_title')), h('p', null, t('hs_gps_why')), h('button', { class: 'btn primary', onclick: turnOn }, t('hs_gps_on')));
         if (!fresh()) return h('p', { class: gps.error || gps.at ? 'hs-alert' : 'hs-small', role: 'status' }, t(gps.error || gps.at ? 'hs_gps_lost' : 'hs_gps_wait'));
         if (gps.acc > WEAK) return h('p', { class: 'hs-alert soft', role: 'status' }, t('hs_gps_weak', { n: Math.round(gps.acc) }));
         return inRoom ? h('p', { class: 'hs-good', role: 'status' }, t('hs_gps_ok', { n: Math.round(gps.acc) })) : null;
