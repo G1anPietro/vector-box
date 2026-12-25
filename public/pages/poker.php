@@ -14,7 +14,7 @@ $S = [   // the texts the script needs
     'WAITING' => tt('Waiting', 'In attesa'), 'FLOP' => tt('Flop', 'Flop'), 'TURN' => tt('Turn', 'Turn'),
     'RIVER' => tt('River', 'River'), 'SHOWDOWN' => tt('Showdown', 'Showdown'),
     'folded' => tt('folded', 'passato'), 'bot' => 'BOT', 'you' => tt('you', 'tu'),
-    'yourturn' => tt('Your turn', 'Tocca a te'), 'waitturn' => tt('Waiting for the others…', 'Aspetto gli altri…'),
+    'yourturn' => tt('Your turn', 'Tocca a te'), 'waitturn' => tt('It is {w}’s turn', 'Tocca a {w}'),
     'nocards' => tt('No cards yet', 'Ancora niente carte'), 'empty' => tt('Nobody at the table', 'Nessuno al tavolo'),
     'norooms' => tt('No public rooms yet: create one.', 'Nessuna stanza pubblica: creane una.'),
     'players' => tt('players', 'giocatori'), 'bots' => tt('bots', 'bot'), 'join' => tt('Join', 'Entra'),
@@ -24,6 +24,23 @@ $S = [   // the texts the script needs
     'won' => tt('Won', 'Vinte'), 'crwon' => tt('Chips won', 'Fiches vinte'),
     'biggest' => tt('Your biggest pot', 'Il tuo piatto più grande'), 'copied' => tt('Link copied', 'Link copiato'),
     'callword' => tt('Call', 'Vedi'), 'checkword' => tt('Check', 'Check'),
+    'nexthand' => tt('A hand is running: you play from the next one.', 'C’è una mano in corso: giochi dalla prossima.'),
+    'covered' => tt('Face-down card', 'Carta coperta'), 'offline' => tt('No connection: trying again…', 'Nessuna connessione: riprovo…'),
+    'w_fold' => tt('{w} wins {n} chips: everyone else folded.', '{w} vince {n} fiches: gli altri hanno passato.'),
+    'w_zero' => tt('{w} wins, but the pot is empty: nobody had bet.', '{w} vince, ma il piatto è vuoto: nessuno aveva puntato.'),
+    'w_hand' => tt('{w} wins {n} chips: {h}.', '{w} vince {n} fiches: {h}.'), 'w_split' => tt('{w} split {n} chips: {h}.', '{w} si dividono {n} fiches: {h}.'),
+    'hands' => ['high card' => tt('high card', 'carta alta'), 'pair' => tt('a pair', 'coppia'), 'two pair' => tt('two pair', 'doppia coppia'), 'three of a kind' => tt('three of a kind', 'tris'),
+        'straight' => tt('a straight', 'scala'), 'flush' => tt('a flush', 'colore'), 'full house' => tt('a full house', 'full'), 'four of a kind' => tt('four of a kind', 'poker'), 'straight flush' => tt('a straight flush', 'scala reale')],
+    'err' => [   // the errors of api/poker.php
+        'Too many rooms created, try later.' => tt('Too many rooms created, try later.', 'Troppe stanze create: riprova più tardi.'),
+        'Invalid room name.' => tt('The name needs letters or digits (a-z, 0-9).', 'Il nome deve avere lettere o cifre (a-z, 0-9).'),
+        'Room name or code already taken.' => tt('Name already taken: choose another one.', 'Nome già usato: scegline un altro.'),
+        'Table is full.' => tt('The table is full: you can only watch.', 'Il tavolo è pieno: puoi solo guardare.'),
+        'Join the table first.' => tt('You are not at the table: leave and join again.', 'Non sei più al tavolo: esci e rientra.'),
+        'A hand is already in progress.' => tt('A hand is already running.', 'C’è già una mano in corso.'),
+        'At least 2 players required.' => tt('It takes at least 2 players: send the link to a friend, or create a table with bots.', 'Servono almeno 2 giocatori: manda il link a un amico o crea un tavolo con i bot.'),
+        'Too many actions, slow down.' => tt('Too fast: wait a moment.', 'Troppo veloce: aspetta un momento.'),
+    ],
     'guestnote' => tt('Guests can play, but only accounts enter the leaderboard.', 'Gli ospiti possono giocare, ma in classifica entrano solo gli account.'),
 ];
 ?>
@@ -95,6 +112,7 @@ $S = [   // the texts the script needs
             </div>
             <div id="pk-seats" class="pk-seats"></div>
             <p id="pk-turn" class="pk-turn" role="status"></p>
+            <p id="pk-note" class="pk-msg" role="status"></p>
             <div class="pk-actions">
                 <button type="button" id="pk-deal"><?= $it ? 'Dai le carte' : 'Deal' ?></button>
                 <button type="button" id="pk-fold" class="pk-danger"><?= $it ? 'Passa' : 'Fold' ?></button>

@@ -79,10 +79,10 @@ html[lang="it"] .vb-guide .g-en { display: none; }
 .pk-panel h2:not(:first-child) { margin-top: 18px; }
 .pk-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .pk-col { display: grid; gap: 10px; }
-.pk-page input, .pk-page select { background: #0f0d14; color: var(--text); border: 1px solid var(--plank); border-radius: 8px; padding: 8px 10px; font: inherit; min-height: 40px; min-width: 0; }
+.pk-page input, .pk-page select { background: #0f0d14; color: var(--text); border: 1px solid var(--plank); border-radius: 8px; padding: 8px 10px; font: inherit; min-height: 44px; min-width: 0; }
 .pk-page input[type=checkbox] { min-height: 0; width: 18px; height: 18px; }
 .pk-page input:not([type=checkbox]) { flex: 1 1 140px; }
-.pk-page button { min-height: 40px; padding: 8px 14px; border-radius: 8px; border: 1px solid #e3b448; background: #2a2210; color: #f6e9d0; font: 700 1rem var(--serif); cursor: pointer; }
+.pk-page button { min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid #e3b448; background: #2a2210; color: #f6e9d0; font: 700 1rem var(--serif); cursor: pointer; }
 .pk-page button:disabled { opacity: 0.4; cursor: default; }
 .pk-page button.pk-danger { border-color: #ff8a80; color: #ffb4ab; background: #2a1414; }
 .pk-page button.pk-ghost { background: transparent; }
@@ -92,6 +92,7 @@ html[lang="it"] .vb-guide .g-en { display: none; }
 .pk-roomrow button { margin-left: auto; }
 .pk-dim { color: var(--muted); font-size: 0.9rem; }
 .pk-msg { min-height: 1.5em; margin-top: 8px; color: #ffb4ab; }
+#pk-note { margin: 0 0 8px; color: #ffe9a8; }
 .pk-board { overflow-x: auto; }
 .pk-lb { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 .pk-lb th, .pk-lb td { text-align: left; padding: 4px 10px 4px 0; white-space: nowrap; }
@@ -115,7 +116,7 @@ html[lang="it"] .vb-guide .g-en { display: none; }
 .pk-seat { background: #123d2a; border: 2px solid #0a3524; border-radius: 12px; padding: 10px; }
 .pk-seat.turn { border-color: #ffd54f; box-shadow: 0 0 12px rgba(255, 213, 79, 0.35); }
 .pk-seat.mine { background: #165a3c; }
-.pk-seat.folded { opacity: 0.5; }
+.pk-seat.folded { opacity: 0.65; }
 .pk-seathead { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-weight: 700; }
 .pk-name { overflow: hidden; text-overflow: ellipsis; }
 .pk-name small { font-weight: 400; color: #cfe9dc; }
@@ -123,5 +124,16 @@ html[lang="it"] .vb-guide .g-en { display: none; }
 .pk-turn { min-height: 1.5em; color: #ffe9a8; font-weight: 700; margin-bottom: 8px; }
 .pk-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .pk-actions input[type=number] { flex: 0 0 90px; width: 90px; }   /* as specific as the .pk-page input rule above, so it wins */
+/* at the table the cards and the buttons come first: on a phone everything fits in one screen */
+.wrap:has(#pk-game:not([hidden])) .lead { display: none; }
+.wrap:has(#pk-game:not([hidden])) h1 { font-size: 1.6rem; }
+@media (max-width: 520px) {
+    .pk-seats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .pk-seat { padding: 8px; }
+    .pk-seathead { font-size: 0.9rem; }
+    .pk-table { padding: 16px 14px; }
+    .pk-bar { margin-top: 6px; }
+    .pk-bar #pk-title { flex-basis: 100%; }
+}
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

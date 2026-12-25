@@ -20,7 +20,18 @@
         if (text !== undefined) n.textContent = text;
         return n;
     };
-    const say = (msg) => { $('pk-msg').textContent = msg || ''; };
+    const say = (msg) => { $('pk-msg').textContent = $('pk-note').textContent = msg || ''; };   // in the lobby or at the table: the one that is shown
+    const errText = (d) => (T.err && T.err[d.error]) || d.error || t('fail');
+    /** The server writes the result in English: said again in the language of the page. */
+    const winnerText = (msg) => {
+        const f = (k, o) => t(k).replace(/\{(\w)\}/g, (x, c) => o[c]), hand = (h) => (T.hands && T.hands[h.toLowerCase()]) || h;
+        let m = /^(\S+) won (\d+) CR \(/.exec(msg);
+        if (m) return f(m[2] === '0' ? 'w_zero' : 'w_fold', { w: m[1], n: m[2] });
+        m = /^SPLIT POT (\d+) CR \((.+)\) WITH A (.+)!$/.exec(msg);
+        if (m) return f('w_split', { w: m[2], n: m[1], h: hand(m[3]) });
+        m = /^(\S+) WON (\d+) CR WITH A (.+)!$/.exec(msg);
+        return m ? f('w_hand', { w: m[1], n: m[2], h: hand(m[3]) }) : msg;
+    };
 
     const api = async (action, fields) => {
         const q = `../api/poker.php?action=${action}&table_id=${encodeURIComponent(room || 'general')}`;
@@ -36,7 +47,7 @@
     const SUITS = { h: ['♥', 'red'], d: ['♦', 'red'], c: ['♣', 'blk'], s: ['♠', 'blk'] };
     const card = (c) => {
         const n = el('span', 'pk-card');
-        if (!c || c === '??') { n.classList.add('back'); n.setAttribute('aria-label', '?'); return n; }
+        if (!c || c === '??') { n.classList.add('back'); n.setAttribute('role', 'img'); n.setAttribute('aria-label', t('covered')); return n; }
         const [sym, color] = SUITS[c.slice(-1).toLowerCase()] || ['?', 'blk'];
         n.classList.add(color);
         n.append(el('span', '', c.slice(0, -1).toUpperCase()), el('span', '', sym));
@@ -100,7 +111,7 @@
     const sit = async () => {
         const j = await api('join', {});
         // a full table is still worth watching, but sitting failed: say so
-        if (!j.data.success) say(j.data.error || t('fail'));
+        if (!j.data.success) say(errText(j.data));
     };
     const enter = async (target) => {
         say('');
@@ -128,11 +139,12 @@
         const tb = d.table, me = d.players.find((p) => p.username === d.you && !p.is_bot);
         $('pk-title').textContent = `${t('room')} #${tb.id}` + (tb.room_code ? ` · ${t('code')}: ${tb.room_code}` : '') + ` · ${t(tb.game_stage)}`;
         $('pk-pot').textContent = tb.pot;
-        if (me && stage && stage !== 'SHOWDOWN' && tb.game_stage === 'SHOWDOWN') import('/js/traguardi.js').then((m) => m.check()).catch(() => {});   // the hand is over
+        if (me && !/^guest_/.test(d.you) && stage && stage !== 'SHOWDOWN' && tb.game_stage === 'SHOWDOWN') import('/js/traguardi.js').then((m) => m.check()).catch(() => {});   // the hand is over
         stage = tb.game_stage;
         const w = $('pk-winner');
         w.hidden = !tb.last_winner_msg;
-        w.textContent = tb.last_winner_msg || '';
+        const won = tb.last_winner_msg ? winnerText(tb.last_winner_msg) : '';
+        if (w.textContent !== won) w.textContent = won;
 
         const com = $('pk-community');
         com.replaceChildren();
@@ -151,7 +163,7 @@
             if (p.is_bot) name.append(el('small', '', ' ' + t('bot')));
             if (p === me) name.append(el('small', '', ' (' + t('you') + ')'));
             if (p.is_folded) name.append(el('small', '', ' · ' + t('folded')));
-            head.append(name, el('span', 'pk-chips', String(Number(p.chips) || 0) + (p.current_bet ? ` (+${p.current_bet})` : '')));
+            head.append(name, el('span', 'pk-chips', String(Number(p.chips) || 0) + (live && p.current_bet ? ` (+${p.current_bet})` : '')));
             const row = el('div', 'pk-cards');
             (p.hole_cards || []).forEach((c) => row.append(card(c)));
             box.append(head, row);
@@ -159,22 +171,34 @@
         });
 
         const myTurn = !!me && live && me.seat === tb.current_turn_seat && !me.is_folded;
-        $('pk-turn').textContent = !me ? '' : (myTurn ? t('yourturn') : (live ? t('waitturn') : ''));
-        ['pk-fold', 'pk-call', 'pk-raise'].forEach((id) => { $(id).disabled = !myTurn; });
-        $('pk-bet').disabled = !myTurn;
-        const toCall = me ? Math.max(0, Math.min(me.chips, tb.current_bet - me.current_bet)) : 0;
+        $('pk-turn').textContent = !me ? '' : live && me.is_folded && !(me.hole_cards || []).length ? t('nexthand') : (myTurn ? t('yourturn') : (live ? t('waitturn').replace('{w}', () => (d.players.find((p) => p.seat === tb.current_turn_seat) || {}).username || '…') : ''));
+        ['pk-fold', 'pk-call'].forEach((id) => { $(id).disabled = !myTurn; });
+        const most = Math.min(...d.players.filter((p) => !p.is_folded).map((p) => p.chips + p.current_bet)) - tb.current_bet;   // the smallest stack is the limit (pokerCap)
+        $('pk-raise').disabled = $('pk-bet').disabled = !myTurn || most <= 0;
+        const toCall = me && live ? Math.max(0, Math.min(me.chips, tb.current_bet - me.current_bet)) : 0;
         $('pk-call').textContent = toCall > 0 ? `${t('callword')} ${toCall}` : t('checkword');
         $('pk-deal').disabled = !me || live;
+        if (pressed && document.activeElement === document.body) {     // the button that was pressed went off for a moment: the keyboard finds its place again
+            const b = [pressed, $('pk-call'), $('pk-deal')].find((x) => !x.disabled);
+            if (b) b.focus({ preventScroll: true });
+        }
     };
 
+    const BUTTONS = ['pk-deal', 'pk-fold', 'pk-call', 'pk-raise'];
+    let pressed = null;         // the last button used at the table
+    let turnNo = 0;             // changes with every action: a state asked before it is old
     let wasHidden = false;
     document.addEventListener('visibilitychange', () => { if (document.hidden) wasHidden = true; });
+    let offline = false, acting = false;
     const poll = async () => {
         if (!room || busy) return;
         busy = true;
+        const asked = turnNo;
         try {
             const r = await api('state');
-            if (r.data.success) {
+            if (offline) { offline = false; say(''); }
+            if (asked !== turnNo) { /* something was played meanwhile: ask again below */ }
+            else if (r.data.success) {
                 draw(r.data);
                 const here = r.data.players.some((p) => p.username === r.data.you && !p.is_bot);
                 if (seated && !here && wasHidden) await sit();   // the seat was given up while the tab was hidden: sit down again (not when I left from another window)
@@ -182,18 +206,31 @@
                 seated = here;
             }
             else if (r.status === 404) { room = null; show(false); }
-        } catch (e) { if (!leaving && e.name !== 'AbortError') console.error(e); }
+        } catch (e) { if (!leaving) { offline = true; say(t('offline')); } }
         busy = false;
+        if (asked !== turnNo && !acting) poll();
     };
 
-    const act = async (action, fields) => { await api(action, fields); poll(); };
+    const act = async (action, fields) => {
+        if (acting) return;
+        acting = true; turnNo++;
+        if (BUTTONS.includes(document.activeElement.id)) pressed = document.activeElement;
+        BUTTONS.forEach((id) => { $(id).disabled = true; });
+        say('');
+        try {   // at least 400 ms: the second tap of a double tap must not play the next street
+            const [r] = await Promise.all([api(action, fields), new Promise((ok) => setTimeout(ok, 400))]);
+            if (!r.data.success) say(errText(r.data));
+        } catch (e) { offline = true; say(t('offline')); }
+        acting = false; turnNo++;
+        poll();
+    };
     $('pk-deal').addEventListener('click', () => act('deal', {}));
     $('pk-fold').addEventListener('click', () => act('play', { user_action: 'fold' }));
     $('pk-call').addEventListener('click', () => act('play', { user_action: 'call' }));
     $('pk-raise').addEventListener('click', () => act('play', { user_action: 'raise', raise_amount: $('pk-bet').value || '40' }));
     $('pk-leave').addEventListener('click', exit);
     $('pk-share').addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(location.origin + location.pathname + '?room=' + encodeURIComponent(shareKey)); $('pk-turn').textContent = t('copied'); } catch (e) { /* no clipboard */ }
+        try { await navigator.clipboard.writeText(location.origin + location.pathname + '?room=' + encodeURIComponent(shareKey)); say(t('copied')); } catch (e) { /* no clipboard */ }
     });
 
     $('pk-join-form').addEventListener('submit', (e) => {
@@ -209,7 +246,7 @@
         if ($('pk-create-private').checked) fields.private = '1';
         room = null;
         const r = await api('create_room', fields);
-        if (!r.data.success) { say(r.data.error || t('fail')); return; }
+        if (!r.data.success) { say(errText(r.data)); return; }
         $('pk-create-name').value = '';
         enter(r.data.room_code || r.data.room_id);
     });
