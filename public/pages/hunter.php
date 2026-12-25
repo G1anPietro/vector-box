@@ -83,7 +83,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         <div class="hu-head"><h1>Hunter</h1><span id="hu-updated" class="hu-updated"></span></div>
         <?php if ($isAdmin): ?><nav class="au-nav" aria-label="<?= tt('Administration', 'Amministrazione') ?>"><a class="btn quiet" href="admin_users.php"><?= tt('Users', 'Utenti') ?></a></nav><?php endif; ?>
         <div id="hu-tabs" class="hu-tabs" role="tablist"></div>
-        <form id="hu-bar" class="hu-bar" onsubmit="return false">
+        <form id="hu-bar" class="hu-bar">
             <input id="hu-q" type="search" placeholder="<?= tt('Filter: ryzen, 16gb, Milano…', 'Filtra: ryzen, 16gb, Milano…') ?>" aria-label="<?= tt('Filter', 'Filtra') ?>" autocomplete="off">
             <select id="hu-src" aria-label="<?= tt('Source', 'Fonte') ?>"></select>
             <select id="hu-sale" aria-label="<?= tt('Sale type', 'Tipo di vendita') ?>"></select>

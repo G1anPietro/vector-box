@@ -19,6 +19,7 @@
         return rtf.format(-Math.round(s / 86400), 'day');
     };
     let tab = 0, byPrice = false;
+    $('hu-bar').addEventListener('submit', (e) => e.preventDefault());   // Enter in the filter must not reload the page
 
     $('hu-updated').textContent = D.mtime ? T.updated + ' ' + ago(D.mtime * 1000) : T.empty;
     const opt = (v, t) => { const o = el('option', '', t); o.value = v; src.appendChild(o); };

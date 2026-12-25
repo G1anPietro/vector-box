@@ -21,7 +21,9 @@ test.describe('admin: hunter page', () => {
         assert.equal((await page(ada)).status, 403);
         const r = await page(admin);
         assert.equal(r.status, 200);
-        assert.match(await r.text(), /"rows":\[\]/);
+        const html = await r.text();
+        assert.match(html, /"rows":\[\]/);
+        assert.doesNotMatch(html, /<[^>]* on[a-z]+=/, 'no inline handlers: the CSP blocks them');
     });
 
     test('sample results render as data, not markup', async () => {
