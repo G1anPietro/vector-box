@@ -7,7 +7,7 @@ const { startSite, Client, makeAdmin } = require('./helpers');
 let site, admin, mario, luigi, peach, classId, storia, mate;
 const bb = (c, body) => c.post('/api/bacheca.php', body);
 const missing = async (c) => (await c.get(`/api/bacheca.php?action=overview&class_id=${classId}`)).json;
-const ymd = (d) => d.toISOString().slice(0, 10);
+const ymd = (d) => d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });   // the day of the site, also between midnight and one
 const ago = (n) => ymd(new Date(Date.now() - n * 86400000));
 
 test.before(async () => {
