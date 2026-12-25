@@ -15,7 +15,9 @@ test('games: start page and shelves', async (t) => {
     const cells = (html) => [...html.matchAll(/class="cell" data-id="(\w+)".*? data-one="(\d)"/g)].map((m) => [m[1], m[2]]);
     const [home, friends, solo] = [await get('?lang=en'), await get('?g=friends&lang=en'), await get('?g=solo&lang=en')];
 
-    const listed = [...home.matchAll(/<li data-id="(\w+)"/g)].map((m) => m[1]);
+    const rows = (html) => [...html.matchAll(/<li data-id="(\w+)"/g)].map((m) => m[1]);
+    const listed = rows(home.split('id="az"')[1]), top = rows(home.split('id="top"')[1].split('</ul>')[0]);
+    assert.equal(new Set(top).size, 6, 'six games at the top'); assert.ok(top.every((x) => listed.includes(x)));
     const shelved = [...cells(friends), ...cells(solo)].map((c) => c[0]);
     assert.deepEqual([...listed].sort(), [...shelved].sort(), 'the A-Z list has every game of the two shelves, once');
     assert.ok(home.includes('href="?g=friends"') && home.includes('href="?g=solo"') && home.includes('id="code"'), 'three ways in');
