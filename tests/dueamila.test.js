@@ -57,6 +57,10 @@ test('the game in progress is still there after a reload, a finished or broken o
         const before = await cells();
         await p.reload();
         assert.equal(await cells(), before);
+        p.once('dialog', (d) => d.dismiss());
+        await p.click('#db-new');
+        assert.equal(await cells(), before, 'no: the game goes on');
+        p.once('dialog', (d) => d.accept());
         await p.click('#db-new');
         await p.reload();
         assert.equal((await cells()).split(',').filter(Boolean).length, 2, 'a new game');
