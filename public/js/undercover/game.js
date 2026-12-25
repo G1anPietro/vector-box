@@ -26,7 +26,7 @@ window.UndercoverGame = (() => {
     /** Per match UI state: last event seen, flash, picked target, typed guess, "show my word" screen. */
     function ui() {
         const g = G();
-        if (!C.ui.uc || C.ui.uc.match !== g.match) C.ui.uc = { match: g.match, lastEvent: 0, flash: [], flashUntil: 0, pick: null, pickKey: '', review: null, busy: false };
+        if (!C.ui.uc || C.ui.uc.match !== g.match) C.ui.uc = { match: g.match, lastEvent: 0, flash: [], flashUntil: 0, pick: null, pickKey: '', review: null };
         return C.ui.uc;
     }
 
@@ -157,7 +157,7 @@ window.UndercoverGame = (() => {
             h('ol', { class: 'uc-order', 'aria-label': t('uc_order') }, g.speakers.filter((id) => C.playerById(id)).map((id, i) => h('li', { class: i < g.turn ? 'spoken' : (id === cur ? 'now' : '') },
                 h('span', null, name(id)), i < g.turn ? h('span', { class: 'sr-only' }, ' ' + t('uc_spoken')) : null))),
             isMine(cur) ? null : h('p', { class: 'uc-wait' }, t('uc_clue_wait', { p: cur !== null ? name(cur) : '' })),
-            can ? h('button', { class: isMine(cur) ? 'btn primary big' : 'btn ghost', disabled: ui().busy, onclick: async () => { ui().busy = true; C.vibrate(20); try { await C.run('clue_done', { turn: g.turn }); } finally { ui().busy = false; } } },
+            can ? h('button', { class: isMine(cur) ? 'btn primary big' : 'btn ghost', onclick: () => { C.vibrate(20); C.run('clue_done', { turn: g.turn }); } },
                 t(isMine(cur) ? 'uc_clue_done' : 'uc_clue_skip')) : null,
             reviewButton());
     }
@@ -181,12 +181,12 @@ window.UndercoverGame = (() => {
                         onclick: () => { C.vibrate(15); u.pick = id; C.scheduleRender(true); },
                     }, h('span', null, name(id))))),
                     h('button', {
-                        class: 'btn primary big', disabled: u.pick === null || u.busy,
-                        onclick: async () => {
+                        class: 'btn primary big', disabled: u.pick === null,
+                        onclick: () => {
                             const target = u.pick;
-                            if (target === null || u.busy) return;
-                            u.busy = true; C.vibrate(25); C.ui.passed = null; u.pick = null;
-                            try { await C.run('vote', { player_id: pid, target }); } finally { u.busy = false; }
+                            if (target === null) return;
+                            C.vibrate(25); C.ui.passed = null; u.pick = null;
+                            C.run('vote', { player_id: pid, target });
                         },
                     }, t('uc_lock')));
             });
@@ -208,9 +208,7 @@ window.UndercoverGame = (() => {
             const input = h('input', { id: 'uc-guess', class: 'uc-guess', type: 'text', maxlength: '40', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', 'aria-label': t('uc_guess_label') });
             const send = async () => {
                 const text = input.value.trim();
-                if (!text || u.busy) return;
-                u.busy = true;
-                try { const r = await C.run('guess', { player_id: p, text }); if (r) C.ui.passed = null; } finally { u.busy = false; }
+                if (text && await C.run('guess', { player_id: p, text })) C.ui.passed = null;
             };
             input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
             return C.section(t('uc_guess_title'), h('div', { class: 'uc-stamp red', 'aria-hidden': 'true' }, role('white')),
