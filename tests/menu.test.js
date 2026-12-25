@@ -104,6 +104,14 @@ test('pages that need the desktop link to it, the others link to the menu', asyn
     assert.ok(login.includes('class="brand" href="../index.php"'), 'the sign-in page has a way back to the home page');
 });
 
+test('in English every link to the page of the project says that it is in Italian', async () => {
+    const c = new Client(site);
+    for (const p of ['/', '/pages/giochi.php', '/pages/articoli.php', '/pages/articolo.php?slug=casa-server', '/pages/sicurezza.php', '/pages/cofano.php', '/pages/come-funziona.php']) {
+        const links = [...(await c.get(p + (p.includes('?') ? '&' : '?') + 'lang=en')).text.matchAll(/<a\b[^>]*progetto\.php"[\s\S]*?<\/a>/g)];
+        assert.ok(links.length && links.every((m) => m[0].includes('(in Italian)')), p);
+    }
+});
+
 test('the Wikipedia box of the home page goes straight to the results of the copy that is served', async () => {
     const home = (await new Client(site).get('/?lang=it')).text;
     assert.match(home, /<form class="look" action="pages\/wikipedia\.php"[\s\S]*?name="q"/);

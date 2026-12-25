@@ -69,7 +69,7 @@ $CARDS = [
     ],
     [
         'look' => 'project', 'href' => 'pages/progetto.php',
-        'name' => ['it' => 'Il progetto', 'en' => 'The project'],
+        'name' => ['it' => 'Il progetto', 'en' => 'The project (in Italian)'],
         'line' => ['it' => 'Cos\'è vector-box, come è fatto e a che punto siamo.',
                    'en' => 'What vector-box is, how it is built and where we are.'],
     ],

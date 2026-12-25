@@ -74,7 +74,7 @@ $en = <<<'H'
         <p>In this article you will find no addresses, ports, machine names or user names, and that is not an oversight. A public site on a home server must be described without giving hints to anyone who wants to attack it. The code is public, but the secrets sit in a configuration file that never enters the repository: once I published one by mistake and had to change every password.</p>
 
         <h2>If you want to try</h2>
-        <p>The advice I would give to anyone who wants to build a home server is simple: start with a single service, put it behind nginx, make a backup straight away and try restoring it, and add a phone alert before adding any feature. To see the path of your own request step by step there is the <a href="cofano.php">Under the hood</a> page; the full story of the project is in <a href="progetto.php">The project</a>.</p>
+        <p>The advice I would give to anyone who wants to build a home server is simple: start with a single service, put it behind nginx, make a backup straight away and try restoring it, and add a phone alert before adding any feature. To see the path of your own request step by step there is the <a href="cofano.php">Under the hood</a> page; the full story of the project is in <a href="progetto.php">The project (in Italian)</a>.</p>
 H;
 return [
     'date' => '2026-12-16',

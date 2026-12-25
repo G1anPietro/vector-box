@@ -44,7 +44,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
     </div></main>
 
     <footer class="foot">
-        <a href="progetto.php"><?= $it ? 'Il progetto' : 'About the project' ?></a>
+        <a href="progetto.php"><?= $it ? 'Il progetto' : 'About the project (in Italian)' ?></a>
         <a href="privacy.php">Privacy</a>
         <a href="../index.php"><?= $it ? 'Torna al sito' : 'Back to the site' ?></a>
     </footer>

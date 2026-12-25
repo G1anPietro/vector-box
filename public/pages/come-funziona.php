@@ -79,7 +79,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         </details>
         <details>
             <summary><?= $it ? 'Chi lo fa?' : 'Who makes it?' ?></summary>
-            <p><?= $it ? 'Uno studente di informatica, da solo. Il codice è pubblico su <a href="https://github.com/G1anPietro/vector-box" rel="noopener">GitHub</a> e la pagina <a href="progetto.php">Il progetto</a> racconta com’è fatto.' : 'A computer-science student, alone. The code is public on <a href="https://github.com/G1anPietro/vector-box" rel="noopener">GitHub</a> and the <a href="progetto.php">The project</a> page tells how it is built.' ?></p>
+            <p><?= $it ? 'Uno studente di informatica, da solo. Il codice è pubblico su <a href="https://github.com/G1anPietro/vector-box" rel="noopener">GitHub</a> e la pagina <a href="progetto.php">Il progetto</a> racconta com’è fatto.' : 'A computer-science student, alone. The code is public on <a href="https://github.com/G1anPietro/vector-box" rel="noopener">GitHub</a> and the <a href="progetto.php">The project (in Italian)</a> page tells how it is built.' ?></p>
         </details>
         <details>
             <summary><?= $it ? 'Dove vedo cosa c’è di nuovo?' : 'Where do I see what is new?' ?></summary>

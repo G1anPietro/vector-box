@@ -184,7 +184,7 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
     <footer class="foot">
         <?php if (donationsOn()): ?><a href="dona.php">☕ <?= $lang === 'it' ? 'Offrimi un caffè' : 'Buy me a coffee' ?></a><?php endif; ?>
         <a href="ads.php"><?= $lang === 'it' ? 'Supporta vector-box' : 'Support vector-box' ?></a>
-        <a href="progetto.php"><?= $lang === 'it' ? 'Il progetto' : 'About the project' ?></a>
+        <a href="progetto.php"><?= $lang === 'it' ? 'Il progetto' : 'About the project (in Italian)' ?></a>
         <?= articlesLinks('', $lang) ?>
         <a href="privacy.php">Privacy</a>
         <?= termsLink('', $lang) ?>

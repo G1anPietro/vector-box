@@ -62,7 +62,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
 
     <footer class="foot">
         <a href="come-funziona.php"><?= tt('How it works', 'Come funziona') ?></a>
-        <a href="progetto.php"><?= tt('The project', 'Il progetto') ?></a>
+        <a href="progetto.php"><?= tt('The project (in Italian)', 'Il progetto') ?></a>
         <a href="sicurezza.php"><?= tt('Security', 'Sicurezza') ?></a>
         <a href="privacy.php">Privacy</a>
         <a href="../index.php">Menu</a>
