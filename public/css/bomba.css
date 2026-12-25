@@ -90,7 +90,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 10px; z-
 .bm-left-hearts .bm-hearts { font-size: 28px; }
 .bm-next { margin: 0; }
 
-.bm-flash { position: sticky; top: 14px; z-index: 5; background: var(--hot); color: #1a0d00; border-radius: 4px; padding: 10px 14px; font-weight: 800; border: 3px solid #1a0d00; animation: bm-in 0.3s ease-out; }
+.bm-flash { position: sticky; top: 62px; z-index: 5; background: var(--hot); color: #1a0d00; border-radius: 4px; padding: 10px 14px; font-weight: 800; border: 3px solid #1a0d00; animation: bm-in 0.3s ease-out; }
 @keyframes bm-in { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
 .bm-feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
 .bm-feed li { padding-left: 12px; border-left: 3px solid var(--rule); }

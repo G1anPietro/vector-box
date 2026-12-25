@@ -78,7 +78,7 @@ button.bo-opt:active { transform: translateY(3px); border-bottom-width: 2px; }
 .bo-next { text-align: center; }
 
 .bo-flash {
-    position: sticky; top: 6px; z-index: 5; background: var(--stamp); color: #fff; border-radius: 8px; padding: 10px 14px; font-weight: 800;
+    position: sticky; top: 62px; z-index: 5; background: var(--stamp); color: #fff; border-radius: 8px; padding: 10px 14px; font-weight: 800;
     box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45); animation: bo-in 0.3s ease-out;
 }
 @keyframes bo-in { from { transform: translateY(-8px) scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
