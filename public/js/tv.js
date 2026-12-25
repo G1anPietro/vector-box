@@ -121,6 +121,7 @@
     let code = '', key = '', view = null, shown = '', dead = false;
     const G = () => view.play;
     const name = (id) => (view.players.find((p) => p.id === +id) || { name: '?' }).name;
+    const here = (id) => view.players.some((p) => p.id === +id);
     const names = (ids) => ids.map(name).join(', ');
     const won = (ids) => (ids && ids.length ? w(ids.length > 1 ? 'winners' : 'winner', { p: names(ids) }) : w('over'));
 
@@ -150,7 +151,7 @@
     })();
     const flag = (iso, cls = '') => h('span', `flag ${cls}${FLAGS ? '' : ' iso'}`, FLAGS ? emoji(iso) : iso);
     /** Two or three teams: [{name, players, score, on}]. */
-    const teams = (list) => h('div', 'teams', list.map((x) => h('div', 'team' + (x.on ? ' on' : ''), h('span', '', x.name), x.score !== undefined ? h('b', '', String(x.score)) : null, h('small', '', names(x.players)))));
+    const teams = (list) => h('div', 'teams', list.map((x) => h('div', 'team' + (x.on ? ' on' : ''), h('span', '', x.name), x.score !== undefined ? h('b', '', String(x.score)) : null, h('small', '', names(x.players.filter(here))))));
     const place = (o) => ({ head: [], done: [], points: null, now: null, ...o });
 
     /** What each game puts on the board: {top (small line), body, now (whose turn), done (who has answered), points {id: n}, notes {id: text}}. */
@@ -233,7 +234,7 @@
         codenames(g) {
             const team = (k) => ({ name: w(k === 'r' ? 'red' : 'blue'), score: g.left[k], on: g.result ? g.result.winner === k : g.turn === k, players: Object.keys(g.team).filter((p) => g.team[p] === k) });
             return { now: g.phase === 'clue' ? g.cap[g.turn] : null, body: [
-                big(g.result ? w('over') + ' · ' + w(g.result.winner === 'r' ? 'red' : 'blue') : g.clue && g.phase === 'guess' ? w('clue_is', { x: `${g.clue.word} ${g.clue.number}` }) : w('clue_wait', { p: name(g.cap[g.turn]) })),
+                big(g.result ? (g.result.winner ? t('cn_winner', { team: t('cn_team_' + g.result.winner) }) : w('over')) : g.clue && g.phase === 'guess' ? w('clue_is', { x: `${g.clue.word || t('cn_clue_spoken')} · ${g.clue.number}` }) : w('clue_wait', { p: name(g.cap[g.turn]) })),
                 h('ul', 'cards', g.cards.map((c) => h('li', c.up ? 'up c-' + c.c : '', c.w))), teams([team('r'), team('b')])] };
         },
         catena: (g) => ({ points: g.points, done: Object.keys(g.prog || {}).filter((p) => g.prog[p].done).map(Number), notes: Object.fromEntries(Object.entries(g.prog || {}).map(([p, x]) => [p, w('clicks', { n: x.clicks })])), top: w('round', { n: g.round, m: g.total }),
