@@ -145,23 +145,34 @@ try {
         $d = json_decode($b['data'], true) ?: [];
         $accept = !empty($in['accept']);
         $classId = (int)$class['id'];
-        if ($accept && $b['kind'] === 'segnalazione') {
-            $it = $db->prepare('SELECT * FROM class_items WHERE id = :id AND class_id = :c');
-            $it->execute([':id' => (int)($d['item_id'] ?? 0), ':c' => $classId]);
-            if ($it->fetch()) {
-                if (($d['field'] ?? '') === 'kind' && in_array($d['value'] ?? '', NOTE_KINDS, true)) $db->prepare('UPDATE class_items SET kind = :v WHERE id = :id')->execute([':v' => $d['value'], ':id' => $d['item_id']]);
-                elseif (($d['field'] ?? '') === 'subject' && notesSubjectOf($db, $classId, (int)$d['value'])) $db->prepare('UPDATE class_items SET subject_id = :v, topic_id = NULL, topic_manual = 0 WHERE id = :id')->execute([':v' => (int)$d['value'], ':id' => $d['item_id']]);
-                elseif (($d['field'] ?? '') === 'date' && classValidDate((string)($d['value'] ?? ''))) $db->prepare('UPDATE class_items SET lesson_date = :v, topic_id = NULL, topic_manual = 0 WHERE id = :id')->execute([':v' => $d['value'], ':id' => $d['item_id']]);
-                notesAssignTopics($db, $classId);   // a topic belongs to one subject and to some days
+        $db->exec('BEGIN IMMEDIATE');
+        try {
+            // taken by one person only: two who accept together would put the test in the calendar twice
+            $claim = $db->prepare("UPDATE class_board SET status = :s WHERE id = :id AND status = 'open'");
+            $claim->execute([':s' => $accept ? 'done' : 'dismissed', ':id' => $b['id']]);
+            if (!$claim->rowCount()) jsonFail('not_found', 'Not found', 404);
+            if ($accept && $b['kind'] === 'segnalazione') {
+                $it = $db->prepare('SELECT * FROM class_items WHERE id = :id AND class_id = :c');
+                $it->execute([':id' => (int)($d['item_id'] ?? 0), ':c' => $classId]);
+                if ($it->fetch()) {
+                    if (($d['field'] ?? '') === 'kind' && in_array($d['value'] ?? '', NOTE_KINDS, true)) $db->prepare('UPDATE class_items SET kind = :v WHERE id = :id')->execute([':v' => $d['value'], ':id' => $d['item_id']]);
+                    elseif (($d['field'] ?? '') === 'subject' && notesSubjectOf($db, $classId, (int)$d['value'])) $db->prepare('UPDATE class_items SET subject_id = :v, topic_id = NULL, topic_manual = 0 WHERE id = :id')->execute([':v' => (int)$d['value'], ':id' => $d['item_id']]);
+                    elseif (($d['field'] ?? '') === 'date' && classValidDate((string)($d['value'] ?? ''))) $db->prepare('UPDATE class_items SET lesson_date = :v, topic_id = NULL, topic_manual = 0 WHERE id = :id')->execute([':v' => $d['value'], ':id' => $d['item_id']]);
+                    notesAssignTopics($db, $classId);   // a topic belongs to one subject and to some days
+                }
+            } elseif ($accept && $b['kind'] === 'proposta_verifica') {
+                if (notesSubjectOf($db, $classId, (int)($d['subject_id'] ?? 0)) && classValidDate((string)($d['date'] ?? '')) && in_array($d['kind'] ?? '', ['verifica', 'interrogazione'], true)) {
+                    $db->prepare("INSERT INTO class_events (class_id, subject_id, kind, event_date, title, topics, period_from, period_to, topics_off, author_id, created_at, updated_at)
+                                  SELECT :c, :s, :k, :d, '', '', NULL, NULL, '[]', :a, :t, :t
+                                  WHERE NOT EXISTS (SELECT 1 FROM class_events WHERE class_id = :c AND subject_id = :s AND kind = :k AND event_date = :d)")   // somebody may have written it down meanwhile
+                       ->execute([':c' => $classId, ':s' => (int)$d['subject_id'], ':k' => $d['kind'], ':d' => $d['date'], ':a' => $me, ':t' => time()]);
+                }
             }
-        } elseif ($accept && $b['kind'] === 'proposta_verifica') {
-            if (notesSubjectOf($db, $classId, (int)($d['subject_id'] ?? 0)) && classValidDate((string)($d['date'] ?? '')) && in_array($d['kind'] ?? '', ['verifica', 'interrogazione'], true)) {
-                $db->prepare("INSERT INTO class_events (class_id, subject_id, kind, event_date, title, topics, period_from, period_to, topics_off, author_id, created_at, updated_at)
-                              VALUES (:c, :s, :k, :d, '', '', NULL, NULL, '[]', :a, :t, :t)")
-                   ->execute([':c' => $classId, ':s' => (int)$d['subject_id'], ':k' => $d['kind'], ':d' => $d['date'], ':a' => $me, ':t' => time()]);
-            }
+            $db->exec('COMMIT');
+        } catch (Throwable $e) {
+            $db->exec('ROLLBACK');
+            throw $e;
         }
-        $db->prepare("UPDATE class_board SET status = :s WHERE id = :id")->execute([':s' => $accept ? 'done' : 'dismissed', ':id' => $b['id']]);
         classLog($db, $classId, $me, $accept ? 'Segnalazione dell\'AI accettata' : 'Segnalazione dell\'AI ignorata', $b['title']);
         jsonResponse(['success' => true]);
     }

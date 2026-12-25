@@ -342,6 +342,20 @@ test('sources: the names of now, and none after the account is erased, not even 
     assert.deepEqual(await seen(), [[1, null, 'è "così"'], [2, 'student', 'è "così"'], [3, null, 'è "così"']]);
 });
 
+test('a proposed test that is already in the calendar is not written twice', async () => {
+    const data = JSON.stringify({ kind: 'verifica', subject_id: B.Fisica, date: day(8) });
+    const propose = () => site.db("INSERT INTO class_board (class_id, kind, title, body, data, status, created_at) VALUES (?, 'proposta_verifica', 'V', 'x', ?, 'open', 1) RETURNING id", [B.id, data])[0].id;
+    const events = () => site.db('SELECT COUNT(*) AS n FROM class_events WHERE class_id = ? AND subject_id = ? AND event_date = ?', [B.id, B.Fisica, day(8)])[0].n;
+    const accept = (id) => rep.post('/api/bacheca.php', { action: 'resolve_report', id, accept: true });
+    const first = propose();
+    assert.deepEqual((await Promise.all([accept(first), accept(first), accept(first)])).map((r) => r.status).sort(), [200, 404, 404]);
+    assert.equal(events(), 1);
+    const second = propose();
+    assert.equal((await accept(second)).status, 200);
+    assert.equal(events(), 1);
+    assert.equal(site.db('SELECT status FROM class_board WHERE id = ?', [second])[0].status, 'done');
+});
+
 test('the questions asked in class: the same answer as comparing each one with all the others, and quick on a year of lessons', async () => {
     const code = `require $argv[1] . '/public/api/database.php'; require $argv[1] . '/public/api/appunti_lib.php'; $db = getDbConnection(); mt_srand(7);
         function slow(PDO $db, int $c): array {   // the plain way: every question with every group
