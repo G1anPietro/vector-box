@@ -98,8 +98,10 @@
         restricted: VBLang.t('err_restricted'), too_long: VBLang.t('err_too_long'), demo: VBLang.t('err_demo'),
         ai_busy: VBLang.t('err_ai_busy'), ai_day: VBLang.t('err_ai_day'), ai_site: VBLang.t('err_ai_site'), ai_failed: VBLang.t('err_ai_failed'), study_off: VBLang.t('err_study_off'),
         ai_off: VBLang.t('the_ai_is_not_active_on_2'), ai_not_allowed: VBLang.t('err_ai_not_allowed'), exam_running: VBLang.t('err_exam_running'), exam_grading: VBLang.t('ex_grading'),
+        no_title: VBLang.t('err_no_title'), no_cards: VBLang.t('err_no_cards'), too_many_cards: VBLang.t('fl_too_many'), too_many_decks: VBLang.t('err_too_many'), too_many: VBLang.t('err_too_many'),
+        too_many_dates: VBLang.t('at_most_31_days'),
     };
-    const errText = (json, fallback = VBLang.t('something_went_wrong')) => (json && (ERRORS[json.code] || json.error)) || fallback;
+    const errText = (json, fallback = VBLang.t('something_went_wrong')) => (json && (/^UNAUTHENTICATED/.test(json.error) ? VBLang.t('err_signed_out') : ERRORS[json.code] || json.error)) || fallback;
 
     async function request(url, init) {
         const r = await fetch(url, { credentials: 'same-origin', ...init }).catch(() => { throw new Error(VBLang.t('err_no_connection')); });

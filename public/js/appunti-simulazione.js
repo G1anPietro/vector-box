@@ -132,7 +132,7 @@
                 if (!Object.keys(dirty).length) saved.textContent = VBLang.t('ex_saved');
             } catch (e) {
                 dirty = { ...part, ...dirty };      // tried again at the next tick
-                saved.textContent = VBLang.t('ex_not_saved');
+                saved.textContent = e.status === 401 ? e.message : VBLang.t('ex_not_saved');
             } finally { sending = false; flying = {}; }
         };
         const handIn = async (byClock) => {

@@ -212,14 +212,18 @@ test('flashcards on a slow network: Save closes the form at once, a late answer 
     await p.context().close();
 });
 
+/** A written note of Ada's; its number. */
+async function note(class_id, subject_id, lesson_date, title, body) {
+    const fd = new FormData();
+    for (const [k, v] of Object.entries({ action: 'upload', class_id, subject_id, kind: 'appunti', lesson_date, title, body })) fd.set(k, String(v));
+    return (await (await fetch(site.base + '/api/appunti.php', { method: 'POST', body: fd, headers: { Cookie: ada.cookieHeader(), 'X-CSRF-Token': ada.csrf } })).json()).id;
+}
 const choose = (p, id) => p.evaluate((v) => { const s = document.querySelector('#class-select'); s.value = v; s.dispatchEvent(new Event('change')); }, String(id));
 const event = async (title, subject, cls) => ok(await ada.post('/api/appunti.php', { action: 'add_event', class_id: cls, subject_id: subject, kind: 'verifica', date: day(3), title, topics: '', period_from: '', period_to: '', topics_off: [] }));
 
 test('changing class: the filters start again, and a timetable not saved asks first', opts, async () => {
     ok(await ada.post('/api/calendario.php', { action: 'save_topic', class_id: A, id: 0, subject_id: sub.Storia, name: 'Napoleone', start: day(-40), end: '' }));
-    const up = new FormData();
-    for (const [k, v] of Object.entries({ action: 'upload', class_id: B, subject_id: latino, kind: 'appunti', lesson_date: day(-1), title: 'Rosa rosae', body: 'declinazione' })) up.set(k, String(v));
-    assert.equal((await fetch(site.base + '/api/appunti.php', { method: 'POST', body: up, headers: { Cookie: ada.cookieHeader(), 'X-CSRF-Token': ada.csrf } })).status, 200);
+    await note(B, latino, day(-1), 'Rosa rosae', 'declinazione');
     await event('Versione', latino, B);
     const p = await browse(ada, 'appunti.php?tab=material');
     await p.selectOption('#filter-subject', String(sub.Storia));
@@ -295,9 +299,7 @@ test('a study document: Back leaves the full screen too, and it is not opened ag
 });
 
 test('archive: changing the day keeps the text as it is now, a folder that cannot be read is not "empty", the keyboard stays where it was', opts, async () => {
-    const up = new FormData();
-    for (const [k, v] of Object.entries({ action: 'upload', class_id: A, subject_id: sub.Matematica, kind: 'appunti', lesson_date: day(-5), title: 'Limiti', body: 'testo vecchio' })) up.set(k, String(v));
-    const id = (await (await fetch(site.base + '/api/appunti.php', { method: 'POST', body: up, headers: { Cookie: ada.cookieHeader(), 'X-CSRF-Token': ada.csrf } })).json()).id;
+    const id = await note(A, sub.Matematica, day(-5), 'Limiti', 'testo vecchio');
     const p = await browse(ada, `appunti-archivio.php?class=${A}&subject=${sub.Matematica}&day=${day(-5)}&open=t${id}`);
     await p.waitForSelector('#preview .kebab-btn');
     site.db("UPDATE class_items SET body = 'testo corretto' WHERE id = ?", [id]);
@@ -330,10 +332,11 @@ test('archive: changing the day keeps the text as it is now, a folder that canno
 });
 
 test('archive on a phone: reloading does not add steps to go back through', opts, async () => {
+    await note(A, sub.Matematica, day(-6), 'Derivate', 'testo');
     const p = await browse(ada, 'appunti.php', { phone: true });
     await go(p, 'appunti-archivio.php');
     const level = () => p.evaluate(() => document.querySelector('#arch').dataset.level);
-    for (const [i, col] of ['subjects', 'folders', 'files'].entries()) { await p.click(`#col-${col} .arow:has-text("${['Matematica', '', 'Limiti'][i]}") >> nth=0`); await until('level', async () => await level() === String(i + 1)); }
+    for (const [i, col] of ['subjects', 'folders', 'files'].entries()) { await p.click(`#col-${col} .arow:has-text("${['Matematica', 'Appunti', 'Derivate'][i]}") >> nth=0`); await until('level', async () => await level() === String(i + 1)); }
     for (let i = 0; i < 2; i++) { await p.reload(); await until('restored', async () => await level() === '3'); await p.waitForLoadState('networkidle'); }
     const seen = [];
     for (let i = 0; i < 3; i++) { await p.goBack(); await sleep(250); seen.push(await level()); }
@@ -342,12 +345,27 @@ test('archive on a phone: reloading does not add steps to go back through', opts
     assert.match(p.url(), /appunti\.php/);
     // the folder went away (moved or deleted, then the page reloads): one step back from the subject, not three
     await p.goForward();
-    for (const [i, col] of ['subjects', 'folders', 'files'].entries()) { await p.click(`#col-${col} .arow:has-text("${['Matematica', '', 'Limiti'][i]}") >> nth=0`); await until('level', async () => await level() === String(i + 1)); }
+    for (const [i, col] of ['subjects', 'folders', 'files'].entries()) { await p.click(`#col-${col} .arow:has-text("${['Matematica', 'Appunti', 'Derivate'][i]}") >> nth=0`); await until('level', async () => await level() === String(i + 1)); }
     await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('vb_arch_path')); localStorage.setItem('vb_arch_path', JSON.stringify({ ...s, f: null, e: null })); });
     await p.reload();
     await until('the subject', async () => await level() === '1');
     await sleep(500);
     await p.goBack(); await sleep(250);
     assert.equal(await level(), '0');
+    await p.context().close();
+});
+
+test('errors in the language of the page: signed out while writing, a deck with no cards', opts, async () => {
+    const p = await browse(ada, 'appunti-flashcard.php#modifica=nuovo');
+    await p.fill('#fl-edit [name=title]', 'Vuoto');
+    await p.click('.fl-save button');
+    await p.waitForSelector('.toast:has-text("Scrivi almeno una carta")');
+    await p.fill('#fl-cards textarea >> nth=0', 'd'); await p.fill('#fl-cards textarea >> nth=1', 'r');
+    await p.context().clearCookies({ name: /sess/i });
+    await p.click('.fl-save button');
+    await p.waitForSelector('.toast:has-text("Non risulti più collegato")');
+    await as(p.context(), ada);
+    await p.click('.fl-save button');
+    await p.waitForSelector('.fl-deck:has-text("Vuoto")');
     await p.context().close();
 });

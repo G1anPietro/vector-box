@@ -229,7 +229,7 @@
         status(action === 'zip' ? VBLang.t('preparing_the_zip') : VBLang.t('preparing_the_file_for_the_ai'));
         try {
             const r = await fetch('../api/appunti.php?' + q, { credentials: 'same-origin' });
-            if (!r.ok) { const j = await r.json().catch(() => null); throw new Error(j && j.error ? j.error : VBLang.t('download_failed')); }
+            if (!r.ok) { const j = await r.json().catch(() => null); throw new Error(C.errText(j, VBLang.t('download_failed'))); }
             const cd = r.headers.get('content-disposition') || '';
             const m = /filename\*=UTF-8''([^;]+)/.exec(cd);
             const name = m ? decodeURIComponent(m[1]) : (action === 'zip' ? 'appunti.zip' : asPdf ? VBLang.t('notes_for_ai_pdf') : VBLang.t('notes_for_ai_md'));
