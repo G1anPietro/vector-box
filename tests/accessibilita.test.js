@@ -23,10 +23,11 @@ test('arcade pages: one main landmark around the game, a level-one heading, a la
     for (const css of ['arcade.css', 'minato.css', 'dueamila.css']) assert.match(fs.readFileSync(path.join(PUB, 'css', css), 'utf8'), /\.ar-main \{ display: contents; \}/, css + ' keeps the layout');
 });
 
-test('the language buttons are named starting with their visible letters (EN – English, IT – Italiano)', () => {
-    for (const f of ['js/i18n.js', 'js/dungeon.js']) assert.match(fs.readFileSync(path.join(PUB, f), 'utf8'), /l\.toUpperCase\(\) \+ ' – ' \+ \(l === 'it' \? 'Italiano' : 'English'\)/, f);
+test('the language menus have a name that contains their visible letters (EN: English, IT: Italiano)', () => {
+    assert.match(fs.readFileSync(path.join(PUB, 'js/i18n.js'), 'utf8'), /menu\.setAttribute\('aria-label', lang === 'it' \? 'Lingua' : 'Language'\)/);
+    for (const f of ['js/dungeon.js']) assert.match(fs.readFileSync(path.join(PUB, f), 'utf8'), /l\.toUpperCase\(\) \+ ' – ' \+ \(l === 'it' \? 'Italiano' : 'English'\)/, f);
     for (const f of ['js/spia/app.js', 'js/nonhomai/app.js']) assert.match(fs.readFileSync(path.join(PUB, f), 'utf8'), /'aria-label': lang\.toUpperCase\(\) \+ ' – ' \+ t\('language'\)/, f);
-    assert.match(fs.readFileSync(path.join(PUB, 'includes/scrivania.php'), 'utf8'), /'EN – English' : 'IT – Italiano'/);
+    assert.match(fs.readFileSync(path.join(PUB, 'includes/scrivania.php'), 'utf8'), /<summary aria-label="' \. tt\('Language: ', 'Lingua: '\) \. UI_LANGS\[\$now\]/);
 });
 
 test('news board: the progress bar has a name (the title of the item)', () => {
