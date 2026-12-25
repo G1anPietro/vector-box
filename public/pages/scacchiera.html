@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" data-lang-switch>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#16141c">
+    <title data-i18n="title">Chess against bots, Stockfish and friends — Talvera · vector-box</title>
+    <!-- link previews; the domain is written out here (static page): change it with the domain -->
+    <meta name="description" content="Play chess against eight bots, from the one that moves at random to Stockfish, or against a friend. Elo rating, 1500 problems, game review. Free, no account." data-i18n-attr="content:desc">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="vector-box">
+    <meta property="og:title" content="Chess against bots, Stockfish and friends — Talvera · vector-box">
+    <meta property="og:description" content="Play chess against eight bots, from the one that moves at random to Stockfish, or against a friend. Elo rating, 1500 problems, game review. Free, no account.">
+    <meta property="og:url" content="https://talvera.site/pages/scacchiera.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/scacchiera.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/scacchiera.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/scacchiera.html">
+    <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
+    <meta name="twitter:card" content="summary">
+    <script src="../js/i18n.js?v=1339920734"></script>
+    <link rel="icon" href="../assets/scacchiera/icon.svg?v=1" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/arcade.css?v=1171045685">
+    <link rel="stylesheet" href="../css/scacchi.css?v=1454697428">
+    <link rel="stylesheet" href="../css/scacchiera.css?v=1148084007">
+    <script src="../js/csrf.js?v=1507642355" defer></script>
+    <script src="../js/arcade-fx.js?v=1279619657" defer></script>
+    <script src="../js/parola-logic.js?v=1913933361" defer></script>
+    <script src="../js/giorno.js?v=1274420735" defer></script>
+    <script src="../js/scacchi-regole.js?v=1209430043" defer></script>
+    <script src="../js/scacchi-campo.js?v=1089685861" defer></script>
+    <script src="../js/scacchiera/conti.js?v=1562077263" defer></script>
+    <script src="../js/scacchiera/aperture.js?v=1033116550" defer></script>
+    <script src="../js/scacchiera/motore.js?v=1304906089" defer></script>
+    <script src="../js/scacchiera/app.js?v=1033739162" defer></script>
+    <script src="../js/scacchiera/profilo.js?v=1458857430" defer></script>
+    <script src="../js/scacchiera/problemi.js?v=1628933259" defer></script>
+    <script src="../js/scacchiera/analisi.js?v=1701215685" defer></script>
+    <script src="../js/scacchiera/amico.js?v=1010425837" defer></script>
+    <link rel="prefetch" href="../js/scacchiera/bot.js?v=1780181216">
+    <script src="../js/offline.js?v=1620359751" defer></script>
+    <script src="../js/visit.js?v=1068147432" defer></script>
+    <link rel="manifest" href="../assets/giochi/manifest.json">
+    <link rel="apple-touch-icon" href="../assets/giochi/icon-192.png">
+</head>
+<body class="cs">
+    <header class="ar-top"><a href="giochi.php?g=solo" data-i18n="back">← Games</a><h1 data-i18n="h1">Chess</h1><span class="ar-hbtns"><span id="fx-toggle"></span></span></header>
+    <p class="idea-tab"><a href="idee.php?g=scacchiera"><span class="g-en" lang="en">Got an idea? Tell me</span><span class="g-it" lang="it">Hai un'idea? Dimmela</span></a></p>
+    <main>
+    <nav class="cs-tabs" aria-label="Chess" data-i18n-attr="aria-label:h1">
+        <button type="button" data-tab="bot" aria-pressed="true" data-i18n="t_bot">Bots</button>
+        <button type="button" data-tab="puzzle" aria-pressed="false" data-i18n="t_puzzle">Problems</button>
+        <button type="button" data-tab="friend" aria-pressed="false" data-i18n="t_friend">Friend</button>
+        <button type="button" data-tab="analysis" aria-pressed="false" data-i18n="t_analysis">Analysis</button>
+        <button type="button" data-tab="me" aria-pressed="false" data-i18n="t_me">Elo</button>
+    </nav>
+    <div class="cs-table">
+        <div class="cs-left">
+            <div id="cs-top" class="cs-who" hidden></div>
+            <div class="cs-boardrow"><div id="cs-eval" role="img" hidden><i></i><span></span></div><div id="cs-field"></div></div>
+            <div id="cs-low" class="cs-who" hidden></div>
+        </div>
+        <div class="cs-side"><div id="cs-msg" class="ar-msg" role="status"></div><div id="cs-panel"></div></div>
+    </div>
+    </main>
+    <dialog id="cs-ask"><form method="dialog"><p></p><div class="cs-acts"><button value="no" autofocus></button><button value="yes" class="cs-main"></button></div></form></dialog>
+<section class="vb-guide" aria-labelledby="vbg-h">
+  <div class="g-en" lang="en">
+    <h2 id="vbg-h">What you find here</h2>
+    <h3>Bots and Stockfish</h3>
+    <p>Seven bots made for this site, each with its own character, and Stockfish, the strongest chess program in the world. Stockfish runs on your device: it is downloaded the first time you play it (less than 2 MB), then it works without internet too.</p>
+    <h3>The Elo</h3>
+    <ul>
+      <li>Elo is a number for how strong you are. If you beat somebody stronger it goes up a lot; if you lose against somebody weaker it goes down a lot.</li>
+      <li>You have three: against the bots, on the problems and against people. In the first ten results each one moves faster, to find your place.</li>
+      <li>The Elo of the bots is an estimate: we made them play hundreds of matches against each other and against Stockfish.</li>
+      <li>Friendly matches do not count: there you can take back a move and ask for a hint.</li>
+    </ul>
+    <h3>The review</h3>
+    <p>After a match Stockfish reads all the moves and says which were good, which were mistakes and what was better. The accuracy goes from 0 to 100: the closer your moves are to the ones of the engine, the higher it is.</p>
+    <h3>The rules in short</h3>
+    <ul>
+      <li>You win by checkmate: the king is attacked and cannot escape.</li>
+      <li>It is a draw when whoever has to move has no legal move but is not in check (stalemate), when nobody has enough pieces to win, when the same position comes three times, or after 50 moves without a capture or a pawn move.</li>
+      <li>Castling: move the king two squares towards the rook, if neither has moved yet and the king does not pass through a check.</li>
+      <li>A pawn that reaches the last row becomes the piece you want.</li>
+    </ul>
+    <h3>Credits</h3>
+    <p>The engine is <a href="https://github.com/nmrugg/stockfish.js" rel="noopener">Stockfish.js</a>, free software under the <a href="../js/stockfish/LICENSE.txt">GPLv3 licence</a>. The problems are from the open database of Lichess (CC0). This page has nothing to do with other chess sites.</p>
+  </div>
+  <div class="g-it" lang="it">
+    <h2>Che cosa trovi qui</h2>
+    <h3>I bot e Stockfish</h3>
+    <p>Sette bot fatti per questo sito, ognuno con il suo carattere, e Stockfish, il programma di scacchi più forte del mondo. Stockfish gira sul tuo dispositivo: si scarica la prima volta che ci giochi (meno di 2 MB), poi funziona anche senza internet.</p>
+    <h3>L’Elo</h3>
+    <ul>
+      <li>L’Elo è un numero che dice quanto sei forte. Se batti uno più forte sale di molto; se perdi contro uno più debole scende di molto.</li>
+      <li>Ne hai tre: contro i bot, nei problemi e contro le persone. Nei primi dieci risultati ognuno si muove più in fretta, per trovare il tuo posto.</li>
+      <li>L’Elo dei bot è una stima: li abbiamo fatti giocare per centinaia di partite tra loro e contro Stockfish.</li>
+      <li>Le partite amichevoli non contano: lì puoi annullare una mossa e chiedere un suggerimento.</li>
+    </ul>
+    <h3>La revisione</h3>
+    <p>Dopo una partita Stockfish legge tutte le mosse e dice quali erano buone, quali erano errori e che cosa era meglio. La precisione va da 0 a 100: più le tue mosse somigliano a quelle del motore, più è alta.</p>
+    <h3>Le regole in breve</h3>
+    <ul>
+      <li>Si vince con lo scacco matto: il re è attaccato e non può salvarsi.</li>
+      <li>È patta quando chi deve muovere non ha mosse ma non è sotto scacco (stallo), quando nessuno ha abbastanza pezzi per vincere, quando la stessa posizione torna tre volte, o dopo 50 mosse senza prese né mosse di pedone.</li>
+      <li>Arrocco: muovi il re di due caselle verso la torre, se nessuno dei due si è ancora mosso e il re non passa per uno scacco.</li>
+      <li>Un pedone che arriva in fondo diventa il pezzo che vuoi.</li>
+    </ul>
+    <h3>Crediti</h3>
+    <p>Il motore è <a href="https://github.com/nmrugg/stockfish.js" rel="noopener">Stockfish.js</a>, software libero con <a href="../js/stockfish/LICENSE.txt">licenza GPLv3</a>. I problemi vengono dal database aperto di Lichess (CC0). Questa pagina non ha niente a che fare con altri siti di scacchi.</p>
+  </div>
+</section>
+</body>
+</html>
