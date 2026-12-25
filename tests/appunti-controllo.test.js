@@ -295,3 +295,18 @@ test('an answer cut at the output limit says so, in the transcription and in the
     assert.match(d.find((x) => x.kind === 'lezione').content, /⚠️ Testo tagliato/);
     assert.ok(!/tagliato/.test(d.find((x) => x.kind === 'domande').content));
 });
+
+test('a test moved to another subject and day takes its documents with it, also the ones left behind before', async () => {
+    const C = await makeClass('5E');
+    await upload(stu, { class_id: C.id, subject_id: C.Storia, lesson_date: day(-1), body: 'testo' });
+    const id = (await ap(rep, { action: 'add_event', class_id: C.id, subject_id: C.Storia, kind: 'verifica', date: day(5) })).json.id;
+    ask(C.id); await worker();
+    const where = () => [...new Set(site.db('SELECT subject_id, lesson_date FROM class_docs WHERE event_id = ?', [id]).map((d) => d.subject_id + ' ' + d.lesson_date))];
+    assert.deepEqual(where(), [`${C.Storia} ${day(5)}`]);
+    await ap(rep, { action: 'edit_event', id, subject_id: C.Fisica, kind: 'verifica', date: day(6) });
+    assert.deepEqual(where(), [`${C.Fisica} ${day(6)}`]);
+    site.db('UPDATE class_docs SET subject_id = ?, lesson_date = ? WHERE event_id = ?', [C.Storia, day(5), id]);
+    ask(C.id); await worker();
+    assert.deepEqual(where(), [`${C.Fisica} ${day(6)}`], 'the next run puts them right');
+    assert.equal(docs(C.id, `kind = 'lezione' AND subject_id = ${C.Storia}`).length, 1, 'the lessons do not move');
+});

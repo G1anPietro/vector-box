@@ -754,6 +754,7 @@ function aiEventDocs(PDO $db, array $class): int {
     $st = $db->prepare("SELECT e.*, s.name AS subject FROM class_events e JOIN class_subjects s ON s.id = e.subject_id
                         WHERE e.class_id = :c AND e.kind IN ('verifica', 'interrogazione') AND e.event_date BETWEEN :f AND :t
                         ORDER BY e.event_date, e.id");
+    notesAlignEventDocs($db, $classId);
     $st->execute([':c' => $classId, ':f' => (new DateTimeImmutable($today))->modify('-1 day')->format('Y-m-d'),
                   ':t' => (new DateTimeImmutable($today))->modify('+' . AI_EVENT_AHEAD . ' days')->format('Y-m-d')]);
     $written = 0;

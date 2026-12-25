@@ -470,6 +470,13 @@ function notesSearchRows(PDO $db, int $classId, string $match, int $subjectId, s
     return $st->fetchAll();
 }
 
+/** The documents of a test follow it to its subject and its day of now (a test put under the wrong subject, then corrected). */
+function notesAlignEventDocs(PDO $db, int $classId): void {
+    $db->prepare('UPDATE class_docs SET (subject_id, lesson_date) = (SELECT e.subject_id, e.event_date FROM class_events e WHERE e.id = class_docs.event_id)
+                  WHERE class_id = :c AND EXISTS (SELECT 1 FROM class_events e WHERE e.id = class_docs.event_id AND (e.subject_id != class_docs.subject_id OR e.event_date IS NOT class_docs.lesson_date))')
+       ->execute([':c' => $classId]);
+}
+
 /* ---------- question pools: custom quizzes and the questions asked in class ---------- */
 
 /** The multiple-choice questions of the class quizzes: [{doc_id, q, question, options, answer, explanation, prof, topic, subject_id}]. */

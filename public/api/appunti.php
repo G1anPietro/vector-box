@@ -1472,6 +1472,7 @@ try {
                       period_from = :pf, period_to = :pt, topics_off = :off, updated_at = :now WHERE id = :id')
            ->execute([':s' => $f['subject_id'], ':k' => $f['kind'], ':d' => $f['event_date'], ':t' => $f['title'], ':off' => $f['topics_off'],
                       ':tp' => $f['topics'], ':pf' => $f['period_from'], ':pt' => $f['period_to'], ':now' => time(), ':id' => $event['id']]);
+        notesAlignEventDocs($db, (int)$class['id']);
         jsonResponse(['success' => true]);
     }
 
