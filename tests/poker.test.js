@@ -128,3 +128,23 @@ test('the leaderboard leaves out the banned accounts, also when it counts your p
     site.db("UPDATE accounts SET is_banned = 1 WHERE username = 'pk_bob'");
     assert.deepEqual(await places(), [['pk_alice'], 1]);
 });
+
+test('somebody is all-in: nobody could bet more, so the last cards come out at once', async () => {
+    site.db('DELETE FROM rate_limits');
+    site.db("INSERT INTO poker_tables (id, creator_username, bot_count, max_players, pot, current_bet, community_cards, game_stage, current_turn_seat) VALUES ('t-allin', 'x', 0, 4, 600, 300, ?, 'flop', 1)", [JSON.stringify(['Kh', 'Kd', 'Ks'])]);
+    const ids = Object.fromEntries(site.db('SELECT id, username FROM accounts').map((r) => [r.username, r.id]));
+    const seat = (n, user, chips, bet, acted, cards) => site.db("INSERT INTO poker_players (table_id, user_id, username, seat, chips, current_bet, has_acted, hole_cards, is_folded, is_bot, last_seen) VALUES ('t-allin', ?, ?, ?, ?, ?, ?, ?, 0, 0, ?)", [ids[user] || null, user, n, chips, bet, acted, JSON.stringify(cards), Math.floor(Date.now() / 1000)]);
+    seat(0, 'pk_bob', 0, 300, 1, ['Kc', '2h']); seat(1, 'pk_alice', 700, 0, 0, ['3c', '4d']); seat(2, 'guest_yyyyyyyy', 700, 300, 1, ['3d', '4h']);
+    await fetch(`${site.base}/api/poker.php?action=play&table_id=t-allin`, { method: 'POST', body: new URLSearchParams({ user_action: 'call' }), headers: { Cookie: alice.cookieHeader(), 'X-CSRF-Token': alice.csrf } });
+    const t = site.db("SELECT game_stage, pot, community_cards FROM poker_tables WHERE id = 't-allin'")[0];
+    assert.equal(t.game_stage, 'showdown');
+    assert.equal(JSON.parse(t.community_cards).length, 5);
+    assert.deepEqual(site.db("SELECT chips FROM poker_players WHERE table_id = 't-allin' ORDER BY seat").map((p) => p.chips), [900, 400, 700], 'four kings take the 900');
+});
+
+test('the page has the words for every error of the game and for every hand', () => {
+    const fs = require('fs'), path = require('path'), pub = path.join(__dirname, '../public');
+    const api = fs.readFileSync(path.join(pub, 'api/poker.php'), 'utf8'), page = fs.readFileSync(path.join(pub, 'pages/poker.php'), 'utf8');
+    for (const [, e] of api.matchAll(/'success' => false, 'error' => '([^']+)'/g)) assert.ok(page.includes(`'${e}' => tt(`), e);
+    for (const h of api.match(/\$names = \[([^\]]+)\]/)[1].match(/[A-Z][A-Za-z ]+/g)) assert.ok(page.includes(`'${h.toLowerCase()}' => tt(`), h);
+});

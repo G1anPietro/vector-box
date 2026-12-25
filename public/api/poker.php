@@ -188,7 +188,7 @@ function pokerProgress(PDO $db, string $tid, int $fromSeat): void {
             resolveWinner($db, $tid, json_decode($t['community_cards'], true) ?: []);
             return;
         }
-        $canBet = count(array_filter($live, fn($p) => (int)$p['chips'] > 0)) >= 2;   // all-in against one stack: nothing left to bet
+        $canBet = min(array_map(fn($p) => (int)$p['chips'], $live)) > 0;   // somebody is all-in: nobody can raise above the smallest stack (pokerCap), so nothing is left to bet
         $todo = array_values(array_filter($live, fn($p) => (int)$p['chips'] > 0
             && ((int)$p['current_bet'] < (int)$t['current_bet'] || ($canBet && !(int)$p['has_acted']))));
         if ($todo) {
