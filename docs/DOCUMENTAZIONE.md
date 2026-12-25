@@ -481,6 +481,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V100 | `game_opens` (quante volte al giorno si apre ogni gioco, solo totali: i sei più giocati degli ultimi 30 giorni in cima a `giochi.php`) |
 | V101 | `vergogna_wins` (quante volte ogni carta bianca del sito è stata giocata e ha vinto, solo totali; l'admin le vede in `pages/vergogna-carte.php`) |
 | V102 | `vergogna_marks` (le carte del sito che l'admin ha tolto dal gioco o segnato da riguardare, in `pages/vergogna-carte.php`) |
+| V103 | `vergogna_marks.note` (il commento dell'admin su una carta, per chi la riscrive) |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente

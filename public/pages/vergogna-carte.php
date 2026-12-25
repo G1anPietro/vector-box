@@ -33,15 +33,16 @@ $select = function (string $id, string $label, array $options): string {
     <?= deskBar('../', pageLang(), '') ?>
     <main class="doc win"><?= deskTitle() ?><div class="in">
         <h1><?= tt('All the cards', 'Tutte le carte') ?></h1>
-        <p><?= tt('A card you take out is no longer dealt, from the next match on. You can always put it back.', 'Una carta tolta non esce più, dalla prossima partita in poi. Puoi sempre rimetterla.') ?>
+        <p><?= tt('A card you take out is no longer dealt, from the next match on. You can always put it back. With Save the page remembers how far you got.', 'Una carta tolta non esce più, dalla prossima partita in poi. Puoi sempre rimetterla. Con Salva la pagina si ricorda dove sei arrivato.') ?>
             <a href="idee.php#carte"><?= tt('Cards written by the players', 'Carte scritte dai giocatori') ?></a></p>
         <form id="vc-filters" role="search">
             <input id="vc-q" type="search" placeholder="<?= tt('Search the cards', 'Cerca nelle carte') ?>" aria-label="<?= tt('Search the cards', 'Cerca nelle carte') ?>" autocomplete="off">
             <?= $select('vc-kind', tt('Colour', 'Colore'), ['' => tt('White and black', 'Bianche e nere'), 'white' => tt('White', 'Bianche'), 'black' => tt('Black', 'Nere')]) ?>
             <?= $select('vc-deck', tt('Deck', 'Mazzo'), ['' => tt('All the decks', 'Tutti i mazzi'), '0' => tt('Always', 'Sempre'), '1' => tt('News', 'Attualità'), '2' => tt('No filter (18+)', 'Senza filtri (18+)'), '3' => tt('Italy', 'Italia')]) ?>
-            <?= $select('vc-mark', tt('State', 'Stato'), ['' => tt('In any state', 'In ogni stato'), 'none' => tt('Not marked', 'Non segnate'), 'look' => tt('To review', 'Da riguardare'), 'off' => tt('Taken out', 'Tolte')]) ?>
+            <?= $select('vc-mark', tt('State', 'Stato'), ['' => tt('In any state', 'In ogni stato'), 'none' => tt('Not marked', 'Non segnate'), 'look' => tt('To review', 'Da riguardare'), 'off' => tt('Taken out', 'Tolte'), 'note' => tt('With a comment', 'Con un commento')]) ?>
             <?= $select('vc-sort', tt('Order', 'Ordine'), ['' => tt('In the order of the decks', 'In ordine di mazzo'), 'best' => tt('The ones that win most', 'Quelle che vincono di più'), 'worst' => tt('The ones that win least', 'Quelle che vincono di meno')]) ?>
         </form>
+        <div id="vc-bar"><button id="vc-save" type="button" class="btn"><?= tt('Save', 'Salva') ?></button> <span id="vc-said" class="muted" role="status"></span></div>
         <p id="vc-count" class="muted" role="status"></p>
         <ul id="vc-list" translate="no"></ul>
         <noscript><p><?= tt('JavaScript is needed here.', 'Qui serve JavaScript.') ?></p></noscript>
