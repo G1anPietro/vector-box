@@ -3,19 +3,22 @@
 //   GET                                 -> {ideas: the person's own (an admin: everybody's) with status, answer and votes; public: the ones other people have
 //                                          that an admin is considering or has planned/done, without the author, most voted first}
 //   POST {action:'vote', id}            -> toggles your vote on a public idea (not your own; 60 a hour)
-//   POST {text}                         -> add an idea (account required, CSRF, 5 per day, max 20 waiting)
+//   POST {text}                         -> add an idea (CSRF; with an account 5 per day, max 20 waiting; without one 3 per day per address, no answer possible)
+//   Without an account GET gives {guest: true} and empty lists. Every new idea is a notification for the admins.
 //   POST {action:'set', id, status, reply?}   admin only: status new|considering|planned|done|declined, optional short answer
 //   POST {action:'to_board', id, title_en?, title_it?}   admin only: puts the idea on the public board as item "idea-<id>" (text only, never the author); idempotent
 //   POST {action:'delete', id}          -> the author deletes their own idea (an admin any)
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/rate_limiter.php';
 require_once __DIR__ . '/news_lib.php';
+require_once __DIR__ . '/notifiche_lib.php';
 
 initSession();
 header('Content-Type: application/json');
-requireLogin();
+$guest = empty($_SESSION['user_id']);   // user 0 in the table
+if (!$guest) requireLogin();
 $db = getDbConnection();
-$me = (int)$_SESSION['user_id'];
+$me = (int)($_SESSION['user_id'] ?? 0);
 $isAdmin = sessionIsAdmin();   // the database, not the cached session flag (a demoted admin)
 const IDEA_STATUS = ['new', 'considering', 'planned', 'done', 'declined'];
 
@@ -32,6 +35,7 @@ function ideaBoardSync(PDO $db, int $id, string $status): void {
 const IDEA_PUBLIC = "('considering', 'planned', 'done')";   // an idea the admin has looked at is shown to everybody (without the name)
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    if ($guest) jsonResponse(['success' => true, 'guest' => true, 'admin' => false, 'ideas' => [], 'public' => []]);
     $cols = 'i.id, i.text, i.status, i.reply, i.created_at, a.username,
              (SELECT COUNT(*) FROM news_idea_votes v WHERE v.idea_id = i.id) AS votes,
              EXISTS (SELECT 1 FROM news_idea_votes v WHERE v.idea_id = i.id AND v.user_id = :me) AS voted';
@@ -54,17 +58,21 @@ requireCsrf();
 $in = json_decode((string)file_get_contents('php://input'), true);
 if (!is_array($in)) jsonFail('BAD_INPUT', 'JSON expected');
 $action = (string)($in['action'] ?? 'add');
+if ($guest && $action !== 'add') requireLogin();
 try {
     if ($action === 'add') {
         $text = trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x{200B}-\x{200F}\x{202A}-\x{202E}]/u', '', (string)($in['text'] ?? '')));
         $n = textLength($text);
         if ($n < 10 || $n > 500) jsonFail('BAD_INPUT', 'The idea must be 10-500 characters');
-        if (!checkRateLimit('idea_add', 5, 86400, (string)$me, true, true)) jsonFail('RATE', 'Too many ideas today, try again tomorrow', 429);
+        if (!($guest ? checkRateLimit('idea_add_guest', 3, 86400) : checkRateLimit('idea_add', 5, 86400, (string)$me, true, true))) jsonFail('RATE', 'Too many ideas today, try again tomorrow', 429);
         $waiting = $db->prepare("SELECT COUNT(*) FROM news_ideas WHERE user_id = :u AND status = 'new'");
         $waiting->execute([':u' => $me]);
-        if ((int)$waiting->fetchColumn() >= 20) jsonFail('LIMIT', 'You have 20 ideas waiting: wait for some answers', 429);
+        if ((int)$waiting->fetchColumn() >= ($guest ? 200 : 20)) jsonFail('LIMIT', $guest ? 'Too many ideas are waiting: try again in a few days' : 'You have 20 ideas waiting: wait for some answers', 429);
         $db->prepare('INSERT INTO news_ideas (user_id, text, created_at) VALUES (:u, :t, :n)')->execute([':u' => $me, ':t' => $text, ':n' => time()]);
-        jsonResponse(['success' => true, 'id' => (int)$db->lastInsertId()]);
+        $id = (int)$db->lastInsertId();
+        $admins = array_map('intval', $db->query('SELECT id FROM accounts WHERE is_admin = 1')->fetchAll(PDO::FETCH_COLUMN));
+        notifyUsers($db, array_diff($admins, [$me]), null, 'idea', 'Un nuovo suggerimento', textCut($text, 140), '/pages/idee.php', true, true, null, ['A new suggestion', textCut($text, 140)]);
+        jsonResponse(['success' => true, 'id' => $id]);
     }
     if ($action === 'vote') {
         if (!checkRateLimit('idea_vote', 60, 3600, (string)$me, true, true)) jsonFail('RATE', 'Too many votes, try later', 429);

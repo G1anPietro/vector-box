@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { execFileSync } = require('node:child_process');
 const { startSite, Client, makeAdmin } = require('./helpers');
 
 let site;
@@ -174,7 +175,7 @@ test('who leaves: without the judge the round starts again; under three players 
     assert.equal((await e.phones[1].post({ action: 'end' })).status, 403);
     await e.a.post({ action: 'end' });
     assert.equal((await e.view()).result.reason, 'host_ended');
-    g = e.game(); assert.equal([...g.deck.white, ...g.used.white, ...Object.values(g.hands).flat(), ...Object.values(g.plays).flat()].length, BANK.white.length, 'no card is lost');
+    g = e.game(); assert.equal([...g.deck.white, ...g.used.white, ...Object.values(g.hands).flat(), ...Object.values(g.plays).flat()].length, BANK.white.filter((c) => c[0] < 2).length, 'no card is lost');
 });
 
 test('many rounds with a short deck: no card is lost or doubled, the used ones come back', async () => {
@@ -236,4 +237,57 @@ test('the page and its files are served, the game is in the list and in the site
     for (const f of ['/js/vergogna/game.js', '/js/vergogna/texts.js', '/css/vergogna.css', '/assets/vergogna/icon.svg', '/assets/vergogna/manifest.json']) assert.equal((await fetch(site.base + f)).status, 200, f);
     assert.ok((await (await fetch(`${site.base}/pages/giochi.php`)).text()).includes('vergogna.html'));
     assert.ok((await (await fetch(`${site.base}/sitemap.php`)).text()).includes('pages/vergogna.html'));
+});
+
+test('people write cards: they are in the matches of their room, and in everybody\'s deck (same language) only when an admin approves them', async () => {
+    const OWN = 1000000, admin = await makeAdmin(site, 'vg_admin');
+    const all = (g) => ({ white: [...g.deck.white, ...Object.values(g.hands).flat()], black: [...g.deck.black, g.black] });
+    const r = await room(), [a, b] = r.phones;
+    const add = (p, kind, text) => p.post({ action: 'card_add', kind, text });
+    assert.equal((await add(a, 'white', '  a  parrot\u202E with   a lawyer ')).status, 200, 'also during a match');
+    assert.deepEqual((await a.state()).cards.mine.map((c) => [c.kind, c.text]), [['white', 'a parrot with a lawyer']]);
+    assert.equal((await b.state()).cards.n, 1); assert.deepEqual((await b.state()).cards.mine, [], 'nobody sees who wrote what');
+    for (const [kind, text, err] of [['white', 'a parrot with a lawyer', 'card_exists'], ['white', 'a ____ card', 'bad_card'], ['white', 'x', 'bad_card'], ['white', 'x'.repeat(81), 'bad_card'],
+        ['black', '__ and ___ and ____', 'bad_card'], ['black', '____.', 'bad_card'], ['black', ['x'], 'bad_card']]) assert.equal((await add(b, kind, text)).json.error, err, kind + ' ' + text);
+    assert.equal((await add(b, 'black', 'My neighbour hides __ and _______.')).status, 200);
+    const [w, k] = site.db('SELECT id, text, lang FROM vergogna_cards ORDER BY id');
+    assert.equal(k.text, 'My neighbour hides ____ and ____.');
+    assert.equal((await b.post({ action: 'card_remove', id: k.id })).status, 409, 'not during a match');
+    assert.ok(!all(r.game()).white.includes(OWN + w.id), 'the match that was on is as it was');
+    await a.post({ action: 'end' }); await a.post({ action: 'start' });
+    let g = r.game();
+    assert.ok(all(g).white.includes(OWN + w.id) && all(g).black.includes(OWN + k.id));
+    assert.ok(g.deck.white.indexOf(OWN + w.id) === -1 || g.deck.white.length - g.deck.white.indexOf(OWN + w.id) <= 22, 'it comes out early');
+    r.set((x) => { x.black = OWN + k.id; });
+    const v = await r.view(); assert.equal(v.black.pick, 2); assert.equal(v.black.text.it, k.text); assert.equal(v.black.text.de, k.text);
+
+    // the admin
+    assert.equal((await new Client(site).init().then((c) => c.get('/api/vergogna_carte.php'))).status, 403);
+    const set = (id, body, o) => admin.post('/api/vergogna_carte.php', { id, ...body }, o);
+    assert.equal((await set(w.id, { status: 'ok', deck: 0 }, { csrf: false })).status, 403);
+    assert.equal((await set(w.id, { status: 'ok', deck: 7 })).status, 400); assert.equal((await set(w.id, { status: 'ok', deck: 0, text: '____' })).status, 400);
+    assert.equal((await set(99999, { status: 'ok', deck: 0 })).status, 404);
+    assert.deepEqual((await admin.get('/api/vergogna_carte.php')).json.cards.map((c) => [c.id, c.status]), [[k.id, 'new'], [w.id, 'new']]);
+    assert.ok(!all((await room()).game()).white.includes(OWN + w.id), 'not approved: only its room has it');
+    assert.equal((await set(w.id, { status: 'ok', deck: 2, text: 'a parrot with two lawyers' })).status, 200);
+    assert.ok(!all((await room()).game()).white.includes(OWN + w.id), 'an 18+ card waits for its setting');
+    assert.ok(all((await room({ settings: { adult: true } })).game()).white.includes(OWN + w.id));
+    site.db("UPDATE vergogna_cards SET lang = 'de' WHERE id = ?", [w.id]);
+    assert.ok(!all((await room({ settings: { adult: true } })).game()).white.includes(OWN + w.id), 'only for who reads the site in that language');
+    await set(k.id, { status: 'no', deck: 0 });
+    assert.deepEqual((await admin.get('/api/vergogna_carte.php')).json.cards.map((c) => c.text), ['a parrot with two lawyers']);
+
+    // written with no match on: its phone can take it back, another one cannot
+    await a.post({ action: 'end' }); await add(a, 'white', 'a typo');
+    const id = (await a.state()).cards.mine.at(-1).id;
+    await b.post({ action: 'card_remove', id }); assert.equal((await a.state()).cards.n, 3);
+    await a.post({ action: 'card_remove', id }); assert.equal((await a.state()).cards.n, 2);
+
+    // one notification for all the new cards, an hour after the first
+    await add(a, 'white', 'one'); await add(a, 'white', 'two');
+    const worker = () => execFileSync('php', [path.join(site.root, 'bin/appunti-ai.php'), '--bells-only'], { encoding: 'utf8' });
+    const told = () => site.db("SELECT title FROM notifications WHERE kind = 'idea' AND user_id = (SELECT id FROM accounts WHERE username = 'vg_admin')").map((n) => n.title);
+    worker(); assert.equal(told().length, 0);
+    site.db('UPDATE vergogna_cards SET created_at = created_at - 3700'); worker(); worker();
+    assert.equal(told().length, 1); assert.match(told()[0], /^2 /);
 });

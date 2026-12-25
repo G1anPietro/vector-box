@@ -312,3 +312,15 @@ function reviewRemindRun(PDO $db, int $now): int {
     }
     return $sent;
 }
+
+/** One notification to the admins for all the cards of "Cards Without Shame" written since the last one, at most one an hour. */
+function vergognaTellAdmins(PDO $db): int {
+    $w = $db->query("SELECT COUNT(*) AS n, MIN(created_at) AS since, MAX(id) AS last FROM vergogna_cards WHERE status = 'new' AND told = 0")->fetch();
+    $n = (int)$w['n'];
+    if ($n === 0 || (int)$w['since'] > time() - 3600) return 0;
+    $db->prepare("UPDATE vergogna_cards SET told = 1 WHERE status = 'new' AND told = 0 AND id <= :l")->execute([':l' => $w['last']]);
+    $admins = array_map('intval', $db->query('SELECT id FROM accounts WHERE is_admin = 1')->fetchAll(PDO::FETCH_COLUMN));
+    notifyUsers($db, $admins, null, 'idea', $n === 1 ? 'Una carta nuova da valutare' : "$n carte nuove da valutare", 'Carte senza vergogna', '/pages/idee.php#carte', true, true, null,
+        [$n === 1 ? 'A new card to review' : "$n new cards to review", 'Cards Without Shame']);
+    return $n;
+}

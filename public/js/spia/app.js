@@ -736,6 +736,8 @@
         parts.push(plainSection(t('settings'), M ? LG.summary() : settingsSummary(),
             h('button', { class: 'btn ghost', onclick: () => openSheet('settings') }, host ? t('edit_settings') : t('view_settings'))));
 
+        if (LG && LG.roomEnd) parts.push(...LG.roomEnd());   // Cards Without Shame: the cards of the room
+
         // whoever came in with a link has not seen the start screen
         if (!again) parts.push(h('details', { class: 'how', open: !!ui.rules, ontoggle: (e) => { ui.rules = e.target.open; } }, h('summary', null, t('how_to_play')), howSteps()));
 

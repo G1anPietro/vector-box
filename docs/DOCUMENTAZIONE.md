@@ -151,6 +151,9 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano, ingl
   chi ospita, su uno schermo), Indovina cosa, Bingo della lezione, **Botola** (quiz a eliminazione, 961 domande scritte per
   il sito, facili/medie/difficili, in italiano e inglese; anche da soli), Vero o inventato, Bandiere. Elenco completo e
   testi in `includes/giochi-elenco.php`.
+- **Le carte delle persone** (Carte senza vergogna): nella stanza ognuno scrive le sue carte, che escono subito nelle partite di quella stanza; l'admin le trova in
+  `pages/idee.php#carte`, le corregge e sceglie il mazzo: da lì sono nel gioco di chi legge il sito in quella lingua.
+- **Suggerimenti** (`pages/idee.php`): dalla home, da Giochi e da ogni gioco (`?g=<gioco>`), anche senza account; ogni idea è una notifica per l'admin.
 - **Inquadra il QR**: `pages/scansiona.php` legge con la fotocamera (o da una foto) il QR di una stanza e ci entra; bottone nella home, in Giochi e
   accanto a «Hai già un codice?» di ogni gioco. Le immagini restano sul telefono.
 - **Le stanze sulla TV**: `tv.html` su televisore o computer (codice, o «Mostra sulla TV» nell'invito): codice e QR, giocatori, turno, tempo, punti e la parte
@@ -474,6 +477,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V95 | app Android: `app_devices`; partite a turni: `turn_matches`; flashcard: `flash_decks`, `flash_cards`, `flash_progress` |
 | V96 | `nascondino_games` (Nascondino in città: stato della partita in JSON, con l'ultima posizione di ogni telefono finché si gioca) |
 | V98 | `vergogna_games` (Carte senza vergogna: stato della partita in JSON) |
+| V99 | `vergogna_cards` (le carte scritte dalle persone: stanza, lingua, mazzo, stato; nessun nome) |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente
@@ -617,7 +621,8 @@ Tipi di materiale (`kind`): `appunti`, `slide`, `libro`, `domande`, `prova`, `al
 | `segreto.php` | tutti | segreto che si autodistrugge: salva e restituisce una volta sola il testo cifrato nel browser |
 | `domain_check.php` | tutti | controllo di dominio a passi (DNS, certificato, posta, intestazioni) |
 | `viaggio.php`, `cofano.php` | tutti | tempi veri per "Il viaggio del tuo pacchetto" e "Sotto il cofano" (solo GET, niente sessione) |
-| `news.php`, `news_ideas.php` | tutti / admin | pagina Novità e idee proposte (voti per chi ha un account) |
+| `news.php`, `news_ideas.php` | tutti / admin | pagina Novità e suggerimenti (`pages/idee.php`: anche senza account, 3 al giorno; voti e risposte per chi ha un account) |
+| `vergogna_carte.php` | admin | GET le carte scritte dalle persone; POST `{id, status:"ok"|"no", deck, text}` le mette nel mazzo di tutti o le scarta |
 | `hunter_hide.php` | admin o `can_use_hunter` | salva o nasconde un annuncio nelle proprie liste di Hunter |
 | `hunter_mail.php` | token `HUNTER_MAIL_TOKEN` | GET: e-mail non ancora lette da hunter.py nella casella `HUNTER_MAIL_ADDRESS` (predefinito `hunter@` + dominio); POST `{done, skip}`: segna lette/etichettate |
 | `meteo.php` | tutti | il tempo di una città per il terminale: Open-Meteo.com, risultati tenuti 30 minuti, spento con `METEO=false`. **L'API gratuita è solo per uso non commerciale** |

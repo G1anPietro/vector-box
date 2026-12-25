@@ -104,3 +104,9 @@ button.vg-answer { min-height: 56px; cursor: pointer; }
     .vg-black.won { animation: none; }
     .vg-white, .vg-white:nth-child(n) { transform: none; transition: none; }
 }
+
+/* the cards of the room (waiting room) */
+.vg-own { display: grid; gap: 8px; margin: 10px 0; }
+.vg-own input { min-width: 0; width: 100%; min-height: 48px; padding: 8px 12px; font: inherit; box-sizing: border-box; }
+.vg-own-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.vg-own-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; overflow-wrap: anywhere; }

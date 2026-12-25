@@ -200,6 +200,7 @@ try {
     // Wikisprint: one request per article opened, so its own, larger bucket
     if (in_array($action, ['move', 'sabotage'], true) && !checkRateLimit('catena_move', 120, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
     if (in_array($action, ['clue', 'guess', 'pass'], true) && !checkRateLimit('party_act', 90, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
+    if ($action === 'card_add' && !checkRateLimit('vergogna_card', 60, 3600)) spiaFail('slow_down', 429);
     if ($action === 'pos' && !checkRateLimit('nascondino_pos', 40, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
     if ($action === 'strokes' && !checkRateLimit('disegna_draw', 150, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
     $db->exec('BEGIN IMMEDIATE');

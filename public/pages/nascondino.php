@@ -46,6 +46,7 @@ $url = 'https://talvera.site/pages/nascondino.php';
     <?php endforeach; ?>
 <section class="vb-guide" aria-labelledby="vbg-h">
   <div class="g-en" lang="en">
+    <p class="vb-idea"><a href="idee.php?g=nascondino">Got an idea for this game? Tell me</a></p>
     <h2 id="vbg-h">How to play Hide and seek in town</h2>
     <p>Hide and seek in town is an outdoor game for 2 to 20 players, each with their own phone. The host draws a circle on a map: a park, the old town, a whole neighbourhood. One or more players hide inside it, the others look for them with hints that come from the GPS.</p>
     <h3>Rules</h3>
@@ -69,6 +70,7 @@ $url = 'https://talvera.site/pages/nascondino.php';
     <p>Watch the road and not the phone, keep out of private property, building sites and railway tracks, and stay in pairs in the evening.</p>
   </div>
   <div class="g-it" lang="it">
+    <p class="vb-idea"><a href="idee.php?g=nascondino">Hai un'idea per questo gioco? Dimmela</a></p>
     <h2>Come si gioca a Nascondino in città</h2>
     <p>Nascondino in città è un gioco all'aperto da 2 a 20 giocatori, ognuno con il suo telefono. Chi ospita disegna un cerchio sulla mappa: un parco, il centro storico, un quartiere intero. Uno o più giocatori si nascondono dentro il cerchio, gli altri li cercano con gli indizi che arrivano dal GPS.</p>
     <h3>Regole</h3>

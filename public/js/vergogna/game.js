@@ -206,5 +206,31 @@ window.VergognaGame = (() => {
         ];
     }
 
-    return { init(core) { C = core; return { playView, resultCard, summary, settings }; } };
+    /** The waiting room: the cards this group writes. They are in the next match here, and an admin may put them in everybody's deck. */
+    let kind = 'white';
+    function roomEnd() {
+        const c = C.state.cards;
+        const add = async () => {
+            const input = document.getElementById('vg-card'), text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            const r = await C.run('card_add', { kind, text }, t('vg_own_added'));
+            const again = document.getElementById('vg-card');   // the panel was drawn again meanwhile
+            if (again) { if (!r) again.value = text; again.focus(); }
+        };
+        return [C.section(t('vg_own'),
+            h('p', { class: 'muted small' }, t('vg_own_d')),
+            h('div', { class: 'vg-choices', role: 'group', 'aria-label': t('vg_own') }, ['white', 'black'].map((k) => h('button', {
+                class: 'btn small' + (kind === k ? ' primary' : ' ghost'), 'aria-pressed': String(kind === k), onclick: () => { kind = k; C.scheduleRender(); },
+            }, t('vg_own_' + k)))),
+            h('form', { class: 'vg-own', onsubmit: (e) => { e.preventDefault(); add(); } },
+                h('label', { class: 'small', for: 'vg-card' }, t('vg_own_' + kind + '_d')),
+                h('input', { id: 'vg-card', type: 'text', maxlength: kind === 'black' ? '130' : '80', autocomplete: 'off', enterkeyhint: 'send' }),
+                h('button', { class: 'btn', type: 'submit' }, t('vg_own_add'))),
+            c.n ? h('p', { class: 'small' }, t('vg_own_n', { n: c.n })) : null,
+            c.mine.length ? h('ul', { class: 'vg-own-list' }, c.mine.map((x) => h('li', null, h('span', { translate: 'no' }, x.text),
+                h('button', { class: 'btn small ghost', 'aria-label': t('vg_own_remove') + ': ' + x.text, onclick: () => C.run('card_remove', { id: x.id }) }, '✕')))) : null)];
+    }
+
+    return { init(core) { C = core; return { playView, resultCard, summary, settings, roomEnd }; } };
 })();

@@ -190,6 +190,12 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — appunti di classe, giochi, s
         </div></section>
         <?php endif; ?>
 
+        <section class="win wide getapp"><div class="in">
+            <div><h2><?= tt('What is missing?', 'Cosa manca?') ?></h2>
+            <p class="lead"><?= tt('A game, a tool, something to fix: tell me, no account needed.', 'Un gioco, uno strumento, qualcosa da sistemare: dimmelo, anche senza account.') ?></p></div>
+            <a class="btn" href="pages/idee.php"><?= tt('Write a suggestion', 'Scrivi un suggerimento') ?></a>
+        </div></section>
+
         <section class="win wide">
         <?= deskTitle($lang === 'it' ? 'Il resto del sito' : 'The rest of the site') ?>
         <nav class="icons" aria-label="<?= $lang === 'it' ? 'Il resto del sito' : 'The rest of the site' ?>">

@@ -29,6 +29,7 @@ require_once __DIR__ . '/../includes/head.php';
             <button id="vault-unlock-btn" class="nav-btn hack-reset-btn">>_ <?= tt('SUBMIT KEY', 'INVIA CHIAVE') ?></button>
 
             <div id="vault-output" role="status" class="vault-output-box"></div>
+            <p class="vb-idea"><a href="idee.php?g=vault"><?= tt('Got an idea for this game? Tell me', 'Hai un\'idea per questo gioco? Dimmela') ?></a></p>
         </div>
     </main>
 </body>

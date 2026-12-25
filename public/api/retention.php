@@ -56,6 +56,7 @@ function runRetention(PDO $db): array {
     $old->execute([':t' => $day(retentionDays('CHAT'))]);
     foreach ($old->fetchAll(PDO::FETCH_COLUMN) as $id) newsDelete($db, "idea-$id");   // the copy on the public board too
     $run('news_ideas', 'DELETE FROM news_ideas WHERE created_at < :t', [':t' => $day(retentionDays('CHAT'))]);
+    $run('vergogna_cards', "DELETE FROM vergogna_cards WHERE status != 'ok' AND created_at < :t", [':t' => $day(retentionDays('CHAT'))]);
     $run('dm', 'DELETE FROM dm_messages WHERE created_at < :d', [':d' => $date(retentionDays('DM'))]);
     $run('notifications', 'DELETE FROM notifications WHERE created_at < :t', [':t' => $day(retentionDays('NOTIF'))]);
     $run('app_devices', 'DELETE FROM app_devices WHERE last_seen < :t', [':t' => $day(retentionDays('SESSIONS'))]);

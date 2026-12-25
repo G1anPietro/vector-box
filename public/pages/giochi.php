@@ -123,6 +123,12 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
                 </section>
             </div>
         </section>
+        <section class="win getapp"><div class="in">
+            <div><h2><?= tt('Which game is missing?', 'Che gioco manca?') ?></h2>
+            <p class="lead"><?= tt('A new game, a rule to change, something to fix: tell me, no account needed.', 'Un gioco nuovo, una regola da cambiare, qualcosa da sistemare: dimmelo, anche senza account.') ?></p></div>
+            <a class="btn" href="idee.php"><?= tt('Write a suggestion', 'Scrivi un suggerimento') ?></a>
+        </div></section>
+
         <?= adsSlot('ADSENSE_SLOT_GAMES', $lang) ?>
 
         <section class="win" id="all">
@@ -176,6 +182,7 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
             </section>
         <?php endforeach; ?>
         <p class="none" id="none" hidden><?= $it ? 'Nessun gioco così: togli qualche filtro.' : 'No game like that: remove a filter.' ?></p>
+        <p><a href="idee.php"><?= tt('Is a game missing? Tell me', 'Manca un gioco? Dimmelo') ?></a></p>
         </div>
         </section>
         <?php endif; ?>

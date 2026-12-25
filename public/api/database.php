@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 98;
+const DB_SCHEMA_VERSION = 99;
 
 /**
  * Session bootstrap.
@@ -725,6 +725,25 @@ function migrateV91(PDO $db): void {
     )");
     $db->exec("CREATE INDEX IF NOT EXISTS idx_dungeon_runs_board ON dungeon_runs(day, status)");
     $db->exec("CREATE INDEX IF NOT EXISTS idx_dungeon_runs_pending ON dungeon_runs(checked_at) WHERE status = 'pending'");
+}
+
+/** v99: the cards that people write in a room of "Cards Without Shame": played there at once, and in everybody's deck when an admin says yes
+ *  (api/vergogna_carte.php). No name and no account is kept. told: the admins have had their notification. */
+function migrateV99(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS vergogna_cards (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        room_id INTEGER NOT NULL,
+        device_id INTEGER NOT NULL,
+        kind TEXT NOT NULL,                      -- black | white
+        text TEXT NOT NULL,
+        lang TEXT NOT NULL,                      -- the language of who wrote it
+        deck INTEGER NOT NULL DEFAULT 0,         -- 0 always | 1 news | 2 18+, chosen by the admin
+        status TEXT NOT NULL DEFAULT 'new',      -- new | ok | no
+        told INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL
+    )");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_vergogna_cards_room ON vergogna_cards(room_id)');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_vergogna_cards_status ON vergogna_cards(status, lang)');
 }
 
 /** v98 (97 was only ever on the test copy, without this table): "Cards Without Shame" (vergogna, on the shared rooms): the match as JSON. */
@@ -2046,6 +2065,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 98) {
             migrateV98($db);
+        }
+        if ($current < 99) {
+            migrateV99($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

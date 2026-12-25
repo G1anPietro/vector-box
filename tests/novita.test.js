@@ -2,6 +2,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const { startSite, Client, makeAdmin } = require('./helpers');
 
 let site, admin, user;
@@ -58,10 +60,18 @@ test('a script with NEWS_TOKEN can write without a session; a wrong token cannot
     } finally { s2.stop(); }
 });
 
-test('ideas box: accounts only, CSRF, limits, own list, admin answers, delete by the author', async () => {
+test('ideas box: also without an account (3 a day), CSRF, limits, own list, admin answers, delete by the author', async () => {
     const guest = await new Client(site).init();
-    assert.equal((await guest.get('/api/news_ideas.php')).status, 401);
-    assert.equal((await guest.post('/api/news_ideas.php', { text: 'a guest idea for the site' })).status, 401);
+    const none = (await guest.get('/api/news_ideas.php')).json;
+    assert.ok(none.guest && !none.admin && !none.ideas.length && !none.public.length);
+    for (const action of ['vote', 'set', 'delete', 'to_board']) assert.equal((await guest.post('/api/news_ideas.php', { action, id: 1 })).status, 401);
+    assert.equal((await guest.post('/api/news_ideas.php', { text: 'a guest idea with no token' }, { csrf: false })).status, 403);
+    for (let i = 0; i < 3; i++) assert.equal((await guest.post('/api/news_ideas.php', { text: 'a guest idea for the site ' + i })).status, 200);
+    assert.equal((await guest.post('/api/news_ideas.php', { text: 'a fourth guest idea in a day' })).status, 429);
+    assert.equal((await guest.get('/api/news_ideas.php')).json.ideas.length, 0, 'no account, no list: it could be anybody\'s');
+    assert.equal((await admin.get('/api/news_ideas.php')).json.ideas.length, 3);
+    assert.equal(site.db("SELECT COUNT(*) AS n FROM notifications WHERE kind = 'idea'")[0].n, 3, 'the admin is told');
+    site.db('DELETE FROM news_ideas');
     assert.equal((await user.post('/api/news_ideas.php', { text: 'an idea without a token' }, { csrf: false })).status, 403);
     assert.equal((await user.post('/api/news_ideas.php', { text: 'short' })).status, 400);
     assert.equal((await user.post('/api/news_ideas.php', { text: 'x'.repeat(501) })).status, 400);
@@ -92,4 +102,14 @@ test('ideas box: 5 a day per person', async () => {
     const u = new Client(site); await u.register('nv_spammer');
     for (let i = 0; i < 5; i++) assert.equal((await u.post('/api/news_ideas.php', { text: 'idea number ' + i + ' for the site' })).json.success, true);
     assert.equal((await u.post('/api/news_ideas.php', { text: 'idea number six for the site' })).status, 429);
+});
+
+test('the page of the suggestions: linked from the home page, the games and every game; ?g= starts the sentence', async () => {
+    const c = await new Client(site).init();
+    assert.match((await c.get('/pages/idee.php?g=snake&lang=it')).text, /<textarea[^>]*>Snake: <\/textarea>/);
+    assert.match((await c.get('/pages/idee.php?g=%22%3E%3Cb%3E&lang=it')).text, /<textarea[^>]*><\/textarea>/);
+    for (const p of ['/', '/pages/giochi.php', '/pages/giochi.php?g=solo', '/pages/giochi.php?g=friends', '/pages/novita.php']) assert.match((await c.get(p)).text, /href="(pages\/)?idee\.php"/, p);
+    for (const g of JSON.parse(execFileSync('php', ['-r', 'echo json_encode(array_column(require $argv[1], "href"));', path.join(__dirname, '../public/includes/giochi-elenco.php')]))) {
+        assert.match((await c.get('/pages/' + g)).text, new RegExp('idee\\.php\\?g=' + g.replace(/\..*/, '')), g);
+    }
 });

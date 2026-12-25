@@ -35,6 +35,7 @@ require_once __DIR__ . '/../includes/head.php';
             <div class="hack-btn-container">
                 <button id="reset-hack-btn" class="nav-btn hack-reset-btn">>_ <?= tt('RESTART BREACH', 'RICOMINCIA') ?></button>
             </div>
+            <p class="vb-idea"><a href="idee.php?g=hack"><?= tt('Got an idea for this game? Tell me', 'Hai un\'idea per questo gioco? Dimmela') ?></a></p>
         </div>
     </main>
 </body>
