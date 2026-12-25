@@ -45,7 +45,7 @@ body::before { content: ""; position: fixed; top: 0; bottom: 0; left: 9px; width
 .btn.primary:disabled { background: transparent; color: var(--faded); border: 1.5px dashed var(--desk-line); }
 .btn.danger { color: var(--stamp); border-color: var(--stamp); }
 .panel .btn { color: var(--ink); border-color: var(--ink); }
-.panel .btn.primary { color: var(--pen-ink); border-color: transparent; }
+.panel .btn.primary:not(:disabled) { color: var(--pen-ink); border-color: transparent; }
 .chip.code { background: var(--pen); color: var(--pen-ink); }
 .chip.warn { background: var(--stamp); color: #fff; }
 .link, .panel .link { color: var(--pen); }
