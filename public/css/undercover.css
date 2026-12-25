@@ -42,8 +42,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 8px; z-i
 .pass-name { color: var(--chalk); font-family: var(--type); text-transform: uppercase; }
 
 /* ---------- the word folder (what you hold to read) ---------- */
-.uc-dossier { background: var(--folder); color: var(--folder-ink); position: relative; font-family: var(--type); text-align: center; overflow: hidden; }
-.uc-dossier .card-label { color: var(--folder-ink); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.uc-dossier { background: var(--folder); color: var(--folder-ink); font-family: var(--type); text-align: center; overflow: hidden; }
+.uc-dossier .card-label { right: 34%; overflow-wrap: anywhere; line-height: 1.2; color: var(--folder-ink); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
 .uc-dossier .card-sub { color: #3c443b; }
 .uc-dossier .card-text { color: #2c332b; }
 .uc-conf { position: absolute; top: 18px; right: -40px; transform: rotate(32deg); padding: 2px 30px; font-size: 12px; border: 3px solid var(--red); color: #a3211b; font: 700 14px/1.4 var(--type); letter-spacing: 0.18em; }
@@ -86,7 +86,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 8px; z-i
 .uc-dossier-out { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; background: var(--folder); color: var(--folder-ink); border-radius: 2px; font-family: var(--type); text-align: center; }
 .uc-out-name { font: 700 clamp(26px, 8vw, 38px)/1.1 var(--type); text-transform: uppercase; overflow-wrap: anywhere; }
 .uc-stamp { display: inline-block; padding: 4px 18px; border: 4px solid currentColor; border-radius: 3px; font: 700 clamp(26px, 8vw, 40px)/1.1 var(--type); letter-spacing: 0.12em; text-transform: uppercase; transform: rotate(-6deg); animation: uc-thump 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) backwards; }
-.uc-stamp.red { color: #a3211b; }
+.uc-stamp { align-self: center; }
+.uc-stamp.red { color: var(--red-text); }
+.uc-dossier-out .uc-stamp.red { color: #a3211b; }
 .uc-stamp.green { color: #1f6b3a; }
 .uc-dossier-out .uc-hint { color: #2c332b; }
 @keyframes uc-thump { from { transform: rotate(-6deg) scale(2.2); opacity: 0; } }

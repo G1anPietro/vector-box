@@ -84,7 +84,7 @@ window.UndercoverGame = (() => {
             h('div', { class: 'card-label' }, name(m.player_id)),
             h('div', { class: 'card-sub' }, t('uc_your_word')),
             h('div', { class: 'uc-word' + (w ? '' : ' blank'), lang: w ? L() : null }, w || '?'),
-            h('p', { class: 'card-text' }, t('uc_card_note')));
+            h('p', { class: 'card-text' }, t(w ? 'uc_card_note' : 'uc_card_white')));
     }
 
     /** On a shared phone, first hand it to the right person. */
@@ -156,8 +156,9 @@ window.UndercoverGame = (() => {
             h('p', { class: 'uc-hint' }, t('uc_clue_rule')),
             h('ol', { class: 'uc-order', 'aria-label': t('uc_order') }, g.speakers.filter((id) => C.playerById(id)).map((id, i) => h('li', { class: i < g.turn ? 'spoken' : (id === cur ? 'now' : '') },
                 h('span', null, name(id)), i < g.turn ? h('span', { class: 'sr-only' }, ' ' + t('uc_spoken')) : null))),
-            can ? h('button', { class: 'btn primary big', disabled: ui().busy, onclick: async () => { ui().busy = true; C.vibrate(20); try { await C.run('clue_done', { turn: g.turn }); } finally { ui().busy = false; } } },
-                t(isMine(cur) ? 'uc_clue_done' : 'uc_clue_skip')) : h('p', { class: 'uc-wait' }, t('uc_clue_wait', { p: cur !== null ? name(cur) : '' })),
+            isMine(cur) ? null : h('p', { class: 'uc-wait' }, t('uc_clue_wait', { p: cur !== null ? name(cur) : '' })),
+            can ? h('button', { class: isMine(cur) ? 'btn primary big' : 'btn ghost', disabled: ui().busy, onclick: async () => { ui().busy = true; C.vibrate(20); try { await C.run('clue_done', { turn: g.turn }); } finally { ui().busy = false; } } },
+                t(isMine(cur) ? 'uc_clue_done' : 'uc_clue_skip')) : null,
             reviewButton());
     }
 
