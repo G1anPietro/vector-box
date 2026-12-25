@@ -83,5 +83,39 @@ test('the solo games in a browser', { skip: !chromium && 'Playwright missing' },
             const p = await open('vita');
             await p.click('#vi-step'); await p.keyboard.press('s'); assert.equal(await p.textContent('#vi-gen'), '2');
         });
+        await t.test('phishing and Spot the bug: the game in play is still there after a reload', async () => {
+            let p = await open('phishing');
+            for (let i = 0; i < 2; i++) { await p.click('#ph-yes'); await p.click('#ph-next'); }
+            const at = await p.textContent('#ph-round'), score = await p.textContent('#ph-score');
+            await p.reload(); assert.deepEqual([await p.textContent('#ph-round'), await p.textContent('#ph-score')], [at, score]);
+            p = await open('vuln');
+            await p.click('.vu-line[data-i="1"]'); await p.waitForSelector('#vu-next:visible');
+            assert.ok(await p.evaluate(() => document.getElementById('vu-msg').getBoundingClientRect().top >= 0), 'right or wrong is on the screen');
+            await p.reload(); await p.waitForFunction(() => document.getElementById('vu-round').textContent === '2/10');
+        });
+        await t.test('skill check: a held space bar counts once, a frozen tab costs no life, the finger going down counts', async () => {
+            const p = await open('skillcheck'), lives = () => p.textContent('#sc-lives');
+            await p.evaluate(() => { const r = requestAnimationFrame; window.requestAnimationFrame = (f) => r((now) => { if (!window.stopped) f(now + (window.jump || 0)); }); Math.random = () => 0.99; });   // the zone is far from the needle
+            await p.click('[data-diff=easy]'); await p.click('#sc-go');
+            await p.evaluate(() => { window.jump = 60000; }); await p.waitForTimeout(100); assert.equal(await lives(), '♥♥♥');
+            await p.keyboard.down('Space'); assert.equal(await lives(), '♥♥·');
+            await p.waitForTimeout(500); await p.keyboard.down('Space'); assert.equal(await lives(), '♥♥·', 'the repeats of a held key do not count'); await p.keyboard.up('Space');
+            await p.locator('#sc-tap').dispatchEvent('pointerdown', { button: 0 }); assert.equal(await lives(), '♥··');
+        });
+        await t.test('chess: a hint still counts after a reload; solitaire: Enter on the stock draws and the keyboard stays there', async () => {
+            let p = await open('scacchi');
+            await p.click('#sc-hint'); await p.reload();
+            assert.ok(await p.evaluate(() => Object.keys(localStorage).some((k) => /"now_\w+":2/.test(localStorage.getItem(k)))));
+            p = await open('solitario');
+            await p.focus('.slot.stock'); await p.keyboard.press('Enter');
+            assert.ok(await p.evaluate(() => document.activeElement.classList.contains('stock') && document.querySelectorAll('.up[tabindex="0"]').length > 7));
+        });
+        await t.test('passport control: the guide comes after the desk; freecell: Enter plays the number written', async () => {
+            let p = await open('dogana');
+            assert.ok(await p.evaluate(() => document.querySelector('.vb-guide').getBoundingClientRect().top > document.querySelector('.dg-desk').getBoundingClientRect().bottom));
+            p = await open('freecell');
+            await p.click('[data-act=new]'); await p.fill('#fc-n', '617'); await p.keyboard.press('Enter');
+            await p.waitForFunction(() => /\b617\b/.test(document.getElementById('ct-msg').textContent + (localStorage.getItem('vb_freecell') || '')));
+        });
     } finally { await b.close(); await site.stop(); }
 });
