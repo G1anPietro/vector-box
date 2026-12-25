@@ -1229,25 +1229,20 @@ try {
         if ($first) {
             $answered[$i] = $choice;
             $db->prepare('UPDATE custom_quizzes SET answered = :a WHERE id = :id')->execute([':a' => json_encode($answered), ':id' => $quiz['id']]);
+            [$sd, $sq] = $item['src'] ?? [0, 0];
+            $oq = $sd ? notesSourceQuestion($db, (int)$sd, (int)$sq, (string)$item['question']) : null;   // null: that quiz has other questions now
             // the custom quiz showed the answer: the real quiz can no longer give points for this question
-            if (!empty($item['src'])) {
-                [$sd, $sq] = $item['src'];
+            if ($oq) {
                 $db->prepare('INSERT OR IGNORE INTO quiz_answers (user_id, doc_id, q_index, class_id, choice, correct, points, answered_at) VALUES (:u, :d, :q, :c, :ch, :ok, 0, :t)')
                    ->execute([':u' => $me, ':d' => (int)$sd, ':q' => (int)$sq, ':c' => (int)$quiz['class_id'],
                            ':ch' => ($item['type'] ?? 'mc') === 'tf' ? -1 : $choice,   // a true/false tap is not an option of the real question
                            ':ok' => ($item['type'] ?? 'mc') === 'tf' ? 0 : ($correct ? 1 : 0), ':t' => time()]);
             }
             // a wrong answer puts the original question in the daily review (no points in a custom quiz: it is practice)
-            if (!$correct && !empty($item['src'])) {
-                [$docId, $qi] = $item['src'];
-                $orig = $db->prepare("SELECT content FROM class_docs WHERE id = :id AND kind = 'quiz'");
-                $orig->execute([':id' => $docId]);
-                $oq = json_decode((string)$orig->fetchColumn(), true)['questions'][$qi] ?? null;
-                if (is_array($oq)) {
-                    $cur = $db->prepare('SELECT box, class_id FROM review_cards WHERE user_id = :u AND doc_id = :d AND q_index = :q');
-                    $cur->execute([':u' => $me, ':d' => $docId, ':q' => $qi]);
-                    apLeitner($db, $class, $me, (int)$docId, (int)$qi, $cur->fetch() ?: null, $oq, false);
-                }
+            if (!$correct && $oq) {
+                $cur = $db->prepare('SELECT box, class_id FROM review_cards WHERE user_id = :u AND doc_id = :d AND q_index = :q');
+                $cur->execute([':u' => $me, ':d' => $sd, ':q' => $sq]);
+                apLeitner($db, $class, $me, (int)$sd, (int)$sq, $cur->fetch() ?: null, $oq, false);
             }
         }
         jsonResponse(['success' => true, 'correct' => $correct, 'answer' => (int)$item['answer'], 'explanation' => (string)$item['explanation'], 'first' => $first, 'points' => 0]);

@@ -313,6 +313,30 @@ test('exam: daily limit at the start, only for the ones the AI has to correct', 
     } finally { setEnv(); }
 });
 
+test('exam and made-to-measure quiz: a quiz written again meanwhile keeps its new questions unanswered', async () => {
+    wipe();
+    const quiz = site.db("SELECT id, content FROM class_docs WHERE class_id = ? AND subject_id = ? AND kind = 'quiz'", [classId, storia]);
+    assert.equal(quiz.length, 1);
+    const [{ id, content }] = quiz, made = async (type) => (await ap(luigi, { action: 'custom_quiz_create', class_id: classId, subject_id: storia, n: 50, type })).json;
+    const count = (t) => site.db(`SELECT COUNT(*) AS n FROM ${t} WHERE doc_id = ?`, [id])[0].n;
+    for (const t of ['quiz_answers', 'review_cards']) site.db(`DELETE FROM ${t} WHERE doc_id = ?`, [id]);
+    const t = (await start(luigi, { open: 0 })).json.test, mc = await made('mc'), tf = await made('tf');
+    const next = JSON.parse(content);
+    next.questions.forEach((q, i) => { if (i) q.question = 'Nuova ' + i + '?'; });      // number 0 is the same question
+    site.db('UPDATE class_docs SET content = ? WHERE id = ?', [JSON.stringify(next), id]);
+    try {
+        await ap(luigi, { action: 'exam_submit', id: t.id, answers: {} });
+        assert.deepEqual(site.db('SELECT q_index FROM quiz_answers WHERE doc_id = ?', [id]).map((r) => r.q_index), [0]);
+        site.db('DELETE FROM quiz_answers WHERE doc_id = ?', [id]);
+        for (const z of [mc, tf]) {
+            const items = JSON.parse(site.db('SELECT items FROM custom_quizzes WHERE id = ?', [z.id])[0].items);
+            for (const [i, q] of items.entries()) await ap(luigi, { action: 'custom_quiz_answer', id: z.id, i, choice: (q.answer + 1) % 2 });
+            assert.deepEqual([count('quiz_answers'), count('review_cards')], [1, 1], 'only the question that is still there');
+            for (const x of ['quiz_answers', 'review_cards']) site.db(`DELETE FROM ${x} WHERE doc_id = ?`, [id]);
+        }
+    } finally { site.db('UPDATE class_docs SET content = ? WHERE id = ?', [content, id]); }
+});
+
 test('exam: old tests go after a year, with the class and with the account', async () => {
     wipe();
     const t = (await start(luigi, { open: 0 })).json.test;

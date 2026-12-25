@@ -278,7 +278,7 @@ function examTouch(PDO $db, int $id, int $me, $answers = null, bool $deliver = f
                     if ($q['type'] === 'mc') {
                         $result[$i] = ['ok' => ($mine[$i] ?? null) === $q['answer']];
                         // the test shows the answer: the real quiz can no longer give points for this question. Not whether it was right: that is private
-                        $seen->execute([':u' => $me, ':d' => $q['doc_id'], ':q' => $q['q'], ':c' => $r['class_id'], ':t' => $now]);
+                        if (notesSourceQuestion($db, (int)$q['doc_id'], (int)$q['q'], $q['question'])) $seen->execute([':u' => $me, ':d' => $q['doc_id'], ':q' => $q['q'], ':c' => $r['class_id'], ':t' => $now]);
                     } elseif (trim($mine[$i] ?? '') === '') $result[$i] = array_map(fn() => 0, EXAM_CRITERIA);
                     elseif (examIsPlea($mine[$i], $q['ref'])) $result[$i] = array_map(fn() => 0, EXAM_CRITERIA) + ['plea' => true];
                     else $r['state'] = 'to_grade';

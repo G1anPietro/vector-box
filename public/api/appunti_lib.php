@@ -479,6 +479,15 @@ function notesAlignEventDocs(PDO $db, int $classId): void {
 
 /* ---------- question pools: custom quizzes and the questions asked in class ---------- */
 
+/** The question a test or a made-to-measure quiz was built from, or null when that quiz has been written again since (its number is another question now). */
+function notesSourceQuestion(PDO $db, int $docId, int $q, string $shown): ?array {
+    $st = $db->prepare("SELECT content FROM class_docs WHERE id = :d AND kind = 'quiz'");
+    $st->execute([':d' => $docId]);
+    $now = json_decode((string)$st->fetchColumn(), true)['questions'][$q] ?? null;
+    // a true/false one shows "<question> — <option>"
+    return is_array($now) && ($shown === $now['question'] || str_starts_with($shown, $now['question'] . ' — ')) ? $now : null;
+}
+
 /** The multiple-choice questions of the class quizzes: [{doc_id, q, question, options, answer, explanation, prof, topic, subject_id}]. */
 function notesQuizPool(PDO $db, int $classId, int $subjectId = 0): array {
     $st = $db->prepare("SELECT id, subject_id, content FROM class_docs WHERE class_id = :c AND kind = 'quiz' AND status = 'ok'" . ($subjectId ? ' AND subject_id = :s' : ''));
