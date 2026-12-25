@@ -128,7 +128,7 @@ body { margin: 0; background: var(--bar); }
 .mask { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem; }
 .mask span { display: inline-flex; gap: 0.35rem; }
 .mask i { width: 1.6rem; height: 2.8rem; border-bottom: 0.3rem solid var(--ink); font: 800 2.2rem/2.8rem "Onest", system-ui, sans-serif; color: var(--link); text-transform: uppercase; }
-.said { font-size: 1.8rem; line-height: 1.4; }
+.said { min-height: 0; overflow: hidden; font-size: 1.8rem; line-height: 1.4; }
 
 .invite { display: flex; align-items: center; gap: 3rem; text-align: left; }
 .invite .qr { width: 26rem; height: 26rem; }

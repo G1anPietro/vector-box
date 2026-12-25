@@ -114,3 +114,12 @@ html.night {
 .di-standings b { display: inline-block; width: 5em; text-align: right; }
 .di-standings .win { font-weight: 800; }
 .di-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+/* a phone lying on its side: the sheet on the left, whole, the tools or the answer beside it */
+@media (max-height: 480px) and (min-width: 640px) {
+    #app:has(.di-sheet) { max-width: 900px; }
+    .di:has(> .di-sheet) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 8px 16px; }
+    .di > * { grid-column: 2; }
+    .di > .di-sheet { align-self: start; grid-column: 1; grid-row: 1 / span 8; width: min(48vw, 100vh - 84px); width: min(48vw, 100svh - 84px); }
+    .di-line { min-height: 0; }
+}

@@ -120,7 +120,7 @@
     // ---------- the room ----------
     let code = '', key = '', view = null, shown = '', dead = false;
     const G = () => view.play;
-    const name = (id) => (view.players.find((p) => p.id === +id) || { name: '?' }).name;
+    const name = (id) => (view.players.find((p) => p.id === +id) || { name: t('someone') }).name;   // 'someone' has left the room
     const here = (id) => view.players.some((p) => p.id === +id);
     const names = (ids) => ids.map(name).join(', ');
     const won = (ids) => (ids && ids.length ? w(ids.length > 1 ? 'winners' : 'winner', { p: names(ids) }) : w('over'));
@@ -256,16 +256,16 @@
                 body: [big(g.result ? won(g.teams[g.result.winner] || []) : g.phase === 'setup' ? w('ships') : w('shoots', { p: name(g.shooter) })), h('div', 'teams', g.boards.map(sea))] };
         },
         tavolo(g) {   // four boards: X and O, discs, cards, draughts
-            const won = g.result && g.result.winner, who = (s) => (here(g.seats[s]) ? name(g.seats[s]) : t('someone')), seat = (s) => ({ name: who(s), score: g.kind === 'memory' ? g.owner.filter((o) => o === s).length / 2 : undefined, on: g.result ? won === s : g.turn === s, players: [] });
+            const won = g.result && g.result.winner, seat = (s) => ({ name: name(g.seats[s]), score: g.kind === 'memory' ? g.owner.filter((o) => o === s).length / 2 : undefined, on: g.result ? won === s : g.turn === s, players: [] });
             const face = { tris: (v) => 'XO'[v] || '', forza4: () => '', dama: (v) => (/[WB]/.test(v) ? '♛' : '') }[g.kind];
             const cells = g.kind === 'memory' ? g.cards.map((c, i) => h('i', c ? 'up' + (g.owner[i] !== null ? ' s' + g.owner[i] : '') : '', c || ''))
                 : [...g.board].map((v, i) => h('i', (g.kind === 'dama' && (i + (i >> 3)) % 2 === 0 ? 'dark ' : '') + (v === '.' ? '' : 's' + ({ w: 0, b: 1 }[v.toLowerCase()] ?? v)) + ((g.line || []).includes(i) ? ' win' : (g.last || []).includes(i) ? ' last' : ''), face(v) && h('b', '', face(v))));
             const el = h('div', 'grid k-' + g.kind, cells);
             el.style.setProperty('--n', { tris: 3, forza4: 7, memory: 5, dama: 8 }[g.kind]);
-            return { now: g.result ? null : g.seats[g.turn], top: t('tv_k_' + g.kind), body: h('div', 'table2', el, h('div', 'aside', huge(g.result ? (won === null ? t('tv_draw') : w('winner', { p: who(won) })) : w('turn_of', { p: who(g.turn) })), h('div', 'teams seats', [0, 1].map((s) => { const x = teams([seat(s)]).firstChild; x.classList.add('s' + s); if (g.kind === 'dama') x.lastChild.textContent = t(s ? 'tv_black' : 'tv_white'); return x; })))) };
+            return { now: g.result ? null : g.seats[g.turn], top: t('tv_k_' + g.kind), body: h('div', 'table2', el, h('div', 'aside', huge(g.result ? (won === null ? t('tv_draw') : w('winner', { p: name(g.seats[won]) })) : w('turn_of', { p: name(g.seats[g.turn]) })), h('div', 'teams seats', [0, 1].map((s) => { const x = teams([seat(s)]).firstChild; x.classList.add('s' + s); if (g.kind === 'dama') x.lastChild.textContent = t(s ? 'tv_black' : 'tv_white'); return x; })))) };
         },
         disegna(g) {
-            const top = w('round', { n: g.turn, m: g.turns });
+            const top = t('di_turn_of', { n: g.turn, m: g.turns });
             if (g.result) return { points: g.scores, body: huge(won(g.result.winners)) };
             if (g.phase === 'choose') return { points: g.scores, now: g.drawer, top, body: huge(w('choosing', { p: name(g.drawer) })) };
             const said = h('ul', 'said', g.feed.slice(-7).reverse().map((f) => (f.ok ? h('li', 'good', w('got', { p: name(f.p) })) : h('li', '', h('b', '', name(f.p)), ' ', f.text))));
