@@ -1318,11 +1318,13 @@
     // ---------- boot ----------
     async function boot() {
         document.documentElement.lang = lang;
-        try {
-            LOC = await (await fetch('../assets/spia/locations.json', { cache: 'no-cache' })).json();
-            store.set('spia_loc_cache', LOC);
-        } catch (e) {
-            LOC = store.get('spia_loc_cache', LOC);
+        if (GAME === 'spia') {   // the other games have no places: 90 KB they would wait for
+            try {
+                LOC = await (await fetch('../assets/spia/locations.json', { cache: 'no-cache' })).json();
+                store.set('spia_loc_cache', LOC);
+            } catch (e) {
+                LOC = store.get('spia_loc_cache', LOC);
+            }
         }
         LOC.locations.forEach((l) => { locById[l.id] = l; });
         Local.setData(LOC);
