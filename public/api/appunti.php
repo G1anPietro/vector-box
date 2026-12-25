@@ -456,12 +456,20 @@ try {
                 $a->execute([':id' => $doc['author_id']]);
                 $by = $a->fetchColumn() ?: '?';
             }
+            // who wrote each source, as they are called now (nobody when the note or the account is gone): the names are not saved in the document
+            $sources = json_decode($doc['sources'], true) ?: [];
+            $st = $db->prepare('SELECT i.id, CASE WHEN LENGTH(cm.display_name) > 0 THEN cm.display_name ELSE a.username END AS author FROM class_items i
+                                JOIN accounts a ON a.id = i.author_id LEFT JOIN class_members cm ON cm.class_id = i.class_id AND cm.user_id = i.author_id
+                                WHERE i.id IN (SELECT value FROM json_each(:ids))');
+            $st->execute([':ids' => json_encode(array_column($sources, 'item_id'))]);
+            $names = array_column($st->fetchAll(), 'author', 'id');
+            $sources = array_map(fn($s) => ['author' => $names[$s['item_id'] ?? 0] ?? null] + $s, $sources);
             $content = $doc['content'];
             if ($doc['kind'] === 'quiz' && $doc['status'] === 'ok') $content = apQuizForUser($db, $me, (int)$doc['id'], $content);
             jsonResponse(['success' => true, 'doc' => [
                 'id' => (int)$doc['id'], 'kind' => $doc['kind'], 'author' => $by, 'manual' => $doc['author_id'] !== null, 'subject_id' => (int)$doc['subject_id'], 'subject' => $doc['subject'],
                 'lesson_date' => $doc['lesson_date'], 'event_id' => $doc['event_id'] !== null ? (int)$doc['event_id'] : null,
-                'title' => $doc['title'], 'content' => $content, 'sources' => json_decode($doc['sources'], true) ?: [],
+                'title' => $doc['title'], 'content' => $content, 'sources' => $sources,
                 'status' => $doc['status'], 'updated_at' => (int)$doc['updated_at'],
             ]]);
         }

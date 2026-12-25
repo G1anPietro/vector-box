@@ -310,3 +310,24 @@ test('a test moved to another subject and day takes its documents with it, also 
     assert.deepEqual(where(), [`${C.Fisica} ${day(6)}`], 'the next run puts them right');
     assert.equal(docs(C.id, `kind = 'lezione' AND subject_id = ${C.Storia}`).length, 1, 'the lessons do not move');
 });
+
+test('sources: the names of now, and none after the account is erased, not even in the documents of before', async () => {
+    const C = await makeClass('5H');
+    const luigi = new Client(site); await luigi.register('luigi_v');
+    await cl(luigi, { action: 'join', code: site.db('SELECT invite_code FROM school_classes WHERE id = ?', [C.id])[0].invite_code });
+    const item = await upload(luigi, { class_id: C.id, subject_id: C.Storia, lesson_date: day(-1), body: 'testo' });
+    const other = await upload(stu, { class_id: C.id, subject_id: C.Storia, lesson_date: day(-1), body: 'altro testo' });
+    ask(C.id); await worker();
+    const id = site.db("SELECT id FROM class_docs WHERE class_id = ? AND kind = 'lezione'", [C.id])[0].id;
+    const saved = () => site.db('SELECT sources FROM class_docs WHERE id = ?', [id])[0].sources;
+    assert.ok(!saved().includes('author'));
+    // a document as the old code saved it, with a note deleted since
+    site.db('UPDATE class_docs SET sources = ? WHERE id = ?', [JSON.stringify([[1, item, 'Luigi Verdi'], [2, other, 'student'], [3, 99999, 'Luigi Verdi']].map(([n, item_id, author]) => ({ n, item_id, author, kind: 'appunti', title: 'è "così"' }))), id]);
+    const seen = async () => (await stu.get('/api/appunti.php?action=doc&id=' + id)).json.doc.sources.map((s) => [s.n, s.author, s.title]);
+    await cl(luigi, { action: 'display_name', id: C.id, name: 'Gigi' });
+    assert.deepEqual(await seen(), [[1, 'Gigi', 'è "così"'], [2, 'student', 'è "così"'], [3, null, 'è "così"']]);
+    const gone = await luigi.post('/api/account_data.php', { action: 'delete', password: 'password123', confirm: 'luigi_v' });
+    assert.equal(gone.status, 200, gone.text);
+    assert.ok(!/Verdi|author/.test(saved()));
+    assert.deepEqual(await seen(), [[1, null, 'è "così"'], [2, 'student', 'è "così"'], [3, null, 'è "così"']]);
+});

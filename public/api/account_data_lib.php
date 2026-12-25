@@ -164,6 +164,9 @@ function accountErase(PDO $db, int $userId, bool $deleteMaterials): array {
         $run("UPDATE admin_log SET target_user_id = NULL, target_name = 'deleted' WHERE target_user_id = :i OR (target_user_id IS NULL AND target_name = :n)", $name);
         $run("DELETE FROM notifications WHERE kind = 'segnalazione' AND instr(body, ' · ' || :n || ': ') > 0", [':n' => $username]);   // a reported message is quoted in the admins' notifications (report.php)
 
+        // documents written until 24/12/2026 keep the names of who wrote their sources: they go for everybody (the page reads them from the notes)
+        $db->exec("UPDATE class_docs SET sources = (SELECT json_group_array(json_remove(value, '$.author')) FROM json_each(class_docs.sources)) WHERE sources LIKE '%\"author\":%' AND json_valid(sources)");
+
         // class material the person made
         if ($deleteMaterials) {
             $s = $db->prepare('SELECT f.class_id, f.stored_name FROM class_item_files f JOIN class_items i ON i.id = f.item_id WHERE i.author_id = :i');

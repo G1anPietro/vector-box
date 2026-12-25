@@ -255,7 +255,7 @@ function aiMaterial(PDO $db, array $items, bool $withAuthor = false): array {
             $hashBase[] = $f['id'] . ':' . $f['text_status'];
         }
         $parts[] = implode("\n", $body);
-        $sources[] = ['n' => $num, 'item_id' => (int)$it['id'], 'author' => $it['author'] ?? null, 'kind' => $it['kind'], 'title' => $it['title']];
+        $sources[] = ['n' => $num, 'item_id' => (int)$it['id'], 'kind' => $it['kind'], 'title' => $it['title']];
     }
     $text = implode("\n\n---\n\n", $parts);
     // The hash covers exactly what the AI would read, so any change (even within the same second) is seen
