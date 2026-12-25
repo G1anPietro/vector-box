@@ -5,7 +5,7 @@
 // other people's conversations, and message bodies are never written to logs.
 //
 // GET  ?action=conversations              -> my conversations (last message, unread count)
-// GET  ?action=thread&with=ID[&before=ID] -> messages with one user (newest 50), marks them read
+// GET  ?action=thread&with=ID[&before=ID][&peek=1] -> messages with one user (newest 50), marks them read (not with peek=1)
 // GET  ?action=since&after=ID[&with=ID]   -> my messages newer than ID (live polling); of the open conversation also the last of mine that was read and the ones deleted lately
 // GET  ?action=unread                   -> how many messages, and matches by turns, wait for me (the numbers in the bar, js/scrivania.js)
 // GET  ?action=users&q=TEXT               -> registered users whose name starts with TEXT
@@ -117,8 +117,10 @@ try {
             $st->execute();
             $messages = array_reverse(array_map(fn($m) => dmFormat($m, $me), $st->fetchAll()));
 
-            $db->prepare('UPDATE dm_messages SET read_at = CURRENT_TIMESTAMP WHERE recipient_id = :me AND sender_id = :o AND read_at IS NULL')
-               ->execute([':me' => $me, ':o' => $other['id']]);
+            if (empty($_GET['peek'])) {   // peek=1: the page shows the list, or is in the background: nothing is read yet
+                $db->prepare('UPDATE dm_messages SET read_at = CURRENT_TIMESTAMP WHERE recipient_id = :me AND sender_id = :o AND read_at IS NULL')
+                   ->execute([':me' => $me, ':o' => $other['id']]);
+            }
 
             $iBlocked = $db->prepare('SELECT 1 FROM dm_blocks WHERE blocker_id = :me AND blocked_id = :o');
             $iBlocked->execute([':me' => $me, ':o' => $other['id']]);

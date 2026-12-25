@@ -11,7 +11,7 @@
     // Private messages not read yet and matches where it is my turn: the numbers in the bar (and in the list of the desktop's apps). One small request when the page opens, then one a minute while somebody looks at it.
     const bar = document.querySelector('.deskbar .dmcount'), turns = document.querySelector('.deskbar .turncount');
     if (bar) {
-        const url = new URL('api/dm.php?action=unread', bar.href), app = document.querySelector('#tb-win-dm .unread-badge');
+        const url = new URL('../api/dm.php?action=unread', bar.href), app = document.querySelector('#tb-win-dm .unread-badge');
         let last = 0;
         const ask = async () => {
             last = Date.now();

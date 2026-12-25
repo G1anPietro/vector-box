@@ -1,19 +1,5 @@
 // public/js/uplink_feed.js
 
-// The database writes the time in UTC: "2026-01-01 23:30:00" in the reader's own time (guestbook.js and dm.js use it too)
-window.vbLocalStamp = (utc) => {
-    const d = new Date(String(utc || '').replace(' ', 'T').replace(/Z?$/, 'Z'));
-    return isNaN(d) ? String(utc || '') : new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19).replace('T', ' ');
-};
-
-// The APIs answer in English: the refusals people meet most, in the language of the page (dm.js uses it too)
-window.vbRefusal = (data) => {
-    const left = data.code === 'restricted' && /(\d+) more minute/.exec(data.error);
-    const key = left ? 'no_write_min' : { restricted: 'no_write', slow_down: 'no_fast', too_long: 'no_long', read_only: 'no_read_only', unknown_command: 'no_command', no_room: 'no_room',
-        poll_usage: 'ch_help_poll', quote_gone: 'ch_quote_gone_send', blocked: 'dm_cannot' }[data.code];
-    return key ? VBLang.t(key, { n: left && left[1] }) : data.error || VBLang.t('ch_send_fail');
-};
-
 document.addEventListener("DOMContentLoaded", () => {
     const chatLog = document.getElementById('uplink-chat-log');
     const chatInput = document.getElementById('chat-feed-input');

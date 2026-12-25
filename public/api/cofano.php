@@ -20,7 +20,7 @@ function cofanoCategory(string $path): string {
     if (preg_match('#^/pages/[a-z0-9_-]+\.html#', $path) || preg_match('#^/pages/(giochi|classifiche)\.php#', $path)) return 'game';
     if (preg_match('#^/pages/strumenti\.php#', $path)) return 'tool';
     if (preg_match('#^/pages/(reader|wikipedia)\.php#', $path)) return 'library';
-    if ($path === '/desktop.php') return 'desktop';
+    if ($path === '/desktop.php' || $path === '/pages/chat.php') return 'desktop';
     return 'page';
 }
 

@@ -27,6 +27,9 @@ const DESK_ICONS = [
     'send'     => '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
     'lock'     => '<path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2"/>',
     'look'     => '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    'back'     => '<path d="M15 5l-7 7 7 7"/>',
+    'more'     => '<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
+    'room'     => '<path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/>',
     'stats'    => '<path d="M4 20h16M7 16v-5M12 16V6M17 16V9"/>',
 ];
 
@@ -69,7 +72,7 @@ function deskBar(string $base, string $lang, string $here, ?array $keep = []): s
     $h .= '</nav>' . nightButton($lang);
     if ($keep !== null) $h .= '<a class="lang" href="?' . htmlspecialchars(http_build_query(array_filter($keep) + ['lang' => $other])) . '" hreflang="' . $other . '" aria-label="' . ($it ? 'EN – English' : 'IT – Italiano') . '">' . strtoupper($other) . '</a>';
     if ($in) $h .= '<a class="turncount" href="' . $base . 'pages/partite.php" hidden>' . deskIcon('games') . '<b class="unread-badge"></b></a>'
-        . '<a class="dmcount" href="' . $base . 'desktop.php#dm" hidden>' . deskIcon('mail') . '<b class="unread-badge"></b></a>';   // js/scrivania.js shows it when something is unread
+        . '<a class="dmcount" href="' . $base . 'pages/chat.php#dm" hidden>' . deskIcon('mail') . '<b class="unread-badge"></b></a>';   // js/scrivania.js shows it when something is unread
     return $h . '<a class="user" href="' . $base . ($in ? 'pages/account.php' : 'pages/login.php') . '">' . ($in ? htmlspecialchars($user) : ($it ? 'Accedi' : 'Log in')) . '</a></header>'
         . ($in && str_contains((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), ' TalveraApp/') ? noticesBox($base, 'ask') : '');   // the app offers its notifications once
 }

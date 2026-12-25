@@ -39,7 +39,7 @@ try {
         $st->execute([':u' => $me, ':m' => (int)$_GET['m']]);
         foreach ($st->fetchAll() as $r) {
             $c = (int)$r['c'];
-            $items[] = ['id' => 'm' . $r['id'], 'channel' => 'messaggi', 'title' => $r['username'], 'url' => '/desktop.php#dm',
+            $items[] = ['id' => 'm' . $r['id'], 'channel' => 'messaggi', 'title' => $r['username'], 'url' => '/pages/chat.php#dm',
                         'body' => $it ? ($c === 1 ? 'Un messaggio privato' : "$c messaggi privati") : ($c === 1 ? 'A private message' : "$c private messages")];
         }
     }
