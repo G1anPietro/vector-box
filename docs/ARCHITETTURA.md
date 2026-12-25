@@ -274,7 +274,7 @@ Modello: Tris. Copia i suoi file e cambia il nome (qui `nuovo`).
 - *Scacchi*: regole in `js/scacchi-regole.js` (provate con perft), 1500 problemi in `assets/scacchi/problemi.json` scelti da `tools/build-scacchi.js` dal database di Lichess (CC0).
 
 **Scacchi** (`pages/scacchiera.html`, `js/scacchiera/`): `app.js` ha il campo e la scheda Bot e crea `SC`; ogni altra scheda è un file che aggiunge una voce a `SC.tabs`
-(`problemi`, `amico`, `analisi`, `profilo`). Il campo è `js/scacchi-campo.js`, lo stesso dei problemi del giorno. Le regole esistono due volte, `js/scacchi-regole.js` e
+(`problemi`, `amico`, `analisi`, `profilo`). Il campo è `js/scacchi-campo.js`, lo stesso dei problemi del giorno. Le premosse stanno lì e solo nel browser (`show({ ahead: colore })`, caselle da `Scacchi.ahead()`): il server riceve una mossa normale quando tocca a chi l'ha preparata. Le regole esistono due volte, `js/scacchi-regole.js` e
 `api/scacchi_lib.php`: se ne cambi una cambia l'altra (`tests/scacchiera.test.js` le confronta). I bot nostri sono in `bot.js` (elenco e testi in `motore.js`): dopo averli
 cambiati, `node tools/scacchi-elo.js` ne misura l'Elo. Stockfish (`js/stockfish/`, GPLv3) è un worker del browser: file nuovi = numero nuovo in `FISH_V`. Il suo worker non può
 essere `blob:`, perché la CSP della pagina vieta WebAssembly.

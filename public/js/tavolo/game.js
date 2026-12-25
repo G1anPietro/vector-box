@@ -44,7 +44,7 @@ window.TavoloGame = (() => {
         if (chess.played !== played) { chess.played = played; chess.pos = Scacchi.replay(null, g.moves).pos; }
         chess.can = can;
         const last = g.moves.at(-1);
-        chess.field.show({ pos: chess.pos, flip: g.me.length === 1 && g.me[0] === 1, last: last ? [Scacchi.index(last), Scacchi.index(last.slice(2))] : [] });
+        chess.field.show({ pos: chess.pos, ahead: !still && g.me.length === 1 ? 'wb'[g.me[0]] : '', flip: g.me.length === 1 && g.me[0] === 1, last: last ? [Scacchi.index(last), Scacchi.index(last.slice(2))] : [] });
         return chess.host;
     }
 

@@ -43,7 +43,8 @@
     root.SC = SC;
     /** For translate=: the names people chose stay as they are, ours (You, White, the bots) follow the language. */
     SC.given = (name) => (['You', 'White', 'Black', ...M.BOTS.map((b) => b.en)].includes(name) ? null : 'no');
-    const field = ScacchiCampo.make($('cs-field'), { side: () => { const t = SC.tabs[SC.now], v = t && t.view(); return v ? v.side : ''; }, onMove: (m) => { SC.tabs[SC.now].move(m); } });
+    const field = ScacchiCampo.make($('cs-field'), { side: () => { const t = SC.tabs[SC.now], v = t && t.view(); return v ? v.side : ''; }, onMove: (m) => { SC.tabs[SC.now].move(m); }, onAhead: () => { const t = SC.tabs[SC.now]; if (t.ahead) t.ahead(); } });
+    SC.field = field;
 
     let said = null;
     /** The line under the board: a function, so that it follows the language. */
@@ -82,7 +83,7 @@
         const t = SC.tabs[SC.now], v = t.view(), focus = document.activeElement && document.activeElement.id;
         document.body.dataset.tab = SC.now; document.body.classList.toggle('cs-noboard', !!v.away);   // on a phone the lists take the place of the board
         document.querySelectorAll('[data-tab]').forEach((b) => { if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', String(b.dataset.tab === SC.now)); });
-        field.show(v, !v.side); bar(v);
+        field.show(v, !v.side && !v.ahead); bar(v);
         const who = t.players ? t.players() : [null, null];
         strip($('cs-top'), who[0]); strip($('cs-low'), who[1]);
         const panel = $('cs-panel'), keep = panel.querySelector('.cs-moves'), y = keep ? keep.scrollTop : 0;
@@ -259,7 +260,7 @@
         view() {
             if (!g) return { pos: line(null).pos(), side: '', flip: false, away: true };
             const mine = !g.result && g.line.live() && g.line.turn() === g.me;
-            return { pos: g.line.pos(), side: mine ? g.me : '', flip: g.me === 'b', last: g.line.last(), arrows: arrow && g.line.live() ? [arrow] : [] };
+            return { pos: g.line.pos(), side: mine ? g.me : '', ahead: !g.result && g.line.live() ? g.me : '', flip: g.me === 'b', last: g.line.last(), arrows: arrow && g.line.live() ? [arrow] : [] };
         },
         players() {
             if (!g) return [null, null];

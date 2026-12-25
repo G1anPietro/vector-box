@@ -81,6 +81,16 @@
     /** All the legal moves: [{ from, to, promo? }], one for each piece a pawn can become. */
     const moves = (p) => reach(p).filter((m) => !inCheck(play(p, m), p.turn));
 
+    /** The squares a piece could reach whatever the other side plays first: for the moves prepared before one's own turn (premoves). */
+    function ahead(p, from) {
+        const { b, castle } = p, kind = b[from].toLowerCase(), white = isWhite(b[from]), out = [];
+        if (kind === 'p') { const up = white ? -1 : 1; out.push(step(from, up, 0), step(from, up, 1), step(from, up, -1)); if ((from >> 3) === (white ? 6 : 1)) out.push(step(from, 2 * up, 0)); }
+        else if (JUMPS[kind]) out.push(...JUMPS[kind].map(([dy, dx]) => step(from, dy, dx)));
+        else for (const [dy, dx] of RAYS[kind]) for (let t = step(from, dy, dx); t >= 0; t = step(t, dy, dx)) out.push(t);
+        if (kind === 'k' && from === (white ? 60 : 4)) for (const [flag, dx] of white ? [['K', 2], ['Q', -2]] : [['k', 2], ['q', -2]]) if (castle.includes(flag)) out.push(from + dx);
+        return out.filter((t) => t >= 0);
+    }
+
     const isMate = (p) => inCheck(p) && !moves(p).length;
     const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -';
     /** The first four fields of a FEN; the en passant square only when a pawn can really take there, so the same position has one name. */
@@ -131,7 +141,7 @@
     /** Counts the positions `depth` moves away: the known totals prove the rules. */
     const perft = (p, depth) => (depth === 0 ? 1 : moves(p).reduce((n, m) => n + perft(play(p, m), depth - 1), 0));
 
-    const api = { START, fromFen, toFen, moves, reach, play, inCheck, isMate, parse, san, fromSan, text, replay, over, bare, perft, name, index, colour };
+    const api = { START, fromFen, toFen, moves, reach, ahead, play, inCheck, isMate, parse, san, fromSan, text, replay, over, bare, perft, name, index, colour };
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     root.Scacchi = api;
 })(typeof window !== 'undefined' ? window : globalThis);

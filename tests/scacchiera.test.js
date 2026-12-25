@@ -32,6 +32,18 @@ test('the rules in PHP and in JavaScript agree, move by move, on random games to
     assert.ok(new Set(games.map((g) => g.end)).size > 1, 'different endings');
 });
 
+test('premoves: a piece can be sent wherever it could go, also over pieces that may be gone by then', () => {
+    const go = (fen, from) => R.ahead(R.fromFen(fen), R.index(from)).map(R.name).sort().join(' ');
+    assert.equal(go(R.START, 'e2'), 'd3 e3 e4 f3');
+    assert.equal(go(R.START, 'g8'), 'e7 f6 h6');
+    assert.ok(go(R.START, 'a1').split(' ').length === 14, 'a rook sees through the pieces');
+    assert.ok(go(R.START, 'e1').includes('g1') && go(R.START, 'e1').includes('c1'), 'castling');
+    assert.ok(!go('4k3/8/8/8/8/8/8/4K2R w - -', 'e1').includes('g1'), 'no castling once it is lost');
+    // every legal move can also be prepared
+    let pos = R.fromFen(R.START);
+    for (let i = 0; i < 200; i++) { const all = R.moves(pos); if (!all.length) break; for (const m of all) assert.ok(R.ahead(pos, m.from).includes(m.to), R.toFen(pos) + ' ' + R.text(m)); pos = R.play(pos, all[(i * 7919) % all.length]); }
+});
+
 test('draws: stalemate, too few pieces, the same position three times, 50 moves', () => {
     const over = (fen, ...m) => R.over(R.replay(fen, m));
     assert.equal(over('7k/5Q2/8/6K1/8/8/8/8 w - -', 'g5g6'), 'stale');

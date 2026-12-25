@@ -64,7 +64,7 @@
         sent = true;
         const r = await call({ action, id: m.id, move });
         sent = false;
-        if (r) take(r.match); else { const id = m.id; m = l = null; await poll(id); }   // not accepted: the board of the server is the right one
+        if (r) take(r.match); else { const id = m.id; SC.field.forget(); m = l = null; await poll(id); }   // not accepted: the board of the server is the right one
     }
 
     // ------------------------------ the list ------------------------------
@@ -79,7 +79,7 @@
     function again() {
         clearTimeout(timer);
         if (SC.now !== 'friend') return;
-        timer = setTimeout(async () => { if (!document.hidden && logged !== false) await (m ? (m.status === 'play' ? poll() : null) : load()); again(); }, m ? (m.clock && m.status === 'play' ? 1000 : 4000) : 5000);
+        timer = setTimeout(async () => { if (!document.hidden && logged !== false) await (m ? (m.status === 'play' ? poll() : null) : load()); again(); }, m ? (m.clock && m.status === 'play' ? (SC.field.waiting() ? 300 : 1000) : 4000) : 5000);   // a prepared move costs the time of one question: ask often
     }
     async function share(code) {
         const url = location.origin + location.pathname + '?sfida=' + code;
@@ -156,7 +156,7 @@
         leave() { giveUp(); clearTimeout(timer); m = l = null; clearInterval(tick); document.title = T('Chess', 'Scacchi') + ' — Talvera'; },
         view() {
             if (!m) return { pos: SC.line(null).pos(), side: '', away: true };
-            return { pos: l.pos(), side: mine() && l.live() ? 'wb'[mySeat()] : '', flip: mySeat() === 1, last: l.last() };
+            return { pos: l.pos(), side: mine() && l.live() ? 'wb'[mySeat()] : '', ahead: m.status === 'play' && l.live() ? 'wb'[mySeat()] : '', flip: mySeat() === 1, last: l.last() };
         },
         players() {
             if (!m) return [null, null];
@@ -191,6 +191,7 @@
             ];
         },
         move(x) { l.push(R.text(x)); sent = true; SC.draw(); act('move', R.text(x)); },
+        ahead: again,
         step(n) { if (l) { l.go(l.at + n); SC.draw(); } },
     };
     function match(off) {
@@ -204,7 +205,8 @@
             SC.opening(l), SC.moveList(l, null, pick), SC.stepRow(l, pick),
             h('div', { class: 'cs-acts' }, end ? [button(T('Review the match', 'Rivedi la partita'), () => SC.open('analysis', { moves: g.moves, me: color, names: g.names, result, review: true }), 'cs-main'), button(T('Rematch', 'Rivincita'), () => { clock = m.clock; const who = m.opponent; challenge(who); })]
                 : [button(g.draw === me ? T('Draw offered', 'Patta proposta') : T('Offer a draw', 'Proponi patta'), () => act('draw'), '', { disabled: g.draw === me || sent, id: 'fr-draw' }), button(T('Resign', 'Abbandona'), () => SC.ask(T('Give up this match?', 'Abbandoni questa partita?'), T('Resign', 'Abbandona'), () => act('resign')), '', { id: 'fr-resign' })],
-            button(T('All the matches', 'Tutte le partite'), close, '', { id: 'fr-all' }))];
+            button(T('All the matches', 'Tutte le partite'), close, '', { id: 'fr-all' })),
+            end ? null : h('p', { class: 'cs-note' }, T('While you wait you can prepare your next moves: they are played by themselves. A tap on an empty square cancels them.', 'Mentre aspetti puoi preparare le prossime mosse: partono da sole. Un tocco su una casella vuota le annulla.'))];
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden && SC.now === 'friend') { if (m) poll(); else load(); } });
 })(window);
