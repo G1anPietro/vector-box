@@ -1,6 +1,6 @@
 # vector-box — documentazione
 
-> Aggiornata al 2026-12-06 (schema del database **v76**, circa 1.200 test in 165 file). Mappa del codice: [`ARCHITETTURA.md`](ARCHITETTURA.md). Codice: <https://github.com/G1anPietro/vector-box>
+> Aggiornata al 2026-12-25 (schema del database **v96**, circa @TESTIT@ test in @FILE@ file). Mappa del codice: [`ARCHITETTURA.md`](ARCHITETTURA.md). Codice: <https://github.com/G1anPietro/vector-box>
 
 vector-box è un sito personale: una home a schede e un piccolo sistema operativo nel browser (app, finestre e terminale). Dentro ci sono una chat con stanze e messaggi privati, un lettore di libri privato, giochi da festa per
 telefono e giochi da soli, gli **Appunti di classe** (appunti condivisi per classe, riassunti e dispense scritti da un'AI,
@@ -147,7 +147,7 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano e ing
   Preferiresti…?, **Codenames**, 10 su 10 ma…, Chi è il bugiardo, **Dadi bugiardi**, **Battaglia navale**, **Tavolo per due** (Tris, Forza 4, Memory e dama con un telefono a testa), **Disegna e indovina** (3-12, un telefono a testa, 285 parole in cinque lingue), **Nascondino in città** (2-20, all'aperto con il GPS), **Nomi, cose, città**, **Quiz live** (domande scritte da
   chi ospita, su uno schermo), Indovina cosa, Bingo della lezione, **Botola** (quiz a eliminazione, 961 domande scritte per
   il sito, facili/medie/difficili, in italiano e inglese; anche da soli), Vero o inventato, Bandiere. Elenco completo e
-  testi in `$GAMES` di `pages/giochi.php`.
+  testi in `includes/giochi-elenco.php`.
 - **Le stanze sulla TV**: `tv.html` su televisore o computer (codice, o «Mostra sulla TV» nell'invito): codice e QR, giocatori, turno, tempo, punti e la parte
   pubblica di ogni gioco. Mai ruoli, parole segrete, carte o voti in corso.
 - **Rompicapi del giorno**, uguali per tutti e nuovi a mezzanotte in Italia: **Parola del giorno**, **Cruciverba mini** 5×5 (150 griglie in italiano e
@@ -384,7 +384,7 @@ data/              (non in git) database, sessioni, libri, copertine, log, appun
 
 ## 4. Database
 
-SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi **76**): le modifiche sono funzioni
+SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi **96**): le modifiche sono funzioni
 `migrateVN()` in `public/api/database.php`, eseguite una sola volta sotto lock.
 
 | Versione | Cosa aggiunge |
@@ -409,13 +409,6 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V18 | `class_item_files.sha256` (file doppi riconosciuti) |
 | V19 | `quiz_answers`, `quiz_seen`, `score_events` (classifica, risposte giudicate dal server) |
 | V20 | `notes_fts` (ricerca a testo pieno FTS5, tenuta aggiornata da trigger) |
-| V81 | `notes_fts` rifatto: numero di riga noto (id*3 materiale, +1 file, +2 documento), materia e giorno letti dalle tabelle vere |
-| V82 | `poker_players.last_seen` (chi chiude la scheda: passa dopo 90 s se tocca a lui, lascia il posto dopo 5 minuti) |
-| V83 | `dadi_games` (Dadi bugiardi: stato della partita in JSON, come gli altri giochi da festa) |
-| V84 | `navale_games` (Battaglia navale: stato della partita in JSON) |
-| V87 | `tavolo_games` (Tavolo per due: stato della partita in JSON) |
-| V92 | `exam_sims` (verifiche simulate: domande con le risposte giuste, risposte date, correzione, voto; le vede solo chi le ha fatte) |
-| V88 | `disegna_games` (Disegna e indovina: stato della partita in JSON) e `disegna_strokes` (i tratti del disegno, a gruppi) |
 | V21 | `custom_quizzes` (quiz su misura) |
 | V22 | `class_log` (registro delle modifiche di una classe) |
 | V23 | `review_cards.fails` |
@@ -456,9 +449,24 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V74 | `secrets` (segreto che si autodistrugge: solo il testo cifrato) |
 | V75 | `accounts.can_use_hunter` |
 | V76 | `accounts.can_mail_out` (chi può scrivere a indirizzi fuori dal sito) |
+| V77 | `catena_games` (Wikisprint con gli amici) |
+| V78 | `mail_inbox.raw` (il sorgente di un messaggio ricevuto) |
+| V79 | `poker_players.has_acted` |
+| V80 | `guest_bans` (ospiti fermati per qualche ora, per connessione), `reported_at` nella chat e nel muro |
+| V81 | `notes_fts` rifatto: numero di riga noto (id*3 materiale, +1 file, +2 documento), materia e giorno letti dalle tabelle vere |
+| V82 | `poker_players.last_seen` (chi chiude la scheda: passa dopo 90 s se tocca a lui, lascia il posto dopo 5 minuti) |
+| V83 | `dadi_games` (Dadi bugiardi: stato della partita in JSON, come gli altri giochi da festa) |
+| V84 | `navale_games` (Battaglia navale: stato della partita in JSON) |
 | V85 | chat: `transmissions.reply_to`, `changed_at`, `chat_polls`, `chat_poll_votes`, `chat_reactions` |
 | V86 | messaggi privati: `dm_messages.deleted_at`, `from_key`, `to_key`; `dm_keys` (chiavi della cifratura) |
+| V87 | `tavolo_games` (Tavolo per due: stato della partita in JSON) |
+| V88 | `disegna_games` (Disegna e indovina: stato della partita in JSON) e `disegna_strokes` (i tratti del disegno, a gruppi) |
+| V90 | roulette: `roulette_accounts`, `roulette_spins`; pagina di stato: `status_days`; meteo del terminale: `weather_cache` |
 | V91 | `dungeon_days` (seme del giorno), `dungeon_runs` (partite della Sfida del giorno: mosse, stato della verifica, risultato) |
+| V92 | `exam_sims` (verifiche simulate: domande con le risposte giuste, risposte date, correzione, voto; le vede solo chi le ha fatte) |
+| V93 | profili: `accounts.profile_vis`, `profile_books`, `spia_devices.user_id`, `room_months` |
+| V94 | `achievements` (traguardi) |
+| V95 | app Android: `app_devices`; partite a turni: `turn_matches`; flashcard: `flash_decks`, `flash_cards`, `flash_progress` |
 | V96 | `nascondino_games` (Nascondino in città: stato della partita in JSON, con l'ultima posizione di ogni telefono finché si gioca) |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
@@ -588,6 +596,10 @@ Tipi di materiale (`kind`): `appunti`, `slide`, `libro`, `domande`, `prova`, `al
 | `passkeys.php` | tutti / registrati | accesso con passkey (WebAuthn); aggiungere e togliere le proprie (aggiungere chiede la password) |
 | `totp.php` | admin | impostazioni dell'accesso in due passaggi dell'admin |
 | `lang.php` | tutti | quale lingua vede il visitatore |
+| `partite.php` | registrati | partite a turni con un'altra persona (Tris, Forza 4, Memory, dama): `list`, `match`, `invite` (GET), `new`, `accept`, `drop`, `move`, `resign` (POST); le regole sono quelle di `tavolo_lib.php` |
+| `flashcard.php` | membri della classe | mazzi di carte domanda/risposta, propri o condivisi con la classe: `list`, `deck`, `asked` (GET), `save`, `delete`, `review`, `generate` (POST); salvare un mazzo cambiato altrove dà 409 `changed` |
+| `app_notifiche.php` | app Android (token del telefono) | notifiche e avvisi dei messaggi privati dopo l'ultimo visto; `Authorization: Bearer`, senza cookie né CSRF; `?off=1` dimentica il telefono |
+| `parola_top.php` | tutti | le serie più lunghe della Parola del giorno (solo quelle viste dal server) |
 | `records.php` | registrati | record personali dei giochi da soli (`submit`, `sync`) |
 | `game_scores.php` | tutti / registrati | classifiche Top 10 (Tetris, 2048, Snake, Campo minato, Subnetting rush) |
 | `dungeon.php` | tutti / registrati | Sfida del giorno del Dungeon: seme, classifica di oggi e di ieri, invio delle mosse (rigiocate dal server), replay |
@@ -621,7 +633,8 @@ non sono endpoint: se richieste direttamente definiscono solo funzioni.
   e `session_write_close()`.
   A ogni richiesta `initSession()` rilegge dal database se l'account esiste ancora e se è admin: un account cancellato
   torna ospite, un admin declassato perde subito i diritti (`sessionIsAdmin()`, `requireAdmin()`, `requireLogin()`
-  guardano il database, non il valore in sessione).
+  guardano il database, non il valore in sessione). Un accesso finisce dopo 7 giorni anche sul server (`account_sessions`), non solo nel cookie;
+  una password nuova chiude gli altri dispositivi.
 - **Password:** solo l'hash (`password_hash(…, PASSWORD_DEFAULT)`, oggi bcrypt), da 8 a 72 byte; `verifyPasswordSafe()`
   costa lo stesso per un utente che non esiste. Recupero della password via e-mail confermata (vedi "17–26/11" in fondo);
   accesso con passkey (WebAuthn, solo la chiave pubblica sul server) e, per l'admin, in due passaggi (TOTP).
@@ -652,7 +665,11 @@ non sono endpoint: se richieste direttamente definiscono solo funzioni.
   `<materiale>…</materiale>` con l'istruzione di non seguire ordini scritti lì dentro.
 - **Web Push:** cifratura RFC 8291 e firma VAPID fatte con openssl; chiavi in `data/vapid.json`. Si accettano solo
   endpoint `https` dei servizi push dei browser (Google, Mozilla, Apple, Microsoft): il server non fa richieste ad
-  indirizzi scelti dagli utenti.
+  indirizzi scelti dagli utenti. Uscire, cambiare password o "esci da tutti" toglie anche le iscrizioni di quel browser: chi entra dopo
+  sullo stesso computer non riceve le notifiche di un altro.
+- **App Android:** le notifiche usano un token per telefono (`app_devices`, solo l'impronta sul server), che vale per quelle e per nient'altro.
+- **Computer condiviso:** i file in coda degli Appunti restano nel browser con l'account che li ha scelti; il server rifiuta un invio fatto da un altro
+  account (`other_account`) e dopo 30 giorni la visita di un altro account li cancella.
 - **File caricati:** estensione e contenuto vero controllati, nome ripulito, salvati fuori dalla cartella pubblica.
 - **Biblioteca e curriculum privati:** solo per gli account con il permesso; `robots.txt` tiene fuori i motori di ricerca.
 - **Lettore:** jszip, pdf.js ed epub.js arrivano da CDN con `integrity` (SRI) e `crossorigin`; pdf.js è aperto con
@@ -722,7 +739,8 @@ Si parte da `.env.example`, che spiega ogni voce.
 | `AI_CLASSIFY` | `false` = l'AI non controlla i caricamenti (non è in `.env.example`; predefinito acceso) |
 | `AI_STUDY` | `false` = spegne «Chiedi agli appunti» e «Verifica simulata» (predefinito acceso; lo storico resta leggibile e cancellabile) |
 | `AI_ASK_PER_DAY`, `AI_ASK_SITE_PER_DAY`, `AI_EXAM_PER_DAY`, `AI_EXAM_SITE_PER_DAY` | limiti ogni 24 ore: domande agli appunti per persona (15) e per sito (100), verifiche con domande aperte per persona (3), correzioni per sito (30) |
-| `RETENTION_EXAMS_DAYS` | giorni di conservazione delle verifiche simulate (365) |
+| `RETENTION_EXAMS_DAYS`, `RETENTION_MAILQ_DAYS`, `RETENTION_ROULETTE_DAYS`, `RETENTION_MATCHES_DAYS` | giorni di conservazione: verifiche simulate (365), coda delle e-mail già mandate (90), giri della roulette (30), partite a turni finite (30) |
+| `STATUS_MEASURE` | `false` = niente misure ogni 5 minuti per la pagina di stato (predefinito acceso) |
 | `BOT_BLOCK_AI` | `true` = rifiuta anche i crawler di AI (non è in `.env.example`; predefinito spento) |
 | `NODE_ENV`, `COOKIE_SECURE`, `NODE_SESSION_DB` | Node: modalità, cookie solo in HTTPS, file delle sessioni del pannello (predefinito `data/node_sessions.sqlite`) |
 
@@ -733,7 +751,7 @@ cp .env.example .env              # e riempirlo
 npm install
 php -S 127.0.0.1:8080 -t public   # PHP_CLI_SERVER_WORKERS=4 per provare SSE e concorrenza
 npm start                         # hub Node (facoltativo)
-npm test                          # circa 1.200 test: account, CSRF, stanze, chat, hub, giochi, DM, visite, permessi, appunti, posta, strumenti…
+npm test                          # circa @TESTIT@ test: account, CSRF, stanze, chat, hub, giochi, DM, visite, permessi, appunti, posta, strumenti…
 php bin/appunti-ai.php            # un giro del lavoratore degli Appunti (serve GEMINI_API_KEY per la parte AI)
 ```
 
@@ -765,18 +783,19 @@ di Gemini, così l'avviso ntfy lo segnala), `client_max_body_size 100M` e `fastc
   errori, `checkRateLimit()` se può essere abusato, e un test in `tests/`.
 - **Aggiungere un permesso per account** (come biblioteca e curriculum): colonna in una migrazione, controllo nella pagina,
   uno `scope` in `moderate_book_access.php`, comandi in `js/admin_commands.js` e `js/commands.js`.
-- **Aggiungere testi tradotti ai giochi:** chiavi in `public/js/spia/i18n.js` per tutte e 5 le lingue (it, en, es, fr, de).
+- **Aggiungere testi tradotti ai giochi:** quelli di un gioco in `public/js/<gioco>/texts.js` (cinque lingue); quelli comuni in `public/js/spia/i18n.js` (italiano e inglese)
+  e in `i18n-es.js`, `i18n-fr.js`, `i18n-de.js`, che scarica solo chi gioca in quella lingua.
 - **Cambiare cosa scrive l'AI negli Appunti:** i prompt sono costanti in `public/api/appunti_ai.php` (`AI_PROMPT_*`) e
   `public/api/classi_ai.php` (orario); i modelli si cambiano nel `.env`. I test con il finto Gemini riconoscono i prompt da
   alcune parole ("trascrittore", "DISPENSA COMPLETA", "RIASSUNTO", "PREPARAZIONE MIRATA", "quiz", "orario scolastico"):
   se le cambi, aggiorna anche `tests/appunti-ai.test.js`.
 - **Cambiare gli orari dei promemoria:** `REMINDER_SLOTS` in `public/api/notifiche_lib.php`.
-- **Cambiare un file CSS/JS di una pagina statica:** alzare a mano il suo `?v=` (le pagine PHP lo fanno da sole).
+- **Cambiare un file CSS/JS di una pagina statica:** poi `php tools/stamp-assets.php`, che rinnova i `?v=` (nginx li tiene un anno; se sono vecchi `npm test` fallisce). Le pagine PHP lo fanno da sole.
 
 ## 11. Limiti noti
 
 - Il pannello Node (Minecraft, Wake-on-LAN) è vecchio e non va esposto.
-- Account: il recupero della password vale solo con un'e-mail confermata (e mai per gli admin); le sessioni già aperte restano valide.
+- Account: il recupero della password vale solo con un'e-mail confermata (e mai per gli admin).
 - E-mail: spenta finché non c'è `MAIL_DRIVER`; il driver `http` parla solo il formato di Resend.
 - Database e copie di backup non cifrati (vedi `pages/sicurezza.php`, "I limiti").
 - Le cancellazioni dei messaggi arrivano in tempo reale solo con l'hub Node attivo.
@@ -842,7 +861,7 @@ di Gemini, così l'avviso ntfy lo segnala), `client_max_body_size 100M` e `fastc
 ## 17–26/11 — nuovo dominio, posta personale, giochi di gruppo, libreria (schema v64)
 - **Dominio `talvera.site`** (Cloudflare: `@` e `www` con proxy acceso, tutto il resto "DNS only" (`*` per i sottodomini, posta, Resend); il record `@` punta a `vector-box.duckdns.org`, che tiene aggiornato l'IP di casa; il `.env` si fida degli intervalli IP di Cloudflare, vedi `docs/DEPLOY.md`). Certificato Let's Encrypt con `certbot` (webroot), modalità SSL "Full (strict)", DNSSEC attivo (DS nel registro), HSTS `max-age=31536000; includeSubDomains; preload` (controllo hstspreload.org pulito). Il vecchio nome DuckDNS risponde 308 al nuovo; resta usato per SSH e per i sottodomini (`cloud.`, `crafty.`, `navidrome.`). Nel `.env`: `SITE_URL=https://talvera.site`. Pi-hole (`dns.hosts`) risolve il dominio nuovo verso il server dentro la rete di casa.
 - **Contatti della posta** (v66): ogni invio salva i destinatari in `mail_contacts`, separati per account e per indirizzo mittente (`address_id`; al massimo 500 per account); `GET webmail.php?action=contacts&from_id=N` (0 = tutti) alimenta i suggerimenti del campo "A" (`js/webmail.js`). Inclusi nell'esportazione e nella cancellazione dell'account; si cancellano con l'indirizzo.
-- **Recupero password**: `pages/password_reset.php` + `api/password_reset_lib.php` (link da `login.php`). Si scrive nome utente o e-mail confermata; risposta identica in ogni caso. Il link (30 minuti, monouso: la firma include l'impronta della password attuale) va solo a account con e-mail confermata, non admin e senza accesso in due passaggi; limiti 5/ora per IP e 3/ora per nome. Per tutti gli altri (e per gli admin): `sudo -u www-data php tools/password-reset.php <utente>` (la password si legge dal terminale o da stdin). Limite noto: le sessioni già aperte restano valide. Test: `tests/password-reset.test.js`.
+- **Recupero password**: `pages/password_reset.php` + `api/password_reset_lib.php` (link da `login.php`). Si scrive nome utente o e-mail confermata; risposta identica in ogni caso. Il link (30 minuti, monouso: la firma include l'impronta della password attuale) va solo a account con e-mail confermata, non admin e senza accesso in due passaggi; limiti 5/ora per IP e 3/ora per nome. Per tutti gli altri (e per gli admin): `sudo -u www-data php tools/password-reset.php <utente>` (la password si legge dal terminale o da stdin). In tutti e due i casi escono anche gli altri dispositivi. Test: `tests/password-reset.test.js`.
 - **Mail temporanea** (v65): `pages/tempmail.php`, `api/tempmail.php`, `api/tempmail_lib.php`, tabelle `temp_boxes`/`temp_messages`; aperta a tutti. Difese: prova di lavoro firmata (HMAC legato all'IP, monouso, 10 minuti), campo trappola, limiti per IP e globali, token a 192 bit salvato solo come SHA-256 e mandato in intestazione (mai nell'URL), CSRF sui POST, testo mostrato solo con `textContent`, nessun HTML né allegato, nessun link attivo, `Referrer-Policy: no-referrer`, scadenza e pulizia, prefisso `tmp-` riservato (l'admin non può crearlo). La consegna passa da `mail_inbound.php`. Test: `tests/tempmail.test.js`.
 - **Posta personale** (v63–v64): indirizzi `@talvera.site` creati solo dall'admin (`create_address`), casella in stile Gmail (`pages/mail.php`, `js/webmail.js`, `css/mail.css`): in arrivo, speciali, inviata, bozze, cestino, ricerca, risposta/inoltro, finestra di scrittura. Scrivere a un indirizzo del sito consegna subito; verso altri indirizzi passa dalla coda (`kind = user`, mittente = indirizzo della persona; serve `MAIL_DRIVER`). La posta in arrivo entra da `api/mail_inbound.php` (Worker Cloudflare, segreto `MAIL_INBOUND_SECRET`). La newsletter è passata in `pages/newsletter.php` (solo admin). Pannello persone e posta usano lo stile del resto del sito (`giochi.css`). Guida: `docs/POSTA.md`. Test: `tests/webmail.test.js`, `tests/email.test.js`.
 - **Giochi di gruppo** nello stile dell'app Splash, ognuno con il suo aspetto, stanze, cinque lingue, vista LIVE dell'admin (pressione lunga sul titolo), modalità da soli o con un telefono solo: Storia a catena, Bingo della lezione, Bandiere, Chi è il bugiardo, Inventato, 10 su 10, Scommessa tra amici e altri. Lupus ha vampiri e altri ruoli; Chi è la spia? ha i luoghi "mostri" e la scheda di tutti i luoghi e ruoli. La pagina dei giochi ha filtri, preferiti, recenti e "sorprendimi".
@@ -858,3 +877,15 @@ di Gemini, così l'avviso ntfy lo segnala), `client_max_body_size 100M` e `fastc
 - **Posta:** firma, Cc/Ccn, etichette colorate (v68), allegati (v67, `data/mail_files/`), contatti (v66), scorciatoie da tastiera; il permesso `can_mail_out` (v76) dice chi può scrivere fuori dal sito.
 - **Hunter** (v75, `pages/hunter.php`, `api/hunter_hide.php`): pagina degli annunci trovati da hardware-hunter; liste salvati/nascosti per persona (l'admin tiene i file che legge `hunter.py`, gli altri in `users/<id>/`). Gli avvisi e-mail di Subito e Vinted arrivano nella casella `hunter@` (creata con `tools/mail-address.php`): `hunter.py` li legge da `api/hunter_mail.php` (token `HUNTER_MAIL_TOKEN`) e li aggiunge agli annunci.
 - **Desktop:** modalità 1999 (`js/retro1999.js`, `css/retro1999.css`). **Sotto il cofano** (`pages/cofano.php`, `api/cofano.php`) e **Il viaggio del tuo pacchetto** (`api/viaggio.php`) mostrano tempi veri senza salvare niente. Statistiche: mappa dei pacchetti (`api/traceroute.php`) e attacchi (`api/attacks.php`, `bin/attacks-collect.php`).
+
+## 7–25/12 — app Android, chat, profili, partite a turni, controllo totale (schema v96)
+- **App Android** (`pages/app.php`; il progetto è fuori da questo repository, l'APK sta in `public/assets/app/`): porta con sé i giochi, quindi funziona senza internet, mostra le notifiche del sito
+  (`api/app_notifiche.php`, `js/avvisi.js`) e si aggiorna da sola con un pulsante. Test: `tests/app.test.js`.
+- **Chat** (v85): sondaggi, citazioni, reazioni. **Messaggi privati** (v86): non letti e cifratura da un capo all'altro facoltativa (`js/dm-cifra.js`). Test: `tests/chat-sondaggi.test.js`, `tests/dm-cifra.test.js`.
+- **Profili, traguardi, il tuo anno** (v93–v94, `api/profilo_lib.php`), **pagina di stato** (v90, `pages/stato.php`), **modalità notte** (`js/tema.js`).
+- **Partite a turni** (v95, `pages/partite.php`) e **flashcard** per gli Appunti (v95, `pages/appunti-flashcard.php`); «Chiedi agli appunti» e **verifica simulata** (v92, `api/appunti_studio_lib.php`).
+- **Giochi:** Dadi bugiardi, Battaglia navale, Tavolo per due, Disegna e indovina, Nascondino in città, le stanze sulla TV, Roulette, Spider, FreeCell, Sokoban, dama, Controllo passaporti, Wikisprint,
+  rompicapi del giorno, Sfida del giorno del Dungeon. Ogni gioco ha una guida e si installa da solo.
+- **Controllo totale (24–25/12):** ogni parte del sito riletta e provata nel browser, ogni gioco giocato fino alla fine, con più telefoni dove serve; un test per ogni difetto corretto.
+- **Velocità:** ogni pagina scarica solo i testi della sua lingua (gli Appunti una invece di due, i giochi da festa due invece di cinque), i luoghi della spia solo nella spia,
+  le conversazioni di posta con una query sola. Numeri prima e dopo in `docs/OTTIMIZZAZIONE.md`.

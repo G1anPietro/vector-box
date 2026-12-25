@@ -11,7 +11,7 @@ $email = trim((string)envValue('CONTACT_EMAIL', ''));
 $email = filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : '';
 $mailto = $email ? '<a href="mailto:' . htmlspecialchars($email) . '">' . htmlspecialchars($email) . '</a>' : '';
 $cspOn = strtolower((string)envValue('CSP_ENFORCE', 'false')) === 'true';   // the same test as sendPageSecurityHeaders()
-$updated = '2026-12-24';
+$updated = '2026-12-25';
 require_once __DIR__ . '/../api/attacks.php';
 $atk = attacksRead();   // only totals, only when fresh
 $weekLine = $atk && time() - (int)$atk['generated_at'] < 2 * 86400
@@ -63,10 +63,14 @@ require_once __DIR__ . '/../includes/scrivania.php';
         <h2>Sessioni</h2>
         <ul>
             <li>Restare collegati dipende da un cookie che il JavaScript della pagina non può leggere (<code>HttpOnly</code>),
-            che non viaggia nelle richieste fatte di nascosto da altri siti (<code>SameSite=Lax</code>) e, in HTTPS, solo su connessioni cifrate (<code>Secure</code>). Dura 7 giorni.</li>
+            che non viaggia nelle richieste fatte di nascosto da altri siti (<code>SameSite=Lax</code>) e, in HTTPS, solo su connessioni cifrate (<code>Secure</code>). Dura 7 giorni, e dopo 7 giorni l'accesso scade anche sul server.</li>
             <li>Il codice della sessione cambia a ogni accesso, e un codice inventato da qualcun altro viene rifiutato.</li>
             <li>A ogni azione che richiede l'accesso il sito ricontrolla nel database che l'account esista ancora e se è amministratore: un account
             cancellato esce subito anche dagli altri dispositivi, e un permesso tolto smette di valere subito.</li>
+            <li><strong>Le notifiche seguono l'accesso:</strong> smettono di arrivare su un dispositivo quando esci da lì, e su tutti quando cambi la password
+            o premi "Esci da tutti gli altri dispositivi". Chi usa lo stesso browser dopo di te non riceve le tue.</li>
+            <li><strong>L'app Android</strong> chiede le notifiche con un codice tutto suo, diverso per ogni telefono e di cui il server tiene solo l'impronta. Dei messaggi
+            privati la notifica dice chi ha scritto e quanti sono, mai il testo.</li>
         </ul>
 
         <h2>Richieste false da altri siti (CSRF)</h2>
@@ -166,10 +170,14 @@ require_once __DIR__ . '/../includes/scrivania.php';
         <h2>Sessions</h2>
         <ul>
             <li>Staying logged in relies on a cookie that the page's JavaScript cannot read (<code>HttpOnly</code>), that is not sent
-            with requests made by other sites behind your back (<code>SameSite=Lax</code>) and, on HTTPS, only over encrypted connections (<code>Secure</code>). It lasts 7 days.</li>
+            with requests made by other sites behind your back (<code>SameSite=Lax</code>) and, on HTTPS, only over encrypted connections (<code>Secure</code>). It lasts 7 days, and after 7 days the sign-in ends on the server too.</li>
             <li>The session code changes at every login, and a code invented by someone else is refused.</li>
             <li>On every action that needs a login the site asks the database again whether the account still exists and whether it is an admin: a deleted
             account is logged out on its other devices at once, and a removed permission stops working at once.</li>
+            <li><strong>Notifications follow the sign-in:</strong> they stop on a device when you log out there, and on all of them when you change the password
+            or press "Sign out all other devices". Whoever uses the same browser after you does not get yours.</li>
+            <li><strong>The Android app</strong> asks for notifications with a code of its own, different for each phone, of which the server keeps only the fingerprint. About private
+            messages the notification says who wrote and how many there are, never the text.</li>
         </ul>
 
         <h2>Forged requests from other sites (CSRF)</h2>

@@ -23,4 +23,4 @@ Solo `textContent` o `setAttribute`: mai `innerHTML` con testo tradotto o dell'u
 - Prova nel browser: `?lang=en` e `?lang=it` (il cookie ricorda la scelta; per tornare alla scelta automatica cancella il cookie `vb_lang`).
 
 ## Aggiungere una lingua
-Aggiungi il codice a `SITE_LANGS` (`public/api/helpers.php`) e a `SUPPORTED` (`public/js/i18n.js`), poi traduci i dizionari. Spia, Lupus, Cucù e Non ho mai hanno già 5 lingue (it, en, es, fr, de) nei loro `i18n.js`.
+Aggiungi il codice a `SITE_LANGS` (`public/api/helpers.php`) e a `SUPPORTED` (`public/js/i18n.js`), poi traduci i dizionari. I giochi da festa hanno già 5 lingue (it, en, es, fr, de): i testi comuni in `public/js/spia/i18n.js` (it, en) e `i18n-es.js`, `i18n-fr.js`, `i18n-de.js` (scaricati solo da chi gioca in quella lingua), quelli di ogni gioco nel suo `texts.js`.

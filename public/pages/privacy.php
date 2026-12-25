@@ -11,7 +11,7 @@ $it = $lang === 'it';
 $email = trim((string)envValue('CONTACT_EMAIL', ''));
 $email = filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : '';
 $adsOn = adsenseClient() !== '';
-$updated = '2026-12-24';
+$updated = '2026-12-25';
 require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
@@ -124,6 +124,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
                     <li><code>vb_lang</code> (la lingua scelta, un anno) e <code>vb_chat_ticket</code> (collega la chat in tempo reale a chi sei).</li>
                     <li><code>vb_consent</code> (6 mesi): ricorda cosa hai scelto sulla pubblicità, così non ti chiedo ogni volta.</li>
                     <li>Il tema grafico e le opzioni del menu (sfondo matrix, vetro smerigliato, mano sinistra, modalità notte), la posizione delle finestre, la scheda aperta, il tema e l’avanzamento del lettore, le partite dei giochi e i nomi scritti su quel dispositivo (dei giocatori, o della classe nella ruota dei nomi), i file dei giochi salvati per giocare senza internet: nei cookie <code>selected_theme</code> e <code>vb_lefty</code> e nella memoria locale del tuo browser. Se hai un account il tema si salva anche lì.</li>
+                    <li>I file che carichi negli appunti di classe restano nel tuo browser finché non sono arrivati al server, così il caricamento riprende se cade la connessione. Su un computer condiviso chi accede dopo di te non li vede e non li può inviare; se non torni, dopo 30 giorni si cancellano alla prima visita di un altro account.</li>
                 </ul></li>
             <li><strong>Pubblicità (Google AdSense), solo con il tuo consenso:</strong> <?= $adsOn ? 'le pagine dei giochi mostrano annunci di Google' : 'quando saranno attivi, le pagine dei giochi mostreranno annunci di Google' ?>. Finché non premi "Accetta" nel messaggio sui cookie, il sito <strong>non carica nulla da Google</strong> e non compare nessun annuncio. Se accetti, Google e i suoi partner possono usare cookie e identificatori per mostrare e misurare gli annunci. "Rifiuta" e "Accetta" valgono allo stesso modo; puoi cambiare idea in ogni momento con il link "Cookie" in fondo alle pagine dei giochi<?= $adsOn ? '' : ' (comparirà quando gli annunci saranno attivi)' ?>, e la scelta si richiede dopo 6 mesi. Non c’è pubblicità negli appunti di classe, nell’account né nel lettore.<?= ($adsOn && !adsHiddenForViewer()) ? ' <button type="button" data-vb-cookie>Cambia la tua scelta sulla pubblicità</button>' : '' ?></li>
             <li><strong>Statistiche:</strong> il sito non usa Google Analytics né altri strumenti di statistica di terzi: le visite si contano solo sul server (vedi sopra).</li>
@@ -226,6 +227,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
                     <li><code>vb_lang</code> (your chosen language, one year) and <code>vb_chat_ticket</code> (ties the live chat to who you are).</li>
                     <li><code>vb_consent</code> (6 months): remembers what you chose about ads, so I do not ask every time.</li>
                     <li>The visual theme and the menu options (matrix background, frosted glass, left-handed mode, night mode), window positions, the open tab, the reader theme and progress, the games’ data and the names typed on that device (of the players, or of the class in the name wheel), the game files saved to play without internet: in the <code>selected_theme</code> and <code>vb_lefty</code> cookies and in your browser’s local storage. With an account the theme is also saved there.</li>
+                    <li>The files you upload to class notes stay in your browser until they have reached the server, so the upload goes on after a lost connection. On a shared computer whoever signs in after you does not see them and cannot send them; if you do not come back, after 30 days they are deleted at the first visit of another account.</li>
                 </ul></li>
             <li><strong>Advertising (Google AdSense), only with your consent:</strong> <?= $adsOn ? 'the games pages show Google ads' : 'once enabled, the games pages will show Google ads' ?>. Until you press "Accept" in the cookie message the site <strong>loads nothing from Google</strong> and no ad appears. If you accept, Google and its partners may use cookies and identifiers to show and measure ads. "Reject" and "Accept" count the same; you can change your mind any time with the "Cookies" link at the bottom of the games pages<?= $adsOn ? '' : ' (it appears once ads are enabled)' ?>, and the choice is asked again after 6 months. There are no ads in class notes, the account or the reader.<?= ($adsOn && !adsHiddenForViewer()) ? ' <button type="button" data-vb-cookie>Change your choice about ads</button>' : '' ?></li>
             <li><strong>Statistics:</strong> the site uses no Google Analytics or other third-party statistics: visits are counted only on the server (see above).</li>

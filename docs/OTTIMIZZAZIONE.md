@@ -13,7 +13,7 @@ banda (il server è in una casa) e a tenere pulito il sistema. Parti dalle voci 
 ## 1. nginx (serve il tuo ok, tranne dove indicato)
 
 - [fatto] ★★★ **Cache lunga di `/js` e `/css`** (1 anno, `immutable`, per i file con la versione automatica nell'indirizzo; il 15/11, vedi `REPORT-NOTTE.md`). Meno richieste "è cambiato?" a ogni apertura.
-- [fatto] Compressione gzip di css/js/json/html (funziona; verificare `gzip_types` con json e svg).
+- [fatto] Compressione gzip di css/js/svg/html. Il JSON delle API resta fuori apposta (lo dice il commento in nginx); da fuori casa lo comprime Cloudflare.
 - [ok?] ★★ **Brotli** (`ngx_brotli`): file di testo ~15–20% più piccoli di gzip. Serve il modulo; vale la pena solo se la banda di casa è lenta.
 - [ok?] ★★ **`gzip_static` / file `.gz` precompressi** per JS e CSS (li genera `updatesite.sh`): niente CPU a ogni richiesta e livello di compressione massimo.
 - [ok?] ★★ **HTTP/2 già attivo; valutare HTTP/3 (QUIC)**: meglio sul Wi-Fi/4G dei telefoni, ma serve aprire UDP 443 sul router.

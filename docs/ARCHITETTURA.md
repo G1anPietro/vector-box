@@ -44,9 +44,9 @@ data/                   (non in git, FUORI da public/) database SQLite, sessioni
 | Sessione e account | `login.php`, `logout.php`, `check_session.php`, `save_theme.php`, `account_data.php` (+ `account_data_lib.php`), `get_user_profile.php`, `profilo.php` (+ `profilo_lib.php`), `sessions.php` (+ `sessions_lib.php`), `passkeys.php` (+ `webauthn_lib.php`), `totp.php` (+ `totp_lib.php`), `password_reset_lib.php`, `lang.php` | `totp.php` solo per l'admin |
 | Chat | `get_feed.php`, `uplink_send.php`, `uplink_stream.php`, `rooms.php`, `delete_message.php`, `chat_typing.php`, `chat_react.php`, `chat_lib.php`, `dm.php`, `guestbook.php`, `report.php`, `command.php` | stanze nascoste: vedi sezione 3 |
 | Biblioteca | `books.php` (+ `books_lib.php`), `bookmarks.php`, `highlights.php`, `progress.php`, `reading_stats.php`, `book_tags.php`, `book_convert.php`, `cover_lib.php`, `epub_meta.php`, `moderate_book_access.php` | |
-| Giochi con server | `poker.php` (+ `poker_stats.php`, `poker_leaderboard.php`), `spia.php` + `spia_lib.php` e un `<gioco>_lib.php` per ogni gioco da festa (`lupus_lib.php`, `botola_lib.php`, `codenames_lib.php`, `catena_lib.php` per Wikisprint con gli amici, ...), `botola_solo.php`, `bandiere_solo.php`, `inventato_solo.php` | tutti i giochi da festa usano le stanze di `spia.php`; i `_solo` servono le modalità senza stanza |
-| Giochi da soli e record | `records.php` (+ `records_lib.php`), `game_scores.php` (+ `game_scores_lib.php`), `parola.php`, `subnet.php` (+ `subnet_lib.php`), `vuln.php`, `roulette.php` (+ `roulette_lib.php`), `dungeon.php` (+ `dungeon_lib.php`) | record sull'account, classifiche Top 10, serie della Parola del giorno |
-| Strumenti e pagine pubbliche | `meteo.php` (comando `meteo` del terminale; Open-Meteo gratis solo per uso non commerciale: `METEO=false` prima di mettere pubblicità), `domain_check.php` (+ `domain_check_lib.php`), `segreto.php`, `viaggio.php`, `cofano.php`, `dialetti.php` (+ `dialetti_lib.php`), `tempmail.php` (+ `tempmail_lib.php`), `news.php` (+ `news_lib.php`, `news_ideas.php`) | |
+| Giochi con server | `poker.php` (+ `poker_stats.php`, `poker_leaderboard.php`), `spia.php` + `spia_lib.php` e un `<gioco>_lib.php` per ogni gioco da festa (`lupus_lib.php`, `cucu_lib.php`, `botola_lib.php`, `codenames_lib.php`, `catena_lib.php` per Wikisprint con gli amici, ...), `mappa.php` (le immagini della mappa per il Nascondino), `botola_solo.php`, `bandiere_solo.php`, `inventato_solo.php` | tutti i giochi da festa usano le stanze di `spia.php`; i `_solo` servono le modalità senza stanza |
+| Giochi da soli e record | `records.php` (+ `records_lib.php`), `game_scores.php` (+ `game_scores_lib.php`), `parola.php` (+ `parola_top.php`, le serie più lunghe), `subnet.php` (+ `subnet_lib.php`), `vuln.php`, `roulette.php` (+ `roulette_lib.php`), `dungeon.php` (+ `dungeon_lib.php`) | record sull'account, classifiche Top 10, serie della Parola del giorno |
+| Strumenti e pagine pubbliche | `get_ip.php` (l'IP di chi chiede, per gli strumenti), `meteo.php` (comando `meteo` del terminale; Open-Meteo gratis solo per uso non commerciale: `METEO=false` prima di mettere pubblicità), `domain_check.php` (+ `domain_check_lib.php`), `segreto.php`, `viaggio.php`, `cofano.php`, `dialetti.php` (+ `dialetti_lib.php`), `tempmail.php` (+ `tempmail_lib.php`), `news.php` (+ `news_lib.php`, `news_ideas.php`) | |
 | Appunti di classe | `classi.php`, `appunti.php`, `calendario.php`, `bacheca.php`, `classifica.php`, `notifiche.php`, `condividi.php` | librerie: `classi_lib.php`, `appunti_lib.php`, `classifica_lib.php`, `notifiche_lib.php` |
 | AI degli Appunti | `appunti_ai.php`, `classi_ai.php`, `gemini.php`, `appunti_studio_lib.php`, `appunti_zip.php`, `appunti_pptx.php`, `pdf_lib.php`, `appunti_demo.php` | l'AI gira dal lavoratore `bin/appunti-ai.php` |
 | E-mail | `mailer.php` (coda e invio), `mail.php` (newsletter dell'admin), `webmail.php` (caselle personali, + `mail_files_lib.php` per gli allegati), `mail_inbound.php` (posta in arrivo dal Cloudflare Email Worker), `mail_link.php` (link nelle e-mail) | invio spento finché manca `MAIL_DRIVER` |
@@ -107,8 +107,8 @@ try {
 
 ### Una pagina statica di gioco (`public/pages/*.html`)
 
-Non passa da PHP: nessuna sessione, nessuno script scritto dentro la pagina (la CSP lo vieta), solo file con `?v=N`
-scritto a mano. I giochi da festa parlano con `api/spia.php` e registrano la visita
+Non passa da PHP: nessuna sessione, nessuno script scritto dentro la pagina (la CSP lo vieta), solo file con `?v=`,
+che `php tools/stamp-assets.php` calcola dal contenuto dopo ogni modifica. I giochi da festa parlano con `api/spia.php` e registrano la visita
 con `js/visit.js`; i giochi da soli girano nel browser e tengono i record nel `localStorage`; con un account li
 sincronizzano anche con `api/records.php` (`js/records.js`), e Tetris, 2048, Snake, Campo minato e Subnetting rush
 mandano il punteggio alle classifiche di `api/game_scores.php` (`js/arcade-scores.js`). La Sfida del giorno del Dungeon manda
@@ -151,8 +151,10 @@ li controlla il server. Una verifica la legge solo chi l'ha fatta: ogni query ha
 Lato browser: `js/appunti-common.js` (funzioni comuni a tutte le pagine degli Appunti), poi uno script per pagina
 (`appunti.js`, `appunti-archivio.js`, `appunti-carica.js`, `appunti-impostazioni.js`...).
 
-**Giochi.** L'elenco è `$GAMES` in `pages/giochi.php`. Giochi da festa: stato in JSON per stanza, cambiato dentro
-transazioni in `spia_lib.php` e nel `<gioco>_lib.php` di ciascuno, tutti dietro `api/spia.php`; domande e parole stanno in `lib/<gioco>-q.json`. Poker: `api/poker.php`,
+**Giochi.** L'elenco è `includes/giochi-elenco.php`. Giochi da festa: stato in JSON per stanza, cambiato dentro
+transazioni in `spia_lib.php` e nel `<gioco>_lib.php` di ciascuno, tutti dietro `api/spia.php`; domande e parole stanno in `lib/<gioco>-q.json`.
+I testi: quelli comuni in `js/spia/i18n.js` (italiano, inglese) e in `i18n-es/-fr/-de.js`, scaricati al primo uso di quella lingua; quelli di un gioco in `js/<gioco>/texts.js`. Con più persone sullo stesso telefono
+`partyNextOnPhone()` ridà il tempo intero a chi riceve il telefono. Partite a turni: `api/partite.php` + `partite_lib.php`, con le regole di `tavolo_lib.php`. Poker: `api/poker.php`,
 ogni mossa in una sola transazione `BEGIN IMMEDIATE`. Giochi da soli: tutto nel browser, le regole in un file JS che
 funziona anche in Node (così i test le provano senza browser). Roulette: estrae e paga `api/roulette.php`, con fiches sue (`roulette_accounts`; il poker non ha un saldo
 dell'account, le fiches stanno sul posto al tavolo); `play_id` è l'id del giro: ripetuto, ridà lo stesso risultato. Una casella è l'insieme dei suoi numeri e paga 36 / quanti sono.
