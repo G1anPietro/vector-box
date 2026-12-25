@@ -36,7 +36,7 @@ window.ProibitaGame = (() => {
         if (!u.poll) {
             u.poll = setInterval(() => {
                 const b = window.SpiaApp && window.SpiaApp.state && window.SpiaApp.state.proibita;
-                if (!b || b.phase !== 'play') { keepPolling(false); return; }
+                if (!b || b.phase !== 'play') { clearInterval(u.poll); u.poll = null; clearInterval(u.clock); u.clock = null; return; }   // not keepPolling(false): with the room left there is no match to ask for
                 if (!document.hidden) window.SpiaApp.refresh();
             }, 1000);
         }
@@ -51,7 +51,7 @@ window.ProibitaGame = (() => {
     }
 
     function drawClock() {
-        const g = G();
+        const g = C.state && G();
         if (!g || g.phase !== 'play') return;
         const n = secondsLeft();
         const el = document.querySelector('.pb-clock-n');
