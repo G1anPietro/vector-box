@@ -54,3 +54,9 @@ function checkRateLimit(string $action = 'feed', int $maxRequests = 5, int $deca
         return !$failClosed; // fail open by default: a limiter error must not take the site down
     }
 }
+
+/** Takes back the last hit of a bucket: something that was counted and then refused for another reason. */
+function undoRateLimit(string $action, string $key): void {
+    getDbConnection(true)->prepare('DELETE FROM rate_limits WHERE rowid = (SELECT rowid FROM rate_limits WHERE bucket = :b ORDER BY ts DESC LIMIT 1)')
+        ->execute([':b' => substr($action . ':' . $key, 0, 200)]);
+}

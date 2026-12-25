@@ -169,6 +169,19 @@ test('ask: daily limits of the person and of the site, the switch, the class set
     } finally { setEnv(); site.db('UPDATE school_classes SET ai_allowed = 1, is_demo = 0 WHERE id = ?', [classId]); }
 });
 
+test('ask: "the AI is busy" does not use up the requests of the day', async () => {
+    reply = () => '{"trovata":false,"risposta":""}';
+    try {
+        setEnv({ AI_ASK_PER_DAY: 3, GEMINI_FAST_RPM: 2 });      // one call per minute for the whole site
+        const codes = [];
+        for (let i = 0; i < 5; i++) codes.push((await ask(luigi, 'Napoleone')).json.code || 'ok');
+        assert.deepEqual(codes, ['ok', 'ai_busy', 'ai_busy', 'ai_busy', 'ai_busy']);
+        site.db("DELETE FROM rate_limits WHERE bucket = 'notes_ai_minute:site'");
+        assert.equal((await ask(luigi, 'Napoleone')).status, 200);
+        assert.equal(site.db("SELECT COUNT(*) AS n FROM rate_limits WHERE bucket LIKE 'notes_ask:user:%'")[0].n, 2, 'one for each call made');
+    } finally { setEnv(); noLimits(); }
+});
+
 /* ---------- practice test ---------- */
 
 const start = (c, extra = {}) => ap(c, { action: 'exam_start', class_id: classId, subject_id: storia, closed: 4, open: 2, minutes: 30, ...extra });

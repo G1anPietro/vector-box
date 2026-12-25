@@ -72,8 +72,11 @@ function studySpend(string $what, int $me, int $userMax): string {
     // the person first: somebody over the limit must not use up the calls of the others
     if (!checkRateLimit($bucket, $userMax, 86400, 'user:' . $me, true, true)) return 'ai_day';
     // half of the calls per minute: the rest is for the worker that writes the documents
-    if (!checkRateLimit('notes_ai_minute', max(1, intdiv(geminiTier('fast')['rpm'], 2)), 60, 'site', false, true)) return 'ai_busy';
-    return checkRateLimit($bucket, studyLimits($what)[1], 86400, 'site', true, true) ? '' : 'ai_site';
+    if (!checkRateLimit('notes_ai_minute', max(1, intdiv(geminiTier('fast')['rpm'], 2)), 60, 'site', false, true)) $full = 'ai_busy';
+    elseif (!checkRateLimit($bucket, studyLimits($what)[1], 86400, 'site', true, true)) $full = 'ai_site';
+    else return '';
+    undoRateLimit($bucket, 'user:' . $me);   // refused, no call made: it does not count as one of the person's requests
+    return $full;
 }
 
 /** One call, one answer as JSON. $data is encoded as JSON, so nothing written inside it can close its own quotes and pass for an instruction. */
