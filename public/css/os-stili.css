@@ -1,0 +1,68 @@
+/* css/os-stili.css — two more styles of desktop.php (js/os.js puts the class on <html>): Cyberpunk, the first look of the site, and Frutiger Aero.
+ * The colours are the variables in scrivania.css; here only shapes, fonts and wallpaper. 1999 has its own file (retro1999.css). */
+
+:is(html.cyber, html.aero, html.retro1999) .nightbtn { display: none; }   /* these have one light only */
+
+/* ---------- Cyberpunk: the colours of the chosen theme, the rain of letters behind see-through windows ---------- */
+html.cyber { background: var(--bg-color); }
+html.cyber body.home, html.cyber body.home :is(button, select, input, textarea, .btn, .os-icons button, .os-apps button) { font-family: "Courier New", ui-monospace, monospace; }
+html.cyber body.home::before { background: linear-gradient(color-mix(in srgb, var(--accent-color) 7%, transparent) 1px, transparent 1px) 0 0 / 46px 46px, linear-gradient(90deg, color-mix(in srgb, var(--accent-color) 7%, transparent) 1px, transparent 1px) 0 0 / 46px 46px, var(--bg-color); }
+html.cyber :is(.taskbar, .os-start, .os-context), html.cyber body.home .cyber-panel { background: var(--panel-bg); border-color: var(--border-color); box-shadow: 0 0 20px rgba(0, 0, 0, 0.95), 0 0 12px color-mix(in srgb, var(--accent-color) 14%, transparent); }
+html.cyber body.home:not(.no-glass) :is(.cyber-panel, .taskbar, .os-start) { background: color-mix(in srgb, var(--bg-color) 74%, transparent); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); }
+html.cyber .window-header { background: color-mix(in srgb, var(--accent-color) 11%, transparent); border-bottom: 1px solid var(--border-color); color: var(--accent-color); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+html.cyber .window-header > span::before { content: ">_ "; }
+html.cyber .win-btn:hover { background: var(--accent-color); color: var(--bg-color); }
+html.cyber :is(.os-icons, .os-apps) .di { background: color-mix(in srgb, var(--bg-color) 80%, transparent); border: 1px solid var(--border-color); border-radius: 3px; box-shadow: none; }
+html.cyber :is(.os-icons, .os-apps) button:hover .di { background: var(--accent-color); color: var(--bg-color); box-shadow: 0 0 14px var(--accent-color); }
+html.cyber .os-icons span { background: color-mix(in srgb, var(--bg-color) 82%, transparent); color: var(--accent-color); border-radius: 2px; }
+html.cyber body.home :is(.os-icons, .os-apps) button { font-size: 12.5px; }
+html.cyber :is(#os-menu, .taskbar-btn, .btn) { border: 1px solid var(--border-color); border-radius: 2px; background: transparent; color: var(--accent-color); }
+html.cyber #os-menu::before { content: ">_ "; white-space: pre; }
+html.cyber :is(#os-menu, .btn):hover, html.cyber #os-menu[aria-expanded="true"] { background: var(--accent-color); color: var(--bg-color); filter: none; }
+html.cyber .taskbar-btn.active { background: var(--pick); box-shadow: inset 0 -2px 0 var(--accent-color); }
+html.cyber :is(#os-clock, #os-menu) { text-shadow: 0 0 6px var(--border-color); }
+html.cyber #os-clock { color: var(--accent-color); }
+
+/* ---------- Frutiger Aero: sky, grass, glass and gloss, about 2007 ---------- */
+html.aero { --gloss: linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.28) 48%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.22)); }
+html.aero { background: #7cc4ec; }
+html.aero body.home, html.aero body.home :is(button, select, input, textarea, .btn, .os-icons button, .os-apps button) { font-family: "Segoe UI", Frutiger, "Myriad Pro", "Onest", system-ui, sans-serif; }
+html.aero body.home::before { background: url("../assets/desk/aero.svg") center bottom / cover; }
+html.aero body.home .cyber-panel { border: 1px solid rgba(20, 70, 105, 0.75); border-radius: 9px; background: rgba(196, 228, 246, 0.62); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75), 0 10px 34px rgba(8, 48, 78, 0.5); -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3); }
+html.aero .window-header { background: var(--gloss), rgba(150, 208, 240, 0.55); color: #06283c; text-shadow: 0 0 8px #fff, 0 0 8px #fff; font-weight: 600; }
+html.aero .win-controls { align-self: flex-start; margin-right: 7px; border: 1px solid rgba(20, 70, 105, 0.6); border-top: 0; border-radius: 0 0 6px 6px; overflow: hidden; background: rgba(255, 255, 255, 0.4); }
+html.aero .win-controls .win-btn { width: 36px; height: 26px; color: #0d2b3e; }
+html.aero .win-controls .win-btn + .win-btn { border-left: 1px solid rgba(20, 70, 105, 0.35); }
+html.aero .win-controls .win-btn svg { width: 14px; height: 14px; }
+html.aero .win-controls .win-btn:hover { background: var(--gloss), #58b6ea; }
+html.aero .win-controls .win-btn-close { width: 46px; background: var(--gloss), #c8402b; color: #fff; }
+html.aero .win-controls .win-btn-close:hover { background: var(--gloss), #e2371b; }
+html.aero .window-content-inner { background: linear-gradient(#fff, #eef8fe); }
+html.aero .draggable-window > :is(.window-content-inner, iframe, .terminal-box) { margin: 0 6px 6px; width: auto; height: auto; border-radius: 3px; box-shadow: 0 0 0 1px rgba(20, 70, 105, 0.55); }
+html.aero .draggable-window.maximized > :is(.window-content-inner, iframe, .terminal-box) { margin: 0; }
+html.aero :is(.os-icons, .os-apps) .di { color: #fff; border: 1px solid rgba(255, 255, 255, 0.85); border-radius: 15px; background: radial-gradient(120% 60% at 50% -8%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.18) 72%, transparent 74%), radial-gradient(90% 60% at 50% 112%, rgba(255, 255, 255, 0.75), transparent 70%), var(--a, #1479bd); box-shadow: 0 3px 9px rgba(6, 44, 74, 0.5); filter: drop-shadow(0 1px 0 rgba(0, 40, 70, 0.4)); }
+html.aero :is(.os-icons, .os-apps) button:nth-child(4n+2) { --a: #3a9413; }
+html.aero :is(.os-icons, .os-apps) button:nth-child(4n+3) { --a: #0f8f94; }
+html.aero :is(.os-icons, .os-apps) button:nth-child(4n) { --a: #d9730d; }
+html.aero :is(.os-icons, .os-apps) button:hover .di { filter: brightness(1.15); }
+html.aero .os-icons span { background: rgba(6, 50, 80, 0.62); }
+html.aero .taskbar { border-color: rgba(255, 255, 255, 0.55); background: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12) 48%, transparent 50%), rgba(17, 78, 116, 0.86); color: #fff; box-shadow: 0 0 14px rgba(6, 44, 74, 0.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); text-shadow: 0 1px 2px #06283c; }
+html.aero .taskbar > a { color: #fff; }
+html.aero .taskbar .lang > div { text-shadow: none; }
+html.aero #os-menu { border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 22px; background: radial-gradient(110% 70% at 50% -6%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.1) 70%, transparent 72%), linear-gradient(#2f8a10, #3f9f16 55%, #a4e04a); color: #fff; box-shadow: 0 0 9px rgba(190, 255, 120, 0.7); text-shadow: 0 1px 3px #143f00, 0 0 2px #143f00; }
+html.aero .taskbar-btn { border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 5px; background: rgba(6, 50, 80, 0.4); color: #fff; text-shadow: inherit; }
+html.aero .taskbar-btn:hover { background: rgba(80, 170, 220, 0.55); }
+html.aero .taskbar-btn.active { border-color: rgba(255, 255, 255, 0.8); background: radial-gradient(90% 80% at 50% 110%, rgba(140, 225, 255, 0.75), transparent 75%), rgba(6, 60, 96, 0.55); box-shadow: none; }
+html.aero :is(.os-start, .os-context) { border-color: rgba(20, 70, 105, 0.75); background: linear-gradient(rgba(255, 255, 255, 0.95), rgba(226, 243, 253, 0.95)); box-shadow: 0 10px 34px rgba(8, 48, 78, 0.5); }
+html.aero body.home .btn { border: 1px solid #2a6d92; border-radius: 6px; background: linear-gradient(#fff, #e3f2fb 48%, #c3e2f4 50%, #dcf1fc); color: #0d2b3e; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8); }
+@media (max-width: 768px) {
+    html.aero body.m-open .draggable-window.m-active { background: #a9d7f0; }
+    html.aero .draggable-window > :is(.window-content-inner, .terminal-box) { margin: 0; }
+    html.cyber body.home .os-icons button { font-size: 12px; }
+    html.cyber .os-icons span { padding-inline: 2px; }
+    html.cyber body.m-open .draggable-window.m-active { background: color-mix(in srgb, var(--bg-color) 80%, transparent) !important; }
+    html.cyber body.home:not(.no-glass) .window-content-inner { background: transparent; }
+}
+@media (prefers-reduced-transparency: reduce) {
+    :is(html.cyber, html.aero) body.home :is(.cyber-panel, .taskbar, .os-start) { background: var(--win); color: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; text-shadow: none; }
+}

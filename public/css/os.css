@@ -73,7 +73,7 @@ body.home .window-content-inner ::placeholder { color: var(--ink-2) !important; 
 .os-opt { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; border-bottom: 1px solid var(--line); }
 .os-opt:last-child { border: 0; }
 .os-opt input[type="checkbox"] { flex: none; width: 24px; height: 24px; }
-.os-opt :is(select, input[type="range"]) { width: 52%; }
+.os-opt :is(select, input[type="range"]) { width: 58%; }
 
 /* style and files */
 .os-look { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border: 0; }
@@ -199,6 +199,7 @@ html.night body.home.scanlines-active::after { opacity: 0.7; }
 @media (max-width: 768px) {
     body.home { display: flex; flex-direction: column; min-height: 100vh; }
     .taskbar { order: -2; position: sticky; top: 0; min-height: 52px; padding: env(safe-area-inset-top, 0px) 8px 0; border: 0; border-bottom: 1px solid var(--night); }
+    .os-open { visibility: hidden; }   /* one app at a time: nothing to switch between */
     .r99-strip { order: -1; }
     .os-start { inset: calc(58px + env(safe-area-inset-top, 0px)) 8px auto; width: auto; }
     .os-icons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 6px; padding: 22px 12px 32px; }

@@ -69,6 +69,7 @@ html.retro1999 :is(#os-menu, .taskbar-btn) { min-height: 36px; }
 html.retro1999 #os-menu { font-weight: bold; }
 html.retro1999 #os-clock { padding: 6px 10px; border: 2px solid; border-color: var(--r99-lo) var(--r99-hi) var(--r99-hi) var(--r99-lo); }
 html.retro1999 :is(.os-icons, .os-apps) .di { background: #c0c0c0; color: #000080; border: 2px solid; border-color: #fff #000 #000 #fff; border-radius: 0; box-shadow: none; }
+html.retro1999 body.home :is(.os-icons, .os-apps) button { font-family: 'Times New Roman', Times, serif; font-size: 15px; }
 html.retro1999 .os-icons span { background: none; text-shadow: none; }
 html.retro1999 .os-icons button:focus-visible span, html.retro1999 .os-icons button:hover span { background: #000080; }
 html.retro1999 :is(.os-apps, .os-context) button:hover { background: #000080; color: #fff; }

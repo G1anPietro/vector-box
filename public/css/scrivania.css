@@ -88,7 +88,9 @@ button { cursor: pointer; }
 .nightbtn[aria-pressed="true"] svg { fill: currentColor; }
 
 /* a page inside a window of the operating system: the bar and the landscape are already around it */
-html.inwin .deskbar { display: none; }
+html.inwin :is(.deskbar, .foot), html.inwin :is(main.win, main > .win:only-of-type) > .winbar { display: none; }
+html.inwin :is(main.win, main > .win:only-of-type) { width: 100%; max-width: none; min-height: 100vh; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+html.inwin main:has(> .win:only-of-type) { width: 100%; max-width: none; margin: 0; padding: 0; }
 html.inwin:is(.cyber, .aero, .retro1999) body::before { background: var(--win); }
 html.inwin.aero body::before { background: linear-gradient(#bfe4f7, #e9f8ff 45%, #d3efb0); }
 
