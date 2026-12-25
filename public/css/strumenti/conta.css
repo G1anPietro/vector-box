@@ -1,0 +1,11 @@
+/* css/strumenti/conta.css — text counter. */
+#tool-conta .ct-limit { max-width: 200px; margin-top: 12px; }
+#tool-conta progress { width: 100%; height: 12px; margin-top: 10px; accent-color: var(--link); }
+#tool-conta .ct-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 16px 0 0; }
+#tool-conta .ct-grid div { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 10px; background: var(--bar); }
+#tool-conta dd { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.15; }
+#tool-conta dd.over { color: var(--bad); }
+#tool-conta dt { color: var(--ink-2); font-size: 15px; }
+#tool-conta .ct-top h3 { margin: 18px 0 8px; }
+#tool-conta .ct-top p { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+#tool-conta .ct-word { padding: 4px 10px; border-radius: 999px; background: var(--pick); }

@@ -1,0 +1,6 @@
+/* css/strumenti/media.css — grade average. */
+.md-out { padding: 14px 16px; border-radius: 10px; background: var(--bar); }
+.md-out p { margin: 0; overflow-wrap: anywhere; }
+.md-out p + p { margin-top: 8px; }
+.md-big b { font-size: 34px; line-height: 1.1; }
+.md-bad { color: var(--bad); }

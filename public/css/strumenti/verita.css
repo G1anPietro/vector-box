@@ -1,0 +1,14 @@
+/* css/strumenti/verita.css — truth tables. */
+#tool-verita .vt-in { font-family: ui-monospace, Consolas, monospace; font-size: 18px; }
+#tool-verita .vt-keys { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+#tool-verita .vt-keys .btn { min-width: 44px; min-height: 44px; font-family: ui-monospace, Consolas, monospace; }
+#tool-verita .vt-msg { font-weight: 700; }
+#tool-verita .vt-msg.bad { color: var(--bad); }
+#tool-verita .vt-scroll { overflow-x: auto; }
+#tool-verita .vt-table { border-collapse: collapse; min-width: 220px; }
+#tool-verita th, #tool-verita td { padding: 6px 16px; border: 1px solid var(--line); text-align: center; }
+#tool-verita thead th { background: var(--bar); }
+#tool-verita .yes { background: var(--good-bg); }
+#tool-verita td:last-child { font-weight: 800; }
+#tool-verita h3 { margin: 16px 0 4px; }
+#tool-verita code { overflow-wrap: anywhere; user-select: text; }

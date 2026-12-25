@@ -1,0 +1,16 @@
+/* css/strumenti/permessi.css — chmod calculator. */
+#tool-permessi .pm-table { width: 100%; border-collapse: collapse; }
+#tool-permessi .pm-table th { padding: 8px 6px; font-size: 15px; }
+#tool-permessi .pm-table tbody th { text-align: left; }
+#tool-permessi .pm-table td { text-align: center; }
+#tool-permessi .pm-table tbody tr { border-top: 1px solid var(--line); }
+#tool-permessi .pm-table label { display: grid; place-items: center; min-height: 48px; cursor: pointer; }
+#tool-permessi input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--link); }
+#tool-permessi .pm-extra { display: flex; flex-wrap: wrap; gap: 4px 20px; padding-top: 8px; border-top: 1px solid var(--line); }
+#tool-permessi .pm-extra label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+#tool-permessi .pm-num, #tool-permessi .pm-letters { font-family: ui-monospace, Consolas, monospace; font-size: 22px; }
+#tool-permessi .pm-warn { margin: 6px 0; color: var(--bad); font-weight: 700; }
+#tool-permessi .pm-warn:empty { display: none; }
+#tool-permessi .pm-cmd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 10px; background: var(--bar); user-select: text; }
+#tool-permessi .pm-ready { display: flex; flex-wrap: wrap; gap: 8px; }
+#tool-permessi .pm-ready .btn { min-height: 44px; }

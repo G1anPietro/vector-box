@@ -7,3 +7,7 @@
 .more { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .tool textarea, .tool select, .tool input[type=text], .tool input[type=number] { width: 100%; box-sizing: border-box; }
 .tool pre.out { white-space: pre-wrap; word-break: break-word; user-select: text; overflow-x: auto; }
+/* a label over its field, and fields side by side (the tools of 25/12) */
+.md-field { display: grid; gap: 4px; font-weight: 700; color: var(--ink-2); }
+.md-field .input { font-weight: 400; }
+.md-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; align-items: end; }
