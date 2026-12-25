@@ -35,6 +35,7 @@ test('the modem sound is synthesised from a short plan that fits in the dial-up 
     // no recorded audio anywhere: only oscillators and generated noise
     const src = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'retro1999.js'), 'utf8');
     assert.ok(!/\.(mp3|wav|ogg)\b|new Audio\(/.test(src));
+    assert.ok(!/\b202\d\b/.test(src), 'the year it goes back to is the real one');
 });
 
 test('the terminal knows the 1999 command (completion, help, handler)', () => {

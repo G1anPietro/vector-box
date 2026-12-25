@@ -44,26 +44,27 @@
     const write = (k, v) => { try { root.localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
     const reduced = () => !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
+    const YEAR = new Date().getFullYear();
     if (root.VBI18N) {
         root.VBI18N.add('en', {
-            r99_back: '◄ Back to 2026', r99_build: 'Under construction',
+            r99_back: '◄ Back to ' + YEAR, r99_build: 'Under construction',
             r99_marquee: '*** Welcome to my homepage! *** You are online at 56k *** Sign the guestbook before you go *** New: the terminal! *** Updated every week (maybe) ***',
             r99_pause: 'Pause or resume the scrolling text', r99_guest: 'Sign my guestbook!',
             r99_hits: 'Visits from this browser:', r99_hits_note: 'Counted only in your browser, nothing is sent anywhere',
             r99_best: 'Best viewed at 800×600', r99_dial: 'Connecting… 56k', r99_skip: 'Skip', r99_mute: 'Sound', r99_region: '1999 mode',
             r99_s1: 'Dialling…', r99_s2: 'Verifying user name and password…', r99_s3: 'Connected at 56,000 bps',
-            r99_on: '1999 MODE: ON. Type "1999" again (or use the button at the top) to go back to 2026.',
-            r99_off: '1999 MODE: OFF. Welcome back to 2026.', r99_usage: 'Usage: 1999 [on|off]',
+            r99_on: '1999 MODE: ON. Type "1999" again (or use the button at the top) to go back to ' + YEAR + '.',
+            r99_off: '1999 MODE: OFF. Welcome back to ' + YEAR + '.', r99_usage: 'Usage: 1999 [on|off]',
         });
         root.VBI18N.add('it', {
-            r99_back: '◄ Torna al 2026', r99_build: 'Pagina in costruzione',
+            r99_back: '◄ Torna al ' + YEAR, r99_build: 'Pagina in costruzione',
             r99_marquee: '*** Benvenuti nella mia homepage! *** Sei collegato a 56k *** Firma il guestbook prima di andare *** Novità: il terminale! *** Aggiornato ogni settimana (forse) ***',
             r99_pause: 'Ferma o riprendi il testo che scorre', r99_guest: 'Firma il mio guestbook!',
             r99_hits: 'Visite da questo browser:', r99_hits_note: 'Contate solo nel tuo browser, non viene mandato niente',
             r99_best: 'Si vede meglio a 800×600', r99_dial: 'Connessione in corso… 56k', r99_skip: 'Salta', r99_mute: 'Audio', r99_region: 'Modalità 1999',
             r99_s1: 'Composizione del numero…', r99_s2: 'Verifica di nome utente e password…', r99_s3: 'Connesso a 56.000 bps',
-            r99_on: 'MODALITÀ 1999: ATTIVA. Scrivi di nuovo "1999" (o usa il pulsante in alto) per tornare al 2026.',
-            r99_off: 'MODALITÀ 1999: SPENTA. Bentornato nel 2026.', r99_usage: 'Uso: 1999 [on|off]',
+            r99_on: 'MODALITÀ 1999: ATTIVA. Scrivi di nuovo "1999" (o usa il pulsante in alto) per tornare al ' + YEAR + '.',
+            r99_off: 'MODALITÀ 1999: SPENTA. Bentornato nel ' + YEAR + '.', r99_usage: 'Uso: 1999 [on|off]',
         });
     }
     const t = (k) => (root.VBLang ? root.VBLang.t(k) : k);
@@ -225,7 +226,7 @@
 
     root.VBRetro = { get on() { return html.classList.contains('retro1999'); }, set: setMode, nextState };
 
-    // Before the first paint: the class, so nothing flashes in 2026 colours
+    // Before the first paint: the class, so nothing flashes in today's colours
     function bumpHits() {
         const n = (parseInt(read(HITS_KEY), 10) || 0) + 1;
         write(HITS_KEY, String(n));
