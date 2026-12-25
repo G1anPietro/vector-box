@@ -421,7 +421,7 @@
         if (m.loot) s.items.push({ x: m.x, y: m.y, it: { k: '$', n: m.loot } });
         if (m.stolen) s.items.push({ x: m.x, y: m.y, it: m.stolen });
         if (!m.loot && !m.stolen && s.map.tiles[idx(m.x, m.y)] === T.FLOOR) {
-            if (m.elite && d.drop && ITEM[d.drop]) s.items.push({ x: m.x, y: m.y, it: { k: d.drop, n: 1 } });
+            if (m.elite && d.drop && ITEM[d.drop]) s.items.push({ x: m.x, y: m.y, it: ITEM[d.drop].cat === 'usb' ? { k: d.drop, ch: ITEM[d.drop].ch } : { k: d.drop, n: 1 } });
             else if (d.boss || m.elite || RNG.chance(s.rng, 0.1)) s.items.push({ x: m.x, y: m.y, it: makeItem(s.rng, s.depth + (d.boss || m.elite ? 4 : 1)) });
             else if (RNG.chance(s.rng, 0.25)) s.items.push({ x: m.x, y: m.y, it: { k: '$', n: RNG.range(s.rng, 2, 6) + s.depth } });
         }

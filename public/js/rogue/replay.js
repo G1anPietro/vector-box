@@ -13,7 +13,7 @@
     else (root.Rogue = root.Rogue || {}).replay = factory(root.Rogue.rng);
 })(typeof self !== 'undefined' ? self : this, function (RNG) {
     'use strict';
-    const RULES = 1, MAX_MOVES = 60000;
+    const RULES = 2, MAX_MOVES = 60000;
     const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyzABCD', SLOTS = ['weapon', 'armor', 'plugin'];
     const PLAIN = { sleep: 'z', search: 's', descend: 'd', active: 'f', leave: 'l', rest: 'r', wait: '5' }, WITH_ITEM = { use: 'u', drop: 'o', buy: 'b', recycle: 'y' };
     const flip = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [v, k]));

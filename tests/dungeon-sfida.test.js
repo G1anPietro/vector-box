@@ -63,7 +63,7 @@ test('determinism: the rules use no clock and no Math.random, and no number depe
         for (const k of [1 - 1e-12, 1 + 1e-12]) { Math.pow = (a, b) => real(a, b) * k; delete require.cache[file]; assert.equal(JSON.stringify(require(file).LIST), table); }
     } finally { Math.pow = real; require.cache[file] = kept; }
     // a file of the rules changed. If the same moves can now end differently, raise RULES in replay.js; then write the new number here
-    assert.equal(RP.RULES + ':' + crypto.createHash('sha256').update(files.join('')).digest('hex').slice(0, 16), '1:0c6d63ed191c6c31');
+    assert.equal(RP.RULES + ':' + crypto.createHash('sha256').update(files.join('')).digest('hex').slice(0, 16), '2:b5f5bfb80f531920');
 });
 
 test('moves: every action goes to text and back; anything else is not a move', () => {

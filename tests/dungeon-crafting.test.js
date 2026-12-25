@@ -153,3 +153,13 @@ test('behaviour hooks: a new flag on a monster becomes behaviour by registering 
         });
     } finally { delete G.MOB_HOOKS.turn.freezer; delete G.MOB_HOOKS.hit.vamp2; delete G.MOB_HOOKS.death.pop; }
 });
+
+test('what a mini-boss always drops is complete: a USB stick has its charges and runs out', () => {
+    for (const d of MOBS.LIST.filter((e) => e.drop && G.ITEM[e.drop].cat === 'usb')) {
+        const s = arena(room(5, 5, 12, 12), [6, 6]), m = addMob(s, 7, 6, true, d.id);
+        m.elite = 1; m.hp = 1; m.asleep = 1; s.p.st.invis = 9;
+        for (let i = 0; i < 60 && s.mobs.includes(m); i++) { m.x = 7; m.y = 6; m.hp = 1; s.p.hp = s.p.maxHp; G.act(s, { t: 'move', dx: 1, dy: 0 }); }
+        const it = s.items.map((e) => e.it).concat(s.p.inv).find((o) => o.k === d.drop);
+        assert.equal(it.ch, G.ITEM[d.drop].ch, d.id);
+    }
+});
