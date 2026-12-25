@@ -950,8 +950,9 @@ commandHandlers.whois = commandHandlers["/whois"];
 commandHandlers.dir = commandHandlers.ls;
 commandHandlers.quote = commandHandlers.fortune;
 
+loadSession();
+
 async function handleCommand(rawVal, printGuestLog, renderNativeAscii) {
-    loadSession();
     const trimmedInput = rawVal.trim();
     if (!trimmedInput) return;
 
