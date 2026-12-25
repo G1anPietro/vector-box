@@ -62,7 +62,7 @@ body::before {
 .mm-board { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .mm-teamcard { padding: 10px 12px; border-radius: 6px; border: 2px solid var(--desk-line); background: var(--desk-2); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .mm-teamcard.on { border-color: var(--gold); background: #3a1216; box-shadow: 0 0 0 2px var(--gold), 0 0 22px rgba(242, 193, 78, 0.35); }
-.mm-teamcard.mine .mm-teamname::after { content: " •"; color: var(--gold); }
+.mm-teamcard.mine .mm-teamname { text-decoration: underline; text-underline-offset: 3px; }
 .mm-teamhead { display: flex; align-items: center; gap: 6px; }
 .mm-teamname { font-weight: 700; font-style: italic; font-size: 18px; flex: 1; min-width: 0; }
 .mm-pts { font: 700 30px/1 var(--type); color: var(--chalk); }
@@ -135,6 +135,15 @@ body::before {
 .mm-stand-main b { font: italic 700 19px var(--type); }
 .mm-stand-names { flex: 1 1 100%; font-size: 14px; color: var(--faded); overflow-wrap: anywhere; }
 .mm-stand-n { flex: none; font-weight: 800; color: var(--chalk); }
+
+/* a phone on its side: the word and the two buttons first */
+@media (max-height: 480px) {
+    .on-air .mm-curtain, .on-air .mm-board { display: none; }
+    .on-air .mm-stage { gap: 8px; padding-top: 0; }
+    .on-air .mm-time { font-size: 34px; }
+    .on-air .mm-card { padding: 8px 14px; }
+    .on-air .mm-ok { min-height: 54px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
     .mm-fig, .mm-arm-l, .mm-arm-r, .mm-flash { animation: none; }

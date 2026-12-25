@@ -37,7 +37,7 @@ window.MimoGame = (() => {
         if (u.timer) return;
         u.timer = setInterval(() => {
             const g = window.SpiaApp && window.SpiaApp.state && window.SpiaApp.state.mimo;
-            if (!g || g.phase !== 'play') { keepClock(false); return; }
+            if (!g || g.phase !== 'play') { clearInterval(u.timer); u.timer = null; return; }   // not keepClock(false): with the room left there is no match to ask for
             const rem = (u.end - Date.now()) / 1000;
             document.querySelectorAll('.mm-time').forEach((n) => { n.textContent = String(Math.max(0, Math.ceil(rem))); });
             document.querySelectorAll('.mm-bar > i').forEach((n) => { n.style.width = Math.max(0, Math.min(100, rem / g.secs * 100)) + '%'; });
@@ -139,7 +139,7 @@ window.MimoGame = (() => {
         parts.push(h('p', { class: 'mm-who mm-t' + g.team, role: 'status' }, mark(g.team), ' ', t('mm_ready_for', { p: name(mime), n: g.team + 1 })));
         if (mineNow) {
             parts.push(h('p', { class: 'mm-hint' }, t('mm_ready_hint')),
-                h('button', { class: 'mm-go', disabled: u.busy, onclick: async () => { if (u.busy) return; u.busy = true; C.vibrate(30); try { await C.run('go'); } finally { u.busy = false; } } },
+                h('button', { class: 'mm-go', onclick: async () => { if (u.busy) return; u.busy = true; C.vibrate(30); try { await C.run('go'); } finally { u.busy = false; } } },
                     t('mm_go')));
         } else {
             parts.push(h('p', { class: 'mm-hint' }, t('mm_ready_wait', { p: name(mime), n: g.team + 1 })));
@@ -153,12 +153,13 @@ window.MimoGame = (() => {
         if (g.word) {
             const pid = g.me.find((m) => m.mime);
             const w = g.word[L()] || g.word.en;
-            const act = async (action) => { if (u.busy) return; u.busy = true; C.vibrate(action === 'guess' ? 30 : 12); try { await C.run(action, { player_id: pid.player_id }); } finally { u.busy = false; } };
+            // two taps in a row are one word: nobody mimes a word in half a second
+            const act = async (action) => { if (u.busy || Date.now() - (u.tapped || 0) < 500) return; u.busy = true; u.tapped = Date.now(); C.vibrate(action === 'guess' ? 30 : 12); try { await C.run(action, { player_id: pid.player_id }); } finally { u.busy = false; } };
             parts.push(
                 h('div', { class: 'mm-card' }, h('span', { class: 'mm-lead' }, t('mm_word_lead')), h('span', { class: 'mm-word', lang: L() }, w)),
                 h('p', { class: 'mm-hint' }, t('mm_no_talk')),
-                h('button', { class: 'mm-ok', disabled: u.busy, onclick: () => act('guess') }, t('mm_guessed')),
-                h('button', { class: 'mm-skip', disabled: u.busy || g.passes_left <= 0, onclick: () => act('skip') }, t('mm_pass'), h('span', { class: 'mm-skip-n' }, t('mm_passes_left', { n: g.passes_left }))),
+                h('button', { class: 'mm-ok', onclick: () => act('guess') }, t('mm_guessed')),
+                h('button', { class: 'mm-skip', disabled: g.passes_left <= 0, onclick: () => act('skip') }, t('mm_pass'), h('span', { class: 'mm-skip-n' }, t('mm_passes_left', { n: g.passes_left }))),
                 h('p', { class: 'mm-got' }, t('mm_got_n', { n: g.got })));
         } else {
             parts.push(stageArt(),
@@ -213,7 +214,7 @@ window.MimoGame = (() => {
 
     function summary() {
         const s = C.state.settings;
-        const chips = [t('mm_sum_teams', { n: s.teams }), t('mm_sum_rounds', { n: s.rounds }), t('mm_sum_secs', { n: s.secs }), t('mm_cat_' + s.cat), t('mm_level_' + s.level)];
+        const chips = [t('mm_sum_teams', { n: s.teams }), t('mm_sum_rounds', { n: s.rounds }), t('mm_sum_secs', { n: s.secs }), t('mm_set_cat') + ': ' + t('mm_cat_' + s.cat), t('mm_set_level') + ': ' + t('mm_level_' + s.level)];
         return h('div', { class: 'chips' }, chips.map((c) => h('span', { class: 'chip soft' }, c)));
     }
 
