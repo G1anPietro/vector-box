@@ -55,7 +55,7 @@ terminale (`theme`, `rice`) usano lo stesso `setSystemTheme`, che salva la scelt
 `<meta name="vb-theme">` e `theme.js` lo applica. I temi del lettore di libri restano nel browser e non toccano questo.
 
 **Sul telefono** le icone sono la schermata iniziale e la barra sta in alto; un'app occupa tutto lo schermo e si torna indietro con la freccia o con "indietro" del telefono.
-Le app che sono pagine del sito si aprono come pagine normali.
+Le app che sono pagine del sito si aprono come pagine normali. Il pulsante "Talvera" lì ha solo l'account e "Torna al sito".
 
 <img src="img/desktop-telefono.png" alt="Il desktop sul telefono" width="300">
 

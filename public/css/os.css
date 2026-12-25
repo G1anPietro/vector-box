@@ -131,6 +131,7 @@ html.night body.home.scanlines-active::after { opacity: 0.7; }
     .os-open { visibility: hidden; }   /* one app at a time: nothing to switch between */
     .r99-strip { order: -1; }
     .os-start { inset: calc(58px + env(safe-area-inset-top, 0px)) 8px auto; width: auto; }
+    .os-start :is(.field, .os-apps) { display: none; }   /* the icons are the home screen, right below */
     .os-icons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 2px; padding: 22px 8px 32px; }
     .os-icons span { padding: 1px 4px 2px; }
     .os-icons .di { width: 60px; height: 60px; padding: 14px; border-radius: 16px; }

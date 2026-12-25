@@ -126,8 +126,8 @@ test('on a phone: icons first, an app of the desktop covers them and "back" retu
         await p.waitForSelector('.os-icons', { state: 'visible', timeout: 3000 });
         assert.ok(!await p.isVisible('#win-status'));
     }
-    await p.tap('#os-menu'); assert.ok(await p.isVisible('#os-start'));
-    await Promise.all([p.waitForURL('**/pages/strumenti.php'), p.tap('.os-apps [data-open="win-tools"]')]);
+    await p.tap('#os-menu'); assert.ok(await p.isVisible('#os-start .os-out') && !await p.isVisible('.os-apps') && !await p.isVisible('#os-find'), 'no second copy of the icons');
+    await Promise.all([p.waitForURL('**/pages/strumenti.php'), p.tap('.os-icons [data-open="win-tools"]')]);
     assert.ok(!await p.evaluate(() => document.documentElement.classList.contains('inwin')));
     await p.goBack();
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
