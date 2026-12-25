@@ -21,7 +21,7 @@ window.BingoGame = (() => {
     /** Per match UI state: last event seen, the flash, which card a shared phone shows, the host panel open or not. */
     function ui() {
         const g = G();
-        if (!C.ui.bg || C.ui.bg.match !== g.match) C.ui.bg = { match: g.match, lastEvent: 0, flash: [], flashUntil: 0, cur: null, hostOpen: false };
+        if (!C.ui.bg || C.ui.bg.match !== g.match) C.ui.bg = { match: g.match, lastEvent: 0, flash: [], flashUntil: 0, cur: null, tap: null, hostOpen: !!g.rules.judge };
         return C.ui.bg;
     }
 
@@ -111,6 +111,9 @@ window.BingoGame = (() => {
         const won = m.place !== null;
         const judge = g.rules.judge;
         const mark = async (i) => {
+            const u = ui(), at = Date.now();
+            if (u.tap && u.tap.i === i && at - u.tap.at < 400) return;   // a double tap marks, it does not mark and unmark
+            u.tap = { i, at };
             C.vibrate(15);
             await C.run('mark', { player_id: m.player_id, cell: i });
         };
@@ -187,9 +190,10 @@ window.BingoGame = (() => {
             !C.netOk ? h('div', { class: 'banner warn' }, t('connection_lost')) : null,
             flash.length ? h('div', { class: 'bg-flash', role: 'status' }, flash.map((e) => h('div', null, evText(e)))) : null,
             mc ? mc.card : h('div', { class: 'bg-hero' }, art()),
+            g.rules.judge ? hostPanel() : null,   // as a referee the host has to confirm the phrases: next to the card, open
             crowd(), board(), heard(),
             C.section(t('bg_feed_title'), feed()),
-            hostPanel());
+            g.rules.judge ? null : hostPanel());
     }
 
     function resultCard() {
@@ -227,7 +231,7 @@ window.BingoGame = (() => {
                     h('button', { class: 'btn primary', type: 'submit' }, t('bg_phr_add'))))
             : h('p', { class: 'muted small' }, t('bg_phr_closed'));
         const list = s.phrases.length
-            ? h('ul', { class: 'bg-phr-list' }, s.phrases.map((p) => h('li', { class: 'bg-phr' },
+            ? h('ul', { class: 'bg-phr-list', tabindex: '0', 'aria-label': t('bg_phr_title') }, s.phrases.map((p) => h('li', { class: 'bg-phr' },
                 h('span', { class: 'bg-phr-t' }, p.t),
                 host || p.mine ? h('button', { type: 'button', class: 'bg-phr-x', 'aria-label': t('bg_phr_del', { t: p.t }), onclick: () => C.run('phrase_del', { id: p.id }) }, '×') : null)))
             : h('p', { class: 'muted small' }, t('bg_phr_empty'));
