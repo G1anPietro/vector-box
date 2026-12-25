@@ -21,7 +21,7 @@ try {
         $tags = [];
         $all = [];
         foreach ($st->fetchAll() as $r) { $tags[(int)$r['book_id']][] = $r['tag']; $all[$r['tag']] = true; }
-        jsonResponse(['success' => true, 'tags' => (object)$tags, 'all' => array_keys($all)]);
+        jsonResponse(['success' => true, 'tags' => (object)$tags, 'all' => array_map('strval', array_keys($all))]);
     }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') jsonResponse(['success' => false, 'error' => 'Method not allowed'], 405);
     requireCsrf();

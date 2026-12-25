@@ -1,6 +1,11 @@
 <?php
 // public/api/books_lib.php — small helpers of the library: tidy titles/authors, normalise labels.
 
+/** trim() works on bytes and would also cut half a letter that shares a byte with a dash ("À", "“", "р"): whole characters here. */
+function bookTrim(string $t): string {
+    return preg_replace('/^[\s\-–—_.,;]+|[\s\-–—_.,;]+$/u', '', $t) ?? trim($t);
+}
+
 /** Strips what download sites leave in a title: "(z-library.sk, 1lib.sk, z-lib.sk)", "123456_" prefixes, ".epub", "[PDF]", "(Author)" tails. */
 function bookCleanTitle(string $title, ?string $author = null): string {
     $t = preg_replace('/\.(epub|pdf)$/i', '', trim($title)) ?? $title;
@@ -10,7 +15,7 @@ function bookCleanTitle(string $title, ?string $author = null): string {
     if (!str_contains($t, ' ') && substr_count($t, '_') >= 2) $t = str_replace('_', ' ', $t);   // File_Name_Style
     $t = preg_replace('/\b(?:z-?lib(?:rary)?|1lib|b-ok|libgen)\b(?:[ .](?:sk|org|is|se|com|rs)\b)?/i', '', $t) ?? $t;   // site names left in a file-name style title
     $t = preg_replace('/\s+/', ' ', $t) ?? $t;
-    $t = trim($t, " \t-–—_.,;");
+    $t = bookTrim($t);
     // "Title (Author Name)" or "Title - Author Name": the author is already in its own field
     if ($author !== null && $author !== '' && strcasecmp($author, 'Unknown') !== 0) {
         $a = preg_quote($author, '/');
@@ -20,7 +25,7 @@ function bookCleanTitle(string $title, ?string $author = null): string {
     }
     // a trailing unbalanced "(" from a cut-off author list: "La Lupa (Giovanni Verga David Lan [Verga etc."
     $t = preg_replace('/\s*\([^)]*$/u', '', $t) ?? $t;
-    $t = trim($t, " \t-–—_.,;");
+    $t = bookTrim($t);
     return $t === '' ? trim($title) : $t;
 }
 

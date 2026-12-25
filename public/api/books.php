@@ -132,16 +132,15 @@ try {
                 FROM books b 
                 LEFT JOIN reading_progress p ON (b.id = p.book_id AND p.user_id = :uid)";
         
-        if (!empty($query)) {
-            $sql .= " WHERE b.title LIKE :q ESCAPE '\\' OR b.author LIKE :q ESCAPE '\\'";
-        }
         $sql .= " ORDER BY b.id DESC";
 
         $stmt = $db->prepare($sql);
-        $params = [':uid' => $userId ?? 0];
-        if (!empty($query)) $params[':q'] = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], (string)$query) . '%';
-        $stmt->execute($params);
+        $stmt->execute([':uid' => $userId ?? 0]);
         $books = $stmt->fetchAll();
+        if ($query !== '') {   // here and not with LIKE, which ignores the case of ASCII letters only ("élite", "Élite")
+            $low = fn(string $s) => function_exists('mb_strtolower') ? mb_strtolower($s, 'UTF-8') : strtolower($s);
+            $books = array_values(array_filter($books, fn($b) => str_contains($low((string)$b['title']), $low($query)) || str_contains($low((string)$b['author']), $low($query))));
+        }
 
         // One-time metadata repair for old EPUBs (author/cover missing). Bounded work per request:
         // each book is attempted once (meta_checked) and at most 3 per catalog load.

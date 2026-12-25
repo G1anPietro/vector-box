@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const { startSite, Client, makeAdmin } = require('./helpers');
 
 let site;
@@ -212,4 +213,23 @@ test('upload: the same file twice and the same book in another file are refused;
     const dup = await send('nuovo-nome.epub', oldBytes);
     assert.equal(dup.status, 409); assert.equal(dup.json.title, 'Titolo diverso');
     assert.equal(site.db("SELECT file_sha1 FROM books WHERE title = 'Titolo diverso'")[0].file_sha1.length, 40, 'the old book got its hash');
+});
+
+test('titles keep their accented, quoted and Cyrillic first and last letters', () => {
+    const lib = path.join(__dirname, '..', 'public', 'api', 'books_lib.php');
+    const clean = (t) => execFileSync('php', ['-r', 'require $argv[1]; echo bookCleanTitle($argv[2], "Eco");', lib, t]).toString();
+    for (const t of ['LA LIBERTÀ', '“Il nome della rosa”', 'Мастер', 'Д']) assert.equal(clean(t), t);
+    assert.equal(clean(' – _Il pendolo — '), 'Il pendolo');
+    assert.equal(clean('LA LIBERTÀ - Eco'), 'LA LIBERTÀ');
+});
+
+test('a label of digits stays a text; the search ignores the case of accented letters too', async () => {
+    const { reader, id } = await setup('bib_num');
+    await reader.post('/api/book_tags.php', { book_id: id, tags: ['2024', 'estate'] });
+    assert.deepEqual((await reader.get('/api/book_tags.php')).json.all, ['2024', 'estate']);
+    site.db("INSERT INTO books (title, author, format, file_path, file_size, meta_checked) VALUES ('Élite 100%', 'Ðuro', 'pdf', '/n.pdf', 10, 1)");
+    const find = async (q) => (await reader.get('/api/books.php?q=' + encodeURIComponent(q))).json.books.map((b) => b.title);
+    for (const q of ['Élite', 'élite', 'ÉLITE', 'ðURO', '100%']) assert.deepEqual(await find(q), ['Élite 100%'], q);
+    assert.deepEqual(await find('1_0'), [], 'an underscore is an underscore');
+    assert.ok((await find('')).length > 1);
 });
