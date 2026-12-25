@@ -9,7 +9,7 @@
     const LOWER = { minato: true };   // best = smallest (a time in ms)
 
     /** How a score is written: points as they are, a time (ms) as seconds. */
-    const fmt = (game, n) => (LOWER[game] ? (n / 1000).toFixed(1) + ' s' : String(n));
+    const fmt = (game, n) => (LOWER[game] ? (n / 1000).toFixed(1).replace('.', root.document && document.documentElement.lang === 'it' ? ',' : '.') + ' s' : String(n));
     const api = { fmt };
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     root.VBScores = api;
