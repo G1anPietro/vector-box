@@ -57,7 +57,7 @@ async function room(kind, n = 2, start = true) {
 }
 
 test('the room: the setting is cleaned, only the host changes the game and starts, two players are needed, no CSRF token = refused', async () => {
-    const r = await room('scacchi', 1, false);
+    const r = await room('poker', 1, false);
     assert.deepEqual((await r.a.state()).settings, { kind: 'tris' });
     assert.equal((await r.a.post({ action: 'start' })).json.error, 'need_players_tavolo');
     assert.equal((await r.a.post({ action: 'move', player_id: r.ids[0], move: 0 })).json.error, 'not_now');
@@ -280,4 +280,13 @@ test('a match that ends before both have moved is not counted on the profile; a 
         await guestResigns();
         assert.deepEqual(count(), [{ played: 1, won: 1 }], kind);
     }
+});
+
+test('chess in a room, without an account: legal moves only, mate, the colours change in the rematch', async () => {
+    const r = await room('scacchi');
+    for (const m of ['e2e5', 12, null, ['e2e4']]) assert.equal((await r.move(0, m)).json.error, 'bad_move', JSON.stringify(m));
+    const g = await r.line('f2f3', 'e7e5', 'g2g4', 'd8h4');
+    assert.deepEqual([g.status, g.result, g.moves.length, g.board[39]], ['ended', { reason: 'mate', winner: 1 }, 4, 'q']);
+    assert.deepEqual([g.clock, g.elo], [null, null]);
+    const first = r.seat[0].id; await r.start(); assert.equal(r.seat[1].id, first);
 });

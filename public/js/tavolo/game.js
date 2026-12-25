@@ -1,11 +1,11 @@
 // public/js/tavolo/game.js
-// "Table for two" screens: tic-tac-toe, Connect Four, Memory and draughts, a phone each. Runs inside public/js/spia/app.js (rooms, phones,
+// "Table for two" screens: tic-tac-toe, Connect Four, Memory, draughts and chess, a phone each. Runs inside public/js/spia/app.js (rooms, phones,
 // settings, help, render loop); this file draws the match. The server (api/tavolo_lib.php) checks every move and sends the board;
-// the squares are drawn by js/dama-campo.js, and js/dama-regole.js only lights up the moves that the server will accept.
+// the squares are drawn by js/dama-campo.js, (chess: js/scacchi-campo.js), and js/dama-regole.js and js/scacchi-regole.js only light up the moves that the server will accept.
 window.TavoloGame = (() => {
     'use strict';
     let C = null;
-    const KINDS = ['tris', 'forza4', 'memory', 'dama'];
+    const KINDS = ['tris', 'forza4', 'memory', 'dama', 'scacchi'];
     const asked = new URLSearchParams(location.search).get('gioco');   // the link in tris.html, forza4.html... says which game
     let first = KINDS.includes(asked) ? asked : 'tris';
 
@@ -13,7 +13,7 @@ window.TavoloGame = (() => {
     const t = (k, v) => C.t(k, v);
     const h = (...a) => C.h(...a);
     const name = (seat) => C.pname(G().seats[seat]) || '?';
-    const colors = { tris: ['tv_x', 'tv_o'], forza4: ['tv_red', 'tv_yellow'], dama: ['tv_white', 'tv_black'] };
+    const colors = { tris: ['tv_x', 'tv_o'], forza4: ['tv_red', 'tv_yellow'], dama: ['tv_white', 'tv_black'], scacchi: ['tv_white', 'tv_black'] };
     /** The seat this phone plays for now: the one on turn when it is here, or null. */
     const mySeat = () => (G().me.includes(G().turn) ? G().turn : null);
 
@@ -32,8 +32,25 @@ window.TavoloGame = (() => {
     }
     const move = (m) => { C.vibrate(15); send('move', { player_id: G().seats[G().turn], move: m }); };
 
+    /** The chessboard keeps its own element: it holds the piece in the hand while the rest is drawn again. */
+    let chess = null;
+    function chessboard(can) {
+        const g = G();
+        if (!chess) {
+            const host = h('div', { class: 'tv-chess' });
+            chess = { host, played: null, field: ScacchiCampo.make(host, { side: () => (chess && chess.can ? 'wb'[G().turn] : ''), onMove: (m) => move(Scacchi.text(m)) }) };
+        }
+        const played = g.match + ' ' + g.moves.join(' ');
+        if (chess.played !== played) { chess.played = played; chess.pos = Scacchi.replay(null, g.moves).pos; }
+        chess.can = can;
+        const last = g.moves.at(-1);
+        chess.field.show({ pos: chess.pos, flip: g.me.length === 1 && g.me[0] === 1, last: last ? [Scacchi.index(last), Scacchi.index(last.slice(2))] : [] });
+        return chess.host;
+    }
+
     function board(still = false) {
         const g = G(), u = ui(), can = !still && mySeat() !== null, id = 'tv-board', label = t('tv_k_' + g.kind);
+        if (g.kind === 'scacchi') return chessboard(can);
         const what = (v) => (v === '.' ? t('tv_empty') : t(colors[g.kind][+v]));
         if (g.kind === 'dama') {
             return Campo.draughts(id, {
@@ -106,6 +123,7 @@ window.TavoloGame = (() => {
     return {
         init(core) {
             C = core;
+            ScacchiCampo.words((k, v) => t('tv_c_' + k, v));
             return {
                 playView, resultCard,
                 summary: () => h('div', { class: 'chips' }, h('span', { class: 'chip soft' }, t('tv_k_' + C.state.settings.kind))),

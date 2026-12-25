@@ -281,7 +281,7 @@ test('tavolo: of a Memory the television gets only the cards that are face up; t
     await r.phones[r.ids.indexOf(g.seats[g.turn])].post({ action: 'move', player_id: g.seats[g.turn], move: 7 });
     v = (await r.tv()).play;
     assert.deepEqual(v.cards.map((c, i) => (c ? i : null)).filter((i) => i !== null), [7]);
-    for (const [kind, size] of [['tris', 9], ['forza4', 42], ['dama', 64]]) {
+    for (const [kind, size] of [['tris', 9], ['forza4', 42], ['dama', 64], ['scacchi', 64]]) {
         const q = await room('tavolo', { kind });
         await q.a.post({ action: 'start' });
         v = (await check(q)).play;

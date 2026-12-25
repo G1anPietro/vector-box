@@ -12,11 +12,11 @@
     <meta name="format-detection" content="telephone=no">
     <title>Table for two</title>
     <!-- link previews; the domain is written out here (static page): change it with the domain -->
-    <meta name="description" content="Tic-tac-toe, Connect Four, Memory and Italian draughts online with a friend, with a phone each. Share a code or a link and play. Free, no account.">
+    <meta name="description" content="Tic-tac-toe, Connect Four, Memory, Italian draughts and chess online with a friend, with a phone each. Share a code or a link and play. Free, no account.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="vector-box">
     <meta property="og:title" content="Table for two — Talvera · vector-box">
-    <meta property="og:description" content="Tic-tac-toe, Connect Four, Memory and Italian draughts online with a friend, with a phone each. Share a code or a link and play. Free, no account.">
+    <meta property="og:description" content="Tic-tac-toe, Connect Four, Memory, Italian draughts and chess online with a friend, with a phone each. Share a code or a link and play. Free, no account.">
     <meta property="og:url" content="https://talvera.site/pages/tavolo.html">
     <link rel="alternate" hreflang="it" href="https://talvera.site/pages/tavolo.html?lang=it">
     <link rel="alternate" hreflang="en" href="https://talvera.site/pages/tavolo.html?lang=en">
@@ -26,8 +26,9 @@
     <link rel="manifest" href="../assets/tavolo/manifest.json?v=1">
     <link rel="icon" href="../assets/tavolo/icon.svg?v=1" type="image/svg+xml">
     <link rel="stylesheet" href="../css/spia.css?v=1069938704">
+    <link rel="stylesheet" href="../css/scacchi.css?v=1454697428">
     <link rel="stylesheet" href="../css/dama.css?v=1397028800">
-    <link rel="stylesheet" href="../css/tavolo.css?v=1776335125">
+    <link rel="stylesheet" href="../css/tavolo.css?v=1538079666">
 </head>
 <body>
     <div id="app">
@@ -38,22 +39,25 @@
     <script src="../js/spia/local.js?v=1622650016"></script>
     <script src="../js/dama-regole.js?v=1783038632"></script>
     <script src="../js/dama-campo.js?v=1220217956"></script>
-    <script src="../js/tavolo/texts.js?v=1422160549"></script>
-    <script src="../js/tavolo/game.js?v=1564026350"></script>
+    <script src="../js/scacchi-regole.js?v=1209430043"></script>
+    <script src="../js/scacchi-campo.js?v=1653960578"></script>
+    <script src="../js/tavolo/texts.js?v=1515340024"></script>
+    <script src="../js/tavolo/game.js?v=1512845982"></script>
     <script src="../js/back-step.js?v=1405250502"></script>
     <script src="../js/vendor/qrcode.js?v=1765767183"></script>
-    <script src="../js/spia/app.js?v=1771792557"></script>
+    <script src="../js/spia/app.js?v=1463302539"></script>
     <script src="../js/visit.js?v=1068147432" defer></script>
 <section class="vb-guide" aria-labelledby="vbg-h">
   <div class="g-en" lang="en">
     <h2 id="vbg-h">How to play at the Table for two</h2>
-    <p>Four classic games for two players, with a phone each: tic-tac-toe, Connect Four, Memory and Italian draughts. One of you creates a room and the other joins with the code, the link or the QR. No account is needed.</p>
+    <p>Five classic games for two players, with a phone each: tic-tac-toe, Connect Four, Memory, Italian draughts and chess. One of you creates a room and the other joins with the code, the link or the QR. No account is needed.</p>
     <h3>The games</h3>
     <ul>
       <li>Tic-tac-toe: three marks in a row win, on a grid of three by three.</li>
       <li>Connect Four: tap a column and the disc drops to the bottom. Four in a row win, also diagonally.</li>
       <li>Memory: 20 cards, 10 pairs. If you find a pair you play again. Two different cards stay up until the other player turns one, so both of you have seen them.</li>
       <li>Italian draughts: the official rules, with compulsory capture. The page lights up the moves you can make and says why a piece cannot move.</li>
+      <li>Chess: all the rules, with castling, en passant and promotion. No clock and no Elo here: for those, and against bots, there is the <a href="scacchiera.html">chess page</a>.</li>
     </ul>
     <h3>The room</h3>
     <ul>
@@ -67,13 +71,14 @@
   </div>
   <div class="g-it" lang="it">
     <h2>Come si gioca al Tavolo per due</h2>
-    <p>Quattro giochi classici per due, con un telefono a testa: Tris, Forza 4, Memory e dama italiana. Uno crea la stanza e l'altro entra con il codice, il link o il QR. Non serve un account.</p>
+    <p>Cinque giochi classici per due, con un telefono a testa: Tris, Forza 4, Memory, dama italiana e scacchi. Uno crea la stanza e l'altro entra con il codice, il link o il QR. Non serve un account.</p>
     <h3>I giochi</h3>
     <ul>
       <li>Tris: vincono tre segni in fila, su una griglia tre per tre.</li>
       <li>Forza 4: tocca una colonna e il disco cade in fondo. Vincono quattro in fila, anche in diagonale.</li>
       <li>Memory: 20 carte, 10 coppie. Se trovi una coppia giochi ancora. Due carte diverse restano scoperte finché l'altro non ne gira una, così le avete viste tutti e due.</li>
       <li>Dama italiana: le regole ufficiali, con la presa obbligatoria. La pagina accende le mosse possibili e dice perché un pezzo non può muovere.</li>
+      <li>Scacchi: tutte le regole, con arrocco, presa al varco e promozione. Qui senza orologio né Elo: per quelli, e contro i bot, c'è la <a href="scacchiera.html">pagina degli scacchi</a>.</li>
     </ul>
     <h3>La stanza</h3>
     <ul>

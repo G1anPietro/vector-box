@@ -82,3 +82,8 @@ dialog.modal:not([open]) { display: none; }
 dialog.modal::backdrop { background: rgba(10, 14, 28, 0.66); }
 dialog.modal p { margin-bottom: 18px; }
 .by-turns .stack { flex: none; }
+
+/* chess: the board of scacchi.css with its own two woods (dama.css has others) */
+.tv-chess { --light: #ead9b9; --dark: #a9794f; --edge: var(--well); --line: var(--desk-line); --panel: var(--desk-2); --serif: var(--type); display: flex; flex-direction: column; align-items: center; }
+.tv-chess .sc-promo { color: var(--chalk); }
+.sheet .tv-chess .sc-promo, .panel .tv-chess .sc-promo { display: none; }

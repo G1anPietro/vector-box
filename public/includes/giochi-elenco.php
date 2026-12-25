@@ -102,8 +102,8 @@ return [
     [
         'group' => 'friends', 'href' => 'tavolo.html', 'icon' => '../assets/tavolo/icon.svg',
         'name' => ['it' => 'Tavolo per due', 'en' => 'Table for two'],
-        'line' => ['it' => 'Tris, Forza 4, Memory e dama italiana contro un amico, ognuno dal suo telefono.',
-                   'en' => 'Tic-tac-toe, Connect Four, Memory and Italian draughts against a friend, each on your own phone.'],
+        'line' => ['it' => 'Tris, Forza 4, Memory, dama italiana e scacchi contro un amico, ognuno dal suo telefono.',
+                   'en' => 'Tic-tac-toe, Connect Four, Memory, Italian draughts and chess against a friend, each on your own phone.'],
         'who'  => ['it' => '2 giocatori', 'en' => '2 players'],
         'how'  => ['it' => 'un telefono a testa', 'en' => 'one phone each'],
     ],
@@ -472,10 +472,10 @@ return [
     [
         'group' => 'solo', 'href' => 'scacchiera.html', 'icon' => '../assets/scacchiera/icon.svg', 'title_it' => 'Scacchi: bot, Stockfish, problemi e analisi',
         'name' => ['it' => 'Scacchi', 'en' => 'Chess'],
-        'line' => ['it' => 'Contro sette bot, contro Stockfish o contro un amico. Con i problemi, l’analisi delle partite e il tuo Elo.',
-                   'en' => 'Against seven bots, Stockfish or a friend. With problems, the review of your games and your Elo.'],
+        'line' => ['it' => 'Contro sette bot, Stockfish o altre persone online. Con i problemi, l’analisi delle partite e il tuo Elo.',
+                   'en' => 'Against seven bots, Stockfish or people online. With problems, the review of your games and your Elo.'],
         'who'  => ['it' => '1 o 2 giocatori', 'en' => '1–2 players'],
-        'how'  => ['it' => 'anche senza internet; con un amico serve l’account', 'en' => 'works offline; with a friend you need an account'],
+        'how'  => ['it' => 'anche senza internet; contro persone serve l’account', 'en' => 'works offline; against people you need an account'],
     ],
     [
         'group' => 'solo', 'href' => 'scacchi.html', 'icon' => '../assets/scacchi/icon.svg', 'title_it' => 'Problemi di scacchi del giorno',

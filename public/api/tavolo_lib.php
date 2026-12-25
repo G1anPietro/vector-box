@@ -1,17 +1,17 @@
 <?php
-// public/api/tavolo_lib.php — "Table for two": tic-tac-toe, Connect Four, Memory and Italian draughts for two players with a phone each,
+// public/api/tavolo_lib.php — "Table for two": tic-tac-toe, Connect Four, Memory, Italian draughts and chess for two players with a phone each,
 // on the shared rooms of spia.php (game "tavolo"; the setting "kind" says which one).
 // One JSON state per room (table tavolo_games), changed inside the caller's BEGIN IMMEDIATE transaction.
 //
 // Two seats: 0 moves first (X, red, white), 1 second. The first two players of the room sit down, the others watch; in a rematch the seats are swapped.
-// The boards are strings: '.' = empty, '0' / '1' = the mark of a seat; draughts has the state of dama_lib.php.
-// Chess (kind 'scacchi', scacchi_lib.php) is only in the matches between accounts, not in the rooms: it is not in TAVOLO_KINDS.
+// The boards are strings: '.' = empty, '0' / '1' = the mark of a seat; draughts has the state of dama_lib.php, chess the one of scacchi_lib.php
+// (in the matches between accounts it has a clock, draw offers and an Elo too).
 // Memory: a card goes to the phones only once it is turned. Two different cards stay up until the other player turns one, so everybody has seen them.
 
 require_once __DIR__ . '/dama_lib.php';
 require_once __DIR__ . '/scacchi_lib.php';
 
-const TAVOLO_KINDS = ['tris', 'forza4', 'memory', 'dama'];
+const TAVOLO_KINDS = ['tris', 'forza4', 'memory', 'dama', 'scacchi'];
 const TAVOLO_LINES = ['tris' => [3, 3, 3], 'forza4' => [7, 6, 4]];   // columns, rows, how many in a row win
 const TAVOLO_CARDS = ['♠', '♥', '♦', '♣', '★', '☀', '☾', '☂', '✿', '♪'];   // two of each
 
@@ -188,7 +188,7 @@ function tavoloPublic(array $g, array $me): array {
     foreach (['match', 'status', 'phase', 'kind', 'seats', 'turn', 'last', 'line', 'result'] as $k) $t[$k] = $g[$k];
     if ($g['kind'] === 'dama') $t['board'] = $g['dama']['b'];
     elseif ($g['kind'] === 'scacchi') {
-        $t += ['moves' => $g['chess']['moves'], 'elo' => $g['elo'] ?? null, 'change' => $g['change'] ?? null, 'draw' => $g['draw'] ?? null, 'clock' => null];
+        $t += ['board' => $g['chess']['b'], 'moves' => $g['chess']['moves'], 'elo' => $g['elo'] ?? null, 'change' => $g['change'] ?? null, 'draw' => $g['draw'] ?? null, 'clock' => null];
         if (!empty($g['clock'])) $t['clock'] = ['left' => chessLeft($g, (int)(microtime(true) * 1000)), 'running' => $g['status'] === 'play' && $g['clock']['at'] !== null];
     }
     elseif ($g['kind'] === 'memory') {

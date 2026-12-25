@@ -1,15 +1,17 @@
-// js/scacchi-campo.js — the chessboard on the screen, shared by the chess problems (js/scacchi.js) and the chess page (js/scacchiera/): the pieces,
-// tap, drag, keyboard, the choice of the promoted piece, marks and arrows. The rules are in scacchi-regole.js; it needs i18n.js.
+// js/scacchi-campo.js — the chessboard on the screen, shared by the chess problems (js/scacchi.js), the chess page (js/scacchiera/) and the table for two (js/tavolo/game.js): the pieces,
+// tap, drag, keyboard, the choice of the promoted piece, marks and arrows. The rules are in scacchi-regole.js; it needs i18n.js, or words(fn) on a page with other texts.
 //   const field = ScacchiCampo.make(host, { side: () => 'w' | 'b' | '' (who may move now), onMove: (move) => {} });
 //   field.show({ pos, flip, last: [squares], bad: [squares], hint: [squares], arrows: [[from, to], ...], badge: [square, text, class] });
 (function (root) {
     'use strict';
-    const R = root.Scacchi, T = (k, v) => VBLang.t(k, v), NS = 'http://www.w3.org/2000/svg';
-    VBI18N.add('it', {
+    const R = root.Scacchi, NS = 'http://www.w3.org/2000/svg';
+    let T = (k, v) => VBLang.t(k, v);
+    const add = (lang, texts) => { if (typeof VBI18N !== 'undefined') VBI18N.add(lang, texts); };
+    add('it', {
         board: 'Scacchiera', promo: 'Il pedone diventa', c_empty: 'vuota', c_piece: '{p} {s}', c_sel: 'scelto', c_can: 'puoi andare qui', w: 'bianco', b: 'nero', wf: 'bianca', bf: 'nera',
         p: 'pedone', n: 'cavallo', bi: 'alfiere', r: 'torre', q: 'donna', k: 're',
     });
-    VBI18N.add('en', {
+    add('en', {
         board: 'Chessboard', promo: 'The pawn becomes', c_empty: 'empty', c_piece: '{s} {p}', c_sel: 'chosen', c_can: 'you can go here', w: 'white', b: 'black', wf: 'white', bf: 'black',
         p: 'pawn', n: 'knight', bi: 'bishop', r: 'rook', q: 'queen', k: 'king',
     });
@@ -39,7 +41,7 @@
         const board = document.createElement('div'), promo = document.createElement('div'), lines = node('svg', { viewBox: '0 0 8 8', class: 'sc-arrows', 'aria-hidden': 'true' });
         board.className = 'sc-board'; board.setAttribute('role', 'group');
         promo.className = 'sc-promo'; promo.hidden = true; promo.setAttribute('role', 'group');
-        const cells = [...Array(64).keys()].map((d) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sc-cell'; b.dataset.d = String(d); board.append(b); return b; });
+        const cells = [...Array(64).keys()].map((d) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sc-cell'; b.id = 'sc-c' + d; b.dataset.d = String(d); board.append(b); return b; });
         board.append(lines); host.replaceChildren(board, promo);
 
         const place = (c) => (v && v.flip ? 63 - c : c);           // the square shown in a place of the board, and the other way round
@@ -133,5 +135,5 @@
             focus() { cells[cur].focus({ preventScroll: true }); },
         };
     }
-    root.ScacchiCampo = { make, piece, pieceName };
+    root.ScacchiCampo = { make, piece, pieceName, words: (fn) => { T = fn; } };
 })(window);

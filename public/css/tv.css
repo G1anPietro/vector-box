@@ -117,6 +117,12 @@ body { margin: 0; background: var(--bar); }
 .k-dama .s1::before { background: #241a3a; border-color: #fffaf3; }
 .k-dama .s0 b { color: #241a3a; }
 .k-dama .s1 b { color: #fffaf3; }
+.k-scacchi { gap: 0; }
+.k-scacchi i { border-radius: 0; background: #ead9b9; }
+.k-scacchi .dark { background: #a9794f; }
+.k-scacchi .last { background: #d9c46a; }
+.k-scacchi i b { font-size: 3.4rem; line-height: 1; color: #2b2430; }
+.k-scacchi .s0 b { color: #fffaf0; -webkit-text-stroke: 0.09rem #2b2430; paint-order: stroke fill; }
 .g-tavolo .win { outline: 0.5rem solid var(--good); outline-offset: -0.2rem; }
 .g-tavolo .last { outline: 0.25rem solid var(--ink); outline-offset: -0.25rem; }
 

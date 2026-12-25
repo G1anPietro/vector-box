@@ -91,7 +91,7 @@
         topics: ['hs_basics', 'hs_hints', 'hs_rules', 'hs_safety', 'hs_privacy', 'phones', 'hs_settings'] };
     META.tavolo = { key: 'tavolo', title: 'tv_title', tagline: 'tv_tagline', note: 'tv_one_phone_note', need: 'tv_need_two',
         start: 'tv_start', again: 'tv_new_match', intro: 'intro_tv_', nextMatch: 'tv_settings_next_match',
-        topics: ['tv_basics', 'tv_lines', 'tv_memory', 'tv_dama', 'tv_host', 'phones'] };
+        topics: ['tv_basics', 'tv_lines', 'tv_memory', 'tv_dama', 'tv_chess', 'tv_host', 'phones'] };
     const M = META[GAME] || null;
     const K = (k) => `${GAME}_${k}`; // per-game storage keys (spia_token, lupus_token, ...)
     const PAGES = { spia: 'spia.html', lupus: 'lupus.html', cucu: 'cucu.html', botola: 'botola.html', probabile: 'probabile.html', preferiresti: 'preferiresti.html', bomba: 'bomba.html', undercover: 'undercover.html', mimo: 'mimo.html', obbligo: 'obbligo.html', proibita: 'proibita.html', indovina: 'indovina.html', dieci: 'dieci.html', vergogna: 'vergogna.html', bugiardo: 'bugiardo.html', bandiere: 'bandiere.html', inventato: 'inventato.html', bingo: 'bingo.html', storia: 'storia.html', scommessa: 'scommessa.html', nomi: 'nomi.html', quizlive: 'quizlive.html', codenames: 'codenames.html', dadi: 'dadi.html', navale: 'navale.html', tavolo: 'tavolo.html', disegna: 'disegna.html', nascondino: 'nascondino.php', catena: 'catena.html' };
