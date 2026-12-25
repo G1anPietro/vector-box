@@ -394,7 +394,7 @@ document.addEventListener("DOMContentLoaded", () => {
         prefixContainer.appendChild(userSpan);
 
         const textSpan = document.createElement('span');
-        textSpan.className = 'chat-msg-body';
+        textSpan.className = 'chat-msg-body'; textSpan.translate = false;
         // isError: true = red warning, 'notice' = green confirmation (e.g. moderation commands)
         if (isError) textSpan.style.color = isError === 'notice' ? 'var(--ok, #33ff77)' : 'var(--no, #ff3333)';
         appendTextWithLinks(textSpan, data.message || '');

@@ -33,18 +33,6 @@ a { color: var(--link); }
     margin: 0 auto;
 }
 .top .home { font-weight: 800; text-decoration: none; color: var(--text); letter-spacing: 0.01em; }
-.top .lang {
-    min-width: 44px;
-    min-height: 36px;
-    display: grid;
-    place-items: center;
-    border: 1px solid var(--plank);
-    border-radius: 8px;
-    text-decoration: none;
-    color: var(--text);
-    font-weight: 700;
-    font-size: 15px;
-}
 
 .wrap { max-width: 1120px; margin: 0 auto; padding: 8px 20px 40px; }
 h1 { font-size: clamp(48px, 11vw, 88px); line-height: 0.95; font-weight: 800; letter-spacing: -0.02em; }

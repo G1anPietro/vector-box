@@ -42,7 +42,7 @@ test('every PHP page loads i18n.js before any deferred script and the desktop ha
     const html = (await new Client(site).get('/desktop.php?lang=en')).text;
     assert.match(html, /<meta name="vb-lang" content="en">/);
     assert.ok(html.indexOf('js/i18n.js') > 0 && html.indexOf('js/i18n.js') < html.indexOf('js/menu.js'));
-    assert.match(html, /<a class="lang" href="\?lang=it"/);
+    assert.match(html, /<a href="\?lang=it" lang="it"/); assert.match(html, /<a href="\?lang=de" lang="de"/);
     assert.ok(!/<script[^>]*i18n\.js[^>]*defer/.test(html));
 });
 

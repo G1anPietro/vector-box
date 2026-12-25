@@ -19,8 +19,11 @@ test('detectLang: explicit choice beats everything, Italy gets Italian, then the
     assert.deepEqual(detect(null, null, 'it-IT,it;q=0.9,en;q=0.8', 'DE'), ['it', 'browser'], 'an Italian phone abroad');
     assert.deepEqual(detect(null, null, 'en-US,en;q=0.9,it;q=0.8', 'US'), ['en', 'browser']);
     assert.deepEqual(detect(null, null, 'it;q=0.3,en;q=0.9', null), ['en', 'browser'], 'q weights decide');
-    assert.deepEqual(detect(null, null, 'fr-FR,fr;q=0.9', 'FR'), ['en', 'default'], 'a language we do not have: English');
-    assert.deepEqual(detect(null, null, 'fr,it;q=0.5', 'CH'), ['it', 'browser'], 'the best language we do have');
+    assert.deepEqual(detect(null, null, 'fr-FR,fr;q=0.9', 'FR'), ['fr', 'browser']);
+    assert.deepEqual(detect(null, 'de', 'it', 'IT'), ['de', 'cookie']);
+    assert.deepEqual(detect(null, null, 'es-ES', 'IT'), ['it', 'country'], 'in Italy it takes a choice to leave Italian');
+    assert.deepEqual(detect(null, null, 'pt-PT,pt;q=0.9', 'PT'), ['en', 'default'], 'a language we do not have: English');
+    assert.deepEqual(detect(null, null, 'pt,it;q=0.5', 'CH'), ['it', 'browser'], 'the best language we do have');
     assert.deepEqual(detect(null, null, '', null), ['en', 'default']);
     assert.deepEqual(detect('xx', 'zz', '*;q=0.5, ;q=', null), ['en', 'default'], 'garbage is ignored, never an error');
     assert.deepEqual(detect('IT', null, '', null), ['it', 'query'], 'case does not matter');
@@ -35,8 +38,9 @@ test('the client script: texts, fallbacks and the browser list', () => {
     assert.equal(I.translate('it', 'only_en'), 'Only English', 'a missing Italian text falls back to English');
     assert.equal(I.translate('it', 'nothing_at_all'), 'nothing_at_all', 'and then to the key');
     assert.equal(I.translate('it', 'hello'), 'Ciao {name}', 'no values given: the placeholder stays');
-    assert.equal(I.fromBrowser(['fr-CA', 'it-IT', 'en']), 'it');
-    assert.equal(I.fromBrowser(['de', 'fr']), null);
+    assert.equal(I.fromBrowser(['pt-BR', 'it-IT', 'en']), 'it');
+    assert.equal(I.fromBrowser(['fr-CA', 'it-IT']), 'fr');
+    assert.equal(I.fromBrowser(['pt', 'ja']), null);
     assert.equal(I.fromBrowser(undefined), null);
 });
 
@@ -53,7 +57,7 @@ test.describe('on the site', () => {
     const lang = async (headers, q = '') => (await (await fetch(`${site.base}/api/lang.php${q}`, { headers })).json());
 
     test('api/lang.php: Italy gets Italian, elsewhere the browser or English, and a choice wins', async () => {
-        assert.deepEqual(await lang({ 'X-Forwarded-For': '5.1.2.3', 'Accept-Language': 'en-US' }), { success: true, lang: 'it', source: 'country', languages: ['en', 'it'] });
+        assert.deepEqual(await lang({ 'X-Forwarded-For': '5.1.2.3', 'Accept-Language': 'en-US' }), { success: true, lang: 'it', source: 'country', languages: ['en', 'it', 'es', 'fr', 'de'] });
         const us = await lang({ 'X-Forwarded-For': '8.8.8.8', 'Accept-Language': 'en-US' });
         assert.deepEqual([us.lang, us.source], ['en', 'browser']);
         assert.deepEqual([(await lang({ 'X-Forwarded-For': '8.8.8.8' })).lang, (await lang({ 'X-Forwarded-For': '8.8.8.8' })).source], ['en', 'default']);

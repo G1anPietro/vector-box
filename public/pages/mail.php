@@ -10,7 +10,6 @@ if (!userCanUseMail(getDbConnection(), (int)($_SESSION['user_id'] ?? 0), session
 }
 header('X-Robots-Tag: noindex');
 $v = max(filemtime(__DIR__ . '/../js/webmail.js'), filemtime(__DIR__ . '/../js/window_manager.js'), filemtime(__DIR__ . '/../css/mail.css'), filemtime(__DIR__ . '/../js/csrf.js'));
-$other = pageLang() === 'it' ? 'en' : 'it';
 require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
@@ -37,7 +36,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         </form>
         <span class="wm-links">
             <?php if (sessionIsAdmin()): ?><a class="wm-pill" href="admin_users.php"><?= tt('Users', 'Utenti') ?></a><a class="wm-pill" href="newsletter.php">Newsletter</a><?php endif; ?>
-            <?= nightButton(pageLang()) ?><a class="wm-pill" href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a>
+            <?= nightButton(pageLang()) ?><?= langMenu() ?>
         </span>
     </header>
     <div class="wm-scrim" id="wm-scrim" hidden></div>
@@ -59,7 +58,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
             <?php if (sessionIsAdmin()): ?><select id="wm-switch" class="wm-switch" aria-label="<?= tt('Address in use', 'Indirizzo in uso') ?>" hidden></select><?php endif; ?>
             <div class="wm-rail-links">
                 <?php if (sessionIsAdmin()): ?><a href="admin_users.php"><?= tt('Users', 'Utenti') ?></a><a href="newsletter.php">Newsletter</a><?php endif; ?>
-                <a href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= $other === 'en' ? 'English' : 'Italiano' ?></a>
+                <?= langMenu() ?>
             </div>
         </nav>
         <main class="wm-main">

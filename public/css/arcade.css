@@ -40,9 +40,7 @@ button:disabled { cursor: default; }
 /* the main action of the page: the last button of the header (New game); not the chips reset of Blackjack, not the menu of Wikisprint */
 .ar-hbtns > button:last-child:not([aria-pressed], #bj-new, #cv-new), .tt-hbtns > button:last-child:not([aria-pressed]) { background: var(--accent); border-color: var(--accent); color: #1d1108; }
 button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
-body .vb-lang button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }   /* beats the green of js/i18n.js */
 button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-.vb-lang button { box-shadow: none; font-family: inherit; }
 
 /* a choice (level, opponent, mode) is one strip with the chosen part lit, not a row of loose buttons */
 .ar-bar:has(> button[aria-pressed]), .mn-bar[role="group"] { gap: 4px; padding: 4px; max-width: 100%; background: var(--well); border: 1px solid var(--line); border-radius: 10px; }

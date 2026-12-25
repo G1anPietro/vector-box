@@ -5,7 +5,6 @@ require_once __DIR__ . '/../includes/head.php';
 
 $lang = pageLang();
 $it = $lang === 'it';
-$other = $it ? 'en' : 'it';
 $h = fn(string $s) => htmlspecialchars($s);
 $v = fn(string $f) => (int)@filemtime(__DIR__ . '/../' . $f);   // every file the page loads is in its own ?v=, csrf.js too
 $title = $it ? 'Poker — Talvera · vector-box' : 'Poker — Talvera · vector-box';
@@ -55,12 +54,13 @@ $S = [   // the texts the script needs
                                : 'Texas Hold’em with play chips: rooms with a code, bots to fill the table and a leaderboard.', '/pages/poker.php') ?>
     <link rel="stylesheet" href="../css/poker.css?v=<?= $v('css/poker.css') ?>">
     <script src="../js/csrf.js?v=<?= $v('js/csrf.js') ?>"></script>
+    <script src="../js/i18n.js?v=<?= $v('js/i18n.js') ?>"></script>
     <script src="../js/poker.js?v=<?= $v('js/poker.js') ?>" defer></script>
 </head>
 <body class="shelf-page pk-page">
     <header class="top">
         <a class="home" href="giochi.php?g=friends">← <?= $it ? 'Giochi' : 'Games' ?></a>
-        <a class="lang" href="?lang=<?= $other ?>" hreflang="<?= $other ?>"><?= strtoupper($other) ?></a>
+        <span id="vb-lang"></span>
     </header>
     <script type="application/json" id="pk-i18n"><?= json_encode($S, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 

@@ -211,10 +211,10 @@ $v .= '-' . filemtime(__DIR__ . '/../js/i18n.js') . '-' . filemtime(__DIR__ . '/
                     <button id="doc-download" class="ghost mini"><?= tr(['en' => 'Download', 'it' => 'Scarica']) ?></button>
                     <button id="doc-print" class="ghost mini"><?= tr(['en' => 'Print / PDF', 'it' => 'Stampa / PDF']) ?></button>
                 </div>
-                <h2 id="doc-title"></h2>
+                <h2 id="doc-title" translate="no"></h2>
                 <p id="doc-meta" class="muted small"></p>
-                <div id="doc-body" class="md"></div>
-                <details id="doc-sources" class="no-print"><summary><?= tr(['en' => 'Where it comes from', 'it' => 'Da dove viene']) ?></summary><ol id="doc-sources-list"></ol></details>
+                <div id="doc-body" class="md" translate="no"></div>
+                <details id="doc-sources" class="no-print"><summary><?= tr(['en' => 'Where it comes from', 'it' => 'Da dove viene']) ?></summary><ol id="doc-sources-list" translate="no"></ol></details>
                 <p class="muted small ai-note"><?= tr(['en' => 'Written by an AI from the uploaded material: it may be wrong, always check with the book and the original notes.', 'it' => 'Scritto da un\'AI a partire dal materiale caricato: può sbagliare, controlla sempre con il libro e gli appunti originali.']) ?></p>
             </article>
         </section>

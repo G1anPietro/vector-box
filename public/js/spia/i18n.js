@@ -1257,3 +1257,13 @@ window.SpiaI18n = (() => {
 
     return { t, detect, initial, add, strings: S };
 })();
+(() => {
+    // es, fr, de: js/lingue.js translates the English page, hidden until then (the same block is in js/i18n.js and js/tema.js)
+    const l = (/[?&]lang=([a-z]{2})/.exec(location.search) || /(?:^|;\s*)vb_lang=([a-z]{2})/.exec(document.cookie) || [])[1]
+        || (navigator.languages || []).map((x) => x.slice(0, 2)).find((x) => ['en', 'it', 'es', 'fr', 'de'].includes(x));
+    if (['es', 'fr', 'de'].includes(l) && document.documentElement.lang !== 'it' && !window.VBLingueOn) {
+        window.VBLingueOn = true;
+        document.documentElement.style.visibility = 'hidden'; setTimeout(() => { document.documentElement.style.visibility = ''; }, 1500);
+        for (const f of ['lingue.js', `lingue/${l}.js`]) { const e = document.createElement('script'); e.async = false; e.src = new URL('../' + f, document.currentScript.src).href; document.head.append(e); }
+    }
+})();

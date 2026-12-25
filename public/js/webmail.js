@@ -118,7 +118,7 @@ if (typeof module !== 'undefined') module.exports = { linkParts };
         if (r.folder === 'sys') star.style.visibility = 'hidden';
         star.addEventListener('click', async (e) => { e.stopPropagation(); const v = r.is_starred ? 0 : 1; await api('', { action: 'star', ids: [r.id], value: v }).catch((x) => note(x.message)); r.is_starred = v; star.textContent = v ? '★' : '☆'; star.classList.toggle('on', !!v); });
         const from = el('span', 'wm-from', who(r));
-        const mid = el('span', 'wm-mid'); if (r.label) mid.append(el('i', 'wm-dot l-' + r.label));
+        const mid = el('span', 'wm-mid'); mid.translate = false; if (r.label) mid.append(el('i', 'wm-dot l-' + r.label));
         mid.append(el('b', '', (r.nfiles > 0 ? '📎 ' : '') + (r.subject || t('nosub')) + (r.nthread > 1 ? ' (' + r.nthread + ')' : '')), el('span', 'muted', ' — ' + (r.snippet || '')));
         const date = el('span', 'wm-date', when(r.created_at));
         li.append(cb, av, star, from, mid, date);
@@ -159,7 +159,7 @@ if (typeof module !== 'undefined') module.exports = { linkParts };
         m.ids = msgs.map((x) => x.id);
         state.open = m; syncBar(); show('read');
         const box = $('wm-read'); box.replaceChildren();
-        box.append(el('h2', '', m.subject || t('nosub')));
+        box.append(el('h2', '', m.subject || t('nosub'))); box.lastChild.translate = false;
         if (msgs.length > 1) box.append(el('p', 'muted', t('thread_n').replace('{n}', String(msgs.length))));
         for (const x of msgs.slice(0, -1)) {
             const d = el('details', 'wm-old'); d.append(el('summary', '', (x.folder === 'sent' ? t('you') : (x.from_addr || '—')) + ' · ' + when(x.created_at) + ' — ' + (x.body || '').replace(/\s+/g, ' ').slice(0, 70)));

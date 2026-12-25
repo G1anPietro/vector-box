@@ -69,8 +69,7 @@ details.danger form { margin-top: 12px; }
 
 .signout { margin-top: 28px; text-align: center; }
 #vb-lang { display: block; }
-#vb-lang.vb-lang button, .vb-lang button { min-height: 44px; min-width: 56px; font-size: 15px; background: var(--card); border-color: var(--field); color: var(--ink); }
-.vb-lang button[aria-pressed="true"] { border-color: var(--link); color: var(--link); }
+#vb-lang.vb-lang select { min-height: 44px; padding: 0 12px; font-size: 16px; background: var(--card); border-color: var(--field); color: var(--ink); }
 
 @media (max-width: 520px) {
     .actions .btn { width: 100%; }

@@ -10,11 +10,14 @@
 //    otherwise the browser's language, otherwise English; the same rules as the PHP pages). Until the answer comes, the browser's own
 //    language is used, and the page stays hidden for at most one second so nobody sees the wrong language flash.
 //  - A PHP page that sets <html lang="<?= pageLang() ?>" data-lang-server> already knows the language: it is used as is (no second question to the server).
-//  - A small EN | IT switch is added to any element with id="vb-lang" (or fixed at the top right if there is none and data-lang-switch is on <html>).
-// To add a language: add its code to SUPPORTED here and to SITE_LANGS in api/helpers.php, then translate the dictionaries.
+//  - Spanish, French and German: the page works in English (VBLang.lang is 'en', VBLang.ui is 'es') and js/lingue.js translates it.
+//  - A small menu of the languages is added to any element with id="vb-lang" (or fixed at the top right if there is none and data-lang-switch is on <html>).
+// To add a language: docs/TRADUZIONI.md.
 (function (root) {
     'use strict';
-    const SUPPORTED = ['en', 'it'];
+    const WRITTEN = ['en', 'it'];                                      // the languages of the pages and of the dictionaries here
+    const NAMES = { en: 'English', it: 'Italiano', es: 'Español', fr: 'Français', de: 'Deutsch' }, SUPPORTED = Object.keys(NAMES);
+    const base = (l) => (WRITTEN.includes(l) ? l : 'en');
     const dict = {};
     const add = (lang, texts) => { dict[lang] = Object.assign(dict[lang] || {}, texts); };
     const fill = (text, vars) => (vars ? String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : String(text));
@@ -37,24 +40,31 @@
     // A PHP page says which language it was written in, so nothing has to be asked of the server and a switch reloads the page:
     // either <meta name="vb-lang"> (includes/head.php) or <html data-lang-server lang="xx"> (the class-notes pages).
     const metaEl = doc.querySelector('meta[name="vb-lang"]');
-    const metaLang = metaEl && SUPPORTED.includes(metaEl.content) ? metaEl.content : null;
-    const attrLang = doc.documentElement.hasAttribute('data-lang-server') && SUPPORTED.includes(doc.documentElement.lang) ? doc.documentElement.lang : null;
+    const metaLang = metaEl && WRITTEN.includes(metaEl.content) ? metaEl.content : null;
+    const attrLang = doc.documentElement.hasAttribute('data-lang-server') && WRITTEN.includes(doc.documentElement.lang) ? doc.documentElement.lang : null;
     const serverLang = metaLang || attrLang;
-    let lang = serverLang || queryLang() || readCookie() || fromBrowser(root.navigator && (navigator.languages || [navigator.language])) || 'en';
+    let ui = queryLang() || readCookie() || fromBrowser(root.navigator && (navigator.languages || [navigator.language])) || 'en';
+    if (serverLang && base(ui) !== serverLang) ui = serverLang;
+    let lang = base(ui);
     const explicit = !!(serverLang || queryLang() || readCookie());
     if (queryLang()) writeCookie(queryLang());
+    // es, fr, de: js/lingue.js translates the English page, hidden until then (the same block is in js/tema.js and js/spia/i18n.js)
+    if (ui !== lang && !root.VBLingueOn && here) {
+        root.VBLingueOn = true;
+        doc.documentElement.style.visibility = 'hidden'; root.setTimeout(() => { doc.documentElement.style.visibility = ''; }, 1500);
+        for (const f of ['lingue.js', `lingue/${ui}.js`]) { const e = doc.createElement('script'); e.async = false; e.src = new URL(f, here).href; doc.head.append(e); }
+    }
     doc.documentElement.classList.add('i18n-pending');
     const style = doc.createElement('style');
     style.textContent = 'html.i18n-pending body { visibility: hidden; }'                   // hidden until the right language is on (one second at most)
         + '.vb-lang { display: inline-flex; gap: 4px; }'
-        + '.vb-lang button { min-width: 38px; min-height: 32px; padding: 2px 8px; background: rgba(0,0,0,.55); color: #e8e6f0; border: 1px solid #3a3550; border-radius: 6px; font: inherit; font-size: .75rem; cursor: pointer; }'
-        + '.vb-lang button[aria-pressed="true"] { border-color: #00ff66; color: #00ff66; }'
+        + '.vb-lang select { min-height: 32px; padding: 2px 6px; background: #14101f; color: #e8e6f0; border: 1px solid #3a3550; border-radius: 6px; font: inherit; font-size: .8rem; cursor: pointer; }'
         + '.vb-lang-fixed { position: fixed; top: calc(6px + env(safe-area-inset-top, 0px)); right: calc(6px + env(safe-area-inset-right, 0px)); z-index: 50; }';
     doc.head.appendChild(style);
 
     function apply(scope) {
         const host = scope || doc;
-        doc.documentElement.lang = lang;
+        doc.documentElement.lang = ui;
         host.querySelectorAll('[data-i18n]').forEach((e) => {
             if (e.dataset.i18nEn === undefined) e.dataset.i18nEn = e.textContent;              // the English text written in the HTML
             e.textContent = lang === 'en' && !(dict.en && dict.en[e.dataset.i18n]) ? e.dataset.i18nEn : translate(lang, e.dataset.i18n);
@@ -77,14 +87,15 @@
     function setLang(l, remember) {
         if (!SUPPORTED.includes(l)) return;
         if (remember) writeCookie(l);
-        if (serverLang && l !== serverLang) {                                              // PHP pages: the text came from the server, so load it again
+        if (l === ui) return;
+        if (remember && (serverLang || base(l) !== l || base(ui) !== ui)) {                              // the text came from the server, or js/lingue.js is in it: load the page again
             const u = new URL(root.location.href); u.searchParams.delete('lang');
             const go = () => root.location.replace(u.href);
             // a logged-in person: the account remembers it (e-mails follow it); the server ignores visitors without an account
-            if (remember && root.fetch) fetch(new URL('../api/lang.php', here || root.location.href).href, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: l }) }).then(go, go); else go();
+            if (root.fetch) fetch(new URL('../api/lang.php', here || root.location.href).href, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang: l }) }).then(go, go); else go();
             return;
         }
-        lang = l;
+        lang = ui = l;
         apply();
         mountSwitch();
         root.dispatchEvent(new CustomEvent('vb-lang', { detail: { lang: l } }));
@@ -96,26 +107,23 @@
             host = doc.createElement('div'); host.id = 'vb-lang'; host.className = 'vb-lang-fixed'; (doc.querySelector('main') || doc.body).appendChild(host);
         }
         if (!host) return;
-        host.textContent = '';
         host.className = (host.className.replace(/\bvb-lang\b/g, '') + ' vb-lang').trim();
-        SUPPORTED.forEach((l) => {
-            const b = doc.createElement('button');
-            b.type = 'button'; b.textContent = l.toUpperCase(); b.lang = l;
-            b.setAttribute('aria-pressed', String(l === lang)); b.setAttribute('aria-label', l.toUpperCase() + ' – ' + (l === 'it' ? 'Italiano' : 'English'));
-            b.addEventListener('click', () => setLang(l, true));
-            host.appendChild(b);
-        });
+        const menu = doc.createElement('select'); menu.translate = false;
+        menu.setAttribute('aria-label', lang === 'it' ? 'Lingua' : 'Language');
+        SUPPORTED.forEach((l) => { const o = new Option(NAMES[l], l, l === ui, l === ui); o.lang = l; menu.add(o); });
+        menu.addEventListener('change', () => setLang(menu.value, true));
+        host.replaceChildren(menu);
     }
 
     root.VBI18N = { add, dict };
-    root.VBLang = { get lang() { return lang; }, get server() { return !!serverLang; }, t: (key, vars) => translate(lang, key, vars), set: (l) => setLang(l, true), apply, add, SUPPORTED };
+    root.VBLang = { get lang() { return lang; }, get ui() { return ui; }, get server() { return !!serverLang; }, t: (key, vars) => translate(lang, key, vars), set: (l) => setLang(l, true), apply, add, SUPPORTED };
 
     const start = () => {
         apply(); mountSwitch(); ready();
         if (explicit || !root.fetch) return;
         // no explicit choice: ask the server (Italy -> Italian, otherwise the browser's language, otherwise English)
         const url = new URL('../api/lang.php', here || root.location.href).href;
-        fetch(url, { credentials: 'same-origin' }).then((r) => r.json()).then((j) => { if (j && SUPPORTED.includes(j.lang) && j.lang !== lang) setLang(j.lang, false); }).catch(() => { /* keep the browser's language */ });
+        fetch(url, { credentials: 'same-origin' }).then((r) => r.json()).then((j) => { if (j && SUPPORTED.includes(j.lang) && base(j.lang) !== lang) setLang(base(j.lang), false); }).catch(() => { /* keep the browser's language */ });
     };
     // the script runs in <head> before the body exists: wait for it
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();

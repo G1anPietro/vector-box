@@ -107,7 +107,7 @@ In **Aa → Come si usa** ci sono tutti i gesti. I menu si chiudono toccando in 
 
 ## Giochi
 
-Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano e inglese.
+Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano, inglese, spagnolo, francese e tedesco.
 
 ![La pagina dei giochi](img/giochi.png)
 

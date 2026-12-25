@@ -518,8 +518,10 @@ function adsenseClient(): string {
     return preg_match('/^ca-pub-\d{10,20}$/', $c) ? $c : '';
 }
 
-/** The languages the site pages are translated into. English is the default; Italian for Italy. To add one: translate the dictionaries and add the code here. */
+/** The languages the pages are written in. English is the default; Italian for Italy. */
 const SITE_LANGS = ['en', 'it'];
+/** The languages a visitor can choose: es, fr and de get the English page, translated in the browser by js/lingue.js (docs/TRADUZIONI.md). */
+const UI_LANGS = ['en' => 'English', 'it' => 'Italiano', 'es' => 'Español', 'fr' => 'Français', 'de' => 'Deutsch'];
 
 /** The supported language a browser prefers (Accept-Language, by q weight), or null. "it-IT,it;q=0.9,en;q=0.8" -> 'it'. */
 function langFromAccept(string $header): ?string {
@@ -527,7 +529,7 @@ function langFromAccept(string $header): ?string {
     foreach (explode(',', $header) as $part) {
         $bits = explode(';', trim($part));
         $code = strtolower(substr(trim($bits[0]), 0, 2));
-        if (!in_array($code, SITE_LANGS, true)) continue;
+        if (!isset(UI_LANGS[$code])) continue;
         $q = 1.0;
         foreach (array_slice($bits, 1) as $b) if (preg_match('/^\s*q\s*=\s*([0-9.]+)/i', $b, $m)) $q = (float)$m[1];
         if ($q > $bestQ) { $best = $code; $bestQ = $q; }
@@ -545,9 +547,9 @@ function langFromAccept(string $header): ?string {
  */
 function detectLang(?string $query, ?string $cookie, string $accept, ?string $country): array {
     $q = strtolower((string)$query);
-    if (in_array($q, SITE_LANGS, true)) return [$q, 'query'];
+    if (isset(UI_LANGS[$q])) return [$q, 'query'];
     $c = strtolower((string)$cookie);
-    if (in_array($c, SITE_LANGS, true)) return [$c, 'cookie'];
+    if (isset(UI_LANGS[$c])) return [$c, 'cookie'];
     if ($country === 'IT') return ['it', 'country'];
     if (($b = langFromAccept($accept)) !== null) return [$b, 'browser'];
     return ['en', 'default'];
@@ -563,22 +565,28 @@ function visitorCountry(): ?string {
 }
 
 /**
- * Language of the pages: see detectLang(). A ?lang= choice is remembered for a year in the vb_lang cookie, readable by the
+ * The language the visitor reads: see detectLang(). A ?lang= choice is remembered for a year in the vb_lang cookie, readable by the
  * scripts of the static pages too (js/i18n.js), which is why it is not HttpOnly (a language is not a secret).
  */
-function pageLang(): string {
+function uiLang(): string {
     static $cached = null, $cookieSent = false;   // the cookie goes out ONCE per request: a page with 50 tt() calls used to send 50 Set-Cookie headers and nginx answered 502 ("too big header")
     $q = is_string($_GET['lang'] ?? '') ? $_GET['lang'] ?? '' : '';   // ?lang[]= is an array
     if ($cached !== null && $q === '') return $cached;
-    $explicit = in_array(strtolower($q), SITE_LANGS, true);
+    $explicit = isset(UI_LANGS[strtolower($q)]);
     $cookie = is_string($_COOKIE['vb_lang'] ?? null) ? $_COOKIE['vb_lang'] : null;
-    $needCountry = !$explicit && !in_array(strtolower((string)$cookie), SITE_LANGS, true);
+    $needCountry = !$explicit && !isset(UI_LANGS[strtolower((string)$cookie)]);
     [$lang] = detectLang($q, $cookie, (string)($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? ''), $needCountry ? visitorCountry() : null);
     if ($explicit && !$cookieSent && !headers_sent()) {
         $cookieSent = true;
         setcookie('vb_lang', $lang, ['expires' => time() + 31536000, 'path' => '/', 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => false]);
     }
     return $cached = $lang;
+}
+
+/** The language to write the page in, 'en' or 'it': English also for who reads it in es, fr or de. */
+function pageLang(): string {
+    $l = uiLang();
+    return in_array($l, SITE_LANGS, true) ? $l : 'en';
 }
 
 /** Picks the text of the current language from ['it' => ..., 'en' => ...] (English if the language is missing). */

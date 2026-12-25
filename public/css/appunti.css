@@ -908,10 +908,8 @@ html.lefty .inline-pair, html.lefty .join-row { flex-direction: row-reverse; }
 .nightbtn { display: grid; place-items: center; flex: none; width: 40px; min-height: 40px; padding: 0; background: none; color: var(--text); }
 .nightbtn svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 .nightbtn[aria-pressed="true"] svg { fill: currentColor; }
-.app-lang { margin-left: auto; }   /* the EN | IT switch (js/i18n.js): right after the page name, small */
-#vb-lang.vb-lang button { background: var(--card); color: var(--text); border-color: var(--line); }
-#vb-lang.vb-lang button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 700; }
-.app-lang button { min-width: 34px; min-height: 30px; padding: 2px 6px; }
+.app-lang { margin-left: auto; }   /* the menu of the languages (js/i18n.js): right after the page name, small */
+#vb-lang.vb-lang select { max-width: 96px; background: var(--card); color: var(--text); border-color: var(--line); }
 .top-btn.current, .bell.current { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
 .top-btn.primary.current { box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35); }
 .page-tools { padding: 0 16px; max-width: 900px; margin: 0 auto; }

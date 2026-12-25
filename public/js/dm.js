@@ -174,7 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function messageEl(m) {
         const d = el('div', 'dm-msg ' + (m.mine ? 'mine' : 'theirs'));
         d.dataset.id = m.id;
-        d.appendChild(el('span', 'dm-body', m.body));
+        d.appendChild(el('span', 'dm-body', m.body)).translate = false;
         const foot = el('span', 'dm-time', vbLocalStamp(m.created_at).slice(5, 16));
         d.appendChild(foot);
         if (m.shut) d.classList.add('shut');

@@ -50,6 +50,14 @@ function deskHead(string $base): string {
         . '    <script src="' . $v('js/scrivania.js') . '" defer></script>';
 }
 
+/** The menu of the languages ($keep: the other parameters of the address). */
+function langMenu(array $keep = []): string {
+    $now = uiLang();
+    $h = '<details class="lang" translate="no"><summary aria-label="' . tt('Language: ', 'Lingua: ') . UI_LANGS[$now] . '">' . strtoupper($now) . '</summary><div>';
+    foreach (UI_LANGS as $l => $name) $h .= '<a href="?' . htmlspecialchars(http_build_query(array_filter($keep) + ['lang' => $l])) . '" lang="' . $l . '" hreflang="' . $l . '"' . ($l === $now ? ' aria-current="true"' : '') . '>' . $name . '</a>';
+    return $h . '</div></details>';
+}
+
 /** $here: which entry is the page ('games', 'notes', 'toolbox', 'news', '' for none). $keep: the parameters the link to the other language must keep; null when the page has one language only. */
 function deskBar(string $base, string $lang, string $here, ?array $keep = []): string {
     $it = $lang === 'it';
@@ -65,9 +73,8 @@ function deskBar(string $base, string $lang, string $here, ?array $keep = []): s
     foreach ($links as $k => [$href, $name]) {
         $h .= '<a href="' . $base . $href . '"' . ($k === $here ? ' aria-current="page"' : '') . '>' . $name . '</a>';
     }
-    $other = $it ? 'en' : 'it';
     $h .= '</nav>' . nightButton($lang);
-    if ($keep !== null) $h .= '<a class="lang" href="?' . htmlspecialchars(http_build_query(array_filter($keep) + ['lang' => $other])) . '" hreflang="' . $other . '" aria-label="' . ($it ? 'EN – English' : 'IT – Italiano') . '">' . strtoupper($other) . '</a>';
+    if ($keep !== null) $h .= langMenu($keep);
     if ($in) $h .= '<a class="turncount" href="' . $base . 'pages/partite.php" hidden>' . deskIcon('games') . '<b class="unread-badge"></b></a>'
         . '<a class="dmcount" href="' . $base . 'desktop.php#dm" hidden>' . deskIcon('mail') . '<b class="unread-badge"></b></a>';   // js/scrivania.js shows it when something is unread
     return $h . '<a class="user" href="' . $base . ($in ? 'pages/account.php' : 'pages/login.php') . '">' . ($in ? htmlspecialchars($user) : ($it ? 'Accedi' : 'Log in')) . '</a></header>'

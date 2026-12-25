@@ -143,8 +143,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $db->prepare('UPDATE accounts SET email = :e, email_verified = :v, email_optin = :o, email_optin_at = :t WHERE id = :id')
                ->execute([':e' => $email, ':v' => $changed ? 0 : (int)$account['email_verified'], ':o' => $optin, ':t' => $at, ':id' => $account['id']]);
             $account['email'] = $email; $account['email_optin'] = $optin;
-            $db->prepare('UPDATE accounts SET lang = :l WHERE id = :id')->execute([':l' => pageLang(), ':id' => $account['id']]);   // the mails follow the language the person is reading now
-            $account['lang'] = pageLang();
+            $db->prepare('UPDATE accounts SET lang = :l WHERE id = :id')->execute([':l' => uiLang(), ':id' => $account['id']]);   // the mails follow the language the person is reading now
+            $account['lang'] = uiLang();
             if ($changed) $account['email_verified'] = 0;
             if (!(int)$account['email_verified']) {
                 if (mailEnabled()) {
