@@ -14,7 +14,7 @@ html.cyber .window-header > span::before { content: ">_ "; }
 html.cyber .win-btn:hover { background: var(--accent-color); color: var(--bg-color); }
 html.cyber :is(.os-icons, .os-apps) .di { background: color-mix(in srgb, var(--bg-color) 80%, transparent); border: 1px solid var(--border-color); border-radius: 3px; box-shadow: none; }
 html.cyber :is(.os-icons, .os-apps) button:hover .di { background: var(--accent-color); color: var(--bg-color); box-shadow: 0 0 14px var(--accent-color); }
-html.cyber .os-icons span { background: color-mix(in srgb, var(--bg-color) 82%, transparent); color: var(--accent-color); border-radius: 2px; }
+html.cyber .os-icons span { padding-inline: 2px; background: color-mix(in srgb, var(--bg-color) 82%, transparent); color: var(--accent-color); border-radius: 2px; }
 html.cyber body.home :is(.os-icons, .os-apps) button { font-size: 12.5px; }
 html.cyber :is(#os-menu, .taskbar-btn, .btn) { border: 1px solid var(--border-color); border-radius: 2px; background: transparent; color: var(--accent-color); }
 html.cyber #os-menu::before { content: ">_ "; white-space: pre; }
@@ -59,7 +59,7 @@ html.aero body.home .btn { border: 1px solid #2a6d92; border-radius: 6px; backgr
     html.aero body.m-open .draggable-window.m-active { background: #a9d7f0; }
     html.aero .draggable-window > :is(.window-content-inner, .terminal-box) { margin: 0; }
     html.cyber body.home .os-icons button { font-size: 12px; }
-    html.cyber .os-icons span { padding-inline: 2px; }
+
     html.cyber body.m-open .draggable-window.m-active { background: color-mix(in srgb, var(--bg-color) 80%, transparent) !important; }
     html.cyber body.home:not(.no-glass) .window-content-inner { background: transparent; }
 }

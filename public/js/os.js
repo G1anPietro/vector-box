@@ -22,7 +22,8 @@
         root.classList.toggle('cyber', cyber);
         root.classList.toggle('aero', look === 'aero' && !old);
         for (const r of all('[name="os-look"]')) r.checked = r.value === (old ? '1999' : look);
-        for (const f of all('iframe')) { const h = f.contentDocument?.documentElement; if (h?.classList.contains('inwin')) window.vbDress(h); }
+        for (const f of all('iframe')) { const h = f.contentDocument?.documentElement; if (h?.classList.contains('inwin')) { window.vbDress(h); f.contentWindow.vbNight?.(); } }
+        window.vbNight?.();
         const on = cyber && window.matrixWanted?.();
         if (window.isMatrixEnabled && on !== window.isMatrixEnabled()) window.setMatrixEnabled(on, false);
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--win').trim());
