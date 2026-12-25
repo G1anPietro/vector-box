@@ -1259,6 +1259,7 @@ window.SpiaI18n = (() => {
 })();
 (() => {
     // es, fr, de: js/lingue.js translates the English page, hidden until then (the same block is in js/i18n.js and js/tema.js)
+    if (typeof location === 'undefined' || !document.documentElement) return;   // the tests read this file without a page
     const l = (/[?&]lang=([a-z]{2})/.exec(location.search) || /(?:^|;\s*)vb_lang=([a-z]{2})/.exec(document.cookie) || [])[1]
         || (navigator.languages || []).map((x) => x.slice(0, 2)).find((x) => ['en', 'it', 'es', 'fr', 'de'].includes(x));
     if (['es', 'fr', 'de'].includes(l) && document.documentElement.lang !== 'it' && !window.VBLingueOn) {
