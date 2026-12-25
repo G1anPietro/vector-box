@@ -279,7 +279,19 @@
     // ── modal sheets ──
     let modalKind = '';
     let modalRedo = null;      // rebuilds the open sheet (when the language changes)
-    function openModal(title, kind, redo) { $('dg-mtitle').textContent = title; $('dg-mbody').textContent = ''; $('dg-modal').hidden = false; modalKind = kind || ''; modalRedo = redo || null; return $('dg-mbody'); }
+    let focusBack = null;      // what had the focus before the sheet opened
+    const sheetButtons = () => [...$('dg-modal').querySelectorAll('button')];
+    function openModal(title, kind, redo) {
+        const at = kind && kind === modalKind ? sheetButtons().indexOf(document.activeElement) : -1;      // drawn again (something bought): the same button keeps the focus
+        if ($('dg-modal').hidden) focusBack = document.activeElement;
+        queueMicrotask(() => { if ($('dg-modal').hidden) return; const b = sheetButtons()[at]; (b && !b.disabled && b.offsetParent ? b : $('dg-mtitle')).focus(); });
+        $('dg-mtitle').textContent = title; $('dg-mbody').textContent = ''; $('dg-modal').hidden = false; modalKind = kind || ''; modalRedo = redo || null; return $('dg-mbody');
+    }
+    new MutationObserver(() => {                                     // under an open sheet nothing can be reached with the keyboard; closed, the focus goes back
+        const open = !$('dg-modal').hidden;
+        for (const e of document.querySelectorAll('.dg-top, .dg-screen, .vb-guide')) e.inert = open;
+        if (!open && focusBack && focusBack.isConnected) focusBack.focus({ preventScroll: true });
+    }).observe($('dg-modal'), { attributes: true, attributeFilter: ['hidden'] });
     function closeModal() { $('dg-modal').hidden = true; modalKind = ''; if (s && ((s.shop && s.shop.open) || (s.bench && s.bench.open))) act({ t: 'leave' }); }
     function el(tag, text, cls, host) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; if (host) host.appendChild(e); return e; }
     function btn(label, fn, host, cls) { const b = el('button', label, cls, host); b.type = 'button'; b.addEventListener('click', fn); return b; }

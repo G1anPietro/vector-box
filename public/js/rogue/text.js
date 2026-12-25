@@ -104,7 +104,7 @@
         picked_up: { en: 'You pick up: {item}.', it: 'Raccogli: {item}.' },
         bag_full_leave: { en: 'Your bag is full: you leave {item}.', it: 'Lo zaino è pieno: lasci {item}.' },
         stairs_locked: { en: 'The stairs are locked: the boss is still alive.', it: 'Le scale sono bloccate: c’è ancora il boss.' },
-        stairs_here: { en: 'The stairs are here: press Stairs.', it: 'Qui ci sono le scale: premi Scendi.' },
+        stairs_here: { en: 'The stairs are here: press Stairs.', it: 'Qui ci sono le scale: premi Scale.' },
         stairs_none: { en: 'There are no stairs here.', it: 'Qui non ci sono scale.' },
         terminal_off: { en: 'The terminal is off.', it: 'Il terminale è spento.' },
         terminal_panic: { en: 'The old terminal flickers on… KERNEL PANIC.', it: 'Il vecchio terminale si accende… KERNEL PANIC.' },

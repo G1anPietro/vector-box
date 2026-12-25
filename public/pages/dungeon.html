@@ -117,7 +117,7 @@
             <div class="dg-spec-row dg-speeds" role="group" aria-label="Speed" data-i18n-attr="aria-label:watch_speed">
                 <button type="button" data-speed="1x">1x</button><button type="button" data-speed="2x">2x</button><button type="button" data-speed="5x">5x</button><button type="button" data-speed="20x">20x</button><button type="button" data-speed="max" data-i18n="watch_max">max</button>
             </div>
-            <div id="dg-why" class="dg-why" hidden><b data-i18n="watch_why_title">What is it thinking?</b><ol id="dg-why-list"></ol></div>
+            <div id="dg-why" tabindex="0" class="dg-why" hidden><b data-i18n="watch_why_title">What is it thinking?</b><ol id="dg-why-list"></ol></div>
         </div>
         <div class="dg-controls">
             <div class="dg-toolbar only-touch" id="dg-toolbar" aria-label="Quick bar" data-i18n-attr="aria-label:toolbar_aria">
@@ -153,7 +153,7 @@
         </div>
     </main>
 
-    <div id="dg-modal" class="dg-modal" hidden><div class="dg-sheet" role="dialog" aria-modal="true" aria-labelledby="dg-mtitle"><div class="dg-mhead"><h2 id="dg-mtitle"></h2><button type="button" id="dg-mclose" data-i18n="close">Close</button></div><div id="dg-mbody"></div></div></div>
+    <div id="dg-modal" class="dg-modal" hidden><div class="dg-sheet" role="dialog" aria-modal="true" aria-labelledby="dg-mtitle"><div class="dg-mhead"><h2 id="dg-mtitle" tabindex="-1"></h2><button type="button" id="dg-mclose" data-i18n="close">Close</button></div><div id="dg-mbody"></div></div></div>
 
     <div id="dg-cover" class="dg-cover" hidden>
         <article>

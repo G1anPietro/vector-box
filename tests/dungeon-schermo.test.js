@@ -35,6 +35,11 @@ test('the guide under the game never takes the room of the start screen or of th
             await p.keyboard.press('Space');
             assert.equal(await turn(), before, 'the key goes to the button, not to the hero');
             assert.equal(await p.locator('#dg-modal').isVisible(), true);
+            const focus = () => p.evaluate(() => document.activeElement.id);
+            assert.equal(await focus(), 'dg-mtitle', 'an open sheet has the focus');
+            for (let i = 0; i < 40; i++) { await p.keyboard.press('Tab'); assert.ok(await p.evaluate(() => !document.activeElement.closest('.dg-top, .dg-screen')), 'the keyboard stays out of the game under the sheet'); }
+            await p.keyboard.press('Escape');
+            await p.waitForFunction(() => document.activeElement.id === 'dg-menu', null, { timeout: 2000 });
             await p.close();
         }
         const p = await b.newPage({ viewport: { width: 390, height: 844 } });
