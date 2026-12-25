@@ -237,6 +237,7 @@ Per l'avviso a fine partita, una riga nel gioco: `import('/js/traguardi.js').the
 Una riga di `turn_matches` è una partita (`api/partite_lib.php`, `api/partite.php`); le regole sono quelle di `tavolo_lib.php` (`tavoloNew`, `tavoloMove`,
 `tavoloPublic`), con gli id degli account al posto dei giocatori, e il campo lo disegna `js/tavolo/game.js` tramite `js/partita.js`. Chi accetta muove per primo;
 7 giorni senza muovere = sconfitta (`matchesRun`, dal lavoratore). Un gioco aggiunto a `TAVOLO_KINDS` arriva anche qui: servono il nome in `MATCH_NAMES` e in `js/partite.js`.
+Gli scacchi sono solo qui (non nelle stanze) e hanno la loro pagina: `scacchiera.html#match-ID`; orologio, patta ed Elo in `api/scacchi_lib.php`.
 
 **Notifiche dell'app Android**: `js/avvisi.js` (blocco `noticesBox()` di `includes/scrivania.php`) chiede il permesso e un codice (`notifiche.php`, `app_on`,
 tabella `app_devices`); il telefono lo usa ogni 15 minuti con `api/app_notifiche.php`, senza sessione. Tutto ciò che passa da `notifyUsers()` arriva anche lì.
@@ -271,6 +272,12 @@ Modello: Tris. Copia i suoi file e cambia il nome (qui `nuovo`).
 - *Cruciverba*: griglie in `assets/cruciverba/{it,en}.json`, fatte da `node tools/build-cruciverba.js` con le parole e definizioni nostre di `tools/cruciverba/*.txt`. Rifarle cambia la griglia di ogni giorno.
 - *Nonogramma*: generato dalla data; si tiene solo un disegno che `solve()` finisce senza tentativi (quindi una sola soluzione).
 - *Scacchi*: regole in `js/scacchi-regole.js` (provate con perft), 1500 problemi in `assets/scacchi/problemi.json` scelti da `tools/build-scacchi.js` dal database di Lichess (CC0).
+
+**Scacchi** (`pages/scacchiera.html`, `js/scacchiera/`): `app.js` ha il campo e la scheda Bot e crea `SC`; ogni altra scheda è un file che aggiunge una voce a `SC.tabs`
+(`problemi`, `amico`, `analisi`, `profilo`). Il campo è `js/scacchi-campo.js`, lo stesso dei problemi del giorno. Le regole esistono due volte, `js/scacchi-regole.js` e
+`api/scacchi_lib.php`: se ne cambi una cambia l'altra (`tests/scacchiera.test.js` le confronta). I bot nostri sono in `bot.js` (elenco e testi in `motore.js`): dopo averli
+cambiati, `node tools/scacchi-elo.js` ne misura l'Elo. Stockfish (`js/stockfish/`, GPLv3) è un worker del browser: file nuovi = numero nuovo in `FISH_V`. Il suo worker non può
+essere `blob:`, perché la CSP della pagina vieta WebAssembly.
 
 Giochi di carte: `js/carte.js` disegna le carte (anche del Solitario) ed è il tavolo di Spider e FreeCell (trascinamento, tasti, annulla,
 salvataggio); un solitario nuovo scrive solo le regole, come `js/freecell.js` (l'elenco delle funzioni è in cima a `carte.js`). La partita

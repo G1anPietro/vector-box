@@ -161,6 +161,8 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano, ingl
 - **Rompicapi del giorno**, uguali per tutti e nuovi a mezzanotte in Italia: **Parola del giorno**, **Cruciverba mini** 5×5 (150 griglie in italiano e
   150 in inglese, poi si ricomincia), **Nonogramma** (5×5 e 10×10), **Sudoku** (tre livelli, più il modo libero), **Problemi di scacchi** (facile, medio,
   difficile, più l'allenamento con 1500 problemi di Lichess). Giorni di fila e partita restano nel browser; funzionano senza internet; nessuna classifica.
+- **Scacchi** (`scacchiera.html`): sette bot nostri con un carattere e un Elo misurato, Stockfish nel browser (da 1320 al massimo), partite tra account
+  con orologio o una settimana per mossa, Elo separati per persone, bot e problemi, problemi a tempo, analisi libera (FEN, PGN) e revisione della partita.
 - **Altri giochi da soli:** **Blackjack**, **Tetris**, **Parola del giorno** (serie salvata sull'account), **Il Dungeon del
   Server** (roguelike, con la Sfida del giorno, la classifica e i replay; vedi `docs/ROGUELIKE.md`), **Skill check**, **Subnetting rush** (domande IPv4 in 90 secondi, giudicate
   dal server), **Trova la vulnerabilità** (una riga vulnerabile in un pezzo di codice), **Phishing o no?** (messaggi
@@ -482,6 +484,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V101 | `vergogna_wins` (quante volte ogni carta bianca del sito è stata giocata e ha vinto, solo totali; l'admin le vede in `pages/vergogna-carte.php`) |
 | V102 | `vergogna_marks` (le carte del sito che l'admin ha tolto dal gioco o segnato da riguardare, in `pages/vergogna-carte.php`) |
 | V103 | `vergogna_marks.note` (il commento dell'admin su una carta, per chi la riscrive) |
+| V104 | `chess_profiles` (Elo a scacchi contro le persone, e i numeri salvati dalla pagina per bot e problemi), `turn_matches.clock` |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente
@@ -610,7 +613,8 @@ Tipi di materiale (`kind`): `appunti`, `slide`, `libro`, `domande`, `prova`, `al
 | `passkeys.php` | tutti / registrati | accesso con passkey (WebAuthn); aggiungere e togliere le proprie (aggiungere chiede la password) |
 | `totp.php` | admin | impostazioni dell'accesso in due passaggi dell'admin |
 | `lang.php` | tutti | quale lingua vede il visitatore |
-| `partite.php` | registrati | partite a turni con un'altra persona (Tris, Forza 4, Memory, dama): `list`, `match`, `invite` (GET), `new`, `accept`, `drop`, `move`, `resign` (POST); le regole sono quelle di `tavolo_lib.php` |
+| `partite.php` | registrati | partite a turni con un'altra persona (Tris, Forza 4, Memory, dama, scacchi): `list`, `match`, `invite` (GET), `new`, `accept`, `drop`, `move`, `resign`, `draw` (POST; `draw` e `clock` solo per gli scacchi); le regole sono quelle di `tavolo_lib.php` |
+| `scacchi.php` | tutti (POST: registrati) | GET: i propri numeri di scacchi e i dieci Elo più alti contro persone; POST `{data}`: salva i numeri della pagina (massimo 60 KB, li rilegge solo chi li ha scritti) |
 | `flashcard.php` | membri della classe | mazzi di carte domanda/risposta, propri o condivisi con la classe: `list`, `deck`, `asked` (GET), `save`, `delete`, `review`, `generate` (POST); salvare un mazzo cambiato altrove dà 409 `changed` |
 | `app_notifiche.php` | app Android (token del telefono) | notifiche e avvisi dei messaggi privati dopo l'ultimo visto; `Authorization: Bearer`, senza cookie né CSRF; `?off=1` dimentica il telefono |
 | `parola_top.php` | tutti | le serie più lunghe della Parola del giorno (solo quelle viste dal server) |
