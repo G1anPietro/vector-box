@@ -32,7 +32,7 @@ window.IndovinaGame = (() => {
 
     function endsAt(kind, left) {
         const u = ui(), g = G();
-        const key = `${kind}:${g.round}:${g.phase}`;
+        const key = `${kind}:${g.round}:${g.phase}:${g.answers.length >= g.limit}`;   // the 20th answer cuts the time to 30 seconds
         if (!u.anchor || u.anchor.key !== key) u.anchor = { key, at: Date.now() + left * 1000 };
         return u.anchor.at;
     }
@@ -164,8 +164,9 @@ window.IndovinaGame = (() => {
             },
         }, t(u.peek ? 'iv_hide_word' : 'iv_show_word')) : null;
         const answer = async (a) => {
-            if (u.busy) return;
+            if (u.busy || Date.now() - (u.tapped || 0) < 500) return;   // two taps in a row are one answer
             u.busy = true;
+            u.tapped = Date.now();
             C.vibrate(20);
             try { await C.run('answer', { player_id: m.player_id, a }); } finally { u.busy = false; }
         };
@@ -246,6 +247,7 @@ window.IndovinaGame = (() => {
     function revealView() {
         const g = G(), r = g.reveal;
         if (!r) return null;
+        Object.assign(ui(), { guessing: null, text: '' });   // a guess still being typed when the round closed does not come back in the next one
         const at = endsAt('r', g.next_left || 0);
         refreshAt(at);
         let headline;
@@ -258,7 +260,7 @@ window.IndovinaGame = (() => {
             r.word ? h('div', { class: 'iv-reveal-word' }, h('span', { class: 'iv-hint-lead' }, t('iv_reveal_title')), h('span', { class: 'iv-word', lang: L() }, wordText(r.word))) : null,
             h('p', { class: 'iv-verdict' + (r.kind === 'found' && isMine(r.p) ? ' hit' : ''), role: 'status' }, headline),
             h('p', { class: 'iv-asked muted small' }, t('iv_rv_asked', { n: r.asked })),
-            r.tries.length ? h('div', { class: 'iv-tries' }, h('h3', null, t('iv_rv_tries')),
+            r.tries.length ? h('div', { class: 'iv-tries' }, h('h2', null, t('iv_rv_tries')),
                 h('ul', null, r.tries.filter((x) => C.playerById(x.p)).map((x) => h('li', null, h('b', null, name(x.p)), ': ', h('span', { class: 'iv-try-text' }, x.text))))) : null,
             h('p', { class: 'iv-next muted small' }, t(g.last ? 'iv_results_in' : 'iv_next_in'), ' ', h('b', null, String(secs))),
             isHost() ? h('button', { class: 'btn ghost', onclick: () => C.run('next') }, t(g.last ? 'iv_see_results' : 'iv_next')) : null);
@@ -309,7 +311,7 @@ window.IndovinaGame = (() => {
 
     function summary() {
         const s = C.state.settings;
-        const chips = [t(s.rounds === 1 ? 'iv_sum_rounds' : 'iv_sum_rounds_n', { n: s.rounds }), t('iv_cat_' + s.cat), t('iv_diff_' + s.diff), t('iv_minutes_n', { n: s.time / 60 })];
+        const chips = [t(s.rounds === 1 ? 'iv_sum_rounds' : 'iv_sum_rounds_n', { n: s.rounds }), t('iv_set_cat') + ': ' + t('iv_cat_' + s.cat), t('iv_set_diff') + ': ' + t('iv_diff_' + s.diff), t('iv_minutes_n', { n: s.time / 60 })];
         return h('div', { class: 'chips' }, chips.map((c) => h('span', { class: 'chip soft' }, c)));
     }
 

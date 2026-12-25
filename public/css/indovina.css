@@ -125,7 +125,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 8px; z-i
 .iv-verdict.hit { color: var(--yes); }
 .iv-asked, .iv-next { margin: 0; }
 .iv-tries { width: 100%; text-align: left; }
-.iv-tries h3 { margin: 0 0 6px; font: 700 13px var(--type); text-transform: uppercase; letter-spacing: 0.1em; color: var(--faded); }
+.iv-tries h2 { margin: 0 0 6px; font: 700 13px var(--type); text-transform: uppercase; letter-spacing: 0.1em; color: var(--faded); }
 .iv-tries ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .iv-tries li { overflow-wrap: anywhere; }
 .iv-try-text { font-family: var(--hand); }
