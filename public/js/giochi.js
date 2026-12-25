@@ -21,7 +21,7 @@
     const matches = (c) => {
         if (state.one && c.dataset.one !== '1') return false;
         if (state.n && !(state.n >= +c.dataset.min && state.n <= +c.dataset.max)) return false;
-        if (state.q && !c.dataset.name.includes(state.q)) return false;
+        if (!vbFind(c.dataset.name, state.q)) return false;
         return true;
     };
 
@@ -61,7 +61,7 @@
             store.set('vb_game_recent', [id, ...recent.filter((x) => x !== id)].slice(0, 6));
         }
     });
-    $('q').addEventListener('input', (e) => { state.q = e.target.value.trim().toLowerCase(); apply(); });
+    $('q').addEventListener('input', (e) => { state.q = e.target.value; apply(); });
     if ($('n')) $('n').addEventListener('input', (e) => { state.n = Math.max(0, Math.min(20, parseInt(e.target.value, 10) || 0)); apply(); });
     document.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => {   // below 1 = any number again
         const n = Math.min(20, state.n + Number(b.dataset.step));

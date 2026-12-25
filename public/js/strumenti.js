@@ -4,10 +4,8 @@
     const old = links.find((a) => location.hash === '#strumento-' + a.dataset.tool);
     if (old) { location.replace(old.href); return; }
     const box = document.getElementById('tool-search'), none = document.getElementById('tool-none');
-    const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const filter = () => {
-        const words = norm(box.value).split(/\s+/).filter(Boolean);
-        for (const a of links) a.hidden = !words.every((w) => norm(a.textContent + ' ' + a.dataset.k).includes(w));   // every typed word must appear
+        for (const a of links) a.hidden = !vbFind(a.textContent + ' ' + a.dataset.k, box.value);   // js/scrivania.js
         for (const g of document.querySelectorAll('.group')) g.hidden = !g.querySelector('a:not([hidden])');
         none.hidden = links.some((a) => !a.hidden);
     };

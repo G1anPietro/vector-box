@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
+const vm = require('node:vm');
 const { startSite, Client } = require('./helpers');
 const pub = path.join(__dirname, '..', 'public');
 
@@ -33,6 +34,14 @@ test('games: start page and shelves', async (t) => {
     assert.equal(joined.game, 'undercover');
     assert.ok(joined.token && fs.existsSync(path.join(pub, 'pages', joined.game + '.html')));
     assert.equal((await c.post('/api/spia.php', { action: 'join', code: 'QQQQ' })).json.error, 'room_not_found');
+});
+
+test('games and tools: the search does not care about accents, apostrophes, full stops and the space before a number', () => {
+    const w = {};
+    vm.runInNewContext(fs.readFileSync(path.join(pub, 'js/scrivania.js'), 'utf8'), { window: w, document: { documentElement: { lang: 'it' }, querySelector: () => null, querySelectorAll: () => [] } });
+    for (const [text, typed] of [['Cucù', 'cucu'], ['Cucu', 'cucù'], ['Chi è la spia? Who’s the spy?', 'chi e la spia'], ['Who’s the spy?', "who's the spy"], ['Who\'s the spy?', 'who’s  spy '],
+        ['Non ho mai…', 'non ho mai...'], ['Forza 4', 'forza4'], ['Forza 4', 'forza 4'], ['Base64', 'base 64'], ['Tris', ''], ['Tris', ' … ']]) assert.ok(w.vbFind(text, typed), text + ' <- ' + typed);
+    assert.ok(!w.vbFind('Forza 4', 'forza 5') && !w.vbFind('Chi è la spia?', 'spia rossa'));
 });
 
 test('games: every party page goes back to the group games', () => {

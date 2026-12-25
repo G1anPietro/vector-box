@@ -4,6 +4,10 @@
     'use strict';
     const it = document.documentElement.lang === 'it';
 
+    // The search boxes (js/giochi.js, js/strumenti.js): every typed word must be in the text; accents, apostrophes and full stops do not count, "forza4" is "forza 4".
+    const plain = (t) => t.toLowerCase().normalize('NFD').replace(/[^\p{L}\p{N}\s]/gu, '').replace(/(\p{L})(?=\p{N})/gu, '$1 ');
+    window.vbFind = (text, typed) => { const t = plain(text); return plain(typed).split(/\s+/).every((w) => t.includes(w)); };
+
     // Private messages not read yet and matches where it is my turn: the numbers in the bar (and in the list of the desktop's apps). One small request when the page opens, then one a minute while somebody looks at it.
     const bar = document.querySelector('.deskbar .dmcount'), turns = document.querySelector('.deskbar .turncount');
     if (bar) {
