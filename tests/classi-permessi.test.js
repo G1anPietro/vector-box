@@ -42,5 +42,21 @@ test.describe('class permissions', () => {
         assert.equal((await api(luigi, { action: 'save_role', id: classId, role_id: roleId, name: 'Orario 2', perms: ['timetable'] })).status, 200);
         const saved = JSON.parse(site.db('SELECT perms FROM class_roles WHERE id = ?', [roleId])[0].perms).sort();
         assert.deepEqual(saved, ['settings', 'timetable'].sort(), 'a rename must not strip settings');
+        // nor take away, or delete, a role they could not give
+        const code = (await mario.get(`/api/classi.php?action=class&id=${classId}`)).json.class.invite_code;
+        clear(); const peach = new Client(site); await peach.register('cp_peach');
+        await api(peach, { action: 'join', code });
+        const peachId = site.db("SELECT id FROM accounts WHERE username = 'cp_peach'")[0].id;
+        const give = (who, role_id) => api(who, { action: 'set_member_access', id: classId, user_id: peachId, role_id, perms: [] });
+        const roleOf = () => site.db('SELECT role_id FROM class_members WHERE user_id = ?', [peachId])[0].role_id;
+        await give(mario, roleId);
+        assert.equal((await give(luigi, 0)).json.code, 'not_allowed');
+        assert.equal((await give(luigi, capo)).json.code, 'not_allowed');
+        assert.equal((await api(luigi, { action: 'delete_role', id: classId, role_id: roleId })).json.code, 'not_allowed');
+        assert.equal(roleOf(), roleId);
+        await give(mario, 0);
+        assert.equal((await give(luigi, capo)).status, 200, 'a role they hold: given...');
+        assert.equal((await give(luigi, 0)).status, 200, '...and taken away');
+        assert.equal((await api(mario, { action: 'delete_role', id: classId, role_id: roleId })).status, 200, 'the representative may always');
     });
 });

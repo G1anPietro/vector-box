@@ -72,6 +72,12 @@ function clGrantableKeep(PDO $db, array $class, int $me, bool $isAdmin, array $w
     return array_values(array_unique(array_merge($given, $kept)));
 }
 
+/** Taking a role away from someone, or deleting it: only who could also give it. */
+function clNeedRole(PDO $db, array $class, int $me, bool $isAdmin, ?array $role): void {
+    $rp = json_decode((string)($role['perms'] ?? ''), true);
+    if (is_array($rp) && count(clGrantable($db, $class, $me, $isAdmin, $rp)) !== count($rp)) jsonFail('not_allowed', 'That role has permissions you do not hold', 403);
+}
+
 function clRoleOf(PDO $db, int $classId, int $roleId): ?array {
     $st = $db->prepare('SELECT * FROM class_roles WHERE id = :r AND class_id = :c');
     $st->execute([':r' => $roleId, ':c' => $classId]);
@@ -366,9 +372,11 @@ try {
     }
 
     if ($action === 'delete_role') {
-        clManaged($db, $id, $me, $isAdmin, 'roles');
+        $class = clManaged($db, $id, $me, $isAdmin, 'roles');
         $roleId = (int)($in['role_id'] ?? 0);
-        if (!clRoleOf($db, $id, $roleId)) jsonFail('not_found', 'Role not found', 404);
+        $role = clRoleOf($db, $id, $roleId);
+        if (!$role) jsonFail('not_found', 'Role not found', 404);
+        clNeedRole($db, $class, $me, $isAdmin, $role);
         $db->prepare('UPDATE class_members SET role_id = NULL WHERE class_id = :c AND role_id = :r')->execute([':c' => $id, ':r' => $roleId]);
         $db->prepare('DELETE FROM class_roles WHERE id = :r')->execute([':r' => $roleId]);
         classLog($db, $id, $me, 'Ruolo eliminato', 'ruolo ' . $roleId);
@@ -384,13 +392,12 @@ try {
         $roleId = (int)($in['role_id'] ?? 0);
         $role = $roleId ? clRoleOf($db, $id, $roleId) : null;
         if ($roleId && !$role) jsonFail('not_found', 'Role not found', 404);
-        if ($role) {
-            $rp = json_decode((string)$role['perms'], true);
-            if (is_array($rp) && count(clGrantable($db, $class, $me, $isAdmin, $rp)) !== count($rp)) jsonFail('not_allowed', 'That role has permissions you do not hold', 403);
-        }
-        $cur = $db->prepare('SELECT perms FROM class_members WHERE class_id = :c AND user_id = :u');
+        clNeedRole($db, $class, $me, $isAdmin, $role);
+        $cur = $db->prepare('SELECT perms, role_id FROM class_members WHERE class_id = :c AND user_id = :u');
         $cur->execute([':c' => $id, ':u' => $userId]);
-        $oldMine = json_decode((string)$cur->fetchColumn(), true) ?: [];
+        $old = $cur->fetch();
+        if ((int)$old['role_id'] !== $roleId) clNeedRole($db, $class, $me, $isAdmin, clRoleOf($db, $id, (int)$old['role_id']));
+        $oldMine = json_decode((string)$old['perms'], true) ?: [];
         $db->prepare('UPDATE class_members SET role_id = :r, perms = :p WHERE class_id = :c AND user_id = :u')
            ->execute([':r' => $roleId ?: null, ':p' => json_encode(clGrantableKeep($db, $class, $me, $isAdmin, classCleanPerms($in['perms'] ?? []), $oldMine)), ':c' => $id, ':u' => $userId]);
         classLog($db, $id, $me, 'Ruolo o permessi di un compagno cambiati', 'utente ' . $userId);
