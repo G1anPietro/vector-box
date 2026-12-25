@@ -45,6 +45,7 @@
     C.pickClass($('#class-select'), async (id) => {
         classId = id;
         const [info, cls] = await Promise.all([getJson(`../api/appunti.php?action=study_info&class_id=${id}`), getJson(`../api/classi.php?action=class&id=${id}`)]);
+        if (classId !== id) return;      // another class was chosen in the meantime
         form.subject_id.replaceChildren(el('option', { value: '', text: VBLang.t('all_subjects') }), ...cls.class.subjects.map((s) => el('option', { value: s.id, text: s.name })));
         form.hidden = info.ai !== '';
         $('#off-note').hidden = info.ai === '';

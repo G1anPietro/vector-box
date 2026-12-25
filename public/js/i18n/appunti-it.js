@@ -1047,4 +1047,5 @@ VBI18N.add('it', {
     "fl_topic_first": "Prima scrivi l'argomento.",
     "fl_writing": "L'AI sta scrivendo le carte…",
     "fl_yes": "La so",
+    "tt_leave_ask": "Cambiare classe senza salvare le modifiche all'orario?",
 });

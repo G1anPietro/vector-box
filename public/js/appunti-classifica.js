@@ -57,7 +57,10 @@
     async function load() {
         const c = P().current;
         if (!c) return;
-        try { data = await getJson(`../api/classifica.php?action=board&class_id=${c.id}`); } catch (e) { data = null; toast(e.message, 'err'); }
+        let got = null;
+        try { got = await getJson(`../api/classifica.php?action=board&class_id=${c.id}`); } catch (e) { toast(e.message, 'err'); }
+        if (!P().current || P().current.id !== c.id) return;
+        data = got;
         draw();
     }
 

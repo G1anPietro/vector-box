@@ -101,7 +101,10 @@
     }
 
     async function openClass(id) {
-        current = (await getJson(`../api/classi.php?action=class&id=${id}`)).class;
+        const cls = (await getJson(`../api/classi.php?action=class&id=${id}`)).class;
+        if (Number($('#class-select').value) !== id) return;      // another class was chosen while this one was on its way
+        if (current && current.id !== id) { ttEdited = 0; $('#asked-box').open = false; }
+        current = cls;
         store(STORE_KEY, String(id));
         document.body.classList.toggle('is-demo', !!current.demo);
         $('#demo-banner').hidden = !current.demo;
@@ -116,6 +119,8 @@
             ...Object.entries(KINDS).map(([k, v]) => el('option', { value: k, text: v })));
         $('#event-form [name="subject_id"]').replaceChildren(el('option', { value: '', text: VBLang.t('choose') }), ...opts());
         $('#study-subject').replaceChildren(el('option', { value: '', text: VBLang.t('all_subjects') }), ...opts());
+        fillTopicFilter();
+        $('#subject-menu').replaceChildren();
     }
 
     function showTab(name) {
@@ -171,14 +176,17 @@
         }
     }
 
+    let itemsAsked = '';    // the last list asked for: an older one that arrives late is not shown
     async function loadItems() {
         const q = new URLSearchParams({ action: 'items', class_id: current.id });
         if ($('#filter-subject').value) q.set('subject_id', $('#filter-subject').value);
         if ($('#filter-kind').value) q.set('kind', $('#filter-kind').value);
         if ($('#filter-topic').value !== '') q.set('topic_id', $('#filter-topic').value);
         const box = $('#items');
+        const asked = itemsAsked = String(q);
         try {
             const { items } = await getJson('../api/appunti.php?' + q);
+            if (asked !== itemsAsked) return;
             if (!items.length) { box.replaceChildren(el('p', { class: 'empty', text: VBLang.t('nothing_here_yet_upload_the_first') })); return; }
             const days = new Map();
             for (const it of items) { if (!days.has(it.lesson_date)) days.set(it.lesson_date, []); days.get(it.lesson_date).push(it); }
@@ -191,7 +199,7 @@
                         { label: VBLang.t('all_the_material_zip'), onclick: (ev) => downloadZip(sid ? { scope: 'day', date: d, subject_id: sid } : { scope: 'day', date: d }, ev.target) }], VBLang.t('download_this_day'))),
                 ...list.map(renderItem))));
         } catch (e) {
-            box.replaceChildren(el('p', { class: 'empty', text: e.message }));
+            if (asked === itemsAsked) box.replaceChildren(el('p', { class: 'empty', text: e.message }));
         }
     }
     /** The topic filter only exists once a subject is chosen and it has topics ("Senza argomento" for uploads no topic covers). */
@@ -308,11 +316,13 @@
     async function loadStudy() {
         $('#doc-view').hidden = true;
         $('#study-list').hidden = false;
+        const { id } = current;
         try {
             const [d, ev] = await Promise.all([
                 getJson(`../api/appunti.php?action=docs&class_id=${current.id}`),
                 getJson(`../api/appunti.php?action=events&class_id=${current.id}`),
             ]);
+            if (!current || current.id !== id) return;
             studyDocs = d.docs;
             $('#doc-upload-link').href = caricaUrl({ m: 'ai' });
             renderAiBar(d.ai);
@@ -504,8 +514,10 @@
 
     async function loadReview() {
         const box = $('#review-box');
+        const { id } = current;
         try {
-            const r = await getJson(`../api/appunti.php?action=review&class_id=${current.id}`);
+            const r = await getJson(`../api/appunti.php?action=review&class_id=${id}`);
+            if (!current || current.id !== id) return;
             if (!r.due.length) {
                 box.hidden = !r.later;
                 box.replaceChildren(el('p', {}, el('b', { text: VBLang.t('review_nothing_for_today') }), el('br'),
@@ -609,7 +621,7 @@
                 body.replaceChildren(md(doc.content));
                 C.addIndex(body, 'doc' + doc.id);
             }
-            store(DOC_KEY, String(doc.id));
+            store(DOC_KEY, `${current.id}:${doc.id}`);
             $('#doc-download').hidden = ['quiz', 'schema', 'domande'].includes(doc.kind);
             $('#doc-share').hidden = ['quiz', 'domande'].includes(doc.kind);
             $('#doc-full-slot').hidden = doc.kind === 'schema';
@@ -620,7 +632,7 @@
             window.scrollTo(0, 0);
         } catch (e) { status(e.message, 'err'); }
     }
-    $('#doc-back').addEventListener('click', () => { store(DOC_KEY, ''); $('#doc-view').hidden = true; $('#study-list').hidden = false; if (!openDoc) loadReview(); });
+    $('#doc-back').addEventListener('click', () => { C.exitFull(); store(DOC_KEY, ''); $('#doc-view').hidden = true; $('#study-list').hidden = false; if (!openDoc) loadReview(); });
     $('#doc-print').addEventListener('click', () => window.print());
     $('#doc-full-slot').append(C.fullButton(() => $('#doc-view')));
     $('#doc-share').addEventListener('click', () => {
@@ -1266,8 +1278,8 @@
         const doc = Number(params.get('doc'));      // a source of "Ask the notes" or of a practice test
         if (doc && current) { await showDoc(doc); return; }
         // a reload (or coming back from another page) reopens the document you were reading
-        const lastDoc = Number(stored(DOC_KEY));
-        if (!params.get('tab') && tab === 'study' && lastDoc && current) {
+        const [docClass, lastDoc] = (stored(DOC_KEY) || '').split(':').map(Number);
+        if (!params.get('tab') && tab === 'study' && lastDoc && current && docClass === current.id) {
             try { await showDoc(lastDoc); } catch (e) { store(DOC_KEY, ''); }
             if ($('#doc-view').hidden) store(DOC_KEY, '');
         }
@@ -1287,7 +1299,14 @@
         const b = tabs[(to + tabs.length) % tabs.length];
         b.focus(); showTab(b.dataset.tab);
     });
-    $('#class-select').addEventListener('change', (ev) => { openClass(Number(ev.target.value)).catch((e) => status(e.message, 'err')); });
+    $('#class-select').addEventListener('change', (ev) => {
+        const id = Number(ev.target.value);
+        if (ttEdited && !confirm(VBLang.t('tt_leave_ask'))) { ev.target.value = String(current.id); return; }
+        openClass(id).catch((e) => {
+            status(e.message, 'err');
+            if (current && Number(ev.target.value) === id) ev.target.value = String(current.id);      // the page is still on the class of before
+        });
+    });
     const startParams = new URLSearchParams(location.search);
     // For the calendar module (js/appunti-calendario.js)
     window.AppuntiPage = { get current() { return current; }, editEvent, deleteEvent, hue, showTab,

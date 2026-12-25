@@ -33,12 +33,14 @@
                 getJson(`../api/appunti.php?action=events&class_id=${c.id}`),
                 getJson(`../api/calendario.php?action=overview&class_id=${c.id}`),
             ]);
+            if (!P().current || P().current.id !== c.id) return;
+            if (!P().current.subjects.some((s) => s.id === subjectFilter)) subjectFilter = 0;      // the filter of the class of before
             events = ev.events;
             data = ov;
             today = ov.today;
             perms = ov.perms;
             render();
-        } catch (e) { $('#events').replaceChildren(el('p', { class: 'empty', text: e.message })); }
+        } catch (e) { if (P().current && P().current.id === c.id) $('#events').replaceChildren(el('p', { class: 'empty', text: e.message })); }
     }
 
     /* ---------- toolbar ---------- */

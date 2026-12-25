@@ -41,10 +41,10 @@
     let picks = 0;   // how many times a lesson was chosen by hand
     async function fillLessons(date, preferred) {
         const sel = $('#w-lesson');
-        const before = picks;
+        const before = picks, cls = current;
         let lessons = [];
         try { lessons = (await getJson(`../api/appunti.php?action=lessons&class_id=${current.id}&date=${date}`)).lessons; } catch (e) { /* none */ }
-        if ($('#w-date').value !== date) return;      // another day was chosen in the meantime
+        if ($('#w-date').value !== date || current !== cls) return;      // another day (or class) was chosen in the meantime
         if (picks !== before) preferred = sel.value;  // ... or a lesson
         const groups = [];
         if (lessons.length) {
@@ -68,9 +68,10 @@
     $('#w-lesson').addEventListener('change', fillTopics);
 
     async function suggest(tsSeconds, fromFile) {
+        const cls = current;
         try {
             const s = await getJson(`../api/appunti.php?action=suggest&class_id=${current.id}&ts=${Math.floor(tsSeconds)}`);
-            if (byHand) return;      // chosen while the answer was on its way
+            if (byHand || current !== cls) return;      // chosen while the answer was on its way
             $('#w-date').value = s.date;
             await fillLessons(s.date, s.lesson ? `${s.lesson.subject_id}|${s.lesson.period}` : null);
             if (fromFile) {
@@ -180,7 +181,9 @@
         const f = $('#ai-form');
         f.subject_id.replaceChildren(...current.subjects.map((s) => el('option', { value: s.id, text: s.name })));
         let events = [];
+        const cls = current;
         try { events = (await getJson(`../api/appunti.php?action=events&class_id=${current.id}`)).events.filter((e) => e.kind !== 'altro'); } catch (e) { /* none */ }
+        if (current !== cls) return;
         events.sort((a, b) => (a.date < b.date ? 1 : -1));
         aiEvents = events;
         fillEventOptions();
@@ -345,7 +348,9 @@
     /* ---------- start ---------- */
 
     async function openClass(id) {
-        current = (await getJson(`../api/classi.php?action=class&id=${id}`)).class;
+        const cls = (await getJson(`../api/classi.php?action=class&id=${id}`)).class;
+        if (Number($('#class-select').value) !== id) return;      // another class was chosen while this one was on its way
+        current = cls;
         C.store(C.CLASS_KEY, String(id));
         // the example class: the screens open, nothing can be sent
         $('#demo-banner').hidden = !current.demo;
@@ -357,6 +362,7 @@
         $('#w-date').value = todayStr();
         byHand = false;
         await suggest(Date.now() / 1000, false);
+        if (current !== cls) return;
         await fillAiForm();
         updateLimits();
     }
@@ -376,7 +382,10 @@
             const select = $('#class-select');
             select.replaceChildren(...classes.map((c) => el('option', { value: c.id, text: c.demo ? VBLang.t('example_class', { name: c.name }) : `${c.name} · ${c.school}`, selected: c.id === pick.id })));
             select.hidden = classes.length < 2;
-            select.addEventListener('change', () => openClass(Number(select.value)).catch((e) => status(e.message, 'err')));
+            select.addEventListener('change', () => {
+                const id = Number(select.value);
+                openClass(id).catch((e) => { status(e.message, 'err'); if (current && Number(select.value) === id) select.value = String(current.id); });      // still on the class of before
+            });
             await openClass(pick.id);
             choose(['camera', 'files', 'text', 'ai'].includes(params.get('m')) ? params.get('m') : 'files');
             // Coming from a test in the Study tab: that test is already selected

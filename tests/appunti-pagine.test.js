@@ -211,3 +211,85 @@ test('flashcards on a slow network: Save closes the form at once, a late answer 
     assert.equal(await p.textContent('#fl-study h1'), 'Altro mazzo');
     await p.context().close();
 });
+
+const choose = (p, id) => p.evaluate((v) => { const s = document.querySelector('#class-select'); s.value = v; s.dispatchEvent(new Event('change')); }, String(id));
+const event = async (title, subject, cls) => ok(await ada.post('/api/appunti.php', { action: 'add_event', class_id: cls, subject_id: subject, kind: 'verifica', date: day(3), title, topics: '', period_from: '', period_to: '', topics_off: [] }));
+
+test('changing class: the filters start again, and a timetable not saved asks first', opts, async () => {
+    ok(await ada.post('/api/calendario.php', { action: 'save_topic', class_id: A, id: 0, subject_id: sub.Storia, name: 'Napoleone', start: day(-40), end: '' }));
+    const up = new FormData();
+    for (const [k, v] of Object.entries({ action: 'upload', class_id: B, subject_id: latino, kind: 'appunti', lesson_date: day(-1), title: 'Rosa rosae', body: 'declinazione' })) up.set(k, String(v));
+    assert.equal((await fetch(site.base + '/api/appunti.php', { method: 'POST', body: up, headers: { Cookie: ada.cookieHeader(), 'X-CSRF-Token': ada.csrf } })).status, 200);
+    await event('Versione', latino, B);
+    const p = await browse(ada, 'appunti.php?tab=material');
+    await p.selectOption('#filter-subject', String(sub.Storia));
+    await p.selectOption('#filter-topic', { label: 'Napoleone' });
+    await choose(p, B);
+    await p.waitForSelector('#items:has-text("Rosa rosae")');
+    assert.deepEqual([await p.isVisible('#filter-topic'), await p.locator('#subject-menu *').count()], [false, 0]);
+    await choose(p, A);
+    await p.click('[data-tab=calendar]');
+    await p.selectOption('#cal-view select', String(sub.Storia));
+    await choose(p, B);
+    await p.waitForSelector('#events:has-text("Versione")');
+    // the timetable
+    await choose(p, A);
+    await p.click('[data-tab=class]');
+    await p.waitForSelector('.tt-cell');
+    await p.click('.tt-cell >> nth=0');
+    await p.fill('dialog [name=subject]', 'Filosofia');
+    await p.click('dialog button[value=save]');
+    const said = [];
+    p.once('dialog', (d) => { said.push(d.message()); d.dismiss(); });
+    await choose(p, B);
+    await p.waitForLoadState('networkidle');
+    assert.match(said[0] || '', /orario/);
+    assert.equal(await p.inputValue('#class-select'), String(A));
+    assert.match(await p.textContent('#tt-days'), /Filosofia/);
+    p.once('dialog', (d) => d.accept());
+    await choose(p, B);
+    await p.waitForSelector('#tt-days:has-text("Latino")');
+    await p.context().close();
+});
+
+test('changing class quickly on a slow network: the page stays on the class that is written in the menu', opts, async () => {
+    ok(await ada.post('/api/bacheca.php', { action: 'save_announcement', class_id: A, id: 0, title: 'Avviso della 5A', body: 'x', pinned: true, notify: false }));
+    const p = await browse(ada, 'appunti.php?tab=calendar', { cls: B });
+    await slow(p, new RegExp(`classi\\.php\\?action=class&id=${A}$`), 1000);
+    await choose(p, A); await sleep(100); await choose(p, B);
+    await sleep(1600);
+    assert.equal(await p.evaluate(() => window.AppuntiPage.current.id), B);
+    await p.unroute(new RegExp(`classi\\.php\\?action=class&id=${A}$`));
+    await choose(p, A);
+    await until('class A', () => p.evaluate((id) => window.AppuntiPage.current.id === id, A));
+    await slow(p, new RegExp('bacheca\\.php\\?action=overview&class_id=' + A), 1200);
+    await p.click('[data-tab=board]'); await sleep(100); await choose(p, B);
+    await sleep(2000);
+    assert.doesNotMatch(await p.textContent('#bb-notes'), /Avviso della 5A/);
+    // no network: the menu goes back to the class the page is really on
+    await p.route('**/api/**', (r) => r.abort());
+    await choose(p, A);
+    await p.waitForSelector('.toast');
+    assert.equal(await p.inputValue('#class-select'), String(B));
+    await p.context().close();
+});
+
+test('a study document: Back leaves the full screen too, and it is not opened again in another class', opts, async () => {
+    site.db("INSERT INTO class_docs (doc_key, class_id, subject_id, lesson_date, kind, title, content, sources, status, input_hash, model, updated_at, created_at) VALUES ('t:1', ?, ?, ?, 'lezione', 'La lezione', '# Uno', '[]', 'ok', '', '', 1, 1)", [A, sub.Storia, day(-1)]);
+    const p = await browse(ada, 'appunti.php?tab=study');
+    await p.click('#study-lessons .doc-row button >> nth=0');
+    await p.waitForSelector('#doc-view:visible');
+    await p.click('#doc-full-slot button');
+    await p.click('#doc-back');
+    assert.equal(await p.evaluate(() => document.documentElement.classList.contains('has-fs')), false);
+    await p.click('#study-lessons .doc-row button >> nth=0');
+    await p.waitForSelector('#doc-view:visible');
+    await go(p, 'appunti.php');
+    await p.waitForSelector('#doc-view:visible');       // the same class: opened again
+    await choose(p, B);
+    await until('class B', () => p.evaluate((id) => window.AppuntiPage.current.id === id, B));
+    await go(p, 'appunti.php');
+    await sleep(500);
+    assert.equal(await p.isVisible('#doc-view'), false);
+    await p.context().close();
+});

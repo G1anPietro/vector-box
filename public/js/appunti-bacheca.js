@@ -240,6 +240,8 @@
                 getJson(`../api/calendario.php?action=overview&class_id=${c.id}`),
                 getJson(`../api/appunti.php?action=review&class_id=${c.id}`).catch(() => ({ due: [], later: 0 })),
             ]);
+            if (!P().current || P().current.id !== c.id) return;      // another class was chosen in the meantime
+            clearInterval(timer);
             state = bb;
             const [h, m, s] = bb.now.split(':').map(Number);
             clock = { base: h * 3600 + m * 60 + s, at: performance.now() };
@@ -252,7 +254,7 @@
             // keep "Adesso" true while the tab stays open
             timer = setInterval(() => { if ($('#tab-board').hidden) clearInterval(timer); else if (nowSec() >= 86400) load(); else renderNow(); }, 20000);
         } catch (e) {
-            set($('#bb-now'), el('p', { class: 'bb-empty', text: e.message }));
+            if (P().current && P().current.id === c.id) set($('#bb-now'), el('p', { class: 'bb-empty', text: e.message }));
         }
     }
 

@@ -464,6 +464,7 @@
         if (target.requestFullscreen) target.requestFullscreen().catch(() => {});
         if (onChange) onChange(true);
     }
+    const exitFull = () => { if (fsOn) fsOn.exit(); };      // for a page that closes the block in another way
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && fsOn) fsOn.exit(); });
     document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && fsOn) fsOn.exit(); });
     /**
@@ -1043,7 +1044,7 @@
         const pick = classes.find((c) => c.id === (asked || Number(stored('vb_appunti_class')))) || classes[0];
         select.replaceChildren(...classes.map((c) => el('option', { value: c.id, text: c.demo ? VBLang.t('example_class', { name: c.name }) : `${c.name} · ${c.school}`, selected: c.id === pick.id })));
         select.hidden = classes.length < 2;
-        select.addEventListener('change', () => { store('vb_appunti_class', select.value); open(Number(select.value)); });
+        select.addEventListener('change', () => { store('vb_appunti_class', select.value); Promise.resolve(open(Number(select.value))).catch((e) => toast(e.message, 'err')); });
         await open(pick.id);
     }
 
@@ -1051,7 +1052,7 @@
     const sourceUrl = (classId, s) => (s.kind === 'doc' ? `appunti.php?class=${classId}&tab=study&doc=${s.id}`
         : `appunti-archivio.php?class=${classId}&subject=${s.subject_id}&day=${s.date}&open=${s.kind === 'file' ? 'f' : 't'}${s.id}`);
 
-    window.AppuntiCommon = { pickClass, sourceUrl, shareDialog, schemaChoices, textChoices, makeShareLink, pinchZoom, enableZoom, saveBlob, schemaText, shareOut, markdownFile, schemaBlob, toggleFull, fullButton, weekStart, el, addIndex, mediaTime, canSpeak, speak, handOff, takeHandOff, menu, dialogForm, closeOutside, errText, getJson, post, rawPost, toast, busy, md, renderSchema, renderQuestions, inline, looksLikeMarkdown, dayFmt, parseDate, sizeText, store, stored, setLefty,
+    window.AppuntiCommon = { pickClass, sourceUrl, shareDialog, schemaChoices, textChoices, makeShareLink, pinchZoom, enableZoom, saveBlob, schemaText, shareOut, markdownFile, schemaBlob, toggleFull, exitFull, fullButton, weekStart, el, addIndex, mediaTime, canSpeak, speak, handOff, takeHandOff, menu, dialogForm, closeOutside, errText, getJson, post, rawPost, toast, busy, md, renderSchema, renderQuestions, inline, looksLikeMarkdown, dayFmt, parseDate, sizeText, store, stored, setLefty,
         CLASS_KEY: 'vb_appunti_class',
         KINDS: { appunti: VBLang.t('notes'), slide: VBLang.t('slides_teacher'), libro: VBLang.t('book'), domande: VBLang.t('teacher_s_questions_2'), prova: VBLang.t('practice_test'), altro: VBLang.t('other') },
         DOC_KINDS: { completo: VBLang.t('full'), riassunto: VBLang.t('summary'), scheda: VBLang.t('sheet'), preparazione: VBLang.t('preparation'), quiz: VBLang.t('quiz'), lezione: VBLang.t('lesson'), schema: VBLang.t('diagram'), domande: VBLang.t('questions_2') } };

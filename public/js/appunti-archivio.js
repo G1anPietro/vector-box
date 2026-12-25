@@ -534,10 +534,11 @@
                 getJson(`../api/appunti.php?action=docs&class_id=${id}`),
                 getJson(`../api/appunti.php?action=events&class_id=${id}&from=2000-01-01&to=2999-12-31`),
             ]);
+            if (classId !== id) return;      // another class was chosen in the meantime
             tree = t.subjects;
             docs = d.docs;
             events = ev.events;
-        } catch (e) { failed = e.message; status(e.message, 'err'); }
+        } catch (e) { if (classId !== id) return; failed = e.message; status(e.message, 'err'); }
         renderAll();
         renderPreview(null);
         setLevel(0);

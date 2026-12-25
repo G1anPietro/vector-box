@@ -19,7 +19,9 @@
 
     async function home() {
         leave();
-        const info = await getJson(`${API}?action=study_info&class_id=${classId}`);
+        const id = classId;
+        const info = await getJson(`${API}?action=study_info&class_id=${id}`);
+        if (classId !== id) return;      // another class was chosen in the meantime
         const running = info.tests.find((t) => t.state === 'open');
         if (running) { await open(running.id); return; }
         run.hidden = true;
@@ -212,8 +214,10 @@
     C.pickClass($('#class-select'), async (id) => {
         classId = id;
         const cls = await getJson(`../api/classi.php?action=class&id=${id}`);
+        if (classId !== id) return;
         form.subject_id.replaceChildren(...cls.class.subjects.map((s) => el('option', { value: s.id, text: s.name })));
         await home();
+        if (classId !== id) return;
         if (cls.class.subjects.length) await loadTopics(); else $('#ex-pool').textContent = VBLang.t('ex_pool_empty');
     }).catch(fail);
 })();

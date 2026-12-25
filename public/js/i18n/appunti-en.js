@@ -1047,4 +1047,5 @@ VBI18N.add('en', {
     "fl_topic_first": "Write the topic first.",
     "fl_writing": "The AI is writing the cards…",
     "fl_yes": "I know it",
+    "tt_leave_ask": "Leave this class without saving the changes to its timetable?",
 });
