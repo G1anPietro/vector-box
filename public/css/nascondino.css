@@ -109,7 +109,7 @@ html.night {
 .hs-crowd .found { color: var(--archive); font-weight: 700; }
 .hs-crowd .gone { opacity: 0.6; text-decoration: line-through; }
 .hs-host { padding-top: 4px; }
-.hs-host summary { cursor: pointer; font-weight: 700; padding: 8px 0; }
+.hs-host summary { cursor: pointer; font-weight: 700; padding: 11px 0; }
 .hs-host .btn { width: 100%; margin-top: 8px; }
 .panel h2.hs-win { font-size: 28px; line-height: 1.15; overflow-wrap: anywhere; }
 
