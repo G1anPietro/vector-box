@@ -41,6 +41,8 @@
     });
     const SC = { tabs: {}, h, T, $, button, choice, line, R, C, M, now: 'bot', draw, say, moveList, stepRow, open, go, opening, name: () => SC.me.name || T('You', 'Tu') };
     root.SC = SC;
+    /** For translate=: the names people chose stay as they are, ours (You, White, the bots) follow the language. */
+    SC.given = (name) => (['You', 'White', 'Black', ...M.BOTS.map((b) => b.en)].includes(name) ? null : 'no');
     const field = ScacchiCampo.make($('cs-field'), { side: () => { const t = SC.tabs[SC.now], v = t && t.view(); return v ? v.side : ''; }, onMove: (m) => { SC.tabs[SC.now].move(m); } });
 
     let said = null;
@@ -54,7 +56,7 @@
         const t = who.taken || [];
         box.className = 'cs-who' + (who.active ? ' active' : '');
         box.replaceChildren(h('span', { class: 'cs-face', 'aria-hidden': 'true', style: who.colour ? '--face:' + who.colour : null }, who.face || '♟'),
-            h('span', { class: 'cs-name' }, h('b', { translate: who.person ? 'no' : null }, who.name), who.elo ? h('small', null, ` (${who.elo})`) : null,
+            h('span', { class: 'cs-name' }, h('b', { translate: SC.given(who.name) }, who.name), who.elo ? h('small', null, ` (${who.elo})`) : null,
                 h('span', { class: 'cs-taken', 'aria-hidden': 'true' }, t.map((p) => ScacchiCampo.piece(p)), who.ahead > 0 ? '+' + who.ahead : null)),
             who.clock === undefined || who.clock === null ? '' : h('span', { class: 'cs-clock' + (who.clock < 20000 ? ' low' : ''), role: 'timer' }, C.clock(who.clock)));
     }
@@ -96,7 +98,7 @@
     function moveList(l, marks, pick) {
         const black = l.all[0].turn === 'b' ? 1 : 0, rows = [], one = (i) => (i < 0 || i >= l.moves.length ? h('span', null, i < 0 ? '…' : '') : h('button', { id: 'mv-' + i, class: marks ? 'g-' + marks[i].grade : '', 'aria-current': i === l.at - 1 ? 'true' : null, onclick: () => pick(i + 1) }, l.sans[i]));
         for (let i = -black; i < l.moves.length; i += 2) rows.push(h('li', null, one(i), one(i + 1)));
-        return h('ol', { class: 'cs-moves', translate: 'no', 'aria-label': T('Moves', 'Mosse') }, rows.length ? rows : h('li', { class: 'none', translate: 'yes' }, T('No moves yet', 'Ancora nessuna mossa')));
+        return h('ol', { class: 'cs-moves', translate: rows.length ? 'no' : null, 'aria-label': T('Moves', 'Mosse') }, rows.length ? rows : h('li', { class: 'none' }, T('No moves yet', 'Ancora nessuna mossa')));
     }
     function stepRow(l, pick) {
         const b = (id, text, label, n, off) => button(text, () => pick(n), '', { id, 'aria-label': label, disabled: off });
@@ -123,7 +125,7 @@
 
     // ------------------------------ the bots ------------------------------
     const TIMES = ['0', '3+0', '5+0', '10+0', '15+10'], timeText = (x) => (x === '0' ? T('No clock', 'Senza') : x.endsWith('+0') ? x.slice(0, -2) + '′' : x);
-    const LEVEL_NAMES = SC.levels = [[400, T2('New', 'Mai giocato')], [800, T2('Beginner', 'So le regole')], [1200, T2('Regular', 'Gioco ogni tanto')], [1600, T2('Strong', 'Gioco spesso')]];
+    const LEVEL_NAMES = SC.levels = [[400, T2('New', 'Mai giocato')], [800, T2('Beginner', 'So le regole')], [1200, T2('Intermediate', 'Gioco ogni tanto')], [1600, T2('Strong', 'Gioco spesso')]];
     function T2(en, it) { return () => T(en, it); }
     const REASONS = SC.reasons = {
         mate: T2('checkmate', 'scacco matto'), time: T2('time is up', 'tempo finito'), resign: T2('resigned', 'abbandono'), stale: T2('stalemate', 'stallo'), bare: T2('not enough pieces to win', 'pezzi insufficienti per vincere'),
@@ -261,7 +263,7 @@
         },
         players() {
             if (!g) return [null, null];
-            const c = left(), bot = { name: SC.botName(g.bot), elo: eloOf(g), face: SC.botFace(g.bot), colour: botOf(g.bot).colour }, me = { name: SC.name(), elo: SC.me.store.bot.r, face: '🙂', person: true };
+            const c = left(), bot = { name: SC.botName(g.bot), elo: eloOf(g), face: SC.botFace(g.bot), colour: botOf(g.bot).colour }, me = { name: SC.name(), elo: SC.me.store.bot.r, face: '🙂' };
             const w = g.me === 'w' ? me : bot, b = g.me === 'w' ? bot : me;
             return SC.sides(g.line.pos(), g.me === 'b', { ...w, clock: c && c.w }, { ...b, clock: c && c.b });
         },

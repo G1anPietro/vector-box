@@ -74,7 +74,7 @@
     function summary() {
         const names = game.names || [T('White', 'Bianco'), T('Black', 'Nero')], num = (v) => (v === null ? '—' : VBLang.lang === 'it' ? String(v).replace('.', ',') : v);
         return h('div', { class: 'cs-rev' }, graph(), h('table', null,
-            h('thead', null, h('tr', null, h('td', null), h('th', { translate: 'no' }, names[0]), h('th', { translate: 'no' }, names[1]))),
+            h('thead', null, h('tr', null, h('td', null), names.map((n) => h('th', { translate: SC.given(n) }, n)))),
             h('tbody', null, h('tr', { class: 'big' }, h('th', null, T('Accuracy', 'Precisione')), h('td', null, num(rev.white)), h('td', null, num(rev.black))),
                 C.GRADES.filter((k) => rev.counts.w[k] + rev.counts.b[k]).map((k) => h('tr', null, h('th', null, h('span', { class: 'cs-dot g-' + k, 'aria-hidden': 'true' }, GRADE[k][0]), GRADE[k][2]()), h('td', null, rev.counts.w[k]), h('td', null, rev.counts.b[k]))))));
     }
@@ -82,7 +82,7 @@
     function comment() {
         if (!main() || !l.at) return null;
         const x = rev.list[l.at - 1], before = l.all[l.at - 1], better = x.best && R.parse(before, x.best);
-        return h('p', { class: 'cs-say g-' + x.grade }, h('b', { translate: 'no' }, l.sans[l.at - 1]), T(' is ', ' è ') + GRADE[x.grade][1]() + '.', ['slip', 'error', 'blunder', 'good'].includes(x.grade) && better ? T(' Better ', ' Meglio ') + R.san(before, better) + '.' : null);
+        return h('p', { class: 'cs-say g-' + x.grade }, h('b', { translate: 'no' }, l.sans[l.at - 1]), ': ' + GRADE[x.grade][1]() + '.', ['slip', 'error', 'blunder', 'good'].includes(x.grade) && better ? [T(' Better: ', ' Meglio: '), h('b', { translate: 'no' }, R.san(before, better))] : null);
     }
     function load(e) {
         e.preventDefault();
@@ -105,7 +105,7 @@
             const score = lines[0] ? lines[0].score : main() ? rev.judged[l.at].score : !R.moves(l.pos()).length ? (R.inCheck(l.pos()) ? { mate: l.pos().turn === 'w' ? -1 : 1 } : { cp: 0 }) : null;
             return { pos: l.pos(), side: rev && !rev.list ? '' : l.pos().turn, flip, last, arrows, score: on || main() ? score || { cp: 0 } : null, badge: x ? [last[1], GRADE[x.grade][0], 'g-' + x.grade] : null };
         },
-        players() { return game && game.names ? SC.sides(l.pos(), flip, { name: game.names[0], face: '♔', person: true }, { name: game.names[1], face: '♚', person: true }) : [null, null]; },
+        players() { return game && game.names ? SC.sides(l.pos(), flip, { name: game.names[0], face: '♔' }, { name: game.names[1], face: '♚' }) : [null, null]; },
         panel() {
             if (rev && !rev.list) return [h('h2', null, T('Review of the match', 'Revisione della partita')), h('p', { role: 'status' }, T(`Stockfish is reading the moves: ${rev.at} of ${rev.of}`, `Stockfish sta leggendo le mosse: ${rev.at} su ${rev.of}`)), h('progress', { max: rev.of, value: rev.at, 'aria-label': T('Progress', 'Avanzamento') })];
             const end = over(), marks = main() ? rev.list : null, away = game && game.moves.length && !l.moves.every((m, i) => m === game.moves[i]);

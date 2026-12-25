@@ -57,7 +57,7 @@
         pulcino: { slip: 1 },                                      // any legal move
         maiale: { greedy: true },                                  // eats the biggest piece it can
         specchio: { mirror: true, depth: 1, noise: 40 },           // copies the move of the other one
-        nonna: { depth: 1, noise: 60, slip: 0.1 },                 // sees what she can take, not what you can take back
+        nonna: { depth: 2, noise: 60, slip: 0.35 },                // plays properly, then the soup boils over
         cinghiale: { depth: 2, noise: 25, taste: (p, m, next) => (R.inCheck(next) ? 90 : 0) + (p.b[m.to] ? 25 : 0) + ((p.turn === 'w' ? m.from - m.to : m.to - m.from) > 7 ? 15 : 0) },   // checks, captures, forward
         tartaruga: { depth: 2, quiet: true, noise: 20, taste: (p, m) => (p.b[m.to] ? -30 : 0) - ((p.turn === 'w' ? m.to < 32 : m.to > 31) ? 20 : 0) },                                 // stays at home, does not like exchanges
         professore: { depth: 3, quiet: true, noise: 6 },

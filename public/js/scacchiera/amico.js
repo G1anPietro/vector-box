@@ -139,7 +139,7 @@
         },
         players() {
             if (!m) return [null, null];
-            const who = (s) => ({ name: m.game.names[s], elo: m.game.elo && m.game.elo[s], face: s === mySeat() ? '🙂' : '♞', person: true, clock: left(s) });
+            const who = (s) => ({ name: m.game.names[s], elo: m.game.elo && m.game.elo[s], face: s === mySeat() ? '🙂' : '♞', clock: left(s) });
             return SC.sides(l.pos(), mySeat() === 1, who(0), who(1));
         },
         panel() {
