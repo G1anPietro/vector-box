@@ -62,6 +62,7 @@ $S = [   // the texts the script needs
         <a class="home" href="giochi.php?g=friends">← <?= $it ? 'Giochi' : 'Games' ?></a>
         <span id="vb-lang"></span>
     </header>
+    <p class="idea-tab"><a href="idee.php?g=poker"><?= $it ? 'Hai un\'idea? Dimmela' : 'Got an idea? Tell me' ?></a></p>
     <script type="application/json" id="pk-i18n"><?= json_encode($S, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 
     <main class="wrap">
@@ -129,7 +130,6 @@ $S = [   // the texts the script needs
     </footer>
     <section class="vb-guide" aria-labelledby="vbg-h">
       <div class="g-en" lang="en">
-        <p class="vb-idea"><a href="idee.php?g=poker">Got an idea for this game? Tell me</a></p>
         <h2 id="vbg-h">How to play Poker</h2>
         <p>This is Texas Hold'em, the best known kind of poker, played with play chips only: there is no real money. You sit at a table with up to three other seats, which can be taken by friends or by bots. Everyone gets two private cards, and five shared cards are turned up on the table. The best five-card hand wins the pot.</p>
         <h3>How a hand works here</h3>
@@ -158,7 +158,6 @@ $S = [   // the texts the script needs
         <p>Texas Hold'em became the most popular poker game in the world, and it is the one used in most big tournaments. Its appeal is that everyone sees the same shared cards, so the game is about reading the situation and guessing what others hold. Here the chips are only for fun, and the leaderboard counts hands won and chips won for logged-in accounts. Guests can play but do not enter the leaderboard.</p>
       </div>
       <div class="g-it" lang="it">
-        <p class="vb-idea"><a href="idee.php?g=poker">Hai un'idea per questo gioco? Dimmela</a></p>
         <h2>Come si gioca a Poker</h2>
         <p>Questo è il Texas Hold'em, il tipo di poker più conosciuto, giocato solo con fiches finte: non c'è denaro vero. Ti siedi a un tavolo con altri tre posti al massimo, occupati da amici o da bot. Ognuno riceve due carte private e sul tavolo vengono scoperte cinque carte comuni. La migliore combinazione di cinque carte vince il piatto.</p>
         <h3>Come funziona una mano qui</h3>

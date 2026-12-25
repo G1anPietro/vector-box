@@ -257,3 +257,11 @@ html[lang="it"] .vb-guide .g-en { display: none; }
 body.ingame .vb-guide { display: none; }
 body:not(.ingame) { height: auto; min-height: 100vh; min-height: 100dvh; overflow: auto; }
 body:not(.ingame) #dg-title { flex: none; }
+/* "Got an idea? Tell me": a tab that hangs from the top bar, in the tint of the round back button; touched a little outside of it */
+.idea-tab { width: 100%; max-width: 640px; margin: 0 0 6px; text-align: right; line-height: 1; }
+.idea-tab a { position: relative; display: inline-block; padding: 6px 14px 8px; border-radius: 0 0 10px 10px; color: var(--accent); background: color-mix(in srgb, currentColor 14%, transparent); font-weight: 700; font-size: 14px; line-height: 1.2; text-decoration: none; }
+.idea-tab a::after { content: ""; position: absolute; inset: -6px -6px -9px; }
+.idea-tab a:is(:hover, :active) { background: color-mix(in srgb, currentColor 28%, transparent); }
+.idea-tab .g-it, html[lang="it"] .idea-tab .g-en { display: none; }
+html[lang="it"] .idea-tab .g-it { display: inline; }
+body.ingame .idea-tab { display: none; }

@@ -661,7 +661,7 @@
 
     function mainView() {
         if (soloOn()) return LG.soloView();   // Botola: alone / one phone, no room
-        if (!mode) return lobbyView();
+        if (!mode) return [h('p', { class: 'idea-tab' }, h('a', { href: 'idee.php?g=' + GAME }, t('idea_btn'))), lobbyView()];
         if (!state) return h('div', { class: 'center muted' }, t('loading'));
         if (M) return !state[M.key] || state[M.key].status !== 'play' ? roomView() : lateJoiner() ? h('div', { class: 'stack' }, h('div', { class: 'banner', role: 'status' }, t('lw_spectator')), LG.playView()) : LG.playView();
         const r = state.round;

@@ -178,6 +178,7 @@
             render();
         };
         return [
+            h('p', { class: 'idea-tab' }, h('a', { href: 'idee.php?g=nonhomai' }, t('idea_btn'))),
             h('div', { class: 'stack' },
                 h('div', { class: 'hero' },
                     h('h1', null, t('nh_title')),

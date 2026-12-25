@@ -240,4 +240,9 @@ body.home.scanlines-active::after {
 }
 
 /* the two hacking games: on a phone there is room for one way out, back to the games */
-@media (max-width: 600px) { .cyber-header .to-desktop { display: none; } }
+@media (max-width: 600px) {
+    .cyber-header { gap: 8px; }
+    .cyber-header .to-desktop { display: none; }
+    .cyber-header .glitch { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cyber-header .nav-btn { flex: none; white-space: nowrap; }
+}

@@ -101,3 +101,10 @@ html[lang="it"] .vb-guide .g-en { display: none; }
 .ar-end a { color: var(--gold); font-weight: 700; text-decoration: none; border: 1px solid var(--line); border-radius: 6px; }
 .ar-end a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .ar-end-main { background: var(--accent); border-color: var(--accent); color: #1d1108; }
+/* "Got an idea? Tell me": a tab that hangs from the top bar, in the tint of the round back button; touched a little outside of it */
+.idea-tab { width: 100%; max-width: 560px; margin: -16px 0 12px; text-align: right; line-height: 1; }
+.idea-tab a { position: relative; display: inline-block; padding: 6px 14px 8px; border-radius: 0 0 10px 10px; color: var(--gold); background: color-mix(in srgb, currentColor 14%, transparent); font-weight: 700; font-size: 14px; line-height: 1.2; text-decoration: none; }
+.idea-tab a::after { content: ""; position: absolute; inset: -6px -6px -9px; }
+.idea-tab a:is(:hover, :active) { background: color-mix(in srgb, currentColor 28%, transparent); }
+.idea-tab .g-it, html[lang="it"] .idea-tab .g-en { display: none; }
+html[lang="it"] .idea-tab .g-it { display: inline; }

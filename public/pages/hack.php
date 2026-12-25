@@ -12,6 +12,7 @@ require_once __DIR__ . '/../includes/head.php';
 
     <header class="cyber-header">
         <div class="glitch">// VECTOR-BOX // DEC_BREACH_PROTOCOL</div>
+        <a href="idee.php?g=hack" class="nav-btn"><?= tt('GOT_AN_IDEA?', 'HAI_UN\'IDEA?') ?></a>
         <a href="giochi.php?g=solo" class="nav-btn"><_ <?= tt('GAMES', 'GIOCHI') ?></a>
         <a href="../desktop.php" class="nav-btn to-desktop"><_ <?= tt('BACK_TO_TERMINAL', 'TORNA_AL_TERMINALE') ?></a>
     </header>
@@ -35,7 +36,6 @@ require_once __DIR__ . '/../includes/head.php';
             <div class="hack-btn-container">
                 <button id="reset-hack-btn" class="nav-btn hack-reset-btn">>_ <?= tt('RESTART BREACH', 'RICOMINCIA') ?></button>
             </div>
-            <p class="vb-idea"><a href="idee.php?g=hack"><?= tt('Got an idea for this game? Tell me', 'Hai un\'idea per questo gioco? Dimmela') ?></a></p>
         </div>
     </main>
 </body>

@@ -252,6 +252,7 @@ window.SpiaI18n.add('de', {
     back: "Zurück",
     have_code: "Schon einen Code?",
     scan_btn: "QR-Code scannen",
+    idea_btn: "Eine Idee? Sag sie mir",
     change_game: "Anderes Spiel",
     same_players: "Wieder hinzufügen: {names}",
     greetings_from: "Grüße aus",

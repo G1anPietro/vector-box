@@ -797,3 +797,8 @@ html[lang="it"] .vb-guide .g-it { display: block; }
 html[lang="it"] .vb-guide .g-en { display: none; }
 .in-play .vb-guide { display: none; }
 details.panel > summary { padding: 10px 0; cursor: pointer; }
+/* "Got an idea? Tell me": a tab that hangs from the top bar, in the tint of the round back button; touched a little outside of it */
+.idea-tab { margin: -18px 0 0; text-align: right; line-height: 1; }
+.idea-tab a { position: relative; display: inline-block; padding: 6px 14px 8px; border-radius: 0 0 10px 10px; color: inherit; background: color-mix(in srgb, currentColor 14%, transparent); font-weight: 700; font-size: 14px; line-height: 1.2; text-decoration: none; }
+.idea-tab a::after { content: ""; position: absolute; inset: -6px -6px -9px; }
+.idea-tab a:is(:hover, :active) { background: color-mix(in srgb, currentColor 28%, transparent); }

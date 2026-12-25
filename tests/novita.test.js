@@ -110,6 +110,7 @@ test('the page of the suggestions: linked from the home page, the games and ever
     assert.match((await c.get('/pages/idee.php?g=%22%3E%3Cb%3E&lang=it')).text, /<textarea[^>]*><\/textarea>/);
     for (const p of ['/', '/pages/giochi.php', '/pages/giochi.php?g=solo', '/pages/giochi.php?g=friends', '/pages/novita.php']) assert.match((await c.get(p)).text, /href="(pages\/)?idee\.php"/, p);
     for (const g of JSON.parse(execFileSync('php', ['-r', 'echo json_encode(array_column(require $argv[1], "href"));', path.join(__dirname, '../public/includes/giochi-elenco.php')]))) {
-        assert.match((await c.get('/pages/' + g)).text, new RegExp('idee\\.php\\?g=' + g.replace(/\..*/, '')), g);
+        const page = (await c.get('/pages/' + g)).text, app = page.match(/js\/(?:spia|nonhomai)\/app\.js/);   // the room games draw the link themselves
+        assert.match(app ? (await c.get('/' + app[0])).text : page, app ? /class: 'idea-tab' \}, h\('a', \{ href: 'idee\.php\?g=/ : new RegExp('idee\\.php\\?g=' + g.replace(/\..*/, '')), g);
     }
 });

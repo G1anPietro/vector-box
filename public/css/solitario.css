@@ -371,3 +371,10 @@ body.desk #sol-score, body.desk #sol-time { font-weight: 700; }
 .vb-guide .g-it { display: none; }
 html[lang="it"] .vb-guide .g-it { display: block; }
 html[lang="it"] .vb-guide .g-en { display: none; }
+/* "Got an idea? Tell me": a tab that hangs from the top bar, in its colour; touched a little outside of it */
+.idea-tab { margin: 0; padding: 0 10px; text-align: right; line-height: 1; }
+.idea-tab a { position: relative; display: inline-block; padding: 6px 14px 8px; border-radius: 0 0 10px 10px; color: var(--bar-text); background: var(--bar); font-weight: 700; font-size: 14px; line-height: 1.2; text-decoration: none; }
+.idea-tab a::after { content: ""; position: absolute; inset: -6px -6px -9px; }
+.idea-tab a:is(:hover, :active) { text-decoration: underline; }
+.idea-tab .g-it, html[lang="it"] .idea-tab .g-en { display: none; }
+html[lang="it"] .idea-tab .g-it { display: inline; }

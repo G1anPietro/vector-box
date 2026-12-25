@@ -129,3 +129,8 @@ html[lang="it"] .vb-guide .g-en { display: none; }
 }
 [hidden] { display: none !important; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+/* "Got an idea? Tell me": a tab that hangs from the top bar, in the tint of the round back button; touched a little outside of it */
+.idea-tab { max-width: 1120px; margin: 0 auto; padding: 0 20px; text-align: right; line-height: 1; }
+.idea-tab a { position: relative; display: inline-block; padding: 6px 14px 8px; border-radius: 0 0 10px 10px; color: inherit; background: color-mix(in srgb, currentColor 14%, transparent); font-weight: 700; font-size: 14px; line-height: 1.2; text-decoration: none; }
+.idea-tab a::after { content: ""; position: absolute; inset: -6px -6px -9px; }
+.idea-tab a:is(:hover, :active) { background: color-mix(in srgb, currentColor 28%, transparent); }
