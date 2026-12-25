@@ -169,7 +169,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
     <?= deskBar('../', pageLang(), 'toolbox', ['tool' => $tool]) ?>
     <?php if ($tool): ?>
     <main class="acc tools-wrap win"><?= deskTitle($tool) ?><div class="in">
-        <p class="back"><a href="strumenti.php">← <?= tt('All the tools', 'Tutti gli strumenti') ?></a></p>
+        <p class="back"><a class="back-text" href="strumenti.php"><?= tt('All the tools', 'Tutti gli strumenti') ?></a></p>
         <h1><?= $TOOLS[$tool][0] ?></h1>
         <p class="hint"><?= $TOOLS[$tool][1] ?></p>
         <div class="card tool" id="tool-<?= $tool ?>"></div>

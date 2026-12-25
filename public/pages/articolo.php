@@ -35,7 +35,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
     <?= deskBar('../', $lang, '', ['slug' => $slug]) ?>
 
     <main class="doc win"><?= deskTitle() ?><div class="in">
-        <p class="muted"><a href="articoli.php"><?= $it ? '← Tutti gli articoli' : '← All articles' ?></a></p>
+        <p class="muted"><a class="back-text" href="articoli.php"><?= $it ? 'Tutti gli articoli' : 'All articles' ?></a></p>
         <h1><?= htmlspecialchars($title) ?></h1>
 <?php if (ARTICLES_DRAFT): ?>
         <p class="draft-note"><?= $it ? 'Bozza: testo in revisione, non ancora definitivo.' : 'Draft: text under review, not final yet.' ?></p>

@@ -648,9 +648,15 @@ label:has(> .dp-native) { position: relative; }
 #bb-you > h3, #bb-fix > h3 { margin-bottom: 2px; }
 .btn-link.small { padding: 6px 12px; font-size: 14px; border-radius: 8px; }
 
-/* A drawn chevron instead of a text arrow in "back" links and buttons */
-.back-link::before, .back-btn::before { content: ''; display: inline-block; width: 0.5em; height: 0.5em; margin-right: 0.45em; border-left: 2px solid currentColor;
-    border-bottom: 2px solid currentColor; transform: translateY(-1px) rotate(45deg); }
+/* the way back: the same round button on every page (its words stay for screen readers), touched up to 6px outside of it */
+button.back-btn { position: relative; flex: none; display: block; width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, currentColor 14%, transparent); box-shadow: none; font-size: 0; text-decoration: none; color: var(--text); }
+button.back-btn::before { content: ""; position: absolute; inset: 0; width: auto; height: auto; margin: 0; border: 0; transform: none; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12H5M11.5 5.5 5 12l6.5 6.5'/%3E%3C/svg%3E") center / 20px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12H5M11.5 5.5 5 12l6.5 6.5'/%3E%3C/svg%3E") center / 20px no-repeat; }
+button.back-btn::after { content: ""; position: absolute; inset: -6px; }
+button.back-btn:is(:hover, :active) { background: color-mix(in srgb, currentColor 28%, transparent); }
+/* the round way back with the name of the page it goes to */
+.back-link { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding-left: 44px; }
+.back-link::before, .back-link::after { content: ""; position: absolute; left: 0; top: calc(50% - 18px); width: 36px; height: 36px; border-radius: 50%; background: color-mix(in srgb, currentColor 14%, transparent); }
+.back-link::after { background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12H5M11.5 5.5 5 12l6.5 6.5'/%3E%3C/svg%3E") center / 18px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12H5M11.5 5.5 5 12l6.5 6.5'/%3E%3C/svg%3E") center / 18px no-repeat; }
 .arch-top { min-width: 0; }
 .arch-top select { min-width: 0; flex: 0 1 auto; }
 .tt-head.today b { box-shadow: inset 0 -3px 0 var(--accent); padding-bottom: 2px; }

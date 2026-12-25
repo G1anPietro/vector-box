@@ -99,7 +99,11 @@ body { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; padding: 
 .dg-top h1 { font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .dg-top a, .dg-top button { min-height: 40px; }
 .dg-top button { padding: 4px 10px; font-size: .8rem; flex: none; }
-.dg-top .dg-back { padding-right: 2px; min-width: 40px; justify-content: center; }
+/* the way back: the same round button on every page (its words stay for screen readers), touched up to 6px outside of it */
+.dg-top .dg-back { position: relative; flex: none; display: block; width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, currentColor 14%, transparent); box-shadow: none; font-size: 0; text-decoration: none; }
+.dg-top .dg-back::before { content: ""; position: absolute; inset: 0; width: auto; height: auto; margin: 0; border: 0; transform: none; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12H5M11.5 5.5 5 12l6.5 6.5'/%3E%3C/svg%3E") center / 20px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12H5M11.5 5.5 5 12l6.5 6.5'/%3E%3C/svg%3E") center / 20px no-repeat; }
+.dg-top .dg-back::after { content: ""; position: absolute; inset: -6px; }
+.dg-top .dg-back:is(:hover, :active) { background: color-mix(in srgb, currentColor 28%, transparent); }
 #dg-full { width: 40px; padding: 0; font-size: 1.1rem; }
 body:not(.ingame) #dg-title { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 12px; }   /* the title screen scrolls when the phone is short */
 #dg-game { flex: 1; min-height: 0; max-width: 760px; }

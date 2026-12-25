@@ -3,7 +3,7 @@
 .boxes .box:has(.tile) { grid-template-columns: 52px minmax(0, 1fr); column-gap: 14px; padding: 10px; }
 
 .tools-wrap { max-width: 860px; }
-.back a, .more a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.more a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 .more { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .tool textarea, .tool select, .tool input[type=text], .tool input[type=number] { width: 100%; box-sizing: border-box; }
 .tool pre.out { white-space: pre-wrap; word-break: break-word; user-select: text; overflow-x: auto; }
