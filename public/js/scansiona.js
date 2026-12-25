@@ -15,7 +15,7 @@ if (typeof module !== 'undefined') module.exports = { roomLink };
     if (typeof document === 'undefined') return;   // loaded by the tests for roomLink only
     const video = document.getElementById('scan-video'), photo = document.getElementById('scan-photo'), jsqr = document.currentScript.dataset.jsqr;
     const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
-    let stream = null, read = null, timer = 0, done = false, starting = false;
+    let stream = null, read = null, timer = 0, done = false, starting = false, left = false;
 
     const say = (which) => document.querySelectorAll('[data-msg]').forEach((p) => { p.hidden = p.dataset.msg !== which; });
 
@@ -62,15 +62,19 @@ if (typeof module !== 'undefined') module.exports = { roomLink };
     }
 
     async function start() {
-        if (stream || starting || done || document.hidden) return;
+        if (stream || starting || done || left || document.hidden) return;
         starting = true;
         try {
             const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false });
-            stream = s; video.srcObject = s; await video.play();
+            stream = s;
+            if (left || document.hidden) { stop(); starting = false; return; }   // the person went away while the camera was starting
+            video.srcObject = s; await video.play();
             video.parentNode.classList.remove('off');
             say('look'); frame();
         } catch (e) {
-            stop(); video.parentNode.classList.add('off');
+            stop();
+            if (left || document.hidden) { starting = false; return; }   // turned off by us, not a camera that does not work
+            video.parentNode.classList.add('off');
             say(e && e.name === 'NotAllowedError' ? 'denied' : 'nocam');
         }
         starting = false;
@@ -87,7 +91,10 @@ if (typeof module !== 'undefined') module.exports = { roomLink };
     });
     // the camera is on only while the page is looked at; back from the room it starts again
     document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
-    window.addEventListener('pagehide', stop);
-    window.addEventListener('pageshow', (e) => { if (e.persisted) { done = false; say('wait'); start(); } });
+    // off before the page changes, not while it changes: Firefox for Android kept saying "the camera is on" in the next page
+    const leave = () => { left = true; stop(); };
+    window.addEventListener('beforeunload', leave);
+    window.addEventListener('pagehide', leave);
+    window.addEventListener('pageshow', (e) => { if (e.persisted) { done = left = false; say('wait'); start(); } });
     start();
 })();

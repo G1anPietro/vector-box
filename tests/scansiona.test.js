@@ -72,6 +72,24 @@ test('in the browser', { skip: !chromium && 'Playwright missing' }, async (t) =>
             assert.ok(p.url().endsWith('/pages/scansiona.php')); assert.ok(await p.evaluate(() => document.getElementById('scan-video').srcObject.active));
             await b.close();
         });
+        await t.test('leaving the page turns the camera off before the next page comes, also while it is still starting', async () => {
+            const { b, p } = await film('https://example.com/menu');
+            await p.addInitScript(() => {
+                const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+                navigator.mediaDevices.getUserMedia = async (o) => { const s = await real(o); await new Promise((ok) => setTimeout(ok, window.slow || 0)); window.track = s.getTracks()[0]; return s; };
+                window.addEventListener('pagehide', () => sessionStorage.setItem('was', window.track.readyState), true);
+            });
+            await p.goto(site.base + '/pages/scansiona.php'); await message(p, 'notroom');
+            assert.equal(await p.evaluate(() => window.track.readyState), 'live');
+            await p.click('.scan-go a'); await p.waitForURL(/giochi\.php/);
+            assert.equal(await p.evaluate(() => sessionStorage.getItem('was')), 'ended');
+            await p.addInitScript(() => { window.slow = 1200; });
+            await p.goto(site.base + '/pages/scansiona.php'); await p.waitForTimeout(200);
+            await p.evaluate(() => window.dispatchEvent(new Event('beforeunload')));
+            await p.waitForFunction(() => window.track && window.track.readyState === 'ended', null, { timeout: 8000 });
+            assert.ok(await p.isHidden('[data-msg="nocam"]'));
+            await b.close();
+        });
         await t.test('without a camera: a photo does the same, one with no QR says so', async () => {
             const { b, p } = await film(null);
             await p.goto(site.base + '/pages/scansiona.php'); await p.waitForSelector('.scan-view.off', { state: 'attached' });
