@@ -324,3 +324,10 @@ test('one phone passed around: every player there gets the whole time, and nobod
     assert.equal((await r.a.post({ action: 'submit', player_id: r.id.P4 ?? (await r.a.state()).players.find((p) => p.name === 'P4').id, answers: ['Mario', 'Messina'] })).status, 200);
     assert.ok(r.game().q.cut && await left() <= 11, 'the phone has gone round: 10 seconds for the last player');
 });
+
+test('a reload shows the saved draft and never writes empty boxes over it: only a sheet typed in since the page was opened is saved', () => {
+    const js = fs.readFileSync(path.join(ROOT, 'public', 'js', 'nomi', 'game.js'), 'utf8');
+    assert.match(js, /writing\.key !== typed \|\| !window\.SpiaApp\) return;/);
+    assert.match(js, /writing\.draft && writing\.key !== typed\) el\.value = writing\.draft\[i\]/);
+    assert.doesNotMatch(js, /dispatchEvent\(new Event\('input'\)\)/, 'a redraw is not typing');
+});

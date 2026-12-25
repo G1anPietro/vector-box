@@ -72,7 +72,7 @@
         "nm_gone": ["Hai lasciato la partita.", "You left the match.", "Has dejado la partida.", "Tu as quitté la partie.", "Du hast die Partie verlassen."],
         "nm_review_title": ["Si controllano i fogli", "Checking the sheets", "Se revisan las hojas", "On vérifie les feuilles", "Die Blätter werden geprüft"],
         "nm_k_solo": ["unica", "only one", "única", "seul", "einzige"],
-        "nm_k_unique": ["solo tua", "only yours", "solo tuya", "unique", "nur deine"],
+        "nm_k_unique": ["diversa", "different", "distinta", "différent", "anders"],
         "nm_k_shared": ["uguale", "same", "igual", "identique", "gleich"],
         "nm_k_wrong": ["non vale", "not valid", "no vale", "non valable", "ungültig"],
         "nm_k_cancelled": ["annullata", "cancelled", "anulada", "annulé", "gestrichen"],

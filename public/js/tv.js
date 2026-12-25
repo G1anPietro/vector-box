@@ -386,6 +386,7 @@
                 places.ok = true;
             }
             view = v;
+            if (v.game === 'nomi' && v.play) v.players.push(...v.play.active.filter((id) => id < 0).map((id) => ({ id, name: t('nm_bot', { n: -id }) })));   // the computers play for points too
             clockFrom(v.play);
             if (same(v) !== shown) { shown = same(v); draw(); }
             offline(false);

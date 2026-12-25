@@ -10,6 +10,7 @@ window.NomiGame = (() => {
     let ticker = null;
     let writing = null;       // the sheet being written on this phone: {pid, collect()}, so the draft can be saved
     let draftT = 0, flushT = 0;
+    let typed = '';           // the sheet (match, round, player) typed in since the page was opened: until then the boxes show the draft the server has
     const MAX = 30;
     const ALL = ['name', 'thing', 'city', 'animal', 'job', 'film', 'color', 'food'];
 
@@ -131,7 +132,7 @@ window.NomiGame = (() => {
 
     /** What is typed so far goes to the server (not as the sheet): when the time runs out it is handed in for the player. */
     function saveDraft() {
-        if (!writing || !window.SpiaApp) return;
+        if (!writing || writing.key !== typed || !window.SpiaApp) return;
         window.SpiaApp.api('POST', { action: 'draft', player_id: writing.pid, answers: writing.collect() }).catch(() => { /* the next key tries again */ });
     }
     window.addEventListener('pagehide', saveDraft);
@@ -163,9 +164,10 @@ window.NomiGame = (() => {
                 const r = await C.run('submit', { player_id: m.player_id, answers });
                 if (r) { writing = null; C.ui.passed = null; cats.forEach((c, i) => { const el = document.getElementById(idOf(i)); if (el) el.value = ''; }); }
             };
-            writing = { pid: m.player_id, collect: () => cats.map((c, i) => { const el = document.getElementById(idOf(i)); return el ? el.value : ''; }) };
-            const check = (i) => () => {
-                clearTimeout(draftT); draftT = setTimeout(saveDraft, 800);
+            const key = `${g.match}:${g.round}:${m.player_id}`;
+            writing = { pid: m.player_id, key, draft: m.draft, collect: () => cats.map((c, i) => { const el = document.getElementById(idOf(i)); return el ? el.value : ''; }) };
+            const check = (i) => (e) => {
+                if (e.type === 'input') { typed = key; clearTimeout(draftT); draftT = setTimeout(saveDraft, 800); }
                 const el = document.getElementById(idOf(i)), note = document.getElementById(idOf(i) + '-note');
                 if (!el || !note) return;
                 const bad = !startsOk(el.value, g.letter);
@@ -177,7 +179,7 @@ window.NomiGame = (() => {
                 shared ? h('p', { class: 'nm-who' }, t('nm_writing', { p: name(m.player_id) })) : null,
                 h('div', { class: 'nm-sheet' }, cats.map((c, i) => h('div', { class: 'nm-field' },
                     h('label', { class: 'nm-label', for: idOf(i) }, catName(c)),
-                    h('input', { id: idOf(i), class: 'nm-input', type: 'text', maxlength: String(MAX), value: (m.draft && m.draft[i]) || '', placeholder: t('nm_with_letter', { l: g.letter }), autocomplete: 'off', autocapitalize: 'sentences', spellcheck: 'false', 'aria-describedby': idOf(i) + '-note', oninput: check(i) }),
+                    h('input', { id: idOf(i), class: 'nm-input', type: 'text', maxlength: String(MAX), value: (m.draft && m.draft[i]) || '', placeholder: t('nm_with_letter', { l: g.letter }), autocomplete: 'off', autocapitalize: 'sentences', spellcheck: 'false', 'aria-describedby': idOf(i) + '-note', oninput: check(i), onnmcheck: check(i) }),
                     h('p', { id: idOf(i) + '-note', class: 'nm-note small' }, '')))),
                 h('button', { class: 'btn primary big nm-send', onclick: send }, t('nm_send')),
                 stopBtn());
@@ -306,8 +308,11 @@ window.NomiGame = (() => {
     return {
         init(core) {
             C = core;
-            // a new render rebuilds the boxes (the text stays): look again at which ones start with the wrong letter
-            window.addEventListener('spia:render', () => document.querySelectorAll('input.nm-input').forEach((el) => el.dispatchEvent(new Event('input'))));
+            // a new render rebuilds the boxes (the text stays): look again at which ones start with the wrong letter. After a reload the text is the saved draft
+            window.addEventListener('spia:render', () => document.querySelectorAll('input.nm-input').forEach((el, i) => {
+                if (writing && writing.draft && writing.key !== typed) el.value = writing.draft[i] || '';
+                el.dispatchEvent(new Event('nmcheck'));
+            }));
             return { playView, resultCard, summary, settings };
         },
     };
