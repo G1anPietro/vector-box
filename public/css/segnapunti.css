@@ -52,3 +52,8 @@
 .sp-foot .sp-big { margin-top: 8px; }
 .sp-del { display: block; margin: 14px auto 0; background: none; color: #ffb3a6; box-shadow: none; min-height: 44px; }
 #sp-app h2:focus { outline: none; }
+.sp-board:has(.sp-side:nth-child(4)) .sp-name { font-size: 1rem; }
+@media (orientation: landscape) and (max-height: 500px) {   /* a phone on its side: the sum beside Save, more room for the lines */
+    .sp-foot { display: flex; align-items: center; gap: 14px; padding-block: 6px; }
+    .sp-foot p { flex: 1; } .sp-foot .sp-big { flex: 1; min-height: 46px; margin: 0; }
+}
