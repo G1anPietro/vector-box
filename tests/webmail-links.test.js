@@ -24,3 +24,11 @@ test('the pieces join back into the original text', () => {
     const t = 'Ciao,\n> https://a.b/c?d=e&f=g.\nmail: x@y.it; www.z.com) fine "https://q.r/s"';
     assert.equal(linkParts(t).map((p) => p.v).join(''), t);
 });
+
+test('a hostile text does not block the page', () => {
+    for (const s of ['a.'.repeat(25000), 'a-'.repeat(25000), 'https://a.it/' + ')'.repeat(49900), 'https://a.it/' + '.'.repeat(49900), 'a@a.'.repeat(12500)]) {
+        const from = Date.now(), parts = linkParts(s);
+        assert.ok(Date.now() - from < 1000, s.slice(0, 20));
+        assert.equal(parts.map((p) => p.v).join(''), s);
+    }
+});

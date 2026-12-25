@@ -137,3 +137,13 @@ test.describe('mail queue', () => {
         assert.deepEqual([r.status >= 400, r.json.code], [true, 'empty_file']);
     });
 });
+
+test('the HTML twin of a mail: links between < >, quotes and brackets are whole, everything is escaped', () => {
+    const html = (t) => /pre-wrap">(.*)<\/div>$/s.exec(execFileSync('php', ['-r', 'require $argv[1]; echo mailHtml($argv[2]);', path.join(__dirname, '..', 'public', 'api', 'mailer.php'), t]).toString())[1];
+    const a = (u) => `<a href="${u}">${u}</a>`;
+    assert.equal(html('<https://x.com/a>'), `&lt;${a('https://x.com/a')}&gt;`);
+    assert.equal(html('"https://x.com/a", ok'), `&quot;${a('https://x.com/a')}&quot;, ok`);
+    assert.equal(html('(https://x.com/?a=1&b=2).'), `(${a('https://x.com/?a=1&amp;b=2')}).`);
+    assert.equal(html('https://it.wikipedia.org/wiki/Roma_(disambigua)'), a('https://it.wikipedia.org/wiki/Roma_(disambigua)'));
+    assert.equal(html('<script>https://a.it/"onclick="x'), `&lt;script&gt;${a('https://a.it/')}&quot;onclick=&quot;x`);
+});

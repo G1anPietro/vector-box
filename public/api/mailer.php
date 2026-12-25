@@ -113,8 +113,16 @@ function mailFromWithName(string $addr): string {
 
 /** The HTML twin of a plain text body (mail with both parts is trusted more than text alone): escaped, line breaks kept, links clickable. */
 function mailHtml(string $text): string {
-    $e = htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    $e = preg_replace('~(https?://[^\s<]+[^\s<.,;:!?)\]])~i', '<a href="$1">$1</a>', $e) ?? $e;
+    $esc = fn(string $s) => htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $e = '';
+    foreach (preg_split('~(https?://[^\s<>"\']+)~i', $text, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$text] as $i => $part) {   // odd pieces are links
+        if ($i % 2 === 0) { $e .= $esc($part); continue; }
+        // the punctuation after a link, and a bracket it did not open, stay text (as linkParts() in js/webmail.js does)
+        $n = strlen($part); $extra = substr_count($part, ')') - substr_count($part, '(');
+        while ($n > 0 && (strpbrk($part[$n - 1], '.,;:!?*_]') !== false || ($part[$n - 1] === ')' && $extra-- > 0))) $n--;
+        $url = $esc(substr($part, 0, $n));
+        $e .= '<a href="' . $url . '">' . $url . '</a>' . $esc(substr($part, $n));
+    }
     return '<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;white-space:pre-wrap">' . $e . '</div>';
 }
 

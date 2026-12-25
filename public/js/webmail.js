@@ -4,12 +4,14 @@
 // The text of a message cut into plain pieces, web links and e-mail addresses. Only http(s) links come out as links;
 // trailing punctuation (a full stop after a link, a closing bracket the link did not open) stays text.
 function linkParts(text) {
-    const out = [], re = /\b(?:https?:\/\/|www\.)[^\s<>"']+|\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/gi;
+    const out = [], re = /\b(?:https?:\/\/|www\.)[^\s<>"']+|\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/gi;
     let last = 0, m;
     while ((m = re.exec(text))) {
         let v = m[0];
         if (v.includes('@') && !/^(https?:\/\/|www\.)/i.test(v)) { if (m.index > last) out.push({ t: 'text', v: text.slice(last, m.index) }); out.push({ t: 'mail', v }); last = m.index + v.length; continue; }
-        while (/[.,;:!?'"»*_\]]$/.test(v) || (v.endsWith(')') && (v.match(/\(/g) || []).length < (v.match(/\)/g) || []).length)) v = v.slice(0, -1);
+        let n = v.length, extra = v.split(')').length - v.split('(').length;   // closing brackets the link did not open
+        while (n && ('.,;:!?\'"»*_]'.includes(v[n - 1]) || (v[n - 1] === ')' && extra-- > 0))) n--;
+        v = v.slice(0, n);
         let href = null;
         try { const u = new URL(/^www\./i.test(v) ? 'https://' + v : v); if (u.protocol === 'http:' || u.protocol === 'https:') href = u.href; } catch (e) { /* not a real address: stays text */ }
         if (!href) continue;
