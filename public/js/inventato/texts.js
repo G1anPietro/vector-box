@@ -62,7 +62,7 @@
         vi_end: ['Chiudi la partita', 'End the match', 'Cerrar la partida', 'Terminer la partie', 'Partie beenden'],
         vi_standings: ['Classifica', 'Standings', 'Clasificación', 'Classement', 'Wertung'],
         vi_pts: ['{n} punti', '{n} points', '{n} puntos', '{n} points', '{n} Punkte'],
-        vi_right_n: ['{n} giuste', '{n} right', '{n} correctas', '{n} bonnes', '{n} richtig'],
+        vi_right_n: ['giuste: {n}', 'right: {n}', 'correctas: {n}', 'bonnes : {n}', 'richtig: {n}'],
         vi_winner: ['Vince {p}!', '{p} wins!', '¡Gana {p}!', '{p} gagne !', '{p} gewinnt!'],
         vi_winners: ['Vincono {p}!', '{p} win!', '¡Ganan {p}!', '{p} gagnent !', '{p} gewinnen!'],
         vi_no_winner: ['Nessun vincitore', 'No winner', 'Sin ganador', 'Pas de gagnant', 'Kein Sieger'],

@@ -79,8 +79,6 @@
         bets: ['{p} sfida {q}', '{p} challenges {q}', '{p} reta a {q}', '{p} défie {q}', '{p} fordert {q} heraus'],
         picks: ['{p} sceglie chi sfidare', '{p} chooses who to challenge', '{p} elige a quién retar', '{p} choisit qui défier', '{p} wählt, wen er herausfordert'],
         stake: ['In palio: {n}', 'At stake: {n}', 'En juego: {n}', 'En jeu : {n}', 'Einsatz: {n}'],
-        true_: ['Vero', 'True', 'Verdadero', 'Vrai', 'Wahr'],
-        false_: ['Falso', 'False', 'Falso', 'Faux', 'Falsch'],
         true_false: ['Vero o inventato?', 'True or made up?', '¿Verdadero o inventado?', 'Vrai ou inventé ?', 'Wahr oder erfunden?'],
         about: ['Scrivete una frase su {p}', 'Write a sentence about {p}', 'Escribid una frase sobre {p}', 'Écrivez une phrase sur {p}', 'Schreibt einen Satz über {p}'],
         letter: ['Lettera', 'Letter', 'Letra', 'Lettre', 'Buchstabe'],
@@ -153,6 +151,11 @@
     const flag = (iso, cls = '') => h('span', `flag ${cls}${FLAGS ? '' : ' iso'}`, FLAGS ? emoji(iso) : iso);
     /** Two or three teams: [{name, players, score, on}]. */
     const teams = (list) => h('div', 'teams', list.map((x) => h('div', 'team' + (x.on ? ' on' : ''), h('span', '', x.name), x.score !== undefined ? h('b', '', String(x.score)) : null, h('small', '', names(x.players.filter(here))))));
+    /** Who has answered; when the answer is out, only who had it right, with the points. */
+    const scored = (g, gain) => {
+        const won = Object.entries(gain || {}).filter(([, n]) => n > 0);
+        return { done: g.reveal ? won.map(([p]) => +p) : g.answered, notes: Object.fromEntries(won.map(([p, n]) => [p, '+' + n])) };
+    };
     const place = (o) => ({ head: [], done: [], points: null, now: null, ...o });
 
     /** What each game puts on the board: {top (small line), body, now (whose turn), done (who has answered), points {id: n}, notes {id: text}}. */
@@ -176,14 +179,14 @@
             const now = g.phase === 'swap' ? g.turn : g.dealer;
             return { now, body: huge(w({ recite: 'dealer_says', knock: 'knock' }[g.phase] || 'turn_of', { p: name(now) })) };
         },
-        botola: (g) => ({ points: g.lives, done: g.answered, body: g.result ? huge(won(g.result.winner ? [g.result.winner] : [])) : [big(tx(g.q.text)), options(tx(g.q.options), g.reveal && g.reveal.right)] }),
-        quizlive: (g) => ({ points: Object.fromEntries((g.board || []).map((r) => [r.id, r.points])), done: g.answered, top: w('round', { n: g.n, m: g.total }),
+        botola: (g) => ({ points: g.lives, done: g.reveal ? g.answered.filter((p) => !g.reveal.hit.includes(p)) : g.answered, body: g.result ? huge(won(g.result.winner ? [g.result.winner] : [])) : [big(tx(g.q.text)), options(tx(g.q.options), g.reveal && g.reveal.right)] }),
+        quizlive: (g) => ({ points: Object.fromEntries((g.board || []).map((r) => [r.id, r.points])), ...scored(g, g.reveal && g.reveal.gains), top: w('round', { n: g.n, m: g.total }),
             body: g.result ? huge(won(g.result.winners)) : [big(g.q.text), options(g.q.options, g.reveal && g.reveal.right, g.reveal && g.reveal.counts)] }),
-        bandiere: (g) => ({ points: g.points, done: g.answered, top: w('round', { n: g.round, m: g.total }), body: g.result ? huge(won(g.result.winners)) : [
+        bandiere: (g) => ({ points: g.points, ...scored(g, g.reveal && g.reveal.gain), top: w('round', { n: g.round, m: g.total }), body: g.result ? huge(won(g.result.winners)) : [
             g.q.flag ? flag(g.q.flag) : null, g.q.prompt ? huge(tx(g.q.prompt)) : null,
             options(tx(g.q.options).map((o) => (/^[A-Z]{2}$/.test(o) ? flag(o, 'small') : o)), g.reveal && g.reveal.right)] }),
-        inventato: (g) => ({ points: g.points, done: g.answered, top: w('round', { n: g.round, m: g.total }), body: g.result ? huge(won(g.result.winners))
-            : [note(w('true_false')), big(tx(g.q.text)), g.reveal ? [huge(w(g.reveal.truth ? 'true_' : 'false_')), big(tx(g.reveal.explain))] : null] }),
+        inventato: (g) => ({ points: g.points, ...scored(g, g.reveal && g.reveal.gain), top: w('round', { n: g.round, m: g.total }), body: g.result ? huge(won(g.result.winners))
+            : [note(w('true_false')), big(tx(g.q.text)), g.reveal ? [huge(t(g.reveal.truth ? 'vi_true' : 'vi_fake')), big(tx(g.reveal.explain))] : null] }),
         probabile: (g) => ({ points: g.reveal && g.reveal.counts, done: g.voted, top: w('round', { n: g.round, m: g.rules.rounds }), body: g.result ? huge(w('over'))
             : [note(w('likely')), huge(tx(g.q.text)), g.reveal && g.reveal.marked.length ? big(names(g.reveal.marked)) : null] }),
         preferiresti: (g) => ({ points: g.result && Object.fromEntries(g.result.rows.map((r) => [r.p, r.pts])), done: g.voted, top: w('round', { n: g.round, m: g.rules.rounds }), body: g.result ? huge(won(best(g.result.rows)))
