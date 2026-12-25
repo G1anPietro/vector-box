@@ -980,6 +980,7 @@ VBI18N.add('en', {
     "err_study_off": "This function is off right now.",
     "ex_back": "Back to your tests",
     "ex_blank": "No answer",
+    "ex_both": "An answer was changed on another device too: you find both texts in it.",
     "ex_choose_some": "Choose at least one question.",
     "ex_clear": "Clarity",
     "ex_closed_only": "You can still do a test with closed questions only.",

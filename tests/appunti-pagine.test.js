@@ -134,3 +134,26 @@ test('upload page: a lesson chosen by hand is not changed by a late suggestion; 
     assert.equal(asked, 'beforeunload');
     await p.context().close();
 });
+
+test('practice test open on two devices: the page left open does not hand in its old answers, and a text written on both is kept twice', opts, async () => {
+    const q = (n) => ({ type: 'mc', question: 'Domanda ' + n, options: ['no', 'si'], answer: 1, topic: '', explanation: '', doc_id: 1, q: n });
+    const now = Math.floor(Date.now() / 1000), user = site.db("SELECT id FROM accounts WHERE username = 'pg_bea'")[0].id;
+    site.db('INSERT INTO exam_sims (user_id, class_id, subject_id, minutes, items, answers, started_at, ends_at) VALUES (?, ?, ?, 30, ?, ?, ?, ?)',
+        [user, A, sub.Storia, JSON.stringify([q(0), q(1), { type: 'open', question: 'Spiega', ref: 'x', topic: '', doc_id: 1 }]), '{"0":0,"1":0,"2":"inizio"}', now, now + 1800]);
+    const saved = () => JSON.parse(site.db('SELECT answers FROM exam_sims WHERE user_id = ?', [user])[0].answers);
+    const pc = await browse(bea, 'appunti-simulazione.php');
+    await pc.waitForSelector('.ex-card');
+    const phone = await browse(bea, 'appunti-simulazione.php', { phone: true });
+    for (const n of [0, 1]) await phone.click(`.ex-card >> nth=${n} >> label >> nth=1`);
+    await phone.fill('.ex-card textarea', 'dal telefono');
+    await until('the phone saved', () => saved()[2] === 'dal telefono');
+    await pc.fill('.ex-card textarea', 'dal computer');
+    await pc.waitForSelector('.toast:has-text("due i testi")');
+    assert.deepEqual(saved(), { 0: 1, 1: 1, 2: 'dal telefono\n\ndal computer' });
+    assert.equal(await pc.inputValue('.ex-card textarea'), 'dal telefono\n\ndal computer');
+    pc.on('dialog', (d) => d.accept());
+    await pc.click('.ex-bar button');
+    await pc.waitForSelector('.ex-grade');
+    assert.deepEqual(saved(), { 0: 1, 1: 1, 2: 'dal telefono\n\ndal computer' });
+    await pc.context().close(); await phone.context().close();
+});

@@ -219,6 +219,24 @@ test('exam: no right answer leaves the server before the delivery, not even with
     assert.equal((await ap(luigi, { action: 'exam_grade', id: t.id })).json.code, 'exam_open');
 });
 
+test('exam open on two devices: an open answer changed on the other one keeps both texts, a page that knows it just writes', async () => {
+    wipe();
+    const t = (await start(luigi)).json.test;
+    const i = t.questions.findIndex((q) => q.type === 'open'), m = t.questions.findIndex((q) => q.type === 'mc');
+    const write = async (v, knew, action = 'exam_save') => (await ap(luigi, { action, id: t.id, answers: { [i]: v }, knew: { [i]: knew } })).json;
+    const there = async () => (await get(luigi, `action=exam_get&id=${t.id}`)).json.test.answers;
+    assert.deepEqual((await write('uno', [])).both, {});
+    assert.deepEqual((await write('uno due', ['uno'])).both, {}, 'the same page goes on');
+    assert.deepEqual((await write('uno d', ['uno', 'uno due'])).both, {}, 'an answer that got lost on the way is known too');
+    assert.deepEqual((await write('altro', ['uno'])).both, { [i]: 'uno d\n\naltro' });
+    assert.equal((await there())[i], 'uno d\n\naltro');
+    await ap(luigi, { action: 'exam_save', id: t.id, answers: { [m]: 0 }, knew: { [m]: [] } });
+    assert.deepEqual((await ap(luigi, { action: 'exam_save', id: t.id, answers: { [m]: 1 }, knew: { [m]: [] } })).json.both, {}, 'a closed question: the last choice');
+    assert.equal((await there())[m], 1);
+    const last = await write('fine', ['uno'], 'exam_submit');
+    assert.deepEqual([last.test.answers[i], last.both[i]], Array(2).fill('uno d\n\naltro\n\nfine'), 'also at the delivery');
+});
+
 test('exam: answers are kept while writing, graded in one call, points limited by the server', async () => {
     wipe();
     const t = (await start(luigi)).json.test;

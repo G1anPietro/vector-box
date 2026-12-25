@@ -259,8 +259,10 @@ function examScore(array $items, array $result): array {
 /**
  * Loads MY test, first saving these answers (while the time lasts) and delivering it when asked or when its time is over. The clock is the server's:
  * a test left open is delivered, with what was saved, the first time anybody of its owner's pages looks at it. Null when it is not mine.
+ * $knew: question => the texts this page knows of. The test may be open on two devices: an open answer that is none of those was changed on the
+ * other one, and both texts are kept (also in ['both'], for the page).
  */
-function examTouch(PDO $db, int $id, int $me, $answers = null, bool $deliver = false): ?array {
+function examTouch(PDO $db, int $id, int $me, $answers = null, bool $deliver = false, $knew = null): ?array {
     $now = time();
     $db->exec('BEGIN IMMEDIATE');
     try {
@@ -271,7 +273,13 @@ function examTouch(PDO $db, int $id, int $me, $answers = null, bool $deliver = f
             $items = json_decode($r['items'], true);
             $mine = json_decode($r['answers'], true) ?: [];
             $late = $now > (int)$r['ends_at'] + EXAM_GRACE;
-            if (!$late) $mine = array_replace($mine, examCleanAnswers($items, $answers));
+            $new = $late ? [] : examCleanAnswers($items, $answers);
+            foreach ($new as $i => $v) {
+                $there = $mine[$i] ?? '';
+                if (!is_string($v) || $there === '' || $there === $v || !is_array($knew[$i] ?? null) || in_array($there, $knew[$i], true)) continue;
+                $new[$i] = $r['both'][$i] = textCut("$there\n\n$v", EXAM_ANSWER_MAX);   // shortcut: two very long texts are cut at the limit of one answer
+            }
+            $mine = array_replace($mine, $new);
             $r['answers'] = json_encode((object)$mine, JSON_UNESCAPED_UNICODE);
             if ($deliver || $late) {
                 $result = [];

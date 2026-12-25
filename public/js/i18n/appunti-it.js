@@ -980,6 +980,7 @@ VBI18N.add('it', {
     "err_study_off": "Questa funzione adesso è spenta.",
     "ex_back": "Torna alle tue verifiche",
     "ex_blank": "Nessuna risposta",
+    "ex_both": "Una risposta era stata cambiata anche su un altro dispositivo: dentro trovi tutti e due i testi.",
     "ex_choose_some": "Scegli almeno una domanda.",
     "ex_clear": "Chiarezza",
     "ex_closed_only": "Puoi comunque fare una verifica con le sole domande chiuse.",

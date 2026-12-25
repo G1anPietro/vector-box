@@ -32,7 +32,7 @@
 //      custom quiz: {custom_quiz_create, class_id, subject_id?, n, type: mc|tf|mix, from: all|prof|wrong}; {custom_quiz_answer, id, i, choice}; GET ?action=question_pool
 //      {action:"delete_file", id}  -> one file of an item (author or "material" permission)
 //      ask the notes: {ask, class_id, subject_id?, question} -> {found, answer, sources[]}: the best passages in ONE Gemini call (appunti_studio_lib.php)
-//      practice test (only its owner ever sees it): {exam_start, class_id, subject_id, topics[], closed, open, minutes}; {exam_save, id, answers}; {exam_submit, id, answers};
+//      practice test (only its owner ever sees it): {exam_start, class_id, subject_id, topics[], closed, open, minutes}; {exam_save, id, answers, knew?}; {exam_submit, id, answers, knew?};
 //                 {exam_grade, id} -> the open answers in ONE Gemini call; {exam_delete, id}; GET ?action=study_info&class_id | exam_topics&class_id&subject_id | exam_get&id
 //      temporary links: {share_create, kind: file|doc|item, id, days: 1|7|30, max_views?: 0|1|5|20} -> {path} (refused when the class switched links off); {share_revoke, id}; GET ?action=share_list (public side: api/condividi.php)
 require_once __DIR__ . '/database.php';
@@ -1317,10 +1317,11 @@ try {
 
     if ($action === 'exam_save' || $action === 'exam_submit') {
         if (!checkRateLimit('notes_exam_save', 3000, 3600, 'user:' . $me)) apFail('slow_down', 'Too many updates', 429);
-        $test = examTouch($db, (int)($in['id'] ?? 0), $me, $in['answers'] ?? [], $action === 'exam_submit');
+        $test = examTouch($db, (int)($in['id'] ?? 0), $me, $in['answers'] ?? [], $action === 'exam_submit', $in['knew'] ?? null);
         if (!$test) apFail('not_found', 'Test not found', 404);
-        if ($action === 'exam_save') jsonResponse(['success' => true, 'state' => $test['state'], 'left' => max(0, (int)$test['ends_at'] - time())]);
-        jsonResponse(['success' => true, 'test' => examView($test)]);
+        $both = (object)($test['both'] ?? []);
+        if ($action === 'exam_save') jsonResponse(['success' => true, 'state' => $test['state'], 'left' => max(0, (int)$test['ends_at'] - time()), 'both' => $both]);
+        jsonResponse(['success' => true, 'test' => examView($test), 'both' => $both]);
     }
 
     if ($action === 'exam_grade') {

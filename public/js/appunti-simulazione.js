@@ -88,7 +88,10 @@
 
     function answer(test) {
         const mine = { ...test.answers };
-        let dirty = {};
+        let dirty = {};             // changed here and not sent yet
+        let flying = {};            // sent, no answer yet
+        const known = {};           // question -> the texts the server may have because of this page; any other text comes from another device
+        for (const [i, v] of Object.entries(mine)) known[i] = [v];
         let sending = false;
         let handing = false;
         let ticks = 0;
@@ -99,19 +102,36 @@
         const warn = el('span', { class: 'sr', role: 'status' });
         const set = (i, v) => { mine[i] = dirty[i] = v; saved.textContent = VBLang.t('ex_saving'); };
 
+        /** The body of a save or of the delivery: only what was changed HERE (the test may be open, with newer answers, on another device). */
+        const pack = (action, answers) => {
+            const knew = {};
+            for (const [i, v] of Object.entries(answers)) {
+                knew[i] = known[i] || [];
+                known[i] = [...knew[i], v];
+                if (known[i].length > 6) known[i].splice(1, 1);     // the first is the last one confirmed
+            }
+            return { action, id: test.id, answers, knew };
+        };
         const save = async (extra) => {
             if (!Object.keys(dirty).length || (sending && !extra) || handing) return;
             const part = dirty;
             dirty = {};
+            flying = { ...flying, ...part };
             sending = true;
             try {
-                const r = await C.rawPost(API, { action: 'exam_save', id: test.id, answers: part }, extra);
+                const r = await C.rawPost(API, pack('exam_save', part), extra);
                 if (r.state !== 'open') { if (!handing) await open(test.id); return; }
+                for (const i of Object.keys(part)) {
+                    const both = r.both[i];
+                    if (both === undefined) known[i] = [part[i], ...known[i].slice(known[i].indexOf(part[i]) + 1)];
+                    else if (dirty[i] === undefined) { mine[i] = both; known[i] = [both]; run.querySelectorAll('.ex-card')[i].querySelector('textarea').value = both; }
+                }
+                if (Object.keys(r.both).length) C.toast(VBLang.t('ex_both'), 'err');
                 if (!Object.keys(dirty).length) saved.textContent = VBLang.t('ex_saved');
             } catch (e) {
                 dirty = { ...part, ...dirty };      // tried again at the next tick
                 saved.textContent = VBLang.t('ex_not_saved');
-            } finally { sending = false; }
+            } finally { sending = false; flying = {}; }
         };
         const handIn = async (byClock) => {
             if (handing) return;
@@ -119,7 +139,8 @@
             if (!byClock && !confirm(blank ? VBLang.t('ex_hand_in_blank', { n: blank }) : VBLang.t('ex_hand_in_ask'))) return;
             handing = true;
             try {
-                const r = await C.busy(button, () => C.rawPost(API, { action: 'exam_submit', id: test.id, answers: mine }));
+                const r = await C.busy(button, () => C.rawPost(API, pack('exam_submit', { ...flying, ...dirty })));
+                if (Object.keys(r.both).length) C.toast(VBLang.t('ex_both'), 'err');
                 if (byClock) C.toast(VBLang.t('ex_time_over'));
                 results(r.test);
                 if (r.test.state === 'to_grade') correct(r.test);
