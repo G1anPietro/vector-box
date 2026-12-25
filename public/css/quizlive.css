@@ -13,7 +13,7 @@
     --ink: #eefafc;
     --ink-soft: rgba(238, 250, 252, 0.74);
     --rule: rgba(238, 250, 252, 0.16);
-    --stamp: #ff5c70;
+    --stamp: #ff7081;
     --archive: #46e0a0;
     --spot: #ffd23f;
     --type: "Arial Black", "Impact", system-ui, sans-serif;
@@ -55,7 +55,7 @@ body {
     border: 0; border-bottom: 5px solid rgba(0, 0, 0, 0.35); border-radius: 10px; background: var(--tile); color: #fff;
     font: 700 18px/1.2 system-ui, sans-serif; cursor: pointer; width: 100%; box-sizing: border-box;
 }
-.ql-opt.o0 { --tile: #d6334f; } .ql-opt.o1 { --tile: #2f6fe0; } .ql-opt.o2 { --tile: #b57f00; } .ql-opt.o3 { --tile: #1f9a5e; }
+.ql-opt.o0 { --tile: #d6334f; } .ql-opt.o1 { --tile: #2f6fe0; } .ql-opt.o2 { --tile: #8f6400; } .ql-opt.o3 { --tile: #18794a; }
 button.ql-opt:active { transform: translateY(3px); border-bottom-width: 2px; }
 .ql-shape { flex: none; width: 34px; text-align: center; font-size: 26px; line-height: 1; }
 .ql-opt-text { flex: 1; min-width: 0; overflow-wrap: break-word; }
@@ -64,14 +64,16 @@ button.ql-opt:active { transform: translateY(3px); border-bottom-width: 2px; }
 .ql-opt.good { outline: 4px solid var(--archive); }
 .ql-opt.bad { outline: 4px solid var(--stamp); }
 .ql-opt.dim { opacity: 0.4; }
+.ql-opt.mine { outline: 4px solid var(--chalk); }
 .ql-opt-count { position: relative; flex: none; min-width: 1.6em; text-align: right; font: 800 20px/1 var(--type); }
 .ql-wait { text-align: center; font-weight: 700; color: var(--faded); margin: 10px 0 4px; }
 .ql-verdict { text-align: center; font: 800 22px/1.2 var(--type); text-transform: uppercase; margin: 14px 0 4px; color: var(--archive); }
+.ql-who + .ql-verdict { margin-top: -10px; }   /* the name belongs to the line under it */
 .ql-verdict.hit { color: var(--stamp); }
 .ql-rank, .ql-next { text-align: center; }
 .ql-h { margin: 14px 0 6px; }
 .ql-board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; counter-reset: ql; }
-.ql-board li { counter-increment: ql; display: flex; align-items: baseline; gap: 10px; padding: 8px 12px; border-radius: 8px; background: var(--desk-2); border: 2px solid var(--desk-line); }
+.ql-board li { counter-increment: ql; display: flex; align-items: baseline; gap: 10px; padding: 8px 12px; border-radius: 8px; background: var(--desk-2); border: 2px solid var(--desk-line); text-align: left; }
 .ql-board li::before { content: counter(ql); font: 800 18px/1 var(--type); color: var(--spot); min-width: 1.4em; }
 .ql-board li.me { border-color: var(--spot); }
 .ql-board li.win { color: var(--spot); font-weight: 800; }
@@ -82,7 +84,7 @@ button.ql-opt:active { transform: translateY(3px); border-bottom-width: 2px; }
 @media (min-width: 700px) { .ql-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* the screen view: bigger type on a wide display */
 @media (min-width: 900px) {
-    .ql.screen { max-width: 1100px; margin: 0 auto; }
+    #app:has(.ql.screen) { max-width: 1100px; }
     .ql.screen .ql-q { font-size: clamp(30px, 4vw, 52px); text-align: center; }
     .ql.screen .ql-opt { min-height: 110px; font-size: clamp(20px, 2.4vw, 32px); }
     .ql.screen .ql-shape { font-size: 40px; width: 50px; }

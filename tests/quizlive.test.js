@@ -269,14 +269,14 @@ test('the sample file is a valid set in both languages (2-4 distinct options, a 
     }
 });
 
-test('translations: Italian and English have the same keys and placeholders, every key the game and the app use exists', () => {
+test('translations: the five languages have the same keys and placeholders, every key the game and the app use exists', () => {
     const dict = { it: {}, en: {}, es: {}, fr: {}, de: {} };
     vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'public', 'js', 'quizlive', 'texts.js'), 'utf8'), { window: { SpiaI18n: { strings: dict } } });
     const keys = Object.keys(dict.en);
     assert.ok(keys.length > 60);
-    assert.deepEqual(Object.keys(dict.it).sort(), keys.slice().sort());
+    for (const l of ['it', 'es', 'fr', 'de']) assert.deepEqual(Object.keys(dict[l]).sort(), keys.slice().sort(), l);
     const ph = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join();
-    for (const k of keys) { assert.ok(dict.it[k].trim() && dict.en[k].trim(), k); assert.equal(ph(dict.it[k]), ph(dict.en[k]), k + ' placeholders'); }
+    for (const k of keys) for (const l of ['it', 'es', 'fr', 'de']) { assert.ok(dict[l][k].trim() && dict.en[k].trim(), k); assert.equal(ph(dict[l][k]), ph(dict.en[k]), `${l} ${k} placeholders`); }
     const js = fs.readFileSync(path.join(ROOT, 'public', 'js', 'quizlive', 'game.js'), 'utf8');
     for (const m of js.matchAll(/'(ql_[a-z_0-9]+)'/g)) if (!m[1].endsWith('_')) assert.ok(keys.includes(m[1]), 'game.js uses an unknown key ' + m[1]);
     for (const k of ['ql_reason_finished', 'ql_reason_host_ended', 'ql_reason_nobody_left']) assert.ok(keys.includes(k));

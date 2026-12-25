@@ -52,16 +52,18 @@ window.QuizliveGame = (() => {
         timer = setTimeout(() => { if (window.SpiaApp) window.SpiaApp.refresh(); }, Math.max(150, anchor.at - Date.now() + 250));
         return anchor.at;
     }
+    /** The seconds to `at`, running down by themselves. */
+    function seconds(at) {
+        const text = () => String(Math.max(0, Math.ceil((at - Date.now()) / 1000)));
+        const num = h('b', { class: 'ql-count' }, text());
+        clearInterval(ticker);
+        ticker = setInterval(() => { if (num.isConnected) num.textContent = text(); else clearInterval(ticker); }, 250);
+        return num;
+    }
     function countdown(at, total) {
         const left = Math.max(0, (at - Date.now()) / 1000);
-        const num = h('span', { class: 'ql-count' }, String(Math.ceil(left)));
-        clearInterval(ticker);
-        ticker = setInterval(() => {
-            if (!num.isConnected) { clearInterval(ticker); return; }
-            num.textContent = String(Math.max(0, Math.ceil((at - Date.now()) / 1000)));
-        }, 250);
         return h('div', { class: 'ql-clock' },
-            h('div', { class: 'ql-bar', 'aria-hidden': 'true' }, h('div', { class: 'ql-bar-fill', style: `animation-duration:${total}s;animation-delay:-${Math.max(0, total - left).toFixed(2)}s` })), num);
+            h('div', { class: 'ql-bar', 'aria-hidden': 'true' }, h('div', { class: 'ql-bar-fill', style: `animation-duration:${total}s;animation-delay:-${Math.max(0, total - left).toFixed(2)}s` })), seconds(at));
     }
 
     /** The lobby header, for everybody: the code, the link and its QR. */
@@ -94,7 +96,7 @@ window.QuizliveGame = (() => {
         const r = g.reveal;
         const counts = r ? r.counts : null;
         return h('div', { class: 'ql-opts' + (r ? ' reveal' : '') }, q.options.map((o, i) => {
-            const cls = `ql-opt o${i}` + (r ? (i === r.right ? ' good' : (picked === i ? ' bad' : ' dim')) : '');
+            const cls = `ql-opt o${i}` + (r ? (i === r.right ? ' good' : (picked === i ? ' bad' : ' dim')) : picked === i ? ' mine' : '');
             const body = [h('span', { class: 'ql-shape', 'aria-hidden': 'true' }, r ? (i === r.right ? '✓' : (picked === i ? '✗' : SHAPES[i])) : SHAPES[i]), h('span', { class: 'ql-opt-text' }, o)];
             if (r) body.push(h('span', { class: 'ql-opt-count' }, String(counts[i])));
             return h('div', { class: cls }, body);
@@ -128,25 +130,27 @@ window.QuizliveGame = (() => {
             if (screen) return wrap(clock, h('p', { class: 'ql-q' }, q.text), tiles(q, g, null), asked);
             const todo = g.me.find((m) => !m.answered);
             const mine = C.myPlayers().filter((p) => mineInGame().includes(p.id));
+            // on a shared phone nobody sees the choice of the others
             return wrap(clock, h('p', { class: 'ql-q' }, q.text),
                 todo ? [mine.length > 1 ? h('p', { class: 'ql-who' }, t('ql_answering', { p: name(todo.player_id) })) : null, answerTiles(q, todo.player_id)]
-                    : [tiles(q, { reveal: null }, null), h('p', { class: 'ql-wait' }, t('ql_sent'))],
+                    : [tiles(q, g, g.me.length === 1 ? g.me[0].choice : null), h('p', { class: 'ql-wait' }, t('ql_sent'))],
                 asked);
         }
         // reveal
         const r = g.reveal;
         if (!r) return wrap();
         const at = endsAt(g.next_left || 0);
-        const next = h('p', { class: 'ql-next muted small' }, t('ql_next_in'), ' ', h('b', { class: 'ql-count' }, String(Math.ceil(Math.max(0, (at - Date.now()) / 1000)))));
+        const next = h('p', { class: 'ql-next muted small' }, t('ql_next_in'), ' ', seconds(at));
         const nextBtn = isHost() ? h('button', { class: 'btn ghost', onclick: () => C.run('next') }, t('ql_next')) : null;
         if (screen) return wrap(h('p', { class: 'ql-q' }, q.text), tiles(q, g, null), h('h2', { class: 'ql-h' }, t('ql_board')), board(8), next, nextBtn);
-        const me = g.me[0];   // a shared phone shows the first player's result
-        const picked = me ? r.answers[me.player_id] : undefined;
-        const gain = me ? r.gains[me.player_id] : 0;
-        const rank = me ? g.board.findIndex((b) => b.id === me.player_id) + 1 : 0;
-        return wrap(h('p', { class: 'ql-q small' }, q.text), tiles(q, g, picked === undefined ? null : picked),
-            h('p', { class: 'ql-verdict' + (gain ? ' ok' : ' hit') }, gain ? t('ql_right', { n: gain }) : (picked === undefined ? t('ql_missed') : t('ql_wrong'))),
-            me ? h('p', { class: 'ql-rank' }, t('ql_rank_n', { n: rank, pts: g.board[rank - 1].points })) : null, next, nextBtn);
+        const picked = (m) => r.answers[m.player_id];
+        const verdict = (m) => {
+            const gain = r.gains[m.player_id], rank = g.board.findIndex((b) => b.id === m.player_id) + 1;
+            return [g.me.length > 1 ? h('p', { class: 'ql-who' }, name(m.player_id)) : null,
+                h('p', { class: 'ql-verdict' + (gain ? ' ok' : ' hit') }, gain ? t('ql_right', { n: gain }) : (picked(m) === undefined ? t('ql_missed') : t('ql_wrong'))),
+                h('p', { class: 'ql-rank' }, t('ql_rank_n', { n: rank, pts: g.board[rank - 1].points }))];
+        };
+        return wrap(h('p', { class: 'ql-q small' }, q.text), tiles(q, g, g.me.length === 1 ? picked(g.me[0]) : null), g.me.map(verdict), next, nextBtn);
     }
 
     function resultCard() {
@@ -156,7 +160,7 @@ window.QuizliveGame = (() => {
         return h('section', { class: 'panel result ql-result' },
             h('div', { class: 'stamp result-stamp' }, title),
             h('div', { class: 'muted' }, t('ql_reason_' + res.reason)),
-            h('h3', { class: 'set-group' }, t('ql_final')),
+            h('h2', null, t('ql_final')),
             h('ol', { class: 'ql-board' }, res.ranking.filter(([id]) => C.playerById(id)).map(([id, pts]) => h('li', { class: res.winners.includes(id) ? 'win' : '' },
                 h('span', { class: 'ql-board-name' }, name(id)), h('strong', null, t('ql_pts', { n: pts }))))));
     }
