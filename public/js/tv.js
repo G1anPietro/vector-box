@@ -96,6 +96,7 @@
         shoots: ['Spara {p}', '{p} shoots', 'Dispara {p}', '{p} tire', '{p} schießt'],
         draws: ['Disegna {p}', '{p} draws', 'Dibuja {p}', '{p} dessine', '{p} zeichnet'],
         choosing: ['{p} sceglie una parola', '{p} is choosing a word', '{p} elige una palabra', '{p} choisit un mot', '{p} wählt ein Wort'],
+        first: ['Vince la sfida: {p}', 'Wins the challenge: {p}', 'Gana el reto: {p}', 'Remporte le défi : {p}', 'Gewinnt die Aufgabe: {p}'],
         got: ['{p} ha indovinato!', '{p} got it!', '¡{p} lo ha adivinado!', '{p} a trouvé !', '{p} hat es erraten!'],
         dealer_says: ['{p} dice le vite di tutti', '{p} says everybody’s lives', '{p} dice las vidas de todos', '{p} dit les vies de tous', '{p} sagt die Leben von allen'],
         knock: ['Il mazziere {p} bussa', 'The dealer {p} knocks', 'El que reparte, {p}, llama', 'Le donneur {p} frappe', 'Der Geber {p} klopft'],
@@ -238,7 +239,7 @@
                 h('ul', 'cards', g.cards.map((c) => h('li', c.up ? 'up c-' + c.c : '', c.w))), teams([team('r'), team('b')])] };
         },
         catena: (g) => ({ points: g.points, done: Object.keys(g.prog || {}).filter((p) => g.prog[p].done).map(Number), notes: Object.fromEntries(Object.entries(g.prog || {}).map(([p, x]) => [p, w('clicks', { n: x.clicks })])), top: w('round', { n: g.round, m: g.total }),
-            body: g.result ? huge(won(g.result.winners)) : [huge(w('from_to', { a: g.challenge.start.replace(/_/g, ' '), b: g.challenge.target.replace(/_/g, ' ') })), g.winner ? big(w('got', { p: name(g.winner) })) : null] }),
+            body: g.result ? huge(won(g.result.winners)) : [huge(w('from_to', { a: g.challenge.start.replace(/_/g, ' '), b: g.challenge.target.replace(/_/g, ' ') })), g.winner ? big(w('first', { p: name(g.winner) })) : null] }),
         dadi(g) {
             const bid = (b) => h('p', 'dice', `${b.n} ×`, die(b.f));
             if (g.result) return { points: g.left, body: huge(won(g.result.winner ? [g.result.winner] : [])) };

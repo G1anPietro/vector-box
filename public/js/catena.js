@@ -112,7 +112,7 @@
         rec_line: 'Record: classica {c}, sprint {s}.', daily_done: 'Sfida di oggi fatta: {n} punti. Torna domani!', daily_title: 'Sfida del giorno', daily_end: 'Fatta! La prossima domani.',
         sprint_end: 'Tempo! {n} sfide in 3 minuti.', zen_end: 'Fine. Nessun record in modalità libera.',
         mp_waiting: 'Aspetta che chi ha creato la stanza inizi.', mp_need: 'Servono almeno 2 giocatori.', mp_you: '(tu)', mp_host: 'crea la stanza',
-        mp_at: '{a} · {c} clic', mp_done_v: 'arrivato in {c} clic', mp_gone: 'uscito', mp_babel_on: 'Torre di Babele su {p}', mp_censor_on: 'Censura su {p}',
+        mp_at: '{a} · {c} clic', mp_done_v: 'arrivato in {c} clic', mp_gone: 'uscito', mp_late: 'Sei entrato a partita iniziata: giocherai dalla prossima. Intanto puoi sfogliare.', mp_leave_q: 'Uscire dalla stanza?', mp_babel_on: 'Torre di Babele su {p}', mp_censor_on: 'Censura su {p}',
         mp_babel: 'Babele', mp_censor: 'Censura', mp_sab_sent: 'Sabotaggio lanciato!',
         mp_won: '{p} ha vinto la sfida!', mp_you_won: 'Hai vinto la sfida!', mp_nobody: 'Nessuno è arrivato in tempo', mp_next_in: 'Prossima sfida tra {n} s', mp_next: 'Avanti',
         mp_final: 'Classifica finale', mp_champ: 'Vince {p}!', mp_tie: 'Pareggio!', mp_back_room: 'Torna alla stanza', mp_pts: '{p}: {n} punti',
@@ -131,7 +131,7 @@
         rec_line: 'Records: classic {c}, sprint {s}.', daily_done: 'Today\'s challenge done: {n} points. Come back tomorrow!', daily_title: 'Daily challenge', daily_end: 'Done! The next one tomorrow.',
         sprint_end: 'Time! {n} challenges in 3 minutes.', zen_end: 'The end. No records in free mode.',
         mp_waiting: 'Wait for the room\'s creator to start.', mp_need: 'At least 2 players are needed.', mp_you: '(you)', mp_host: 'room creator',
-        mp_at: '{a} · {c} clicks', mp_done_v: 'arrived in {c} clicks', mp_gone: 'left', mp_babel_on: 'Tower of Babel on {p}', mp_censor_on: 'Censorship on {p}',
+        mp_at: '{a} · {c} clicks', mp_done_v: 'arrived in {c} clicks', mp_gone: 'left', mp_late: 'You joined mid-game: you will play from the next one. You can browse meanwhile.', mp_leave_q: 'Leave the room?', mp_babel_on: 'Tower of Babel on {p}', mp_censor_on: 'Censorship on {p}',
         mp_babel: 'Babel', mp_censor: 'Censor', mp_sab_sent: 'Sabotage sent!',
         mp_won: '{p} won the challenge!', mp_you_won: 'You won the challenge!', mp_nobody: 'Nobody made it in time', mp_next_in: 'Next challenge in {n} s', mp_next: 'Next',
         mp_final: 'Final standings', mp_champ: '{p} wins!', mp_tie: 'A tie!', mp_back_room: 'Back to the room', mp_pts: '{p}: {n} points',
@@ -184,7 +184,7 @@
         let run = null, s = null, timer = null, loadId = 0, lastEnd = null;
 
         const SCREENS = ['cv-intro', 'cv-settings', 'cv-mp', 'cv-play', 'cv-end'];
-        const screen = (id) => { for (const x of SCREENS) $(x).hidden = x !== id; document.body.classList.toggle('cv-playing', id === 'cv-play'); };
+        const screen = (id) => { if ($(id).hidden) msg(''); for (const x of SCREENS) $(x).hidden = x !== id; document.body.classList.toggle('cv-playing', id === 'cv-play'); };
         const msg = (k, v) => { $('cv-msg').textContent = k ? t(k, v) : ''; };
         const recordOf = (mode) => Number(get(KEYS[mode], 0)) || 0;
 
@@ -223,8 +223,8 @@
             run = { mode, day, rules, list, idx: -1, total: 0, solved: 0, left: rules.total };
             next();
         }
-        function newChallenge(c, rules) {
-            s = { c, best: c.length - 1, target: c[c.length - 1][0], history: [], clicks: 0, left: rules.time, rival: 0, rivalT: 0,
+        function newChallenge(c, rules, from = { at: c[0][0], clicks: 0 }) {
+            s = { c, best: c.length - 1, target: c[c.length - 1][0], history: [], clicks: from.clicks, left: rules.time, rival: 0, rivalT: 0,
                 rainbow: rules.rainbow, sab: null, sabUntil: 0, sabAt: 15 + Math.random() * Math.max(5, (rules.time || TIME) * 0.375), done: false, rules };
             screen('cv-play');
             $('cv-target').textContent = show(s.target);
@@ -233,7 +233,7 @@
             $('cv-skip').hidden = !!mp;
             $('cv-others').hidden = !mp;
             $('cv-alert').hidden = true;
-            open(c[0][0], false);
+            open(from.at, false);
         }
         function next() {
             run.idx++;
@@ -387,7 +387,7 @@
         function mpEnter(token) {
             mp = { token, st: null, seen: null, pollT: null, moves: Promise.resolve(), sabSeen: new Set() };
             put('catena_token', token); put('catena_mode', 'online');   // the same keys the party rooms app uses (js/spia/app.js)
-            mpPoll();
+            return mpPoll();
         }
         function mpExit() {
             if (mp) clearTimeout(mp.pollT);
@@ -397,8 +397,11 @@
         async function mpPoll() {
             if (!mp) return;
             clearTimeout(mp.pollT);
-            try { mpApply(await call('GET', null, '?action=state')); }
-            catch (e) { if (e.code === 'gone' || e.code === 'no_device') { mpExit(); msg('e_room_not_found'); return; } }
+            try { mpApply(await call('GET', null, '?action=state')); if (mp && mp.off) { mp.off = false; msg(''); } }
+            catch (e) {
+                if (e.code === 'gone' || e.code === 'no_device') { mpExit(); msg('e_room_not_found'); return; }
+                if (mp && e.code === 'offline') { mp.off = true; msg('e_offline'); }
+            }
             if (!mp) return;
             const racing = mp.st && mp.st.catena && mp.st.catena.status === 'play' && mp.st.catena.phase === 'race';
             mp.pollT = setTimeout(mpPoll, document.hidden ? 8000 : racing ? 1500 : 2000);
@@ -426,7 +429,8 @@
             const known = c && c[0][0] === g.challenge.start && c[c.length - 1][0] === g.challenge.target;
             const path = known ? c : [[g.challenge.start, g.challenge.start], [g.challenge.target, g.challenge.target]];
             mp.ends = Date.now() + g.left * 1000;
-            newChallenge(path, { time: g.rules.time, total: 0, rival: false, sabotage: false, rainbow: known ? g.rules.rainbow : 0 });
+            newChallenge(path, { time: g.rules.time, total: 0, rival: false, sabotage: false, rainbow: known ? g.rules.rainbow : 0 }, g.prog[mpMe()]);   // a page opened again goes on from where it was
+            if (!g.me.length) { $('cv-alert').textContent = t('mp_late'); $('cv-alert').hidden = false; }
             clearInterval(timer);
             timer = setInterval(() => { if (!s || s.done) return; s.left = Math.max(0, (mp.ends - Date.now()) / 1000); mpSabCheck(); bar(); }, 250);
         }
@@ -475,6 +479,7 @@
         }
         /** Every page opened goes to the server in order (one after the other); the finish is retried if it came too soon after the last page. */
         function mpMove(title, finish) {
+            if (!mpG().me.length) return;   // here since after the start: only browsing
             const send = async (tries) => {
                 try { const st = await call('POST', { action: 'move', player_id: mpMe(), title }); if (finish) mpApply(st); }
                 catch (e) {
@@ -545,9 +550,10 @@
             const code = $('cv-code').value.toUpperCase().replace(/[^A-Z]/g, '');
             if (!myName()) return msgText(t('e_name_empty'));
             put('vb_catena_name', myName());
+            $('cv-name2').value = myName();   // the box of the room screen, which is on show by the time the name is sent
             try {
                 const r = await call('POST', { action: 'join', code });
-                mpEnter(r.token);
+                await mpEnter(r.token);
                 await mpAddMe();
             } catch (e) { msgText(errText(e.code)); }
         }
@@ -588,7 +594,7 @@
         $('cv-rainbow').addEventListener('click', () => { if (s && !s.done && s.rainbow && light()) { s.rainbow--; bar(); } });
         $('cv-skip').addEventListener('click', () => { if (s && !s.done && !mp) end(false, 'skipped'); });
         for (const b of document.querySelectorAll('.cv-mode')) b.addEventListener('click', () => (b.dataset.mode === 'mp' ? mpOpen() : startSolo(b.dataset.mode)));
-        $('cv-new').addEventListener('click', () => (mp ? mpPoll() : menu()));
+        $('cv-new').addEventListener('click', () => { if (!mp) menu(); else if (window.confirm(t('mp_leave_q'))) mpLeave(); });
         $('cv-next').addEventListener('click', () => {
             if (mp) { const g = mpG(); if (g.status === 'ended') { mp.seen = 'room'; mpRoom(); } else mpAct({ action: 'next' }); return; }
             if (lastEnd && lastEnd.final) return lastEnd.mode === 'daily' ? menu() : startSolo(lastEnd.mode);
@@ -603,7 +609,8 @@
         $('cv-enter').addEventListener('click', mpAddMe);
         $('cv-code').addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ''); });
         $('cv-invite').addEventListener('click', mpInvite);
-        $('cv-leave').addEventListener('click', async () => { try { await call('POST', { action: 'leave' }); } catch (e) { /* gone already */ } mpExit(); });
+        const mpLeave = async () => { try { await call('POST', { action: 'leave' }); } catch (e) { /* gone already */ } mpExit(); };
+        $('cv-leave').addEventListener('click', mpLeave);
         $('cv-mp-start').addEventListener('click', () => mpAct({ action: 'start' }));
         for (const id of ['cv-r-rounds', 'cv-r-time', 'cv-r-rainbow', 'cv-r-sabotage']) $(id).addEventListener('change', mpSettings);
         document.addEventListener('visibilitychange', () => { if (!document.hidden && mp) mpPoll(); });
