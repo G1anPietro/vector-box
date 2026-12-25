@@ -38,7 +38,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
 <body>
     <?= deskBar('../', pageLang(), 'games') ?>
 
-    <main class="doc boards win"><?= deskTitle('classifiche') ?><div class="in">
+    <main class="doc boards win"><?= deskTitle($it ? 'classifiche' : 'leaderboards') ?><div class="in">
         <h1><?= $it ? 'Classifiche' : 'Leaderboards' ?></h1>
         <p class="lead"><?= $it
             ? 'I migliori risultati dei giochi. Per entrare in classifica serve un account: il risultato si invia da solo a fine partita e resta solo il tuo migliore.'

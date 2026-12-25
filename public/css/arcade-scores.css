@@ -8,6 +8,7 @@
 .vbs-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; }
 .vbs li b { font-family: "Courier Prime", ui-monospace, monospace; }
 .vbs time { color: #a9a5ba; font-size: 0.75rem; }
+@media (pointer: coarse) { .vbs li { padding: 0; } .vbs-name { padding: 11px 0; } }   /* a finger needs 44 px */
 .vbs-note { margin: 6px 0 0; color: #a9a5ba; }
 .vbs-note a { color: #ff8a3d; }
 .vbs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; margin-top: 12px; }
@@ -22,3 +23,5 @@
 .boards .vbs h2, .boards .vbs-note a { color: var(--link); font-family: inherit; }
 .boards .vbs li { border-color: var(--line); }
 .boards .vbs li::before, .boards .vbs time, .boards .vbs-note { color: var(--ink-2); }
+.boards .vbs li { max-width: none; }
+@media (pointer: coarse) { .boards .vbs li { margin-top: 0; } }
