@@ -22,6 +22,7 @@ test('games: start page and shelves', async (t) => {
     const one = Object.fromEntries(cells(friends));
     assert.equal(one.spia, '1'); assert.equal(one.nonhomai, '1');
     assert.equal(one.cucu, '0', 'secret cards: a phone each'); assert.equal(one.quizlive, '0');
+    assert.match(friends, /data-id="poker"[^>]* data-min="1" data-max="4"/, '"up to 4" starts from one player');
     assert.match(friends, /href="\?g=friends&amp;lang=it"/, 'the language link stays on the shelf');
     assert.ok((await get('?g=nope')).includes('class="ways"'), 'an unknown shelf is the start page');
 

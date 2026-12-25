@@ -46,12 +46,12 @@ $KIND_OF = [
     'skillcheck' => 'arcade', 'simon' => 'arcade', 'snake' => 'arcade', 'tetris' => 'arcade', 'difesa' => 'arcade', 'dungeon' => 'arcade', 'hack' => 'arcade',
     'dueamila' => 'puzzle', 'sokoban' => 'puzzle', 'minato' => 'puzzle', 'vita' => 'puzzle', 'memory' => 'puzzle', 'forza4' => 'puzzle', 'dama' => 'puzzle', 'tris' => 'puzzle', 'vault' => 'puzzle',
 ];
-/** id (file name without extension), kind, and the player range read from the English "who" text ("3–20 players", "2 or more players"). */
+/** id (file name without extension), kind, and the player range read from the English "who" text ("3–20 players", "2 or more players", "up to 4"). */
 function gameMeta(array $g, array $kindOf): array {
     $id = pathinfo($g['href'], PATHINFO_FILENAME);
     preg_match_all('/\d+/', $g['who']['en'], $m);
     $n = array_map('intval', $m[0]);
-    $min = $n[0] ?? 1;
+    $min = str_contains($g['who']['en'], 'up to') ? 1 : ($n[0] ?? 1);
     $max = str_contains($g['who']['en'], 'more') ? 99 : ($n ? end($n) : $min);
     $one = (bool)preg_match('/one phone to pass|one to pass|one phone in the middle/', $g['how']['en']);   // playable with a single phone
     return ['id' => $id, 'kind' => $kindOf[$id] ?? 'other', 'min' => $min, 'max' => $max, 'one' => $one];
