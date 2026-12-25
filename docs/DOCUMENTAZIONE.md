@@ -147,7 +147,7 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano, ingl
   in caso di parità); chi esce a metà mano passa il turno senza bloccare il tavolo.
 - **Altri giochi da festa** (stanze con codice, un telefono a testa o uno da passare, vista LIVE dell'admin): Chi è più
   probabile che…, Obbligo o verità, Scommessa tra amici, Storia a catena, Undercover, Mimo, La bomba, Parola proibita,
-  Preferiresti…?, **Codenames**, 10 su 10 ma…, **Carte senza vergogna** (3-20, 218 carte nere e 460 bianche scritte per il sito, dieci in mano, fino a 4 da cambiare a ogni giro; si entra anche a partita iniziata; mazzi che si spengono: attualità, 18+ "Senza filtri", acceso all'inizio, e "Italia", acceso solo se chi apre la stanza legge in italiano; senza limite di punti e di tempo, se chi ha aperto la stanza non li sceglie), Chi è il bugiardo, **Dadi bugiardi**, **Battaglia navale**, **Tavolo per due** (Tris, Forza 4, Memory e dama con un telefono a testa), **Disegna e indovina** (3-12, un telefono a testa, 285 parole in cinque lingue), **Nascondino in città** (2-20, all'aperto con il GPS), **Nomi, cose, città**, **Quiz live** (domande scritte da
+  Preferiresti…?, **Codenames**, 10 su 10 ma…, **Carte senza vergogna** (3-20, 205 carte nere e 430 bianche scritte per il sito, dieci in mano, fino a 4 da cambiare a ogni giro; si entra anche a partita iniziata; mazzi che si spengono: attualità, 18+ "Senza filtri", acceso all'inizio, e "Italia", acceso solo se chi apre la stanza legge in italiano; senza limite di punti e di tempo, se chi ha aperto la stanza non li sceglie), Chi è il bugiardo, **Dadi bugiardi**, **Battaglia navale**, **Tavolo per due** (Tris, Forza 4, Memory e dama con un telefono a testa), **Disegna e indovina** (3-12, un telefono a testa, 285 parole in cinque lingue), **Nascondino in città** (2-20, all'aperto con il GPS), **Nomi, cose, città**, **Quiz live** (domande scritte da
   chi ospita, su uno schermo), Indovina cosa, Bingo della lezione, **Botola** (quiz a eliminazione, 961 domande scritte per
   il sito, facili/medie/difficili, in italiano e inglese; anche da soli), Vero o inventato, Bandiere. Elenco completo e
   testi in `includes/giochi-elenco.php`.
@@ -479,6 +479,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V98 | `vergogna_games` (Carte senza vergogna: stato della partita in JSON) |
 | V99 | `vergogna_cards` (le carte scritte dalle persone: stanza, lingua, mazzo, stato; nessun nome) |
 | V100 | `game_opens` (quante volte al giorno si apre ogni gioco, solo totali: i sei più giocati degli ultimi 30 giorni in cima a `giochi.php`) |
+| V101 | `vergogna_wins` (quante volte ogni carta bianca del sito è stata giocata e ha vinto, solo totali; l'admin le vede in `pages/idee.php#ridere`) |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente

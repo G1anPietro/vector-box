@@ -7,9 +7,9 @@
 
     const L = lang === 'it'
         ? { st: { new: 'inviata', considering: 'in valutazione', planned: 'in programma', done: 'fatta', declined: 'non per ora' }, sent: 'Idea inviata, grazie!', err: 'Non è stato possibile inviarla.', votes: 'voti', vote: 'Vota', voted: 'Votata', save: 'Salva', del: 'Elimina', reply: 'Risposta (facoltativa)', board: 'Metti in bacheca', onBoard: 'In bacheca', warn: 'Il testo sarà pubblico, senza l\u2019autore.', tEn: 'Titolo (EN)', tIt: 'Titolo (IT)', cancel: 'Annulla', guest: 'senza account',
-            white: 'bianca', black: 'nera', decks: ['Sempre', 'Attualità', 'Senza filtri (18+)', 'Italia'], deck: 'Mazzo', card: 'Testo della carta', yes: 'Metti nel gioco', no: 'Scarta', change: 'Salva', out: 'Togli dal gioco', inGame: 'nel gioco', noCards: 'Nessuna carta da valutare.', bad: 'Controlla il testo della carta.' }
+            white: 'bianca', black: 'nera', decks: ['Sempre', 'Attualità', 'Senza filtri (18+)', 'Italia'], deck: 'Mazzo', card: 'Testo della carta', yes: 'Metti nel gioco', no: 'Scarta', change: 'Salva', out: 'Togli dal gioco', inGame: 'nel gioco', noCards: 'Nessuna carta da valutare.', noWins: 'Ancora nessuna.', won: 'vinte', of: 'su', bad: 'Controlla il testo della carta.' }
         : { st: { new: 'sent', considering: 'under review', planned: 'planned', done: 'done', declined: 'not for now' }, sent: 'Idea sent, thank you!', err: 'It could not be sent.', votes: 'votes', vote: 'Vote', voted: 'Voted', save: 'Save', del: 'Delete', reply: 'Answer (optional)', board: 'Put on the board', onBoard: 'On the board', warn: 'The text will be public, without the author.', tEn: 'Title (EN)', tIt: 'Title (IT)', cancel: 'Cancel', guest: 'no account',
-            white: 'white', black: 'black', decks: ['Always', 'News', 'No filter (18+)', 'Italy'], deck: 'Deck', card: 'Text of the card', yes: 'Put in the game', no: 'Discard', change: 'Save', out: 'Take out of the game', inGame: 'in the game', noCards: 'No cards to review.', bad: 'Check the text of the card.' };
+            white: 'white', black: 'black', decks: ['Always', 'News', 'No filter (18+)', 'Italy'], deck: 'Deck', card: 'Text of the card', yes: 'Put in the game', no: 'Discard', change: 'Save', out: 'Take out of the game', inGame: 'in the game', noCards: 'No cards to review.', noWins: 'None yet.', won: 'won', of: 'out of', bad: 'Check the text of the card.' };
     const idList = document.getElementById('id-list'), idForm = document.getElementById('id-form'), idText = document.getElementById('id-text');
     const idMsg = document.getElementById('id-msg');
     const count = () => { document.getElementById('id-count').textContent = idText.value.length + '/500'; };
@@ -103,6 +103,7 @@
         const box = document.getElementById('id-cards');
         box.hidden = false;
         box.querySelector('.nv-list').replaceChildren(...(d.cards.length ? d.cards.map(cardBox) : [el('p', 'muted', L.noCards)]));
+        document.getElementById('id-wins').replaceChildren(...(d.wins.length ? d.wins.map((w) => el('li', '', `${w[lang]}: ${w.score.toLocaleString(lang)} (${w.won} ${L.won} ${L.of} ${w.played})`)) : [el('li', 'muted', L.noWins)]));
     }
 
     async function loadIdeas() {

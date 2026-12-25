@@ -405,3 +405,24 @@ test('twenty players with only the base deck: everybody has a hand', async () =>
     const r = await room({ n: 20, settings: { news: false, adult: false } }), sizes = Object.values(r.game().hands).map((x) => x.length);
     assert.equal(new Set(sizes).size, 1); assert.ok(sizes[0] >= 7);
 });
+
+test('which white cards win: totals only, for the admin', async () => {
+    const admin = await makeAdmin(site);
+    site.db('DELETE FROM vergogna_wins');
+    const r = await room({ n: 4, settings: { write: true } }), [p1, p2, p3] = r.players(), en = (p) => BANK.white[r.game().hands[p][0]][2];
+    const won = en(p1), lost = en(p2);
+    await r.play(p1); await r.play(p2); await r.play(p3, ['a card of mine']);
+    const at = r.game().show.indexOf(p1);
+    assert.equal((await r.choose(at)).status, 200);
+    const rows = Object.fromEntries(site.db('SELECT * FROM vergogna_wins').map((w) => [w.card, [w.played, w.won, w.due.toFixed(2)]]));
+    assert.deepEqual(rows, { [won]: [1, 1, '0.33'], [lost]: [1, 0, '0.33'] }, 'a card that somebody wrote is not kept here');
+    const list = async () => (await admin.get('/api/vergogna_carte.php')).json.wins;
+    assert.deepEqual(await list(), [], 'too few times to say');
+    site.db('UPDATE vergogna_wins SET played = 6, won = won * 4, due = 2'); site.db("INSERT INTO vergogna_wins (card, played, won, due) VALUES ('a card of last year', 9, 9, 3)");
+    assert.deepEqual((await list()).map((w) => [w.en, w.won, w.score]), [[won, 4, 2], [lost, 0, 0]]);
+    // one answer alone wins nothing
+    site.db('DELETE FROM vergogna_wins');
+    const q = await room({ settings: { time: 60 } }), [one] = q.players();
+    await q.play(one); q.late(); await q.view(); await q.choose(0);
+    assert.equal(q.game().phase, 'reveal'); assert.deepEqual(site.db('SELECT * FROM vergogna_wins'), []);
+});

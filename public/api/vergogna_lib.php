@@ -224,6 +224,18 @@ function vergognaResolve(array &$g, ?int $idx, ?float $now = null): void {
     $g['next_at'] = $g['rules']['time'] ? $now + VERGOGNA_REVEAL_SECONDS : null;
 }
 
+/** The judge has chosen: counts the white cards of the site that were on the table (the ones people wrote are not counted). */
+function vergognaCount(PDO $db, array $g, int $winner): void {
+    if (count($g['show']) < 2) return;   // one answer wins whatever it says
+    $st = $db->prepare('INSERT INTO vergogna_wins (card, played, won, due) VALUES (:c, 1, :w, :d)
+                        ON CONFLICT(card) DO UPDATE SET played = played + 1, won = won + excluded.won, due = due + excluded.due');
+    foreach ($g['show'] as $pid) {
+        foreach ($g['plays'][(string)$pid] as $c) {
+            if ($c < VERGOGNA_OWN && isset(vergognaBank()['white'][$c])) $st->execute([':c' => vergognaText('white', $c)['en'], ':w' => (int)($pid === $winner), ':d' => 1 / count($g['show'])]);
+        }
+    }
+}
+
 /** After the reveal: another round or the standings. */
 function vergognaNext(array &$g, ?float $now = null): void {
     if ($g['reveal']['last']) vergognaEnd($g, $g['reveal']['p'] !== null ? 'finished' : 'idle');
@@ -436,6 +448,7 @@ function vergognaHandle(PDO $db, array $room, array $device, bool $isHost, array
             if ($pid !== $g['judge']) return 'not_judge';
             $idx = $in['idx'] ?? null;
             if (!is_int($idx) || !isset($g['show'][$idx])) return 'bad_target';
+            vergognaCount($db, $g, $g['show'][$idx]);
             vergognaResolve($g, $idx);
             break;
         default:
