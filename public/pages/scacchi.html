@@ -21,12 +21,13 @@
     <link rel="icon" href="../assets/scacchi/icon.svg?v=1" type="image/svg+xml">
     <link rel="stylesheet" href="../css/arcade.css?v=1171045685">
     <link rel="stylesheet" href="../css/giorno.css?v=1145213402">
-    <link rel="stylesheet" href="../css/scacchi.css?v=1488222029">
+    <link rel="stylesheet" href="../css/scacchi.css?v=1454697428">
     <script src="../js/arcade-fx.js?v=1279619657" defer></script>
     <script src="../js/parola-logic.js?v=1913933361" defer></script>
     <script src="../js/giorno.js?v=1274420735" defer></script>
-    <script src="../js/scacchi-regole.js?v=1332135799" defer></script>
-    <script src="../js/scacchi.js?v=1767767379" defer></script>
+    <script src="../js/scacchi-regole.js?v=1209430043" defer></script>
+    <script src="../js/scacchi-campo.js?v=1089685861" defer></script>
+    <script src="../js/scacchi.js?v=1014704571" defer></script>
     <script src="../js/offline.js?v=1620359751" defer></script>
     <script src="../js/visit.js?v=1068147432" defer></script>
     <link rel="manifest" href="../assets/giochi/manifest.json">
@@ -46,8 +47,7 @@
         <button type="button" data-level="hard" aria-pressed="false">Hard</button>
     </div>
     <div class="gi-info"><span><span data-i18n="side">To move</span> <strong id="sc-side">—</strong></span><span><span data-i18n="rating">Rating</span> <strong id="sc-rating">—</strong></span></div>
-    <div id="sc-board" role="group" aria-label="Chessboard" data-i18n-attr="aria-label:board"></div>
-    <div id="sc-promo" role="group" aria-labelledby="sc-promo-h" hidden><p id="sc-promo-h" data-i18n="promo">The pawn becomes</p><div id="sc-promo-list"></div></div>
+    <div id="sc-field"></div>
     <div id="sc-msg" class="ar-msg" role="status"></div>
     <div class="gi-tools">
         <button type="button" id="sc-hint" data-i18n="hint">Hint</button>

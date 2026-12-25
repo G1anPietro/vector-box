@@ -53,8 +53,8 @@
         return { b, turn: other(p.turn), castle: [...p.castle].filter((c) => !lost.includes(c)).join(''), ep: kind === 'p' && Math.abs(m.to - m.from) === 16 ? (m.from + m.to) / 2 : -1 };
     }
 
-    /** All the legal moves: [{ from, to, promo? }], one for each piece a pawn can become. */
-    function moves(p) {
+    /** The moves of the pieces, also the ones that leave the own king in check (for the search of scacchiera/bot.js, which finds that out by itself). */
+    function reach(p) {
         const { b, turn } = p, out = [], white = turn === 'w', foe = other(turn);
         const add = (from, to) => {
             if (b[from].toLowerCase() === 'p' && (to < 8 || to > 55)) for (const promo of 'qrbn') out.push({ from, to, promo }); else out.push({ from, to });
@@ -76,16 +76,62 @@
                 for (let t = step(i, dy, dx); t >= 0; t = step(t, dy, dx)) { if (colour(b[t]) !== turn) add(i, t); if (b[t] !== '') break; }
             }
         }
-        return out.filter((m) => !inCheck(play(p, m), turn));
+        return out;
     }
+    /** All the legal moves: [{ from, to, promo? }], one for each piece a pawn can become. */
+    const moves = (p) => reach(p).filter((m) => !inCheck(play(p, m), p.turn));
 
     const isMate = (p) => inCheck(p) && !moves(p).length;
+    const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -';
+    /** The first four fields of a FEN; the en passant square only when a pawn can really take there, so the same position has one name. */
+    function toFen(p) {
+        const rows = [0, 1, 2, 3, 4, 5, 6, 7].map((y) => p.b.slice(y * 8, y * 8 + 8).map((c) => c || '1').join('').replace(/1+/g, (x) => x.length)).join('/');
+        const ep = p.ep >= 0 && moves(p).some((m) => m.to === p.ep && p.b[m.from].toLowerCase() === 'p');
+        return `${rows} ${p.turn} ${p.castle || '-'} ${ep ? name(p.ep) : '-'}`;
+    }
+    /** The move as players write it: Nf3, exd5, O-O, e8=Q+. */
+    function san(p, m) {
+        const kind = p.b[m.from].toLowerCase(), next = play(p, m), end = inCheck(next) ? (moves(next).length ? '+' : '#') : '';
+        if (kind === 'k' && Math.abs(m.to - m.from) === 2) return (m.to > m.from ? 'O-O' : 'O-O-O') + end;
+        const takes = p.b[m.to] !== '' || (kind === 'p' && m.to === p.ep), from = name(m.from);
+        if (kind === 'p') return (takes ? from[0] + 'x' : '') + name(m.to) + (m.promo ? '=' + m.promo.toUpperCase() : '') + end;
+        const twins = moves(p).filter((x) => x.to === m.to && x.from !== m.from && p.b[x.from] === p.b[m.from]).map((x) => name(x.from));
+        const which = !twins.length ? '' : twins.every((t) => t[0] !== from[0]) ? from[0] : twins.every((t) => t[1] !== from[1]) ? from[1] : from;
+        return kind.toUpperCase() + which + (takes ? 'x' : '') + name(m.to) + end;
+    }
+    /** The legal move written as players write it ("Nf3", "exd5", "0-0"), or undefined. */
+    const fromSan = (p, text) => { const t = text.replace(/0/g, 'O').replace(/[+#!?]+$/, ''); return moves(p).find((m) => san(p, m).replace(/[+#]$/, '') === t); };
+    const text = (m) => name(m.from) + name(m.to) + (m.promo || '');
+    /** Neither side can give mate any more: only kings, with one bishop or knight, or bishops all on one colour. */
+    function bare(p) {
+        const left = p.b.map((c, i) => [c.toLowerCase(), ((i >> 3) + i) & 1]).filter(([c]) => c && c !== 'k');
+        return left.length === 0 || (left.length === 1 && 'bn'.includes(left[0][0])) || left.every(([c, shade]) => c === 'b' && shade === left[0][1]);
+    }
+    /** A game from its first position (FEN or null) and its moves: { pos, all: positions, seen: how often each came, quiet: half moves without a capture or a pawn }; null if a move is not legal. */
+    function replay(fen, list) {
+        let pos = fromFen(fen || START), quiet = 0;
+        if (!pos) return null;
+        const all = [pos], seen = {}, count = () => { const k = toFen(pos); seen[k] = (seen[k] || 0) + 1; };
+        count();
+        for (const t of list) {
+            const m = parse(pos, t);
+            if (!m) return null;
+            quiet = pos.b[m.to] !== '' || pos.b[m.from].toLowerCase() === 'p' ? 0 : quiet + 1;
+            all.push(pos = play(pos, m)); count();
+        }
+        return { pos, all, seen, quiet };
+    }
+    /** Why a game is over: 'mate' (who has to move lost), 'stale', 'bare', 'three' (same position), 'fifty' (moves); null while it goes on. */
+    function over(g) {
+        if (!moves(g.pos).length) return inCheck(g.pos) ? 'mate' : 'stale';
+        return bare(g.pos) ? 'bare' : g.seen[toFen(g.pos)] >= 3 ? 'three' : g.quiet >= 100 ? 'fifty' : null;
+    }
     /** The legal move written like "e7e8q", or undefined. */
     const parse = (p, text) => moves(p).find((m) => name(m.from) + name(m.to) + (m.promo || '') === text);
     /** Counts the positions `depth` moves away: the known totals prove the rules. */
     const perft = (p, depth) => (depth === 0 ? 1 : moves(p).reduce((n, m) => n + perft(play(p, m), depth - 1), 0));
 
-    const api = { fromFen, moves, play, inCheck, isMate, parse, perft, name, index, colour };
+    const api = { START, fromFen, toFen, moves, reach, play, inCheck, isMate, parse, san, fromSan, text, replay, over, bare, perft, name, index, colour };
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     root.Scacchi = api;
 })(typeof window !== 'undefined' ? window : globalThis);
