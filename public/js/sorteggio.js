@@ -126,7 +126,7 @@
                 box.replaceChildren(...teams(here(), Math.min(state.teams, here().length)).map((team, i) => {
                     const card = el('section', null, { class: 'so-team' }), list = el('ul');
                     list.append(...team.map((n) => el('li', n)));
-                    card.append(el('h3', t('team', { n: i + 1 })), list);
+                    card.append(el('h2', t('team', { n: i + 1 })), list);
                     return card;
                 }));
             } else {
@@ -180,7 +180,7 @@
             state.names = names;
             state.off = state.off.filter((n) => names.includes(n)); state.out = state.out.filter((n) => names.includes(n));
             state.teams = Math.max(2, Math.min(state.teams, here().length));
-            editing = false; save(); $('so-result').replaceChildren(); drawWheel(pool()); draw(); $('so-go').focus();
+            editing = false; save(); $('so-result').replaceChildren(); drawWheel(pool()); draw(); $('so-go').focus({ preventScroll: true }); scrollTo(0, 0);   // the page was down at the button of the names
         });
         $('so-edit').addEventListener('click', () => { if (spinning) return; editing = true; $('so-text').value = state.names.join('\n'); draw(); $('so-text').focus(); });
         document.querySelectorAll('[data-mode][aria-pressed]').forEach((b) => b.addEventListener('click', () => { if (spinning) return; mode = b.dataset.mode; $('so-result').replaceChildren(); draw(); }));
