@@ -370,7 +370,7 @@ test('translations: the new texts exist in all five languages with the same keys
     const ROOT = path.join(__dirname, '..');
     const win = { document: { currentScript: null, cookie: '' }, navigator: { languages: [] } };
     win.window = win;
-    vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'public/js/spia/i18n.js'), 'utf8'), win);
+    for (const f of ['i18n', 'i18n-es', 'i18n-fr', 'i18n-de']) vm.runInNewContext(fs.readFileSync(path.join(ROOT, `public/js/spia/${f}.js`), 'utf8'), win);
     const S = win.SpiaI18n.strings;
     const before = Object.fromEntries(Object.keys(S).map((l) => [l, new Set(Object.keys(S[l]))]));
     vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'public/js/lupus/texts.js'), 'utf8'), { window: win });

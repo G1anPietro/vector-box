@@ -6,6 +6,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { visibleText, looksItalian } = require('./lang-helpers');
+const { startSite } = require('./helpers');
+const { chromium } = (() => { try { return require('playwright'); } catch (e) { return {}; } })();
 
 const PUB = path.join(__dirname, '..', 'public');
 const ARCADE = ['minato', 'sudoku', 'dueamila', 'memory', 'tris', 'snake', 'forza4', 'dama', 'impiccato', 'simon', 'tetris', 'parola', 'vita', 'difesa', 'blackjack', 'roulette', 'phishing', 'cruciverba', 'nonogramma', 'scacchi', 'spider', 'freecell', 'sokoban'];
@@ -113,4 +115,32 @@ test('party games: the late answer of the server changes the language only for t
     assert.deepEqual(await late({ lang: 'en', source: 'default' }), []);
     assert.deepEqual(await late({ lang: 'en', source: 'browser' }), []);
     assert.deepEqual(await late({ lang: 'it', source: 'country' }), ['it']);
+});
+
+test('party games: Spanish, French and German are in their own files, with the same keys and placeholders; what a game has put there stays', () => {
+    const sb = { document: { currentScript: null, cookie: '' }, navigator: { languages: [] } };
+    sb.window = sb;
+    vm.createContext(sb);
+    vm.runInContext(read('js/spia/i18n.js'), sb);
+    const S = sb.SpiaI18n.strings, ph = (x) => (String(x).match(/\{\w+\}/g) || []).sort().join();
+    for (const l of ['es', 'fr', 'de']) {
+        S[l].create_room = 'of the game';
+        vm.runInContext(read(`js/spia/i18n-${l}.js`), sb);
+        assert.equal(S[l].create_room, 'of the game');
+        assert.deepEqual(Object.keys(S.en).filter((k) => !(k in S[l])), [], l);
+        for (const k of Object.keys(S[l])) if (k in S.en) assert.equal(ph(S[l][k]), ph(S.en[k]), `${l}.${k}`);
+    }
+});
+
+test('party games in a browser: only who plays in Spanish fetches the Spanish texts, and the page is redrawn with them', { skip: !chromium && 'Playwright missing' }, async () => {
+    const site = await startSite(), b = await chromium.launch();
+    try {
+        for (const [locale, want, files] of [['es-ES', 'Crear una sala', 1], ['it-IT', 'Crea una stanza', 0]]) {
+            const p = await b.newPage({ locale }), asked = [];
+            p.on('request', (r) => { if (/i18n-\w\w\.js/.test(r.url())) asked.push(r.url()); });
+            for (const g of ['spia', 'lupus']) { await p.goto(`${site.base}/pages/${g}.html`); await p.locator('#app', { hasText: want }).waitFor({ timeout: 5000 }); }
+            assert.equal(asked.length, files * 2, locale);
+            await p.close();
+        }
+    } finally { await b.close(); await site.stop(); }
 });

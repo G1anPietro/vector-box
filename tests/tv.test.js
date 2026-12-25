@@ -302,6 +302,6 @@ test('the page: its files, a board for every game, its words in five languages, 
     for (const m of html.matchAll(/(?:src|href)="([^"]+)"/g)) assert.equal((await fetch(`${site.base}/${m[1]}`)).status, 200, m[1]);
     assert.match(fs.readFileSync(path.join(ROOT, 'public', 'js', 'spia', 'app.js'), 'utf8'), /tv\.html\?room=/);
     assert.match(fs.readFileSync(path.join(ROOT, 'public', 'js', 'catena.js'), 'utf8'), /tv\.html\?room=/);
-    const i18n = fs.readFileSync(path.join(ROOT, 'public', 'js', 'spia', 'i18n.js'), 'utf8');
-    for (const k of ['screen_show', 'screen_how']) assert.equal(i18n.match(new RegExp(`^        ${k}: `, 'gm')).length, 5, k);
+    const i18n = ['i18n', 'i18n-es', 'i18n-fr', 'i18n-de'].map((f) => fs.readFileSync(path.join(ROOT, 'public', 'js', 'spia', f + '.js'), 'utf8')).join('\n');
+    for (const k of ['screen_show', 'screen_how']) assert.equal(i18n.match(new RegExp(`^ +${k}: `, 'gm')).length, 5, k);
 });
