@@ -34,7 +34,7 @@ window.TavoloGame = (() => {
 
     /** The chessboard keeps its own element: it holds the piece in the hand while the rest is drawn again. */
     let chess = null;
-    function chessboard(can) {
+    function chessboard(can, still) {
         const g = G();
         if (!chess) {
             const host = h('div', { class: 'tv-chess' });
@@ -50,7 +50,7 @@ window.TavoloGame = (() => {
 
     function board(still = false) {
         const g = G(), u = ui(), can = !still && mySeat() !== null, id = 'tv-board', label = t('tv_k_' + g.kind);
-        if (g.kind === 'scacchi') return chessboard(can);
+        if (g.kind === 'scacchi') return chessboard(can, still);
         const what = (v) => (v === '.' ? t('tv_empty') : t(colors[g.kind][+v]));
         if (g.kind === 'dama') {
             return Campo.draughts(id, {
