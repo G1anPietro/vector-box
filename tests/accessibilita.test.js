@@ -66,3 +66,10 @@ test('party rooms: a sheet or a question takes the focus, keeps Tab inside, clos
     assert.match(js, /focusBack\(layer \? \{\} : opener\)/);
     assert.match(js, /class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': ui\.confirm\.text/);
 });
+
+test('party rooms: a redraw never lands under a finger, the seconds alone redraw nothing, an open panel stays open', () => {
+    const js = fs.readFileSync(path.join(PUB, 'js', 'spia', 'app.js'), 'utf8');
+    assert.match(js, /if \(pressed\) \{ renderDeferred = true; return; \}\s+render\(\);/);
+    assert.match(js, /\(k === 'left' \|\| k === 'read_left'\) && typeof v === 'number' \? 0 : v/);
+    assert.match(js, /d\.open = folds\.get\(d\.firstChild\.textContent\) \?\? d\.open/);
+});

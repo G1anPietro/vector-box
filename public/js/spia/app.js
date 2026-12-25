@@ -517,7 +517,9 @@
     // ---------- render loop ----------
     function signature() {
         const s = state ? { ...state, now: 0 } : null;
-        return JSON.stringify([s, ui, lang, netOk, mode, pending.length]);
+        // the seconds left change at every state and run down by themselves on the screen: no redraw for them (a game that patches its screen reads them there)
+        const still = LG && LG.patch ? null : (k, v) => ((k === 'left' || k === 'read_left') && typeof v === 'number' ? 0 : v);
+        return JSON.stringify([s, ui, lang, netOk, mode, pending.length], still);
     }
 
     function scheduleRender(force = false) {
@@ -527,8 +529,16 @@
         lastSig = sig;
         // a game may bring its screen up to date in place (Draw and guess: the sheet and the keyboard stay), if nothing lies on top of it
         if (!force && LG && LG.patch && !ui.sheet && !ui.confirm && !ui.toast && !app.querySelector('.sheet-backdrop, .modal-backdrop, .toast') && LG.patch()) return;
+        if (pressed) { renderDeferred = true; return; }
         render();
     }
+
+    // A button redrawn between the finger down and the finger up gets no click: the redraw waits for the end of the tap
+    let pressed = false;
+    app.addEventListener('pointerdown', () => { pressed = true; });
+    for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => {
+        if (pressed) setTimeout(() => { pressed = false; if (renderDeferred && !ui.holding) { renderDeferred = false; render(); } }, 60);
+    });
 
     // An element without an id is found again by its words (and by which one it is, if several have the same)
     const words = (el) => el.tagName + (el.getAttribute('aria-label') || (el.closest('label') || el).textContent);
@@ -556,8 +566,9 @@
         // Keep typed text and focus across re-renders
         const spot = focusSpot();
         const values = {};
-        app.querySelectorAll('input[id], textarea[id]').forEach((el) => { if (el.type !== 'checkbox') values[el.id] = el.value; });
+        app.querySelectorAll('input[id], textarea[id], select[id]').forEach((el) => { if (el.type !== 'checkbox') values[el.id] = el.value; });
         const scroll = (app.querySelector('.sheet-body') || {}).scrollTop;
+        const folds = new Map([...app.querySelectorAll('main details')].map((d) => [d.firstChild.textContent, d.open]));
 
         const view = h('main', { class: 'view', tabindex: '-1' }, mainView());
         app.replaceChildren(topBar(), view, ...overlays());
@@ -570,6 +581,7 @@
         if (screen !== lastScreen) { lastScreen = screen; window.scrollTo(0, 0); }
 
         for (const [id, v] of Object.entries(values)) { const el = document.getElementById(id); if (el) el.value = v; }
+        app.querySelectorAll('main details').forEach((d) => { d.open = folds.get(d.firstChild.textContent) ?? d.open; });
         filterLocs();
         const layer = ui.confirm ? 'confirm' : ui.sheet || '';
         if (layer === lastLayer) focusBack(spot);
