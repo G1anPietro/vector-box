@@ -26,7 +26,7 @@ test('the list, in Italian and English: every tool once, with its line, linked t
 test('the page of a tool loads that tool only (the password pair loads both scripts) and leads back to the list', async () => {
     for (const t of TOOLS) {
         const html = (await new Client(site).get('/pages/strumenti.php?tool=' + t)).text;
-        assert.ok(html.includes(`id="tool-${t}"`) && html.includes('<a href="strumenti.php">'), t);
+        assert.ok(html.includes(`id="tool-${t}"`) && html.includes('class="back-text" href="strumenti.php"'), t);
         assert.match(html, new RegExp(`css/strumenti/${t}\\.css\\?v=\\d+`), 'css ' + t);
         const js = [...html.matchAll(/js\/strumenti\/([a-z]+)\.js\?v=\d+/g)].map((m) => m[1]);
         assert.deepEqual(js, ['password', 'crack'].includes(t) ? ['password', 'crack'] : [t]);
