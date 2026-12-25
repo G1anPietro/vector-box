@@ -11,7 +11,7 @@
     const KIND = { verifica: VBLang.t('written_test'), interrogazione: VBLang.t('oral_exam'), altro: VBLang.t('other') };
     const dayLong = new Intl.DateTimeFormat(VBLang.t('locale'), { weekday: 'long', day: 'numeric', month: 'long' });
     const dayShort = (iso) => C.parseDate(iso).toLocaleDateString(VBLang.t('locale'), { day: 'numeric', month: 'short' });
-    const set = (node, ...kids) => node.replaceChildren(...kids.filter((k) => k !== null && k !== undefined && k !== false));
+    const set = (node, ...kids) => C.redraw(node, ...kids.filter((k) => k !== null && k !== undefined && k !== false));
     let data = null;      // overview from api/calendario.php
     let events = [];
     let today = '';

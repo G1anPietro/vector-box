@@ -293,3 +293,61 @@ test('a study document: Back leaves the full screen too, and it is not opened ag
     assert.equal(await p.isVisible('#doc-view'), false);
     await p.context().close();
 });
+
+test('archive: changing the day keeps the text as it is now, a folder that cannot be read is not "empty", the keyboard stays where it was', opts, async () => {
+    const up = new FormData();
+    for (const [k, v] of Object.entries({ action: 'upload', class_id: A, subject_id: sub.Matematica, kind: 'appunti', lesson_date: day(-5), title: 'Limiti', body: 'testo vecchio' })) up.set(k, String(v));
+    const id = (await (await fetch(site.base + '/api/appunti.php', { method: 'POST', body: up, headers: { Cookie: ada.cookieHeader(), 'X-CSRF-Token': ada.csrf } })).json()).id;
+    const p = await browse(ada, `appunti-archivio.php?class=${A}&subject=${sub.Matematica}&day=${day(-5)}&open=t${id}`);
+    await p.waitForSelector('#preview .kebab-btn');
+    site.db("UPDATE class_items SET body = 'testo corretto' WHERE id = ?", [id]);
+    await p.click('#preview .kebab-btn');
+    await p.click('#preview .kebab-list button >> nth=0');
+    await p.fill('#preview .move-day input', day(-4));
+    const reloaded = p.waitForEvent('load');
+    await p.click('#preview .move-day button:text-is("Sposta")');
+    await reloaded;
+    const now = () => site.db('SELECT lesson_date, body FROM class_items WHERE id = ?', [id])[0];
+    await until('moved', () => now().lesson_date === day(-4));
+    assert.equal(now().body, 'testo corretto');
+    await go(p, `appunti-archivio.php?class=${A}&subject=${sub.Matematica}`);
+    const focused = () => p.evaluate(() => { const a = document.activeElement; return a.tagName + ' ' + (a.closest('.acol, [id^=col-]') || {}).id; });
+    await p.focus('#col-folders .arow >> nth=0'); await p.keyboard.press('Enter');
+    await p.waitForSelector('#col-files .arow');
+    assert.equal(await focused(), 'BUTTON col-folders');
+    await p.click('#col-files .row-actions button >> nth=0');
+    await p.focus('#col-files .arow >> nth=0'); await p.keyboard.press('Space');
+    assert.equal(await p.evaluate(() => document.activeElement.getAttribute('aria-checked')), 'true');
+    await p.route(/action=items/, (r) => r.abort());
+    await p.click('#col-folders .arow >> nth=-1');
+    await p.waitForSelector('#col-files:has-text("Nessuna connessione")');
+    assert.doesNotMatch(await p.textContent('#col-files'), /Cartella vuota/);
+    await go(p, 'appunti.php?tab=calendar');
+    if (!(await p.isVisible('.mc'))) await p.click('#cal-view button >> nth=0');
+    await p.focus('.mc >> nth=10'); await p.keyboard.press('Enter');
+    assert.match(await p.evaluate(() => document.activeElement.className), /picked/);
+    await p.context().close();
+});
+
+test('archive on a phone: reloading does not add steps to go back through', opts, async () => {
+    const p = await browse(ada, 'appunti.php', { phone: true });
+    await go(p, 'appunti-archivio.php');
+    const level = () => p.evaluate(() => document.querySelector('#arch').dataset.level);
+    for (const [i, col] of ['subjects', 'folders', 'files'].entries()) { await p.click(`#col-${col} .arow:has-text("${['Matematica', '', 'Limiti'][i]}") >> nth=0`); await until('level', async () => await level() === String(i + 1)); }
+    for (let i = 0; i < 2; i++) { await p.reload(); await until('restored', async () => await level() === '3'); await p.waitForLoadState('networkidle'); }
+    const seen = [];
+    for (let i = 0; i < 3; i++) { await p.goBack(); await sleep(250); seen.push(await level()); }
+    assert.deepEqual(seen, ['2', '1', '0']);
+    await p.goBack();
+    assert.match(p.url(), /appunti\.php/);
+    // the folder went away (moved or deleted, then the page reloads): one step back from the subject, not three
+    await p.goForward();
+    for (const [i, col] of ['subjects', 'folders', 'files'].entries()) { await p.click(`#col-${col} .arow:has-text("${['Matematica', '', 'Limiti'][i]}") >> nth=0`); await until('level', async () => await level() === String(i + 1)); }
+    await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('vb_arch_path')); localStorage.setItem('vb_arch_path', JSON.stringify({ ...s, f: null, e: null })); });
+    await p.reload();
+    await until('the subject', async () => await level() === '1');
+    await sleep(500);
+    await p.goBack(); await sleep(250);
+    assert.equal(await level(), '0');
+    await p.context().close();
+});

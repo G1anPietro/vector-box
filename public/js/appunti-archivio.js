@@ -19,8 +19,9 @@
     // On a phone one level is shown at a time: each deeper level is a history entry, so the phone's back
     // button (and "‹ Indietro") goes up one folder instead of leaving the page
     let level = 0;
+    let kept = history.state && history.state.level || 0;      // after a reload the steps up to here are already in the history
     function setLevel(n, fromHistory = false) {
-        if (!fromHistory && n > level) history.pushState({ level: n }, '');
+        if (!fromHistory && n > Math.max(level, kept)) history.pushState({ level: n }, '');
         level = n;
         $('#arch').dataset.level = String(n);
         $('#back-btn').hidden = n === 0;
@@ -30,6 +31,7 @@
     }
     window.addEventListener('popstate', (ev) => {
         let n = ev.state && Number.isInteger(ev.state.level) ? ev.state.level : 0;
+        C.exitFull();
         // after a jump with the path links, history can point deeper than what is still selected
         n = Math.min(n, sel.entry ? 3 : sel.folder ? 2 : sel.subject ? 1 : 0);
         if (n < 3) sel.entry = null;
@@ -95,7 +97,7 @@
     function renderSubjects() {
         const col = $('#col-subjects');
         if (!tree.length) { col.replaceChildren(el('p', { class: 'empty', text: failed || VBLang.t('no_subjects_yet_the_class_representative') })); return; }
-        col.replaceChildren(el('h3', { class: 'col-h', text: VBLang.t('subjects') }), ...tree.map((s) => row({
+        C.redraw(col, el('h3', { class: 'col-h', text: VBLang.t('subjects') }), ...tree.map((s) => row({
             icon: '📁', label: s.name, active: s.id === sel.subject,
             meta: s.days.length ? plural(s.days.length, VBLang.t('day'), VBLang.t('days')) : VBLang.t('empty_f'),
             onclick: () => { sel.subject = s.id; sel.folder = null; sel.entry = null; renderAll(); setLevel(1); },
@@ -138,7 +140,7 @@
             return (t.items || nDocs) ? row({ icon: '🧭', label: t.name, meta: plural(t.items, VBLang.t('item'), VBLang.t('items')) + (nDocs ? VBLang.t('n_by_the_ai', { n: nDocs }) : ''),
                 active: sel.folder === 'topic:' + t.id, onclick: () => openFolder('topic:' + t.id) }) : null;
         }).filter(Boolean);
-        col.replaceChildren(el('h3', { class: 'col-h', text: subject.name }),
+        C.redraw(col, el('h3', { class: 'col-h', text: subject.name }),
             ...(byTopic.length ? [el('p', { class: 'agroup', text: VBLang.t('by_topic') }), ...byTopic] : []),
             ...(byType.length ? [el('p', { class: 'agroup', text: VBLang.t('by_type') }), ...byType] : []),
             ...(byDay.length ? [el('p', { class: 'agroup', text: VBLang.t('by_day') }), ...byDay] : []),
@@ -234,7 +236,7 @@
                 for (const d of subjDocs.filter((x) => x.kind === 'domande' && x.lesson_date === folder)) out.push(docEntry(d, VBLang.t('lesson_questions')));
                 for (const it of items.slice().reverse()) out.push(...itemEntries(it, false));
             }
-        } catch (e) { if (!left()) status(e.message, 'err'); }
+        } catch (e) { if (!left()) status(e.message, 'err'); out.push({ group: e.message }); }      // said in the column too: it is not an empty folder
         if (left()) return;
         entries = out;
         renderFiles();
@@ -360,7 +362,7 @@
         const head = el('div', { class: 'col-h-row' }, el('h3', { class: 'col-h', text: title }),
             canSelect ? el('div', { class: 'row-actions' },
                 el('button', { type: 'button', class: 'ghost mini', text: selecting ? VBLang.t('done_3') : VBLang.t('select'), onclick: () => setSelecting(!selecting) }), folderMenu()) : null);
-        col.replaceChildren(head, ...(selecting ? [bulkBar()] : []), ...(bulkForm ? [bulkForm] : []), ...(entries.length ? entries.map((en) => en.group
+        C.redraw(col, head, ...(selecting ? [bulkBar()] : []), ...(bulkForm ? [bulkForm] : []), ...(entries.length ? entries.map((en) => en.group
             ? el('p', { class: 'agroup', text: en.group })
             : row({ icon: en.icon, label: en.label, meta: en.meta, check: selecting && selectable(en) ? picked.has(entryKey(en)) : undefined,
                 active: !selecting && sel.entry === en,
@@ -434,7 +436,9 @@
                 ev.preventDefault();
                 if (!input.value || input.value === it.lesson_date) { bar.remove(); return; }
                 try {
-                    await C.post('../api/appunti.php', { action: 'edit_item', id: it.id, subject_id: it.subject_id, kind: it.kind, lesson_date: input.value, period: '', title: it.title, body: it.body });
+                    // only the day: the title and the text may have been corrected by somebody else since this page was opened
+                    const r = await bulk({ action: 'move_items', lesson_date: input.value }, [it.id]);
+                    if (!r.done) throw new Error(C.errText({ code: 'forbidden' }));
                     C.toast(VBLang.t('moved_to') + input.value + '.', 'ok');
                     location.reload();
                 } catch (e) { C.toast(e.message, 'err'); }
@@ -595,7 +599,7 @@
     }
     $('#search-form').addEventListener('submit', (ev) => { ev.preventDefault(); runSearch($('#search-input').value); });
     $('#back-btn').addEventListener('click', goBack);
-    history.replaceState({ level: 0 }, '');
+    if (!kept) history.replaceState({ level: 0 }, '');
 
     (async () => {
         try {
@@ -612,5 +616,7 @@
             restoring = false;
             saveState();
         } catch (e) { status(e.message, 'err'); }
+        if (kept > level) history.go(level - kept);      // the folder is no longer there (moved, deleted): no empty steps to go back through
+        kept = 0;
     })();
 })();

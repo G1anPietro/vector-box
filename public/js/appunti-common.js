@@ -26,6 +26,15 @@
         return n;
     }
 
+    /** box.replaceChildren(), but the control that had the focus (its place in the box) has it again: with the keyboard you do not start from the top. */
+    function redraw(box, ...nodes) {
+        const controls = () => [...box.querySelectorAll('button, select')];
+        const i = controls().indexOf(document.activeElement);
+        box.replaceChildren(...nodes);
+        const same = i < 0 ? null : controls()[i];
+        if (same) same.focus({ preventScroll: true });
+    }
+
     /* ---------- feedback: toasts and busy buttons ---------- */
 
     // A message in a fixed box at the bottom of the screen: visible wherever the page is scrolled.
@@ -1052,7 +1061,7 @@
     const sourceUrl = (classId, s) => (s.kind === 'doc' ? `appunti.php?class=${classId}&tab=study&doc=${s.id}`
         : `appunti-archivio.php?class=${classId}&subject=${s.subject_id}&day=${s.date}&open=${s.kind === 'file' ? 'f' : 't'}${s.id}`);
 
-    window.AppuntiCommon = { pickClass, sourceUrl, shareDialog, schemaChoices, textChoices, makeShareLink, pinchZoom, enableZoom, saveBlob, schemaText, shareOut, markdownFile, schemaBlob, toggleFull, exitFull, fullButton, weekStart, el, addIndex, mediaTime, canSpeak, speak, handOff, takeHandOff, menu, dialogForm, closeOutside, errText, getJson, post, rawPost, toast, busy, md, renderSchema, renderQuestions, inline, looksLikeMarkdown, dayFmt, parseDate, sizeText, store, stored, setLefty,
+    window.AppuntiCommon = { pickClass, sourceUrl, shareDialog, schemaChoices, textChoices, makeShareLink, pinchZoom, enableZoom, saveBlob, redraw, schemaText, shareOut, markdownFile, schemaBlob, toggleFull, exitFull, fullButton, weekStart, el, addIndex, mediaTime, canSpeak, speak, handOff, takeHandOff, menu, dialogForm, closeOutside, errText, getJson, post, rawPost, toast, busy, md, renderSchema, renderQuestions, inline, looksLikeMarkdown, dayFmt, parseDate, sizeText, store, stored, setLefty,
         CLASS_KEY: 'vb_appunti_class',
         KINDS: { appunti: VBLang.t('notes'), slide: VBLang.t('slides_teacher'), libro: VBLang.t('book'), domande: VBLang.t('teacher_s_questions_2'), prova: VBLang.t('practice_test'), altro: VBLang.t('other') },
         DOC_KINDS: { completo: VBLang.t('full'), riassunto: VBLang.t('summary'), scheda: VBLang.t('sheet'), preparazione: VBLang.t('preparation'), quiz: VBLang.t('quiz'), lezione: VBLang.t('lesson'), schema: VBLang.t('diagram'), domande: VBLang.t('questions_2') } };
