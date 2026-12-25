@@ -46,7 +46,7 @@ window.CodenamesGame = (() => {
         const g = G();
         const mine = g.me.find((m) => m.active);
         let line = null;
-        if (!g.me.length || !mine) line = t('cn_you_out');
+        if (!mine) line = t(g.me.length ? 'cn_you_out' : 'cn_watching');
         else if (g.me.some((m) => m.active && m.captain)) line = t('cn_you_cap', { team: team(g.me.find((m) => m.active && m.captain).team) });
         else line = t('cn_you_guess', { team: team(mine.team) });
         return h('div', { class: 'cn-top' },
@@ -68,13 +68,13 @@ window.CodenamesGame = (() => {
     function board() {
         const g = G();
         const guesser = g.status === 'play' && g.phase === 'guess' ? myGuesserNow() : null;
-        return h('div', { class: 'cn-board', role: 'group', 'aria-label': t('cn_board') }, g.cards.map((c, i) => {
+        return h('div', { class: 'cn-board', lang: g.rules.lang, role: 'group', 'aria-label': t('cn_board') }, g.cards.map((c, i) => {
             const col = c.up ? c.c : null;
             const key = !c.up && g.key ? g.key[i] : null;   // the secret colour: only present for captains / after the end
             const cls = 'cn-card' + (col ? ` up up-${col}` : '') + (key ? ` key key-${key}` : '');
             const label = c.w + (col ? ', ' + t('cn_color_' + col) : '') + (key ? ', ' + t('cn_key_' + key) : '');
             const btn = h('button', {
-                class: cls, type: 'button', 'aria-label': label,
+                class: cls, style: `--n:${Math.min(9, Math.max(5, c.w.length))}`, type: 'button', 'aria-label': label,
                 disabled: !guesser || c.up,
                 onclick: () => { C.vibrate(20); C.run('guess', { player_id: guesser.player_id, idx: i }); },
             }, h('span', { class: 'cn-word' }, c.w), key ? h('span', { class: 'cn-mark', 'aria-hidden': 'true' }, MARK[key]) : null);
@@ -84,17 +84,17 @@ window.CodenamesGame = (() => {
 
     function clueForm(m) {
         const g = G();
-        const word = h('input', { class: 'cn-input', type: 'text', maxlength: '24', placeholder: t('cn_clue_ph'), autocomplete: 'off', autocapitalize: 'off', 'aria-label': t('cn_clue_label') });
-        const num = h('select', { class: 'cn-num', 'aria-label': t('cn_number_label') }, [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => h('option', { value: String(n) }, String(n))));
-        return h('div', { class: `cn-form cn-${g.turn}` },
-            h('label', { class: 'small' }, t('cn_clue_label')),
+        const word = h('input', { id: 'cn-word', class: 'cn-input', type: 'text', maxlength: '24', placeholder: t('cn_clue_ph'), autocomplete: 'off', autocapitalize: 'off', 'aria-label': t('cn_clue_label') });
+        const num = h('select', { id: 'cn-num', class: 'cn-num', 'aria-label': t('cn_number_label') }, [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => h('option', { value: String(n) }, String(n))));
+        const give = (e) => {
+            e.preventDefault();
+            C.vibrate(25);
+            C.run('clue', { player_id: m.player_id, word: word.value.trim(), number: parseInt(num.value, 10) });
+        };
+        return h('form', { class: `cn-form cn-${g.turn}`, onsubmit: give },
+            h('label', { class: 'small', for: 'cn-word' }, t('cn_clue_label')),
             h('div', { class: 'cn-row' }, word, num),
-            h('button', {
-                class: 'btn primary big', onclick: async () => {
-                    C.vibrate(25);
-                    await C.run('clue', { player_id: m.player_id, word: word.value.trim(), number: parseInt(num.value, 10) });
-                },
-            }, t('cn_give_clue')));
+            h('button', { class: 'btn primary big', type: 'submit' }, t('cn_give_clue')));
     }
 
     function controls() {
@@ -145,7 +145,7 @@ window.CodenamesGame = (() => {
         const res = g.result || { winner: null, reason: 'host_ended' };
         return h('section', { class: 'panel result' },
             h('div', { class: 'stamp result-stamp' }, t('cn_standings')),
-            h('h3', { class: res.winner ? `cn-${res.winner}` : '' }, res.winner ? t('cn_winner', { team: team(res.winner) }) : t('cn_no_winner')),
+            h('h2', { class: res.winner ? `cn-${res.winner}` : '' }, res.winner ? t('cn_winner', { team: team(res.winner) }) : t('cn_no_winner')),
             h('div', { class: 'muted' }, t('cn_reason_' + res.reason)),
             h('p', { class: 'small' }, t('cn_map_revealed')),
             board());

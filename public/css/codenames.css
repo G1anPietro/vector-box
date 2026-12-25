@@ -1,7 +1,7 @@
 /* public/css/codenames.css — "Codenames" theme, loaded after spia.css on pages/codenames.html only.
  * Dark navy desk like the other party games. Red and blue are paired with a letter on the captains' map, so colour is never the only cue. */
 :root {
-    --cn-red: #e5484d;
+    --cn-red: #cf343a;
     --cn-red-ink: #fff4f4;
     --cn-blue: #4da3ff;
     --cn-blue-ink: #06172b;
@@ -24,7 +24,7 @@
 .cn-board { container-type: inline-size; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .cn-card {
     position: relative; min-width: 0; min-height: 64px; padding: 4px 2px; border-radius: 6px; border: 2px solid var(--desk-line);
-    background: var(--sheet); color: var(--ink); font: inherit; font-weight: 700; font-size: clamp(10px, 2.8cqi, 15px); letter-spacing: -0.04em;   /* sized to the board so a 10-letter word fits on one line */
+    background: var(--sheet); color: var(--ink); font: inherit; font-weight: 700; font-size: clamp(9px, calc((20cqi - 16px) / var(--n) / 0.61), 16px); letter-spacing: -0.04em;   /* as big as its letters (--n) allow on one line; from 10 letters on two lines */
     text-transform: uppercase; display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer;
 }
 .cn-card:disabled { cursor: default; opacity: 1; }
@@ -47,8 +47,8 @@
 .cn-wait { margin: 0; color: var(--faded); }
 .cn-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .cn-team h3 { margin: 0 0 4px; }
-.cn-team.cn-r h3, h3.cn-r { color: var(--cn-red); } .cn-team.cn-b h3, h3.cn-b { color: var(--cn-blue); }
+.cn-team.cn-r h3, h2.cn-r { color: #a3161c; } .cn-team.cn-b h3, h2.cn-b { color: #0a4a99; }
 .cn-team ul { margin: 0; padding-left: 18px; }
 .cn-team li.gone { text-decoration: line-through; opacity: 0.6; }
-.cn-feed { margin: 0; padding-left: 18px; }
+.cn-feed { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 @media (prefers-reduced-motion: reduce) { .cn-card:not(:disabled):active { transform: none; } }

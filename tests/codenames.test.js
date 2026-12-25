@@ -274,14 +274,14 @@ test('rate limit: a phone cannot spam the game actions', async () => {
     assert.equal(last, 429);
 });
 
-test('translations: Italian and English have the same keys, every key the game uses exists, no markup', () => {
-    const dict = { it: {}, en: {} };
+test('translations: the five languages have the same keys, every key the game uses exists, no markup', () => {
+    const dict = { it: {}, en: {}, es: {}, fr: {}, de: {} };
     vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'public', 'js', 'codenames', 'texts.js'), 'utf8'), { window: { SpiaI18n: { strings: dict } } });
     const keys = Object.keys(dict.en);
     assert.ok(keys.length > 60);
     assert.deepEqual(Object.keys(dict.it).sort(), keys.slice().sort());
     const ph = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join();
-    for (const k of keys) { assert.ok(dict.it[k].trim() && dict.en[k].trim(), k); assert.equal(ph(dict.it[k]), ph(dict.en[k]), k); assert.ok(!/[<>]/.test(dict.it[k] + dict.en[k]), k); }
+    for (const k of keys) for (const l of ['it', 'en', 'es', 'fr', 'de']) { assert.ok(dict[l][k].trim(), `${l} ${k}`); assert.equal(ph(dict[l][k]), ph(dict.en[k]), `${l} ${k}`); assert.ok(!/[<>]/.test(dict[l][k]), k); }
     const js = fs.readFileSync(path.join(ROOT, 'public', 'js', 'codenames', 'game.js'), 'utf8');
     for (const m of js.matchAll(/'(cn_[a-z_]+)'/g)) assert.ok(keys.includes(m[1]) || m[1].endsWith('_'), 'game.js uses an unknown key ' + m[1]);
     for (const m of fs.readFileSync(path.join(ROOT, 'public', 'js', 'spia', 'app.js'), 'utf8').matchAll(/(?:title|tagline|note|need|start|again|nextMatch): '(cn_\w+)'/g)) assert.ok(keys.includes(m[1]), m[1]);
