@@ -87,7 +87,7 @@
             'Tours par joueur (1, 2 ou 3 : tout le monde joue le même nombre de tours) et catégories de cartes : tranquilles, amis et pimentées. Les pimentées (un peu plus gênantes, jamais vulgaires) sont désactivées par défaut.',
             'Runden pro Person (1, 2 oder 3: alle spielen gleich viele Züge) und Kartenkategorien: ruhig, Freunde und pikant. Die pikanten (etwas peinlicher, nie derb) sind standardmäßig aus.'],
         ob_players: ['Giocatori', 'Players', 'Jugadores', 'Joueurs', 'Spieler'],
-        ob_pts_n: ['{n} pt', '{n} pts', '{n} pts', '{n} pts', '{n} Pkt.'],
+        ob_pts_n: ['{n} pt', '{n} pt', '{n} pt', '{n} pt', '{n} Pkt.'],
         ob_spot_mark: ['Sotto tiro', 'In the spotlight', 'En el punto de mira', 'Sous les projecteurs', 'Im Mittelpunkt'],
         ob_turn_n: ['Turno {n} di {m}', 'Turn {n} of {m}', 'Turno {n} de {m}', 'Tour {n} sur {m}', 'Zug {n} von {m}'],
         ob_lap_n: ['Giro {n} di {m}', 'Lap {n} of {m}', 'Vuelta {n} de {m}', 'Tour de table {n} sur {m}', 'Runde {n} von {m}'],
@@ -157,11 +157,11 @@
         ob_reason_finished: ['Tutti hanno giocato tutti i loro turni.', 'Everybody has played all their turns.', 'Todos han jugado todos sus turnos.', 'Tout le monde a joué tous ses tours.', 'Alle haben alle ihre Züge gespielt.'],
         ob_reason_host_ended: ['La partita è stata chiusa prima della fine.', 'The match was ended early.', 'La partida se cerró antes del final.', 'La partie a été terminée avant la fin.', 'Die Partie wurde vorzeitig beendet.'],
         ob_reason_too_few: ['Sono rimasti meno di 3 giocatori.', 'Fewer than 3 players are left.', 'Quedan menos de 3 jugadores.', 'Il reste moins de 3 joueurs.', 'Es sind weniger als 3 Spieler übrig.'],
-        ob_stand_n: ['{d} fatti · {f} no · {s} passi', '{d} done · {f} failed · {s} passes', '{d} hechos · {f} no vale · {s} pases', '{d} faits · {f} ratés · {s} passes', '{d} erledigt · {f} nicht · {s} Pässe'],
+        ob_stand_n: ['Fatti: {d} · No: {f} · Passi: {s}', 'Done: {d} · Failed: {f} · Passes: {s}', 'Hechos: {d} · No vale: {f} · Pases: {s}', 'Faits : {d} · Ratés : {f} · Passes : {s}', 'Erledigt: {d} · Nicht: {f} · Gepasst: {s}'],
         ob_set_laps: ['Giri a testa', 'Laps each', 'Vueltas por jugador', 'Tours par joueur', 'Runden pro Person'],
         ob_set_laps_d: ['Quanti turni gioca ognuno: sono sempre gli stessi per tutti.', 'How many turns each person plays: always the same for everybody.', 'Cuántos turnos juega cada uno: siempre los mismos para todos.', 'Combien de tours joue chacun : toujours les mêmes pour tous.', 'Wie viele Züge jede Person spielt: für alle immer gleich.'],
         ob_set_cats: ['Categorie delle carte', 'Card categories', 'Categorías de cartas', 'Catégories de cartes', 'Kartenkategorien'],
-        ob_sum_laps: ['{n} giri a testa', '{n} laps each', '{n} vueltas cada uno', '{n} tours chacun', '{n} Runden pro Person']
+        ob_sum_laps: ['Giri a testa: {n}', 'Laps each: {n}', 'Vueltas por jugador: {n}', 'Tours par joueur : {n}', 'Runden pro Person: {n}']
     };
     ['it', 'en', 'es', 'fr', 'de'].forEach((l, i) => { for (const k of Object.keys(T)) S[l][k] = T[k][i]; });
 })();
