@@ -883,7 +883,8 @@ function aiClassDue(array $class, int $now): bool {
     $cfg = json_decode((string)($class['settings'] ?? '{}'), true);
     if (is_array($cfg) && ($cfg['summary_on'] ?? true) === false) return false;   // the automatic summary is switched off
     $local = (new DateTimeImmutable('@' . $now))->setTimezone(classTimezone($class));
-    return $local->format('H:i') >= $class['summary_time'] && ($class['ai_last_auto'] ?? '') !== $local->format('Y-m-d');
+    // 23:50 at the latest: the worker comes every 5 minutes, and after midnight it is another day
+    return $local->format('H:i') >= min($class['summary_time'], '23:50') && ($class['ai_last_auto'] ?? '') !== $local->format('Y-m-d');
 }
 
 /** One pass of the worker over every class. */

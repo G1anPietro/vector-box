@@ -311,6 +311,16 @@ test('a test moved to another subject and day takes its documents with it, also 
     assert.equal(docs(C.id, `kind = 'lezione' AND subject_id = ${C.Storia}`).length, 1, 'the lessons do not move');
 });
 
+test('the summary time in the last minutes of the day still has its run', async () => {
+    const C = await makeClass('5F');
+    await upload(stu, { class_id: C.id, subject_id: C.Storia, lesson_date: day(-1), body: 'testo' });
+    site.db("UPDATE school_classes SET ai_last_auto = NULL, summary_time = '23:58', timezone = 'UTC' WHERE id = ?", [C.id]);
+    const at = async (hm) => { calls = []; await run('php', [path.join(site.root, 'bin/appunti-ai.php'), '--now=' + Date.parse(`${day()}T${hm}:00Z`) / 1000]); return calls.length; };
+    assert.equal(await at('23:49'), 0);
+    assert.ok(await at('23:54') > 0);
+    assert.equal(await at('23:59'), 0, 'once');
+});
+
 test('sources: the names of now, and none after the account is erased, not even in the documents of before', async () => {
     const C = await makeClass('5H');
     const luigi = new Client(site); await luigi.register('luigi_v');
