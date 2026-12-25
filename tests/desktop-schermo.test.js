@@ -68,6 +68,16 @@ test('a window dropped under the top bar, or saved on a bigger screen, can still
     await p.context().close();
 });
 
+test('a phone on its side: every window ends inside the screen (without a mouse it cannot be moved)', opts, async () => {
+    const p = await open(admin, { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+    for (const id of await p.evaluate(() => [...document.querySelectorAll('.taskbar-btn')].map((b) => b.id.slice(3)))) {
+        await p.evaluate((w) => window.openWindow(w), id);
+        const r = await p.locator('#' + id).boundingBox();
+        assert.ok(r.x + r.width <= 845 && r.y + r.height <= 391, id + ' ' + JSON.stringify(r));
+    }
+    await p.context().close();
+});
+
 test('the list of the apps: opens, brings up what is behind, closes what is in front; on a phone one app covers the list and "back" returns to it', opts, async () => {
     const p = await open(null);
     const shown = (id) => p.isVisible('#' + id);

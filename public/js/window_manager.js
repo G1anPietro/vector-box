@@ -181,6 +181,12 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
+        // Without a mouse a window cannot be moved: it never goes past the edge of the area (a phone on its side)
+        if (!simple && window.matchMedia('(pointer: coarse)').matches) {
+            winEl.style.maxWidth = `max(280px, 100% - ${winEl.style.left || '0px'})`;
+            winEl.style.maxHeight = `max(180px, 100% - ${winEl.style.top || '0px'})`;
+        }
+
         winEl.addEventListener('mousedown', front);
 
         if (header) {

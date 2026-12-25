@@ -29,7 +29,7 @@ body.home .cyber-panel { background: var(--win); border: 1px solid var(--night);
 .win-btn:hover { background: var(--pick); }
 .win-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .win-btn.win-btn-back { display: none; }
-.draggable-window.maximized { inset: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0 !important; }
+.draggable-window.maximized { inset: 0 !important; width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; border-radius: 0 !important; }
 
 :is(.window-content-inner, .chat-tab-bar) { --accent-color: var(--link); --text-muted: var(--ink-2); --border-color: var(--line); --prompt-color: var(--ink-2); --ok: var(--good); --no: var(--bad); }
 .window-content-inner { min-height: 0; gap: 12px; padding: 14px 16px 16px; font-size: 16px; line-height: 1.45; overflow-y: auto; }
@@ -168,7 +168,7 @@ html.night body.home.scanlines-active::after { opacity: 0.7; }
     body.m-open { overflow: hidden; }
     body.m-open :is(.deskbar, .launcher, .r99-strip) { visibility: hidden; }
     body.m-open .draggable-window.m-active {
-        display: flex !important; position: fixed !important; inset: 0 !important; z-index: 60 !important; width: auto !important; height: 100vh !important; height: 100dvh !important; max-height: none;
+        display: flex !important; position: fixed !important; inset: 0 !important; z-index: 60 !important; width: auto !important; height: 100vh !important; height: 100dvh !important; max-width: none !important; max-height: none !important;
         padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); border: 0; border-radius: 0; background: var(--bar);
     }
     .draggable-window > :last-of-type { border-radius: 0; }
