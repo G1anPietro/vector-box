@@ -90,7 +90,7 @@ test.describe('pages', () => {
                 const html = await res.text();
                 assert.match(html, new RegExp(`<html lang="${lang}"`));
                 assert.match(html, /js\/i18n\.js\?v=/);
-                assert.match(html, /js\/i18n\/appunti-en\.js\?v=/);
+                assert.deepEqual(html.match(/js\/i18n\/appunti-\w+\.js(?=\?v=)/g), [`js/i18n/appunti-${lang}.js`], 'only the texts of this language');
                 const text = visibleText(html);
                 if (lang === 'en') assert.ok(!looksItalian(text), `${page} reads as Italian in English`);
                 else assert.ok(!looksEnglish(text), `${page} reads as English in Italian`);
@@ -102,7 +102,7 @@ test.describe('pages', () => {
         for (const page of PAGES) {
             const html = await (await fetch(`${site.base}/pages/${page}?lang=en`, { headers: { Cookie: anna.cookieHeader() } })).text();
             const v = (html.match(/appunti\.css\?v=([^"]+)"/) || [])[1];
-            const i18nV = (html.match(/i18n\/appunti-it\.js\?v=([^"]+)"/) || [])[1];
+            const i18nV = (html.match(/i18n\/appunti-en\.js\?v=([^"]+)"/) || [])[1];
             assert.ok(v && v === i18nV, `${page}: one ?v= for every file`);
             for (const f of ['i18n.js', 'i18n/appunti-en.js', 'i18n/appunti-it.js']) {
                 const m = fs.statSync(path.join(JS, f)).mtimeMs; assert.ok(m > 0);

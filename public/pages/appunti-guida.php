@@ -29,8 +29,7 @@ $login = 'login.php?next=appunti.php';
     <link rel="stylesheet" href="../css/appunti.css?v=<?= $e($v) ?>">
     <link rel="icon" href="../assets/appunti/icon.svg?v=1" type="image/svg+xml">
     <script src="../js/i18n.js?v=<?= $e($v) ?>"></script>
-    <script src="../js/i18n/appunti-en.js?v=<?= $e($v) ?>"></script>
-    <script src="../js/i18n/appunti-it.js?v=<?= $e($v) ?>"></script>
+    <script src="../js/i18n/appunti-<?= pageLang() ?>.js?v=<?= $e($v) ?>"></script>
     <?php if ($logged): ?><script src="../js/csrf.js?v=<?= $e($v) ?>"></script><script src="../js/appunti-common.js?v=<?= $e($v) ?>" defer></script><?php endif; ?>
 </head>
 <body>

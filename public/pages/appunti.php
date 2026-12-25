@@ -37,8 +37,7 @@ $v .= '-' . filemtime(__DIR__ . '/../js/i18n.js') . '-' . filemtime(__DIR__ . '/
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="<?= $e(tr(['en' => 'Class notes', 'it' => 'Appunti'])) ?>">
     <script src="../js/i18n.js?v=<?= $e($v) ?>"></script>
-    <script src="../js/i18n/appunti-en.js?v=<?= $e($v) ?>"></script>
-    <script src="../js/i18n/appunti-it.js?v=<?= $e($v) ?>"></script>
+    <script src="../js/i18n/appunti-<?= pageLang() ?>.js?v=<?= $e($v) ?>"></script>
     <script src="../js/csrf.js?v=<?= $e($v) ?>"></script>
     <script src="../js/appunti-common.js?v=<?= $e($v) ?>" defer></script>
     <script src="../js/dropzone.js?v=<?= $e($v) ?>" defer></script>
