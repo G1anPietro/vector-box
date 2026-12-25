@@ -473,7 +473,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V94 | `achievements` (traguardi) |
 | V95 | app Android: `app_devices`; partite a turni: `turn_matches`; flashcard: `flash_decks`, `flash_cards`, `flash_progress` |
 | V96 | `nascondino_games` (Nascondino in città: stato della partita in JSON, con l'ultima posizione di ogni telefono finché si gioca) |
-| V97 | `vergogna_games` (Carte senza vergogna: stato della partita in JSON) |
+| V98 | `vergogna_games` (Carte senza vergogna: stato della partita in JSON) |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente

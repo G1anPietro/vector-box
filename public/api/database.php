@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 97;
+const DB_SCHEMA_VERSION = 98;
 
 /**
  * Session bootstrap.
@@ -727,8 +727,8 @@ function migrateV91(PDO $db): void {
     $db->exec("CREATE INDEX IF NOT EXISTS idx_dungeon_runs_pending ON dungeon_runs(checked_at) WHERE status = 'pending'");
 }
 
-/** v97: "Cards Without Shame" (vergogna, on the shared rooms): the match as JSON. */
-function migrateV97(PDO $db): void {
+/** v98 (97 was only ever on the test copy, without this table): "Cards Without Shame" (vergogna, on the shared rooms): the match as JSON. */
+function migrateV98(PDO $db): void {
     $db->exec("CREATE TABLE IF NOT EXISTS vergogna_games (
         room_id INTEGER PRIMARY KEY,
         state TEXT NOT NULL,
@@ -2043,7 +2043,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 96) {
             migrateV96($db);
-            migrateV97($db);
+        }
+        if ($current < 98) {
+            migrateV98($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');
