@@ -44,7 +44,7 @@
 .mcard .badge { position: absolute; top: 4px; left: 38px; width: 20px; height: 20px; border-radius: 50%; background: var(--sun); display: grid; place-items: center; }
 .mcard .badge svg { width: 12px; height: 12px; fill: none; stroke: var(--ink); stroke-width: 2.5; }
 .games { --c: #b93420; } .notes { --c: #1c6b55; } .toolbox { --c: #6a4a12; } .wiki { --c: #2a3f9d; } .mcard.os { --c: #14141c; }
-.mcard.os .tile { color: #7dffb0; } .mcard.account { --c: #44356b; } .mcard.news { --c: #a3421b; } .mcard.project { --c: #1f5f7a; } .mcard.tempmail { --c: #7a2f3f; }
+.mcard.os .tile { color: #7dffb0; } .mcard.account { --c: #44356b; } .mcard.news { --c: #a3421b; } .mcard.project { --c: #1f5f7a; } .mcard.tempmail { --c: #7a2f3f; } .mcard.dialect { --c: #2a3f9d; }
 .mcard.books { --c: #6a4a12; } .mcard.mail { --c: #1f5f7a; } .mcard.hunter { --c: #1c6b55; } .mcard.stats { --c: #44356b; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 18px; }
 .ways { display: flex; flex-wrap: wrap; gap: 8px; }

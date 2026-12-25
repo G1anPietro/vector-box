@@ -13,7 +13,7 @@ body.home [hidden] { display: none !important; }
 :is(.os-icons, .os-apps) button { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; padding: 6px 2px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: 600 14px/1.2 "Onest", system-ui, sans-serif; text-align: center; }
 :is(.os-icons, .os-apps) .di { flex: none; width: 50px; height: 50px; padding: 11px; border-radius: 13px; background: var(--win); color: var(--link); box-shadow: 0 3px 0 rgba(36, 16, 48, 0.35); }
 :is(.os-icons, .os-apps) button:hover .di { background: var(--bar); }
-.os-icons span { max-width: 100%; padding: 1px 7px 2px; border-radius: 7px; background: rgba(36, 14, 48, 0.72); color: #fff; overflow-wrap: anywhere; }
+.os-icons span { max-width: 100%; padding: 1px 7px 2px; border-radius: 7px; background: rgba(36, 14, 48, 0.72); color: #fff; min-width: min-content; }   /* a long word is never cut, it goes a bit out of its column */
 .os-apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
 .os-apps .di { width: 44px; height: 44px; padding: 9px; background: var(--pick); box-shadow: none; }
 
@@ -131,7 +131,8 @@ html.night body.home.scanlines-active::after { opacity: 0.7; }
     .os-open { visibility: hidden; }   /* one app at a time: nothing to switch between */
     .r99-strip { order: -1; }
     .os-start { inset: calc(58px + env(safe-area-inset-top, 0px)) 8px auto; width: auto; }
-    .os-icons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 6px; padding: 22px 12px 32px; }
+    .os-icons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 2px; padding: 22px 8px 32px; }
+    .os-icons span { padding: 1px 4px 2px; }
     .os-icons .di { width: 60px; height: 60px; padding: 14px; border-radius: 16px; }
     .os-icons button { padding: 0; }
     .desktop-viewport { position: relative; z-index: 1; display: block; overflow: visible; }

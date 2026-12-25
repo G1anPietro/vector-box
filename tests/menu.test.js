@@ -14,11 +14,11 @@ test('the home page is the menu: four doors and five cards for everyone, the OS 
         const r = await new Client(site).get(p + '?lang=en');
         assert.equal(r.status, 200, p);
         assert.match(r.text, /<html lang="en"/);
-        for (const href of ['pages/giochi.php', 'pages/appunti.php', 'pages/login.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php', 'pages/wikipedia.php', 'pages/strumenti.php', 'pages/dialetti.php', 'desktop.php']) {
+        for (const href of ['pages/giochi.php', 'pages/appunti.php', 'pages/login.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php', 'pages/wikipedia.php', 'pages/strumenti.php', 'pages/dialetti.php', 'pages/chat.php', 'desktop.php']) {
             assert.ok(r.text.includes(`href="${href}"`), p + ' links to ' + href);
         }
         assert.deepEqual([...r.text.matchAll(/class="win door (\w+)"/g)].map((m) => m[1]), ['notes', 'games', 'toolbox', 'wiki'], 'four doors, study first');
-        assert.equal((r.text.match(/class="mcard /g) || []).length, 5);
+        assert.equal((r.text.match(/class="mcard /g) || []).length, 6);
         assert.equal(r.text.includes('class="win wide getapp"') && r.text.includes('href="pages/app.php"'), APP.length === 1, 'the box of the Android app is there when its APK is');
         assert.ok(!r.text.includes('win-terminal') && !r.text.includes('id="canvas"'), 'the desktop is not on the menu');
         assert.match(r.text, /Operating system/);
@@ -27,13 +27,13 @@ test('the home page is the menu: four doors and five cards for everyone, the OS 
     assert.match(it.text, /<html lang="it"/); assert.match(it.text, /Sistema operativo/); assert.match(it.text, /Appunti di classe/);
 });
 
-test('the cards come in this order: book reader*, desktop, account, news, project, temporary mail, mail*, hunter*, statistics*  (* only for who may see them)', async () => {
+test('the cards come in this order: book reader*, chat, desktop, account, news, project, temporary mail, mail*, hunter*, statistics*  (* only for who may see them)', async () => {
     const order = (html) => [...html.matchAll(/class="mcard [a-z]+" href="([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(order((await new Client(site).get('/?lang=en')).text),
-        ['desktop.php', 'pages/login.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php']);
+        ['pages/chat.php', 'desktop.php', 'pages/login.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php']);
     const admin = await makeAdmin(site, 'order_admin');
     assert.deepEqual(order((await admin.get('/?lang=en')).text),
-        ['pages/reader.php', 'desktop.php', 'pages/account.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php', 'pages/mail.php', 'pages/hunter.php', 'pages/stats.php']);
+        ['pages/reader.php', 'pages/chat.php', 'desktop.php', 'pages/account.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php', 'pages/mail.php', 'pages/hunter.php', 'pages/stats.php']);
 });
 
 test('"Support vector-box" is a banner under the cards, not a footer link, in both languages', async () => {

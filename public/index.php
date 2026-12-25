@@ -49,6 +49,11 @@ $CARDS = [
                    'en' => 'The private library: read the books and pick up where you left off.'],
     ],
     [
+        'look' => 'dialect', 'href' => 'pages/chat.php',
+        'name' => ['it' => 'Chat', 'en' => 'Chat'],
+        'line' => ['it' => 'Parla nelle stanze o in privato, in un posto solo.', 'en' => 'Talk in the rooms or in private, in one place.'],
+    ],
+    [
         'look' => 'os', 'href' => 'desktop.php',
         'name' => ['it' => 'Sistema operativo', 'en' => 'Operating system'],
         'line' => ['it' => 'Un piccolo sistema operativo: terminale, chat e finestre da spostare.',
