@@ -5,9 +5,10 @@
 /* before the first question the card comes first; while playing it goes under the desk */
 .dg-desk, .dg-timer, .dg-answers, .dg-pocket, .dg-end, #dg-hidden, .ar-help, #vb-lang { order: 1; }
 .dg-card[data-phase="play"] { order: 1; }
+.vb-guide { order: 2; }   /* the guide stays last: without this it stood between the meter and the desk */
 
 /* the meter: red DENIED on the left, green ADMITTED on the right, a marker that moves */
-.dg-meter { margin-bottom: 12px; }
+.dg-meter { margin-bottom: 12px; scroll-margin-top: 8px; }
 .dg-ends { display: flex; justify-content: space-between; font: 700 0.8rem var(--digits); letter-spacing: 0.1em; margin-bottom: 4px; }
 .dg-no { color: #ff6b6b; }
 .dg-yes { color: var(--accent); }
@@ -139,4 +140,10 @@
     .dg-mark { transition: none; }
     .dg-track.shake, .dg-stamp, .dg-stampimg.fresh { animation: none; }
     .dg-doc { transition: none; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 600px) {   /* a phone on its side: no figures, the answers in two columns */
+    .dg-fig { display: none; }
+    .dg-desk { padding-bottom: 14px; } .dg-bubble { min-height: 0; }
+    .dg-answers { grid-template-columns: 1fr 1fr; }
+    .dg-meter, .dg-desk, .dg-answers, .dg-pocket, .dg-card, .dg-end, .dg-timer, .dg-xray { max-width: 700px; }
 }

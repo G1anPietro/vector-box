@@ -277,6 +277,14 @@
     let st = null, run = null, lastId = null, busy = false, timer = null, deadline = 0, typing = null, shown = { officer: null, you: null }, ended = null;
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+    /** The run of the frequent flyer is kept: a phone reloads a tab left in the background. The trip in play starts again. */
+    const keepRun = () => store.set('dogana_run', JSON.stringify(run));
+    function oldRun() {
+        try {
+            const r = JSON.parse(store.get('dogana_run'));
+            return r && !r.over && typeof r.name === 'string' && Array.isArray(r.cities) && r.cities.length && r.cities.every((c) => D.CITIES[c]) && Array.isArray(r.stamps) && r.stamps.every((s) => s && typeof s.key === 'string') && r.trip === r.stamps.length && r.trip < RUN ? r : null;
+        } catch (e) { return null; }
+    }
     function collection() { try { const a = JSON.parse(store.get('dogana_stamps') || '[]'); return Array.isArray(a) ? a.filter((k) => typeof k === 'string') : []; } catch (e) { return []; } }
 
     function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
@@ -402,6 +410,7 @@
 
     async function choose(c) {
         if (!st || st.over || busy) return;
+        const had = !!document.activeElement.closest('#dg-answers, #dg-docs');
         const mine = st;   // New pressed during the pauses below: the rest belongs to the old trip
         busy = true;
         const left = timer ? Math.max(0, (deadline - Date.now()) / 1000) : 0;
@@ -424,6 +433,7 @@
         say('you', null);
         say('officer', st.cur.q, true);
         renderQuestion();
+        if (had) document.querySelector('.dg-ans').focus({ preventScroll: true });   // the buttons are new: the keyboard stays on the answers
         startTimer();
     }
 
@@ -487,6 +497,7 @@
                     const all = collection();
                     if (!all.includes(stamp.key)) { all.push(stamp.key); store.set('dogana_stamps', JSON.stringify(all)); fresh = true; }
                 }
+                keepRun();
                 if (run.over && run.stamps.length > (parseInt(store.get('dogana_bestrun'), 10) || 0)) store.set('dogana_bestrun', String(run.stamps.length));
                 renderPassport(!!stamp);
             }
@@ -519,6 +530,7 @@
         busy = false;
         if (mode === 'career') {
             if (fresh === true || !run || run.over) run = newRun();
+            keepRun();
             st = nextTrip(run, level, Math.random);
         } else if (mode === 'daily') st = daily(today(), level);
         else st = newRound(level, Math.random, lastId);
@@ -546,6 +558,8 @@
         renderCard();
         renderPassport(false);
     }
+    /** The meter, the desk and the answers on one screen: they come after the buttons and the score. */
+    const toMeter = () => $('dg-track').parentNode.scrollIntoView();
     function go() {
         const card = $('dg-card');
         card.dataset.phase = 'play';
@@ -556,7 +570,8 @@
         renderQuestion();
         startTimer();
         const first = document.querySelector('.dg-ans');
-        if (first) first.focus();
+        if (first) first.focus({ preventScroll: true });
+        toMeter();
     }
 
     /** 1-4 answer, D jumps to the documents. */
@@ -594,11 +609,12 @@
             redraw();
         });
         $('dg-new').addEventListener('click', () => newGame(true));
-        $('dg-again').addEventListener('click', () => newGame());
+        $('dg-again').addEventListener('click', () => { newGame(); toMeter(); $('dg-go').focus({ preventScroll: true }); });
         $('dg-go').addEventListener('click', go);
         $('dg-track').addEventListener('animationend', () => $('dg-track').classList.remove('shake'));
         document.addEventListener('keydown', onKey);
         root.addEventListener('vb-lang', redraw);
+        run = oldRun();
         newGame();
     }
     function redraw() {
