@@ -111,3 +111,6 @@ button.vg-answer { min-height: 56px; cursor: pointer; }
 .vg-own-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
 .vg-own-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; overflow-wrap: anywhere; }
 .vg-exclude { margin-block: 8px; }
+.vg-writer { margin-top: 14px; }
+.vg-writer summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.vg-writer .btn { white-space: normal; text-align: left; overflow-wrap: anywhere; }

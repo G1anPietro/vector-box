@@ -10,7 +10,8 @@
 // Cards: lib/vergogna-q.json, {black: [[deck, it, en, es, fr, de], ...], white: [...]}, deck 0 = always, 1 = the news (setting "news"), 2 = 18+ (setting "adult", on until the host turns it off). A match
 // keeps the NUMBERS of the cards: add new ones at the end of their list. Each phone gets the five languages and shows its own.
 // People's cards: table vergogna_cards, numbered VERGOGNA_OWN + id, one language only. The ones of the room are always in its matches; the ones an
-// admin approved (api/vergogna_carte.php) are in the matches of whoever reads the site in their language.
+// admin approved (api/vergogna_carte.php) are in the matches of whoever reads the site in their language. With the setting "write" cards are written
+// during the match too: a white one instead of a card of the hand, the black one by the judge before anybody has played.
 
 const VERGOGNA_MIN_PLAYERS = 3;
 const VERGOGNA_HAND = 7;
@@ -19,17 +20,17 @@ const VERGOGNA_REVEAL_SECONDS = 12;
 const VERGOGNA_IDLE_ROUNDS = 3;
 const VERGOGNA_LANGS = ['it', 'en', 'es', 'fr', 'de'];
 const VERGOGNA_OWN = 1000000;
-const VERGOGNA_ROOM_CARDS = 60;
+const VERGOGNA_ROOM_CARDS = 300;
 
 function vergognaDefaultSettings(): array {
-    return ['goal' => 0, 'time' => 0, 'news' => true, 'adult' => true];
+    return ['goal' => 0, 'time' => 0, 'news' => true, 'adult' => true, 'write' => false];
 }
 
 function vergognaSanitizeSettings(array $in, array $base): array {
     $s = array_merge(vergognaDefaultSettings(), array_intersect_key($base, vergognaDefaultSettings()));
     if (isset($in['goal']) && in_array($in['goal'], [0, 3, 5, 7, 10], true)) $s['goal'] = $in['goal'];
     if (isset($in['time']) && in_array($in['time'], [0, 45, 60, 90], true)) $s['time'] = $in['time'];
-    foreach (['news', 'adult'] as $k) $s[$k] = isset($in[$k]) && is_bool($in[$k]) ? $in[$k] : (bool)$s[$k];
+    foreach (['news', 'adult', 'write'] as $k) $s[$k] = isset($in[$k]) && is_bool($in[$k]) ? $in[$k] : (bool)$s[$k];
     return $s;
 }
 
@@ -64,11 +65,30 @@ function vergognaClean(string $kind, string $text): ?string {
 
 /** The numbers of the people's cards for a match: [the ones of the room, the approved ones of the decks that are on]. */
 function vergognaOwn(PDO $db, int $roomId, string $kind, array $decks): array {
-    $st = $db->prepare("SELECT id, room_id FROM vergogna_cards WHERE kind = :k AND (room_id = :r OR (status = 'ok' AND lang = :l AND deck IN (" . implode(',', $decks) . ')))');
+    $st = $db->prepare("SELECT id, room_id, text FROM vergogna_cards WHERE kind = :k AND (room_id = :r OR (status = 'ok' AND lang = :l AND deck IN (" . implode(',', $decks) . '))) ORDER BY room_id = :r DESC, id');
     $st->execute([':k' => $kind, ':r' => $roomId, ':l' => uiLang()]);
     $out = [[], []];
-    foreach ($st->fetchAll() as $c) $out[(int)$c['room_id'] === $roomId ? 0 : 1][] = VERGOGNA_OWN + (int)$c['id'];
+    $seen = [];   // a card written again during a match is one card
+    foreach ($st->fetchAll() as $c) {
+        if (isset($seen[$c['text']])) continue;
+        $seen[$c['text']] = true;
+        $out[(int)$c['room_id'] === $roomId ? 0 : 1][] = VERGOGNA_OWN + (int)$c['id'];
+    }
     return $out;
+}
+
+/** Keeps a card somebody wrote and returns its number. One that was already written somewhere does not go to the admin again. */
+function vergognaKeep(PDO $db, int $roomId, int $deviceId, string $kind, string $text): int {
+    $db->prepare("INSERT INTO vergogna_cards (room_id, device_id, kind, text, lang, status, created_at)
+                  VALUES (:r, :d, :k, :t, :l, CASE WHEN EXISTS (SELECT 1 FROM vergogna_cards WHERE kind = :k AND text = :t) THEN 'no' ELSE 'new' END, :n)")
+       ->execute([':r' => $roomId, ':d' => $deviceId, ':k' => $kind, ':t' => $text, ':l' => uiLang(), ':n' => time()]);
+    return VERGOGNA_OWN + (int)$db->lastInsertId();
+}
+
+function vergognaRoomFull(PDO $db, int $roomId): bool {
+    $st = $db->prepare('SELECT COUNT(*) FROM vergogna_cards WHERE room_id = :r');
+    $st->execute([':r' => $roomId]);
+    return (int)$st->fetchColumn() >= VERGOGNA_ROOM_CARDS;
 }
 
 /** How many cards every deck has, for the settings: [[black, white], ...] with the approved ones in this language; the cards of the room are counted apart. */
@@ -85,7 +105,8 @@ function vergognaDeckSizes(PDO $db, int $roomId): array {
 function vergognaRoomCards(PDO $db, int $roomId, int $deviceId): array {
     $st = $db->prepare('SELECT id, device_id, kind, text FROM vergogna_cards WHERE room_id = :r ORDER BY id');
     $st->execute([':r' => $roomId]);
-    $all = $st->fetchAll();
+    $all = [];
+    foreach ($st->fetchAll() as $c) $all[$c['kind'] . $c['text']] ??= $c;
     $mine = array_filter($all, fn($c) => (int)$c['device_id'] === $deviceId);
     return ['n' => count($all), 'mine' => array_map(fn($c) => ['id' => (int)$c['id'], 'kind' => $c['kind'], 'text' => $c['text']], array_values($mine))];
 }
@@ -231,7 +252,9 @@ function vergognaStart(PDO $db, array $room): ?string {
     // the cards the room has written come out early (the end of the list is drawn first): among hundreds nobody would see them
     $deck = function (string $kind, int $early) use ($db, $room, $bank, $decks): array {
         [$ours, $approved] = vergognaOwn($db, (int)$room['id'], $kind, $decks);
-        $all = vergognaShuffle(array_merge(array_keys(array_filter($bank[$kind], fn($c) => in_array($c[0], $decks, true))), $approved));
+        $ours = vergognaShuffle($ours);
+        $rest = array_splice($ours, 20);   // a room that writes a lot still sees the other cards
+        $all = vergognaShuffle(array_merge(array_keys(array_filter($bank[$kind], fn($c) => in_array($c[0], $decks, true))), $approved, $rest));
         return $ours ? array_merge(array_slice($all, 0, -$early), vergognaShuffle(array_merge(array_slice($all, -$early), $ours))) : $all;
     };
     $prev = vergognaLoad($db, (int)$room['id']);
@@ -282,20 +305,26 @@ function vergognaHandle(PDO $db, array $room, array $device, bool $isHost, array
             $db->prepare('UPDATE spia_rooms SET settings = :s WHERE id = :id')->execute([':s' => json_encode($new), ':id' => $room['id']]);
             return true;
         case 'card_add':
-            $kind = ($in['kind'] ?? '') === 'black' ? 'black' : 'white';
-            $text = vergognaClean($kind, is_string($in['text'] ?? null) ? $in['text'] : '');
-            if ($text === null) return 'bad_card';
-            $st = $db->prepare('SELECT COUNT(*) AS n, SUM(kind = :k AND text = :t) AS same FROM vergogna_cards WHERE room_id = :r');
-            $st->execute([':k' => $kind, ':t' => $text, ':r' => $room['id']]);
-            $have = $st->fetch();
-            if ((int)$have['same'] > 0) return 'card_exists';
-            if ((int)$have['n'] >= VERGOGNA_ROOM_CARDS) return 'too_many_cards';
-            $db->prepare('INSERT INTO vergogna_cards (room_id, device_id, kind, text, lang, created_at) VALUES (:r, :d, :k, :t, :l, :n)')
-               ->execute([':r' => $room['id'], ':d' => $device['id'], ':k' => $kind, ':t' => $text, ':l' => uiLang(), ':n' => time()]);
+            $many = is_array($in['cards'] ?? null);   // the cards saved on a phone, all together: the ones that cannot come in are left out
+            foreach ($many ? array_slice($in['cards'], 0, 100) : [$in] as $c) {
+                $kind = is_array($c) && ($c['kind'] ?? '') === 'black' ? 'black' : 'white';
+                $text = vergognaClean($kind, is_array($c) && is_string($c['text'] ?? null) ? $c['text'] : '');
+                $error = null;
+                if ($text === null) $error = 'bad_card';
+                else {
+                    $st = $db->prepare('SELECT 1 FROM vergogna_cards WHERE room_id = :r AND kind = :k AND text = :t');
+                    $st->execute([':k' => $kind, ':t' => $text, ':r' => $room['id']]);
+                    if ($st->fetchColumn()) $error = 'card_exists';
+                    elseif (vergognaRoomFull($db, (int)$room['id'])) $error = 'too_many_cards';
+                }
+                if ($error !== null && !$many) return $error;
+                if ($error === null) vergognaKeep($db, (int)$room['id'], (int)$device['id'], $kind, $text);
+            }
             return true;
         case 'card_remove':
             if ($playing) return 'round_running';   // it may be in a hand
-            $db->prepare("DELETE FROM vergogna_cards WHERE id = :i AND room_id = :r AND device_id = :d AND status != 'ok'")
+            $db->prepare("DELETE FROM vergogna_cards WHERE room_id = :r AND device_id = :d AND status != 'ok'
+                          AND (kind, text) = (SELECT kind, text FROM vergogna_cards WHERE id = :i AND room_id = :r AND device_id = :d)")
                ->execute([':i' => (int)($in['id'] ?? 0), ':r' => $room['id'], ':d' => $device['id']]);
             return true;
         case 'start':
@@ -334,15 +363,37 @@ function vergognaHandle(PDO $db, array $room, array $device, bool $isHost, array
             if (!in_array($pid, vergognaActive($g), true)) return 'you_are_out';
             if ($pid === $g['judge']) return 'judge_waits';
             if (isset($g['plays'][$k])) return 'already_played';
+            if (isset($in['black']) && $in['black'] !== $g['black']) return 'black_changed';   // the judge wrote another one meanwhile
             $cards = $in['cards'] ?? null;
-            if (!is_array($cards) || !array_is_list($cards) || count($cards) !== vergognaPick($g['black']) || count(array_filter($cards, 'is_int')) !== count($cards)
-                || count(array_unique($cards)) !== count($cards) || array_diff($cards, $g['hands'][$k])) return 'bad_cards';
+            if (!is_array($cards) || !array_is_list($cards) || count($cards) !== vergognaPick($g['black'])) return 'bad_cards';
+            foreach ($cards as $i => $c) {
+                if (is_int($c) ? !in_array($c, $g['hands'][$k], true) : !is_string($c) || empty($g['rules']['write'])) return 'bad_cards';
+                if (is_string($c) && ($cards[$i] = vergognaClean('white', $c)) === null) return 'bad_card';
+            }
+            if (count(array_unique($cards)) !== count($cards)) return 'bad_cards';
+            foreach ($cards as $i => $c) {
+                if (!is_string($c)) continue;
+                if (vergognaRoomFull($db, (int)$room['id'])) return 'too_many_cards';
+                $cards[$i] = vergognaKeep($db, (int)$room['id'], (int)$device['id'], 'white', $c);
+            }
             $g['plays'][$k] = $cards;
             $g['hands'][$k] = array_values(array_diff($g['hands'][$k], $cards));
             $v = ['votes' => $g['plays'], 'q' => $g['q']];
             if ($g['q']['deadline'] !== null) partyNextOnPhone($db, $v, (int)$device['id'], vergognaPlayers($g));
             $g['q'] = $v['q'];
             vergognaTick($g);
+            break;
+        case 'black':   // the judge writes the black card, as long as nobody has played on the one that came out
+            if (!$playing || $g['phase'] !== 'play' || empty($g['rules']['write']) || $g['plays']) return 'not_now';
+            $pid = $own($in['player_id'] ?? 0);
+            if ($pid === null) return 'not_your_player';
+            if ($pid !== $g['judge']) return 'not_judge';
+            $text = vergognaClean('black', is_string($in['text'] ?? null) ? $in['text'] : '');
+            if ($text === null) return 'bad_card';
+            if (vergognaRoomFull($db, (int)$room['id'])) return 'too_many_cards';
+            $g['used']['black'][] = $g['black'];
+            $g['black'] = vergognaKeep($db, (int)$room['id'], (int)$device['id'], 'black', $text);
+            $g['q'] = vergognaClock($g, (int)$g['rules']['time'], microtime(true));
             break;
         case 'choose':
             if (!$playing || $g['phase'] !== 'judge') return 'not_now';
@@ -384,7 +435,7 @@ function vergognaView(PDO $db, array $room, array $device, bool $adminSession): 
     $view['vergogna'] = [
         'match' => $g['match'], 'status' => $g['status'], 'phase' => $phase, 'round' => $g['round'], 'rules' => $g['rules'],
         'order' => $g['order'], 'active' => vergognaActive($g), 'judge' => $g['judge'], 'scores' => $g['scores'],
-        'black' => ['text' => vergognaText('black', $g['black']), 'pick' => vergognaPick($g['black'])],
+        'black' => ['c' => $g['black'], 'text' => vergognaText('black', $g['black']), 'pick' => vergognaPick($g['black'])],
         'played' => $phase === 'play' ? array_map('intval', array_keys($g['plays'])) : [],
         'q' => in_array($phase, ['play', 'judge'], true) ? ['time' => $g['q']['time'], 'left' => $g['q']['deadline'] === null ? null : max(0, round($g['q']['deadline'] - $now, 1))] : null,
         'answers' => $open ? array_map(fn($p) => array_map(fn($c) => vergognaText('white', $c), $g['plays'][(string)$p]), $g['show']) : null,

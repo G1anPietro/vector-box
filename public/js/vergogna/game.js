@@ -27,7 +27,7 @@ window.VergognaGame = (() => {
 
     /** What is picked now: forgotten when the round, the phase or the player with the phone changes. */
     function picks(who) {
-        const u = ui(), g = G(), key = `${g.round}:${g.phase}:${who}`;
+        const u = ui(), g = G(), key = `${g.round}:${g.phase}:${who}:${g.black.c}`;
         if (u.pickKey !== key) { u.pickKey = key; u.picks = []; }
         return u.picks;
     }
@@ -100,6 +100,38 @@ window.VergognaGame = (() => {
     }
     const blackCard = (whites = [], cls = '') => h('p', { class: 'vg-black ' + cls }, sentence(whites));
 
+    // ---- the cards somebody wrote stay on their phone: played again with a tap, or put in another room all together ----
+    const tidy = (s) => s.replace(/_{2,}/g, '____').replace(/\s+/g, ' ').trim();
+    const same = (a, b) => a.kind === b.kind && a.text === b.text;
+    function saved(kind) {
+        let all = [];
+        try { all = JSON.parse(localStorage.getItem('vergogna_mine')) || []; } catch (e) { /* none */ }
+        return (Array.isArray(all) ? all : []).filter((x) => x && typeof x.text === 'string' && (kind ? x.kind === kind : ['white', 'black'].includes(x.kind)));
+    }
+    function save(card, stays = true) {
+        const rest = saved().filter((x) => !same(x, card));
+        try { localStorage.setItem('vergogna_mine', JSON.stringify((stays ? [card, ...rest] : rest).slice(0, 100))); } catch (e) { /* no room on the phone */ }
+    }
+
+    /** During the match: write a card, or take one of the saved ones. use(text) */
+    function writer(kind, use) {
+        const mineSaved = saved(kind);
+        const go = (e) => {
+            e.preventDefault();
+            const input = document.getElementById('vg-write'), text = tidy(input.value);
+            if (!text) return;
+            input.value = '';
+            save({ kind, text }); use(text);
+        };
+        return h('div', { class: 'vg-writer' },
+            h('form', { class: 'vg-own', onsubmit: go },
+                h('label', { class: 'small', for: 'vg-write' }, t('vg_write_' + kind)),
+                h('input', { id: 'vg-write', type: 'text', maxlength: kind === 'black' ? '130' : '80', autocomplete: 'off', enterkeyhint: 'done' }),
+                h('button', { class: 'btn', type: 'submit' }, t('vg_write_use'))),
+            mineSaved.length ? h('details', null, h('summary', null, t('vg_write_saved', { n: mineSaved.length })),
+                h('div', { class: 'vg-choices' }, mineSaved.map((x) => h('button', { class: 'btn small ghost', translate: 'no', onclick: () => use(x.text) }, x.text)))) : null);
+    }
+
     function handView(m) {
         const g = G(), u = ui(), sel = picks(m.player_id), want = g.black.pick, shared = mine().length > 1;
         const at = clock('p');
@@ -109,21 +141,35 @@ window.VergognaGame = (() => {
             if (i >= 0) sel.splice(i, 1); else { if (sel.length === want) sel.pop(); sel.push(c); }
             C.scheduleRender(true);
         };
+        const add = (text) => {
+            if (sel.includes(text)) return;
+            if (sel.length === want) sel.pop();
+            sel.push(text);
+            C.scheduleRender(true);
+        };
+        const card = (c, text, own) => h('button', { class: 'vg-white' + (sel.includes(c) ? ' on' : ''), 'aria-pressed': String(sel.includes(c)), translate: own ? 'no' : null, onclick: () => tap(c) },
+            text, want === 2 && sel.includes(c) ? h('span', { class: 'vg-no' }, String(sel.indexOf(c) + 1)) : null);
         const send = async () => {
             C.vibrate(25);
-            if (await C.run('play', { player_id: m.player_id, cards: [...sel] })) { C.ui.passed = null; u.picks = []; }
+            if (await C.run('play', { player_id: m.player_id, cards: [...sel], black: g.black.c })) { C.ui.passed = null; u.picks = []; }
         };
         return C.section(shared ? t('vg_hand_of', { p: name(m.player_id) }) : t('vg_your_hand'), at,
-            blackCard(sel.map((c) => m.hand.find((x) => x.c === c)).filter(Boolean).map((x) => x.text)),
+            blackCard(sel.map((c) => (typeof c === 'string' ? { text: { en: c } } : m.hand.find((x) => x.c === c))).filter(Boolean).map((x) => x.text)),
             h('p', { class: 'vg-hint' }, t(want === 2 ? 'vg_pick_two' : 'vg_pick_one')),
-            h('div', { class: 'vg-hand', role: 'group', 'aria-label': t('vg_your_hand') }, m.hand.map((x) => h('button', {
-                class: 'vg-white' + (sel.includes(x.c) ? ' on' : ''), 'aria-pressed': String(sel.includes(x.c)), onclick: () => tap(x.c),
-            }, tx(x.text), want === 2 && sel.includes(x.c) ? h('span', { class: 'vg-no' }, String(sel.indexOf(x.c) + 1)) : null))),
+            h('div', { class: 'vg-hand', role: 'group', 'aria-label': t('vg_your_hand') }, 
+                sel.filter((c) => typeof c === 'string').map((c) => card(c, c, true)), m.hand.map((x) => card(x.c, tx(x.text)))),
+            g.rules.write ? writer('white', add) : null,
             h('button', { class: 'btn primary big vg-send', disabled: sel.length !== want, onclick: send }, t('vg_send')));
     }
 
     function roundView() {
         const g = G(), todo = g.me.find((m) => m.active && !m.judge && !m.played);
+        const boss = g.rules.write && !g.played.length && g.me.find((m) => m.judge && m.active);   // the judge of this round is here and may write the black card
+        const write = boss ? writer('black', async (text) => { if (await C.run('black', { player_id: boss.player_id, text })) ui().kept = g.round; }) : null;
+        if (boss && todo && ui().kept !== g.round) {   // one phone for more players: the judge first
+            return C.section(t('vg_judge_is', { p: name(boss.player_id) }), clock('p'), blackCard(), write,
+                h('button', { class: 'btn primary big', onclick: () => { ui().kept = g.round; C.scheduleRender(true); } }, t('vg_write_keep')));
+        }
         if (todo) {
             if (mine().length > 1 && C.ui.passed !== todo.player_id) {
                 clock('p');
@@ -133,7 +179,7 @@ window.VergognaGame = (() => {
         }
         const v = { n: g.played.length, m: g.active.length - 1 }, judge = g.me.some((m) => m.judge && m.active);
         return C.section(judge ? t('vg_you_judge') : t('vg_judge_is', { p: name(g.judge) }), clock('p'), blackCard(),
-            h('p', { class: 'vg-wait' }, !g.me.length ? t('lw_spectator') : !g.me.some((m) => m.active) ? t('vg_gone') : t(judge ? 'vg_wait_judge' : 'vg_wait_play', v)));
+            h('p', { class: 'vg-wait' }, !g.me.length ? t('lw_spectator') : !g.me.some((m) => m.active) ? t('vg_gone') : t(judge ? 'vg_wait_judge' : 'vg_wait_play', v)), write);
     }
 
     function judgeView() {
@@ -205,7 +251,7 @@ window.VergognaGame = (() => {
     function summary() {
         const s = C.state.settings, c = C.state.cards;
         const all = c.n + c.decks.reduce((n, [b, w], i) => n + ([true, s.news, s.adult][i] ? b + w : 0), 0);
-        return h('div', { class: 'chips' }, [t('vg_cards_n', { n: all }), goalText(s.goal), s.time ? t('vg_seconds_n', { n: s.time }) : t('vg_time_free'), s.news ? t('vg_set_news') : null, s.adult ? t('vg_set_adult') : null].filter(Boolean).map((c) => h('span', { class: 'chip soft' }, c)));
+        return h('div', { class: 'chips' }, [t('vg_cards_n', { n: all }), goalText(s.goal), s.time ? t('vg_seconds_n', { n: s.time }) : t('vg_time_free'), s.news ? t('vg_set_news') : null, s.adult ? t('vg_set_adult') : null, s.write ? t('vg_set_write') : null].filter(Boolean).map((c) => h('span', { class: 'chip soft' }, c)));
     }
 
     function settings(s, { set, toggle, host }) {
@@ -217,6 +263,7 @@ window.VergognaGame = (() => {
         return [
             toggle('news', t('vg_set_news'), t('vg_set_news_d') + ' ' + deckSize(1)),
             toggle('adult', t('vg_set_adult'), t('vg_set_adult_d') + ' ' + deckSize(2)),
+            toggle('write', t('vg_set_write'), t('vg_set_write_d')),
             choice('goal', [0, 3, 5, 7, 10], 'vg_set_goal', 'vg_set_goal_d', (v) => (v ? String(v) : t('vg_free'))),
             choice('time', [0, 45, 60, 90], 'vg_set_time', 'vg_set_time_d', (v) => (v ? t('vg_seconds_n', { n: v }) : t('vg_free'))),
         ];
@@ -225,12 +272,13 @@ window.VergognaGame = (() => {
     /** The waiting room: the cards this group writes. They are in the next match here, and an admin may put them in everybody's deck. */
     let kind = 'white';
     function roomEnd() {
-        const c = C.state.cards;
+        const c = C.state.cards, back = saved().filter((x) => !c.mine.some((y) => same(x, y)));
         const add = async () => {
-            const input = document.getElementById('vg-card'), text = input.value.trim();
+            const input = document.getElementById('vg-card'), text = tidy(input.value);
             if (!text) return;
             input.value = '';
             const r = await C.run('card_add', { kind, text }, t('vg_own_added'));
+            if (r) save({ kind, text });
             const again = document.getElementById('vg-card');   // the panel was drawn again meanwhile
             if (again) { if (!r) again.value = text; again.focus(); }
         };
@@ -243,9 +291,10 @@ window.VergognaGame = (() => {
                 h('label', { class: 'small', for: 'vg-card' }, t('vg_own_' + kind + '_d')),
                 h('input', { id: 'vg-card', type: 'text', maxlength: kind === 'black' ? '130' : '80', autocomplete: 'off', enterkeyhint: 'send' }),
                 h('button', { class: 'btn', type: 'submit' }, t('vg_own_add'))),
+            back.length ? h('button', { class: 'btn ghost', onclick: () => C.run('card_add', { cards: back.map(({ kind: k, text }) => ({ kind: k, text })) }) }, t('vg_own_back', { n: back.length })) : null,
             c.n ? h('p', { class: 'small' }, t('vg_own_n', { n: c.n })) : null,
             c.mine.length ? h('ul', { class: 'vg-own-list' }, c.mine.map((x) => h('li', null, h('span', { translate: 'no' }, x.text),
-                h('button', { class: 'btn small ghost', 'aria-label': t('vg_own_remove') + ': ' + x.text, onclick: () => C.run('card_remove', { id: x.id }) }, '✕')))) : null)];
+                h('button', { class: 'btn small ghost', 'aria-label': t('vg_own_remove') + ': ' + x.text, onclick: () => { save({ kind: x.kind, text: x.text }, false); C.run('card_remove', { id: x.id }); } }, '✕')))) : null)];
     }
 
     return { init(core) { C = core; return { playView, resultCard, summary, settings, roomEnd }; } };

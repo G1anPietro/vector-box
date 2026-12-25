@@ -72,7 +72,7 @@ test('the cards: five languages, the same gaps in each, no repeats, enough for 2
 test('settings are cleaned, three players are needed; the news and the 18+ cards are in the match only with their setting', async () => {
     const a = await Phone.fresh();
     await a.post({ action: 'create', game: 'vergogna', players: ['A', 'B'], settings: { goal: 99, time: 1, news: 'no', adult: 1 } });
-    assert.deepEqual((await a.state()).settings, { goal: 0, time: 0, news: true, adult: true });
+    assert.deepEqual((await a.state()).settings, { goal: 0, time: 0, news: true, adult: true, write: false });
     const no = await a.post({ action: 'start' });
     assert.equal(no.status, 409); assert.equal(no.json.error, 'need_players_vergogna');
     const decks = (g) => [...g.deck.white, ...Object.values(g.hands).flat()].map((i) => BANK.white[i][0]).concat([...g.deck.black, g.black].map((i) => BANK.black[i][0]));
@@ -329,4 +329,33 @@ test('people write cards: they are in the matches of their room, and in everybod
     worker(); assert.equal(told().length, 0);
     site.db('UPDATE vergogna_cards SET created_at = created_at - 3700'); worker(); worker();
     assert.equal(told().length, 1); assert.match(told()[0], /^2 /);
+});
+
+test('with "write" a card is written during the match: the white one by who plays, the black one by the judge before anybody has played', async () => {
+    const r = await room({ n: 4, settings: { write: true } }), [p1, p2, p3] = r.players(), judge = r.game().judge, OWN = 1000000;
+    const hand = r.game().hands[p1], black = (by, text) => r.phone(by).post({ action: 'black', player_id: by, text });
+    assert.equal((await black(p1, 'My turn: ____.')).status, 403); assert.equal((await black(judge, '____')).json.error, 'bad_card');
+    const before = r.game().black;
+    assert.equal((await black(judge, 'The judge says ___ and __.')).status, 200);
+    let g = r.game(); assert.ok(g.black > OWN); assert.ok(g.used.black.includes(before)); assert.equal((await r.view()).black.text.it, 'The judge says ____ and ____.');
+    const play = (id, cards, more) => r.phone(id).post({ action: 'play', player_id: id, cards, ...more });
+    assert.equal((await play(p1, [hand[0], 'a goat'], { black: before })).json.error, 'black_changed');
+    for (const [bad, e] of [[['a goat', 'a  goat'], 'bad_cards'], [['a ____', 'a goat'], 'bad_card'], [['a goat'], 'bad_cards'], [[hand[0], null], 'bad_cards']]) assert.equal((await play(p1, bad)).json.error, e, JSON.stringify(bad));
+    assert.equal((await play(p1, [hand[0], ' a  goat '], { black: g.black })).status, 200);
+    assert.equal((await black(judge, 'Too late: ____.')).json.error, 'not_now');
+    g = r.game(); assert.equal(g.hands[p1].length, 6, 'only the card of the hand is gone');
+    await play(p2, ['a goat', 'a boat']); await play(p3, r.game().hands[p3].slice(0, 2));
+    const v = await r.view(); assert.equal(v.phase, 'judge'); assert.equal(v.answers.flat().filter((x) => x.en === 'a goat').length, 2);
+    const rows = site.db("SELECT text, status FROM vergogna_cards WHERE room_id = (SELECT id FROM spia_rooms WHERE code = ?) AND kind = 'white' ORDER BY id", [r.code]).map((c) => c.text + ' ' + c.status);
+    assert.deepEqual(rows, ['a goat new', 'a goat no', 'a boat new'], 'the same words go to the admin once');
+    assert.equal((await r.a.state()).cards.n, 3);
+    await r.a.post({ action: 'end' }); await r.a.post({ action: 'start' }); g = r.game();
+    const texts = [...g.deck.white, ...Object.values(g.hands).flat()].filter((c) => c > OWN); assert.equal(texts.length, 2, 'they stay in the room, once each');
+    const off = await room(), [q] = off.players();
+    assert.equal((await off.phone(q).post({ action: 'play', player_id: q, cards: ['a goat'] })).json.error, 'bad_cards');
+    assert.equal((await off.phone(off.game().judge).post({ action: 'black', player_id: off.game().judge, text: 'No: ____.' })).json.error, 'not_now');
+    // the ones saved on a phone go into another room all together
+    const cards = [{ kind: 'white', text: 'a goat' }, { kind: 'black', text: 'Again ____.' }, { kind: 'white', text: '____' }, 7, { kind: 'white', text: 'a goat' }];
+    assert.equal((await off.a.post({ action: 'card_add', cards })).status, 200);
+    assert.deepEqual((await off.a.state()).cards.mine.map((c) => c.text), ['a goat', 'Again ____.']);
 });
