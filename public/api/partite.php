@@ -4,8 +4,8 @@
 // GET  ?action=list               -> my matches and challenges, the last touched first
 // GET  ?action=match&id=[&v=N]    -> one match with its board; {same: true} when it is still version N
 // GET  ?action=invite&code=       -> who made an open challenge, and to what
-// POST {action:"new", kind, to: username | null}   null = a challenge for whoever opens the link; if that person already asked me for the same game, it is accepted
-//      {action:"accept", id | code} | {action:"drop", id} (a challenge: refused, or taken back) | {action:"move", id, move} | {action:"resign", id}
+// POST {action:"new", kind, to: username | null, clock?: chess only, "10+0"}   null = a challenge for whoever opens the link; if that person already asked me for the same game, it is accepted
+//      {action:"accept", id | code} | {action:"drop", id} (a challenge: refused, or taken back) | {action:"move", id, move} | {action:"resign", id} | {action:"draw", id} (chess: offers a draw, or takes the one offered)
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/rate_limiter.php';
 require_once __DIR__ . '/debug_logger.php';
@@ -29,6 +29,21 @@ $mine = function (PDO $db, int $id) use ($me, $fail): array {
     return $m;
 };
 
+/** Closes a chess match whose clock has run out, once: the row is read again inside the transaction. */
+$timeUp = function (PDO $db, int $id): array {
+    $db->exec('BEGIN IMMEDIATE');
+    try {
+        $m = matchLoad($db, $id);
+        $g = json_decode($m['state'], true);
+        if (chessFlag($g, (int)(microtime(true) * 1000))) matchSave($db, $m, $g);
+        $db->exec('COMMIT');
+    } catch (Throwable $e) {
+        $db->exec('ROLLBACK');
+        throw $e;
+    }
+    return matchLoad($db, $id);
+};
+
 try {
     $db = getDbConnection();
 
@@ -42,6 +57,10 @@ try {
         }
         if ($action === 'match') {
             $m = $mine($db, (int)($_GET['id'] ?? 0));
+            if ($m['clock'] !== '' && $m['status'] === 'play') {
+                $g = json_decode($m['state'], true);
+                if (chessFlag($g, (int)(microtime(true) * 1000))) $m = $timeUp($db, (int)$m['id']);
+            }
             $seen = (int)$m['a_id'] === $me ? 'seen_a' : 'seen_b';
             $same = (int)($_GET['v'] ?? 0) === (int)$m['version'];
             if ($same && time() - (int)$m[$seen] < MATCH_HERE_SEC / 2) jsonResponse(['success' => true, 'same' => true]);
@@ -56,7 +75,7 @@ try {
             $st->execute([':c' => (string)($_GET['code'] ?? '')]);
             $m = matchLoad($db, (int)$st->fetchColumn());
             if (!$m || dmBlocked($db, $me, (int)$m['a_id'])) $fail('gone');
-            jsonResponse(['success' => true, 'kind' => $m['kind'], 'from' => $m['a_name'], 'mine' => (int)$m['a_id'] === $me]);
+            jsonResponse(['success' => true, 'kind' => $m['kind'], 'clock' => $m['clock'], 'from' => $m['a_name'], 'mine' => (int)$m['a_id'] === $me]);
         }
         jsonFail('unknown_action', 'Unknown action');
     }
@@ -65,7 +84,7 @@ try {
     requireCsrf();
     $in = readJsonBody();
     $action = (string)($in['action'] ?? '');
-    if (!in_array($action, ['new', 'accept', 'drop', 'move', 'resign'], true)) jsonFail('unknown_action', 'Unknown action');
+    if (!in_array($action, ['new', 'accept', 'drop', 'move', 'resign', 'draw'], true)) jsonFail('unknown_action', 'Unknown action');
     if ($why = accountRestriction($db, $me)) jsonFail('restricted', $why, 403);
     if (!checkRateLimit('match_' . ($action === 'new' ? 'new' : 'play'), $action === 'new' ? 20 : 120, $action === 'new' ? 3600 : 60, 'user:' . $me)) jsonFail('slow_down', 'Too many requests', 429);
 
@@ -86,17 +105,21 @@ try {
             $st->bindValue(':o', $other, $other === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
             $st->execute();
             $open = $st->fetch();
-            if (!in_array($kind, TAVOLO_KINDS, true)) $error = 'bad_kind';
+            $clock = $kind === 'scacchi' ? (string)($in['clock'] ?? '') : '';
+            if (!isset(MATCH_NAMES[$kind]) || !in_array($clock, CHESS_CLOCKS, true)) $error = 'bad_kind';
             elseif ($other === 0) $error = 'no_user';
             elseif ($other === $me) $error = 'yourself';
             elseif ($other !== null && dmBlocked($db, $me, $other)) $error = 'refused';
             elseif ($open && (int)$open['a_id'] !== $me) $error = matchAccept($db, matchLoad($db, $id = (int)$open['id']), $me);
             elseif ($open && $other !== null) $error = 'already';
-            elseif ($open) { $id = (int)$open['id']; $tell = false; }   // the open link of this game is still good: the same one again
+            elseif ($open) {   // the open link of this game is still good: the same one again
+                $db->prepare('UPDATE turn_matches SET clock = :k WHERE id = :id')->execute([':k' => $clock, ':id' => $id = (int)$open['id']]);
+                $tell = false;
+            }
             elseif (matchOpenCount($db, $me) >= MATCH_OPEN_MAX) $error = 'too_many';
             else {
-                $db->prepare('INSERT INTO turn_matches (kind, a_id, b_id, code, created_at, moved_at) VALUES (:k, :a, :b, :c, :t, :t)')
-                   ->execute([':k' => $kind, ':a' => $me, ':b' => $other, ':c' => $other === null ? bin2hex(random_bytes(8)) : null, ':t' => time()]);
+                $db->prepare('INSERT INTO turn_matches (kind, a_id, b_id, code, clock, created_at, moved_at) VALUES (:k, :a, :b, :c, :clock, :t, :t)')
+                   ->execute([':k' => $kind, ':clock' => $clock, ':a' => $me, ':b' => $other, ':c' => $other === null ? bin2hex(random_bytes(8)) : null, ':t' => time()]);
                 $id = (int)$db->lastInsertId();
             }
         } elseif ($action === 'accept') {
@@ -115,9 +138,20 @@ try {
                 $tell = false;   // a refusal is not announced
             } else {
                 $g = json_decode($m['state'], true);
-                if ($action === 'resign') tavoloEnd($g, 'resign', 1 - array_search($me, $g['seats'], true));
-                elseif ((int)$m['turn_id'] !== $me) $error = 'not_your_turn';
+                $seat = array_search($me, $g['seats'], true);
+                $now = (int)(microtime(true) * 1000);
+                if (chessFlag($g, $now)) { /* the time was already over: whatever was asked, the match ends */ }
+                elseif ($action === 'resign') tavoloEnd($g, 'resign', 1 - $seat);
+                elseif ($action === 'draw') {
+                    if ($m['kind'] !== 'scacchi' || ($g['draw'] ?? null) === $seat) $error = 'bad_move';
+                    elseif (isset($g['draw'])) tavoloEnd($g, 'agree');
+                    else { $g['draw'] = $seat; $tell = false; }   // it holds until the other one moves
+                } elseif ((int)$m['turn_id'] !== $me) $error = 'not_your_turn';
                 elseif (!tavoloMove($g, $in['move'] ?? null)) $error = 'bad_move';
+                elseif ($m['kind'] === 'scacchi') {
+                    chessPress($g, $seat, $now);
+                    if (($g['draw'] ?? null) !== $seat) $g['draw'] = null;
+                }
                 if ($error === null) matchSave($db, $m, $g);
             }
         }

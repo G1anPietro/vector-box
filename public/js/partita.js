@@ -81,7 +81,8 @@
             const r = await (await fetch(`${API}?action=match&id=${id}${match && !whole ? '&v=' + match.version : ''}`, { cache: 'no-store' })).json();
             const back = !core.netOk;
             core.netOk = true;
-            if (r.match && r.match.game) take(r.match);
+            if (r.match && r.match.kind === 'scacchi') location.replace('scacchiera.html#match-' + id);   // chess has a page of its own
+            else if (r.match && r.match.game) take(r.match);
             else if (r.match || r.code === 'gone') location.replace('partite.php');   // still a challenge, or it is no longer there
             else if (back) draw();
         } catch (e) { if (core.netOk) offline(); }

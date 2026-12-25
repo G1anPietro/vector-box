@@ -3,7 +3,7 @@
     'use strict';
     const it = document.documentElement.lang === 'it', T = (en, italian) => (it ? italian : en);
     const API = '../api/partite.php', $ = (q) => document.querySelector(q);
-    const NAMES = { tris: T('Tic-tac-toe', 'Tris'), forza4: T('Connect Four', 'Forza 4'), memory: 'Memory', dama: T('Draughts', 'Dama') };
+    const NAMES = { tris: T('Tic-tac-toe', 'Tris'), forza4: T('Connect Four', 'Forza 4'), memory: 'Memory', dama: T('Draughts', 'Dama'), scacchi: T('Chess', 'Scacchi') };
     const ERRORS = {
         gone: T('This challenge is no longer there.', 'Questa sfida non c’è più.'), no_user: T('Nobody has this name.', 'Nessuno ha questo nome.'),
         yourself: T('That is you: write the name of a friend.', 'Sei tu: scrivi il nome di un amico.'), refused: T('You cannot challenge this person.', 'Non puoi sfidare questa persona.'),

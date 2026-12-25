@@ -17,7 +17,7 @@ $title = ($it ? 'Partite a turni' : 'Matches by turns') . ' — Talvera';
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#fffaf3">
     <title><?= $title ?></title>
-    <?= socialMeta($title, $it ? 'Tris, Forza 4, Memory e dama contro un amico, una mossa quando hai tempo. Gratis, dal browser.' : 'Tic-tac-toe, Connect Four, Memory and draughts against a friend, a move whenever you have time. Free, in the browser.', '/pages/partite.php') ?>
+    <?= socialMeta($title, $it ? 'Tris, Forza 4, Memory, dama e scacchi contro un amico, una mossa quando hai tempo. Gratis, dal browser.' : 'Tic-tac-toe, Connect Four, Memory, draughts and chess against a friend, a move whenever you have time. Free, in the browser.', '/pages/partite.php') ?>
     <link rel="icon" href="../assets/tavolo/icon.svg?v=1" type="image/svg+xml">
     <?= deskHead('../') ?>
     <link rel="stylesheet" href="<?= $v('css/partite.css') ?>">
@@ -32,7 +32,7 @@ $title = ($it ? 'Partite a turni' : 'Matches by turns') . ' — Talvera';
         <p class="muted"><?= $it ? 'Una mossa quando hai tempo. Chi non muove per 7 giorni perde.' : 'A move whenever you have time. Whoever does not move for 7 days loses.' ?></p>
         <?php if (!$in): ?>
         <p><?= $invited ? ($it ? 'Un amico ti ha sfidato. Per giocare serve un account: un nome e una password, senza e-mail.' : 'A friend challenges you. To play you need an account: a name and a password, no e-mail.')
-            : ($it ? 'Tris, Forza 4, Memory e dama contro un amico. Serve un account, per sapere di chi è il turno: un nome e una password, senza e-mail.' : 'Tic-tac-toe, Connect Four, Memory and draughts against a friend. You need an account, so that the site knows whose turn it is: a name and a password, no e-mail.') ?></p>
+            : ($it ? 'Tris, Forza 4, Memory, dama e scacchi contro un amico. Serve un account, per sapere di chi è il turno: un nome e una password, senza e-mail.' : 'Tic-tac-toe, Connect Four, Memory, draughts and chess against a friend. You need an account, so that the site knows whose turn it is: a name and a password, no e-mail.') ?></p>
         <p><a class="cta" href="login.php?mode=register&amp;next=partite.php"><?= $it ? 'Crea un account' : 'Create an account' ?></a> <a class="cta secondary" href="login.php?next=partite.php"><?= $it ? 'Ho già un account' : 'I have an account' ?></a></p>
         <p><a href="tavolo.html"><?= $it ? 'Siete liberi adesso? Giocate subito, senza account' : 'Both free now? Play at once, with no account' ?></a></p>
         <?php else: ?>
@@ -44,7 +44,7 @@ $title = ($it ? 'Partite a turni' : 'Matches by turns') . ' — Talvera';
         <h2><?= $it ? 'Nuova sfida' : 'New challenge' ?></h2>
         <form id="new">
             <fieldset><legend class="sr"><?= $it ? 'Gioco' : 'Game' ?></legend>
-            <?php foreach (['tris' => ['Tris', 'Tic-tac-toe'], 'forza4' => ['Forza 4', 'Connect Four'], 'memory' => ['Memory', 'Memory'], 'dama' => ['Dama', 'Draughts']] as $k => $n): ?>
+            <?php foreach (['tris' => ['Tris', 'Tic-tac-toe'], 'forza4' => ['Forza 4', 'Connect Four'], 'memory' => ['Memory', 'Memory'], 'dama' => ['Dama', 'Draughts'], 'scacchi' => ['Scacchi', 'Chess']] as $k => $n): ?>
                 <label><input type="radio" name="kind" value="<?= $k ?>"<?= $k === 'tris' ? ' checked' : '' ?>><?= $n[$it ? 0 : 1] ?></label>
             <?php endforeach; ?>
             </fieldset>

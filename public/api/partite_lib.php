@@ -1,11 +1,12 @@
 <?php
 // public/api/partite_lib.php — matches by turns between two accounts: everybody moves when they have time (api/partite.php, pages/partite.php).
 // The games are the ones of the "Table for two" (tavolo_lib.php); here the seats are account ids and one row of turn_matches is one match.
-// Whoever accepts moves first: they are there now, so the match does not start by waiting.
+// Whoever accepts moves first: they are there now, so the match does not start by waiting. In chess the colours are drawn: White has an advantage.
+// Chess has its own page (pages/scacchiera.html), an Elo and, if asked for, a clock (scacchi_lib.php).
 require_once __DIR__ . '/tavolo_lib.php';
 require_once __DIR__ . '/notifiche_lib.php';
 
-const MATCH_NAMES = ['tris' => ['Tic-tac-toe', 'Tris'], 'forza4' => ['Connect Four', 'Forza 4'], 'memory' => ['Memory', 'Memory'], 'dama' => ['Italian draughts', 'Dama']];
+const MATCH_NAMES = ['tris' => ['Tic-tac-toe', 'Tris'], 'forza4' => ['Connect Four', 'Forza 4'], 'memory' => ['Memory', 'Memory'], 'dama' => ['Italian draughts', 'Dama'], 'scacchi' => ['Chess', 'Scacchi']];
 const MATCH_OPEN_MAX = 20;          // challenges and matches going on, per person
 const MATCH_TURN_SEC = 7 * 86400;   // this long without a move and the other one wins
 const MATCH_WARN_SEC = 86400;       // the warning goes out this long before
@@ -22,7 +23,7 @@ function matchView(array $m, int $me, bool $full = false): array {
     $mine = (int)$m['a_id'] === $me;
     $g = $m['state'] ? json_decode($m['state'], true) : null;
     $v = ['id' => (int)$m['id'], 'kind' => $m['kind'], 'status' => $m['status'], 'version' => (int)$m['version'], 'mine' => $mine, 'opponent' => $mine ? $m['b_name'] : $m['a_name'],
-          'my_turn' => $m['status'] === 'play' && (int)$m['turn_id'] === $me, 'moved_at' => (int)$m['moved_at']];
+          'my_turn' => $m['status'] === 'play' && (int)$m['turn_id'] === $me, 'moved_at' => (int)$m['moved_at'], 'clock' => $m['clock']];
     if ($m['status'] === 'play') $v['lost_at'] = (int)$m['moved_at'] + MATCH_TURN_SEC;
     if ($m['status'] === 'wait' && $mine) $v['code'] = $m['code'];
     if ($m['status'] === 'ended') $v['won'] = $g['result']['winner'] === null ? null : $g['seats'][$g['result']['winner']] === $me;
@@ -32,6 +33,7 @@ function matchView(array $m, int $me, bool $full = false): array {
 
 /** Writes the game back and says whose turn it is. */
 function matchSave(PDO $db, array $m, array $g): void {
+    if ($g['status'] === 'ended' && $g['kind'] === 'scacchi') chessRate($db, $g);
     $db->prepare('UPDATE turn_matches SET state = :s, status = :st, turn_id = :u, version = version + 1, warned = 0, moved_at = :t, code = NULL WHERE id = :id')
        ->execute([':s' => json_encode($g), ':st' => $g['status'], ':u' => $g['status'] === 'play' ? $g['seats'][$g['turn']] : null, ':t' => time(), ':id' => $m['id']]);
 }
@@ -51,7 +53,14 @@ function matchAccept(PDO $db, array $m, int $me): ?string {
         if (matchOpenCount($db, $me) >= MATCH_OPEN_MAX) return 'too_many';
         $db->prepare('UPDATE turn_matches SET b_id = :u WHERE id = :id')->execute([':u' => $me, ':id' => $m['id']]);
     }
-    matchSave($db, $m, tavoloNew($m['kind'], [$me, (int)$m['a_id']], 1));
+    $seats = [$me, (int)$m['a_id']];
+    if ($m['kind'] === 'scacchi') shuffle($seats);
+    $g = tavoloNew($m['kind'], $seats, 1);
+    if ($m['kind'] === 'scacchi') {
+        $g['elo'] = array_map(fn($u) => chessPerson($db, $u)['r'], $seats);
+        chessClock($g, $m['clock']);
+    }
+    matchSave($db, $m, $g);
     return null;
 }
 

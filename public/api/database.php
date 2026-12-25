@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 103;
+const DB_SCHEMA_VERSION = 104;
 
 /**
  * Session bootstrap.
@@ -729,6 +729,22 @@ function migrateV91(PDO $db): void {
 
 /** v99: the cards that people write in a room of "Cards Without Shame": played there at once, and in everybody's deck when an admin says yes
  *  (api/vergogna_carte.php). No name and no account is kept. told: the admins have had their notification. */
+function migrateV104(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS chess_profiles (  -- one row per account that plays chess (api/scacchi.php)
+        user_id INTEGER PRIMARY KEY,
+        r INTEGER NOT NULL,                      -- Elo against people: the server works it out (scacchi_lib.php)
+        n INTEGER NOT NULL DEFAULT 0,            -- rated matches, then won, drawn, lost
+        w INTEGER NOT NULL DEFAULT 0,
+        d INTEGER NOT NULL DEFAULT 0,
+        l INTEGER NOT NULL DEFAULT 0,
+        top INTEGER NOT NULL DEFAULT 0,
+        h TEXT NOT NULL DEFAULT '[]',            -- the last 200 ratings
+        data TEXT,                               -- what the page saves by itself: Elo against bots and problems, last games
+        updated_at INTEGER NOT NULL
+    )");
+    addColumnIfMissing($db, 'turn_matches', 'clock', "TEXT NOT NULL DEFAULT ''");   // chess: '10+0', or '' = a week for each move
+}
+
 function migrateV103(PDO $db): void {
     // what the admin says about the card, for whoever writes it again; a row can hold a note and no mark
     addColumnIfMissing($db, 'vergogna_marks', 'note', "TEXT NOT NULL DEFAULT ''");
@@ -2112,6 +2128,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 103) {
             migrateV103($db);
+        }
+        if ($current < 104) {
+            migrateV104($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

@@ -94,7 +94,7 @@ test('an open link: whoever opens it can play, one time only', async () => {
     const made = (await post(a, { action: 'new', kind: 'tris', to: null })).json.match;
     assert.match(made.code, /^[0-9a-f]{16}$/);
     assert.equal((await post(a, { action: 'new', kind: 'tris' })).json.match.id, made.id, 'the same link again, not a second one');
-    assert.deepEqual((await get(b, 'action=invite&code=' + made.code)).json, { success: true, kind: 'tris', from: 'pt_anna', mine: false });
+    assert.deepEqual((await get(b, 'action=invite&code=' + made.code)).json, { success: true, kind: 'tris', clock: '', from: 'pt_anna', mine: false });
     assert.equal((await post(a, { action: 'accept', code: made.code })).json.code, 'gone');
     assert.equal((await post(b, { action: 'accept', code: made.code })).json.match.opponent, 'pt_anna');
     assert.equal((await post(c, { action: 'accept', code: made.code })).json.code, 'gone');

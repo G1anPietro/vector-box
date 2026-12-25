@@ -5,9 +5,11 @@
 //
 // Two seats: 0 moves first (X, red, white), 1 second. The first two players of the room sit down, the others watch; in a rematch the seats are swapped.
 // The boards are strings: '.' = empty, '0' / '1' = the mark of a seat; draughts has the state of dama_lib.php.
+// Chess (kind 'scacchi', scacchi_lib.php) is only in the matches between accounts, not in the rooms: it is not in TAVOLO_KINDS.
 // Memory: a card goes to the phones only once it is turned. Two different cards stay up until the other player turns one, so everybody has seen them.
 
 require_once __DIR__ . '/dama_lib.php';
+require_once __DIR__ . '/scacchi_lib.php';
 
 const TAVOLO_KINDS = ['tris', 'forza4', 'memory', 'dama'];
 const TAVOLO_LINES = ['tris' => [3, 3, 3], 'forza4' => [7, 6, 4]];   // columns, rows, how many in a row win
@@ -40,6 +42,7 @@ function tavoloEnd(array &$g, string $reason, ?int $winner = null): void {
 function tavoloNew(string $kind, array $seats, int $match): array {
     $g = ['match' => $match, 'status' => 'play', 'phase' => 'play', 'kind' => $kind, 'order' => $seats, 'seats' => $seats, 'turn' => 0, 'moved' => [], 'last' => null, 'line' => [], 'result' => null];
     if ($kind === 'dama') $g['dama'] = damaNewGame();
+    elseif ($kind === 'scacchi') $g['chess'] = chessNew();
     elseif ($kind === 'memory') {
         $cards = [...array_keys(TAVOLO_CARDS), ...array_keys(TAVOLO_CARDS)];
         for ($i = count($cards) - 1; $i > 0; $i--) { $j = random_int(0, $i); [$cards[$i], $cards[$j]] = [$cards[$j], $cards[$i]]; }
@@ -83,6 +86,14 @@ function tavoloMove(array &$g, $move): bool {
         $g['turn'] = 1 - $seat;
         $end = $g['dama']['end'];
         if ($end) tavoloEnd($g, $end['why'], $end['winner'] === null ? null : $seat);
+        return true;
+    }
+    if ($g['kind'] === 'scacchi') {
+        $end = is_string($move) ? chessPlay($g['chess'], $move) : false;
+        if ($end === false) return false;
+        $g['last'] = $move;
+        $g['turn'] = 1 - $seat;
+        if ($end !== '') tavoloEnd($g, $end, $end === 'mate' ? $seat : null);
         return true;
     }
     if (!is_int($move) || $move < 0) return false;
@@ -176,6 +187,10 @@ function tavoloPublic(array $g, array $me): array {
     $t = ['me' => $me];
     foreach (['match', 'status', 'phase', 'kind', 'seats', 'turn', 'last', 'line', 'result'] as $k) $t[$k] = $g[$k];
     if ($g['kind'] === 'dama') $t['board'] = $g['dama']['b'];
+    elseif ($g['kind'] === 'scacchi') {
+        $t += ['moves' => $g['chess']['moves'], 'elo' => $g['elo'] ?? null, 'change' => $g['change'] ?? null, 'draw' => $g['draw'] ?? null, 'clock' => null];
+        if (!empty($g['clock'])) $t['clock'] = ['left' => chessLeft($g, (int)(microtime(true) * 1000)), 'running' => $g['status'] === 'play' && $g['clock']['at'] !== null];
+    }
     elseif ($g['kind'] === 'memory') {
         $t['open'] = $g['open'];
         $t['owner'] = $g['owner'];
