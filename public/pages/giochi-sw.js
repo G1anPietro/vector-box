@@ -36,7 +36,9 @@ async function answer(event, url) {
     try {
         return await Promise.race([net, new Promise((_, no) => setTimeout(no, WAIT_MS, new Error('slow')))]);
     } catch (e) {
-        return (await saved()) || net;
+        const r = await saved();
+        // the copy was made for whoever was signed in then: the bar without the name
+        return r && url.pathname.endsWith('.php') ? new Response((await r.text()).replace(/<a class="user"[\s\S]*?<\/a>/, ''), r) : r || net;
     }
 }
 

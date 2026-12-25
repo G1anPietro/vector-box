@@ -85,6 +85,9 @@
     });
     mineShelf(); paintFavs();
 
+    // The two shelves are saved with the start page, so that its buttons open them without internet (js/offline.js registers the worker).
+    if (navigator.serviceWorker) navigator.serviceWorker.ready.then((reg) => reg.active.postMessage({ keep: [...document.querySelectorAll('.ways a[href^="?g="]')].map((a) => a.href) }));
+
     // Without internet only the games already saved on this phone open (js/offline.js): the others are dimmed.
     if (!navigator.onLine && window.caches) (async () => {
         const saved = new Set((await (await caches.open('vb-giochi-1')).keys()).map((r) => new URL(r.url).pathname));

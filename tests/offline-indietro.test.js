@@ -38,8 +38,8 @@ test('service worker: the API is never touched; a page is saved without its room
     const cache = { match: async (k, o) => store.get(url(k)) || (o && o.ignoreSearch ? [...store].find(([u]) => u.split('?')[0] === url(k).split('?')[0])?.[1] : undefined),
         put: async (k, v) => { store.set(url(k), v); }, delete: async (k) => store.delete(url(k)), keys: async () => [...store.keys()].map((u) => ({ url: u })) };
     let online = true;
-    const res = (body) => ({ ok: true, redirected: false, type: 'basic', body, clone() { return this; } });
-    vm.runInNewContext(read('pages/giochi-sw.js'), { URL, Promise, Error, Set, setTimeout: (f, ms) => setTimeout(f, ms).unref(), caches: { open: async () => cache },
+    const res = (body) => ({ ok: true, redirected: false, type: 'basic', body, status: 200, headers: { 'X-Csp': 'kept' }, clone() { return this; }, text: async () => '<header><a class="user" href="account.php">mario_rossi</a></header>' + body });
+    vm.runInNewContext(read('pages/giochi-sw.js'), { URL, Promise, Error, Set, Response, setTimeout: (f, ms) => setTimeout(f, ms).unref(), caches: { open: async () => cache },
         fetch: async (r) => { if (!online) throw new Error('offline'); return res(url(r)); },
         self: { location: new URL('https://x.test/pages/giochi-sw.js'), addEventListener: (n, f) => { handlers[n] = f; }, skipWaiting() {}, clients: {} } });
     const go = async (u) => {
@@ -54,6 +54,9 @@ test('service worker: the API is never touched; a page is saved without its room
     online = false;
     assert.ok(await go('/pages/spia.html')); assert.ok(await go('/js/a.js?v=1000000002'));
     await assert.rejects(go('/pages/lupus.html'), /offline/);
+    const shelf = await go('/pages/giochi.php?g=solo');
+    assert.equal(shelf.headers.get('X-Csp'), 'kept');
+    assert.match(await shelf.text(), /^<header><\/header>.*g=solo/, 'the saved page does not show the name of who was signed in');
 });
 
 test('the pages load what they need: Back and QR in every room game, offline copy and manifest in the games that need no server', () => {
@@ -64,5 +67,6 @@ test('the pages load what they need: Back and QR in every room game, offline cop
         if (s.includes('js/offline.js')) assert.match(s, /rel="manifest"/, f);
     }
     for (const f of ['spia', 'nonhomai', 'solitario', 'tetris', 'tris', 'spider', 'freecell', 'sokoban']) assert.ok(read(`pages/${f}.html`).includes('js/offline.js'), f);
+    assert.match(read('js/giochi.js'), /serviceWorker\.ready.*keep: .*\.ways a/, 'the start page of the games saves its two shelves');
     for (const i of JSON.parse(read('assets/giochi/manifest.json')).icons) assert.ok(fs.existsSync(path.join(pub, 'assets/giochi', i.src)), i.src);
 });
