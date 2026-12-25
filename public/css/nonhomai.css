@@ -69,7 +69,7 @@ body {
 :focus-visible { outline-color: var(--yellow); }
 
 .chip.toggle.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.panel .chip.toggle { border-color: var(--ink); color: var(--ink); }
+.panel .chip.toggle { border-color: var(--ink); color: var(--ink); background: transparent; }
 .panel .chip.toggle.on { background: var(--ink); color: var(--paper); }
 .panel .chip.toggle.spicy { border-color: #b8325a; color: #9b2048; }
 .panel .chip.toggle.spicy.on { background: #b8325a; color: #fff; border-color: #b8325a; }
@@ -142,4 +142,11 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
     .coaster.flip-a, .coaster.flip-b { animation: none; }
+}
+
+/* a phone lying on its side: the whole coaster above the buttons */
+@media (max-height: 480px) and (orientation: landscape) {
+    .play { gap: 6px; padding-top: 0; }
+    .coaster { width: min(74vw, 480px); aspect-ratio: auto; min-height: calc(100vh - 215px); border-radius: 999px; padding: 14px 40px; gap: 4px; }
+    .coaster-text { font-size: 26px; }
 }

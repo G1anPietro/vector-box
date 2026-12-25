@@ -256,6 +256,7 @@
 
         return [
             h('div', { class: 'play' },
+                h('h1', { class: 'sr-only' }, t('nh_title')),
                 h('div', { class: 'muted small center' }, t('nh_left', { n: left })),
                 coaster,
                 h('p', { class: 'muted small center' }, t('nh_tap_card')),
@@ -270,6 +271,7 @@
     function winnerView(winner) {
         return [
             h('div', { class: 'play' },
+                h('h1', { class: 'sr-only' }, t('nh_title')),
                 h('div', { class: 'coaster won' },
                     h('span', { class: 'coaster-text' }, winner ? t('nh_winner', { name: winner.name }) : t('nh_nobody_left')))),
             h('div', { class: 'bottom-bar' },
@@ -307,14 +309,21 @@
     function render() {
         const keep = {};
         app.querySelectorAll('input[id]').forEach((el) => { if (el.type !== 'checkbox') keep[el.id] = el.value; });
-        const focused = document.activeElement && document.activeElement.id;
-        app.replaceChildren(...[topBar(), h('main', { class: 'view' }, game ? playView() : setupView()), sheet(),
-            ui.toast ? h('div', { class: 'toast', role: 'status' }, ui.toast) : null].filter(Boolean));
+        // the same control keeps the focus: by id, or by its place in the page
+        const controls = () => [...app.querySelectorAll('button, input, a')];
+        const focused = document.activeElement && document.activeElement.id, place = controls().indexOf(document.activeElement);
+        const wasOpen = !!app.querySelector('.sheet');
+        const layers = [topBar(), h('main', { class: 'view' }, game ? playView() : setupView())], over = sheet();
+        layers.forEach((el) => { el.inert = !!over; });
+        app.replaceChildren(...[...layers, over, ui.toast ? h('div', { class: 'toast', role: 'status' }, ui.toast) : null].filter(Boolean));
         for (const [k, v] of Object.entries(keep)) { const el = document.getElementById(k); if (el) el.value = v; }
-        if (focused) { const el = document.getElementById(focused); if (el) el.focus({ preventScroll: true }); }
+        const el = over && !wasOpen ? over.querySelector('.sheet-head button') : wasOpen && !over ? app.querySelector('.back-btn') : focused ? document.getElementById(focused) : controls()[place];
+        if (el) el.focus({ preventScroll: true });
         syncBack();
     }
     const syncBack = window.VBBack(() => !!(ui.sheet || game), () => { ui.sheet = ui.sheet ? null : 'end'; render(); });
+
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ui.sheet) { ui.sheet = null; render(); } });
 
     async function boot() {
         document.documentElement.lang = lang; document.title = t('nh_title');
