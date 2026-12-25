@@ -34,9 +34,9 @@ test('the page of a tool loads that tool only (the password pair loads both scri
     }
 });
 
-test('the old desktop window is gone and the page is on the menu and in the sitemap', async () => {
+test('the desktop shows the page in a window, and the page is on the menu and in the sitemap', async () => {
     const desktop = (await new Client(site).get('/desktop.php')).text;
-    assert.ok(!desktop.includes('win-tools') && !desktop.includes('tb-win-tools') && !desktop.includes('tool-mode'));
+    assert.ok(desktop.includes('data-src="pages/strumenti.php"') && !desktop.includes('tool-mode'), 'the window shows the page');
     assert.ok(!fs.existsSync(path.join(__dirname, '..', 'public/js/tools.js')));
     assert.ok((await new Client(site).get('/?lang=it')).text.includes('href="pages/strumenti.php"'));
     assert.ok((await (await fetch(site.base + '/sitemap.php')).text()).includes('/pages/strumenti.php'));
