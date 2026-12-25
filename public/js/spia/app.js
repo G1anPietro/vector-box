@@ -322,7 +322,11 @@
     }
 
     /** Run an action from a button: errors become a toast. */
+    const running = new Set();
     async function run(action, data = {}, okToast = null) {
+        const same = JSON.stringify([action, data]);
+        if (running.has(same)) return null;   // a double tap: the first one is still on its way
+        running.add(same);
         try {
             const r = await act(action, data);
             if (okToast) toast(okToast);
@@ -330,6 +334,8 @@
         } catch (e) {
             toast(errText(e.code), 'bad');
             return null;
+        } finally {
+            running.delete(same);
         }
     }
 

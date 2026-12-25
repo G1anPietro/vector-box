@@ -70,6 +70,7 @@ main:focus, .sheet:focus, .modal:focus { outline: none; }   /* only a place wher
     min-height: 100dvh;
     max-width: 560px;
     margin: 0 auto;
+    overflow-x: clip;   /* a stamp that lands (scaled up) or a tilted card must not widen the page: the phone zooms out */
 }
 
 /* ---------- top bar ---------- */
@@ -149,7 +150,7 @@ h2 { font-size: 17px; font-weight: 700; }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .btn.primary:disabled { opacity: 1; background: transparent; color: var(--faded); border: 1.5px dashed var(--desk-line); }
 .btn.big { min-height: var(--tap); width: 100%; font-size: 17px; }
-.btn.small { min-height: 44px; padding: 6px 12px; font-size: 14px; }
+.btn.small { min-height: 44px; min-width: 44px; padding: 6px 12px; font-size: 14px; }
 /* The main action is a manila tab you press down */
 .btn.primary {
     background: var(--paper);
@@ -160,6 +161,7 @@ h2 { font-size: 17px; font-weight: 700; }
 .btn.primary:active:not(:disabled) { background: var(--paper); transform: translateY(2px); border-bottom-width: 2px; }
 .btn.ghost { border-style: dashed; }
 .btn.danger { color: #ff8f86; border-color: rgba(184, 50, 42, 0.7); }
+.panel summary { padding-block: 11px; }   /* 44px to touch */
 .link {
     background: none;
     border: none;
