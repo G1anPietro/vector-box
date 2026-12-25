@@ -26,6 +26,7 @@ test('arcade pages: one main landmark around the game, a level-one heading, a la
 test('the language buttons are named starting with their visible letters (EN – English, IT – Italiano)', () => {
     for (const f of ['js/i18n.js', 'js/dungeon.js']) assert.match(fs.readFileSync(path.join(PUB, f), 'utf8'), /l\.toUpperCase\(\) \+ ' – ' \+ \(l === 'it' \? 'Italiano' : 'English'\)/, f);
     for (const f of ['js/spia/app.js', 'js/nonhomai/app.js']) assert.match(fs.readFileSync(path.join(PUB, f), 'utf8'), /'aria-label': lang\.toUpperCase\(\) \+ ' – ' \+ t\('language'\)/, f);
+    assert.match(fs.readFileSync(path.join(PUB, 'includes/scrivania.php'), 'utf8'), /'EN – English' : 'IT – Italiano'/);
 });
 
 test('2048: the grid is a group (a grid role needs rows) and empty tiles are hidden from screen readers', () => {
