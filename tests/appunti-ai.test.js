@@ -362,7 +362,7 @@ test('Whisper on the server transcribes recordings of any size, Gemini does not 
 
 test('the desktop links the notes page', async () => {
     const html = await (await fetch(`${site.base}/desktop.php`)).text();
-    assert.match(html, /href="pages\/appunti\.php"[^>]*>Notes</);
+    assert.match(html, /data-open="win-notes">.*?<span>Notes</); assert.match(html, /id="win-notes"[\s\S]*?pages\/appunti\.php/);
 });
 
 test('new "AQ." keys can use the Bearer header; --models lists usable models', async () => {
