@@ -315,3 +315,20 @@ test('the page is served in English with its files, loads the records script, is
     assert.ok(games.includes('inventato.html') && map.includes('pages/inventato.html'));
     assert.match(games, /data-id="inventato" data-kind="quiz"/);
 });
+
+test('one phone passed around: every player there gets the whole time, and the speed counts from their own start', async () => {
+    const r = await room({ time: 20 });
+    for (const n of ['P3', 'P4']) await r.a.post({ action: 'player_add', name: n });
+    await r.a.post({ action: 'start' });
+    const time = r.game().q.time, me = (await r.a.state()).inventato.me.map((m) => m.player_id);
+    assert.equal(me.length, 3);
+    const almostOver = () => { const g = r.game(); g.q.started = Date.now() / 1000 - time + 3; g.q.deadline = Date.now() / 1000 + 3; r.setGame(g); };
+    for (const [i, pid] of me.entries()) {
+        almostOver();
+        assert.equal((await r.a.post({ action: 'answer', player_id: pid, choice: 1 })).status, 200);
+        const left = (await r.a.state()).inventato.q.left;
+        if (i < 2) assert.ok(left > time - 2, 'the next one starts with a full clock'); else assert.ok(left <= 3, 'nobody left on this phone: the others keep their clock');
+    }
+    const ms = me.map((pid) => r.game().answers[pid].ms);
+    assert.ok(ms[0] > (time - 5) * 1000 && ms[1] < 2000 && ms[2] < 2000, 'the wait for the phone is not their slowness: ' + ms);
+});

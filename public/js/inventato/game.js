@@ -28,8 +28,8 @@ window.InventatoGame = (() => {
     }
     function endsAt(kind, left) {
         const u = ui(), g = G();
-        const key = `${kind}:${g.round}:${g.phase}`;
-        if (!u.anchor || u.anchor.key !== key) u.anchor = { key, at: Date.now() + left * 1000 };
+        const key = `${kind}:${g.round}:${g.phase}`, due = C.state.now + left;   // the server can move the end: a shared phone that goes to its next player
+        if (!u.anchor || u.anchor.key !== key || Math.abs(due - u.anchor.due) > 1.5) u.anchor = { key, due, at: Date.now() + left * 1000 };
         return u.anchor.at;
     }
     /** One refresh right after the time is up, so the round is resolved without waiting for the next 2 s poll. */
@@ -122,7 +122,7 @@ window.InventatoGame = (() => {
         }
         const out = !g.me.some((m) => m.active);
         return C.section(title, countdown(at, q.time), clipping(q),
-            h('p', { class: 'vi-wait' }, out ? t('vi_gone') : t('vi_wait', { n: g.answered.length, m: g.active.length })));
+            h('p', { class: 'vi-wait' }, !g.me.length ? t('lw_spectator') : out ? t('vi_gone') : t('vi_wait', { n: g.answered.length, m: g.active.length })));
     }
 
     function revealView() {

@@ -308,3 +308,19 @@ test('the page is served in English with its files, listed in the games and the 
     assert.ok(games.includes('nomi.html') && map.includes('pages/nomi.html'));
     assert.match(fs.readFileSync(path.join(ROOT, 'public', 'css', 'nomi.css'), 'utf8'), /prefers-reduced-motion/);
 });
+
+test('one phone passed around: every player there gets the whole time, and nobody is rushed before the phone has gone round', async () => {
+    const r = await room({ cats: ['name', 'city'], time: 60 }, 3);
+    await r.a.post({ action: 'player_add', name: 'P4' });
+    await r.a.post({ action: 'start' });
+    forceLetter(r, 'M');
+    const almostOver = () => { const g = r.game(); g.q.deadline = Date.now() / 1000 + 3; r.setGame(g); };
+    const left = async () => (await r.a.state()).nomi.q.left;
+    assert.equal((await submit(r, 2, ['Marco', 'Milano'])).status, 200);
+    assert.ok(!r.game().q.cut && await left() > 55, 'two have still to write on the first phone: no last 10 seconds');
+    almostOver();
+    assert.equal((await submit(r, 1, ['Maria', 'Modena'])).status, 200);
+    assert.ok(!r.game().q.cut && await left() > 55, 'the second one there starts with a full clock');
+    assert.equal((await r.a.post({ action: 'submit', player_id: r.id.P4 ?? (await r.a.state()).players.find((p) => p.name === 'P4').id, answers: ['Mario', 'Messina'] })).status, 200);
+    assert.ok(r.game().q.cut && await left() <= 11, 'the phone has gone round: 10 seconds for the last player');
+});

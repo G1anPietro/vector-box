@@ -310,6 +310,9 @@ function dieciHandle(PDO $db, array $room, array $device, bool $isHost, array $i
             [$text, $err] = dieciCheckText($in['text'] ?? null, !empty($g['rules']['family']));
             if ($err !== null) return $err;
             $g['texts'][(string)$pid] = $text;
+            $v = ['votes' => $g['texts'], 'q' => $g['q']];
+            partyNextOnPhone($db, $v, (int)$device['id'], dieciActive($g));
+            $g['q'] = $v['q'];
             dieciTick($g);
             break;
         case 'hint':
@@ -347,6 +350,9 @@ function dieciHandle(PDO $db, array $room, array $device, bool $isHost, array $i
             if (microtime(true) > $g['q']['vote_deadline'] + 0.5) return 'not_now';
             $g['votes'][$k] = $idx;
             if ($prize !== null) $g['prize'] = $prize;
+            $v = ['votes' => $g['votes'], 'q' => ['deadline' => $g['q']['vote_deadline'], 'time' => DIECI_VOTE_SECONDS]];
+            partyNextOnPhone($db, $v, (int)$device['id'], array_filter(dieciActive($g), fn($p) => dieciCanVote($g, $p)));
+            $g['q']['vote_deadline'] = $v['q']['deadline'];
             dieciTick($g);
             break;
         default:

@@ -378,3 +378,26 @@ test('the page is served in English with its files, listed in the games (kind ta
     const css = fs.readFileSync(path.join(ROOT, 'public', 'css', 'dieci.css'), 'utf8');
     assert.match(css, /prefers-reduced-motion/);
 });
+
+test('one phone passed around: every player there gets the whole time to write and to vote', async () => {
+    const r = await room({ time: 60 });
+    for (const n of ['P4', 'P5']) await r.a.post({ action: 'player_add', name: n });
+    await r.a.post({ action: 'start' });
+    const me = (await r.a.state()).dieci.me.map((m) => m.player_id);
+    assert.equal(me.length, 3);
+    const almostOver = (key) => { const g = r.game(); g.q[key] = Date.now() / 1000 + 3; r.setGame(g); };
+    const left = async () => (await r.a.state()).dieci.q.left;
+    for (const [i, pid] of me.entries()) {
+        almostOver('deadline');
+        assert.equal((await r.a.post({ action: 'write', player_id: pid, text: 'flaw of ' + i })).status, 200);
+        if (i < 2) assert.ok(await left() > 58, 'the next one writes with a full clock'); else assert.ok(await left() <= 3, 'nobody left on this phone: the others keep their clock');
+    }
+    await write(r, 2, 'flaw 2'); await write(r, 3, 'flaw 3');
+    const full = (await r.a.state()).dieci.q.time, target = r.game().q.target;
+    for (const [i, pid] of me.entries()) {
+        almostOver('vote_deadline');
+        const idx = r.game().show.indexOf(r.id.P2);
+        assert.equal((await r.a.post({ action: 'vote', player_id: pid, idx, ...(pid === target ? { prize: idx } : {}) })).status, 200);
+        if (i < 2) assert.ok(await left() > full - 2, 'and votes with a full clock'); else assert.ok(await left() <= 3);
+    }
+});

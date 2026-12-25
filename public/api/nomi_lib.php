@@ -373,7 +373,14 @@ function nomiHandle(PDO $db, array $room, array $device, bool $isHost, array $in
                 $clean[] = $c;
             }
             $g['answers'][(string)$pid] = $clean;
-            if (!in_array('', $clean, true) && !$g['q']['cut'] && $g['q']['deadline'] !== null) {   // the first complete sheet: the others have 10 seconds left
+            $left = array_filter(spiaPlayers($db, (int)$room['id']), fn($p) => in_array((int)$p['id'], nomiActive($g), true) && !isset($g['answers'][(string)$p['id']]));
+            $queue = array_count_values(array_column($left, 'device_id'));   // who has still to write, phone by phone
+            if ($g['q']['deadline'] !== null && isset($queue[$device['id']])) {   // the next one on this phone starts now, with the whole time
+                $v = ['votes' => $g['answers'], 'q' => $g['q']];
+                partyNextOnPhone($db, $v, (int)$device['id'], nomiActive($g));
+                $g['q'] = ['cut' => false] + $v['q'];
+            } elseif (!in_array('', $clean, true) && !$g['q']['cut'] && $g['q']['deadline'] !== null && max([0, ...$queue]) < 2) {
+                // the first complete sheet: the others have 10 seconds left (not while a phone has still to go round)
                 $g['q']['cut'] = true;
                 $g['q']['deadline'] = min($g['q']['deadline'], microtime(true) + NOMI_CUT_SECONDS);
                 nomiEvent($g, ['t' => 'cut', 'p' => $pid]);

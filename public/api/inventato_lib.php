@@ -232,7 +232,12 @@ function inventatoHandle(PDO $db, array $room, array $device, bool $isHost, arra
             if (!is_int($choice) || $choice < 0 || $choice > 1) return 'bad_choice';   // 1 = true, 0 = made up
             $now = microtime(true);
             if ($now > $g['q']['deadline'] + 0.5) return 'not_now';   // half a second of grace for the network
-            $g['answers'][$k] = ['c' => $choice, 'ms' => (int)round(($now - $g['q']['started']) * 1000)];
+            $dev = (string)$device['id'];
+            $g['answers'][$k] = ['c' => $choice, 'ms' => (int)round(($now - ($g['q']['from'][$dev] ?? $g['q']['started'])) * 1000)];
+            $g['q']['from'][$dev] = $now;   // the speed of the next player on this phone counts from here
+            $v = ['votes' => $g['answers'], 'q' => $g['q']];
+            partyNextOnPhone($db, $v, (int)$device['id'], inventatoActive($g));
+            $g['q'] = $v['q'];
             inventatoTick($g, $now);
             break;
         default:

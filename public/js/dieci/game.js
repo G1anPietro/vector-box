@@ -29,8 +29,8 @@ window.DieciGame = (() => {
 
     function endsAt(kind, left) {
         const u = ui(), g = G();
-        const key = `${kind}:${g.round}:${g.phase}`;
-        if (!u.anchor || u.anchor.key !== key) u.anchor = { key, at: Date.now() + left * 1000 };
+        const key = `${kind}:${g.round}:${g.phase}`, due = C.state.now + left;   // the server can move the end: a shared phone that goes to its next player
+        if (!u.anchor || u.anchor.key !== key || Math.abs(due - u.anchor.due) > 1.5) u.anchor = { key, due, at: Date.now() + left * 1000 };
         return u.anchor.at;
     }
 
@@ -147,7 +147,7 @@ window.DieciGame = (() => {
         }
         const out = !g.me.some((m) => m.active);
         return C.section(title, countdown(at, q.time), card(g.target),
-            h('p', { class: 'dz-wait' }, out ? t('dz_gone') : t('dz_wait_write', { n: g.wrote.length, m: g.active.length })));
+            h('p', { class: 'dz-wait' }, !g.me.length ? t('lw_spectator') : out ? t('dz_gone') : t('dz_wait_write', { n: g.wrote.length, m: g.active.length })));
     }
 
     function pickList(items, key, label, own) {
@@ -196,7 +196,7 @@ window.DieciGame = (() => {
         const out = !g.me.some((m) => m.active);
         const nothing = g.me.some((m) => m.active && !m.can_vote && !m.voted);
         return C.section(title, countdown(at, q.time), card(g.target),
-            h('p', { class: 'dz-wait' }, out ? t('dz_gone') : (nothing ? t('dz_nothing_to_vote') : t('dz_wait_vote', { n: g.voted.length, m: g.active.length }))));
+            h('p', { class: 'dz-wait' }, !g.me.length ? t('lw_spectator') : out ? t('dz_gone') : (nothing ? t('dz_nothing_to_vote') : t('dz_wait_vote', { n: g.voted.length, m: g.active.length }))));
     }
 
     function votesLabel(n) { return t(n === 0 ? 'dz_votes_zero' : n === 1 ? 'dz_votes_one' : 'dz_votes_n', { n }); }
