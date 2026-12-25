@@ -92,7 +92,7 @@
         "dz_end_q": ["Chiudere la partita adesso?", "End the match now?", "¿Cerrar la partida ahora?", "Terminer la partie maintenant ?", "Die Partie jetzt beenden?"],
         "dz_end": ["Chiudi la partita", "End the match", "Cerrar la partida", "Terminer la partie", "Partie beenden"],
         "dz_standings": ["Classifica", "Standings", "Clasificación", "Classement", "Rangliste"],
-        "dz_pts_n": ["{n} punti · {w} giri vinti", "{n} points · {w} rounds won", "{n} puntos · {w} rondas ganadas", "{n} points · {w} tours gagnés", "{n} Punkte · {w} Runden gewonnen"],
+        "dz_pts_n": ["punti: {n} · giri vinti: {w}", "points: {n} · rounds won: {w}", "puntos: {n} · rondas ganadas: {w}", "points : {n} · tours gagnés : {w}", "Punkte: {n} · gewonnene Runden: {w}"],
         "dz_reason_finished": ["I giri sono finiti.", "The rounds are over.", "Se acabaron las rondas.", "Les tours sont terminés.", "Die Runden sind vorbei."],
         "dz_reason_host_ended": ["La partita è stata chiusa prima della fine.", "The match was ended early.", "La partida se cerró antes del final.", "La partie a été terminée avant la fin.", "Die Partie wurde vorzeitig beendet."],
         "dz_reason_too_few": ["Sono rimasti meno di 3 giocatori.", "Fewer than 3 players are left.", "Quedan menos de 3 jugadores.", "Il reste moins de 3 joueurs.", "Es sind weniger als 3 Spieler übrig."],

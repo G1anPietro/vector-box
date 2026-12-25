@@ -120,12 +120,12 @@ body {
 
 /* the standings */
 .nm-standings { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; text-align: left; }
-.nm-stand { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 3px solid var(--navy); background: #fff; }
+.nm-stand { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 10px 12px; border-radius: 10px; border: 3px solid var(--navy); background: #fff; }
 .nm-stand.first { background: var(--marker); }
 .nm-stand-rank { flex: none; font: 800 28px/1 var(--hand); min-width: 1.2em; text-align: center; color: var(--stamp); }
 .nm-stand.first .nm-stand-rank { color: var(--navy); }
-.nm-stand-name { flex: 1; min-width: 0; font-size: 19px; overflow-wrap: anywhere; }
-.nm-stand-n { flex: none; font-size: 15px; text-align: right; font-weight: 700; }
+.nm-stand-name { flex: 1 1 9em; min-width: 0; font-size: 19px; overflow-wrap: anywhere; }
+.nm-stand-n { flex: none; margin-left: auto; font-size: 15px; text-align: right; font-weight: 700; }
 
 /* the bar fixed at the bottom: letter, time left, number (navy on cream, yellow bar; red in the last 10 seconds) */
 .nm { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }

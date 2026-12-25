@@ -231,7 +231,7 @@
         scommessa: (g) => ({ points: g.chips, now: g.target || g.cur, done: g.voted, top: w('round', { n: g.round, m: g.rounds }), body: g.result ? huge(won(g.result.winners))
             : g.target ? [note(w('bets', { p: name(g.cur), q: name(g.target) }) + ' · ' + w('stake', { n: g.stake })), g.card ? big(tx(g.card.text)) : null, g.phase === 'vote' ? note(w('vote')) : null, g.reveal ? huge(`${g.reveal.ok} – ${g.reveal.no}`) : null] : huge(w('picks', { p: name(g.cur) })) }),
         dieci: (g) => ({ points: g.scores, now: g.target, done: g.phase === 'vote' ? g.voted : g.wrote, top: w('round', { n: g.round, m: g.rounds }), body: g.result ? huge(won(best(g.result.rows)))
-            : g.reveal ? [note(name(g.target)), answers(g.reveal.rows.map((r) => h('li', r.win || r.prize ? 'on' : '', r.text, h('small', '', name(r.p) + ' · ' + r.n))))]
+            : g.reveal ? [note(name(g.target)), g.reveal.rows.length ? null : big(t('dz_rv_none')), answers(g.reveal.rows.map((r) => h('li', r.win || r.prize ? 'on' : '', r.text, h('small', '', name(r.p) + ' · ' + r.n))))]
                 : g.items ? [note(w('vote') + ' · ' + name(g.target)), answers(g.items.map((x) => h('li', '', x.text)))] : huge(w('about', { p: name(g.target) })) }),
         nomi: (g) => ({ points: g.scores, done: g.sent, top: w('round', { n: g.round, m: g.rounds }), notes: g.review && Object.fromEntries(Object.entries(g.review.round || {}).map(([p, n]) => [p, '+' + n])),
             body: g.result ? huge(won(best(g.result.rows))) : [note(w('letter')), h('p', 'letter', g.letter), h('ul', 'pool', g.rules.cats.map((c) => h('li', '', t('nm_cat_' + c))))] }),
