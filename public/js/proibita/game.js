@@ -126,8 +126,9 @@ window.ProibitaGame = (() => {
 
     async function act(action, extra) {
         const u = ui();
-        if (u.busy) return;
+        if (u.busy || Date.now() - (u.tapped || 0) < 500) return;   // two taps in a row are one card
         u.busy = true;
+        u.tapped = Date.now();
         C.vibrate(25);
         try { await C.run(action, extra); } finally { u.busy = false; }
     }
@@ -241,7 +242,7 @@ window.ProibitaGame = (() => {
 
     function summary() {
         const s = C.state.settings;
-        const chips = [t('pb_rounds_n', { n: s.rounds }), t('pb_seconds_n', { n: s.time }), t('pb_level_' + s.level)];
+        const chips = [t('pb_rounds_n', { n: s.rounds }), t('pb_seconds_n', { n: s.time }), t('pb_set_level') + ': ' + t('pb_level_' + s.level)];
         return h('div', { class: 'chips' }, chips.map((c) => h('span', { class: 'chip soft' }, c)));
     }
 

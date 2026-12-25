@@ -77,7 +77,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 10px; z-
 .pb-card-bad .pb-lead.red { color: #fff; }
 .pb-taboo { list-style: none; display: flex; flex-direction: column; gap: 4px; }
 .pb-taboo li { display: flex; align-items: center; gap: 10px; font: 900 clamp(19px, 6vw, 24px)/1.15 var(--type); text-transform: uppercase; overflow-wrap: anywhere; }
-.pb-taboo s { text-decoration-thickness: 3px; text-decoration-color: rgba(255, 255, 255, 0.85); }
+.pb-taboo s { text-decoration-thickness: 2px; text-decoration-color: rgba(255, 255, 255, 0.6); }
 .pb-x { flex: none; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: #fff; color: var(--red); font-size: 14px; }
 
 .pb-actions { padding-top: 10px; }
@@ -124,9 +124,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 10px; z-
 .pb-final-n.a { background: var(--red); color: #fff; border-color: var(--red); }
 .pb-final-n.win { box-shadow: 0 0 0 3px var(--yellow); }
 .pb-standings { list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
-.pb-stand { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 4px; border-left: 8px solid var(--ink); background: var(--sheet); }
+.pb-stand { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 10px; padding: 8px 10px; border-radius: 4px; border-left: 8px solid var(--ink); background: var(--sheet); }
 .pb-stand.a { border-left-color: var(--red); }
-.pb-stand b { overflow-wrap: anywhere; }
+.pb-stand b { overflow-wrap: break-word; max-width: 100%; }
 .pb-stand-n { flex: none; font-size: 13px; color: var(--ink-soft); text-align: right; }
 
 /* while the clock runs everything (score, time, card, buttons) must fit one phone screen */
@@ -148,6 +148,18 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 10px; z-
 .pb-round.play .pb-buzz { min-height: 104px; border-width: 5px; }
 .pb-round.play .pb-buzz-big { font-size: clamp(44px, 15vw, 60px); }
 .pb-round.play .pb-actions { padding-top: 6px; gap: 8px; }
+
+/* the forbidden words must never be behind the buttons: on a short screen the score waits, with the phone on its side the card and the buttons are side by side */
+@media (max-height: 760px) {
+    .pb.playing:has(.pb-card) .pb-board { display: none; }
+    .pb-round.play .pb-clock-n { font-size: 40px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+    .pb-round.play:has(.pb-card) { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 8px 12px; }
+    .pb-round.play .pb-card { grid-row: 1 / span 2; grid-column: 1; }
+    .pb-round.play .pb-clock { grid-column: 2; }
+    .pb-round.play .pb-actions { position: static; grid-column: 2; padding: 0; background: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
     .pb-bar-fill { transition: none; }
