@@ -198,7 +198,7 @@ if (typeof module !== 'undefined') module.exports = { linkParts };
         document.querySelectorAll('.wm-row').forEach((r) => { const cur = r.dataset.ids.split(',').includes(String(id)); r.classList.toggle('current', cur); if (cur) r.classList.remove('unread'); });
         const box = $('wm-read'); box.replaceChildren();
         const bar = el('div', 'wm-rbar'); bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', t('reply'));
-        const back = btn('back', t('back')); back.classList.add('wm-back'); back.addEventListener('click', () => leave());
+        const back = btn('back', t('back')); back.classList.add('wm-back', 'back-round'); back.addEventListener('click', () => leave());
         bar.append(back);
         const acts = {};
         if (!sys && state.addresses.length) {

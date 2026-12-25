@@ -34,7 +34,7 @@ body.cx-page { height: 100vh; height: 100dvh; min-height: 0; display: grid; grid
 .cx-head h2 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 19px; }
 .cx-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: var(--ink); }
 .cx-icon:hover { background: var(--bar); }
-#cx-back { display: none; margin-left: -12px; }
+#cx-back { display: none; margin-left: -6px; }
 .cx-menu { position: relative; }
 .cx-pop { position: absolute; z-index: 5; top: 48px; right: 0; min-width: 190px; padding: 4px; border: 1px solid var(--night); border-radius: 10px; background: var(--win); box-shadow: 0 8px 0 -3px rgba(36, 16, 48, 0.3); }
 .cx-mi { display: block; width: 100%; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 8px; background: none; text-align: left; font-size: 16px; }

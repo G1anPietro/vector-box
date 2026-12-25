@@ -27,7 +27,7 @@ const DESK_ICONS = [
     'send'     => '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
     'lock'     => '<path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2"/>',
     'look'     => '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
-    'back'     => '<path d="M15 5l-7 7 7 7"/>',
+    'back'     => '<path d="M20 12H5M11.5 5.5 5 12l6.5 6.5"/>',
     'more'     => '<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
     'room'     => '<path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/>',
     'inbox'    => '<path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5"/>',

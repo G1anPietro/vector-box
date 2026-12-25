@@ -53,7 +53,7 @@ $js = fn(string $f) => '<script src="../js/' . $f . '.js?v=' . $v . '"' . ($f ==
             <p class="cx-empty" id="cx-empty"><?= tt('Choose a conversation', 'Scegli una conversazione') ?></p>
             <div class="cx-open" id="cx-open" hidden>
                 <header class="cx-head">
-                    <button type="button" id="cx-back" class="cx-icon" aria-label="<?= tt('Back to the list', 'Torna all’elenco') ?>"><?= deskIcon('back') ?></button>
+                    <button type="button" id="cx-back" class="cx-icon back-round" aria-label="<?= tt('Back to the list', 'Torna all’elenco') ?>"><?= deskIcon('back') ?></button>
                     <h2 id="cx-title" translate="no"></h2>
                     <div class="cx-menu" id="cx-menu-box" hidden>
                         <button type="button" id="cx-more" class="cx-icon" aria-label="<?= tt('Actions', 'Azioni') ?>" aria-haspopup="true" aria-expanded="false" aria-controls="cx-menu"><?= deskIcon('more') ?></button>

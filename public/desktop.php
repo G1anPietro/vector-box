@@ -44,7 +44,7 @@ function osWindow(string $id): void {
     $open = $id === 'win-terminal';
     $btn = fn(string $class, string $label, string $path) => '<button type="button" class="win-btn ' . $class . '" aria-label="' . $label . ': ' . $name . '" title="' . $label . '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' . $path . '"/></svg></button>';
     echo '<section id="' . $id . '" class="cyber-panel draggable-window' . ($open ? '' : ' hidden') . '" style="' . $style . '" aria-label="' . $name . '">'
-        . '<div class="window-header">' . $btn('win-btn-back', tt('Back', 'Indietro'), 'M15 5l-7 7 7 7') . '<span>' . $name . '</span><div class="win-controls">'
+        . '<div class="window-header">' . $btn('win-btn-back back-round', tt('Back', 'Indietro'), 'M20 12H5M11.5 5.5 5 12l6.5 6.5') . '<span>' . $name . '</span><div class="win-controls">'
         . ($page ? '<a class="win-btn" href="' . $page . '" aria-label="' . tt('Open as a page', 'Apri come pagina') . ': ' . $name . '" title="' . tt('Open as a page', 'Apri come pagina') . '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10v10M19 5L6 18"/></svg></a>' : '')
         . $btn('win-btn-min', tt('Minimize', 'Riduci a icona'), 'M5 18h14') . $btn('win-btn-max', tt('Maximize', 'Ingrandisci'), 'M5 5h14v14H5z') . $btn('win-btn-close', tt('Close', 'Chiudi'), 'M6 6l12 12M18 6L6 18') . '</div></div>'
         . ($page ? '<iframe data-src="' . $page . '" title="' . $name . '"></iframe></section>' : '');

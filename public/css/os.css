@@ -146,9 +146,8 @@ html.night body.home.scanlines-active::after { opacity: 0.7; }
         padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); border: 0; border-radius: 0; background: var(--bar);
     }
     .draggable-window > :last-of-type { border-radius: 0; }
-    .window-header { min-height: 52px; padding: 0 16px 0 4px; font-size: 18px; justify-content: flex-start; gap: 4px; cursor: default !important; }
-    .win-btn { width: 48px; height: 52px; }
-    .win-btn svg { width: 24px; height: 24px; }
+    .draggable-window:focus { outline: 0 !important; }
+    .window-header { min-height: 56px; padding: 0 16px 0 10px; font-size: 18px; justify-content: flex-start; gap: 4px; cursor: default !important; }
     .win-btn.win-btn-back { display: inline-flex; }
     .win-controls, .resize-handle { display: none; }
     .window-content-inner { background: var(--win); }

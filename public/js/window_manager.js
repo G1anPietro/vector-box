@@ -82,7 +82,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (isPhone.matches && !document.body.classList.contains('m-open')) {
             document.body.classList.add('m-open');
             history.pushState({ app: winEl.id }, '');
-            winEl.querySelector('.win-btn-back')?.focus();
+            winEl.tabIndex = -1; winEl.focus();   // the window, not its arrow: Firefox would draw the focus ring on it at every tap
         }
 
         saveWindowState(winEl);

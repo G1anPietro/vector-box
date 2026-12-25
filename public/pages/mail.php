@@ -106,7 +106,7 @@ $tr = [
             <div id="wm-none" class="wm-none"><?= deskIcon('mail') ?><p><?= tt('Choose a message', 'Scegli un messaggio') ?></p></div>
             <article id="wm-read" class="wm-read" hidden></article>
             <section id="wm-set" class="wm-set" hidden aria-labelledby="wm-set-h">
-                <div class="wm-rbar"><button type="button" class="wm-ico wm-back" aria-label="<?= tt('Back', 'Indietro') ?>" title="<?= tt('Back', 'Indietro') ?>"><?= deskIcon('back') ?></button><h2 id="wm-set-h"><?= tt('Settings', 'Impostazioni') ?></h2></div>
+                <div class="wm-rbar"><button type="button" class="wm-ico wm-back back-round" aria-label="<?= tt('Back', 'Indietro') ?>" title="<?= tt('Back', 'Indietro') ?>"><?= deskIcon('back') ?></button><h2 id="wm-set-h"><?= tt('Settings', 'Impostazioni') ?></h2></div>
                 <div class="wm-set-in">
                     <section><h3><?= tt('Address in use', 'Indirizzo in uso') ?></h3><p id="wm-mine"></p>
                         <?php if ($admin): ?><select id="wm-switch" class="wm-field" aria-label="<?= tt('Address in use', 'Indirizzo in uso') ?>" hidden></select><?php endif; ?></section>
