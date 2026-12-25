@@ -7,6 +7,7 @@
 window.BombaGame = (() => {
     'use strict';
     let C = null;
+    let poll = null;
 
     const G = () => C.state.bomba;
     const t = (k, v) => C.t(k, v);
@@ -20,19 +21,18 @@ window.BombaGame = (() => {
     const LOUD = ['boom', 'out', 'pass', 'left', 'end'];
     const NS = 'http://www.w3.org/2000/svg';
 
-    /** Per match UI state: last event seen, flash, the chosen target, the fast refresh timer. */
+    /** Per match UI state: last event seen, flash, the chosen target. */
     function ui() {
         const g = G();
-        if (!C.ui.bm || C.ui.bm.match !== g.match) C.ui.bm = { match: g.match, lastEvent: 0, flash: [], flashUntil: 0, target: null, targetKey: '', timer: null, busy: false };
+        if (!C.ui.bm || C.ui.bm.match !== g.match) C.ui.bm = { match: g.match, lastEvent: 0, flash: [], flashUntil: 0, target: null, targetKey: '', busy: false };
         return C.ui.bm;
     }
 
     /** While a bomb is armed ask the server for news every second (the server decides when it blows, the page only learns it). */
     function keepPolling(on) {
-        const u = ui();
-        if (!on) { clearInterval(u.timer); u.timer = null; return; }
-        if (u.timer) return;
-        u.timer = setInterval(() => {
+        if (!on) { clearInterval(poll); poll = null; return; }
+        if (poll) return;
+        poll = setInterval(() => {   // not in ui(): the room may be gone when it fires
             const b = window.SpiaApp && window.SpiaApp.state && window.SpiaApp.state.bomba;
             if (!b || b.phase !== 'armed') { keepPolling(false); return; }
             if (!document.hidden) window.SpiaApp.refresh();
@@ -142,26 +142,28 @@ window.BombaGame = (() => {
                 u.target = null;
                 for (let i = 1; i <= g.order.length && u.target === null; i++) { const c = g.order[(pos + i) % g.order.length]; if (targets.includes(c)) u.target = c; }
             }
+            // the pass button right under the prompt: whoever has the bomb is in a hurry and must not scroll to find it
             parts.push(
                 h('p', { class: 'bm-say' }, t(mine().length > 1 ? 'bm_say_shared' : 'bm_say', { p: name(holder) })),
-                h('div', { class: 'bm-targets', role: 'group', 'aria-label': t('bm_pick_target') }, targets.map((id) => h('button', {
-                    class: 'bm-target' + (u.target === id ? ' on' : ''), 'aria-pressed': String(u.target === id),
-                    onclick: () => { C.vibrate(12); u.target = id; C.scheduleRender(true); },
-                }, h('span', null, name(id)), hearts(g.lives[id], g.max_lives)))),
                 h('button', {
-                    class: 'bm-pass', disabled: u.target === null || u.busy,
+                    class: 'bm-pass', disabled: u.target === null,
                     onclick: async () => {
                         const to = u.target;
                         if (to === null || u.busy) return;
                         u.busy = true;
                         C.vibrate(30);
-                        try { await C.run('pass', { player_id: holder, to }); } finally { u.busy = false; }
+                        // half a second more: on a shared phone the second tap of a double tap is not the next player's
+                        try { await C.run('pass', { player_id: holder, to }); } finally { setTimeout(() => { u.busy = false; }, 500); }
                     },
-                }, h('span', { class: 'bm-pass-big' }, t('bm_pass')), u.target !== null ? h('span', { class: 'bm-pass-to' }, t('bm_pass_to', { p: name(u.target) })) : null));
+                }, h('span', { class: 'bm-pass-big' }, t('bm_pass')), u.target !== null ? h('span', { class: 'bm-pass-to' }, t('bm_pass_to', { p: name(u.target) })) : null),
+                h('div', { class: 'bm-targets', role: 'group', 'aria-label': t('bm_pick_target') }, targets.map((id) => h('button', {
+                    class: 'bm-target' + (u.target === id ? ' on' : ''), 'aria-pressed': String(u.target === id),
+                    onclick: () => { C.vibrate(12); u.target = id; C.scheduleRender(true); },
+                }, h('span', null, name(id)), hearts(g.lives[id], g.max_lives)))));
         } else {
             parts.push(h('p', { class: 'bm-wait' }, t('bm_wait', { p: name(holder) })));
         }
-        return h('section', { class: 'bm-round' }, parts);
+        return h('section', { class: 'bm-round' + (mineNow ? ' mine' : '') }, parts);
     }
 
     function boomView() {
@@ -194,10 +196,11 @@ window.BombaGame = (() => {
 
     function playView() {
         const g = G();
-        const flash = announce();
+        const holding = g.phase === 'armed' && isMine(g.holder);
+        const flash = announce().filter((e) => !(holding && e.t === 'pass'));   // "you have the bomb!" already says it, and takes less room
         const shell = g.phase === 'armed' ? armedView() : boomView();
         if (g.phase !== 'armed') keepPolling(false);
-        return h('div', { class: 'stack bm' + (g.phase === 'armed' ? ' armed' : '') },
+        return h('div', { class: 'stack bm' + (g.phase === 'armed' ? ' armed' : '') + (holding ? ' holding' : '') },
             !C.netOk ? h('div', { class: 'banner warn' }, t('connection_lost')) : null,
             flash.length ? h('div', { class: 'bm-flash', role: 'status' }, flash.map((e) => h('div', null, evText(e)))) : null,
             h('div', { class: 'bm-top' }, h('span', null, t('bm_round_n', { n: g.round })), h('span', null, t('bm_alive_n', { n: g.alive.length }))),

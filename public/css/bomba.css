@@ -80,9 +80,25 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 10px; z-
 .bm-pass { width: 100%; min-height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; border-radius: 4px; cursor: pointer; background: repeating-linear-gradient(135deg, var(--fire) 0 22px, #ff9433 22px 44px); color: var(--fire-ink); border-bottom: 6px solid #8c3a00; }
 .bm-pass:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 4px; }
 .bm-pass:disabled { background: var(--desk-2); color: var(--faded); border-bottom-color: var(--desk-line); cursor: default; }
-.bm-pass-big { font: 400 40px/1 var(--type); text-transform: uppercase; letter-spacing: 0.1em; background: rgba(255, 241, 224, 0.92); padding: 2px 16px; border-radius: 2px; color: #1a0d00; }
+.bm-pass-big { font: 400 min(40px, 10vw)/1 var(--type); text-transform: uppercase; letter-spacing: 0.06em; background: rgba(255, 241, 224, 0.92); padding: 2px 16px; border-radius: 2px; color: #1a0d00; }
 .bm-pass:disabled .bm-pass-big { background: transparent; color: var(--faded); }
 .bm-pass-to { font-weight: 800; font-size: 15px; background: rgba(255, 241, 224, 0.92); padding: 0 10px; border-radius: 2px; color: #1a0d00; }
+
+/* whoever holds the bomb: prompt and pass button on the first screen, the bomb small, the players after */
+.bm.holding > .bm-crowd { order: 1; }
+.bm-round.mine { gap: 10px; padding-top: 0; }
+.bm-round.mine .bm-art { width: 72px; }
+.bm-round.mine .bm-holder-lead:only-child, .bm-round.mine .bm-holder-name { font-size: clamp(24px, 7vw, 40px); }
+.bm-round.mine .bm-prompt { padding: 10px 14px; }
+.bm-round.mine .bm-cat { font-size: clamp(24px, 7vw, 36px); }
+.bm-round.mine .bm-syl { font-size: clamp(44px, 14vw, 72px); }
+@media (max-height: 480px) {
+    .bm-round.mine { display: grid; grid-template-columns: 1fr 1fr; align-items: center; justify-items: center; }
+    .bm-round.mine > * { grid-column: 1; }
+    .bm-round.mine .bm-art { display: none; }
+    .bm-round.mine .bm-pass { grid-column: 2; grid-row: 1 / span 2; }
+    .bm-round.mine .bm-targets { grid-column: 2; grid-row: 3 / span 2; align-self: start; }
+}
 
 .bm-round.boom { text-align: center; }
 .bm-boom-title { margin: 0; font-size: clamp(54px, 22vw, 96px); line-height: 1; color: var(--hot); text-shadow: 4px 4px 0 #b34700; }
@@ -103,7 +119,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: 10px; z-
 .bm-stand.win { border-color: var(--hot); background: #3a2200; }
 .bm-stand-main { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
 .bm-stand-main b { font-size: 18px; overflow-wrap: anywhere; }
-.bm-stand-n { flex: none; font-size: 14px; color: var(--faded); text-align: right; }
+.bm-stand-n { flex: none; max-width: 9em; font-size: 14px; color: var(--faded); text-align: right; }
 
 @media (prefers-reduced-motion: reduce) {
     .bm-body, .bm-spark, .bm-art.boom, .bm-flash { animation: none; }
