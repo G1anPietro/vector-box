@@ -10,6 +10,7 @@ const MATCH_NAMES = ['tris' => ['Tic-tac-toe', 'Tris'], 'forza4' => ['Connect Fo
 const MATCH_OPEN_MAX = 20;          // challenges and matches going on, per person
 const MATCH_TURN_SEC = 7 * 86400;   // this long without a move and the other one wins
 const MATCH_WARN_SEC = 86400;       // the warning goes out this long before
+const MATCH_SEEK_SEC = 15;          // a search with a clock is alive this long after its last call: the page repeats it every few seconds
 const MATCH_HERE_SEC = 15;          // whoever had the board open this recently gets no push: the page shows the move, and takes the notification away
 
 function matchLoad(PDO $db, int $id): ?array {
@@ -25,7 +26,7 @@ function matchView(array $m, int $me, bool $full = false): array {
     $v = ['id' => (int)$m['id'], 'kind' => $m['kind'], 'status' => $m['status'], 'version' => (int)$m['version'], 'mine' => $mine, 'opponent' => $mine ? $m['b_name'] : $m['a_name'],
           'my_turn' => $m['status'] === 'play' && (int)$m['turn_id'] === $me, 'moved_at' => (int)$m['moved_at'], 'clock' => $m['clock']];
     if ($m['status'] === 'play') $v['lost_at'] = (int)$m['moved_at'] + MATCH_TURN_SEC;
-    if ($m['status'] === 'wait' && $mine) $v['code'] = $m['code'];
+    if ($m['status'] === 'wait' && $mine) $v += ['code' => $m['code'], 'seek' => (bool)$m['seek']];
     if ($m['status'] === 'ended') $v['won'] = $g['result']['winner'] === null ? null : $g['seats'][$g['result']['winner']] === $me;
     if ($full && $g) $v['game'] = ['names' => array_map(fn($s) => $s === (int)$m['a_id'] ? $m['a_name'] : $m['b_name'], $g['seats'])] + tavoloPublic($g, [array_search($me, $g['seats'], true)]);
     return $v;
@@ -45,9 +46,9 @@ function matchOpenCount(PDO $db, int $user): int {
     return (int)$st->fetchColumn();
 }
 
-/** Takes a waiting challenge: the match starts and $me moves. The row must have been read inside the caller's transaction. Null, or an error code. */
-function matchAccept(PDO $db, array $m, int $me): ?string {
-    if ($m['status'] !== 'wait' || (int)$m['a_id'] === $me || ($m['b_id'] !== null && (int)$m['b_id'] !== $me)) return 'gone';
+/** Takes a waiting challenge: the match starts and $me moves. $open: also one made for nobody in particular (a link, a search). The row must have been read inside the caller's transaction. Null, or an error code. */
+function matchAccept(PDO $db, array $m, int $me, bool $open = false): ?string {
+    if ($m['status'] !== 'wait' || (int)$m['a_id'] === $me || ($m['b_id'] === null ? !$open : (int)$m['b_id'] !== $me)) return 'gone';
     if (dmBlocked($db, $me, (int)$m['a_id'])) return 'gone';
     if ($m['b_id'] === null) {   // an open link: from now on it counts for me too
         if (matchOpenCount($db, $me) >= MATCH_OPEN_MAX) return 'too_many';
@@ -62,6 +63,38 @@ function matchAccept(PDO $db, array $m, int $me): ?string {
     }
     matchSave($db, $m, $g);
     return null;
+}
+
+/** "Find an opponent" (chess): takes the search of somebody else with the same clock, the nearest Elo first, or leaves mine for the next one.
+ *  $id: my search so far. Returns [match id, null, somebody was found] or [0, error code, false]. Inside the caller's transaction. */
+function matchFind(PDO $db, int $me, string $clock, int $id): array {
+    if (!in_array($clock, CHESS_CLOCKS, true)) return [0, 'bad_kind', false];
+    $m = $id ? matchLoad($db, $id) : null;
+    if ($m && $m['seek'] && (int)$m['a_id'] === $me && $m['status'] !== 'wait') return [$id, null, false];   // somebody took it between two calls
+    $old = time() - MATCH_SEEK_SEC;
+    $db->prepare("DELETE FROM turn_matches WHERE status = 'wait' AND seek = 1 AND clock != '' AND (seen_a < :old OR (a_id = :me AND clock != :k))")->execute([':old' => $old, ':me' => $me, ':k' => $clock]);
+    $st = $db->prepare("SELECT m.id FROM turn_matches m JOIN accounts a ON a.id = m.a_id LEFT JOIN chess_profiles p ON p.user_id = m.a_id
+                        WHERE m.status = 'wait' AND m.seek = 1 AND m.clock = :k AND m.a_id != :me AND a.is_banned = 0 ORDER BY ABS(COALESCE(p.r, :first) - :r), m.id");
+    $st->bindValue(':k', $clock);
+    foreach ([':me' => $me, ':first' => CHESS_FIRST_ELO, ':r' => chessPerson($db, $me)['r']] as $k => $v) $st->bindValue($k, $v, PDO::PARAM_INT);
+    $st->execute();
+    $mine = $db->prepare("SELECT id FROM turn_matches WHERE status = 'wait' AND seek = 1 AND clock = :k AND a_id = :me");
+    $mine->execute([':k' => $clock, ':me' => $me]);
+    $own = (int)$mine->fetchColumn();
+    foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $other) {
+        $error = matchAccept($db, matchLoad($db, (int)$other), $me, true);
+        if ($error === 'too_many') return [0, $error, false];
+        if ($error !== null) continue;   // one of the two has blocked the other
+        $db->prepare('DELETE FROM turn_matches WHERE id = :id')->execute([':id' => $own]);
+        return [(int)$other, null, true];
+    }
+    if ($own) $db->prepare('UPDATE turn_matches SET seen_a = :t WHERE id = :id')->execute([':t' => time(), ':id' => $own]);
+    else {
+        if (matchOpenCount($db, $me) >= MATCH_OPEN_MAX) return [0, 'too_many', false];
+        $db->prepare("INSERT INTO turn_matches (kind, a_id, clock, seek, seen_a, created_at, moved_at) VALUES ('scacchi', :a, :k, 1, :t, :t, :t)")->execute([':a' => $me, ':k' => $clock, ':t' => time()]);
+        $own = (int)$db->lastInsertId();
+    }
+    return [$own, null, false];
 }
 
 /** Tells $user something about a match; it takes the place of the one before about that match, read or not: a long match would fill the list (NOTIFY_KEEP) and push out the others. $text: [en title, it title, en body, it body]. */

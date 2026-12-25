@@ -157,6 +157,32 @@ test('on the server', async (t) => {
             assert.deepEqual([end.status, end.won, end.game.result], ['ended', true, { reason: 'time', winner: 0 }]);
             assert.equal((await post(g.l, { action: 'move', id: g.id, move: 'b8c6' })).json.code, 'gone');
         });
+        await t.test('find an opponent: the same clock, the nearest Elo, nobody twice, and who stops asking is forgotten', async () => {
+            clean(); site.db("DELETE FROM turn_matches");
+            const [c, d] = await Promise.all(['sc_carla', 'sc_dino'].map(async (n) => { const x = new Client(site); await x.register(n); return x; }));
+            const find = (who, clock, id) => post(who, { action: 'find', clock, id }), uid = (n) => site.db('SELECT id FROM accounts WHERE username = ?', [n])[0].id;
+            assert.equal((await find(a, '1+0')).json.code, 'bad_kind'); assert.equal((await post(a, { action: 'find', clock: '3+0' }, { csrf: false })).status, 403);
+            const one = (await find(a, '3+0')).json.match;
+            assert.deepEqual([one.status, one.seek, one.code], ['wait', true, null]); assert.equal((await find(a, '3+0', one.id)).json.match.id, one.id, 'the same search');
+            assert.equal((await find(b, '5+0')).json.match.status, 'wait', 'another clock is another search');
+            assert.equal((await a.get('/api/partite.php?action=list')).json.matches.length, 0, 'a search with a clock is not in the list');
+            assert.equal((await post(c, { action: 'accept', id: one.id })).json.code, 'gone', 'only through a search');
+            const mine = (await find(b, '3+0')).json.match;
+            assert.deepEqual([mine.status, mine.id, mine.opponent, mine.clock], ['play', one.id, 'sc_anna', '3+0']);
+            assert.equal((await find(a, '3+0', one.id)).json.match.status, 'play', 'who was waiting finds it too');
+            assert.equal(site.db("SELECT COUNT(*) AS n FROM turn_matches WHERE status = 'wait'")[0].n, 0);
+            // the page was closed: its search is no good any more
+            const old = (await find(c, '3+0')).json.match.id; site.db('UPDATE turn_matches SET seen_a = seen_a - 60 WHERE id = ?', [old]);
+            const next = (await find(d, '3+0')).json.match; assert.equal(next.status, 'wait'); assert.equal(site.db('SELECT COUNT(*) AS n FROM turn_matches WHERE id = ?', [old])[0].n, 0);
+            // the nearest Elo first, and never somebody who is blocked
+            site.db('DELETE FROM turn_matches'); clean();
+            for (const [n, r] of [['sc_anna', 1500], ['sc_bruno', 1050]]) site.db('UPDATE chess_profiles SET r = ? WHERE user_id = ?', [r, uid(n)]);
+            await find(a, ''); site.db("INSERT INTO turn_matches (kind, a_id, clock, seek, seen_a, created_at, moved_at) VALUES ('scacchi', ?, '', 1, 1, strftime('%s'), strftime('%s'))", [uid('sc_bruno')]);
+            assert.equal((await find(c, '')).json.match.opponent, 'sc_bruno');
+            assert.equal((await a.get('/api/partite.php?action=list')).json.matches[0].seek, true, 'a search of a week stays, and is in the list');
+            site.db('INSERT INTO dm_blocks (blocker_id, blocked_id, created_at) VALUES (?, ?, 1)', [uid('sc_anna'), uid('sc_dino')]);
+            assert.equal((await find(d, '')).json.match.status, 'wait');
+        });
         await t.test('an account that goes away takes its chess with it', async () => {
             const { id } = site.db("SELECT id FROM accounts WHERE username = 'sc_anna'")[0];
             execFileSync('php', ['-r', `require '${site.root}/public/api/database.php'; require '${site.root}/public/api/account_data_lib.php'; accountErase(getDbConnection(), ${id}, true);`]);

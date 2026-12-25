@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 104;
+const DB_SCHEMA_VERSION = 105;
 
 /**
  * Session bootstrap.
@@ -727,8 +727,10 @@ function migrateV91(PDO $db): void {
     $db->exec("CREATE INDEX IF NOT EXISTS idx_dungeon_runs_pending ON dungeon_runs(checked_at) WHERE status = 'pending'");
 }
 
-/** v99: the cards that people write in a room of "Cards Without Shame": played there at once, and in everybody's deck when an admin says yes
- *  (api/vergogna_carte.php). No name and no account is kept. told: the admins have had their notification. */
+function migrateV105(PDO $db): void {
+    addColumnIfMissing($db, 'turn_matches', 'seek', 'INTEGER NOT NULL DEFAULT 0');   // 1 = made by "find an opponent": anybody who looks for the same clock gets it
+}
+
 function migrateV104(PDO $db): void {
     $db->exec("CREATE TABLE IF NOT EXISTS chess_profiles (  -- one row per account that plays chess (api/scacchi.php)
         user_id INTEGER PRIMARY KEY,
@@ -777,6 +779,8 @@ function migrateV100(PDO $db): void {
     ) WITHOUT ROWID");
 }
 
+/** v99: the cards that people write in a room of "Cards Without Shame": played there at once, and in everybody's deck when an admin says yes
+ *  (api/vergogna_carte.php). No name and no account is kept. told: the admins have had their notification. */
 function migrateV99(PDO $db): void {
     $db->exec("CREATE TABLE IF NOT EXISTS vergogna_cards (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -2131,6 +2135,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 104) {
             migrateV104($db);
+        }
+        if ($current < 105) {
+            migrateV105($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

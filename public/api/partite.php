@@ -6,6 +6,7 @@
 // GET  ?action=invite&code=       -> who made an open challenge, and to what
 // POST {action:"new", kind, to: username | null, clock?: chess only, "10+0"}   null = a challenge for whoever opens the link; if that person already asked me for the same game, it is accepted
 //      {action:"accept", id | code} | {action:"drop", id} (a challenge: refused, or taken back) | {action:"move", id, move} | {action:"resign", id} | {action:"draw", id} (chess: offers a draw, or takes the one offered)
+//      {action:"find", clock, id?: my search so far}   chess against anybody: the match, or my own search, to be asked again every few seconds
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/rate_limiter.php';
 require_once __DIR__ . '/debug_logger.php';
@@ -51,7 +52,7 @@ try {
         $action = (string)($_GET['action'] ?? '');
         if ($action === 'list') {
             $st = $db->prepare("SELECT m.*, a.username AS a_name, b.username AS b_name FROM turn_matches m JOIN accounts a ON a.id = m.a_id LEFT JOIN accounts b ON b.id = m.b_id
-                                WHERE m.a_id = :u OR m.b_id = :u ORDER BY m.status = 'ended', m.moved_at DESC LIMIT 60");
+                                WHERE (m.a_id = :u OR m.b_id = :u) AND NOT (m.seek = 1 AND m.status = 'wait' AND m.clock != '') ORDER BY m.status = 'ended', m.moved_at DESC LIMIT 60");
             $st->execute([':u' => $me]);
             jsonResponse(['success' => true, 'matches' => array_map(fn($m) => matchView($m, $me), $st->fetchAll())]);
         }
@@ -84,7 +85,7 @@ try {
     requireCsrf();
     $in = readJsonBody();
     $action = (string)($in['action'] ?? '');
-    if (!in_array($action, ['new', 'accept', 'drop', 'move', 'resign', 'draw'], true)) jsonFail('unknown_action', 'Unknown action');
+    if (!in_array($action, ['new', 'accept', 'drop', 'move', 'resign', 'draw', 'find'], true)) jsonFail('unknown_action', 'Unknown action');
     if ($why = accountRestriction($db, $me)) jsonFail('restricted', $why, 403);
     if (!checkRateLimit('match_' . ($action === 'new' ? 'new' : 'play'), $action === 'new' ? 20 : 120, $action === 'new' ? 3600 : 60, 'user:' . $me)) jsonFail('slow_down', 'Too many requests', 429);
 
@@ -99,7 +100,7 @@ try {
             $st = $db->prepare('SELECT id FROM accounts WHERE LOWER(username) = LOWER(:n) ORDER BY username = :n DESC LIMIT 1');
             $st->execute([':n' => $to]);
             $other = $to === '' ? null : (int)$st->fetchColumn();
-            $st = $db->prepare("SELECT id, a_id FROM turn_matches WHERE status = 'wait' AND kind = :k AND ((a_id = :o AND b_id = :me) OR (a_id = :me AND b_id IS :o)) ORDER BY a_id = :me LIMIT 1");
+            $st = $db->prepare("SELECT id, a_id FROM turn_matches WHERE status = 'wait' AND seek = 0 AND kind = :k AND ((a_id = :o AND b_id = :me) OR (a_id = :me AND b_id IS :o)) ORDER BY a_id = :me LIMIT 1");
             $st->bindValue(':k', $kind);
             $st->bindValue(':me', $me, PDO::PARAM_INT);
             $st->bindValue(':o', $other, $other === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
@@ -129,7 +130,9 @@ try {
                 $id = (int)$st->fetchColumn();
             }
             $m = matchLoad($db, $id);
-            $error = $m ? matchAccept($db, $m, $me) : 'gone';
+            $error = $m ? matchAccept($db, $m, $me, isset($in['code'])) : 'gone';
+        } elseif ($action === 'find') {
+            [$id, $error, $tell] = matchFind($db, $me, (string)($in['clock'] ?? ''), $id);
         } else {
             $m = matchLoad($db, $id);
             if (!$m || !in_array($me, [(int)$m['a_id'], (int)$m['b_id']], true) || $m['status'] !== ($action === 'drop' ? 'wait' : 'play')) $error = 'gone';

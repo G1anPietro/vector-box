@@ -1,4 +1,4 @@
-// js/scacchiera/amico.js — the tab "With a friend" of the chess page: challenges by name or by link, with a clock or a week for each move
+// js/scacchiera/amico.js — the tab "Online" of the chess page: anybody who is looking for a match, or a friend by name or by link, with a clock or a week for each move
 // (api/partite.php, the same matches as pages/partite.php). The server checks every move, keeps the clock and works out the Elo.
 (function (root) {
     'use strict';
@@ -11,7 +11,8 @@
         slow_down: () => T('Too fast: try again in a while.', 'Troppo veloce: riprova tra un po’.'), restricted: () => T('Your account cannot do this now.', 'Il tuo account ora non può farlo.'),
         not_your_turn: () => T('It is not your turn any more.', 'Non tocca più a te.'), bad_move: () => T('This move is not allowed.', 'Questa mossa non si può fare.'),
     };
-    let list = null, net = true, logged = null, invited = null, clock = '10+0', to = '', names = [], timer = null, tick = null, asking = false;
+    let list = null, net = true, logged = null, invited = null, clock = '10+0', to = '', names = [], timer = null, tick = null, asking = false, failed = '';
+    let search = null;                               // looking for an opponent: { clock, id: my search on the server, since }
     let m = null, l = null, got = 0, sent = false;   // the match on the screen, its moves, when it arrived, a move on its way
 
     const clockText = (c) => (c ? (c.endsWith('+0') ? T(`${c.slice(0, -2)} minutes each`, `${c.slice(0, -2)} minuti a testa`) : T(`${c.split('+')[0]} minutes each, +${c.split('+')[1]} seconds a move`, `${c.split('+')[0]} minuti a testa, +${c.split('+')[1]} secondi a mossa`)) : T('a week for each move', 'una settimana per mossa'));
@@ -19,6 +20,7 @@
     async function call(body) {
         let r;
         try { r = await (await fetch(API, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' })).json(); } catch (e) { r = { code: 'offline' }; }
+        failed = r.success ? '' : r.code;
         if (!r.success) say(ERRORS[r.code] || (() => T('That did not work: check the network and try again.', 'Non ha funzionato: controlla la rete e riprova.')));
         return r.success ? r : null;
     }
@@ -95,6 +97,25 @@
         await load();
         if (!name) share(r.match.code);
     }
+    /** Anybody who wants the same clock. With a clock the question is repeated: the server forgets who stops asking. */
+    async function find() {
+        const s = search;
+        if (!s || SC.now !== 'friend') return;
+        const r = document.hidden ? null : await call({ action: 'find', clock: s.clock, id: s.id });
+        if (search !== s) { if (r && r.match && r.match.status === 'wait' && s.clock) call({ action: 'drop', id: r.match.id }); return; }   // cancelled in the meantime
+        if (r && r.match && r.match.status === 'play') { search = null; VBFx.play('win'); show(r.match.id); return; }
+        if (!s.clock) {
+            search = null;
+            if (r) { say(() => T('Your search stays open: we tell you when somebody takes it.', 'La tua ricerca resta aperta: ti avvisiamo quando qualcuno la accetta.')); load(); } else SC.draw();
+            return;
+        }
+        if (!r && !document.hidden && failed !== 'offline') { search = null; SC.draw(); return; }
+        if (r) s.id = r.match.id;
+        SC.draw();
+        setTimeout(find, 3000);
+    }
+    function seek(c) { invited = null; say(null); clock = c; search = { clock: c, id: 0, since: Date.now() }; SC.draw(); find(); }
+    function giveUp() { const s = search; search = null; if (s && s.id) call({ action: 'drop', id: s.id }); }
     let typing;
     function suggest(q) {
         clearTimeout(typing);
@@ -105,9 +126,9 @@
     }
     function row(x) {
         const drop = async () => { if (await call({ action: 'drop', id: x.id })) load(); }, take = async () => { if (await call({ action: 'accept', id: x.id })) show(x.id); else load(); };
-        const info = x.status === 'wait' ? (x.mine ? (x.code ? T('open link', 'link aperto') : T('waiting for an answer', 'aspetta la risposta')) : T('challenges you', 'ti sfida')) + ', ' + clockText(x.clock)
+        const info = x.status === 'wait' ? (x.mine ? (x.seek ? T('looking for an opponent', 'cerco un avversario') : x.code ? T('open link', 'link aperto') : T('waiting for an answer', 'aspetta la risposta')) : T('challenges you', 'ti sfida')) + ', ' + clockText(x.clock)
             : x.status === 'play' ? (x.my_turn ? T('your turn', 'tocca a te') : T('their turn', 'tocca all’altro')) + ', ' + clockText(x.clock) : x.won === null ? T('a draw', 'patta') : x.won ? T('you won', 'hai vinto') : T('you lost', 'hai perso');
-        const text = [h('span', { class: 'cs-face', 'aria-hidden': 'true' }, '♞'), h('span', null, h('b', { translate: x.opponent ? 'no' : null }, x.opponent || T('Anybody with the link', 'Chiunque abbia il link')), h('small', null, info))];
+        const text = [h('span', { class: 'cs-face', 'aria-hidden': 'true' }, '♞'), h('span', null, h('b', { translate: x.opponent ? 'no' : null }, x.opponent || (x.seek ? T('Anybody', 'Chiunque') : T('Anybody with the link', 'Chiunque abbia il link'))), h('small', null, info))];
         if (x.status !== 'wait') return h('li', null, button(text, () => show(x.id), x.my_turn ? 'mine' : '', { id: 'fr-' + x.id }));
         return h('li', null, h('div', null, text), h('div', { class: 'cs-acts' }, x.mine ? [x.code ? button(T('Send the link', 'Manda il link'), () => share(x.code)) : null, button(T('Take back', 'Ritira'), drop)] : [button(T('Play', 'Gioca'), take, 'cs-main'), button(T('No, thanks', 'No, grazie'), drop)]));
     }
@@ -132,7 +153,7 @@
             if (!m) await load();
             again();
         },
-        leave() { clearTimeout(timer); m = l = null; clearInterval(tick); document.title = T('Chess', 'Scacchi') + ' — Talvera'; },
+        leave() { giveUp(); clearTimeout(timer); m = l = null; clearInterval(tick); document.title = T('Chess', 'Scacchi') + ' — Talvera'; },
         view() {
             if (!m) return { pos: SC.line(null).pos(), side: '', away: true };
             return { pos: l.pos(), side: mine() && l.live() ? 'wb'[mySeat()] : '', flip: mySeat() === 1, last: l.last() };
@@ -143,23 +164,29 @@
             return SC.sides(l.pos(), mySeat() === 1, who(0), who(1));
         },
         panel() {
-            if (logged === false) return [h('h2', null, T('With a friend', 'Con un amico')), h('p', null, T('You need an account to play against people: a name and a password, no e-mail. Your Elo stays on it.', 'Per giocare contro le persone serve un account: un nome e una password, senza e-mail. Il tuo Elo resta lì.')),
-                h('div', { class: 'cs-acts' }, h('a', { class: 'cs-main', href: 'login.php?mode=register&next=scacchiera.html' }, T('Create an account', 'Crea un account')), h('a', { href: 'login.php?next=scacchiera.html' }, T('Log in', 'Accedi')))];
+            const room = h('p', { class: 'cs-note' }, h('a', { href: 'tavolo.html?gioco=scacchi' }, T('With a friend and no account: a room with a code', 'Con un amico, senza account: una stanza con il codice')));
+            if (logged === false) return [h('h2', null, T('Against people', 'Contro persone')), h('p', null, T('You need an account to play against people: a name and a password, no e-mail. Your Elo stays on it.', 'Per giocare contro le persone serve un account: un nome e una password, senza e-mail. Il tuo Elo resta lì.')),
+                h('div', { class: 'cs-acts' }, h('a', { class: 'cs-main', href: 'login.php?mode=register&next=scacchiera.html' }, T('Create an account', 'Crea un account')), h('a', { href: 'login.php?next=scacchiera.html' }, T('Log in', 'Accedi'))), room];
             const off = net ? null : h('p', { class: 'cs-note down', role: 'status' }, T('No connection: I keep trying.', 'Nessuna connessione: continuo a provare.'));
             if (m) return match(off);
-            if (!list) return [h('h2', null, T('With a friend', 'Con un amico')), off || h('p', { class: 'cs-note' }, T('Loading…', 'Carico…'))];
+            if (!list) return [h('h2', null, T('Against people', 'Contro persone')), off || h('p', { class: 'cs-note' }, T('Loading…', 'Carico…'))];
+            if (search) return [off, h('div', { class: 'cs-result draw', role: 'status' }, h('b', null, T('Looking for an opponent…', 'Cerco un avversario…')), h('span', null, clockText(search.clock))),
+                Date.now() - search.since > 40000 ? h('p', { class: 'cs-note' }, T('Nobody for now. You can keep waiting, or leave a search with a week for each move: we tell you when somebody takes it.', 'Per ora nessuno. Puoi aspettare ancora, oppure lasciare una ricerca con una settimana a mossa: ti avvisiamo quando qualcuno la accetta.')) : null,
+                h('div', { class: 'cs-acts' }, button(T('Stop', 'Fermati'), () => { giveUp(); SC.draw(); }, '', { id: 'fr-stop' }), Date.now() - search.since > 40000 ? button(T('A week a move', '7 giorni a mossa'), () => { giveUp(); seek(''); }) : null)];
             const group = (title, f) => { const x = list.filter(f); return x.length ? [h('h3', null, title), h('ul', { class: 'cs-list' }, x.map(row))] : []; };
             return [
                 invited ? h('div', { class: 'cs-result won' }, h('b', null, h('span', { translate: 'no' }, invited.from), T(' challenges you to chess', ' ti sfida a scacchi')), h('span', null, clockText(invited.clock)),
                     button(T('Play', 'Gioca'), async () => { const r = await call({ action: 'accept', code: invited.code }); invited = null; if (r) show(r.match.id); else SC.draw(); }, 'cs-main')) : null, off,
                 ...group(T('Your turn', 'Tocca a te'), (x) => x.my_turn), ...group(T('They challenge you', 'Ti hanno sfidato'), (x) => x.status === 'wait' && !x.mine),
-                h('h2', null, T('New challenge', 'Nuova sfida')),
+                h('h2', null, T('New match', 'Nuova partita')),
+                choice(T('Time', 'Tempo'), CLOCKS.map(([v, x]) => [v, x || T('A week a move', '7 giorni a mossa')]), clock, (v) => { clock = v; SC.draw(); }),
+                h('p', { class: 'cs-note' }, clock ? T('With a clock you both have to be here. It starts after the first move of each.', 'Con l’orologio dovete esserci tutti e due. Parte dopo la prima mossa di ognuno.') : T('A move whenever you have time: we tell you when it is your turn.', 'Una mossa quando hai tempo: ti avvisiamo quando tocca a te.')),
+                button(T('Find an opponent', 'Cerca un avversario'), () => seek(clock), 'cs-main', { id: 'fr-find' }),
+                h('h3', null, T('Or a friend', 'Oppure un amico')),
                 h('form', { class: 'cs-new', onsubmit: (e) => { e.preventDefault(); if (to.trim()) challenge(to.trim()); else { say(() => T('Write the name of your friend, or make a link.', 'Scrivi il nome del tuo amico, oppure crea un link.')); SC.$('fr-to').focus(); } } },
                     h('label', { for: 'fr-to' }, T('Your friend’s username', 'Nome utente dell’amico')), h('input', { id: 'fr-to', list: 'fr-names', maxlength: 50, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', value: to, oninput: (e) => { to = e.target.value; suggest(to); } }),
                     h('datalist', { id: 'fr-names' }, names.map((n) => h('option', { value: n }))),
-                    choice(T('Time', 'Tempo'), CLOCKS.map(([v, x]) => [v, x || T('A week a move', '7 giorni a mossa')]), clock, (v) => { clock = v; SC.draw(); }),
-                    h('div', { class: 'cs-acts' }, h('button', { type: 'submit', class: 'cs-main' }, T('Challenge', 'Sfida')), button(T('Challenge with a link', 'Sfida con un link'), () => challenge(null))),
-                    h('p', { class: 'cs-note' }, clock ? T('With a clock you both have to be here. It starts after the first move of each.', 'Con l’orologio dovete esserci tutti e due. Parte dopo la prima mossa di ognuno.') : T('A move whenever you have time: we tell you when it is your turn.', 'Una mossa quando hai tempo: ti avvisiamo quando tocca a te.'))),
+                    h('div', { class: 'cs-acts' }, h('button', { type: 'submit' }, T('Challenge', 'Sfida')), button(T('Challenge with a link', 'Sfida con un link'), () => challenge(null)))), room,
                 ...group(T('Going on', 'In corso'), (x) => (x.status === 'play' && !x.my_turn) || (x.status === 'wait' && x.mine)), ...group(T('Ended', 'Finite'), (x) => x.status === 'ended'),
             ];
         },

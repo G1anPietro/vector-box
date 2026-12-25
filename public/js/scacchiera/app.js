@@ -36,8 +36,8 @@
     }
 
     VBI18N.add('it', {
-        title: 'Scacchi contro i bot, Stockfish e gli amici — Talvera · vector-box', desc: 'Gioca a scacchi contro otto bot, da quello che muove a caso fino a Stockfish, o contro un amico. Punteggio Elo, 1500 problemi e revisione delle partite. Gratis, senza account.',
-        back: '← Giochi', h1: 'Scacchi', t_bot: 'Bot', t_puzzle: 'Problemi', t_friend: 'Amico', t_analysis: 'Analisi', t_me: 'Elo',
+        title: 'Scacchi contro i bot, Stockfish e gli amici — Talvera · vector-box', desc: 'Gioca a scacchi contro otto bot, da quello che muove a caso fino a Stockfish, o contro altre persone online. Punteggio Elo, 1500 problemi e revisione delle partite. Gratis, senza account.',
+        back: '← Giochi', h1: 'Scacchi', t_bot: 'Bot', t_puzzle: 'Problemi', t_friend: 'Online', t_analysis: 'Analisi', t_me: 'Elo',
     });
     const SC = { tabs: {}, h, T, $, button, choice, line, R, C, M, now: 'bot', draw, say, moveList, stepRow, open, go, opening, name: () => SC.me.name || T('You', 'Tu') };
     root.SC = SC;
