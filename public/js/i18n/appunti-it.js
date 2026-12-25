@@ -1018,6 +1018,7 @@ VBI18N.add('it', {
     "fl_almost": "Quasi",
     "fl_answer": "Risposta {n}",
     "fl_cards_added": "Carte aggiunte: {n}. Controllale, poi salva.",
+    "fl_changed": "Questo mazzo è stato cambiato in un'altra scheda o su un altro dispositivo: ora qui ci sono anche quelle modifiche. Controlla e premi di nuovo Salva.",
     "fl_deck_edit": "Modifica il mazzo",
     "fl_deck_new": "Nuovo mazzo",
     "fl_delete_ask": "Eliminare il mazzo \"{title}\"? Sparisce anche a che punto siete arrivati.",

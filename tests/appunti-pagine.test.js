@@ -157,3 +157,57 @@ test('practice test open on two devices: the page left open does not hand in its
     assert.deepEqual(saved(), { 0: 1, 1: 1, 2: 'dal telefono\n\ndal computer' });
     await pc.context().close(); await phone.context().close();
 });
+
+const deck = async (title, n) => ok(await ada.post('/api/flashcard.php', { action: 'save', class_id: A, title, cards: Array.from({ length: n }, (_, i) => ({ front: `F${i}`, back: `R${i}` })) })).id;
+const cardsOf = (id) => site.db('SELECT front, back FROM flash_cards WHERE deck_id = ? ORDER BY id', [id]).map((c) => c.front + '=' + c.back);
+
+test('flashcards: the same deck in two tabs: the old one brings in the changes of the other and loses none of its own', opts, async () => {
+    const id = await deck('Due schede', 4);
+    const one = await browse(ada, 'appunti-flashcard.php#modifica=' + id);
+    const two = await go(await one.context().newPage(), 'appunti-flashcard.php#modifica=' + id);
+    const cell = (p, i, k) => p.locator(`#fl-cards li >> nth=${i} >> textarea >> nth=${k}`);
+    await cell(two, 0, 1).fill('di là');           // changed only there
+    await cell(two, 1, 1).fill('anche di là');     // changed on both
+    await two.click('#fl-cards li >> nth=3 >> button');   // removed there
+    await two.click('#fl-add'); await cell(two, 3, 0).fill('Nuova'); await cell(two, 3, 1).fill('di là');
+    await two.click('.fl-save button');
+    await two.waitForSelector('#fl-home:visible');
+    await cell(one, 1, 1).fill('di qua');
+    await cell(one, 2, 1).fill('solo di qua');
+    await one.click('.fl-save button');
+    await one.waitForSelector('.toast:has-text("altra scheda")');
+    assert.deepEqual(cardsOf(id), ['F0=di là', 'F1=anche di là', 'F2=R2', 'Nuova=di là'], 'nothing saved yet');
+    await one.click('.fl-save button');
+    await one.waitForSelector('#fl-home:visible');
+    assert.deepEqual(cardsOf(id).sort(), ['F0=di là', 'F1=anche di là', 'F1=di qua', 'F2=solo di qua', 'Nuova=di là']);
+    await one.context().close();
+});
+
+test('flashcards on a slow network: Save closes the form at once, a late answer does not open the screen left before', opts, async () => {
+    const id = await deck('Lento', 3), other = await deck('Altro mazzo', 3);
+    const p = await browse(ada, 'appunti-flashcard.php#modifica=nuovo');
+    await p.fill('#fl-edit [name=title]', 'Uno solo');
+    await p.fill('#fl-cards textarea >> nth=0', 'd'); await p.fill('#fl-cards textarea >> nth=1', 'r');
+    await slow(p, /action=list/, 1500);
+    await p.click('.fl-save button');
+    await p.waitForSelector('.toast:has-text("Mazzo salvato")');
+    assert.equal(await p.isVisible('#fl-edit'), false);
+    await p.waitForSelector('.fl-deck:has-text("Uno solo")');
+    await p.unroute(/action=list/);
+    // Back while the deck is on its way
+    await slow(p, new RegExp('action=deck&id=' + id), 1200);
+    await p.click('.fl-deck:has-text("Lento") button >> nth=0');
+    await sleep(200);
+    await p.goBack();
+    await sleep(1800);
+    assert.deepEqual([await p.isVisible('#fl-study'), await p.isVisible('#fl-home')], [false, true]);
+    // another deck while an answer is on its way
+    await p.evaluate((h) => { location.hash = h; }, 'studia=' + id);
+    await p.click('.fl-show');
+    await p.route('**/flashcard.php', async (r) => { if (r.request().method() === 'POST') await sleep(1200); await r.continue(); });
+    await p.click('.fl-grades button >> nth=2');
+    await p.evaluate((h) => { location.hash = h; }, 'studia=' + other);
+    await sleep(2000);
+    assert.equal(await p.textContent('#fl-study h1'), 'Altro mazzo');
+    await p.context().close();
+});

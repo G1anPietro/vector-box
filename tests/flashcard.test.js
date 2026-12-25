@@ -56,6 +56,18 @@ test('a deck: saved, listed, changed without losing where I am, deleted', async 
     assert.equal(site.db('SELECT (SELECT COUNT(*) FROM flash_cards) + (SELECT COUNT(*) FROM flash_progress) AS n')[0].n, 0);
 });
 
+test('a deck open twice: the copy that is no longer the last one is refused and nothing changes; studying it does not count as a change', async () => {
+    const { id } = await save(a);
+    const old = (await get(a, 'action=deck&id=' + id)).json;
+    await post(a, { action: 'review', card_id: old.cards[0].id, grade: 2 });
+    assert.equal((await save(a, { id, version: old.deck.version, cards: [...old.cards, { front: 'Terza', back: 'carta' }] })).success, true);
+    const r = await post(a, { action: 'save', id, class_id: classId, title: 'Vecchio', cards: old.cards, version: old.deck.version });
+    assert.deepEqual([r.status, r.json.code], [409, 'changed']);
+    const now = (await get(a, 'action=deck&id=' + id)).json;
+    assert.deepEqual([now.deck.title, now.cards.length], ['Ripasso', 3]);
+    assert.equal((await save(a, { id, version: now.deck.version, cards: now.cards })).success, true);
+});
+
 test('when a card comes back: 1, 3, 7... days, "almost" stays, "not known" starts again; twice in a day counts once', async () => {
     const { id } = await save(a);
     const card = (await get(a, 'action=deck&id=' + id)).json.cards[0].id;

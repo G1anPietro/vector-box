@@ -10,6 +10,9 @@
     const day = new Intl.DateTimeFormat(t('locale'), { day: 'numeric', month: 'long' });
     const fail = (e) => C.toast(e.message, 'err');
     let classId = 0, subjects = [], demo = false, editing = 0, dirty = false, at = '';
+    let base = null;    // the deck being edited as the server gave it
+    let visit = 0;      // counts the screens opened: an answer that arrives when another one is open is thrown away
+    const here = () => { const n = visit; return () => n === visit; };
 
     const screen = (box) => { for (const x of [$('#fl-home'), study, form]) x.hidden = x !== box; window.scrollTo(0, 0); };
     const btn = (text, cls, onclick) => el('button', { type: 'button', class: cls, text, onclick });
@@ -17,7 +20,9 @@
     /* ---------- the decks ---------- */
 
     async function home() {
+        const still = here();
         const [r, cls] = await Promise.all([getJson(`${API}?action=list&class_id=${classId}`), getJson(`../api/classi.php?action=class&id=${classId}`)]);
+        if (!still()) return;
         subjects = cls.class.subjects;
         demo = r.ai === 'demo';
         $('#fl-ai').hidden = r.ai !== '';
@@ -38,14 +43,17 @@
 
     async function remove(d) {
         if (!confirm(t('fl_delete_ask', { title: d.title }))) return;
-        try { await C.post(API, { action: 'delete', id: d.id }); C.toast(t('fl_deleted'), 'ok'); await home(); } catch (e) { fail(e); }
+        const still = here();
+        try { await C.post(API, { action: 'delete', id: d.id }); C.toast(t('fl_deleted'), 'ok'); if (still()) await home(); } catch (e) { fail(e); }
     }
 
     /* ---------- the study ---------- */
 
     let keys = null;    // what a key of the keyboard does now
     async function start(id) {
+        const still = here();
         const r = await getJson(`${API}?action=deck&id=${id}`);
+        if (!still()) return;
         const today = r.cards.filter((c) => c.due), practice = !today.length;
         const left = practice ? r.cards : today;
         for (let i = left.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [left[i], left[j]] = [left[j], left[i]]; }
@@ -60,7 +68,8 @@
             const grade = async (g) => {
                 keys = null;
                 grades.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-                try { if (!practice) await C.rawPost(API, { action: 'review', card_id: c.id, grade: g }); } catch (e) { fail(e); reveal(); return; }   // the same card stays: nothing is lost
+                try { if (!practice) await C.rawPost(API, { action: 'review', card_id: c.id, grade: g }); } catch (e) { fail(e); if (still()) reveal(); return; }   // the same card stays: nothing is lost
+                if (!still()) return;
                 left.shift();
                 if (g === 0) left.splice(Math.min(3, left.length), 0, c);   // again in a moment
                 next();
@@ -93,22 +102,25 @@
         });
     }
     const field = (value, max, ph) => el('textarea', { rows: 2, maxlength: max, placeholder: ph, value });
+    function put(c) {
+        const li = el('li', {}, field(c.front, 300, t('question')), field(c.back, 1000, t('fl_answer', { n: '' }).trim()), btn('×', 'ghost', () => { li.remove(); dirty = true; count(); }));
+        if (c.id) li.dataset.id = c.id;
+        $('#fl-cards').append(li);
+    }
     function add(cards, told) {
-        const box = $('#fl-cards'), have = new Set(rows().map((li) => li.children[0].value.trim().toLowerCase()));
+        const have = new Set(rows().map((li) => li.children[0].value.trim().toLowerCase()));
         rows().forEach((li) => { if (!li.children[0].value.trim() && !li.children[1].value.trim()) li.remove(); });   // the empty row of a new deck
         const fresh = cards.filter((c) => !c.front || !have.has(c.front.trim().toLowerCase())), room = MAX - rows().length;
-        for (const c of fresh.slice(0, room)) {
-            const li = el('li', {}, field(c.front, 300, t('question')), field(c.back, 1000, t('fl_answer', { n: '' }).trim()), btn('×', 'ghost', () => { li.remove(); dirty = true; count(); }));
-            if (c.id) li.dataset.id = c.id;
-            box.append(li);
-        }
+        fresh.slice(0, room).forEach(put);
         count();
         if (fresh.length > room) C.toast(t('fl_too_many'), 'err');
         else if (told) C.toast(t('fl_cards_added', { n: fresh.length }), 'ok');
     }
     async function edit(id) {
+        const still = here();
         const r = id ? await getJson(`${API}?action=deck&id=${id}`) : { deck: { title: '', subject_id: 0, exam_date: '', shared: false }, cards: [{ front: '', back: '' }] };
-        editing = id;
+        if (!still()) return;
+        editing = id; base = r;
         form.subject_id.replaceChildren(el('option', { value: '', text: '—' }), ...subjects.map((s) => el('option', { value: s.id, text: s.name })));
         form.title.value = r.deck.title;
         form.subject_id.value = r.deck.subject_id || '';
@@ -120,6 +132,27 @@
         add(r.cards);
         dirty = false;
         screen(form);
+    }
+    /** The deck was saved from another tab or device while it was open here: its changes are brought in, what was written here stays. False = no room for all the cards. */
+    function merge(r) {
+        const same = (a, b) => !!a && !!b && a.front === b.front && a.back === b.back;
+        const was = new Map(base.cards.map((c) => [c.id, c])), there = new Map(r.cards.map((c) => [c.id, c]));
+        const ours = new Map(rows().filter((li) => li.dataset.id).map((li) => [Number(li.dataset.id), li]));
+        const written = (li) => ({ front: li.children[0].value.trim(), back: li.children[1].value.trim() });
+        // cards added there; cards changed there and here (or removed here): theirs comes in too, as one more card
+        const extra = r.cards.filter((c) => !same(c, was.get(c.id)) && !(ours.has(c.id) && (same(written(ours.get(c.id)), was.get(c.id)) || same(written(ours.get(c.id)), c))));
+        if (rows().length + extra.length > MAX) { C.toast(t('fl_too_many'), 'err'); return false; }
+        for (const [id, li] of ours) {
+            if (!same(written(li), was.get(id))) continue;      // changed here
+            const c = there.get(id);
+            if (c) { li.children[0].value = c.front; li.children[1].value = c.back; } else li.remove();
+        }
+        extra.forEach((c) => put(ours.has(c.id) ? { front: c.front, back: c.back } : c));
+        for (const k of ['title', 'subject_id', 'exam_date']) if (form[k].value === String(base.deck[k] || '')) form[k].value = r.deck[k] || '';
+        if (form.shared.checked === base.deck.shared) form.shared.checked = r.deck.shared;
+        count();
+        base = r; dirty = true;
+        return true;
     }
     form.addEventListener('input', () => { dirty = true; });
     $('#fl-add').addEventListener('click', () => {
@@ -159,12 +192,18 @@
         const cards = rows().map((li) => ({ id: Number(li.dataset.id) || 0, front: li.children[0].value.trim(), back: li.children[1].value.trim() }));
         const half = rows().find((li, i) => !cards[i].front !== !cards[i].back);   // half a card would be lost without a word
         if (half) { (half.children[0].value.trim() ? half.children[1] : half.children[0]).focus(); C.toast(t('fl_half'), 'err'); return; }
+        const still = here();
         try {
-            await C.post(API, { action: 'save', id: editing || undefined, class_id: classId, title: form.title.value, subject_id: Number(form.subject_id.value) || 0, exam_date: form.exam_date.value, shared: form.shared.checked, cards });
-            dirty = false;
+            await C.post(API, { action: 'save', id: editing || undefined, version: base.deck.version, class_id: classId, title: form.title.value, subject_id: Number(form.subject_id.value) || 0, exam_date: form.exam_date.value, shared: form.shared.checked, cards });
             C.toast(t('fl_saved'), 'ok');
+            if (!still()) return;
+            dirty = false;
+            screen($('#fl-home'));      // at once: on a slow network a second press on Save would make a second deck
             location.hash = '';
-        } catch (e) { fail(e); }
+        } catch (e) {
+            if (!e.json || e.json.code !== 'changed') { fail(e); return; }
+            try { const r = await getJson(`${API}?action=deck&id=${editing}`); if (still() && merge(r)) C.toast(t('fl_changed'), 'err'); } catch (er) { fail(er); }
+        }
     });
     window.addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
 
@@ -173,12 +212,14 @@
     async function route() {
         if (location.hash === at) return;
         if (dirty && !confirm(t('fl_leave_ask'))) { history.pushState(null, '', at || location.pathname + location.search); return; }
-        dirty = false; at = location.hash; keys = null;
+        dirty = false; at = location.hash; keys = null; visit++;
+        const still = here();
         const m = /^#(studia|modifica)=(\d+|nuovo)$/.exec(at);
         try {
             if (m && !subjects.length) await home();    // opened from a link: the subjects are needed
-            if (!m) await home(); else if (m[1] === 'studia') await start(Number(m[2])); else await edit(Number(m[2]) || 0);
-        } catch (e) { fail(e); if (m) location.hash = ''; }
+            if (!still()) return;
+            if (!m) { screen($('#fl-home')); await home(); } else if (m[1] === 'studia') await start(Number(m[2])); else await edit(Number(m[2]) || 0);
+        } catch (e) { if (!still()) return; fail(e); if (m) location.hash = ''; }
     }
     window.addEventListener('hashchange', route);
     C.pickClass($('#class-select'), async (id) => { classId = id; subjects = []; at = null; await route(); }).catch(fail);

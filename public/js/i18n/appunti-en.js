@@ -1018,6 +1018,7 @@ VBI18N.add('en', {
     "fl_almost": "Almost",
     "fl_answer": "Answer {n}",
     "fl_cards_added": "Cards added: {n}. Check them, then save.",
+    "fl_changed": "This deck was changed in another tab or on another device: those changes are here too now. Check it and press Save again.",
     "fl_deck_edit": "Edit the deck",
     "fl_deck_new": "New deck",
     "fl_delete_ask": "Delete the deck \"{title}\"? Everybody's progress on it goes too.",

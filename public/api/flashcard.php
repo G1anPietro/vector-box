@@ -2,9 +2,10 @@
 // public/api/flashcard.php — flashcards for the class notes: decks of question/answer cards, one's own or shared with the class. Members only.
 //
 // GET  ?action=list&class_id=ID                 -> my decks and the shared ones, with how many cards wait today
-// GET  ?action=deck&id=ID                       -> one deck with its cards and where I am with each
+// GET  ?action=deck&id=ID                       -> one deck with its cards and where I am with each; "version" changes when the deck does
 // GET  ?action=asked&class_id=ID&subject_id=ID  -> cards made of the open questions of the class documents, to choose from (nothing is saved)
-// POST {action:"save", id?, class_id, title, subject_id, shared, exam_date, cards:[{id?, front, back}]}   the whole deck: cards that are missing are removed
+// POST {action:"save", id?, class_id, title, subject_id, shared, exam_date, cards:[{id?, front, back}], version?}   the whole deck: cards that are missing are removed;
+//                                                  409 "changed" when it is no longer the version that was read (another tab or device saved it)
 //      {action:"delete", id}                    -> its author, or who may remove material when it is shared
 //      {action:"review", card_id, grade: 0|1|2} -> not known / almost / known
 //      {action:"generate", class_id, subject_id, topic} -> cards written by the AI from the class material, to check (nothing is saved)
@@ -52,6 +53,14 @@ $deck = function (PDO $db, int $id) use ($me, $class): array {
     if (!$d || ((int)$d['user_id'] !== $me && !$d['shared'])) jsonFail('not_found', 'Deck not found', 404);
     return [$d, $class($db, (int)$d['class_id'])];
 };
+/** The deck as it is now, as a short code: title, subject, sharing, day and every card. */
+$version = function (PDO $db, int $id): string {
+    $d = $db->prepare('SELECT title, subject_id, shared, exam_date FROM flash_decks WHERE id = :d');
+    $c = $db->prepare('SELECT id, front, back FROM flash_cards WHERE deck_id = :d ORDER BY id');
+    $d->execute([':d' => $id]);
+    $c->execute([':d' => $id]);
+    return md5(serialize([$d->fetch(PDO::FETCH_ASSOC), $c->fetchAll(PDO::FETCH_ASSOC)]));
+};
 $line = fn($v, int $max) => textCut(trim(preg_replace('/[\x00-\x08\x0B-\x1F\x7F]+/u', ' ', str_replace("\r\n", "\n", is_string($v) ? $v : '')) ?? ''), $max);
 
 try {
@@ -79,7 +88,7 @@ try {
             $st->execute([':u' => $me, ':d' => $d['id']]);
             $today = classToday($c);
             jsonResponse(['success' => true, 'deck' => ['id' => (int)$d['id'], 'class_id' => (int)$d['class_id'], 'title' => $d['title'], 'subject_id' => (int)$d['subject_id'], 'shared' => (bool)$d['shared'],
-                'exam_date' => $d['exam_date'], 'mine' => (int)$d['user_id'] === $me],
+                'exam_date' => $d['exam_date'], 'mine' => (int)$d['user_id'] === $me, 'version' => $version($db, (int)$d['id'])],
                 'cards' => array_map(fn($r) => ['id' => (int)$r['id'], 'front' => $r['front'], 'back' => $r['back'], 'box' => (int)$r['box'], 'due' => $r['due_date'] === null || $r['due_date'] <= $today], $st->fetchAll())]);
         }
         if ($action === 'asked') {
@@ -177,6 +186,7 @@ try {
 
     $db->exec('BEGIN IMMEDIATE');
     try {
+        if ($old && isset($in['version']) && $in['version'] !== $version($db, $id)) { $db->exec('ROLLBACK'); jsonFail('changed', 'The deck was changed in the meantime', 409); }
         if ($old) $db->prepare('UPDATE flash_decks SET title = :t, subject_id = :s, shared = :sh, exam_date = :e, updated_at = :now WHERE id = :id')->execute($row + [':id' => $id]);
         else {
             $st = $db->prepare('SELECT COUNT(*) FROM flash_decks WHERE class_id = :c AND user_id = :u');
