@@ -15,7 +15,7 @@ if (typeof module !== 'undefined') module.exports = { roomLink };
     if (typeof document === 'undefined') return;   // loaded by the tests for roomLink only
     const video = document.getElementById('scan-video'), photo = document.getElementById('scan-photo'), jsqr = document.currentScript.dataset.jsqr;
     const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
-    let stream = null, read = null, timer = 0, done = false, starting = false, left = false;
+    let stream = null, read = null, timer = 0, done = false, starting = false, left = false, room = null;
 
     const say = (which) => document.querySelectorAll('[data-msg]').forEach((p) => { p.hidden = p.dataset.msg !== which; });
 
@@ -44,7 +44,7 @@ if (typeof module !== 'undefined') module.exports = { roomLink };
         if (!to) { say('notroom'); return; }
         done = true; stop(); say('found');
         if (navigator.vibrate) navigator.vibrate(60);
-        location.replace(to);
+        if (kept()) { room = to; history.back(); } else location.replace(to);   // our entry goes away first: Back from the room must not come here
     }
 
     function stop() {
@@ -61,6 +61,9 @@ if (typeof module !== 'undefined') module.exports = { roomLink };
         if (!done) timer = setTimeout(frame, 160);
     }
 
+    /** Is our own history entry the current one? */
+    const kept = () => !!(history.state && history.state.scan);
+
     async function start() {
         if (stream || starting || done || left || document.hidden) return;
         starting = true;
@@ -70,6 +73,7 @@ if (typeof module !== 'undefined') module.exports = { roomLink };
             if (left || document.hidden) { stop(); starting = false; return; }   // the person went away while the camera was starting
             video.srcObject = s; await video.play();
             video.parentNode.classList.remove('off');
+            if (!kept()) history.pushState({ scan: true }, '');
             say('look'); frame();
         } catch (e) {
             stop();
@@ -91,7 +95,14 @@ if (typeof module !== 'undefined') module.exports = { roomLink };
     });
     // the camera is on only while the page is looked at; back from the room it starts again
     document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
-    // off before the page changes, not while it changes: Firefox for Android kept saying "the camera is on" in the next page
+    // Off before the page changes, not while it changes: Firefox for Android kept its "the camera is on" notice in the next page. So Back first finds an
+    // entry of ours, the camera goes off, and a moment later we really go back; a link turns it off as it is tapped. beforeunload is for the rest.
+    window.addEventListener('popstate', () => {
+        if (kept()) return;
+        stop();
+        if (room) location.replace(room); else setTimeout(() => (history.length > 2 ? history.back() : location.replace('giochi.php')), 300);   // opened by itself: nothing to go back to
+    });
+    document.addEventListener('click', (e) => { if (e.target.closest('a[href]')) stop(); });
     const leave = () => { left = true; stop(); };
     window.addEventListener('beforeunload', leave);
     window.addEventListener('pagehide', leave);

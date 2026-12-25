@@ -64,6 +64,7 @@ test('in the browser', { skip: !chromium && 'Playwright missing' }, async (t) =>
             const { b, p } = await film(site.base + '/pages/vergogna.html?room=ZZZZ');
             await p.goto(site.base + '/pages/giochi.php'); await p.click('.scan-btn');
             await p.waitForURL(/\/pages\/vergogna\.html/, { timeout: 15000 });
+            await p.goBack(); await p.waitForURL(/giochi\.php/, { timeout: 8000 });   // Back from the room does not turn the camera on again
             await b.close();
         });
         await t.test('a QR of something else says so and the camera goes on', async () => {
@@ -88,6 +89,16 @@ test('in the browser', { skip: !chromium && 'Playwright missing' }, async (t) =>
             await p.evaluate(() => window.dispatchEvent(new Event('beforeunload')));
             await p.waitForFunction(() => window.track && window.track.readyState === 'ended', null, { timeout: 8000 });
             assert.ok(await p.isHidden('[data-msg="nocam"]'));
+            await b.close();
+        });
+        await t.test('Back turns the camera off first, then goes back; opened by itself it goes to the games', async () => {
+            const { b, p } = await film('https://example.com/menu');
+            await p.goto(site.base + '/pages/novita.php'); await p.goto(site.base + '/pages/scansiona.php'); await message(p, 'notroom');
+            await p.evaluate(() => { window.track = document.getElementById('scan-video').srcObject.getTracks()[0]; history.back(); });
+            await p.waitForFunction(() => window.track.readyState === 'ended' && location.pathname.endsWith('scansiona.php'), null, { polling: 20, timeout: 3000 });
+            await p.waitForURL(/novita\.php/, { timeout: 8000 });
+            const [q] = await Promise.all([p.waitForEvent('popup'), p.evaluate(() => { window.open('scansiona.php'); })]); await message(q, 'notroom');   // a tab with nothing behind
+            await q.evaluate(() => history.back()); await q.waitForURL(/giochi\.php/, { timeout: 8000 });
             await b.close();
         });
         await t.test('without a camera: a photo does the same, one with no QR says so', async () => {
