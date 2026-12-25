@@ -60,6 +60,10 @@ window.VergognaGame = (() => {
             counter(at));
     }
 
+    /** The countdown of a phase; nothing in a match without time. */
+    const clock = (kind) => (G().q.time ? countdown(endsAt(kind, G().q.left), G().q.time) : null);
+    const goalText = (n) => (n ? t('vg_goal_n', { n }) : t('vg_goal_free'));
+
     const evText = (e) => t('vg_ev_' + e.t, { p: e.p ? name(e.p) : '' });
 
     function announce() {
@@ -98,7 +102,7 @@ window.VergognaGame = (() => {
 
     function handView(m) {
         const g = G(), u = ui(), sel = picks(m.player_id), want = g.black.pick, shared = mine().length > 1;
-        const at = endsAt('p', g.q.left);
+        const at = clock('p');
         const tap = (c) => {
             C.vibrate(15);
             const i = sel.indexOf(c);
@@ -109,7 +113,7 @@ window.VergognaGame = (() => {
             C.vibrate(25);
             if (await C.run('play', { player_id: m.player_id, cards: [...sel] })) { C.ui.passed = null; u.picks = []; }
         };
-        return C.section(shared ? t('vg_hand_of', { p: name(m.player_id) }) : t('vg_your_hand'), countdown(at, g.q.time),
+        return C.section(shared ? t('vg_hand_of', { p: name(m.player_id) }) : t('vg_your_hand'), at,
             blackCard(sel.map((c) => m.hand.find((x) => x.c === c)).filter(Boolean).map((x) => x.text)),
             h('p', { class: 'vg-hint' }, t(want === 2 ? 'vg_pick_two' : 'vg_pick_one')),
             h('div', { class: 'vg-hand', role: 'group', 'aria-label': t('vg_your_hand') }, m.hand.map((x) => h('button', {
@@ -122,47 +126,55 @@ window.VergognaGame = (() => {
         const g = G(), todo = g.me.find((m) => m.active && !m.judge && !m.played);
         if (todo) {
             if (mine().length > 1 && C.ui.passed !== todo.player_id) {
-                endsAt('p', g.q.left);
+                clock('p');
                 return C.passView(todo.player_id, t('vg_pass_to'), () => { C.ui.passed = todo.player_id; C.ui.heldOnce = null; C.scheduleRender(); });
             }
             return handView(todo);
         }
         const v = { n: g.played.length, m: g.active.length - 1 }, judge = g.me.some((m) => m.judge && m.active);
-        return C.section(judge ? t('vg_you_judge') : t('vg_judge_is', { p: name(g.judge) }), countdown(endsAt('p', g.q.left), g.q.time), blackCard(),
+        return C.section(judge ? t('vg_you_judge') : t('vg_judge_is', { p: name(g.judge) }), clock('p'), blackCard(),
             h('p', { class: 'vg-wait' }, !g.me.length ? t('lw_spectator') : !g.me.some((m) => m.active) ? t('vg_gone') : t(judge ? 'vg_wait_judge' : 'vg_wait_play', v)));
     }
 
     function judgeView() {
         const g = G(), judge = g.me.find((m) => m.judge && m.active), sel = picks('judge');
-        const at = endsAt('j', g.q.left);
         const list = g.answers.map((whites, i) => (judge ? h('button', {
             class: 'vg-answer' + (sel[0] === i ? ' on' : ''), 'aria-pressed': String(sel[0] === i),
             onclick: () => { C.vibrate(15); sel[0] = i; C.scheduleRender(true); },
         }, sentence(whites)) : h('p', { class: 'vg-answer' }, sentence(whites))));
-        return C.section(judge ? t('vg_you_judge') : t('vg_answers'), countdown(at, g.q.time),
+        return C.section(judge ? t('vg_you_judge') : t('vg_answers'), clock('j'),
             h('p', { class: 'vg-hint' }, judge ? t('vg_choose_hint') : t('vg_judge_thinks', { p: name(g.judge) })),
             h('div', { class: 'vg-answers' }, list),
             judge ? h('button', { class: 'btn primary big vg-send', disabled: sel[0] === undefined, onclick: () => { C.vibrate(25); C.run('choose', { player_id: judge.player_id, idx: sel[0] }); } }, t('vg_choose')) : null);
     }
 
     function revealView() {
-        const g = G(), r = g.reveal, at = endsAt('r', g.next_left || 0);
+        const g = G(), r = g.reveal, free = g.next_left === null;   // no clock: the players go on by themselves
         const rest = g.answers.filter((_, i) => i !== r.i);
         return C.section(r.p ? t('vg_wins', { p: name(r.p) }) : t('vg_nobody'), blackCard(r.i === null ? [] : g.answers[r.i], r.p ? 'won' : ''),
             rest.length ? h('h3', { class: 'vg-h3' }, t(r.p ? 'vg_others' : 'vg_answers')) : null,
             rest.length ? h('ul', { class: 'vg-rest' }, rest.map((whites) => h('li', null, whites.map(tx).join(' + ')))) : null,
-            h('p', { class: 'vg-next muted small' }, t(r.last ? 'vg_results_in' : 'vg_next_in'), ' ', counter(at)),
-            isHost() ? h('button', { class: 'btn ghost', onclick: () => C.run('next') }, t(r.last ? 'vg_see_results' : 'vg_next')) : null);
+            free ? null : h('p', { class: 'vg-next muted small' }, t(r.last ? 'vg_results_in' : 'vg_next_in'), ' ', counter(endsAt('r', g.next_left))),
+            isHost() || (free && g.me.some((m) => m.active)) ? h('button', { class: 'btn' + (free ? ' primary big' : ' ghost'), onclick: () => C.run('next') }, t(r.last ? 'vg_see_results' : 'vg_next')) : null,
+            isHost() && !g.rules.goal && !r.last ? doneButton() : null);
     }
+
+    /** Ends the match: without points to reach it is how it always ends. */
+    const doneButton = () => {
+        const k = G().rules.goal ? 'vg_end' : 'vg_done';
+        return h('button', { class: 'btn ghost', onclick: () => C.askConfirm(t(k + '_q'), t(k), () => C.run('end'), true) }, t(k));
+    };
 
     function hostPanel() {
         if (!isHost()) return null;
+        const g = G(), waiting = !g.rules.time && ['play', 'judge'].includes(g.phase);
         return h('details', { class: 'panel vg-host' },
             h('summary', null, t('vg_host_tools')),
+            waiting ? h('button', { class: 'btn ghost', onclick: () => C.run('skip', { phase: g.phase }) }, t('vg_skip_' + g.phase)) : null,
             h('div', { class: 'vg-exclude' }, G().active.filter((id) => C.playerById(id)).map((id) => h('button', {
                 class: 'btn small ghost', onclick: () => C.askConfirm(t('vg_exclude_q', { p: name(id) }), t('vg_exclude', { p: name(id) }), () => C.run('exclude', { player_id: id }), true),
             }, t('vg_exclude', { p: name(id) })))),
-            h('button', { class: 'btn ghost', onclick: () => C.askConfirm(t('vg_end_q'), t('vg_end'), () => C.run('end'), true) }, t('vg_end')));
+            doneButton());
     }
 
     function playView() {
@@ -170,7 +182,7 @@ window.VergognaGame = (() => {
         return h('div', { class: 'stack vg' },
             !C.netOk ? h('div', { class: 'banner warn' }, t('connection_lost')) : null,
             flash.length ? h('div', { class: 'vg-flash', role: 'status' }, flash.map((e) => h('div', null, evText(e)))) : null,
-            h('div', { class: 'vg-top' }, h('span', null, t('vg_round_n', { n: g.round })), h('span', null, t('vg_goal_n', { n: g.rules.goal }))),
+            h('div', { class: 'vg-top' }, h('span', null, t('vg_round_n', { n: g.round })), h('span', null, goalText(g.rules.goal))),
             stage(),
             g.phase === 'play' ? roundView() : g.phase === 'judge' ? judgeView() : revealView(),
             hostPanel());
@@ -193,7 +205,7 @@ window.VergognaGame = (() => {
     function summary() {
         const s = C.state.settings, c = C.state.cards;
         const all = c.n + c.decks.reduce((n, [b, w], i) => n + ([true, s.news, s.adult][i] ? b + w : 0), 0);
-        return h('div', { class: 'chips' }, [t('vg_cards_n', { n: all }), t('vg_goal_n', { n: s.goal }), t('vg_seconds_n', { n: s.time }), s.news ? t('vg_set_news') : null, s.adult ? t('vg_set_adult') : null].filter(Boolean).map((c) => h('span', { class: 'chip soft' }, c)));
+        return h('div', { class: 'chips' }, [t('vg_cards_n', { n: all }), goalText(s.goal), s.time ? t('vg_seconds_n', { n: s.time }) : t('vg_time_free'), s.news ? t('vg_set_news') : null, s.adult ? t('vg_set_adult') : null].filter(Boolean).map((c) => h('span', { class: 'chip soft' }, c)));
     }
 
     function settings(s, { set, toggle, host }) {
@@ -205,8 +217,8 @@ window.VergognaGame = (() => {
         return [
             toggle('news', t('vg_set_news'), t('vg_set_news_d') + ' ' + deckSize(1)),
             toggle('adult', t('vg_set_adult'), t('vg_set_adult_d') + ' ' + deckSize(2)),
-            choice('goal', [3, 5, 7, 10], 'vg_set_goal', 'vg_set_goal_d', String),
-            choice('time', [45, 60, 90], 'vg_set_time', 'vg_set_time_d', (v) => t('vg_seconds_n', { n: v })),
+            choice('goal', [0, 3, 5, 7, 10], 'vg_set_goal', 'vg_set_goal_d', (v) => (v ? String(v) : t('vg_free'))),
+            choice('time', [0, 45, 60, 90], 'vg_set_time', 'vg_set_time_d', (v) => (v ? t('vg_seconds_n', { n: v }) : t('vg_free'))),
         ];
     }
 

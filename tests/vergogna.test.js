@@ -34,7 +34,7 @@ class Phone {
 async function room({ n = 3, settings = {}, black = 0 } = {}) {
     try { site.db('DELETE FROM rate_limits'); } catch (e) { /* not created yet */ }
     const a = await Phone.fresh(), phones = [a];
-    const code = (await a.post({ action: 'create', game: 'vergogna', players: ['P1'], settings })).json.code;
+    const code = (await a.post({ action: 'create', game: 'vergogna', players: ['P1'], settings: { goal: 5, time: 60, adult: false, ...settings } })).json.code;
     for (let i = 2; i <= n; i++) { const p = await Phone.fresh(); await p.post({ action: 'join', code }); await p.post({ action: 'player_add', name: 'P' + i }); phones.push(p); }
     assert.equal((await a.post({ action: 'start' })).status, 200);
     const where = 'room_id = (SELECT id FROM spia_rooms WHERE code = ?)';
@@ -72,7 +72,7 @@ test('the cards: five languages, the same gaps in each, no repeats, enough for 2
 test('settings are cleaned, three players are needed; the news and the 18+ cards are in the match only with their setting', async () => {
     const a = await Phone.fresh();
     await a.post({ action: 'create', game: 'vergogna', players: ['A', 'B'], settings: { goal: 99, time: 1, news: 'no', adult: 1 } });
-    assert.deepEqual((await a.state()).settings, { goal: 5, time: 60, news: true, adult: false });
+    assert.deepEqual((await a.state()).settings, { goal: 0, time: 0, news: true, adult: true });
     const no = await a.post({ action: 'start' });
     assert.equal(no.status, 409); assert.equal(no.json.error, 'need_players_vergogna');
     const decks = (g) => [...g.deck.white, ...Object.values(g.hands).flat()].map((i) => BANK.white[i][0]).concat([...g.deck.black, g.black].map((i) => BANK.black[i][0]));
@@ -154,6 +154,37 @@ test('the clock: who does not play is skipped, a judge who does not choose gives
     assert.equal((await r.view()).reveal.last, true);
     r.late(); v = await r.view();
     assert.equal(v.result.reason, 'idle'); assert.deepEqual(v.result.winners, []);
+});
+
+test('without points and without time (the start): nothing runs out, anybody goes on, the host skips who is missing and says when it is over', async () => {
+    const r = await room({ settings: { goal: 0, time: 0 } }), later = () => r.set((g) => { assert.equal(g.q.deadline, null); assert.equal(g.next_at, null); });
+    let v = await r.view(), [p1, p2] = r.players();
+    assert.deepEqual(v.q, { time: 0, left: null });
+    await r.play(p1);
+    assert.equal((await r.view()).phase, 'play', 'it waits for the other one');
+    const guest = r.phones[1];
+    assert.equal((await guest.post({ action: 'skip', phase: 'play' })).status, 403);
+    assert.equal((await r.a.post({ action: 'skip', phase: 'judge' })).json.error, 'not_now');
+    assert.equal((await r.a.post({ action: 'skip', phase: 'play' })).status, 200);
+    assert.equal((await r.view()).phase, 'judge');
+    assert.equal((await r.a.post({ action: 'skip', phase: 'play' })).json.error, 'not_now', 'a double tap skips once');
+    later();
+    await r.choose(0); later();
+    v = await r.view(); assert.equal(v.phase, 'reveal'); assert.equal(v.next_left, null);
+    const out = await Phone.fresh(); await out.post({ action: 'join', code: r.code });
+    assert.equal((await out.post({ action: 'next' })).status, 403, 'only who is playing');
+    assert.equal((await guest.post({ action: 'next' })).status, 200);
+    assert.equal((await r.view()).round, 2);
+    for (let i = 0; i < 4; i++) { await r.a.post({ action: 'skip', phase: 'play' }); assert.equal((await r.view()).reveal.last, false); await r.a.post({ action: 'next' }); }
+    r.set((g) => { g.scores[p1] = 40; });
+    [p1] = r.players(); await r.play(p1); await r.a.post({ action: 'skip', phase: 'play' }); await r.choose(0);
+    assert.equal((await r.view()).reveal.last, false, 'no number of points ends it');
+    await r.a.post({ action: 'end' });
+    v = await r.view(); assert.equal(v.result.reason, 'finished'); assert.equal(v.result.winners.length, 1);
+    const timed = await room();
+    assert.equal((await timed.a.post({ action: 'skip', phase: 'play' })).json.error, 'not_now');
+    await timed.play(timed.players()[0]); await timed.play(timed.players()[1]); await timed.choose(0);
+    assert.equal((await timed.phones.find((p) => p !== timed.a).post({ action: 'next' })).status, 403);
 });
 
 test('who leaves: without the judge the round starts again; under three players it is over; the host excludes and ends', async () => {

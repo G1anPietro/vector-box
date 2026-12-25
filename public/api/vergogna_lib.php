@@ -5,8 +5,9 @@
 // Everybody holds 7 white cards. Every round one player in turn is the judge and a black card with one or two gaps is on the table: the others
 // play the white cards that fill it, in secret. When all have played (or the time is up: the missing ones are skipped) the answers are shown to
 // everybody in a random order, without names, and the judge picks the best one: its player scores 1. Only the winner's name comes out, the other
-// answers stay anonymous. The first one with "goal" points wins. Three rounds in a row without a point (nobody is playing any more) end the match.
-// Cards: lib/vergogna-q.json, {black: [[deck, it, en, es, fr, de], ...], white: [...]}, deck 0 = always, 1 = the news (setting "news"), 2 = 18+ (setting "adult", off until the host turns it on). A match
+// answers stay anonymous. As it starts there are no points to reach and no clock (goal 0, time 0): everybody takes their time, the host skips who is missing and
+// says when they are done. With a goal the first one with those points wins; with a clock three rounds in a row without a point end the match.
+// Cards: lib/vergogna-q.json, {black: [[deck, it, en, es, fr, de], ...], white: [...]}, deck 0 = always, 1 = the news (setting "news"), 2 = 18+ (setting "adult", on until the host turns it off). A match
 // keeps the NUMBERS of the cards: add new ones at the end of their list. Each phone gets the five languages and shows its own.
 // People's cards: table vergogna_cards, numbered VERGOGNA_OWN + id, one language only. The ones of the room are always in its matches; the ones an
 // admin approved (api/vergogna_carte.php) are in the matches of whoever reads the site in their language.
@@ -21,13 +22,13 @@ const VERGOGNA_OWN = 1000000;
 const VERGOGNA_ROOM_CARDS = 60;
 
 function vergognaDefaultSettings(): array {
-    return ['goal' => 5, 'time' => 60, 'news' => true, 'adult' => false];
+    return ['goal' => 0, 'time' => 0, 'news' => true, 'adult' => true];
 }
 
 function vergognaSanitizeSettings(array $in, array $base): array {
     $s = array_merge(vergognaDefaultSettings(), array_intersect_key($base, vergognaDefaultSettings()));
-    if (isset($in['goal']) && in_array($in['goal'], [3, 5, 7, 10], true)) $s['goal'] = $in['goal'];
-    if (isset($in['time']) && in_array($in['time'], [45, 60, 90], true)) $s['time'] = $in['time'];
+    if (isset($in['goal']) && in_array($in['goal'], [0, 3, 5, 7, 10], true)) $s['goal'] = $in['goal'];
+    if (isset($in['time']) && in_array($in['time'], [0, 45, 60, 90], true)) $s['time'] = $in['time'];
     foreach (['news', 'adult'] as $k) $s[$k] = isset($in[$k]) && is_bool($in[$k]) ? $in[$k] : (bool)$s[$k];
     return $s;
 }
@@ -134,6 +135,11 @@ function vergognaDraw(array &$g, string $kind): ?int {
     return array_pop($g['deck'][$kind]);
 }
 
+/** The clock of a phase; a match without time has none (deadline null). */
+function vergognaClock(array $g, int $seconds, float $now): array {
+    return $g['rules']['time'] ? ['time' => $seconds, 'deadline' => $now + $seconds] : ['time' => 0, 'deadline' => null];
+}
+
 function vergognaEnd(array &$g, string $reason): void {
     $g['status'] = 'ended';
     $g['phase'] = 'ended';
@@ -159,8 +165,7 @@ function vergognaStartRound(array &$g, ?float $now = null): void {
     foreach ($active as $p) {
         while (count($g['hands'][(string)$p]) < VERGOGNA_HAND && ($c = vergognaDraw($g, 'white')) !== null) $g['hands'][(string)$p][] = $c;
     }
-    $time = (int)$g['rules']['time'];
-    $g['q'] = ['time' => $time, 'deadline' => $now + $time];
+    $g['q'] = vergognaClock($g, (int)$g['rules']['time'], $now);
     $g['phase'] = 'play';
     vergognaEvent($g, ['t' => 'round', 'n' => $g['round'], 'p' => $g['judge']]);
 }
@@ -170,7 +175,7 @@ function vergognaStartJudge(array &$g, ?float $now = null): void {
     $now = $now ?? microtime(true);
     $g['show'] = vergognaShuffle(array_map('intval', array_keys($g['plays'])));
     if (!$g['show']) { vergognaResolve($g, null, $now); return; }
-    $g['q'] = ['time' => VERGOGNA_JUDGE_SECONDS, 'deadline' => $now + VERGOGNA_JUDGE_SECONDS];
+    $g['q'] = vergognaClock($g, VERGOGNA_JUDGE_SECONDS, $now);
     $g['phase'] = 'judge';
 }
 
@@ -186,10 +191,10 @@ function vergognaResolve(array &$g, ?int $idx, ?float $now = null): void {
         $g['scores'][(string)$winner]++;
         vergognaEvent($g, ['t' => 'win', 'p' => $winner]);
     }
-    $over = $winner !== null && $g['scores'][(string)$winner] >= $g['rules']['goal'];
-    $g['reveal'] = ['p' => $winner, 'i' => $idx, 'last' => $over || $g['idle'] >= VERGOGNA_IDLE_ROUNDS];
+    $over = $winner !== null && $g['rules']['goal'] && $g['scores'][(string)$winner] >= $g['rules']['goal'];
+    $g['reveal'] = ['p' => $winner, 'i' => $idx, 'last' => $over || ($g['rules']['time'] && $g['idle'] >= VERGOGNA_IDLE_ROUNDS)];
     $g['phase'] = 'reveal';
-    $g['next_at'] = $now + VERGOGNA_REVEAL_SECONDS;
+    $g['next_at'] = $g['rules']['time'] ? $now + VERGOGNA_REVEAL_SECONDS : null;
 }
 
 /** After the reveal: another round or the standings. */
@@ -202,12 +207,13 @@ function vergognaNext(array &$g, ?float $now = null): void {
 function vergognaTick(array &$g, ?float $now = null): bool {
     if ($g['status'] !== 'play') return false;
     $now = $now ?? microtime(true);
+    $late = fn($at) => $at !== null && $now >= $at;
     if ($g['phase'] === 'play') {
         $all = !array_filter(vergognaPlayers($g), fn($p) => !isset($g['plays'][(string)$p]));
-        if ($now >= $g['q']['deadline'] || $all) { vergognaStartJudge($g, $now); return true; }
+        if ($late($g['q']['deadline']) || $all) { vergognaStartJudge($g, $now); return true; }
     } elseif ($g['phase'] === 'judge') {
-        if ($now >= $g['q']['deadline']) { vergognaResolve($g, null, $now); return true; }
-    } elseif ($g['phase'] === 'reveal' && $now >= $g['next_at']) {
+        if ($late($g['q']['deadline'])) { vergognaResolve($g, null, $now); return true; }
+    } elseif ($g['phase'] === 'reveal' && $late($g['next_at'])) {
         vergognaNext($g, $now);
         return true;
     }
@@ -299,12 +305,19 @@ function vergognaHandle(PDO $db, array $room, array $device, bool $isHost, array
         case 'end':
             if (!$isHost) return 'host_only';
             if (!$playing) return 'no_round';
-            vergognaEnd($g, 'host_ended');
+            vergognaEnd($g, $g['rules']['goal'] ? 'host_ended' : 'finished');
             break;
         case 'next':
-            if (!$isHost) return 'host_only';
+            $free = $playing && !$g['rules']['time'] && array_filter(vergognaActive($g), $own);   // without a clock any player goes on
+            if (!$isHost && !$free) return 'host_only';
             if (!$playing || $g['phase'] !== 'reveal') return 'not_now';
             vergognaNext($g);
+            break;
+        case 'skip':   // without a clock: on without who has not played, or without the choice of the judge. "phase" is what the host saw: a double tap does not skip both
+            if (!$isHost) return 'host_only';
+            if (!$playing || $g['rules']['time'] || !in_array($g['phase'], ['play', 'judge'], true) || ($in['phase'] ?? '') !== $g['phase']) return 'not_now';
+            if ($g['phase'] === 'play') vergognaStartJudge($g);
+            else vergognaResolve($g, null);
             break;
         case 'exclude':
             if (!$isHost) return 'host_only';
@@ -327,7 +340,7 @@ function vergognaHandle(PDO $db, array $room, array $device, bool $isHost, array
             $g['plays'][$k] = $cards;
             $g['hands'][$k] = array_values(array_diff($g['hands'][$k], $cards));
             $v = ['votes' => $g['plays'], 'q' => $g['q']];
-            partyNextOnPhone($db, $v, (int)$device['id'], vergognaPlayers($g));
+            if ($g['q']['deadline'] !== null) partyNextOnPhone($db, $v, (int)$device['id'], vergognaPlayers($g));
             $g['q'] = $v['q'];
             vergognaTick($g);
             break;
@@ -373,10 +386,10 @@ function vergognaView(PDO $db, array $room, array $device, bool $adminSession): 
         'order' => $g['order'], 'active' => vergognaActive($g), 'judge' => $g['judge'], 'scores' => $g['scores'],
         'black' => ['text' => vergognaText('black', $g['black']), 'pick' => vergognaPick($g['black'])],
         'played' => $phase === 'play' ? array_map('intval', array_keys($g['plays'])) : [],
-        'q' => in_array($phase, ['play', 'judge'], true) ? ['time' => $g['q']['time'], 'left' => max(0, round($g['q']['deadline'] - $now, 1))] : null,
+        'q' => in_array($phase, ['play', 'judge'], true) ? ['time' => $g['q']['time'], 'left' => $g['q']['deadline'] === null ? null : max(0, round($g['q']['deadline'] - $now, 1))] : null,
         'answers' => $open ? array_map(fn($p) => array_map(fn($c) => vergognaText('white', $c), $g['plays'][(string)$p]), $g['show']) : null,
         'reveal' => $phase === 'reveal' ? $g['reveal'] : null,
-        'next_left' => $phase === 'reveal' ? max(0, round($g['next_at'] - $now, 1)) : null,
+        'next_left' => $phase === 'reveal' && $g['next_at'] !== null ? max(0, round($g['next_at'] - $now, 1)) : null,
         'events' => $g['events'], 'result' => $g['result'], 'me' => $me,
     ];
     return $view;
