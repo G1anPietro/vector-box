@@ -2,7 +2,7 @@
  * A list (300px) and the open conversation; up to 768px (the same number as js/chat.js) one of the two takes the whole screen. The height comes from the grid of the body,
  * never from the size of the bar: the page also lives inside a window of the desktop, where the bar is not there. */
 
-body.cx-page { height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
+body.cx-page { height: 100vh; height: 100dvh; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
 .cx { grid-row: 2; display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 0; background: var(--win); }
 .cx [hidden], .cx-pop[hidden] { display: none !important; }
 

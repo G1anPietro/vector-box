@@ -209,6 +209,7 @@ test('on a phone: the list first, a conversation takes the screen, the arrow and
     await eli.post('/api/dm.php', { action: 'send', to: id('cx_ann'), body: 'ci sei?' });
     const unread = async () => (await ann.get('/api/dm.php?action=unread')).json.unread;
     const m = await open(ann, '', phone);
+    assert.equal(await m.evaluate(() => getComputedStyle(document.body).minHeight), '0px', 'no 100vh from scrivania.css: under the address bar of a phone it hides the box to write in');
     await m.waitForSelector('#cx-rooms .cx-item');
     assert.ok(await m.isVisible('.cx-side') && !await m.isVisible('#cx-open'), 'the list comes first');
     await m.waitForSelector('#cx-people .cx-item .unread-badge');
