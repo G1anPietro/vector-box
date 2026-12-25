@@ -17,7 +17,7 @@
         if (i.status === 'doing' && i.progress !== null) {
             const b = el('div', 'nv-bar'), f = el('i');
             f.style.width = i.progress + '%';
-            b.append(f); b.setAttribute('role', 'progressbar'); b.setAttribute('aria-valuenow', i.progress);
+            b.append(f); b.setAttribute('role', 'progressbar'); b.setAttribute('aria-valuenow', i.progress); b.setAttribute('aria-label', i.title[lang]);
             c.append(b);
         }
         const m = el('div', 'nv-meta');

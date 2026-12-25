@@ -29,6 +29,10 @@ test('the language buttons are named starting with their visible letters (EN –
     assert.match(fs.readFileSync(path.join(PUB, 'includes/scrivania.php'), 'utf8'), /'EN – English' : 'IT – Italiano'/);
 });
 
+test('news board: the progress bar has a name (the title of the item)', () => {
+    assert.match(fs.readFileSync(path.join(PUB, 'js/novita.js'), 'utf8'), /'progressbar'\).*setAttribute\('aria-label', i\.title\[lang\]\)/);
+});
+
 test('2048: the grid is a group (a grid role needs rows) and empty tiles are hidden from screen readers', () => {
     assert.match(fs.readFileSync(path.join(PUB, 'pages', 'dueamila.html'), 'utf8'), /id="db-grid" role="group"/);
     const js = fs.readFileSync(path.join(PUB, 'js', 'dueamila.js'), 'utf8');
