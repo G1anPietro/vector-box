@@ -1,6 +1,6 @@
 <?php
 // public/pages/come-funziona.php — "How vector-box works": a short page for whoever arrives for the first time.
-// Static text (no database, no cookie). The picture is a real screenshot of the home menu on a phone (assets/home-menu.jpg).
+// Static text (no database, no cookie). The picture is a real screenshot of the home menu on a phone (assets/home-menu.webp).
 require_once __DIR__ . '/../includes/head.php';
 
 $lang = pageLang();
@@ -33,7 +33,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
             : 'vector-box is a site of games, shared class notes and tools, built by a student and hosted on a small home server. It works on a phone or a computer, it is free, and almost everything works without an account.' ?></p>
 
         <figure class="shot">
-            <img src="../assets/home-menu.jpg?v=<?= filemtime(__DIR__ . '/../assets/home-menu.jpg') ?>" width="390" height="844" loading="lazy" decoding="async"
+            <img src="../assets/home-menu.webp?v=<?= filemtime(__DIR__ . '/../assets/home-menu.webp') ?>" width="390" height="844" loading="lazy" decoding="async"
                  alt="<?= $it ? 'La pagina iniziale sul telefono: in alto Giochi, Appunti, Strumenti e Novità, poi la domanda “Cosa vuoi fare?” e i riquadri Studiare, Giocare, Usare uno strumento e Leggere e cercare.'
                               : 'The home page on a phone: Games, Notes, Tools and News at the top, then the question “What do you want to do?” and the panels Study, Play, Use a tool and Read and look up.' ?>">
             <figcaption><?= $it ? 'La pagina iniziale: scegli cosa fare, il resto è più in basso.' : 'The home page: pick what to do, the rest is further down.' ?></figcaption>

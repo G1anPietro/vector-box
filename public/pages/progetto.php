@@ -27,7 +27,7 @@ $amici = count($giochi) - $soli;
         <p class="lead">Un sito e il server che lo fa girare, costruiti da zero in un portatile senza schermo. È nato per gioco
         tra amici ed è diventato il posto dove ho imparato come funziona davvero un servizio web: dal codice alla rete di casa.</p>
 
-        <figure><img src="../assets/og/desktop.jpg" alt="Il sistema operativo di vector-box nel browser" width="1200" height="630" fetchpriority="high">
+        <figure><img src="../assets/desktop.webp" alt="Il sistema operativo di vector-box nel browser" width="1200" height="630" fetchpriority="high">
             <figcaption>Il sistema operativo, una delle sezioni del sito: finestre, terminale e chat, nel browser.</figcaption></figure>
 
         <nav class="toc" aria-label="Indice">
