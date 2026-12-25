@@ -44,14 +44,14 @@
         <div class="ar-box"><small data-i18n="streak">Streak</small><strong id="vu-streak">0</strong></div>
         <div class="ar-box"><small data-i18n="best">Best</small><strong id="vu-best">0</strong></div>
     </div>
-    <div id="vu-msg" class="ar-msg" role="status" aria-live="polite"></div>
     <div id="vu-code" role="group" aria-label="Code: pick the vulnerable line" data-i18n-attr="aria-label:code"></div>
+    <div id="vu-msg" class="ar-msg" role="status" aria-live="polite"></div>
     <section id="vu-info" hidden>
         <h2 id="vu-name"></h2>
         <p id="vu-owasp" class="vu-owasp"></p>
         <p id="vu-why"></p>
         <p class="vu-fixlabel" data-i18n="fixed">Fixed line</p>
-        <pre id="vu-fix"></pre>
+        <pre id="vu-fix" tabindex="0"></pre>
     </section>
     <button type="button" id="vu-next" hidden>Next</button>
     <p class="ar-help" data-i18n="help">Each piece of code has ONE vulnerable line: click it. With the keyboard: Tab to the code, arrow keys up and down to move, Enter to choose. After the answer you get the name of the vulnerability, its OWASP category and the fixed line.</p>

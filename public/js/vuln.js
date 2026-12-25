@@ -101,6 +101,8 @@
         let level = 'mix', g = newGame(level), snippet = null, result = null, busy = false, msg = ['m_load'];
         const say = (k, v) => { msg = [k, v]; $('vu-msg').textContent = (Array.isArray(k) ? k : [[k, v]]).map(([a, b]) => VBLang.t(a, b)).join(' '); };
         const T = (o) => (o && (o[VBLang.lang] || o.en)) || '';
+        // the game in progress stays after a reload (the question on screen changes: it was not judged yet)
+        const saveGame = () => { try { if (g.round && !g.done) localStorage.setItem('vb_vuln_game', JSON.stringify(g)); else localStorage.removeItem('vb_vuln_game'); } catch (e) { /* private mode */ } };
         const saveBest = () => { try { localStorage.setItem(KEY, JSON.stringify(best)); } catch (e) { /* private mode */ } };
         if (window.VBRecords) VBRecords.sync('vuln', best).then((m) => { if (m) { for (const k of LEVELS) if ((m[k] || 0) > (best[k] || 0)) best[k] = m[k]; saveBest(); paint(); } });
 
@@ -130,6 +132,7 @@
         function drawCode() {
             codeBox.replaceChildren();
             if (!snippet) return;
+            if (result) codeBox.tabIndex = 0; else codeBox.removeAttribute('tabindex');   // the lines are off after the answer: the box itself scrolls with the arrows
             codeBox.dataset.lang = snippet.lang;
             const coloured = colourLines(snippet.lines.join('\n'), snippet.lang);
             snippet.lines.forEach((text, i) => {
@@ -161,6 +164,7 @@
 
         let turn = 0;
         async function load() {
+            const onNext = document.activeElement === $('vu-next');
             const mine = ++turn;   // New pressed while an answer is on its way: that answer is of the old game
             busy = true; result = null; snippet = null; drawCode(); drawInfo(); say('m_load');
             $('vu-next').hidden = true;
@@ -170,6 +174,8 @@
                 if (mine !== turn) return;
                 if (!j || !j.success) throw new Error('bad answer');
                 snippet = j; drawCode(); say('m_pick');
+                if (onNext) codeBox.querySelector('.vu-line').focus({ preventScroll: true });
+                if (codeBox.getBoundingClientRect().top < 0) codeBox.scrollIntoView();
             } catch (e) { if (mine !== turn) return; say('m_error'); $('vu-next').textContent = VBLang.t('next'); $('vu-next').hidden = false; }
             busy = false; paint();
         }
@@ -185,7 +191,7 @@
                 if (!j || !j.success) throw new Error('bad answer');
                 result = Object.assign(j, { picked: i });
             } catch (e) { if (mine === turn) { busy = false; say('m_error'); } return; }
-            answer(g, snippet.id, result.right);
+            answer(g, snippet.id, result.right); saveGame();
             if (window.VBFx) VBFx.play(result.right ? 'good' : 'bad');
             const parts = [result.right ? ['m_right'] : ['m_wrong', { n: result.bad + 1 }]];
             if (g.done) {
@@ -198,12 +204,14 @@
             drawCode(); drawInfo(); say(parts); paint();
             const next = $('vu-next');
             next.textContent = VBLang.t(g.done ? 'new' : 'next');
-            next.hidden = false; next.focus();
+            next.hidden = false; next.focus({ preventScroll: true });
+            // on the screen: right or wrong, the reason and Next, and as much of the code as fits above them
+            scrollBy(0, Math.max(0, Math.min(next.getBoundingClientRect().bottom + 12 - innerHeight, $('vu-msg').getBoundingClientRect().top - 8)));
             busy = false;
             if (g.done) VBFx.end(null, false, $('vu-next'));
         }
 
-        function start(lv) { VBFx.endClear(); if (lv) level = lv; g = newGame(level); load(); }
+        function start(lv) { VBFx.endClear(); if (lv) level = lv; g = newGame(level); saveGame(); load(); }
 
         codeBox.addEventListener('click', (e) => { const b = e.target.closest('.vu-line'); if (b && !b.disabled) pick(+b.dataset.i); });
         codeBox.addEventListener('keydown', (e) => {
@@ -221,6 +229,10 @@
         $('vu-new').addEventListener('click', () => start());
         document.querySelectorAll('[data-level]').forEach((b) => b.addEventListener('click', () => start(b.dataset.level)));
         window.addEventListener('vb-lang', () => { say(msg[0], msg[1]); drawCode(); drawInfo(); if (!$('vu-next').hidden) $('vu-next').textContent = VBLang.t(g.done ? 'new' : 'next'); });
-        start();
+        try {
+            const old = JSON.parse(localStorage.getItem('vb_vuln_game'));
+            if (old && LEVELS.includes(old.level) && Array.isArray(old.seen) && old.round > 0 && old.round < ROUNDS) { g = Object.assign(newGame(old.level), old); level = g.level; }
+        } catch (e) { /* private mode or a broken value: a new game */ }
+        load();
     });
 })(typeof window !== 'undefined' ? window : globalThis);
