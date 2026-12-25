@@ -272,6 +272,27 @@ test('email: DMARC policies, pct, rua; DKIM selectors; BIMI / TLS-RPT', () => {
     assert.equal(stt(base({ 'default._bimi.example.com': { TXT: ['v=BIMI1; l=https://x.org/l.svg'] } }), 'bimi'), 'info');
 });
 
+test('a subdomain: NS, CAA and DMARC of the parent domain count; sp= is its policy', () => {
+    const sub = (dmarc) => php(`$z = json_decode($argv[2], true);
+        $res = fn($h, $t = []) => ($z[$h] ?? []) + ['A' => [], 'AAAA' => [], 'NS' => [], 'MX' => [], 'TXT' => [], 'CAA' => [], 'SOA' => [], 'CNAME' => []];
+        $con = fn() => throw new Exception('no net');
+        echo json_encode([dcDnsChecks($res('a.news.example.com'), $res, 'a.news.example.com'), dcEmailChecks('a.news.example.com', $res('a.news.example.com'), $res, $con, microtime(true) + 20)]);`, JSON.stringify({
+        'example.com': { NS: ['ns1.a.net', 'ns2.b.net'], CAA: [{ tag: 'issue', value: 'letsencrypt.org' }] }, 'a.news.example.com': { A: ['93.184.216.34'], MX: [{ pri: 10, target: 'mx.example.com' }] },
+        '_dmarc.example.com': dmarc ? { TXT: [dmarc] } : {}, 'example.com._report._dmarc.b.org': { TXT: ['v=DMARC1'] },
+    }));
+    const read = (d) => { const [dns, mail] = JSON.parse(sub(d)); return { ...byKey(dns), ...byKey(mail) }; };
+    let k = read('v=DMARC1; p=reject; rua=mailto:x@example.com,mailto:y@b.org');
+    assert.deepEqual([k.ns, k.caa, k.dmarc, k.dmarc_rua_auth], ['good', 'good', 'good', 'good']);
+    assert.equal(read('v=DMARC1; p=reject; sp=none').dmarc, 'warn');
+    assert.equal(read('v=DMARC1; p=none; sp=reject').dmarc, 'good');
+    assert.equal(read('').dmarc, 'missing');
+});
+
+test('a revoked DKIM key (empty p=) is not a key', () => {
+    const o = base({ 'default._domainkey.example.com': { TXT: ['v=DKIM1; p='] } });
+    assert.equal(stt(o, 'dkim'), 'info'); assert.deepEqual(rs(o, 'dkim'), ['no_selector']);
+});
+
 test('email: MX sanity (CNAME, no address, null MX, single) and reverse DNS', () => {
     const mx = (list, dns = {}) => base({ apex: { MX: list }, ...dns });
     assert.equal(stt(mx(MX2), 'mx'), 'good');

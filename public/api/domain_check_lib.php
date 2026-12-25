@@ -390,11 +390,19 @@ function dcCk(string $key, string $status, ?string $value = null, array $reasons
 }
 function dcCut(string $s, int $n = 300): string { return function_exists('mb_substr') ? mb_substr($s, 0, $n) : substr($s, 0, $n); }
 
+/** The answer of the nearest parent domain that has one (NS, CAA and DMARC of a subdomain can live only there), or []. */
+function dcFromParent(string $host, callable $ask): array {
+    $labels = array_slice(explode('.', $host), -6);
+    while (count($labels) > 2) { array_shift($labels); if ($r = $ask(implode('.', $labels))) return $r; }
+    return [];
+}
+
 // ---- DNS ----
 function dcDnsChecks(array $d, callable $resolver, string $host = ''): array {
     $o = [];
     $o[] = dcCk('address', ($d['A'] || $d['AAAA']) ? 'good' : 'bad');
     $o[] = dcCk('ipv6', $d['AAAA'] ? 'good' : 'warn');
+    foreach (['NS', 'CAA'] as $t) if (!$d[$t]) $d[$t] = dcFromParent($host, fn($h) => $resolver($h, [$t])[$t] ?? []);
     if (!$d['NS']) $o[] = dcCk('ns', 'missing');
     elseif (count($d['NS']) < 2) $o[] = dcCk('ns', 'warn', null, ['one_ns']);
     else {
@@ -473,7 +481,7 @@ function dcDkimCheck(string $host, callable $resolver, float $deadline): array {
         if (microtime(true) > $deadline - 3) break;
         $r = $resolver($sel . '._domainkey.' . $host, ['TXT']);
         foreach ($r['TXT'] ?? [] as $t) {
-            if (preg_match('/v=DKIM1/i', $t) || preg_match('/\bp=[A-Za-z0-9+\/]/', $t)) {
+            if (preg_match('/\bp=\s*[A-Za-z0-9+\/]/', $t)) {   // an empty p= is a revoked key
                 $found[] = $sel;
                 $len = preg_match('/\bp=([A-Za-z0-9+\/=\s]*)/', $t, $m) ? strlen((string)base64_decode(preg_replace('/\s+/', '', $m[1]))) : 0;
                 if ($len > 0 && $len < 200 && stripos($t, 'k=ed25519') === false) $weak[] = $sel;
@@ -511,16 +519,18 @@ function dcEmailChecks(string $host, array $dns, callable $resolver, callable $c
         if (preg_match('/(^|\s)[+\-~?]?ptr(\s|:|$)/i', $rec)) { if ($st2 === 'good') $st2 = 'warn'; $w2[] = 'ptr'; }
         $o[] = dcCk('spf_lookups', $st2, (string)$n, $w2);
     }
-    $dm = array_values(array_filter($resolver('_dmarc.' . $host, ['TXT'])['TXT'] ?? [], fn($t) => (bool)preg_match('/^v=DMARC1\s*;?/i', trim($t))));
+    $dmarcOf = fn($h) => array_values(array_filter($resolver('_dmarc.' . $h, ['TXT'])['TXT'] ?? [], fn($t) => (bool)preg_match('/^v=DMARC1\s*;?/i', trim($t))));
+    $dm = $dmarcOf($host); $dmHost = $host;   // the domain the record belongs to
+    if ($inherited = !$dm) [$dmHost, $dm] = dcFromParent($host, fn($h) => ($r = $dmarcOf($h)) ? [$h, $r] : []) ?: [$host, []];
     if (!$dm) $o[] = dcCk('dmarc', $miss);
     else {
         $tags = [];
         foreach (explode(';', $dm[0]) as $p) { $kv = explode('=', trim($p), 2); if (count($kv) === 2) $tags[strtolower(trim($kv[0]))] = trim($kv[1]); }
-        $p = strtolower($tags['p'] ?? ''); $why = [];
+        $p = strtolower(($inherited ? $tags['sp'] ?? null : null) ?? $tags['p'] ?? ''); $why = [];   // sp = what the parent asks for its subdomains
         if (in_array($p, ['reject', 'quarantine'], true)) $st = 'good';
         elseif ($p === 'none') { $st = 'warn'; $why[] = 'p_none'; }
         else { $st = 'bad'; $why[] = 'no_policy'; }
-        if (isset($tags['sp']) && strtolower($tags['sp']) === 'none' && $st === 'good') { $st = 'warn'; $why[] = 'sp_none'; }
+        if (!$inherited && isset($tags['sp']) && strtolower($tags['sp']) === 'none' && $st === 'good') { $st = 'warn'; $why[] = 'sp_none'; }
         $o[] = dcCk('dmarc', $st, dcCut($dm[0]), $why);
         if (isset($tags['pct']) && (int)$tags['pct'] < 100) $o[] = dcCk('dmarc_pct', 'warn', $tags['pct']);
         $o[] = dcCk('dmarc_rua', !empty($tags['rua']) ? 'good' : 'info', $tags['rua'] ?? null);
@@ -531,8 +541,8 @@ function dcEmailChecks(string $host, array $dns, callable $resolver, callable $c
         foreach (array_slice(explode(',', $tags['rua'] ?? ''), 0, 3) as $addr) {
             if (!preg_match('/mailto:[^@\s]+@([a-z0-9.-]+)/i', $addr, $mm)) continue;
             $rd = strtolower($mm[1]);
-            if ($rd === $host || substr($rd, -strlen($host) - 1) === '.' . $host) continue;
-            $auth = $resolver($host . '._report._dmarc.' . $rd, ['TXT'])['TXT'] ?? [];
+            if ($rd === $dmHost || substr($rd, -strlen($dmHost) - 1) === '.' . $dmHost) continue;
+            $auth = $resolver($dmHost . '._report._dmarc.' . $rd, ['TXT'])['TXT'] ?? [];
             if (!array_filter($auth, fn($t) => (bool)preg_match('/^v=DMARC1/i', trim($t)))) $unauth[] = $rd;
         }
         if ($unauth) $o[] = dcCk('dmarc_rua_auth', 'warn', implode(', ', $unauth), ['rua_unauthorized']);
