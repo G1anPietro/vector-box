@@ -21,9 +21,21 @@
     .flow .arrow::after { content: " ↓"; }
 }
 
-.problems dt { font-weight: 800; margin-top: 16px; }
-.problems dd { margin: 4px 0 0; }
-.numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+/* a part or a problem: one row that opens */
+.part { border-bottom: 1px solid var(--line); }
+:is(p, h2) + .part { margin-top: 10px; border-top: 1px solid var(--line); }
+.part summary { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; align-items: center; min-height: 48px; padding: 10px 0; cursor: pointer; list-style: none; }
+.part summary::-webkit-details-marker { display: none; }
+.part summary b { font-weight: 800; }
+.part summary span { grid-column: 1; color: var(--ink-2); font-size: 15px; line-height: 1.35; }
+.part summary::after { content: "+"; grid-column: 2; grid-row: 1 / span 2; font-size: 24px; line-height: 1; color: var(--link); }
+.part[open] summary::after { content: "−"; }
+.part summary:hover b { color: var(--link); }
+.part > p { margin-top: 0; }
+.part > ul { margin-top: -6px; }
+.part > :last-child { padding-bottom: 16px; }
+.numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+@media (max-width: 480px) { .numbers { grid-template-columns: 1fr 1fr; } }
 .numbers div { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; }
 .numbers b { font-size: 28px; line-height: 1.1; }
 .numbers span { font-size: 15px; color: var(--ink-2); }
