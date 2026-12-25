@@ -564,7 +564,8 @@
         layers.forEach((el, i) => { el.inert = !!(ui.sheet || ui.confirm) && i < layers.length - 1; });   // Tab stays in what is on top
         document.body.classList.toggle('in-play', !!mode);   // the guide under the game is for the start screen
         // A new screen starts from its top (the page may have been scrolled on the previous one)
-        const screen = (view.firstElementChild || {}).className;
+        const now = M && state && state[M.key], pass = view.querySelector('.pass-name');
+        const screen = [(view.firstElementChild || {}).className, now && now.phase, pass && pass.textContent].join();
         if (screen !== lastScreen) { lastScreen = screen; window.scrollTo(0, 0); }
 
         for (const [id, v] of Object.entries(values)) { const el = document.getElementById(id); if (el) el.value = v; }
