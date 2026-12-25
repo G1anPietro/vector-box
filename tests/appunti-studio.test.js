@@ -270,6 +270,13 @@ test('exam: a failed correction loses nothing and is repeated only by the button
     reply = (d) => JSON.stringify({ correzioni: [{ n: d.risposte[0].n, correttezza: -5, completezza: 4, chiarezza: 2, manca: '<b>x</b>', commento: 7 }] });
     const g = (await ap(luigi, { action: 'exam_grade', id: t.id })).json.test;
     assert.deepEqual(g.result[0], { correttezza: 0, completezza: 0, chiarezza: 0, manca: '<b>x</b>', commento: '' });
+    site.db("UPDATE exam_sims SET state = 'failed', result = '{}'");
+    for (const n of ['[1]', '{"a":1}', 'null']) {
+        reply = () => `{"correzioni":[{"n":${n},"correttezza":3,"completezza":3,"chiarezza":1}]}`;
+        assert.deepEqual([(await ap(luigi, { action: 'exam_grade', id: t.id })).json.code, n], ['ai_failed', n], 'a number that is not a number: refused, not an error 500');
+    }
+    reply = (d) => JSON.stringify({ correzioni: [{ n: d.risposte[0].n, correttezza: -5, completezza: 4, chiarezza: 2 }] });
+    await ap(luigi, { action: 'exam_grade', id: t.id });
     assert.equal(g.grade, 1);
     assert.ok(!log().includes('segretone'));
 });

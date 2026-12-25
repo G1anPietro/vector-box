@@ -310,7 +310,7 @@ function examGrade(PDO $db, array $r): array {
     $class = (int)$r['class_id'];
     $json = studyCall($db, AI_PROMPT_EXAM, ['risposte' => array_map(fn($i) => ['n' => $i + 1, 'domanda' => studyRedact($db, $class, $items[$i]['question']),
         'riferimento' => studyRedact($db, $class, textCut($items[$i]['ref'], 1200)), 'studente' => studyRedact($db, $class, $mine[$i])], array_keys($todo))]);
-    $got = array_column(array_filter((array)($json['correzioni'] ?? []), 'is_array'), null, 'n');
+    $got = array_column(array_filter((array)($json['correzioni'] ?? []), fn($c) => is_numeric($c['n'] ?? null)), null, 'n');
     foreach ($todo as $i => $q) {
         $g = $got[$i + 1] ?? [];
         foreach (EXAM_CRITERIA as $k => $max) {
