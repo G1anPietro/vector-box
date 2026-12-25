@@ -18,7 +18,7 @@
     background: #020304; 
 }
 
-#guest-term-log, #uplink-chat-log {
+#guest-term-log {
     flex-grow: 1;
     overflow-y: auto;
     margin-bottom: 0;
@@ -30,44 +30,11 @@
     white-space: normal;
 }
 
-/* Chat Row Flex Layout */
-.chat-msg-row {
-    margin: 4px 0;
-    line-height: 1.4;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 6px;
-    overflow-wrap: break-word;
-    word-break: normal;
-}
-
-.chat-msg-prefix {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-    white-space: nowrap;
-}
-
-.chat-time-tag {
-    color: var(--text-muted, #8ab4f8);
-    font-size: 0.8rem;
-}
-
 .chat-user-tag {
     color: var(--accent-color, #00f3ff);
     font-weight: bold;
 }
 a.chat-user-tag:not(:hover, :focus-visible) { text-decoration: none; }
-
-.chat-msg-body {
-    color: #ffffff;
-    flex: 1;
-    min-width: 140px;
-    overflow-wrap: break-word;
-    word-break: normal;
-}
 
 .chat-del-btn {
     background: none;
@@ -120,81 +87,4 @@ a.chat-user-tag:not(:hover, :focus-visible) { text-decoration: none; }
 .terminal-input {
     background: transparent; border: none; color: #fff; outline: none;
     font-family: inherit; font-size: 0.9rem; flex-grow: 1; width: 100%;
-}
-
-/* Chat Tab Bar */
-.chat-tab-bar {
-    display: flex;
-    background: rgba(2, 3, 4, 0.95);
-    border-bottom: 1px solid var(--border-color);
-    overflow-x: auto;
-    white-space: nowrap;
-    scrollbar-width: thin;
-    user-select: none;
-}
-
-.chat-tab {
-    padding: 6px 12px;
-    font-size: 0.75rem;
-    font-weight: bold;
-    color: var(--text-muted, #8ab4f8);
-    background: transparent;
-    border: none;
-    border-right: 1px solid rgba(255, 255, 255, 0.05);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.2s ease;
-}
-
-.chat-tab.active {
-    color: var(--accent-color);
-    background: rgba(0, 255, 102, 0.1);
-    border-bottom: 2px solid var(--accent-color);
-}
-
-/* ---------- Private messages window ---------- */
-.dm-layout { display: flex; flex-direction: row; gap: 8px; padding: 8px; height: calc(100% - 30px); box-sizing: border-box; min-height: 0; }
-.dm-side { width: 36%; min-width: 150px; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
-.dm-main { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; }
-.dm-input {
-    width: 100%; box-sizing: border-box; background: rgba(0, 0, 0, 0.35); color: inherit;
-    border: 1px solid var(--border-color); padding: 6px 8px; font: inherit; font-size: 0.85rem; resize: none;
-}
-.dm-input:focus { outline: none; border-color: var(--accent-color); }
-.dm-results:empty { display: none; }
-.dm-results { border: 1px solid var(--border-color); max-height: 120px; overflow-y: auto; }
-.dm-convs { flex: 1; overflow-y: auto; border-top: 1px dashed var(--border-color); }
-.dm-item {
-    display: block; width: 100%; text-align: left; background: none; color: inherit; border: none;
-    border-bottom: 1px dashed rgba(255, 255, 255, 0.08); padding: 6px 4px; cursor: pointer; font: inherit; font-size: 0.82rem;
-}
-.dm-item:hover, .dm-item.active { background: rgba(0, 243, 255, 0.08); }
-.dm-item .dm-name { color: var(--accent-color); font-weight: bold; }
-.dm-item .dm-preview { display: block; opacity: 0.7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dm-item .dm-unread { float: right; background: var(--accent-color); color: #000; border-radius: 8px; padding: 0 6px; font-size: 0.72rem; }
-.dm-head { display: flex; align-items: center; gap: 8px; min-height: 26px; }
-.dm-head #dm-with { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dm-back { display: none; padding: 0 8px; }
-.dm-block { padding: 1px 8px; font-size: 0.72rem; }
-.dm-thread { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; min-height: 0; overflow-anchor: none; /* dm.js keeps the view still when older pages arrive */ }
-.dm-msg { max-width: 80%; padding: 5px 8px; border: 1px solid var(--border-color); font-size: 0.85rem; white-space: pre-wrap; word-break: break-word; }
-.dm-msg.mine { align-self: flex-end; background: rgba(0, 243, 255, 0.10); }
-.dm-msg.theirs { align-self: flex-start; background: rgba(255, 255, 255, 0.04); }
-.dm-msg .dm-time { display: block; font-size: 0.68rem; opacity: 0.55; margin-top: 2px; }
-.dm-top { align-self: center; min-height: 1em; font-size: 0.7rem; opacity: 0.55; letter-spacing: 0.04em; }
-.dm-top.loading { animation: dm-blink 1s steps(2, start) infinite; }
-@keyframes dm-blink { to { opacity: 0.15; } }
-@media (prefers-reduced-motion: reduce) { .dm-top.loading { animation: none; } }
-.dm-note { font-size: 0.75rem; min-height: 1em; color: #ff6b6b; }
-.dm-form { display: flex; gap: 6px; align-items: stretch; }
-.dm-form.hidden, .dm-block.hidden { display: none; }
-@media (max-width: 640px) {
-    /* One pane at a time on narrow screens */
-    .dm-layout { flex-direction: column; }
-    .dm-side { width: 100%; }
-    .dm-layout.in-thread .dm-side { display: none; }
-    .dm-layout:not(.in-thread) .dm-main { display: none; }
-    .dm-back { display: inline-block; }
 }

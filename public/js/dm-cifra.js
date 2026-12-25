@@ -1,8 +1,8 @@
-// public/js/dm-cifra.js — end-to-end encryption of the private messages, with WebCrypto only. js/dm.js decides when; here is how.
+// public/js/dm-cifra.js — end-to-end encryption of the private messages, with WebCrypto only. js/chat.js decides when; here is how.
 //  - each person has an ECDH P-256 key pair. The public half is on the server; the private one is made in the browser and kept there, not exportable;
 //  - a copy of the private key is on the server wrapped with AES-256-GCM under a key made from the recovery phrase (PBKDF2-SHA-256): the phrase never leaves the browser;
 //  - a message is AES-256-GCM under a key made with HKDF from the shared secret of the pair, a random IV for each one, and sender and recipient as additional data.
-// Known limits (written for people in desktop.php): no forward secrecy, the server sees who, when and how long. Tests: tests/dm-cifra.test.js.
+// Known limits (written for people in pages/chat.php): no forward secrecy, the server sees who, when and how long. Tests: tests/dm-cifra.test.js.
 (function (root) {
     'use strict';
     const C = root.crypto || require('node:crypto').webcrypto;
