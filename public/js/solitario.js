@@ -28,6 +28,7 @@
     let selected = null;      // a move source picked with a long press
     let sheet = null;         // overlay: help | lang | theme | stats | new | more
     let openMenu = null;      // desktop dropdown
+    let opener = null;        // what had the focus before the overlay
     let message = '';         // status-bar message (hints)
     let autoTimer = null;
     let hintTimer = null;
@@ -219,7 +220,7 @@
         clearHints();
         const h = findHint();
         if (!h) {
-            const canDraw = g.stock.length || g.waste.length;
+            const canDraw = [...g.stock, ...g.waste].some((c) => canFound(c, [c]) || g.tab.some((_, col) => canTab(c, col)));   // a card of the stock that has a place
             message = canDraw ? t('sol_hint_draw') : t('sol_hint_none');
             if (canDraw) { const st = board.querySelector('.slot.stock'); if (st) st.classList.add('hint'); }
         } else {
@@ -285,6 +286,7 @@
 
     function render() {
         renderChrome();
+        const had = board.contains(document.activeElement) ? document.activeElement : null;
         board.replaceChildren();
         const desk = isDesk();
         let W = Math.min(board.clientWidth, desk ? 900 : 640);
@@ -328,6 +330,7 @@
             const pile = g.found[s];
             const slot = place(el('div', 'slot found', SYM[s]), x(3 + i), 0);
             slot.dataset.suit = s;
+            if (!pile.length) { slot.tabIndex = 0; slot.setAttribute('role', 'button'); }
             slot.classList.toggle('red', s === 'h' || s === 'd');
             slot.addEventListener('click', () => { if (selected && !suppressed()) tryMove(selected, { to: 'found' }); });
             slot.addEventListener('dblclick', (e) => { e.preventDefault(); collectAll(); });
@@ -339,6 +342,7 @@
         g.tab.forEach((col, ci) => {
             const slot = place(el('div', 'slot tab'), x(ci), top0);
             slot.dataset.col = ci;
+            if (!col.length) { slot.tabIndex = 0; slot.setAttribute('role', 'button'); slot.setAttribute('aria-label', t('sol_empty', { n: ci + 1 })); }
             slot.addEventListener('click', () => { if (selected && !suppressed()) tryMove(selected, { to: 'tab', col: ci }); });
             const downs = col.filter((c) => !c.up).length;
             const ups = col.length - downs;
@@ -361,6 +365,11 @@
             });
         });
         if (selected) nodesFor(selected).forEach((n) => n.classList.add('picked'));
+        if (had) {   // the cards are drawn again: the keyboard stays on the same card, or on its pile
+            const { src, col, suit } = had.dataset, last = (q) => [...board.querySelectorAll(q)].pop();
+            ((src && [...board.querySelectorAll('.up')].find((n) => n.dataset.src === src)) || (col && (last(`.up[data-col="${col}"]`) || last(`.slot.tab[data-col="${col}"]`)))
+                || (suit && last(`.slot.found[data-suit="${suit}"]`)) || last('.slot.stock')).focus({ preventScroll: true });
+        }
         renderOverlay();
     }
 
@@ -458,9 +467,13 @@
 
     function renderOverlay() {
         const ov = $('overlay');
+        if (ov.hidden) opener = document.activeElement;
         ov.replaceChildren();
         ov.hidden = !(g.won || sheet);
+        if (ov.hidden) { if (document.activeElement === document.body && opener) opener.focus({ preventScroll: true }); return; }
         const box = el('div', 'win');
+        box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', t('sol_title'));
+        const show = () => { ov.appendChild(box); (box.querySelector('.primary') || box.querySelector('button')).focus({ preventScroll: true }); };
         const close = () => { sheet = null; render(); };
         const button = (label, cls, fn) => { const b = el('button', 'btn ' + (cls || ''), label); b.addEventListener('click', fn); return b; };
         if (g.won && !sheet) {
@@ -469,10 +482,9 @@
             box.appendChild(el('p', null, t('sol_score') + ': ' + g.score));
             if (stats.streak > 1) box.appendChild(el('p', 'muted', t('sol_streak', { n: stats.streak })));
             box.appendChild(button(t('sol_new'), 'primary', newGame));
-            ov.appendChild(box);
+            show();
             return;
         }
-        if (!sheet) return;
         if (sheet === 'new') {
             box.appendChild(el('p', null, t('sol_new_q')));
             const row = el('div', 'row2');
@@ -513,7 +525,7 @@
                 });
             box.appendChild(button(t('close'), 'primary', close));
         }
-        ov.appendChild(box);
+        show();
     }
 
     function applyTheme() {
@@ -542,6 +554,7 @@
 
     function bindCard(node, src) {
         node.dataset.src = JSON.stringify(src);
+        node.tabIndex = 0; node.setAttribute('role', 'button');
         node.addEventListener('pointerdown', (e) => {
             if (e.button === 2 || e.button === 1) { peek(node); return; }
             if (g.won || (e.button !== undefined && e.button > 0)) return;
@@ -665,7 +678,14 @@
         else { node.classList.remove('shake'); void node.offsetWidth; node.classList.add('shake'); }
     }
 
-    // ---------- keyboard (desktop) ----------
+    // ---------- keyboard ----------
+    board.addEventListener('keydown', (e) => {   // Enter on a card or on an empty pile is a tap there
+        const n = e.target;
+        if ((e.key !== 'Enter' && e.key !== ' ') || n.classList.contains('stock')) return;
+        e.preventDefault();
+        if (e.repeat || g.won) return;
+        if (n.dataset.src) tapCard(JSON.parse(n.dataset.src), n); else if (selected) n.click();
+    });
     document.addEventListener('keydown', (e) => {
         const k = e.key.toLowerCase();
         const ctrl = e.ctrlKey || e.metaKey;
