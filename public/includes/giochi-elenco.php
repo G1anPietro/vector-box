@@ -470,6 +470,14 @@ return [
         'how'  => ['it' => 'anche senza internet, senza account', 'en' => 'works offline, no account'],
     ],
     [
+        'group' => 'solo', 'href' => 'scacchiera.html', 'icon' => '../assets/scacchiera/icon.svg', 'title_it' => 'Scacchi: bot, Stockfish, problemi e analisi',
+        'name' => ['it' => 'Scacchi', 'en' => 'Chess'],
+        'line' => ['it' => 'Contro sette bot, contro Stockfish o contro un amico. Con i problemi, l’analisi delle partite e il tuo Elo.',
+                   'en' => 'Against seven bots, Stockfish or a friend. With problems, the review of your games and your Elo.'],
+        'who'  => ['it' => '1 o 2 giocatori', 'en' => '1–2 players'],
+        'how'  => ['it' => 'anche senza internet; con un amico serve l’account', 'en' => 'works offline; with a friend you need an account'],
+    ],
+    [
         'group' => 'solo', 'href' => 'scacchi.html', 'icon' => '../assets/scacchi/icon.svg', 'title_it' => 'Problemi di scacchi del giorno',
         'name' => ['it' => 'Problemi di scacchi', 'en' => 'Chess problems'],
         'line' => ['it' => 'Tre problemi al giorno, facile, medio e difficile, e una raccolta di 1500 per allenarsi.',

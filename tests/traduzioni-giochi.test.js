@@ -10,7 +10,7 @@ const { startSite } = require('./helpers');
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return {}; } })();
 
 const PUB = path.join(__dirname, '..', 'public');
-const ARCADE = ['minato', 'sudoku', 'dueamila', 'memory', 'tris', 'snake', 'forza4', 'dama', 'impiccato', 'simon', 'tetris', 'parola', 'vita', 'difesa', 'blackjack', 'roulette', 'phishing', 'cruciverba', 'nonogramma', 'scacchi', 'spider', 'freecell', 'sokoban'];
+const ARCADE = ['minato', 'sudoku', 'dueamila', 'memory', 'tris', 'snake', 'forza4', 'dama', 'impiccato', 'simon', 'tetris', 'parola', 'vita', 'difesa', 'blackjack', 'roulette', 'phishing', 'cruciverba', 'nonogramma', 'scacchi', 'scacchiera', 'spider', 'freecell', 'sokoban'];
 const PARTY = ['spia', 'lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'nonhomai', 'solitario', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'vergogna', 'nomi', 'quizlive', 'codenames', 'dadi', 'navale', 'tavolo', 'disegna', 'nascondino'];
 const read = (p) => fs.readFileSync(path.join(PUB, p), 'utf8');
 
@@ -41,7 +41,8 @@ for (const g of [...ARCADE, ...PARTY]) {
 
 for (const g of ARCADE) {
     test(g + ': every key used exists in the dictionaries', () => {
-        const html = read(`pages/${g}.html`), js = read(`js/${g}.js`);
+        // the chess page has a folder of scripts: the texts of its HTML are in app.js, those of the board in scacchi-campo.js
+        const html = read(`pages/${g}.html`), js = g === 'scacchiera' ? read('js/scacchiera/app.js').match(/VBI18N\.add\('it', \{[\s\S]*?\}\);/)[0] + read('js/scacchi-campo.js') : read(`js/${g}.js`);
         const d = dictionaries(js);
         assert.ok(d.it && d.en, 'both dictionaries registered');
         // the pause and sound texts are shared: js/arcade-fx.js registers them (it/en) for every page that loads it

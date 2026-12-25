@@ -47,6 +47,7 @@ $pages = [
     ['/pages/cruciverba.html', 'daily', '0.7'],
     ['/pages/nonogramma.html', 'daily', '0.7'],
     ['/pages/scacchi.html', 'daily', '0.7'],
+    ['/pages/scacchiera.html', 'monthly', '0.8'],
     ['/pages/dueamila.html', 'monthly', '0.7'],
     ['/pages/spider.html', 'monthly', '0.7'],
     ['/pages/freecell.html', 'monthly', '0.7'],
