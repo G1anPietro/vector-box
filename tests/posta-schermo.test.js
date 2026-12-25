@@ -22,7 +22,7 @@ test.describe('mail page', { skip: !chromium && 'Playwright missing' }, () => {
         if (folder !== 'inbox') { await p.click(`.wm-folder[data-folder="${folder}"]`); await p.waitForSelector('.wm-row'); }
         return p;
     }
-    const write = async (p, v) => { await p.click('#wm-compose'); await p.waitForSelector('#wm-win:not([hidden])'); for (const k in v) await p.fill('#wm-' + k, v[k]); };
+    const write = async (p, v) => { await p.click('.wm-compose-rail'); await p.waitForSelector('#wm-win:not([hidden])'); for (const k in v) await p.fill('#wm-' + k, v[k]); };
 
     test.before(async () => {
         site = await startSite({ MAIL_DRIVER: 'log', MAIL_DOMAIN: 'talvera.site' });
@@ -47,7 +47,7 @@ test.describe('mail page', { skip: !chromium && 'Playwright missing' }, () => {
         await until('delivered', () => got('Mittente').length === 1);
         assert.equal(got('Mittente')[0].from_addr, 'bob@talvera.site');
         await until('no draft left', () => drafts().length === 0);
-        await p.click('#wm-compose');
+        await p.click('.wm-compose-rail');
         assert.equal(await p.evaluate(() => document.querySelector('#wm-from').selectedOptions[0].textContent), 'info@talvera.site', 'a new message starts from the first one again');
         await p.close();
     });
@@ -63,7 +63,7 @@ test.describe('mail page', { skip: !chromium && 'Playwright missing' }, () => {
         await p.keyboard.press('Escape'); await p.waitForSelector('#wm-win', { state: 'hidden' });
         assert.deepEqual(drafts(), before);
         // while a draft is on its way I start something else: the draft must not land in it
-        await p.click('.wm-row'); await p.click('#wm-compose'); await p.fill('#wm-body', 'altro'); await wait(1200);
+        await p.click('.wm-row'); await p.click('.wm-compose-rail'); await p.fill('#wm-body', 'altro'); await wait(1200);
         assert.equal(await p.inputValue('#wm-body'), 'altro');
         await p.keyboard.press('Escape'); await p.waitForSelector('#wm-win', { state: 'hidden' });
         assert.deepEqual(drafts().map((d) => d.body), ['tre pagine', 'altro']);
@@ -97,7 +97,7 @@ test.describe('mail page', { skip: !chromium && 'Playwright missing' }, () => {
         await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await p.waitForSelector('#wm-win', { state: 'hidden' });
         assert.deepEqual(drafts().map((d) => d.body), ['uno due tre']);
         await write(p, { subject: 'Prima', body: 'testo mai salvato' });
-        await p.click('#wm-compose'); await until('a new empty message', async () => await p.inputValue('#wm-subject') === '');
+        await p.click('.wm-compose-rail'); await until('a new empty message', async () => await p.inputValue('#wm-subject') === '');
         assert.deepEqual(drafts().map((d) => d.body), ['uno due tre', 'testo mai salvato']);
         await p.close();
     });
@@ -132,10 +132,10 @@ test.describe('mail page', { skip: !chromium && 'Playwright missing' }, () => {
         for (let i = 1; i <= 4; i++) site.db("INSERT INTO mail_inbox (account_id, folder, from_addr, to_addr, subject, body, created_at) VALUES (?, 'inbox', 'zio@example.com', 'bob@talvera.site', ?, 'm', ?)", [id, (i > 1 ? 'Re: ' : '') + 'Cena', i]);
         const p = await open(); await p.waitForSelector('.wm-row');
         const count = (where) => site.db(`SELECT COUNT(*) n FROM mail_inbox WHERE ${where}`)[0].n;
-        await p.click('.wm-row input'); await p.click('[data-bulk="read"]'); await until('all read', () => count('is_read = 0') === 0);
+        await p.click('.wm-row .wm-av'); await p.click('[data-bulk="read"]'); await until('all read', () => count('is_read = 0') === 0);
         await p.waitForSelector('.wm-row:not(.unread)');
-        await p.click('.wm-row input'); await p.selectOption('#wm-label', 'work'); await until('all labelled', () => count("label = 'work'") === 4);
-        await wait(300); await p.click('.wm-row input'); await p.click('[data-bulk="trash"]'); await until('all in the trash', () => count("folder = 'trash'") === 4);
+        await p.click('.wm-row .wm-av'); await p.selectOption('#wm-bulk .wm-label', 'work'); await until('all labelled', () => count("label = 'work'") === 4);
+        await wait(300); await p.click('.wm-row .wm-av'); await p.click('[data-bulk="trash"]'); await until('all in the trash', () => count("folder = 'trash'") === 4);
         await until('empty list', async () => await p.locator('.wm-row').count() === 0);
         await p.close();
     });

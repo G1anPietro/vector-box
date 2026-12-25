@@ -25,8 +25,9 @@ function open(dark, store = {}) {
     const classes = new Set(), on = {};
     const device = { matches: dark, addEventListener: (_, f) => { on.device = f; } };
     vm.runInNewContext(pub('js/tema.js'), {
+        window: {}, self: 0, top: 0,
         document: {
-            documentElement: { classList: { toggle: (c, v) => (v ? classes.add(c) : classes.delete(c)), contains: (c) => classes.has(c) } },
+            documentElement: { matches: () => false, classList: { toggle: (c, v) => (v ? classes.add(c) : classes.delete(c)), contains: (c) => classes.has(c) } },
             querySelector: () => null, addEventListener: (t, f) => { on[t] = f; },
         },
         matchMedia: () => device, addEventListener: () => {},
