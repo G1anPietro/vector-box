@@ -34,7 +34,7 @@ body { font-size: 18px; }
 .btn.primary { background: var(--brass); color: #2a1d02; border-bottom-color: #a8801d; }
 .btn.primary:active:not(:disabled) { background: #f0c147; }
 .chip.code { background: var(--brass); color: #2a1d02; }
-.sheet .btn.primary, .panel .btn.primary { color: #2a1d02; }
+.sheet .btn.primary:not(:disabled), .panel .btn.primary:not(:disabled) { color: #2a1d02; }
 
 /* which game */
 .tv-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

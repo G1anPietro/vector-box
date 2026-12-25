@@ -34,7 +34,7 @@ body {
 :focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
 .panel :focus-visible, .btn.primary:focus-visible { outline-color: var(--black); }
 .btn.primary { background: var(--black); color: var(--pink-soft); border-bottom: 4px solid var(--pink); font-weight: 900; letter-spacing: 0.02em; }
-.panel .btn.primary { color: var(--pink-soft); }
+.panel .btn.primary:not(:disabled) { color: var(--pink-soft); }
 .btn.primary:active:not(:disabled) { background: var(--black); }
 .btn.primary:disabled { background: transparent; color: var(--faded); border: 2px dashed var(--black); opacity: 0.7; }
 .btn.danger { color: var(--stamp); border-color: var(--stamp); }

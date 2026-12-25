@@ -36,7 +36,7 @@ body {
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .panel :focus-visible, .btn.primary:focus-visible { outline-color: var(--navy); }
 .btn.primary { background: var(--navy); color: #ffe9a8; border-bottom: 4px solid var(--margin); font-weight: 800; letter-spacing: 0.02em; }
-.panel .btn.primary { color: #ffe9a8; }
+.panel .btn.primary:not(:disabled) { color: #ffe9a8; }
 .btn.primary:active:not(:disabled) { background: var(--navy); }
 .btn.primary:disabled { background: transparent; color: var(--faded); border: 2px dashed var(--navy); opacity: 0.7; }
 .btn.danger { color: var(--stamp); border-color: var(--stamp); }
