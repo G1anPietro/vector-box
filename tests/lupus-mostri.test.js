@@ -395,3 +395,40 @@ test('translations: the new texts exist in all five languages with the same keys
     for (const w of words) assert.ok(('lw_haunt_' + w) in S.en, w);
     assert.match(fs.readFileSync(path.join(ROOT, 'public/pages/lupus.html'), 'utf8'), /js\/lupus\/texts\.js\?v=\d{10}/);
 });
+
+/** The screens of js/lupus/game.js without a browser: `g` is the match as the phone receives it, `answer` what the server's reply changes in it. */
+function screens(g, answer) {
+    const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+    const window = {};
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'lupus', 'game.js'), 'utf8'), { window });
+    const el = (tag, attrs, ...kids) => ({ tag, attrs: attrs || {}, kids: kids.flat(Infinity).filter(Boolean) });
+    const find = (n, f) => (!n || !n.kids ? null : f(n) ? n : n.kids.reduce((r, k) => r || find(k, f), null));
+    const passes = [];
+    const game = window.LupusGame.init({
+        ui: {}, state: { lupus: { match: 1, day: 1, status: 'play', dead: [], log: [], haunts: [], vote: { open: false, voted: [] }, ...g }, players: [], settings: {} },
+        h: el, t: (k) => k, pname: String, playerById: () => true, myPlayers: () => g.me, sleepingPhones: () => [], scheduleRender() {}, vibrate() {},
+        section: () => null, plainSection: () => null, holdCard: () => el('div'),
+        passView: (pid, title, ready) => { passes.push(pid); return el('pass', { ready }); },
+        async run() { answer(this.state.lupus); game.playView(); return {}; },   // the reply redraws the page before the choice is over, as app.js does
+    });
+    return { passes, game, press: () => find(game.playView(), (n) => n.attrs.class === 'btn primary big').attrs.onclick(), find: (f) => find(game.playView(), f) };
+}
+
+test('shared phone: the round of decoys goes on after the real witch has chosen', async () => {
+    const me = (id) => ({ player_id: id, role: 'villager', alive: true, seen: true, acted: true });
+    const s = screens({ phase: 'witch', alive: [1, 2, 3], in_game: [1, 2, 3], secret_turn: { kind: 'witch', players: [1, 2, 3] },
+        me: [{ ...me(1), role: 'witch', witch_turn: true, victim: 3, potions: { heal: true, kill: true } }, me(2), me(3)] }, (g) => { g.phase = 'day'; g.secret_turn = null; });
+    for (let i = 0; i < 3; i++) { s.game.playView().attrs.ready(); await s.press(); }
+    assert.deepEqual(s.passes.filter((p, i) => p !== s.passes[i - 1]), [1, 2, 3]);
+});
+
+test('the seer who chooses last (the night ends with that choice) still reads the answer, until the button is pressed', async () => {
+    const s = screens({ phase: 'night', alive: [1, 2], in_game: [1, 2], me: [{ player_id: 1, role: 'seer', alive: true, seen: true, acted: false, seen_results: [] }] },
+        (g) => { g.phase = 'day'; g.me[0].seen_results = [{ p: 2, wolf: true }]; });
+    s.find((n) => n.tag === 'button' && n.kids.includes('2')).attrs.onclick();
+    await s.press();
+    const stamp = (n) => n.attrs.class === 'stamp' && n.kids.includes('lw_is_wolf');
+    assert.ok(s.find(stamp), 'the answer is on the screen');
+    s.press();
+    assert.equal(s.find(stamp), null);
+});

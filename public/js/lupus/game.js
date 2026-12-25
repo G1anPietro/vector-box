@@ -91,11 +91,20 @@ window.LupusGame = (() => {
             !m.alive ? h('p', { class: 'card-text' }, t('lw_you_are_dead')) : null);
     }
 
+    /** Sends a secret choice. On a shared phone the round of decoys must go on after it: said before the answer redraws the page. */
+    async function sendSecret(action, data) {
+        const q = C.ui.seq;
+        if (q) q.after = true;
+        const r = await C.run(action, data);
+        if (!r && q) q.after = false;
+        return r;
+    }
+
     /** The card screen. `action` null = a decoy (shared phone): nothing is sent, `after` just moves on. */
     function revealBody(m, action, after = null) {
         const pid = m.player_id;
         const done = async () => {
-            if (action) { const r = await C.run(action, { player_id: pid }); if (!r) return; }
+            if (action) { const r = await sendSecret(action, { player_id: pid }); if (!r) return; }
             C.ui.passed = null; C.ui.heldOnce = null;
             if (after) after(); else C.scheduleRender(true);
         };
@@ -207,7 +216,7 @@ window.LupusGame = (() => {
                 const mates = m.vamps || [pid];
                 options = others.filter((id) => !mates.includes(id)).map(opt);
                 const votes = Object.entries(m.vamp_votes || {}).filter(([w]) => +w !== pid);
-                note = [t('lw_vamp_pack', { names: names(mates.filter((id) => id !== pid)) || '-' }),
+                note = [mates.length > 1 ? t('lw_vamp_pack', { names: names(mates.filter((id) => id !== pid)) }) : '',
                     ...votes.map(([w, v]) => t('lw_vamp_vote', { vamp: C.pname(+w), name: C.pname(+v) }))].join(' ');
             } else if (role === 'vampire_hunter' && !m.stake_used) {
                 title = t('lw_night_stake');
@@ -297,7 +306,7 @@ window.LupusGame = (() => {
             const potions = fake ? { heal: true, kill: true } : m.potions;
             const parts = [h('div', { class: 'center' },
                 h('div', { class: 'muted small' }, t('lw_night_who', { n: g.day, name: C.pname(pid), role: roleName('witch') })),
-                h('h2', null, v ? t('lw_witch_victim', { name: C.pname(v) }) : t('lw_witch_no_victim')))];
+                h('h2', null, v ? t('lw_witch_victim', { name: C.pname(v) }) : t('lw_witch_no_victim')), fake ? h('p', { class: 'muted small' }, t('lw_decoy')) : null)];
             if (v && potions.heal) {
                 parts.push(h('button', {
                     class: 'btn big pick' + (s.heal ? ' selected' : ''), 'aria-pressed': String(!!s.heal), onclick: () => { s.heal = !s.heal; C.scheduleRender(); },
@@ -310,12 +319,12 @@ window.LupusGame = (() => {
             }
             const send = async () => {
                 if (!fake) {
-                    const r = await C.run('witch', { player_id: pid, heal: s.heal, kill: s.kill || NOBODY });
+                    const r = await sendSecret('witch', { player_id: pid, heal: s.heal, kill: s.kill || NOBODY });
                     if (!r) return;
                 }
                 s.heal = false; s.kill = NOBODY;
                 C.ui.passed = null;
-                if (after) after(!fake); else C.scheduleRender(true);
+                if (after) after(); else C.scheduleRender(true);
             };
             parts.push(h('div', { class: 'bottom-bar' }, h('button', { class: 'btn primary big', onclick: send }, t('lw_confirm'))));
             return h('div', { class: 'stack' }, parts);
@@ -330,12 +339,12 @@ window.LupusGame = (() => {
     function summonBody(m, after = null, fake = false) {
         const pid = m.player_id;
         const answer = async (yes) => {
-            if (!fake) { const r = await C.run('shaman_reply', { player_id: pid, answer: yes }); if (!r) return; }
+            if (!fake) { const r = await sendSecret('shaman_reply', { player_id: pid, answer: yes }); if (!r) return; }
             C.ui.passed = null;
-            if (after) after(!fake); else C.scheduleRender(true);
+            if (after) after(); else C.scheduleRender(true);
         };
         return h('div', { class: 'stack' },
-            h('div', { class: 'center' }, h('div', { class: 'muted small' }, C.pname(pid)), h('h2', null, t('lw_summon_title')), h('p', { class: 'muted small' }, t('lw_summon_note'))),
+            h('div', { class: 'center' }, h('div', { class: 'muted small' }, C.pname(pid)), h('h2', null, t('lw_summon_title')), h('p', { class: 'muted small' }, fake ? t('lw_decoy') : t('lw_summon_note'))),
             h('div', { class: 'actions' },
                 h('button', { class: 'btn primary big', onclick: () => answer(true) }, t('lw_yes')),
                 h('button', { class: 'btn big', onclick: () => answer(false) }, t('lw_no'))));
@@ -350,18 +359,18 @@ window.LupusGame = (() => {
         const st = g.secret_turn;
         const k = `${g.match}-${g.day}`;
         let q = C.ui.seq;
-        if (q && (q.k !== k || (!st && !q.after))) q = C.ui.seq = null;
+        if (q && (q.k !== k || (!st && !q.after) || (st && st.kind !== q.kind && q.i >= q.ids.length))) q = C.ui.seq = null;
         if (!q && st && shared()) q = C.ui.seq = { k, kind: st.kind, ids: st.players.slice(), i: 0, after: false };
         if (!q || q.i >= q.ids.length) return null;
         const pid = q.ids[q.i];
         const m = meOf(pid);
         if (!m) { q.i++; return secretTurn(); }
-        const next = (real) => { if (real) q.after = true; q.i++; C.ui.passed = null; C.ui.heldOnce = null; C.scheduleRender(true); };
+        const next = () => { q.i++; C.ui.passed = null; C.ui.heldOnce = null; C.scheduleRender(true); };
         const title = { witch: t('lw_night_pass'), summon: t('lw_summon_pass'), turn: t('pass_phone_to') }[q.kind];
         return withPass(pid, title, () => {
             if (q.kind === 'witch') return witchBody(m, next, !m.witch_turn);
             if (q.kind === 'summon') return summonBody(m, next, !m.summoned);
-            return revealBody(m, m.turned && !m.turned.seen ? 'turn_seen' : null, () => next(!!(m.turned && !m.turned.seen)));
+            return revealBody(m, m.turned && !m.turned.seen ? 'turn_seen' : null, next);
         });
     }
 

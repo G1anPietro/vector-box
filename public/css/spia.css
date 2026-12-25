@@ -295,6 +295,7 @@ h2 { font-size: 17px; font-weight: 700; }
 .steps { list-style: none; counter-reset: s; display: grid; gap: 14px; margin: 10px 0; padding: 0; }
 .steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; line-height: 1.4; }
 .steps li::before { content: counter(s); grid-row: 1 / span 2; font-size: 28px; font-weight: 700; line-height: 1; }
+.bottom-bar > .muted { background: var(--desk); }   /* its words lay over the page scrolling under it */
 .bottom-bar > .link { align-self: center; text-align: center; }
 .row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .row3 .btn { padding-inline: 6px; font-size: 15px; line-height: 1.15; }
@@ -674,6 +675,7 @@ h2 { font-size: 17px; font-weight: 700; }
     box-shadow: 0 4px 0 #0e1428;
     font-weight: 700;
     text-align: center;
+    pointer-events: none;   /* it may lie on a button */
 }
 .toast.bad { border-left: 6px solid var(--stamp); }
 
