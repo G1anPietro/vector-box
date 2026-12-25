@@ -353,6 +353,15 @@ test('exam and made-to-measure quiz: a quiz written again meanwhile keeps its ne
     } finally { site.db('UPDATE class_docs SET content = ? WHERE id = ?', [content, id]); }
 });
 
+test('export: a made-to-measure quiz goes out without the answers not given yet', async () => {
+    const z = (await ap(luigi, { action: 'custom_quiz_create', class_id: classId, subject_id: storia, n: 50 })).json;
+    await ap(luigi, { action: 'custom_quiz_answer', id: z.id, i: 1, choice: 0 });
+    const out = (await luigi.get('/api/account_data.php?action=export')).json.own_quizzes.at(-1);
+    const items = JSON.parse(out.items);
+    assert.equal(items.length, z.questions.length);
+    items.forEach((q, i) => assert.deepEqual([!!q.question, 'answer' in q, 'explanation' in q], [true, i === 1, i === 1]));
+});
+
 test('exam: old tests go after a year, with the class and with the account', async () => {
     wipe();
     const t = (await start(luigi, { open: 0 })).json.test;

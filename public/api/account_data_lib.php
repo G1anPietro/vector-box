@@ -88,7 +88,12 @@ function accountExport(PDO $db, int $userId): array {
         'push_subscriptions' => $all('SELECT created_at, last_ok_at FROM push_subscriptions WHERE user_id = :i', $u),
         'quiz_answers' => $all('SELECT doc_id, q_index, choice, correct, points, answered_at FROM quiz_answers WHERE user_id = :i', $u),
         'quizzes_opened' => $all('SELECT doc_id, seen_at FROM quiz_seen WHERE user_id = :i', $u),
-        'own_quizzes' => $all('SELECT items, answered, created_at FROM custom_quizzes WHERE user_id = :i', $u),
+        'own_quizzes' => array_map(function ($z) {   // a question not answered yet goes out without its answer
+            $done = json_decode($z['answered'], true) ?: [];
+            $items = json_decode($z['items'], true) ?: [];
+            foreach ($items as $k => $q) if (!isset($done[$k])) unset($items[$k]['answer'], $items[$k]['explanation']);
+            return ['items' => json_encode($items, JSON_UNESCAPED_UNICODE)] + $z;
+        }, $all('SELECT items, answered, created_at FROM custom_quizzes WHERE user_id = :i', $u)),
         // a test still running goes out without its questions: they hold the right answers
         'practice_tests' => $all("SELECT minutes, started_at, submitted_at, state, grade, answers, result, CASE WHEN state = 'open' THEN NULL ELSE items END AS items FROM exam_sims WHERE user_id = :i", $u),
         'page_reading_progress' => $all('SELECT ref, idx, updated_at FROM read_progress WHERE user_id = :i', $u),
