@@ -120,7 +120,8 @@ html.night body.home.scanlines-active::after { opacity: 0.7; }
 @media (min-width: 769px) {
     body.home { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
     .desktop-viewport { flex: 1; min-height: 0; z-index: 1; }
-    .os-icons { position: absolute; inset: 10px auto 0 8px; display: grid; grid-auto-flow: column; grid-template-rows: repeat(auto-fill, 94px); grid-auto-columns: 98px; align-items: start; }
+    .os-icons { position: absolute; inset: 10px auto 0 8px; display: grid; grid-auto-flow: column; grid-template-rows: repeat(auto-fill, 94px); grid-auto-columns: 100px; align-items: start; }
+    .os-icons span { padding: 1px 4px 2px; }
     .taskbar .lang > div { top: auto; bottom: 100%; border-radius: var(--r) var(--r) 0 0; }
 }
 @media (max-width: 1100px) and (min-width: 769px) { .taskbar-btn { flex-basis: 44px; } .taskbar-btn:not(.active) span { display: none; } .taskbar-btn.active { flex-basis: 140px; } }

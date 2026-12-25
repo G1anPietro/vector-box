@@ -17,7 +17,7 @@ $access = homeAccess();   // what this visitor may see: the pages check it again
 
 // The apps: id => [icon, name, where the window opens, page]. With a page the window shows that page of the site; the others are written below.
 $APPS = [
-    'win-terminal'  => ['os', tt('Terminal', 'Terminale'), 'top: 24px; left: 236px; width: min(620px, 100% - 260px); height: 420px;'],
+    'win-terminal'  => ['os', tt('Terminal', 'Terminale'), 'top: 24px; left: 330px; width: min(620px, 100% - 350px); height: 420px;'],
     'win-chat'      => ['dialect', 'Chat', 'top: 60px; left: 300px; width: 860px; height: 560px;', 'pages/chat.php'],
     'win-mail'      => $access['mail'] ? ['mail', tt('Mail', 'Posta'), 'top: 36px; left: 260px; width: 1000px; height: 600px;', 'pages/mail.php'] : null,
     'win-files'     => ['project', 'File', 'top: 90px; left: 340px; width: 520px; height: 380px;'],

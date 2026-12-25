@@ -99,7 +99,9 @@
         b.type = 'button';
         if (current) b.setAttribute('aria-current', 'true');
         const t = el('span', 'cx-text');
-        t.append(el('span', 'cx-name', name));
+        const who = el('span', 'cx-name', name);
+        who.translate = false;   // names are written by people
+        t.append(who);
         if (prev) t.append(el('span', 'cx-prev', prev));
         b.append(el('span', 'cx-av', av), t);
         if (meta || badge) {
@@ -123,6 +125,7 @@
         const box = $('cx-people');
         if (!box) return;
         const list = found || convList.map((c) => c.user);
+        box.translate = !list.length;   // names and messages are written by people, the note of an empty list is not
         if (!list.length) { box.replaceChildren(el('p', 'cx-none', T(found ? 'dm_nouser' : 'dm_none'))); return; }
         box.replaceChildren(...list.map((u) => {
             const c = found ? null : convList.find((x) => x.user.id === u.id);
@@ -131,7 +134,6 @@
                 c ? c.unread : 0, !!cur() && cur().id === u.id, () => { $('cx-search').value = ''; setSearch(''); go('#dm/' + encodeURIComponent(u.username)); });
         }));
     };
-    document.querySelectorAll('#cx-rooms, #cx-people').forEach((b) => { b.translate = false; });   // names are written by people
 
     // ---- the session, the rooms ----
     let chatHub = null;   // { url, token, cookie } from check_session.php, null = PHP stream only
