@@ -27,6 +27,7 @@ async function upload(c, fields, files = []) {
     return j.id;
 }
 async function makeClass(name) {
+    site.db('DELETE FROM rate_limits');      // only a few requests for a class per person
     const id = (await cl(rep, { action: 'request', name, school: 'Scuola ' + name, adults: true })).json.id;
     await cl(admin, { action: 'decide', id, approve: true });
     await cl(stu, { action: 'join', code: site.db('SELECT invite_code FROM school_classes WHERE id = ?', [id])[0].invite_code });
@@ -48,7 +49,7 @@ before(async () => {
             const text = r.text || (sys.includes('estrai le DOMANDE') ? '{"domande":[{"domanda":"Chi?","risposta":"x","origine":"prof"}]}' : sys.includes('SCHEMA (mappa') ? '{"title":"N","children":[{"label":"V"}]}'
                 : sys.includes('crea un quiz') ? JSON.stringify({ questions: [0, 1, 2].map((i) => ({ question: 'D' + i, options: ['a', 'b', 'c', 'd'], answer: 1 })) }) : 'DOCUMENTO');
             s.writeHead(r.code || 200, { 'Content-Type': 'application/json' });
-            s.end(JSON.stringify(r.code ? { error: { message: 'x' } } : { candidates: [{ content: { parts: [{ text }] } }] }));
+            s.end(JSON.stringify(r.code ? { error: { message: 'x' } } : { candidates: [{ content: { parts: [{ text }] }, finishReason: r.finish || 'STOP' }] }));
         });
     });
     await new Promise((r) => gemini.listen(0, '127.0.0.1', r));
@@ -281,4 +282,16 @@ test('documents born with the old mark (author\'s name inside) are not written a
     assert.ok(await daily() > 0, 'new material still is');
     assert.ok(!calls.some((t) => /Gigi|student/.test(t)), 'no name of a classmate goes to the AI');
     site.db("UPDATE school_classes SET ai_last_auto = '2999-01-01' WHERE id = ?", [C.id]);
+});
+
+test('an answer cut at the output limit says so, in the transcription and in the document', async () => {
+    const C = await makeClass('5D');
+    await upload(stu, { class_id: C.id, subject_id: C.Storia, lesson_date: day(-1), body: 'testo' }, [{ name: 'a.png', content: PNG }]);
+    hook = (sys) => (/trascrittore|APPUNTI COMPLETI/.test(sys) ? { text: 'prima parte e poi si interr', finish: 'MAX_TOKENS' } : null);
+    ask(C.id); await worker();
+    hook = null;
+    assert.match(site.db('SELECT f.text FROM class_item_files f WHERE class_id = ?', [C.id])[0].text, /si interr\n\n> ⚠️ Testo tagliato/);
+    const d = docs(C.id);
+    assert.match(d.find((x) => x.kind === 'lezione').content, /⚠️ Testo tagliato/);
+    assert.ok(!/tagliato/.test(d.find((x) => x.kind === 'domande').content));
 });

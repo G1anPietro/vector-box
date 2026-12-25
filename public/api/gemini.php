@@ -193,5 +193,7 @@ function geminiGenerate(PDO $db, string $tier, string $system, array $parts, arr
         $reason = (string)($cand['finishReason'] ?? ($json['promptFeedback']['blockReason'] ?? 'empty'));
         throw new GeminiError('no text in the answer (' . $reason . ')');
     }
+    // cut at the output limit: what there is stays good, but the reader must know the end is missing (a cut JSON is refused by who asked for it)
+    if (($cand['finishReason'] ?? '') === 'MAX_TOKENS' && empty($opts['json'])) $text = rtrim($text) . "\n\n> ⚠️ Testo tagliato: il materiale era troppo lungo, qui manca la fine.";
     return $text;
 }
