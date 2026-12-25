@@ -38,10 +38,14 @@
 
     /* ---------- where: lesson suggestion ---------- */
 
+    let picks = 0;   // how many times a lesson was chosen by hand
     async function fillLessons(date, preferred) {
         const sel = $('#w-lesson');
+        const before = picks;
         let lessons = [];
         try { lessons = (await getJson(`../api/appunti.php?action=lessons&class_id=${current.id}&date=${date}`)).lessons; } catch (e) { /* none */ }
+        if ($('#w-date').value !== date) return;      // another day was chosen in the meantime
+        if (picks !== before) preferred = sel.value;  // ... or a lesson
         const groups = [];
         if (lessons.length) {
             groups.push(el('optgroup', { label: VBLang.t('lessons_of_the_day') }, ...lessons.map((l) => el('option', {
@@ -66,6 +70,7 @@
     async function suggest(tsSeconds, fromFile) {
         try {
             const s = await getJson(`../api/appunti.php?action=suggest&class_id=${current.id}&ts=${Math.floor(tsSeconds)}`);
+            if (byHand) return;      // chosen while the answer was on its way
             $('#w-date').value = s.date;
             await fillLessons(s.date, s.lesson ? `${s.lesson.subject_id}|${s.lesson.period}` : null);
             if (fromFile) {
@@ -76,8 +81,9 @@
     }
     let byHand = false;   // the day or the lesson was chosen by the person (or by the link they came from): the time of a photo does not change it
     $('#w-date').addEventListener('change', (ev) => { byHand = true; fillLessons(ev.target.value); });
-    $('#w-lesson').addEventListener('change', () => { byHand = true; });
+    $('#w-lesson').addEventListener('change', () => { byHand = true; picks++; });
 
+    window.addEventListener('beforeunload', (ev) => { if ($('#text-input').value.trim()) ev.preventDefault(); });      // a text not sent yet
     /* ---------- queue ---------- */
 
     let maxFiles = 20;   // the site's limit, read from the server (the admin can change it)
@@ -144,11 +150,13 @@
                        ...(moreDays.length && (current.perms || []).includes('material') ? { extra_dates: moreDays } : {}) },
             files,
         }).then(() => {
-            byHand = false;
             status(files.length ? VBLang.t('queued_it_starts_by_itself_and') : VBLang.t('sending'), 'ok');
             $('#send-btn').textContent = VBLang.t('upload_more');
-            queue = []; renderQueue(); moreDays = []; drawMoreDays();
-            $('#text-input').value = ''; $('#text-preview').replaceChildren(); $('#w-title').value = ''; $('#w-hint').textContent = '';
+            queue = queue.filter((f) => !files.includes(f));      // what was added while the photos were being prepared is still to be sent
+            byHand = byHand && queue.length > 0;
+            renderQueue(); moreDays = []; drawMoreDays();
+            if (text && $('#text-input').value.trim() === text) { $('#text-input').value = ''; $('#text-preview').replaceChildren(); }
+            $('#w-title').value = ''; $('#w-hint').textContent = '';
         }).catch((e) => status(VBLang.t('cannot_prepare_the_files') + e.message, 'err')));
     });
     window.AppuntiUpload.on('done', (job, info) => {
@@ -347,6 +355,7 @@
         $('[data-method="timetable"]').hidden = !(current.perms || []).includes('timetable');
         $('#tt-link').href = `appunti.php?class=${id}&tab=class`;
         $('#w-date').value = todayStr();
+        byHand = false;
         await suggest(Date.now() / 1000, false);
         await fillAiForm();
         updateLimits();

@@ -101,3 +101,36 @@ test('a queue saved before the jobs had an owner is not sent by itself: "not min
     assert.deepEqual(authorOf('vecchio.txt'), ['pg_ada']);
     await p.context().close();
 });
+
+test('upload page: a file added while the others are being prepared stays in the list, and the text written in the other panel too', opts, async () => {
+    const p = await browse(ada, 'appunti-carica.php?m=text');
+    await p.fill('#text-input', 'scritto a mano');
+    await p.click('[data-method=files]');
+    await p.evaluate(() => { const real = window.AppuntiUpload.enqueue; window.AppuntiUpload.enqueue = async (j) => { await new Promise((r) => setTimeout(r, 1500)); return real(j); }; });
+    await queueFile(p, 'prima.txt');
+    await p.setInputFiles('#files-input', text('dopo.txt', 'dopo'));
+    await until('sent', () => authorOf('prima.txt').length);
+    assert.match(await p.textContent('#queue'), /dopo\.txt/);
+    assert.doesNotMatch(await p.textContent('#queue'), /prima\.txt/);
+    assert.equal(await p.inputValue('#text-input'), 'scritto a mano');
+    await p.context().close();
+});
+
+test('upload page: a lesson chosen by hand is not changed by a late suggestion; leaving with a text not sent asks first', opts, async () => {
+    const p = await browse(ada, 'appunti-carica.php?m=files');
+    await slow(p, /action=suggest/, 1200);
+    await p.setInputFiles('#files-input', text('x.txt', 'x'));
+    await p.fill('#w-date', day(-10));
+    await p.dispatchEvent('#w-date', 'change');
+    await sleep(500);
+    await p.selectOption('#w-lesson', sub.Storia + '|');
+    await sleep(1500);
+    assert.deepEqual([await p.inputValue('#w-date'), await p.inputValue('#w-lesson')], [day(-10), sub.Storia + '|']);
+    await p.click('[data-method=text]');
+    await p.fill('#text-input', 'non ancora inviato');
+    let asked = '';
+    p.on('dialog', (d) => { asked = d.type(); d.accept(); });
+    await p.reload();
+    assert.equal(asked, 'beforeunload');
+    await p.context().close();
+});
