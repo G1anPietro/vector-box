@@ -247,10 +247,10 @@
         },
         navale(g) {
             const n = g.rules.size;
-            const sea = (b, i) => {
+            const sea = (b, i) => {   // the sea under fire stands out, not the one of who shoots
                 const sunk = b.sunk.flat(), el = h('div', 'sea', [...Array(n * n).keys()].map((c) => h('i', sunk.includes(c) ? 'sunk' : b.hits.includes(c) ? 'hit' : b.shots.includes(c) ? 'miss' : '')));
                 el.style.setProperty('--n', n);
-                return h('div', 'team' + ((g.result ? g.result.winner === i : g.turn === i && g.phase === 'play') ? ' on' : ''), h('span', '', w('sea', { p: names(g.teams[i]) })), el);
+                return h('div', 'team' + ((g.result ? g.result.winner === i : g.turn === 1 - i && g.phase === 'play') ? ' on' : ''), h('span', '', w('sea', { p: names(g.teams[i]) })), el);
             };
             return { now: g.phase === 'play' ? g.shooter : null, done: g.phase === 'setup' ? g.teams.filter((x, i) => g.ready[i]).flat() : [],
                 body: [big(g.result ? won(g.teams[g.result.winner] || []) : g.phase === 'setup' ? w('ships') : w('shoots', { p: name(g.shooter) })), h('div', 'teams', g.boards.map(sea))] };
