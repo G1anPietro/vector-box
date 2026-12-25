@@ -27,7 +27,7 @@ window.StoriaGame = (() => {
     /** Per match UI state: the sentence being typed, timers, the vote picked on this phone. */
     function ui() {
         const g = G();
-        if (!C.ui.st || C.ui.st.match !== g.match) C.ui.st = { match: g.match, text: '', busy: false, anchor: null, timer: null, pick: {}, voting: null, lastRead: 0 };
+        if (!C.ui.st || C.ui.st.match !== g.match) C.ui.st = { match: g.match, text: '', textTurn: -1, busy: false, anchor: null, timer: null, pick: {}, voting: null, lastRead: 0 };
         return C.ui.st;
     }
 
@@ -123,6 +123,7 @@ window.StoriaGame = (() => {
     function writeScreen(m) {
         const g = G(), u = ui();
         const p = g.prev;
+        if (u.textTurn !== g.turn) { u.textTurn = g.turn; u.text = ''; }   // half a sentence of a turn that ran out is not for the next one
         const shared = mine().length > 1;
         if (shared && C.ui.passed !== m.player_id) {
             return { solo: C.passView(m.player_id, t('st_pass_write'), () => { C.ui.passed = m.player_id; C.ui.heldOnce = null; C.scheduleRender(); }) };
@@ -188,6 +189,11 @@ window.StoriaGame = (() => {
         const g = G();
         const at = Date.now() + (g.read_left || 0) * 1000;
         refreshAt(at);
+        const u = ui();
+        if (u.lastRead !== g.story.length) {   // the newest sentence is at the bottom: a long story would grow under the screen
+            u.lastRead = g.story.length;
+            setTimeout(() => { const el = document.querySelector('.st-sheet-line.new'); if (el) el.scrollIntoView({ block: 'center' }); }, 80);
+        }
         return h('section', { class: 'st-read' },
             h('h2', { class: 'st-title' }, t('st_read_title')),
             h('p', { class: 'st-sub' }, t('st_read_note')),
@@ -213,7 +219,7 @@ window.StoriaGame = (() => {
                 C.vibrate(25);
                 try {
                     const r = await C.run('vote', { player_id: pid, line: u.pick[pid] });
-                    if (r) { u.voting = null; C.ui.passed = null; C.scheduleRender(true); }
+                    if (r) { u.voting = null; C.ui.passed = null; C.scheduleRender(true); window.scrollTo(0, 0); }
                 } finally { u.busy = false; }
             };
             const real = g.story.filter((l) => l.k === 'line');
@@ -221,7 +227,7 @@ window.StoriaGame = (() => {
                 shared ? h('p', { class: 'st-who' }, t('st_vote_for', { p: name(pid) })) : null,
                 h('h2', { class: 'st-title' }, t('st_vote_title')),
                 h('p', { class: 'st-sub' }, t('st_vote_note')),
-                h('ol', { class: 'st-choices', role: 'group', 'aria-label': t('st_vote_title') }, real.map((l, k) => {
+                h('ol', { class: 'st-choices', 'aria-label': t('st_vote_title') }, real.map((l, k) => {
                     const mineLine = own.has(l.i);
                     return h('li', null, h('button', {
                         class: 'st-choice' + (u.pick[pid] === l.i ? ' on' : ''), disabled: mineLine, 'aria-pressed': String(u.pick[pid] === l.i),
@@ -235,11 +241,11 @@ window.StoriaGame = (() => {
         return h('section', { class: 'st-vote' },
             h('h2', { class: 'st-title' }, t('st_vote_title')),
             h('p', { class: 'st-sub' }, t('st_vote_wait', { n: g.voted.length, m: g.active.length })),
-            lines(g.story, { extra: removeBtn }),
             can.length ? h('div', { class: 'st-vote-btns', role: 'group', 'aria-label': t('st_vote_title') }, can.map((m) => h('button', {
                 class: 'btn primary big', onclick: () => { C.vibrate(15); u.voting = m.player_id; C.ui.passed = null; C.scheduleRender(true); },
             }, shared ? t('st_vote_for', { p: name(m.player_id) }) : t('st_vote_btn')))) : null,
             !can.length && g.me.some((m) => m.voted) ? h('p', { class: 'st-sub', role: 'status' }, t('st_vote_done')) : null,
+            lines(g.story, { extra: removeBtn }),
             isHost() ? h('button', { class: 'btn ghost', onclick: () => C.run('next') }, t('st_vote_close')) : null);
     }
 

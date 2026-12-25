@@ -151,3 +151,6 @@ body::before { content: ""; position: fixed; top: 0; bottom: 0; left: 9px; width
 @media (prefers-reduced-motion: reduce) {
     .st-strip, .st-sheet-line.new { animation: none; }
 }
+
+/* the two buttons of the vote stay on the screen under a long story */
+.st-vote > .row2 { position: sticky; bottom: 0; z-index: 2; padding: 10px 0 calc(10px + var(--safe-bottom, 0px)); background: var(--desk); }
