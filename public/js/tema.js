@@ -12,6 +12,7 @@
         document.querySelector('.nightbtn')?.setAttribute('aria-pressed', String(night));
     };
     read(); paint();
+    if (self !== top) try { parent.vbDress(root); } catch { /* not a window of the operating system (js/os.js) */ }
     document.addEventListener('DOMContentLoaded', paint);
     device.addEventListener('change', paint);
     addEventListener('storage', (e) => { if (e.key === KEY) { read(); paint(); } });

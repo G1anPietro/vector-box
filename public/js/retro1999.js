@@ -1,6 +1,6 @@
 // public/js/retro1999.js — "1999 mode" of the desktop: the page as a 1999 browser would have shown it (grey bevelled windows,
 // serif text, tiled background, blue links, a scrolling banner, an under-construction sign, a hit counter of THIS browser only).
-// Switched in the Appearance window (#retro-toggle) or the terminal command `1999`; remembered per visitor in localStorage.
+// Switched in the Appearance window (js/os.js) or the terminal command `1999`; remembered per visitor in localStorage.
 // Switching it ON shows a short dial-up screen with a modem sound synthesised by Web Audio (only after a click/keypress,
 // mute remembered, skippable; skipped entirely with prefers-reduced-motion). Styles: css/retro1999.css (all under html.retro1999).
 // Loaded WITHOUT defer by desktop.php so the class is on <html> before the first paint. Pure helpers are tested in tests/retro1999.test.js.
@@ -181,7 +181,7 @@
     // ---------- the 1999 decorations (built once, shown only under html.retro1999) ----------
     function buildChrome() {
         if (doc.getElementById('r99-strip')) return;
-        const header = doc.querySelector('.deskbar');
+        const header = doc.querySelector('.desktop-viewport');
 
         const strip = el('div', 'r99-strip'); strip.id = 'r99-strip';
         strip.setAttribute('role', 'region'); strip.setAttribute('aria-label', t('r99_region'));
@@ -197,14 +197,14 @@
         marquee.addEventListener('click', () => marquee.setAttribute('aria-pressed', String(marquee.classList.toggle('paused'))));
 
         const guest = el('button', 'r99-link', t('r99_guest')); guest.type = 'button';
-        guest.addEventListener('click', () => { const b = doc.getElementById('tb-win-guestbook'); if (b) b.click(); });
+        guest.addEventListener('click', () => { root.openWindow('win-guestbook'); });
 
         const counter = el('span', 'r99-counter'); counter.title = t('r99_hits_note');
         counter.append(el('span', '', t('r99_hits') + ' '), el('span', 'r99-digits', counterDigits(read(HITS_KEY))));
 
         const best = el('span', 'r99-best', t('r99_best'));
         strip.append(backBtn, sign, marquee, guest, counter, best);
-        header.after(strip);
+        header.before(strip);
     }
 
     function setMode(on, opts) {
@@ -212,8 +212,6 @@
         if (on && !html.classList.contains('retro1999')) bumpHits();
         write(KEY, on ? '1' : '0');
         html.classList.toggle('retro1999', on);
-        const box = doc.getElementById('retro-toggle');
-        if (box) box.checked = on;
         if (!on) return;
         buildChrome();
         if (gesture && !reduced()) dialUp(scanIn);
@@ -236,11 +234,6 @@
     const startOn = read(KEY) === '1';
     if (startOn) { html.classList.add('retro1999'); bumpHits(); }
     doc.addEventListener('DOMContentLoaded', () => {
-        const box = doc.getElementById('retro-toggle');
-        if (box) {
-            box.checked = startOn;
-            box.addEventListener('change', () => setMode(box.checked, { gesture: true }));
-        }
         if (startOn) buildChrome();
     });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -8,10 +8,10 @@
     const plain = (t) => t.toLowerCase().normalize('NFD').replace(/[^\p{L}\p{N}\s]/gu, '').replace(/(\p{L})(?=\p{N})/gu, '$1 ');
     window.vbFind = (text, typed) => { const t = plain(text); return plain(typed).split(/\s+/).every((w) => t.includes(w)); };
 
-    // Private messages not read yet and matches where it is my turn: the numbers in the bar (and in the list of the desktop's apps). One small request when the page opens, then one a minute while somebody looks at it.
-    const bar = document.querySelector('.deskbar .dmcount'), turns = document.querySelector('.deskbar .turncount');
+    // Private messages not read yet and matches where it is my turn: the numbers in the bar. One small request when the page opens, then one a minute while somebody looks at it.
+    const bar = document.querySelector('.dmcount'), turns = document.querySelector('.turncount');
     if (bar) {
-        const url = new URL('api/dm.php?action=unread', bar.href), app = document.querySelector('#tb-win-dm .unread-badge');
+        const url = new URL('api/dm.php?action=unread', bar.href);
         let last = 0;
         const ask = async () => {
             last = Date.now();
@@ -23,7 +23,6 @@
                 bar.hidden = !n;
                 bar.querySelector('b').textContent = shown;
                 bar.setAttribute('aria-label', (it ? 'Messaggi privati non letti: ' : 'Unread private messages: ') + n);
-                if (app) { app.hidden = !n; app.textContent = shown; app.setAttribute('aria-label', it ? n + ' non letti' : n + ' unread'); }
             } catch (e) { /* offline: the next round */ }
         };
         const tick = () => { if (!document.hidden && Date.now() - last > 55000) ask(); };

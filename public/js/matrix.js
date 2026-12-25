@@ -73,15 +73,16 @@
 
     const KEY = 'vb_matrix';
     const stored = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
-    // nobody chose yet: no rain on the operating system page (its background is the landscape) and for people who asked their system for less motion (they can still switch it on)
+    // nobody chose yet: no rain for people who asked their system for less motion (they can still switch it on)
     const reduced = () => { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; } };
-    let enabled = stored() === null ? !reduced() && !document.body.classList.contains('home') : stored() !== 'off';
+    const wanted = window.matrixWanted = () => stored() === null ? !reduced() : stored() !== 'off';
+    let enabled = wanted() && (!document.body.classList.contains('home') || document.documentElement.classList.contains('cyber'));   // the operating system has it only with the Cyberpunk style (js/os.js)
     window.isMatrixEnabled = () => enabled;
 
-    /** Switches the rain on or off (it stays off in this browser until switched on again). Off: no drawing at all, no battery used. */
-    window.setMatrixEnabled = (on) => {
+    /** Switches the rain on or off (remembered in this browser, unless save is false). Off: no drawing at all, no battery used. */
+    window.setMatrixEnabled = (on, save = true) => {
         enabled = !!on;
-        try { localStorage.setItem(KEY, enabled ? 'on' : 'off'); } catch (e) { /* private mode */ }
+        if (save) try { localStorage.setItem(KEY, enabled ? 'on' : 'off'); } catch (e) { /* private mode */ }
         if (canvas) canvas.style.display = enabled ? '' : 'none';
         if (!enabled && animationFrameId) { cancelAnimationFrame(animationFrameId); animationFrameId = null; }
         if (enabled && canvas && !animationFrameId) { setupCanvasDimensions(); animationFrameId = requestAnimationFrame(drawMatrix); }

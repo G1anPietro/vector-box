@@ -38,30 +38,47 @@ document.addEventListener("DOMContentLoaded", () => {
             width: winEl.style.width,
             height: winEl.style.height,
             zIndex: winEl.style.zIndex || 100,
-            isOpen: !isHidden,
+            isOpen: !isHidden || !!winEl.dataset.min,
+            isMin: !!winEl.dataset.min,
             isMaximized: isMaximized
         };
         writeSavedWindowState(id, state);
     };
 
-    // desktop.php on a phone (the same width as in css/os.css): the list of the apps is the first screen, one app at a time covers it, and "back" returns to the list
+    // desktop.php on a phone (the same width as in css/os.css): the icons are the first screen, one app at a time covers them, and "back" returns there
     const isPhone = window.matchMedia('(max-width: 768px)');
-    const mark = (winId, open) => {
-        const btn = document.getElementById('tb-' + winId);
-        if (!btn) return;
-        btn.classList.toggle('active', open);
-        btn.setAttribute('aria-pressed', String(open));
+    /** The bar: a button for every open window, pressed for the one in front. */
+    const paintBar = () => {
+        // with the same z-index the last one in the page is on top; the sort keeps that order
+        const front = [...document.querySelectorAll('.draggable-window:not(.hidden)')].sort((a, b) => (+a.style.zIndex || 0) - (+b.style.zIndex || 0)).pop();
+        document.querySelectorAll('.taskbar-btn').forEach((btn) => {
+            const win = document.getElementById(btn.id.slice(3));
+            btn.hidden = win.classList.contains('hidden') && !win.dataset.min;
+            btn.classList.toggle('active', win === front);
+            btn.setAttribute('aria-pressed', String(win === front));
+        });
+        return front;
+    };
+    /** A window with a page of the site: loaded when it opens, stopped when it closes. */
+    const page = (win, on) => {
+        const f = win.querySelector('iframe[data-src]');
+        if (f && on && !f.getAttribute('src')) f.src = f.dataset.src;
+        if (f && !on) f.removeAttribute('src');
     };
 
     window.bringToFront = (winEl) => {
         if (!winEl) return;
+        const f = winEl.querySelector('iframe[data-src]');
+        if (f && isPhone.matches) { location.href = f.dataset.src; return; }   // on a phone the page itself is the app
+        page(winEl, true);
+        delete winEl.dataset.min;
         topZIndex++;
         winEl.style.zIndex = topZIndex;
         winEl.classList.remove('hidden');
         winEl.style.display = 'flex';
         document.querySelectorAll('.m-active').forEach((w) => w.classList.remove('m-active'));
         winEl.classList.add('m-active');
-        mark(winEl.id, true);
+        paintBar();
         if (isPhone.matches && !document.body.classList.contains('m-open')) {
             document.body.classList.add('m-open');
             history.pushState({ app: winEl.id }, '');
@@ -77,20 +94,20 @@ document.addEventListener("DOMContentLoaded", () => {
         const win = document.querySelector('.m-active');
         if (!win) return;
         window.closeWindow(win.id);   // closed, not only covered: the messages of a window nobody sees must not become "read"
-        document.getElementById('tb-' + win.id)?.focus();
+        document.querySelector(`.os-icons [data-open="${win.id}"]`)?.focus();
     });
 
     window.openWindow = (winId) => window.bringToFront(document.getElementById(winId));
 
+    const hide = (win) => { win.classList.add('hidden'); win.style.display = 'none'; saveWindowState(win); paintBar(); };
     window.closeWindow = (winId) => {
         const win = document.getElementById(winId);
-        if (win) {
-            win.classList.add('hidden');
-            win.style.display = 'none';
-            saveWindowState(win);
-        }
-        mark(winId, false);
+        if (!win) return;
+        page(win, false);
+        delete win.dataset.min;
+        hide(win);
     };
+    window.minimizeWindow = (winId) => { const win = document.getElementById(winId); if (win) { win.dataset.min = '1'; hide(win); } };
 
     window.toggleMaximize = (winId) => {
         const win = document.getElementById(winId);
@@ -100,17 +117,14 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
-    // The list of the apps: opens a window, brings up one that is behind another, closes the one in front
+    // The bar: brings up a window that is behind or put away, puts away the one in front
     window.toggleTaskbarWindow = (winId) => {
-        const win = document.getElementById(winId);
-        if (!win) return;
-// with the same z-index the last one in the page is on top; the sort keeps that order
-        const front = [...document.querySelectorAll('.draggable-window:not(.hidden)')].sort((a, b) => (+a.style.zIndex || 0) - (+b.style.zIndex || 0)).pop() === win;
-        if (front && !isPhone.matches) window.closeWindow(winId); else window.openWindow(winId);
+        if (paintBar() === document.getElementById(winId)) window.minimizeWindow(winId); else window.openWindow(winId);
     };
 
     const onEach = (selector, action) => document.querySelectorAll(selector).forEach((btn) => btn.addEventListener('click', () => action(btn.closest('.draggable-window')?.id || btn.id.replace('tb-', ''))));
     onEach('.win-btn-back', () => history.back());
+    onEach('.win-btn-min', window.minimizeWindow);
     onEach('.win-btn-max', window.toggleMaximize);
     onEach('.win-btn-close', window.closeWindow);
     onEach('.taskbar-btn', window.toggleTaskbarWindow);
@@ -147,6 +161,14 @@ document.addEventListener("DOMContentLoaded", () => {
             winEl.style.top = Math.max(0, Math.min(top, h - 40)) + 'px';
         };
 
+        // Dropped on the left or right edge: half of the screen; on the top edge: all of it
+        const snap = (e) => {
+            const a = winEl.parentElement.getBoundingClientRect(), side = e.clientX <= a.left + 4 ? 'left' : e.clientX >= a.right - 4 ? 'right' : '';
+            if (!side) { if (e.clientY <= a.top + 1) winEl.classList.add('maximized'); return; }
+            winEl.dataset.free = JSON.stringify([winEl.style.width, winEl.style.height]);
+            Object.assign(winEl.style, { left: side === 'left' ? '0px' : a.width / 2 + 'px', top: '0px', width: a.width / 2 + 'px', height: a.height + 'px' });
+        };
+
         const savedState = readSavedWindowState(id);
         if (simple && savedState && !phone()) {
             const w = Math.min(parseInt(savedState.width, 10) || 0, innerWidth), h = Math.min(parseInt(savedState.height, 10) || 0, innerHeight);
@@ -170,15 +192,11 @@ document.addEventListener("DOMContentLoaded", () => {
             }
             if (savedState.isMaximized) winEl.classList.add('maximized');
 
-            if (savedState.isOpen === false) {
-                winEl.classList.add('hidden');
-                winEl.style.display = 'none';
-                mark(id, false);
-            } else if (savedState.isOpen === true) {
-                winEl.classList.remove('hidden');
-                winEl.style.display = 'flex';
-                mark(id, true);
-            }
+            if (savedState.isMin) winEl.dataset.min = '1';
+            const open = savedState.isOpen && !savedState.isMin && !isPhone.matches;
+            winEl.classList.toggle('hidden', !open);
+            winEl.style.display = open ? 'flex' : 'none';
+            if (savedState.isOpen && !isPhone.matches) page(winEl, true);
         }
 
         // Without a mouse a window cannot be moved: it never goes past the edge of the area (a phone on its side)
@@ -200,6 +218,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (['INPUT', 'BUTTON', 'A', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || phone() || (simple && e.button !== 0)) return;
                 if (simple) e.preventDefault();   // no text selection while dragging
                 pin(false);
+                document.body.classList.add('os-drag');   // a page inside a window would swallow the mouse
+                if (winEl.dataset.free) {   // it was filling half of the screen: its own size again, under the mouse
+                    const [w, h] = JSON.parse(winEl.dataset.free); delete winEl.dataset.free;
+                    winEl.style.width = w; winEl.style.height = h; winEl.style.left = Math.max(0, e.clientX - winEl.parentElement.getBoundingClientRect().left - winEl.offsetWidth / 2) + 'px';
+                }
 
                 isDragging = true;
                 startX = e.clientX;
@@ -215,8 +238,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     winEl.style.top = `${startTop + dy}px`;
                 };
 
-                const onMouseUp = () => {
+                const onMouseUp = (up) => {
                     isDragging = false;
+                    document.body.classList.remove('os-drag');
+                    if (!simple && !winEl.classList.contains('maximized')) snap(up);
                     keepReachable();
                     save();
                     document.removeEventListener('mousemove', onMouseMove);
@@ -241,6 +266,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 front();
                 pin(true);
+                document.body.classList.add('os-drag');
 
                 const startX = e.clientX;
                 const startY = e.clientY;
@@ -269,6 +295,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 };
 
                 const stopResize = () => {
+                    document.body.classList.remove('os-drag');
                     keepReachable();
                     save();
                     document.removeEventListener('mousemove', onResize);
@@ -288,9 +315,5 @@ document.addEventListener("DOMContentLoaded", () => {
         makeWindowInteractive(el, windowId);
     });
 
-    // the number of unread messages in the bar (js/scrivania.js) leads here
-    if (document.getElementById('win-dm')) {
-        if (location.hash === '#dm') window.openWindow('win-dm');
-        document.querySelector('.dmcount')?.addEventListener('click', (e) => { e.preventDefault(); window.openWindow('win-dm'); });
-    }
+    paintBar();
 });

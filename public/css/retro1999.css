@@ -5,8 +5,6 @@
 .r99-strip { display: none; }
 
 html.retro1999 {
-    --win: #c0c0c0; --bar: #c0c0c0; --card: #fff; --line: #808080; --field: #808080; --ink: #000; --ink-2: #303030; --link: #000080; --pick: #d4d4d4; --tint: #d4d4d4; --night: #808080;
-    --bad: #a00000; --good: #005000; --r: 0; color-scheme: light;
     --accent-color: #000080 !important;
     --border-color: #808080 !important;
     --text-muted: #303030 !important;
@@ -36,7 +34,7 @@ html.retro1999 :is(a, button, input, select, textarea, summary, [tabindex]):focu
 html.retro1999 .terminal-box :focus-visible { outline-color: #fff !important; }
 
 /* bevels: raised (buttons, windows) and sunken (fields) */
-html.retro1999 :is(.cyber-panel, .launcher, .btn, .win-btn, .taskbar-btn, .r99-btn, .chat-tab, .r99-dial-win) {
+html.retro1999 :is(.cyber-panel, .taskbar, .os-start, .os-context, .btn, .win-btn, #os-menu, .taskbar-btn, .r99-btn, .chat-tab, .r99-dial-win) {
     background: var(--r99-face) !important;
     color: #000 !important;
     border: 2px solid !important;
@@ -48,8 +46,8 @@ html.retro1999 :is(.cyber-panel, .launcher, .btn, .win-btn, .taskbar-btn, .r99-b
     font-family: 'Times New Roman', Times, serif !important;
     transition: none !important;
 }
-html.retro1999 :is(.btn, .win-btn, .taskbar-btn, .r99-btn, .chat-tab):active,
-html.retro1999 :is(.taskbar-btn.active, .chat-tab.active, .r99-btn[aria-pressed="true"]) {
+html.retro1999 :is(.btn, .win-btn, #os-menu, .taskbar-btn, .r99-btn, .chat-tab):active,
+html.retro1999 :is(.taskbar-btn.active, #os-menu[aria-expanded="true"], .chat-tab.active, .r99-btn[aria-pressed="true"]) {
     border-color: var(--r99-dark) var(--r99-hi) var(--r99-hi) var(--r99-dark) !important;
     box-shadow: inset 1px 1px 0 var(--r99-lo) !important;
     background: #d4d4d4 !important;
@@ -66,9 +64,14 @@ html.retro1999 .terminal-box ::placeholder { color: #a0a0a0 !important; }
 /* the browser window: a navy title bar */
 html.retro1999 body.home { font-family: 'Times New Roman', Times, serif; }
 html.retro1999 body.home::before { display: none; }
-html.retro1999 .deskbar { background: linear-gradient(90deg, #000080, #1084d0); border-bottom: 2px solid var(--r99-lo); color: #fff; }
-html.retro1999 .deskbar a { color: #fff !important; }
-html.retro1999 .launcher .di { background: #fff; color: #000080; border-radius: 0; }
+html.retro1999 .taskbar { padding-inline: 3px; }
+html.retro1999 :is(#os-menu, .taskbar-btn) { min-height: 36px; }
+html.retro1999 #os-menu { font-weight: bold; }
+html.retro1999 #os-clock { padding: 6px 10px; border: 2px solid; border-color: var(--r99-lo) var(--r99-hi) var(--r99-hi) var(--r99-lo); }
+html.retro1999 :is(.os-icons, .os-apps) .di { background: #c0c0c0; color: #000080; border: 2px solid; border-color: #fff #000 #000 #fff; border-radius: 0; box-shadow: none; }
+html.retro1999 .os-icons span { background: none; text-shadow: none; }
+html.retro1999 .os-icons button:focus-visible span, html.retro1999 .os-icons button:hover span { background: #000080; }
+html.retro1999 :is(.os-apps, .os-context) button:hover { background: #000080; color: #fff; }
 html.retro1999 :is(.term-muted, .os-foot) { color: #000 !important; }
 
 /* windows */
