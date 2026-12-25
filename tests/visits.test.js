@@ -51,6 +51,18 @@ test.describe('visits', () => {
         assert.match(pushes[0].body, /IP 203\.0\.113\.5/);
     });
 
+    test('the most played games are at the top of the games page: one for each person every half hour, only games, only the last 30 days', async () => {
+        const top = async () => [...(await visit('203.0.113.60')).text.split('id="top"')[1].split('</ul>')[0].matchAll(/data-id="(\w+)"/g)].map((m) => m[1]);
+        const usual = await top(); assert.equal(usual.length, 6);
+        const open = (ip, page) => visit(ip, '/api/visit.php?p=/pages/' + page);
+        for (const ip of ['203.0.113.61', '203.0.113.62']) await open(ip, 'minato.html');
+        await open('203.0.113.61', 'vault.php'); await open('203.0.113.61', 'vault.php'); await open('203.0.113.61', 'vault.php');
+        for (const no of ['resume.php', '../x.html', 'minato.php']) await open('203.0.113.63', no);
+        site.db("INSERT INTO game_opens (game, day, n) VALUES ('snake', '2020-01-01', 999)");
+        assert.deepEqual(site.db('SELECT game, n FROM game_opens WHERE n < 900 ORDER BY game'), [{ game: 'minato', n: 2 }, { game: 'vault', n: 1 }]);
+        assert.deepEqual((await top()).slice(0, 3), ['minato', 'vault', usual[0]]); assert.equal((await top()).length, 6);
+    });
+
     test('bots and the server itself are ignored', async () => {
         const before = logLines().length;
         await visit('203.0.113.9', '/pages/giochi.php', 'Mozilla/5.0 (compatible; Googlebot/2.1)');

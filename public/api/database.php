@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 99;
+const DB_SCHEMA_VERSION = 100;
 
 /**
  * Session bootstrap.
@@ -729,6 +729,15 @@ function migrateV91(PDO $db): void {
 
 /** v99: the cards that people write in a room of "Cards Without Shame": played there at once, and in everybody's deck when an admin says yes
  *  (api/vergogna_carte.php). No name and no account is kept. told: the admins have had their notification. */
+function migrateV100(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS game_opens (       -- how many times a game was opened in a day, by anybody: totals only, nothing about who
+        game TEXT NOT NULL,
+        day TEXT NOT NULL,
+        n INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (game, day)
+    ) WITHOUT ROWID");
+}
+
 function migrateV99(PDO $db): void {
     $db->exec("CREATE TABLE IF NOT EXISTS vergogna_cards (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -2068,6 +2077,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 99) {
             migrateV99($db);
+        }
+        if ($current < 100) {
+            migrateV100($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

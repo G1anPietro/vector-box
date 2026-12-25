@@ -19,8 +19,8 @@ $GROUPS = [
     'solo'    => ['it' => 'Giochi da solo', 'en' => 'Solo games'],
 ];
 $view = isset($GROUPS[$_GET['g'] ?? '']) ? $_GET['g'] : '';
-/** Good first games, shown on the start page. */
-$PICKS = ['spia', 'nonhomai', 'lupus', 'parola', 'tetris', 'catena'];
+/** The six games at the top of the start page: the ones everybody plays most, then good first games while there are not enough. */
+$PICKS = array_slice(array_unique([...mostPlayed(6), 'spia', 'nonhomai', 'lupus', 'parola', 'tetris', 'catena']), 0, 6);
 
 // The shelves are grouped by kind of game (not by the order they were added). A game missing here goes to "other".
 $KINDS = [
@@ -58,6 +58,9 @@ function gameMeta(array $g, array $kindOf): array {
 }
 
 function gameIcon(array $g): void { ?><img class="icon" src="<?= htmlspecialchars($g['icon']) ?>?v=2" alt="" width="84" height="84" loading="lazy"><?php }
+
+function gameRow(array $g, callable $T, string $id): void { ?><li data-id="<?= htmlspecialchars($id) ?>" data-name="<?= htmlspecialchars(mb_strtolower($g['name']['it'] . ' ' . $g['name']['en'])) ?>"><a href="<?= htmlspecialchars($g['href']) ?>"><?php gameIcon($g); ?><span><?= $T($g['name']) ?></span></a></li>
+<?php }
 
 function gameBox(array $g, callable $T, array $meta): void { ?>
     <div class="cell" data-id="<?= htmlspecialchars($meta['id']) ?>" data-kind="<?= $meta['kind'] ?>" data-one="<?= (int)$meta['one'] ?>" data-min="<?= $meta['min'] ?>" data-max="<?= $meta['max'] ?>" data-name="<?= htmlspecialchars(mb_strtolower($g['name']['it'] . ' ' . $g['name']['en'] . ' ' . $g['line']['it'] . ' ' . $g['line']['en'])) ?>">
@@ -106,6 +109,10 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
             <div class="in">
                 <h1><?= $it ? 'Giochi' : 'Games' ?></h1>
                 <p class="lead"><?= $it ? 'Gratis, dal browser, senza account.' : 'Free, in the browser, no account.' ?></p>
+                <section class="group" id="top">
+                    <h2><?= $it ? 'I più giocati' : 'Most played' ?></h2>
+                    <ul class="az"><?php foreach ($PICKS as $id) foreach ($GAMES as $g) if (gameMeta($g, $KIND_OF)['id'] === $id) gameRow($g, $T, $id); ?></ul>
+                </section>
                 <div class="row">
                     <div class="ways">
                         <a class="btn" href="?g=friends"><?= $it ? 'Siamo in gruppo: ' . $count['friends'] . ' giochi' : 'We are a group: ' . $count['friends'] . ' games' ?></a>
@@ -115,12 +122,6 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
                     <?= deskCode('../', $lang) ?>
                 </div>
                 <section class="group" id="mine" hidden><h2><?= $it ? 'Continua a giocare' : 'Keep playing' ?></h2><ul class="az"></ul></section>
-                <section class="group">
-                    <h2><?= $it ? 'Per iniziare' : 'Good to start with' ?></h2>
-                    <div class="boxes">
-                        <?php foreach ($PICKS as $id) foreach ($GAMES as $g) if (($mt = gameMeta($g, $KIND_OF))['id'] === $id) gameBox($g, $T, $mt); ?>
-                    </div>
-                </section>
             </div>
         </section>
         <section class="win getapp"><div class="in">
@@ -141,8 +142,7 @@ function gameBox(array $g, callable $T, array $meta): void { ?>
             </div>
             <ul class="az" id="az">
                 <?php $az = $GAMES; usort($az, fn($a, $b) => strcasecmp($a['name'][$lang], $b['name'][$lang]));
-                foreach ($az as $g): ?><li data-id="<?= htmlspecialchars(gameMeta($g, $KIND_OF)['id']) ?>" data-name="<?= htmlspecialchars(mb_strtolower($g['name']['it'] . ' ' . $g['name']['en'])) ?>"><a href="<?= htmlspecialchars($g['href']) ?>"><?php gameIcon($g); ?><span><?= $T($g['name']) ?></span></a></li>
-                <?php endforeach; ?>
+                foreach ($az as $g) gameRow($g, $T, gameMeta($g, $KIND_OF)['id']); ?>
             </ul>
             <p class="none" id="none" hidden><?= $it ? 'Nessun gioco con questo nome.' : 'No game with this name.' ?></p>
             </div>

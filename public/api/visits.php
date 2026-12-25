@@ -42,6 +42,25 @@ function visitUser(): array {
     return ['name' => $isGuest ? '' : $name, 'admin' => !empty($_SESSION['is_admin'])];
 }
 
+/** Counts a game that was opened, once every half hour for each person (a reload is not another game). Only the total of the day is kept. */
+function gameOpened(PDO $db, string $page, string $hash, int $now): void {
+    if (!preg_match('#^/pages/([a-z0-9]+)\.(html|php)$#', $page, $m)) return;
+    if (!in_array("$m[1].$m[2]", array_column(require __DIR__ . '/../includes/giochi-elenco.php', 'href'), true)) return;
+    require_once __DIR__ . '/rate_limiter.php';
+    if (!checkRateLimit('open_' . $m[1], 1, 1800, $hash, false)) return;
+    $db->prepare('INSERT INTO game_opens (game, day, n) VALUES (:g, :d, 1) ON CONFLICT(game, day) DO UPDATE SET n = n + 1')
+       ->execute([':g' => $m[1], ':d' => date('Y-m-d', $now)]);
+}
+
+/** The games everybody opened most in the last 30 days, the first one first. Without a database there are none: the page has its own. */
+function mostPlayed(int $max): array {
+    try {
+        $st = getDbConnection()->prepare('SELECT game FROM game_opens WHERE day > :d GROUP BY game ORDER BY SUM(n) DESC, game LIMIT ' . $max);
+        $st->execute([':d' => date('Y-m-d', time() - 30 * 86400)]);
+        return $st->fetchAll(PDO::FETCH_COLUMN);
+    } catch (Throwable $e) { return []; }
+}
+
 function recordVisit(string $page): void {
     try {
         if (PHP_SAPI === 'cli' || ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') return;
@@ -57,6 +76,7 @@ function recordVisit(string $page): void {
         $gap = max(1, (int)envValue('VISIT_GAP_MIN', '30')) * 60;
         $hash = hash('sha256', $ip . '|' . $ua);
         $db = getDbConnection();
+        gameOpened($db, $page, $hash, $now);
 
         $row = $db->prepare('SELECT last_seen FROM visitors WHERE vhash = :h');
         $row->execute([':h' => $hash]);
