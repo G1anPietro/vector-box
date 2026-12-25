@@ -640,11 +640,15 @@
     // ---------- main views ----------
     function gameTitle() { return M ? t(M.title) : t('title'); }
 
+    /** A phone that came in while these games were being played: nobody on it is in the match (the other games say it themselves). */
+    const LATE_NOTE = ['undercover', 'mimo', 'obbligo', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa'];
+    const lateJoiner = () => LATE_NOTE.includes(GAME) && !state.is_host && !state[M.key].me.length;
+
     function mainView() {
         if (soloOn()) return LG.soloView();   // Botola: alone / one phone, no room
         if (!mode) return lobbyView();
         if (!state) return h('div', { class: 'center muted' }, t('loading'));
-        if (M) return state[M.key] && state[M.key].status === 'play' ? LG.playView() : roomView();
+        if (M) return !state[M.key] || state[M.key].status !== 'play' ? roomView() : lateJoiner() ? h('div', { class: 'stack' }, h('div', { class: 'banner', role: 'status' }, t('lw_spectator')), LG.playView()) : LG.playView();
         const r = state.round;
         if (r && r.status === 'play') {
             const next = nextReveal();

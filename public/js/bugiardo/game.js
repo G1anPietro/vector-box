@@ -111,7 +111,7 @@ window.BugiardoGame = (() => {
             });
         }
         return C.section(t('lb_answer_title', { n: g.round }),
-            h('p', { class: 'bg-wait' }, g.me.some((m) => m.alive) ? t('lb_answer_wait', { n: g.answered.length, m: g.active.length }) : t('lb_gone')),
+            h('p', { class: 'bg-wait' }, !g.me.length || g.me.some((m) => m.alive) ? t('lb_answer_wait', { n: g.answered.length, m: g.active.length }) : t('lb_gone')),
             isHost() && g.answered.length ? h('button', { class: 'btn ghost', onclick: () => C.run('next') }, t('lb_show_now')) : null);
     }
 
@@ -161,7 +161,7 @@ window.BugiardoGame = (() => {
             });
         }
         return C.section(t('lb_vote_title', { n: g.round }), answersList(),
-            h('p', { class: 'bg-wait' }, g.me.some((m) => m.alive) ? t('lb_vote_wait', { n: g.voted.length, m: g.active.length }) : t('lb_gone')),
+            h('p', { class: 'bg-wait' }, !g.me.length || g.me.some((m) => m.alive) ? t('lb_vote_wait', { n: g.voted.length, m: g.active.length }) : t('lb_gone')),
             myQuestion(),
             isHost() && g.voted.length ? h('button', { class: 'btn ghost', onclick: () => C.run('next') }, t('lb_count_now')) : null);
     }

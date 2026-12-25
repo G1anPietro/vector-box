@@ -165,10 +165,10 @@ window.BandiereGame = (() => {
                     C.vibrate(25); C.run('answer', { player_id: m.player_id, choice: i });
                 }));
         }
-        const out = !g.me.some((m) => m.alive);
+        const out = g.me.length > 0 && !g.me.some((m) => m.alive);
         return C.section(t('bd_round_n', { n: g.round, m: g.total }), head,
             optionButtons(q, () => {}, g.me.filter((m) => m.answered).map((m) => m.choice)),
-            h('p', { class: 'bd-wait' }, out ? t('bd_you_are_out') : t('bd_sent', { n: g.answered.length, m: g.alive.length })));
+            h('p', { class: 'bd-wait' }, out ? t('bd_you_are_out') : t(g.me.length ? 'bd_sent' : 'bd_answered_n', { n: g.answered.length, m: g.alive.length })));
     }
 
     function revealView() {

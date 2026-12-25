@@ -191,7 +191,7 @@ window.UndercoverGame = (() => {
                     }, t('uc_lock')));
             });
         }
-        const out = !g.me.some((m) => m.alive);
+        const out = g.me.length > 0 && !g.me.some((m) => m.alive);
         return C.section(t('uc_vote_title', { n: g.round }), tie,
             h('p', { class: 'uc-wait' }, out ? t('uc_gone') : t('uc_vote_wait', { n: g.voted.length, m: g.alive.length })),
             reviewButton(),
