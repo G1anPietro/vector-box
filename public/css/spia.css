@@ -216,7 +216,7 @@ h2 { font-size: 17px; font-weight: 700; }
 .panel .muted { color: var(--ink-soft); }
 .panel .btn { color: var(--ink); border-color: var(--ink); }
 .panel .btn:active:not(:disabled) { background: rgba(31, 36, 51, 0.08); }
-.panel .btn.danger { color: var(--stamp); border-color: var(--stamp); }
+.panel .btn.danger { color: color-mix(in srgb, var(--stamp) 80%, var(--ink)); border-color: var(--stamp); }
 .panel .link { color: var(--ink); }
 
 /* ---------- desk: secondary information, no box ---------- */
