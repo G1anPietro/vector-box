@@ -4,7 +4,7 @@
 //   GET  ?action=list&folder=inbox|starred|sent|draft|trash[&q=text]
 //   GET  ?action=get&id=N                   -> the message (an inbox message becomes read)
 //   POST {action:'send', from_id, to, subject, body[, draft_id]}   -> local addresses get it at once; other addresses (admin, or accounts.can_mail_out) go out through the mail queue
-//   POST {action:'save_draft', id?, from_id, to, subject, body}
+//   POST {action:'save_draft', id?, rev?, from_id, to, subject, body}   -> id, rev; when the draft is no longer the one the page knew (rev), it is kept and the text goes into a new one (copy)
 //   POST {action:'star'|'read', ids:[…], value:0|1}   {action:'trash'|'restore'|'delete', ids:[…]}   {action:'empty_trash'}
 //   admin: GET ?action=addresses  POST {action:'create_address', local, username}  {action:'delete_address', id}
 require_once __DIR__ . '/mailer.php';
@@ -55,6 +55,18 @@ function wmStore(PDO $db, int $account, string $folder, string $from, string $to
     $db->prepare('INSERT INTO mail_inbox (account_id, folder, from_addr, to_addr, cc_addr, bcc_addr, subject, body, is_read, created_at, raw) VALUES (:a, :f, :fr, :t, :cc, :bcc, :s, :b, :r, :c, :raw)')
        ->execute([':a' => $account, ':f' => $folder, ':fr' => $from, ':t' => $to, ':cc' => mailLine($cc, 600), ':bcc' => mailLine($bcc, 600), ':s' => mailLine($subject, 150), ':b' => textCut(str_replace("\r", '', $body), 50000), ':r' => $read, ':c' => time(), ':raw' => $raw]);
     return (int)$db->lastInsertId();
+}
+
+/** The fingerprint of a draft: a page that knows an older one (a second tab) must not write over it. */
+function wmDraftRev(array $m): string {
+    return md5(implode("\0", array_map(fn($k) => (string)$m[$k], ['from_addr', 'to_addr', 'cc_addr', 'bcc_addr', 'subject', 'body'])));
+}
+
+/** My draft with this id, or null. */
+function wmDraft(PDO $db, int $me, int $id): ?array {
+    $st = $db->prepare("SELECT from_addr, to_addr, cc_addr, bcc_addr, subject, body FROM mail_inbox WHERE id = :id AND account_id = :a AND folder = 'draft'");
+    $st->execute([':id' => $id, ':a' => $me]);
+    return $st->fetch() ?: null;
 }
 
 /** Gives an account a new address (also tools/mail-address.php) -> the full address, or 'bad_local' | 'no_user' | 'taken'. */
@@ -131,17 +143,18 @@ try {
             $rows = $st->fetchAll();
             if (!in_array($folder, ['draft', 'trash'], true)) {
                 // conversations: one row per subject (the newest message), with how many messages the conversation has in all
-                $all = $db->prepare("SELECT subject FROM mail_inbox WHERE account_id = ? AND folder NOT IN ('trash', 'draft')");
+                $all = $db->prepare("SELECT id, subject FROM mail_inbox WHERE account_id = ? AND folder NOT IN ('trash', 'draft')");
                 $all->execute([$me]);
-                $size = [];
-                foreach ($all->fetchAll(PDO::FETCH_COLUMN) as $sub) { $k = wmThreadKey((string)$sub); if ($k !== '') $size[$k] = ($size[$k] ?? 0) + 1; }
+                $members = [];   // the page acts on the whole conversation, as when it is open
+                foreach ($all->fetchAll(PDO::FETCH_KEY_PAIR) as $id => $sub) { $k = wmThreadKey((string)$sub); if ($k !== '') $members[$k][] = $id; }
                 $seen = []; $out = [];
                 foreach ($rows as $r) {
                     $k = wmThreadKey((string)$r['subject']);
                     if ($k === '') { $r['nthread'] = 1; $out[] = $r; continue; }
                     if (isset($seen[$k])) { if ((int)$r['is_read'] === 0 && $r['folder'] === 'inbox') $out[$seen[$k]]['is_read'] = 0; continue; }
                     $seen[$k] = count($out);
-                    $r['nthread'] = $size[$k] ?? 1;
+                    $r['ids'] = $members[$k] ?? [$r['id']];
+                    $r['nthread'] = count($r['ids']);
                     $out[] = $r;
                 }
                 $rows = array_slice($out, 0, 100);
@@ -218,6 +231,7 @@ try {
                 $db->prepare('UPDATE mail_inbox SET is_read = 1 WHERE id = :id')->execute([':id' => $m['id']]);
                 $m['is_read'] = 1;
             }
+            if ($m['folder'] === 'draft') $m['rev'] = wmDraftRev($m);
             unset($m['raw']);   // up to 1 MB: only the "source" action sends it
             $fs = $db->prepare('SELECT id, name, size, mime FROM mail_files WHERE message_id = :m AND account_id = :a ORDER BY id');
             $fs->execute([':m' => $m['id'], ':a' => $me]);
@@ -231,7 +245,7 @@ try {
             if (!$m) jsonFail('not_found', 'Message not found', 404);
             $out = (string)$m['raw'];
             if ($out === '') {
-                $out = "X-Note: original source not saved (message received before this feature or written on the site)\r\nFrom: " . mailLine((string)$m['from_addr'], 254) . "\r\nTo: " . mailLine((string)$m['to_addr'], 600) . "\r\n"
+                $out = "X-Note: original source not saved (message received before this feature, or with the mailbox space full, or written on the site)\r\nFrom: " . mailLine((string)$m['from_addr'], 254) . "\r\nTo: " . mailLine((string)$m['to_addr'], 600) . "\r\n"
                      . ($m['cc_addr'] !== '' ? 'Cc: ' . mailLine((string)$m['cc_addr'], 600) . "\r\n" : '') . 'Subject: ' . mailLine((string)$m['subject'], 150) . "\r\nDate: " . date('r', (int)$m['created_at']) . "\r\n\r\n" . $m['body'];
             }
             $mid = (int)($_GET['id'] ?? 0);
@@ -350,12 +364,16 @@ try {
         $draftId = (int)($in[$action === 'send' ? 'draft_id' : 'id'] ?? 0);
 
         if ($action === 'save_draft') {
-            if ($draftId) {
+            $db->exec('BEGIN IMMEDIATE');
+            $old = $draftId ? wmDraft($db, $me, $draftId) : null;
+            $copy = $old !== null && isset($in['rev']) && $in['rev'] !== wmDraftRev($old);   // changed in another tab since: both texts stay
+            if ($old !== null && !$copy) {
                 $st = $db->prepare("UPDATE mail_inbox SET from_addr = :f, to_addr = :t, cc_addr = :cc, bcc_addr = :bcc, subject = :s, body = :b WHERE id = :id AND account_id = :a AND folder = 'draft'");
                 $st->execute([':f' => $from, ':t' => mailLine($toRaw, 600), ':cc' => mailLine($ccRaw, 600), ':bcc' => mailLine($bccRaw, 600), ':s' => $subject, ':b' => $body, ':id' => $draftId, ':a' => $me]);
-                if ($st->rowCount() === 1) jsonResponse(['success' => true, 'id' => $draftId]);
-            }
-            jsonResponse(['success' => true, 'id' => wmStore($db, $me, 'draft', $from, mailLine($toRaw, 600), $subject, $body, 1, $ccRaw, $bccRaw)]);
+            } else $draftId = wmStore($db, $me, 'draft', $from, mailLine($toRaw, 600), $subject, $body, 1, $ccRaw, $bccRaw);
+            $rev = wmDraftRev(wmDraft($db, $me, $draftId));
+            $db->exec('COMMIT');
+            jsonResponse(['success' => true, 'id' => $draftId, 'rev' => $rev, 'copy' => $copy]);
         }
 
         $split = fn(string $raw) => array_values(array_unique(array_filter(array_map('trim', preg_split('/[,;]+/', $raw) ?: []), fn($x) => $x !== '')));
@@ -374,6 +392,11 @@ try {
             $files = $fs->fetchAll();
             if (count($files) !== count($fileIds)) jsonFail('bad_file', 'An attached file is no longer there: attach it again');
             if (array_sum(array_map(fn($f) => (int)$f['size'], $files)) > MF_MAX_TOTAL) jsonFail('too_many', 'At most 5 files and 20 MB for one message', 413);
+        }
+        $weight = array_sum(array_map(fn($f) => (int)$f['size'], $files));
+        foreach ($weight ? $to : [] as $addr) {
+            $owner = wmOwnerOf($db, $addr);
+            if ($owner !== null && mfUsed($db, $owner) + $weight > MF_QUOTA) jsonFail('quota_to', 'The attachment space of this address is full: ' . $addr . '. Send without files', 413);
         }
         if ($subject === '' && trim($body) === '' && !$files) jsonFail('empty', 'Write a subject, a text or attach a file first');
         $external = array_values(array_filter($to, fn($a) => wmOwnerOf($db, $a) === null));
@@ -404,7 +427,9 @@ try {
             $keep = $db->prepare('INSERT INTO mail_contacts (account_id, address_id, email, last_used) VALUES (:a, :f, :e, :t) ON CONFLICT (account_id, address_id, email) DO UPDATE SET uses = uses + 1, last_used = excluded.last_used');
             foreach ($to as $addr) $keep->execute([':a' => $me, ':f' => (int)$in['from_id'], ':e' => strtolower($addr), ':t' => time()]);
             $db->prepare('DELETE FROM mail_contacts WHERE account_id = :a AND id NOT IN (SELECT id FROM mail_contacts WHERE account_id = :a ORDER BY last_used DESC, id DESC LIMIT 500)')->execute([':a' => $me]);
-            if ($draftId) $db->prepare("DELETE FROM mail_inbox WHERE id = :id AND account_id = :a AND folder = 'draft'")->execute([':id' => $draftId, ':a' => $me]);
+            $old = $draftId ? wmDraft($db, $me, $draftId) : null;
+            if ($old !== null && (!isset($in['draft_rev']) || $in['draft_rev'] === wmDraftRev($old)))   // changed in another tab since: it stays
+                $db->prepare("DELETE FROM mail_inbox WHERE id = :id AND account_id = :a AND folder = 'draft'")->execute([':id' => $draftId, ':a' => $me]);
             $db->exec('COMMIT');
         } catch (Throwable $e) {
             if ($db->inTransaction()) $db->exec('ROLLBACK');

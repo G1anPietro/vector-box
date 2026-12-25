@@ -41,6 +41,11 @@ try {
     if ($skipped) $body = rtrim($body) . "\n\n[Not saved: " . implode(', ', $skipped) . ']';
     $raw = (string)($in['raw'] ?? '');   // original MIME: 1 MB at most
     if (strlen($raw) > 1048576) $raw = substr($raw, 0, 1048576) . "\n[... truncated]";
+    if ($raw !== '') {   // the originals share the space of the attachments: when it is full the message comes in without its original
+        $kept = $db->prepare('SELECT COALESCE(SUM(LENGTH(CAST(raw AS BLOB))), 0) FROM mail_inbox WHERE account_id = :a');
+        $kept->execute([':a' => $owner]);
+        if ($used + (int)$kept->fetchColumn() + strlen($raw) > MF_QUOTA) $raw = '';
+    }
     $mid = wmStore($db, $owner, 'inbox', mailLine((string)($in['from'] ?? ''), 254), $to, (string)($in['subject'] ?? ''), $body, 0, '', '', $raw);
     foreach ($keep as [$name, $type, $bytes]) mfStore($db, $owner, $name, $type, $bytes, $mid);
     jsonResponse(['success' => true]);

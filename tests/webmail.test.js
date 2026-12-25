@@ -305,4 +305,50 @@ test.describe('webmail', () => {
         assert.equal((await wm(bob, { action: 'send', from_id: from, to: 'ada.rossi@talvera.site', subject: 'Long', body: 'x'.repeat(30004) })).json.success, true);
         assert.equal(site.db("SELECT length(body) n FROM mail_inbox WHERE subject = 'Long' AND folder = 'inbox'")[0].n, 30004);
     });
+
+    test('drafts in two tabs: nobody writes over the text of the other, and sending one keeps the other', async () => {
+        clear();
+        const from = (await bob.get('/api/webmail.php?action=boot')).json.addresses[0].id;
+        const base = { from_id: from, to: 'boss@talvera.site', cc: '', bcc: '', subject: 'Due schede' };
+        const drafts = () => site.db("SELECT id, body FROM mail_inbox WHERE folder = 'draft' AND subject = 'Due schede' ORDER BY id");
+        const d = (await wm(bob, { action: 'save_draft', id: 0, rev: '', ...base, body: 'inizio' })).json;
+        const seen = (await bob.get('/api/webmail.php?action=get&id=' + d.id)).json.message;
+        assert.equal(seen.rev, d.rev, 'both tabs know the same draft');
+        const one = (await wm(bob, { action: 'save_draft', id: d.id, rev: d.rev, ...base, body: 'prima scheda' })).json;
+        assert.deepEqual([one.id, one.copy], [d.id, false]);
+        const two = (await wm(bob, { action: 'save_draft', id: d.id, rev: seen.rev, ...base, body: 'seconda scheda' })).json;
+        assert.equal(two.copy, true); assert.notEqual(two.id, d.id);
+        assert.deepEqual(drafts().map((x) => x.body), ['prima scheda', 'seconda scheda']);
+        assert.equal((await wm(bob, { action: 'send', draft_id: d.id, draft_rev: seen.rev, ...base, body: 'spedita' })).json.success, true);
+        assert.equal(drafts().length, 2, 'the draft changed meanwhile stays');
+        assert.equal((await wm(bob, { action: 'send', draft_id: two.id, draft_rev: two.rev, ...base, body: 'spedita 2' })).json.success, true);
+        assert.deepEqual(drafts().map((x) => x.body), ['prima scheda']);
+    });
+
+    test('a row of the list names every message of its conversation (not the trash, not other people)', async () => {
+        const add = (who, subject, folder = 'inbox') => site.db("INSERT INTO mail_inbox (account_id, folder, from_addr, to_addr, subject, body, created_at) VALUES ((SELECT id FROM accounts WHERE username = ?), ?, 'x@y.it', 'z@y.it', ?, 't', 5) RETURNING id", [who, folder, subject])[0].id;
+        const mine = [add('wm_bob', 'Cena sociale'), add('wm_bob', 'Re: cena sociale', 'sent'), add('wm_bob', 'R: Cena sociale')];
+        add('wm_bob', 'Cena sociale', 'trash'); add('wm_admin', 'Cena sociale');
+        const r = (await bob.get('/api/webmail.php?action=list&folder=inbox')).json.rows.find((x) => /cena sociale/i.test(x.subject));
+        assert.deepEqual([r.nthread, r.ids.sort((a, b) => a - b)], [3, mine]);
+    });
+
+    test('a full mailbox: files from another person are refused with a clear error, mail from outside comes in without its original', async () => {
+        clear();
+        const bobId = site.db("SELECT id FROM accounts WHERE username = 'wm_bob'")[0].id;
+        site.db("INSERT INTO mail_files (account_id, message_id, name, mime, size, stored, created_at) VALUES (?, 1, 'big', 'x/y', ?, 'nofile', 1)", [bobId, 300 * 1024 * 1024 - 10]);
+        site.db('DELETE FROM mail_files WHERE message_id IS NULL AND queue_id IS NULL');
+        const fd = new FormData(); fd.append('action', 'upload'); fd.append('file', new Blob(['twenty bytes, or more']), 'a.txt');
+        const up = await (await fetch(`${site.base}/api/webmail.php`, { method: 'POST', headers: { Cookie: admin.cookieHeader(), 'X-CSRF-Token': admin.csrf }, body: fd })).json();
+        const from = (await admin.get('/api/webmail.php?action=boot')).json.addresses[0].id;
+        const msg = { action: 'send', from_id: from, to: 'bob@talvera.site', subject: 'Pieno', body: 'x' };
+        const r = await wm(admin, { ...msg, file_ids: [up.id] });
+        assert.deepEqual([r.status, r.json.code], [413, 'quota_to']); assert.match(r.json.error, /bob@talvera\.site/);
+        assert.equal((await wm(admin, msg)).json.success, true, 'the text alone goes');
+        assert.equal((await inbound({ to: 'bob@talvera.site', from: 'z@g.com', subject: 'Pieno fuori', text: 'testo', raw: 'R'.repeat(100) }, 's3cret-s3cret')).status, 200);
+        assert.deepEqual(site.db("SELECT body, raw FROM mail_inbox WHERE subject = 'Pieno fuori'"), [{ body: 'testo', raw: '' }]);
+        site.db("DELETE FROM mail_files WHERE stored = 'nofile'");
+        await inbound({ to: 'bob@talvera.site', from: 'z@g.com', subject: 'Posto', text: 'testo', raw: 'R'.repeat(100) }, 's3cret-s3cret');
+        assert.equal(site.db("SELECT length(raw) n FROM mail_inbox WHERE subject = 'Posto'")[0].n, 100);
+    });
 });

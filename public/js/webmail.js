@@ -29,7 +29,7 @@ if (typeof module !== 'undefined') module.exports = { linkParts };
     let T = {};
     try { T = JSON.parse($('wm-i18n').textContent); } catch (e) { /* the page still works with empty texts */ }
     const t = (k) => T[k] || k;
-    const state = { folder: 'inbox', q: '', rows: [], open: null, sel: new Set(), addresses: [], domain: '', draftId: 0, admin: document.body.dataset.admin === '1', addr: '', me: '', files: [], uploading: 0, unread: null, title: document.title, win: 0, saving: null, saveT: 0, pending: null, sigBlock: '' };
+    const state = { folder: 'inbox', q: '', rows: [], open: null, sel: new Set(), addresses: [], domain: '', draftId: 0, admin: document.body.dataset.admin === '1', addr: '', me: '', files: [], uploading: 0, unread: null, title: document.title, win: 0, saving: Promise.resolve(), saveT: 0, rev: '', saved: '', pending: null, sigBlock: '' };
 
     async function api(path, body, keepalive) {
         const r = await fetch('../api/webmail.php' + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: !!keepalive } : {});
@@ -60,15 +60,15 @@ if (typeof module !== 'undefined') module.exports = { linkParts };
         state.unread = n;
         $('wm-n-draft').textContent = b.counts.draft ? String(b.counts.draft) : '';
         $('wm-mine').textContent = b.addresses.length ? t('mine') + ': ' + b.addresses.map((a) => a.address).join(', ') : t('noaddr');
-        const from = $('wm-from'); from.replaceChildren();
+        const from = $('wm-from'), chosen = from.value; from.replaceChildren();
         for (const a of b.addresses) { const o = el('option', '', a.address); o.value = String(a.id); from.append(o); }
+        if (b.addresses.some((a) => String(a.id) === chosen)) from.value = chosen;   // this runs every minute: the sender of the message being written stays
         const sw = $('wm-switch');   // admin only: choose which of my addresses I am using (all of them, or one)
         if (sw) {
             sw.replaceChildren(); const all = el('option', '', t('all_addr')); all.value = ''; sw.append(all);
             for (const a of b.addresses) { const o = el('option', '', a.address); o.value = a.address; sw.append(o); }
             if (!b.addresses.some((a) => a.address === state.addr)) state.addr = '';
             sw.value = state.addr; sw.hidden = b.addresses.length < 2;
-            const cur = b.addresses.find((a) => a.address === state.addr); if (cur) from.value = String(cur.id);
         }
         $('wm-compose').disabled = $('wm-fab').disabled = !b.addresses.length;
         return b;
@@ -108,7 +108,7 @@ if (typeof module !== 'undefined') module.exports = { linkParts };
     function row(r) {
         const li = el('div', 'wm-row' + (r.is_read || r.folder === 'draft' || r.folder === 'sent' ? '' : ' unread'));
         const cb = el('input'); cb.type = 'checkbox'; cb.setAttribute('aria-label', 'select');
-        const pick = (on) => { cb.checked = on; on ? state.sel.add(r.id) : state.sel.delete(r.id); li.classList.toggle('picked', on); };
+        const pick = (on) => { cb.checked = on; for (const id of r.ids || [r.id]) on ? state.sel.add(id) : state.sel.delete(id); li.classList.toggle('picked', on); };
         li.pick = pick;
         cb.addEventListener('click', (e) => { e.stopPropagation(); pick(cb.checked); });
         // the round initial (phones, like Gmail): tapping it selects the message
@@ -186,20 +186,30 @@ if (typeof module !== 'undefined') module.exports = { linkParts };
         boot().catch(() => {});
     }
 
-    function compose(draft, pre) {
+    async function compose(draft, pre) {
         if (!state.addresses.length) return note(t('noaddr'));
         flushPending(false);   // a message still waiting in its "undo" seconds goes out now
-        clearTimeout(state.saveT); state.win++;
-        state.draftId = draft ? draft.id : 0; state.files = []; renderFiles();
+        if (!$('wm-win').hidden && !(await closeWin())) return;   // what I was writing goes to the drafts first
+        const w = ++state.win;
+        let m = null;
+        if (draft) {   // the window opens with the whole text or not at all: half a draft would be saved over the good one
+            note('…');
+            try { m = (await api('?action=get&id=' + draft.id)).message; } catch (e) { if (w === state.win) note(e.message); return; }
+            if (w !== state.win) return;   // meanwhile I opened something else
+            note('');
+        }
+        const src = m ? { to: m.to_addr, cc: m.cc_addr, bcc: m.bcc_addr, subject: m.subject } : pre || {};
+        clearTimeout(state.saveT);
+        state.draftId = m ? m.id : 0; state.rev = m ? m.rev : ''; state.files = []; renderFiles();
         $('wm-win').hidden = false; $('wm-sigbox').hidden = true;
         $('wm-win-title').textContent = t('newm');
-        $('wm-to').value = draft ? draft.to_addr : (pre ? pre.to : '');
-        $('wm-subject').value = draft ? draft.subject : (pre ? pre.subject : '');
-        $('wm-cc').value = draft ? (draft.cc_addr || '') : (pre && pre.cc) || ''; $('wm-bcc').value = ''; $('wm-ccrow').hidden = !$('wm-cc').value;
-        $('wm-body').value = ''; state.sigBlock = '';
-        if (!draft) { swapSig(); $('wm-body').value += pre ? pre.body : ''; }
+        $('wm-from').value = String((state.addresses.find((a) => a.address === (m ? m.from_addr : state.addr)) || state.addresses[0]).id);
+        $('wm-to').value = src.to || ''; $('wm-subject').value = src.subject || '';
+        $('wm-cc').value = src.cc || ''; $('wm-bcc').value = src.bcc || ''; $('wm-ccrow').hidden = !(src.cc || src.bcc);
+        $('wm-body').value = m ? m.body : ''; state.sigBlock = '';
+        if (!m) { swapSig(); $('wm-body').value += pre ? pre.body : ''; }
+        state.saved = m ? content() : '';
         $('wm-win-msg').textContent = !state.admin ? t('local_only') : (state.driver ? '' : t('off'));
-        if (draft) api('?action=get&id=' + draft.id).then(({ message }) => { $('wm-body').value = message.body; const o = [...$('wm-from').options].find((x) => state.addresses.find((a) => String(a.id) === x.value && a.address === message.from_addr)); if (o) $('wm-from').value = o.value; $('wm-cc').value = message.cc_addr || ''; $('wm-bcc').value = message.bcc_addr || ''; $('wm-ccrow').hidden = !(message.cc_addr || message.bcc_addr); });
         loadContacts();
         if ($('wm-to').value) { $('wm-body').focus(); $('wm-body').setSelectionRange(0, 0); } else $('wm-to').focus();
     }
@@ -232,6 +242,15 @@ if (typeof module !== 'undefined') module.exports = { linkParts };
     });
     const dirty = () => $('wm-to').value.trim() || $('wm-cc').value.trim() || $('wm-bcc').value.trim() || $('wm-subject').value.trim() || $('wm-body').value.replace(state.sigBlock, '').trim();   // the automatic signature alone is not a message
     const payload = () => ({ from_id: Number($('wm-from').value), to: $('wm-to').value, cc: $('wm-cc').value, bcc: $('wm-bcc').value, subject: $('wm-subject').value, body: $('wm-body').value, file_ids: state.files.map((f) => f.id) });
+    const content = () => JSON.stringify({ ...payload(), file_ids: 0 });   // state.saved = what the drafts already hold
+    const unsaved = () => !$('wm-win').hidden && dirty() && content() !== state.saved;
+    async function store(keepalive) {
+        if (!unsaved()) return null;
+        const w = state.win, now = content(), r = await api('', { action: 'save_draft', id: state.draftId, rev: state.rev, ...payload() }, keepalive);
+        if (w === state.win) { state.draftId = r.id; state.rev = r.rev; state.saved = now; }
+        return r;
+    }
+    function save() { const p = state.saving.then(() => store()); state.saving = p.catch(() => {}); return p; }   // one at a time: two together would make two drafts
     const size = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
     // attachments: each file goes up at once (the server keeps it "pending" until the message is sent)
     function renderFiles() {
@@ -262,27 +281,40 @@ if (typeof module !== 'undefined') module.exports = { linkParts };
         for (const file of list) {
             if (file.size > 10 * 1048576) { $('wm-win-msg').textContent = t('too_big'); continue; }
             state.uploading++; $('wm-send').disabled = true; $('wm-win-msg').textContent = '…';
-            try { state.files.push(await uploadFile(file)); $('wm-win-msg').textContent = ''; renderFiles(); }
+            const w = state.win;
+            try {
+                const f = await uploadFile(file);
+                if (w !== state.win) api('', { action: 'remove_file', id: f.id }).catch(() => {});   // that message is closed: never into the next one
+                else { state.files.push(f); $('wm-win-msg').textContent = ''; renderFiles(); }
+            }
             catch (x) { $('wm-win-msg').textContent = x.message; }
             if (--state.uploading === 0) $('wm-send').disabled = false;
         }
     }
 
+    /** Saves and closes. false = it could not be saved: the window stays open with the text. */
     async function closeWin() {
-        clearTimeout(state.saveT); await state.saving;
-        if (dirty()) { try { await api('', { action: 'save_draft', id: state.draftId, ...payload() }); note(state.files.length ? t('saved_nofiles') : t('saved')); } catch (e) { note(e.message); } }
+        clearTimeout(state.saveT);
+        const w = state.win, full = dirty(); let copy = false;
+        try { do { const r = await save(); copy = copy || !!(r && r.copy); } while (w === state.win && unsaved()); }   // again when I typed meanwhile
+        catch (e) { if (w === state.win) $('wm-win-msg').textContent = t('not_saved') + e.message; return false; }
+        if (w !== state.win) return true;
+        note(copy ? t('draft_copy') : !full ? '' : state.files.length ? t('saved_nofiles') : t('saved'));
         for (const f of state.files) api('', { action: 'remove_file', id: f.id }).catch(() => {});
         state.files = []; renderFiles();
         $('wm-win').hidden = true; state.draftId = 0; state.win++;
         boot().catch(() => {}); if (state.folder === 'draft') load().catch(() => {});
+        return true;
     }
 
+    /** One action on many messages: the server takes 200 at a time. */
+    async function act(ids, body) { for (let i = 0; i < ids.length; i += 200) await api('', { ...body, ids: ids.slice(i, i + 200) }); }
     async function bulk(kind) {
         const ids = state.open ? (state.open.ids || [state.open.id]) : [...state.sel];
         if (!ids.length) return;
         if (kind === 'delete' && !window.confirm(t('confirm_del'))) return;
         const map = { read: { action: 'read', value: 1 }, unread: { action: 'read', value: 0 }, trash: { action: 'trash' }, restore: { action: 'restore' }, delete: { action: 'delete' } };
-        try { await api('', { ids, ...map[kind] }); note(kind === 'trash' ? t('moved') : kind === 'restore' ? t('restored') : kind === 'delete' ? t('deleted') : ''); await load(); boot().catch(() => {}); } catch (e) { note(e.message); }
+        try { await act(ids, map[kind]); note(kind === 'trash' ? t('moved') : kind === 'restore' ? t('restored') : kind === 'delete' ? t('deleted') : ''); await load(); boot().catch(() => {}); } catch (e) { note(e.message); }
     }
 
     async function addresses() {
@@ -316,7 +348,7 @@ if (typeof module !== 'undefined') module.exports = { linkParts };
     document.querySelectorAll('[data-bulk]').forEach((b) => b.addEventListener('click', () => bulk(b.dataset.bulk)));
     $('wm-back').addEventListener('click', () => load().catch((e) => note(e.message)));
     $('wm-refresh').addEventListener('click', () => { boot().catch(() => {}); load().catch((e) => note(e.message)); });
-    if ($('wm-switch')) $('wm-switch').addEventListener('change', (e) => { state.addr = e.target.value; const cur = state.addresses.find((a) => a.address === state.addr); if (cur) $('wm-from').value = String(cur.id); load().catch(() => {}); });
+    if ($('wm-switch')) $('wm-switch').addEventListener('change', (e) => { state.addr = e.target.value; load().catch(() => {}); });
     $('wm-search').addEventListener('submit', (e) => { e.preventDefault(); const q = $('wm-q').value.trim(); (q ? load('all', q) : load('inbox', '')).catch((x) => note(x.message)); });   // a search looks in every folder but the trash
     $('wm-compose').addEventListener('click', () => compose(null));
     $('wm-win-close').addEventListener('click', closeWin);
@@ -325,37 +357,30 @@ if (typeof module !== 'undefined') module.exports = { linkParts };
     $('wm-empty').addEventListener('click', async () => { if (!window.confirm(t('confirm_empty'))) return; try { await api('', { action: 'empty_trash' }); await load(); } catch (e) { note(e.message); } });
     // drafts save themselves 5 seconds after the last key
     async function autosave() {
-        if ($('wm-win').hidden || !dirty()) return;
         const w = state.win;
-        state.saving = (async () => {
-            try {
-                const r = await api('', { action: 'save_draft', id: state.draftId, ...payload() });
-                if (w === state.win && !$('wm-win').hidden) { state.draftId = r.id; $('wm-win-msg').textContent = t('autosaved') + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
-            } catch (e) { /* the next key tries again; closing the window saves too */ }
-        })();
-        await state.saving;
+        try { const r = await save(); if (r && w === state.win) $('wm-win-msg').textContent = r.copy ? t('draft_copy') : t('autosaved') + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+        catch (e) { if (w === state.win) { $('wm-win-msg').textContent = t('not_saved') + e.message; state.saveT = setTimeout(autosave, 5000); } }
     }
     for (const id of ['wm-to', 'wm-cc', 'wm-bcc', 'wm-subject', 'wm-body']) $(id).addEventListener('input', () => { clearTimeout(state.saveT); state.saveT = setTimeout(autosave, 5000); });
 
     // Send waits 10 seconds with an "Undo" button; closing the page meanwhile sends at once
     const UNDO_MS = 10000;
     function restore(job) {
-        state.win++; state.draftId = job.draftId; state.files = job.files; renderFiles(); state.sigBlock = '';
+        state.win++; state.draftId = job.draftId; state.rev = job.rev; state.files = job.files; renderFiles(); state.sigBlock = '';
         $('wm-win').hidden = false; $('wm-sigbox').hidden = true;
         const p = job.p; $('wm-from').value = String(p.from_id); $('wm-to').value = p.to; $('wm-cc').value = p.cc; $('wm-bcc').value = p.bcc; $('wm-ccrow').hidden = !(p.cc || p.bcc);
-        $('wm-subject').value = p.subject; $('wm-body').value = p.body;
+        $('wm-subject').value = p.subject; $('wm-body').value = p.body; state.saved = content();
     }
     async function transmit(job, keepalive) {
         try {
-            const r = await api('', { action: 'send', draft_id: job.draftId, ...job.p }, keepalive);
+            const r = await api('', { action: 'send', draft_id: job.draftId, draft_rev: job.rev, ...job.p }, keepalive);
             if (keepalive) return;
             boot().catch(() => {}); await load().catch(() => {});   // load() clears the note line: say "sent" after it
             note(r.refused.length ? t('refused') + r.refused.join('; ') : r.external && !r.sent_now ? t('sentext') : t('sent'));
         } catch (x) {
             if (keepalive) return;
             note(t('not_sent') + x.message);
-            if ($('wm-win').hidden) { restore(job); $('wm-win-msg').textContent = t('not_sent') + x.message; }
-            else api('', { action: 'save_draft', id: job.draftId, ...job.p }).then(() => boot()).catch(() => {});   // I am writing something else: the failed one waits in the drafts
+            if ($('wm-win').hidden) { restore(job); $('wm-win-msg').textContent = t('not_sent') + x.message; }   // else I am writing something else: the failed one waits in the drafts
         }
     }
     function flushPending(keepalive) {
@@ -363,7 +388,7 @@ if (typeof module !== 'undefined') module.exports = { linkParts };
         state.pending = null; clearTimeout(j.timer); $('wm-undo').hidden = true;
         return transmit(j, keepalive);
     }
-    window.addEventListener('pagehide', () => flushPending(true));
+    window.addEventListener('pagehide', () => { flushPending(true); store(true).catch(() => {}); });
     $('wm-undo-btn').addEventListener('click', () => {
         const j = state.pending; if (!j) return;
         state.pending = null; clearTimeout(j.timer); $('wm-undo').hidden = true;
@@ -372,9 +397,16 @@ if (typeof module !== 'undefined') module.exports = { linkParts };
     $('wm-win').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!$('wm-to').value.trim()) { $('wm-win-msg').textContent = t('no_to'); return; }
-        clearTimeout(state.saveT); await state.saving; await flushPending(false);
-        const job = { p: payload(), draftId: state.draftId, files: state.files };
+        if (state.uploading) return;   // Ctrl+Enter does not look at the button
+        const w = state.win; clearTimeout(state.saveT); $('wm-win-msg').textContent = '…';
+        // into the drafts first: whatever happens to the network or to the page, the text is there until the server has sent it
+        try { do await save(); while (w === state.win && unsaved()); } catch (x) { if (w === state.win) $('wm-win-msg').textContent = t('not_sent') + x.message; return; }
+        await flushPending(false);
+        if (w !== state.win) return;   // closed, or sent by a second click
+        const job = { p: payload(), draftId: state.draftId, rev: state.rev, files: state.files };
         $('wm-win').hidden = true; state.win++; state.draftId = 0; state.files = []; renderFiles();
+        // a page that is closing can send 64 KB at most: a longer message does not wait
+        if (new Blob([JSON.stringify(job.p)]).size > 60000) { note(t('sending')); transmit(job, false); return; }
         state.pending = job; $('wm-undo-txt').textContent = t('sending'); $('wm-undo').hidden = false;
         job.timer = setTimeout(() => flushPending(false), UNDO_MS);
     });
@@ -409,7 +441,7 @@ if (typeof module !== 'undefined') module.exports = { linkParts };
         const v = e.target.value; if (v === '?') return;
         const ids = state.open ? (state.open.ids || [state.open.id]) : [...state.sel]; e.target.value = '?';
         if (!ids.length) return;
-        try { await api('', { action: 'label', ids, value: v }); if (state.open) state.open.label = v; else await load(); } catch (x) { note(x.message); }
+        try { await act(ids, { action: 'label', value: v }); if (state.open) state.open.label = v; else await load(); } catch (x) { note(x.message); }
     });
     const bell = $('wm-bell');
     if ('Notification' in window && Notification.permission === 'default') {
@@ -418,5 +450,7 @@ if (typeof module !== 'undefined') module.exports = { linkParts };
     }
     setInterval(() => boot().catch(() => {}), 60000);   // new mail: the tab title, the list and (if allowed) a notification
 
+    // the token csrf.js adds to every write, asked now: a page that is closing has no time to wait for it
+    fetch('../api/check_session.php').then((r) => r.json()).then((d) => { window.SESSION_STATE = { csrfToken: d.csrf_token }; }).catch(() => {});
     boot().then(() => load('inbox', '')).catch((e) => note(e.message));
 })();
