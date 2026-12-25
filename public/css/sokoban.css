@@ -29,3 +29,11 @@
 #sk-list .solved { border-color: var(--ok); }
 #sk-list [aria-current] { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
 #sk-list button:disabled { background: none; box-shadow: none; border-style: dashed; color: var(--muted); opacity: 0.7; }
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 600px) {   /* a phone on its side: the arrows beside the warehouse */
+    .ar-top { margin-bottom: 6px; padding-bottom: 4px; }
+    .ar-main { width: 100%; max-width: 720px; display: grid; grid-template-columns: minmax(0, 1fr) 216px; column-gap: 20px; align-items: start; justify-items: center; }
+    #sk-board { --c: min(calc(min(100vw - 270px, 480px) / var(--w)), calc((100svh - 90px) / var(--h)), 48px); grid-area: 1 / 1 / span 4; }
+    .ar-main > .ar-bar, .ar-main > .ar-msg, #sk-next, .sk-pad { grid-column: 2; margin: 0 0 6px; }
+    .ar-main > .ar-bar > .ar-box { padding-inline: 8px; }
+    .ar-main > .ar-help, .sk-levels, .ar-main > #vb-lang { grid-column: 1 / -1; }
+}
