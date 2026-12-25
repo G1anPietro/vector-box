@@ -286,7 +286,8 @@ h2 { font-size: 17px; font-weight: 700; }
 }
 .hero p { font-size: 17px; max-width: 30ch; }
 .join { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; margin-top: 10px; }
-.join label { grid-column: 1 / -1; font-weight: 700; }
+.join label, .scan-btn { grid-column: 1 / -1; font-weight: 700; }
+@media (hover: hover) and (pointer: fine) { .scan-btn { display: none; } }   /* for the phones: the QR is on another phone or on the TV */
 
 /* how to play in three steps: on the start screen, and folded in the room before the first round */
 .how { padding-block: 8px; }

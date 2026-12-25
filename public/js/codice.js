@@ -15,7 +15,7 @@
                 localStorage.setItem(d.game + '_token', JSON.stringify(d.token));
                 localStorage.setItem(d.game + '_mode', '"online"');
                 localStorage.removeItem(d.game + '_state');   // the copy of an older room
-                location.href = base + 'pages/' + d.game + '.html';
+                location.href = base + 'pages/' + d.game + (d.game === 'nascondino' ? '.php' : '.html');
                 return;
             }
             msg.textContent = { room_not_found: it ? 'Nessuna stanza con questo codice: ricontrolla le 4 lettere.' : 'No room with this code: check the 4 letters.',

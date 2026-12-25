@@ -200,6 +200,10 @@ Ogni ricetta elenca **tutti** i file da toccare. Alla fine, sempre: `bash tools/
    `pages/giochi.php` (`$KIND_OF`), `sitemap.php`; poi `php tools/stamp-assets.php`.
 4. Un test come `tests/bugiardo.test.js`, e il nome nell'elenco `PARTY` di `tests/traduzioni-giochi.test.js`.
 
+I QR delle stanze si leggono con `pages/scansiona.php` + `js/scansiona.js`: `BarcodeDetector` se il browser ce l'ha, altrimenti `js/vendor/jsqr.js`
+(jsQR 1.4.0, Apache-2.0). Del QR si tengono solo il nome della pagina e il codice (`roomLink()`), così un QR estraneo non porta fuori dal sito. La pagina manda
+un `Permissions-Policy` suo (`camera=(self)`): nginx vieta la fotocamera su tutte le altre.
+
 5. Il profilo conta da solo le partite finite (`partyFinished()` in `api/profilo_lib.php`). Basta che lo stato abbia `status` `play` → `ended`, i giocatori in
    `order` e i vincitori in `result.winners` (elenco di id) o `result.winner` (un id); se si vince a squadre o a ruoli, una funzione `<gioco>Winners($g)`.
    Una partita interrotta ha come `result.reason` uno di `ROOM_UNFINISHED` e non conta.

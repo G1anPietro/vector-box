@@ -698,7 +698,8 @@
                     spellcheck: 'false', placeholder: 'ABCD',
                     oninput: (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ''); },
                 }),
-                h('button', { class: 'btn', type: 'submit' }, t('join')))),
+                h('button', { class: 'btn', type: 'submit' }, t('join')),
+                h('a', { class: 'btn ghost scan-btn', href: 'scansiona.php' }, t('scan_btn')))),
             h('section', { class: 'how' }, h('h2', null, t('how_to_play')), howSteps(),
                 GAME === 'spia' ? h('button', { class: 'link', onclick: () => openSheet('allloc') }, t('all_locations')) : null));
     }

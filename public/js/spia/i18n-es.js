@@ -251,6 +251,7 @@ window.SpiaI18n.add('es', {
     back_to_games: "Volver a los juegos",
     back: "Atrás",
     have_code: "¿Ya tienes un código?",
+    scan_btn: "Escanear el QR",
     change_game: "Cambiar de juego",
     same_players: "Añadir de nuevo: {names}",
     greetings_from: "Saludos desde",

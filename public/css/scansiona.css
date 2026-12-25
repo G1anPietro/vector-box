@@ -1,0 +1,13 @@
+/* css/scansiona.css — the page that reads the QR of a room (pages/scansiona.php) */
+.scan { max-width: 520px; margin-inline: auto; }
+.scan h1 { margin: 0 0 14px; }
+.scan-view { aspect-ratio: 1; overflow: hidden; border-radius: 14px; background: #000; }
+.scan-view video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.scan-view.off { display: none; }
+.scan-msg { min-height: 3em; margin: 12px 0; font-weight: 600; }
+.scan-msg p { margin: 0; }
+.scan-go { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+.scan-go label { position: relative; overflow: hidden; }
+.scan-go input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.scan-go label:focus-within { outline: 3px solid var(--link); outline-offset: 2px; }
+.scan-note { margin: 12px 0 0; font-size: 15px; }

@@ -151,6 +151,8 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano, ingl
   chi ospita, su uno schermo), Indovina cosa, Bingo della lezione, **Botola** (quiz a eliminazione, 961 domande scritte per
   il sito, facili/medie/difficili, in italiano e inglese; anche da soli), Vero o inventato, Bandiere. Elenco completo e
   testi in `includes/giochi-elenco.php`.
+- **Inquadra il QR**: `pages/scansiona.php` legge con la fotocamera (o da una foto) il QR di una stanza e ci entra; bottone nella home, in Giochi e
+  accanto a «Hai già un codice?» di ogni gioco. Le immagini restano sul telefono.
 - **Le stanze sulla TV**: `tv.html` su televisore o computer (codice, o «Mostra sulla TV» nell'invito): codice e QR, giocatori, turno, tempo, punti e la parte
   pubblica di ogni gioco. Mai ruoli, parole segrete, carte o voti in corso.
 - **Rompicapi del giorno**, uguali per tutti e nuovi a mezzanotte in Italia: **Parola del giorno**, **Cruciverba mini** 5×5 (150 griglie in italiano e

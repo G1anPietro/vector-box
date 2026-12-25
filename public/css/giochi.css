@@ -6,6 +6,9 @@
 .code { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .code label { font-weight: 600; }
 .code .field { width: 112px; text-align: center; text-transform: uppercase; font: 700 19px ui-monospace, "Courier New", monospace; letter-spacing: 0.14em; }
+/* for the phones: the QR of a room is on another phone or on the TV */
+.scan-btn { display: inline-flex; align-items: center; gap: 8px; }
+@media (hover: hover) and (pointer: fine) { .scan-btn { display: none; } }
 #code-msg { flex-basis: 100%; color: var(--bad); font-weight: 600; }
 #code-msg:empty { display: none; }
 
