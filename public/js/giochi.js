@@ -84,6 +84,8 @@
         c.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
     mineShelf(); paintFavs();
+    // coming back from a game the browser puts the old text and number back in the boxes: the shelves must agree with them
+    window.addEventListener('pageshow', () => ['q', 'n'].forEach((id) => { if ($(id) && $(id).value) $(id).dispatchEvent(new Event('input')); }));
 
     // The two shelves are saved with the start page, so that its buttons open them without internet (js/offline.js registers the worker).
     if (navigator.serviceWorker) navigator.serviceWorker.ready.then((reg) => reg.active.postMessage({ keep: [...document.querySelectorAll('.ways a[href^="?g="]')].map((a) => a.href) }));

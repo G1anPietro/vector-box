@@ -41,7 +41,7 @@ $KIND_OF = [
     'bomba' => 'action', 'codenames' => 'action', 'disegna' => 'action', 'mimo' => 'action', 'nascondino' => 'action', 'navale' => 'action', 'proibita' => 'action', 'scommessa' => 'action',
     'botola' => 'quiz', 'indovina' => 'quiz', 'bandiere' => 'quiz', 'inventato' => 'quiz', 'impiccato' => 'quiz', 'vuln' => 'quiz', 'phishing' => 'quiz', 'subnet' => 'quiz', 'dogana' => 'quiz', 'catena' => 'quiz',
     'parola' => 'daily', 'cruciverba' => 'daily', 'nonogramma' => 'daily', 'sudoku' => 'daily', 'scacchi' => 'daily',
-    'cucu' => 'cards', 'tavolo' => 'cards', 'desktop' => 'cards', 'solitario' => 'cards', 'spider' => 'cards', 'freecell' => 'cards', 'blackjack' => 'cards', 'roulette' => 'cards',
+    'cucu' => 'cards', 'tavolo' => 'cards', 'poker' => 'cards', 'solitario' => 'cards', 'spider' => 'cards', 'freecell' => 'cards', 'blackjack' => 'cards', 'roulette' => 'cards',
     'segnapunti' => 'table', 'sorteggio' => 'table',
     'skillcheck' => 'arcade', 'simon' => 'arcade', 'snake' => 'arcade', 'tetris' => 'arcade', 'difesa' => 'arcade', 'dungeon' => 'arcade', 'hack' => 'arcade',
     'dueamila' => 'puzzle', 'sokoban' => 'puzzle', 'minato' => 'puzzle', 'vita' => 'puzzle', 'memory' => 'puzzle', 'forza4' => 'puzzle', 'dama' => 'puzzle', 'tris' => 'puzzle', 'vault' => 'puzzle',
