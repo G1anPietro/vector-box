@@ -205,6 +205,9 @@
             if (!r || r.status >= 500 || r.status === 429) { busy = false; paint(); return say(r && r.status === 429 ? 'm_slow' : 'm_retry'); }
             sent = null;
             if (!r.j.success) {
+                if (logged && r.j.code === 'no_chips') {               // played in another tab or on another phone: show what is really left
+                    try { const { j } = await call(); if (j.success) { ({ chips, can_refill: canRefill, last } = j); bets = {}; } } catch (e) { /* the next spin asks again */ }
+                }
                 busy = false;
                 paint();
                 return say(r.j.code === 'no_chips' ? 'm_chips' : r.j.code === 'limit' ? 'm_limit' : 'm_err', limits);
