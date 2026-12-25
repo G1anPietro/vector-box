@@ -98,3 +98,17 @@ test('limits and rejects: too big, empty, unknown type at commit, more data than
     assert.equal((await chunk(mario, c.upload_id, 0, Buffer.alloc(10))).status, 413);
     assert.equal((await ap(mario, { action: 'upload_cancel', upload_id: 'not-an-id' })).status, 200);
 });
+
+test('a piece queued by another account is refused, whoever is signed in now, and nothing already there is touched', async () => {
+    const idOf = (name) => site.db('SELECT id FROM accounts WHERE username = ?', [name])[0].id;
+    const begin = (owner) => ap(luigi, { action: 'upload_begin', class_id: classId, name: 'suo.png', size: PNG.length, sha256: '', owner });
+    const no = await begin(idOf('up_mario'));
+    assert.deepEqual([no.status, no.json.code], [403, 'other_account']);
+    const { upload_id } = (await begin(idOf('up_luigi'))).json;
+    const status = (who) => luigi.get(`/api/appunti.php?action=upload_status&upload_id=${upload_id}&owner=${idOf(who)}`);
+    assert.equal((await status('up_mario')).json.code, 'other_account');
+    assert.equal((await status('up_luigi')).json.received, 0);
+    const body = { action: 'upload_commit', class_id: classId, subject_id: storia, kind: 'appunti', lesson_date: '2026-10-01', period: '', title: 'x', body: 'testo', upload_ids: [] };
+    assert.equal((await ap(luigi, { ...body, owner: idOf('up_mario') })).json.code, 'other_account');
+    assert.equal((await ap(luigi, { action: 'upload_cancel', upload_id })).status, 200);
+});

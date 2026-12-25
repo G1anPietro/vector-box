@@ -137,12 +137,13 @@ se una cambia, avvisa e si ferma. Chi tocca questo codice non deve mai far torna
 materiale, i documenti, i quiz e le verifiche di `api/appunti.php` (+ `appunti_lib.php`); argomenti, compiti e
 turni di `api/calendario.php`; annunci di `api/bacheca.php`; punti di `api/classifica.php`; campanella e Web Push di
 `api/notifiche.php`. I file caricati passano dalla coda a pezzi (`js/appunti-upload.js` → azioni `upload_*`) e finiscono
-in `data/appunti/<classe>/`. I documenti dell'AI **non si scrivono mai in una richiesta web**: `bin/appunti-ai.php` (ogni 5 minuti) chiama le
+in `data/appunti/<classe>/`; ogni lavoro della coda porta l'account che l'ha creato (`owner`) e il server lo rifiuta (`other_account`) se è entrato qualcun altro. I documenti dell'AI **non si scrivono mai in una richiesta web**: `bin/appunti-ai.php` (ogni 5 minuti) chiama le
 funzioni di `api/appunti_ai.php` e `api/notifiche_lib.php`. L'indice di ricerca (`notes_fts`) è tenuto da trigger:
 basta scrivere il materiale con INSERT/UPDATE/DELETE normali. Le risposte dei quiz le giudica il server
 (`quiz_answer`, `review_answer`): la risposta giusta non va mai mandata alla pagina prima.
 Le flashcard (`pages/appunti-flashcard.php`, `api/flashcard.php`) hanno le tabelle `flash_decks`, `flash_cards` e `flash_progress`; quando torna una carta lo
-decide `flashNext()` in `api/flashcard_lib.php`.
+decide `flashNext()` in `api/flashcard_lib.php`. Due copie aperte: il mazzo ha una `version` (salvare quella vecchia dà 409 `changed` e la pagina unisce le
+modifiche); la verifica simulata manda con `knew` i testi che conosce, e una risposta aperta cambiata altrove tiene tutti e due i testi.
 «Chiedi agli appunti» (`ask`) e «Verifica simulata» (`exam_*`, tabella `exam_sims`) stanno in `api/appunti_studio_lib.php`: qui l'AI risponde
 mentre la persona aspetta, con **una sola chiamata** (`no_retry`) del modello veloce, limiti al giorno per persona e per sito e l'interruttore
 `AI_STUDY`. Materiale, domande e risposte degli studenti partono sempre come JSON nella parte utente, mai nelle istruzioni; fonti e punteggi
