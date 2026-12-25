@@ -49,8 +49,11 @@ window.BandiereGame = (() => {
     /** A flag. The label is what a screen reader says: it must never name the country when the question asks for it. */
     function flag(iso, label, cls) {
         const ok = canShowFlags();
-        return h('span', { class: 'bd-flag ' + (cls || '') + (ok ? '' : ' code'), role: 'img', 'aria-label': label }, ok ? emoji(iso) : iso);
+        return h('span', { class: 'bd-flag ' + (cls || '') + (ok ? '' : ' code'), ...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' }) }, ok ? emoji(iso) : iso);
     }
+
+    const levelText = (s) => t('bd_set_level') + ': ' + t('bd_level_' + s.level);
+    const modeText = (s) => t('bd_set_mode') + ': ' + t('bd_mode_' + s.mode);
 
     // ---------- the clock ----------
     function ui() {
@@ -71,16 +74,18 @@ window.BandiereGame = (() => {
         clearTimeout(u.timer);
         u.timer = setTimeout(() => { if (window.SpiaApp) window.SpiaApp.refresh(); }, Math.max(150, at - Date.now() + 250));
     }
+    /** The seconds left, counting down by themselves between two polls. */
+    function seconds(at, tag, cls) {
+        const left = () => String(Math.max(0, Math.ceil((at - Date.now()) / 1000)));
+        const num = h(tag, { class: cls, 'aria-live': 'off' }, left());
+        clearInterval(ticker);
+        ticker = setInterval(() => { if (!num.isConnected) clearInterval(ticker); else num.textContent = left(); }, 250);
+        return num;
+    }
     function countdown(at, total) {
         const left = Math.max(0, (at - Date.now()) / 1000);
         const bar = h('div', { class: 'bd-bar', 'aria-hidden': 'true' }, h('div', { class: 'bd-bar-fill', style: `animation-duration:${total}s;animation-delay:-${Math.max(0, total - left).toFixed(2)}s` }));
-        const num = h('span', { class: 'bd-count', 'aria-live': 'off' }, String(Math.ceil(left)));
-        clearInterval(ticker);
-        ticker = setInterval(() => {
-            if (!num.isConnected) { clearInterval(ticker); return; }
-            num.textContent = String(Math.max(0, Math.ceil((at - Date.now()) / 1000)));
-        }, 250);
-        return h('div', { class: 'bd-clock' }, bar, num);
+        return h('div', { class: 'bd-clock' }, bar, seconds(at, 'span', 'bd-count'));
     }
 
     // ---------- one question (room, alone and one phone use the same drawing) ----------
@@ -98,13 +103,15 @@ window.BandiereGame = (() => {
     }
     const optTexts = (q) => (q.options[lang()] || q.options.en);
 
-    /** The four options as buttons. onPick(i) is called with the position the player tapped. */
-    function optionButtons(q, onPick) {
+    /** The four options as buttons. onPick(i) is called with the position the player tapped; `sent` = already answered, the choices to mark. */
+    function optionButtons(q, onPick, sent = null) {
+        const mark = (i) => (!sent ? '' : sent.includes(i) ? ' mine' : ' dim');
+        const label = (i, txt) => (sent && sent.includes(i) ? t('bd_your_pick') + ': ' + txt : txt);
         if (q.kind === 'n2f') {
-            return h('div', { class: 'bd-opts flags' }, q.options.map((iso, i) => h('button', { class: 'bd-opt flagopt', 'aria-label': t('bd_flag_n', { n: i + 1 }), onclick: () => onPick(i) },
+            return h('div', { class: 'bd-opts flags' }, q.options.map((iso, i) => h('button', { class: 'bd-opt flagopt' + mark(i), disabled: !!sent, 'aria-label': label(i, t('bd_flag_n', { n: i + 1 })), onclick: () => onPick(i) },
                 h('span', { class: 'bd-bearing', 'aria-hidden': 'true' }, BEARING[i]), flag(iso, '', 'opt'))));
         }
-        return h('div', { class: 'bd-opts' }, optTexts(q).map((o, i) => h('button', { class: 'bd-opt', onclick: () => onPick(i) },
+        return h('div', { class: 'bd-opts' }, optTexts(q).map((o, i) => h('button', { class: 'bd-opt' + mark(i), disabled: !!sent, 'aria-label': label(i, o), onclick: () => onPick(i) },
             h('span', { class: 'bd-bearing', 'aria-hidden': 'true' }, BEARING[i]), h('span', { class: 'bd-opt-text' }, o))));
     }
 
@@ -151,10 +158,16 @@ window.BandiereGame = (() => {
             const m = todo[0];
             return C.section(t('bd_round_n', { n: g.round, m: g.total }), head,
                 mine().length > 1 ? h('p', { class: 'bd-who' }, t('bd_answering', { p: name(m.player_id) })) : null,
-                optionButtons(q, (i) => { C.vibrate(25); C.run('answer', { player_id: m.player_id, choice: i }); }));
+                optionButtons(q, (i) => {
+                    const u = ui();
+                    if (Date.now() - (u.tapped || 0) < 500) return;   // a double tap must not answer for the next player of this phone
+                    u.tapped = Date.now();
+                    C.vibrate(25); C.run('answer', { player_id: m.player_id, choice: i });
+                }));
         }
         const out = !g.me.some((m) => m.alive);
         return C.section(t('bd_round_n', { n: g.round, m: g.total }), head,
+            optionButtons(q, () => {}, g.me.filter((m) => m.answered).map((m) => m.choice)),
             h('p', { class: 'bd-wait' }, out ? t('bd_you_are_out') : t('bd_sent', { n: g.answered.length, m: g.alive.length })));
     }
 
@@ -166,14 +179,16 @@ window.BandiereGame = (() => {
         const picks = g.me.map((m) => r.answers[m.player_id]).filter((x) => x !== undefined);
         const gains = g.me.map((m) => r.gain[m.player_id]).filter((x) => x !== undefined);
         const meOk = gains.length > 0;
+        const several = g.me.map((m) => m.player_id).filter((id) => r.answers[id] !== undefined || g.alive.includes(id) || r.fell.includes(id));   // who was still in this round
         const last = g.round >= g.total;
         return C.section(t('bd_round_n', { n: g.round, m: g.total }),
             qHead(q),
             revealOptions(q, r.info, r.right, picks),
             infoLine(r.info),
-            g.me.length ? h('p', { class: 'bd-verdict' + (meOk ? '' : ' hit') }, meOk ? t('bd_plus', { n: gains.reduce((a, b) => a + b, 0) }) : (picks.length ? t('bd_wrong') : t('bd_timeup'))) : null,
+            several.length > 1 ? h('p', { class: 'bd-verdict' }, several.map((id) => `${name(id)}: ${r.gain[id] === undefined ? '✗' : '✓ +' + r.gain[id]}`).join('  ·  '))
+                : several.length ? h('p', { class: 'bd-verdict' + (meOk ? '' : ' hit') }, meOk ? t('bd_plus', { n: gains.reduce((a, b) => a + b, 0) }) : (picks.length ? t('bd_wrong') : t('bd_timeup'))) : null,
             r.fell.length ? h('p', { class: 'bd-fell' }, t('bd_fell', { p: r.fell.map(name).join(', ') })) : null,
-            h('p', { class: 'bd-next muted small' }, last ? t('bd_last_round') : t('bd_next_in'), ' ', h('b', { class: 'bd-count sm' }, String(Math.ceil(Math.max(0, (at - Date.now()) / 1000))))),
+            h('p', { class: 'bd-next muted small' }, last ? t('bd_last_round') : t('bd_next_in'), ' ', seconds(at, 'b', 'bd-count sm')),
             isHost() ? h('button', { class: 'btn ghost', onclick: () => C.run('next') }, last ? t('bd_see_result') : t('bd_next')) : null);
     }
 
@@ -189,9 +204,9 @@ window.BandiereGame = (() => {
         const g = G();
         return h('div', { class: 'stack bd' },
             !C.netOk ? h('div', { class: 'banner warn' }, t('connection_lost')) : null,
-            h('div', { class: 'bd-top' }, h('span', null, t('bd_level_' + g.rules.level)), h('span', null, t('bd_mode_' + g.rules.mode))),
+            h('div', { class: 'bd-top' }, h('span', null, levelText(g.rules)), h('span', null, modeText(g.rules))),
+            g.phase === 'question' && g.q ? questionView() : revealView(),   // before the scores: the clock runs, the answers must be on the screen
             scoreboard(),
-            g.phase === 'question' && g.q ? questionView() : revealView(),
             hostPanel());
     }
 
@@ -212,7 +227,7 @@ window.BandiereGame = (() => {
 
     function summary() {
         const s = C.state.settings;
-        const chips = [t('bd_level_' + s.level), t('bd_mode_' + s.mode), t('bd_rounds_n', { n: s.rounds }), s.lives ? t('bd_sum_lives', { n: s.lives }) : t('bd_no_lives')];
+        const chips = [levelText(s), modeText(s), t('bd_rounds_n', { n: s.rounds }), s.lives ? t('bd_sum_lives', { n: s.lives }) : t('bd_no_lives')];
         if (s.scores) chips.push(t('set_scores'));
         return h('div', { class: 'chips' }, chips.map((c) => h('span', { class: 'chip soft' }, c)));
     }
@@ -246,7 +261,9 @@ window.BandiereGame = (() => {
     };
     const render = () => C.scheduleRender(true);   // forced: the solo state is not part of the room render signature
     const soloStop = () => { if (solo) { clearTimeout(solo.timer); clearInterval(ticker); } };
-    const go = (screen, extra = {}) => { soloStop(); Object.assign(solo, extra, { screen }); render(); };
+    const go = (screen, extra = {}) => { soloStop(); Object.assign(solo, extra, { screen, since: Date.now() }); render(); };
+    /** The second half of a double tap on an answer must not press the button that has just appeared under the finger. */
+    const settled = (fn) => () => { if (Date.now() - solo.since > 450) fn(); };
 
     /** At the start of a solo game: merge this phone's bests with the account's (js/records.js, only when logged in). */
     function syncRecords() {
@@ -278,13 +295,15 @@ window.BandiereGame = (() => {
         solo.timer = setTimeout(() => answerSolo(null), Math.max(4000, solo.deadline - Date.now()));
     }
     async function fetchQuestion() {
+        const game = solo;
         solo.busy = true; render();
         try {
             const r = await fetch(`${API_SOLO}?action=question&level=${solo.level}&mode=${solo.mode}&exclude=${solo.seen.slice(-120).join(',')}`, { cache: 'no-store' });
             const j = await r.json();
+            if (solo !== game) return false;   // left meanwhile
             if (!j.success) throw new Error(j.error || 'x');
             solo.q = j; solo.seen.push(j.sid);
-        } catch (e) { solo.busy = false; C.toast(t('bd_load_error')); backFromLoad(); return false; }
+        } catch (e) { if (solo !== game) return false; solo.busy = false; C.toast(t('bd_load_error')); backFromLoad(); return false; }
         solo.busy = false;
         return true;
     }
@@ -354,10 +373,12 @@ window.BandiereGame = (() => {
 
     async function answerSolo(i) {
         if (solo.screen !== 'question' || solo.locked) return;
+        const game = solo;
         solo.locked = true;
         clearTimeout(solo.timer);
         if (solo.kind === 'single') {
             const j = await checkAnswers([i]);
+            if (solo !== game) return;   // left meanwhile
             if (!j) return answerAgain();
             const ok = j.results[0];
             const p = solo.players[0];
@@ -369,6 +390,7 @@ window.BandiereGame = (() => {
         if (solo.answers[solo.who] === undefined) solo.answers[solo.who] = i;   // sent again after an error: the first answer counts
         if (solo.who + 1 < solo.players.length) { solo.who++; return go('turn'); }
         const j = await checkAnswers(solo.answers);   // the round is over: now the right answer may be shown
+        if (solo !== game) return;
         if (!j) return answerAgain();
         j.results.forEach((ok, k) => { if (ok) solo.players[k].points += j.points[k]; });
         go('reveal', { reveal: j, picks: solo.answers.filter((x) => x !== null) });
@@ -410,12 +432,12 @@ window.BandiereGame = (() => {
         if (s === 'turn') {
             return h('div', { class: 'stack bd' }, ...head, C.section(t('bd_round_n', { n: solo.round, m: solo.rounds }),
                 h('p', { class: 'bd-pass' }, t('bd_pass_to')), h('p', { class: 'bd-pass-name' }, solo.players[solo.who].name),
-                h('button', { class: 'btn primary big', onclick: beginQuestion }, t('bd_ready'))));
+                h('button', { class: 'btn primary big', onclick: settled(beginQuestion) }, t('bd_ready'))));
         }
         if (s === 'question') {
             const kids = [countdown(solo.deadline, q.time), qHead(q)];
             if (solo.kind === 'pass') kids.push(h('p', { class: 'bd-who' }, t('bd_answering', { p: solo.players[solo.who].name })));
-            return h('div', { class: 'stack bd' }, ...head, C.section(solo.kind === 'pass' ? t('bd_round_n', { n: solo.round, m: solo.rounds }) : t('bd_question_n', { n: solo.round }), kids, optionButtons(q, (i) => answerSolo(i))));
+            return h('div', { class: 'stack bd' }, soloStatus(), C.section(solo.kind === 'pass' ? t('bd_round_n', { n: solo.round, m: solo.rounds }) : t('bd_question_n', { n: solo.round }), kids, optionButtons(q, (i) => answerSolo(i))), soloBoard());
         }
         const r = solo.reveal;     // screen === 'reveal'
         let verdict, hit = false;
@@ -426,7 +448,7 @@ window.BandiereGame = (() => {
         const done = solo.kind === 'single' ? solo.players[0].lives <= 0 : solo.round >= solo.rounds;
         return h('div', { class: 'stack bd' }, ...head, C.section(t('bd_answer_was'), qHead(q), revealOptions(q, r, r.right, solo.picks),
             infoLine(r), h('p', { class: 'bd-verdict' + (hit ? ' hit' : '') }, verdict),
-            h('button', { class: 'btn primary big', onclick: () => { if (done) go('over'); else { solo.round++; nextRound(); } } }, done ? t('bd_finish') : t('bd_next'))));
+            h('button', { class: 'btn primary big', onclick: settled(() => { if (done) go('over'); else { solo.round++; nextRound(); } }) }, done ? t('bd_finish') : t('bd_next'))));
     }
 
     /** Lobby extras: the two modes that need no room. */

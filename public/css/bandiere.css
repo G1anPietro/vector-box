@@ -98,7 +98,9 @@ button.bd-opt:active { transform: translateY(3px); border-bottom-width: 2px; }
 .bd-opt.good .bd-bearing { background: var(--archive); color: #fff; }
 .bd-opt.bad { background: #f6d8cf; border-color: var(--stamp); box-shadow: 0 0 0 3px var(--stamp); }
 .bd-opt.bad .bd-bearing { background: var(--stamp); color: #fff; }
-.bd-opt.dim { opacity: 0.6; }
+.bd-opt.dim { opacity: 0.75; }
+.bd-opt:disabled { cursor: default; color: var(--ink); }
+.bd-opt.mine { border-color: #8c6b16; box-shadow: 0 0 0 3px var(--brass); }
 .bd-wait { text-align: center; font-weight: 700; margin: 10px 0 4px; }
 .bd-info { text-align: center; margin: 12px 0 2px; }
 .bd-verdict { text-align: center; font: italic 700 22px/1.2 var(--type); margin: 8px 0 4px; color: var(--archive); }
@@ -109,6 +111,25 @@ button.bd-opt:active { transform: translateY(3px); border-bottom-width: 2px; }
 .bd-levels { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .bd-result .result-list li.win { color: var(--archive); font-weight: 800; }
 .bd-ranking { list-style: none; padding: 0; margin: 10px 0; }
+/* small screens: the clock runs, so the question and its four answers must fit without scrolling */
+@media (max-height: 700px) {
+    .bd-clock { margin-bottom: 6px; }
+    .bd-flag.big { font-size: 84px; }
+    .bd-flag.big.code { font-size: 48px; }
+    .bd-opts { gap: 7px; }
+    .bd-opt { min-height: 50px; padding: 5px 12px; }
+    .bd-qhead { margin-bottom: 8px; gap: 2px; }
+    .bd-noflags { margin-top: 2px; padding: 3px 8px; font-size: 12.5px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+    .bd-opts { grid-template-columns: 1fr 1fr; }
+    .bd-opts.flags { grid-template-columns: repeat(4, 1fr); }
+    .bd-pole { padding: 2px 10px 8px 22px; }
+    .bd-flag.big { font-size: 60px; }
+    .bd-flag.big.code { font-size: 34px; }
+    .bd-country { font-size: 28px; margin: 0; }
+    .bd-ask { font-size: 18px; margin: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
     .bd-bar-fill { animation-duration: 0.001s !important; }
     .bd-flag.big { animation: none; }
