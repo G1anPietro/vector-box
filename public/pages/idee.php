@@ -35,9 +35,7 @@ foreach (require __DIR__ . '/../includes/giochi-elenco.php' as $g) if (pathinfo(
         <section id="id-cards" hidden>
             <h2 id="carte"><?= tt('Cards to review', 'Carte da valutare') ?></h2>
             <div class="nv-list"></div>
-            <h2 id="ridere"><?= tt('White cards that make people laugh', 'Carte bianche che fanno ridere') ?></h2>
-            <p class="muted"><?= tt('Cards played at least five times. 1 = wins as often as luck would.', 'Carte giocate almeno cinque volte. 1 = vince quanto vincerebbe per caso.') ?></p>
-            <ol id="id-wins"></ol>
+            <p><a href="vergogna-carte.php"><?= tt('All the cards of the site', 'Tutte le carte del sito') ?></a></p>
         </section>
         <section id="id-mine" hidden>
             <h2><?= tt('Ideas sent', 'Idee inviate') ?></h2>

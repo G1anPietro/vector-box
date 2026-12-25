@@ -42,6 +42,14 @@ function vergognaBank(): array {
     return $bank;
 }
 
+/** The numbers of the cards of the site that are dealt: all but the ones the admin took out (api/vergogna_carte.php). */
+function vergognaDealt(PDO $db, string $kind): array {
+    $st = $db->prepare("SELECT card FROM vergogna_marks WHERE kind = :k AND mark = 'off'");
+    $st->execute([':k' => $kind]);
+    $off = array_flip($st->fetchAll(PDO::FETCH_COLUMN));
+    return array_filter(vergognaBank()[$kind], fn($c) => !isset($off[$c[2]]));
+}
+
 /** A card in the five languages. */
 function vergognaText(string $kind, int $i): array {
     if ($i < VERGOGNA_OWN) return array_combine(VERGOGNA_LANGS, array_slice(vergognaBank()[$kind][$i] ?? [0, '?', '?', '?', '?', '?'], 1, 5));
@@ -95,7 +103,7 @@ function vergognaRoomFull(PDO $db, int $roomId): bool {
 /** How many cards every deck has, for the settings: [[black, white], ...] with the approved ones in this language; the cards of the room are counted apart. */
 function vergognaDeckSizes(PDO $db, int $roomId): array {
     $n = array_fill(0, 4, [0, 0]);
-    foreach (['black', 'white'] as $k => $kind) foreach (vergognaBank()[$kind] as $c) $n[$c[0]][$k]++;
+    foreach (['black', 'white'] as $k => $kind) foreach (vergognaDealt($db, $kind) as $c) $n[$c[0]][$k]++;
     $st = $db->prepare("SELECT deck, kind, COUNT(*) AS n FROM vergogna_cards WHERE status = 'ok' AND lang = :l AND room_id != :r GROUP BY deck, kind");
     $st->execute([':l' => uiLang(), ':r' => $roomId]);
     foreach ($st->fetchAll() as $c) $n[(int)$c['deck']][$c['kind'] === 'black' ? 0 : 1] += (int)$c['n'];
@@ -263,24 +271,24 @@ function vergognaStart(PDO $db, array $room): ?string {
     $s = vergognaSanitizeSettings([], json_decode($room['settings'], true) ?: []);
     $players = spiaPlayers($db, (int)$room['id']);
     if (count($players) < VERGOGNA_MIN_PLAYERS) return 'need_players_vergogna';
-    $bank = vergognaBank();
-    if (!$bank['black']) return 'no_questions';
     $order = vergognaShuffle(array_map(fn($p) => (int)$p['id'], $players));
     $decks = array_keys(array_filter([true, $s['news'], $s['adult'], $s['italy']]));
     // the cards the room has written come out early (the end of the list is drawn first): among hundreds nobody would see them
-    $deck = function (string $kind, int $early) use ($db, $room, $bank, $decks): array {
+    $deck = function (string $kind, int $early) use ($db, $room, $decks): array {
         [$ours, $approved] = vergognaOwn($db, (int)$room['id'], $kind, $decks);
         $ours = vergognaShuffle($ours);
         $rest = array_splice($ours, 20);   // a room that writes a lot still sees the other cards
-        $all = vergognaShuffle(array_merge(array_keys(array_filter($bank[$kind], fn($c) => in_array($c[0], $decks, true))), $approved, $rest));
+        $all = vergognaShuffle(array_merge(array_keys(array_filter(vergognaDealt($db, $kind), fn($c) => in_array($c[0], $decks, true))), $approved, $rest));
         return $ours ? array_merge(array_slice($all, 0, -$early), vergognaShuffle(array_merge(array_slice($all, -$early), $ours))) : $all;
     };
+    $black = $deck('black', 4);
+    if (!$black) return 'no_questions';
     $prev = vergognaLoad($db, (int)$room['id']);
     $keys = array_map('strval', $order);
     $g = [
         'match' => (int)($prev['match'] ?? 0) + 1,
         'status' => 'play', 'phase' => 'play', 'rules' => $s, 'order' => $order, 'gone' => [],
-        'deck' => ['black' => $deck('black', 4), 'white' => $deck('white', VERGOGNA_HAND * count($order))], 'used' => ['black' => [], 'white' => []],
+        'deck' => ['black' => $black, 'white' => $deck('white', VERGOGNA_HAND * count($order))], 'used' => ['black' => [], 'white' => []],
         'hands' => array_fill_keys($keys, []), 'scores' => array_fill_keys($keys, 0),
         'round' => 0, 'judge' => end($order), 'black' => null, 'plays' => [], 'show' => [], 'swaps' => [], 'q' => null, 'reveal' => null, 'next_at' => null, 'idle' => 0,
         'events' => [], 'event_seq' => (int)($prev['event_seq'] ?? 0), 'result' => null,

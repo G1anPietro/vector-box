@@ -416,13 +416,34 @@ test('which white cards win: totals only, for the admin', async () => {
     assert.equal((await r.choose(at)).status, 200);
     const rows = Object.fromEntries(site.db('SELECT * FROM vergogna_wins').map((w) => [w.card, [w.played, w.won, w.due.toFixed(2)]]));
     assert.deepEqual(rows, { [won]: [1, 1, '0.33'], [lost]: [1, 0, '0.33'] }, 'a card that somebody wrote is not kept here');
-    const list = async () => (await admin.get('/api/vergogna_carte.php')).json.wins;
-    assert.deepEqual(await list(), [], 'too few times to say');
-    site.db('UPDATE vergogna_wins SET played = 6, won = won * 4, due = 2'); site.db("INSERT INTO vergogna_wins (card, played, won, due) VALUES ('a card of last year', 9, 9, 3)");
-    assert.deepEqual((await list()).map((w) => [w.en, w.won, w.score]), [[won, 4, 2], [lost, 0, 0]]);
+    const all = async () => (await admin.get('/api/vergogna_carte.php?all=1')).json.cards, find = async (en) => (await all()).find((c) => c.kind === 'white' && c.en === en);
+    const wonCard = await find(won);
+    assert.equal((await find(lost)).score, 0);
+    assert.equal((await all()).length, BANK.black.length + BANK.white.length);
+    assert.deepEqual(['played', 'won', 'score'].map((k) => wonCard[k]), [1, 1, 3]);
     // one answer alone wins nothing
     site.db('DELETE FROM vergogna_wins');
     const q = await room({ settings: { time: 60 } }), [one] = q.players();
     await q.play(one); q.late(); await q.view(); await q.choose(0);
     assert.equal(q.game().phase, 'reveal'); assert.deepEqual(site.db('SELECT * FROM vergogna_wins'), []);
+});
+
+test('the admin takes a card out of the game or marks it', async () => {
+    const admin = await makeAdmin(site, 'vg_marks'), url = '/api/vergogna_carte.php', white = BANK.white[3][2], black = BANK.black[2][2];
+    const mark = (body, o) => admin.post(url, body, o), has = (g, i) => [...g.deck.white, ...Object.values(g.hands).flat()].includes(i);
+    const plain = await new Client(site).init();
+    assert.equal((await plain.get(url + '?all=1')).status, 403); assert.equal((await plain.get('/pages/vergogna-carte.php')).status, 403);
+    assert.equal((await plain.post(url, { kind: 'white', card: white, mark: 'off' })).status, 403);
+    assert.equal((await mark({ kind: 'white', card: white, mark: 'off' }, { csrf: false })).status, 403);
+    for (const bad of [{ kind: 'white', card: 'nothing', mark: 'off' }, { kind: 'red', card: white, mark: 'off' }, { kind: 'white', card: white, mark: 'x' }, { kind: 'white', card: [], mark: 'off' }]) assert.equal((await mark(bad)).status, 400);
+    const before = (await (await room()).a.state()).cards.decks[BANK.white[3][0]][1];
+    assert.equal((await mark({ kind: 'white', card: white, mark: 'off' })).status, 200);
+    assert.equal((await mark({ kind: 'black', card: black, mark: 'look' })).status, 200);
+    const r = await room();
+    assert.ok(!has(r.game(), 3)); assert.ok(has(r.game(), 4)); assert.ok([...r.game().deck.black, r.game().black].includes(2), 'to review: still dealt');
+    assert.equal((await r.a.state()).cards.decks[BANK.white[3][0]][1], before - 1);
+    assert.deepEqual((await admin.get(url + '?all=1')).json.cards.filter((c) => c.mark).map((c) => [c.en, c.mark]), [[black, 'look'], [white, 'off']]);
+    await mark({ kind: 'white', card: white, mark: '' }); await mark({ kind: 'black', card: black, mark: '' });
+    assert.ok(has((await room()).game(), 3));
+    assert.match((await admin.get('/pages/vergogna-carte.php?lang=it')).text, /Tutte le carte/);
 });

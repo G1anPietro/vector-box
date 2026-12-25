@@ -1,0 +1,13 @@
+#vc-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 18px; }
+#vc-q { grid-column: 1 / -1; }
+#vc-filters input, #vc-filters select { min-width: 0; min-height: 46px; padding: 8px 12px; border: 1px solid var(--field); border-radius: 10px; background: var(--card); color: var(--ink); }
+#vc-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+#vc-list li { max-width: none; margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
+#vc-list li.black { border-left: 8px solid var(--ink); }
+#vc-list li.off .vc-text { text-decoration: line-through; color: var(--ink-2); }
+#vc-list li.look { border-color: var(--warn); background: var(--warn-bg); }
+.vc-text { display: block; font-weight: 700; }
+.vc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.vc-row .muted { flex: 1 1 140px; font-size: .9rem; }
+.vc-row button { min-height: 44px; padding: 6px 14px; border: 1px solid var(--field); border-radius: 10px; background: var(--win); color: var(--ink); }
+.vc-row button[aria-pressed="true"] { background: var(--ink); color: var(--win); font-weight: 700; }
