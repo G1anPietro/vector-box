@@ -135,7 +135,7 @@ window.CucuGame = (() => {
             if (power) {
                 parts.push(h('button', { class: 'btn ghost', onclick: () => C.askConfirm(t('cu_admin_power_q'), t('cu_admin_power'), () => C.run('admin_power', { player_id: power.player_id })) }, t('cu_admin_power')));
             }
-            if (!me.length) parts.push(h('p', { class: 'muted' }, t('cu_you_are_out')));
+            if (!me.length) parts.push(h('p', { class: 'muted' }, t(g.me.length ? 'cu_you_are_out' : 'lw_spectator')));
             return C.section(t('cu_hand_n', { n: g.hand }), parts);
         }
         if (g.phase === 'confirm' && g.reveal) {

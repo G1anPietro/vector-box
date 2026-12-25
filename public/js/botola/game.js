@@ -114,7 +114,7 @@ window.BotolaGame = (() => {
         }
         const out = !g.me.some((m) => m.alive);
         return C.section(t('bo_round_n', { n: g.round }), head,
-            h('p', { class: 'bo-wait' }, out ? t('bo_you_are_out') : t('bo_sent', { n: g.answered.length, m: g.alive.length })));
+            h('p', { class: 'bo-wait' }, !g.me.length ? t('lw_spectator') : out ? t('bo_you_are_out') : t('bo_sent', { n: g.answered.length, m: g.alive.length })));
     }
 
     function revealView() {

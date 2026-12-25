@@ -859,7 +859,7 @@
         return h('div', { class: 'pass' },
             h('div', { class: 'muted' }, title),
             GAME === 'spia' ? stampOf(pid, 'xl') : null,
-            h('div', { class: 'pass-name' }, pname(pid)),
+            h('div', { class: 'pass-name', style: `--len:${Math.max(...pname(pid).split(/[\s-]+/).map((w) => w.length))}` }, pname(pid)),   // smaller letters for "Müßiggänger"
             h('p', { class: 'muted small center' }, t('nobody_looking')),
             h('div', { class: 'bottom-bar' }, h('button', { class: 'btn primary big', onclick: onReady }, t('i_am', { name: pname(pid) }))));
     }

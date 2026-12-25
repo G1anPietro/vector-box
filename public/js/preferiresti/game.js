@@ -28,7 +28,9 @@ window.PreferirestiGame = (() => {
     function endsAt(kind, left) {
         const u = ui(), g = G();
         const key = `${kind}:${g.round}:${g.phase}`;
-        if (!u.anchor || u.anchor.key !== key) u.anchor = { key, at: Date.now() + left * 1000 };
+        // the server gives more time when a shared phone goes to its next player
+        const more = u.anchor && Date.now() + left * 1000 > u.anchor.at + 1500;
+        if (!u.anchor || u.anchor.key !== key || more) u.anchor = { key, at: Date.now() + left * 1000 };
         return u.anchor.at;
     }
 
@@ -136,7 +138,7 @@ window.PreferirestiGame = (() => {
         return h('section', { class: 'pf-round' },
             h('h2', { class: 'sr-only' }, title), countdown(at, q.time), lead,
             h('div', { class: 'pf-split vote waiting' }, h('p', { class: 'pf-opt-wait a' }, optionText(q, 'a')), h('div', { class: 'pf-line', 'aria-hidden': 'true' }, h('span', null, t('pf_or'))), h('p', { class: 'pf-opt-wait b' }, optionText(q, 'b'))),
-            h('p', { class: 'pf-wait' }, out ? t('pf_gone') : t('pf_wait', { n: g.voted.length, m: g.active.length })));
+            h('p', { class: 'pf-wait' }, !g.me.length ? t('lw_spectator') : out ? t('pf_gone') : t('pf_wait', { n: g.voted.length, m: g.active.length })));
     }
 
     function revealView() {

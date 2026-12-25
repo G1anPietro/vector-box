@@ -436,7 +436,7 @@ h2 { font-size: 17px; font-weight: 700; }
 
 /* ---------- pass the phone ---------- */
 .pass { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding-top: 10vh; }
-.pass-name { font: 800 clamp(48px, 16vw, 72px)/0.95 var(--stencil); color: var(--paper); word-break: break-word; }
+.pass-name { font: 800 min(clamp(48px, 16vw, 72px), calc(110vw / var(--len, 1)))/0.95 var(--stencil); color: var(--paper); word-break: break-word; }
 .pass-name.small-name { font-size: 40px; }
 .pass .bottom-bar { width: 100%; }
 

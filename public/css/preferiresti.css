@@ -117,10 +117,13 @@ body { font-size: 17px; background: var(--desk); }
 .pf-stand-main { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
 .pf-stand-main b { font-size: 18px; overflow-wrap: anywhere; }
 .pf-badge { padding: 1px 8px; background: var(--amber); color: var(--amber-ink); font: 900 13px/1.5 var(--type); text-transform: uppercase; letter-spacing: 0.04em; }
-.pf-stand-n { flex: none; font-size: 14px; color: var(--faded); text-align: right; }
+.pf-stand-n { flex: none; max-width: 8em; font-size: 14px; color: var(--faded); text-align: right; }
 @media (prefers-reduced-motion: reduce) {
     .pf-flash { animation: none; } .pf-bar-fill { animation-duration: 0.001s !important; } .pf-half.rv { animation: none; }
 }
 
 /* the "pass the phone" screen of a shared phone: the name must be loud (spia.css paints it with --paper) */
 .pass-name { color: var(--amber); font-family: var(--type); text-transform: uppercase; }
+
+/* low screens: the clock and the choices first, the row of players after them */
+@media (max-height: 700px) { .pf > .pf-crowd { order: 1; } }

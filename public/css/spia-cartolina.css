@@ -123,7 +123,7 @@ html:not([lang="it"]) .hero h1 { font-size: clamp(40px, 13vw, 84px); }   /* long
 
 /* pass the phone */
 .pass { padding-top: 5vh; }
-.pass-name { font: 700 clamp(44px, 14vw, 64px)/1 var(--type); color: var(--chalk); letter-spacing: -0.02em; margin-top: 4px; }
+.pass-name { font: 700 min(clamp(44px, 14vw, 64px), calc(110vw / var(--len, 1)))/1 var(--type); color: var(--chalk); letter-spacing: -0.02em; margin-top: 4px; }
 .pass-name.small-name { font: 400 38px/1.1 var(--stencil); }
 .pass .muted { font-size: 18px; }
 

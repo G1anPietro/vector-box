@@ -247,3 +247,21 @@ test('the page is served in English with its files, listed in the games and the 
     for (const f of ['/pages/serata.html', '/js/serata.js', '/css/serata.css', '/assets/serata/icon.svg']) assert.equal((await fetch(site.base + f)).status, 404, f);
     assert.ok(!fs.existsSync(path.join(ROOT, 'tests', 'serata.test.js')));
 });
+
+test('one phone passed around: every player there gets the whole time, the clock starts again after each choice', async () => {
+    const r = await room({ time: 20 });
+    for (const n of ['P4', 'P5']) await r.a.post({ action: 'player_add', name: n });
+    await r.a.post({ action: 'start' });
+    const st = await r.a.state(), me = st.probabile.me.map((m) => m.player_id);
+    assert.equal(me.length, 3);
+    const almostOver = () => { const g = r.game(); g.q.deadline = Date.now() / 1000 + 3; r.setGame(g); };
+    const choose = (pid) => r.a.post({ action: 'vote', player_id: pid, target: r.id.P2 });
+    for (const pid of me.slice(0, 2)) {
+        almostOver();
+        assert.equal((await choose(pid)).status, 200);
+        assert.ok((await r.a.state()).probabile.q.left > 18, 'the next one starts with a full clock');
+    }
+    almostOver();
+    await choose(me[2]);
+    assert.ok((await r.a.state()).probabile.q.left <= 3, 'nobody left on this phone: the others keep their clock');
+});

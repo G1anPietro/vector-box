@@ -103,7 +103,7 @@ body {
 .pr-stand-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pr-stand-main b { font-size: 18px; overflow-wrap: anywhere; }
 .pr-title { color: var(--neon); font: 800 14px/1.2 var(--type); font-style: italic; text-transform: uppercase; letter-spacing: 0.05em; }
-.pr-stand-n { flex: none; font-size: 14px; color: var(--faded); text-align: right; }
+.pr-stand-n { flex: none; max-width: 7em; font-size: 14px; color: var(--faded); text-align: right; }
 @media (prefers-reduced-motion: reduce) {
     .pr-flash { animation: none; } .pr-bar-fill { animation-duration: 0.001s !important; } .pr-fill { animation: none; }
     .pr-target:active { transform: none; } .pr-card { transform: none; }
@@ -111,3 +111,6 @@ body {
 
 /* the "pass the phone" screen of a shared phone: the name must be loud (spia.css paints it with --paper) */
 .pass-name { color: var(--neon); font-family: var(--type); font-style: italic; text-transform: uppercase; text-shadow: 0 0 18px rgba(255, 63, 164, 0.45); }
+
+/* low screens: the clock and the choices first, the row of players after them */
+@media (max-height: 700px) { .pr > .pr-crowd { order: 1; } }

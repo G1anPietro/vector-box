@@ -245,6 +245,7 @@ function preferirestiHandle(PDO $db, array $room, array $device, bool $isHost, a
             if ($side !== 'a' && $side !== 'b') return 'bad_side';
             if (microtime(true) > $g['q']['deadline'] + 0.5) return 'not_now';   // half a second of grace for the network
             $g['votes'][$k] = $side;
+            partyNextOnPhone($db, $g, (int)$device['id'], preferirestiActive($g));
             preferirestiTick($g);
             break;
         default:

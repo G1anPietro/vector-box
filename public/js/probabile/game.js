@@ -28,7 +28,9 @@ window.ProbabileGame = (() => {
     function endsAt(kind, left) {
         const u = ui(), g = G();
         const key = `${kind}:${g.round}:${g.phase}`;
-        if (!u.anchor || u.anchor.key !== key) u.anchor = { key, at: Date.now() + left * 1000 };
+        // the server gives more time when a shared phone goes to its next player
+        const more = u.anchor && Date.now() + left * 1000 > u.anchor.at + 1500;
+        if (!u.anchor || u.anchor.key !== key || more) u.anchor = { key, at: Date.now() + left * 1000 };
         return u.anchor.at;
     }
 
@@ -139,7 +141,7 @@ window.ProbabileGame = (() => {
         }
         const out = !g.me.some((m) => m.active);
         return C.section(title, countdown(at, q.time), card(q),
-            h('p', { class: 'pr-wait' }, out ? t('pr_gone') : t('pr_wait', { n: g.voted.length, m: g.active.length })));
+            h('p', { class: 'pr-wait' }, !g.me.length ? t('lw_spectator') : out ? t('pr_gone') : t('pr_wait', { n: g.voted.length, m: g.active.length })));
     }
 
     function votesLabel(n) { return t(n === 0 ? 'pr_votes_zero' : n === 1 ? 'pr_votes_one' : 'pr_votes_n', { n }); }

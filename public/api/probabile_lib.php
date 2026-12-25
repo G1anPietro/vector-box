@@ -246,6 +246,7 @@ function probabileHandle(PDO $db, array $room, array $device, bool $isHost, arra
             if ($target === $pid) return 'not_yourself';
             if (microtime(true) > $g['q']['deadline'] + 0.5) return 'not_now';   // half a second of grace for the network
             $g['votes'][$k] = $target;
+            partyNextOnPhone($db, $g, (int)$device['id'], probabileActive($g));
             probabileTick($g);
             break;
         default:

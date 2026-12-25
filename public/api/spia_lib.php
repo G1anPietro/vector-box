@@ -42,6 +42,14 @@ function partyTick(PDO $db, array $room): bool {
     return true;
 }
 
+/** Several players on one phone: when one has chosen, the next one there gets the whole time again (they pass it around one by one). */
+function partyNextOnPhone(PDO $db, array &$g, int $deviceId, array $active): void {
+    $st = $db->prepare('SELECT id FROM spia_players WHERE device_id = :d AND removed = 0');
+    $st->execute([':d' => $deviceId]);
+    $here = array_intersect(array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN)), $active);
+    if (array_diff($here, array_keys($g['votes']))) $g['q']['deadline'] = max($g['q']['deadline'], microtime(true) + $g['q']['time']);
+}
+
 function spiaLocationsData(): array {
     static $data = null;
     if ($data !== null) return $data;
