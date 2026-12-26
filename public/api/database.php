@@ -2250,7 +2250,10 @@ function getDbConnection(bool $dedicated = false) {
     $db->setAttribute(PDO::ATTR_STATEMENT_CLASS, [OneRowStatement::class]);
 
     $db->exec("PRAGMA busy_timeout = 5000;");
-    $db->exec("PRAGMA journal_mode = WAL;");
+    // on a database just created two requests may both switch it to WAL: SQLite says "locked" at once, without the busy timeout
+    for ($try = 1; ; $try++) {
+        try { $db->exec("PRAGMA journal_mode = WAL;"); break; } catch (PDOException $e) { if ($try === 50) throw $e; usleep(20000); }
+    }
     $db->exec("PRAGMA synchronous = NORMAL;");
     $db->exec("PRAGMA temp_store = MEMORY;");
     $db->exec("PRAGMA cache_size = -8000;");   // 8 MB of page cache per connection
