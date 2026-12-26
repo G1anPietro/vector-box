@@ -79,7 +79,7 @@
         bets: ['{p} sfida {q}', '{p} challenges {q}', '{p} reta a {q}', '{p} défie {q}', '{p} fordert {q} heraus'],
         picks: ['{p} sceglie chi sfidare', '{p} chooses who to challenge', '{p} elige a quién retar', '{p} choisit qui défier', '{p} wählt, wen er herausfordert'],
         stake: ['In palio: {n}', 'At stake: {n}', 'En juego: {n}', 'En jeu : {n}', 'Einsatz: {n}'],
-        true_false: ['Vero o inventato?', 'True or made up?', '¿Verdadero o inventado?', 'Vrai ou inventé ?', 'Wahr oder erfunden?'],
+        true_false: ['Notizie assurde', 'True or made up?', '¿Verdadero o inventado?', 'Vrai ou inventé ?', 'Wahr oder erfunden?'],
         about: ['Scrivete una frase su {p}', 'Write a sentence about {p}', 'Escribid una frase sobre {p}', 'Écrivez une phrase sur {p}', 'Schreibt einen Satz über {p}'],
         letter: ['Lettera', 'Letter', 'Letra', 'Lettre', 'Buchstabe'],
         clue_wait: ['{p} pensa a un indizio', '{p} is thinking of a clue', '{p} piensa una pista', '{p} cherche un indice', '{p} überlegt einen Hinweis'],

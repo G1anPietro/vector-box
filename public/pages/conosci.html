@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" data-lang-switch>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#16141c">
+    <title data-i18n="title">How well do you know me? — Talvera · vector-box</title>
+    <!-- link previews; the domain is written out here (static page): change it with the domain -->
+    <meta name="description" content="Answer ten silly questions about yourself, send the link to your friends and see who really knows you. Free, no account." data-i18n-attr="content:desc">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="vector-box">
+    <meta property="og:title" content="How well do you know me? — Talvera · vector-box">
+    <meta property="og:description" content="Answer ten silly questions about yourself, send the link to your friends and see who really knows you. Free, no account.">
+    <meta property="og:url" content="https://talvera.site/pages/conosci.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/conosci.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/conosci.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/conosci.html">
+    <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
+    <meta name="twitter:card" content="summary">
+    <script src="../js/i18n.js?v=1339920734"></script>
+    <link rel="icon" href="../assets/conosci/icon.svg?v=1" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/arcade.css?v=1171045685">
+    <link rel="stylesheet" href="../css/conosci.css?v=1842546960">
+    <script src="../js/csrf.js?v=1507642355" defer></script>
+    <script src="../js/conosci.js?v=1347390158" defer></script>
+    <script src="../js/visit.js?v=1068147432" defer></script>
+</head>
+<body>
+    <header class="ar-top" id="kn-top"><a href="giochi.php?g=friends" data-i18n="back">← Games</a><h1 data-i18n="h1">How well do you know me?</h1></header>
+    <p class="idea-tab"><a href="idee.php?g=conosci"><span class="g-en" lang="en">Got an idea? Tell me</span><span class="g-it" lang="it">Hai un'idea? Dimmela</span></a></p>
+    <main class="ar-main">
+    <div class="kn">
+        <p class="kn-err" id="kn-err" role="alert"></p>
+    </div>
+    <form class="kn" id="kn-start" hidden>
+        <p class="kn-lead" id="kn-lead"></p>
+        <label for="kn-name" data-i18n="name">What is your name?</label>
+        <input id="kn-name" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" aria-describedby="kn-name-note" translate="no">
+        <p class="kn-note" id="kn-name-note" data-i18n="name_note">A nickname is enough.</p>
+        <button type="submit" class="kn-main" id="kn-go" data-i18n="go">Start</button>
+    </form>
+    <div class="kn" id="kn-ask" hidden>
+        <p class="kn-step" id="kn-step"></p>
+        <div class="kn-page"><h2 id="kn-q" tabindex="-1"></h2></div>
+        <div class="kn-options" id="kn-options"></div>
+        <button type="button" class="kn-main" id="kn-retry" data-i18n="retry" hidden>Try again</button>
+        <div class="kn-tools">
+            <button type="button" id="kn-prev" data-i18n="prev">Back</button>
+            <button type="button" id="kn-other" data-i18n="other">Another question</button>
+        </div>
+    </div>
+    <div class="kn" id="kn-mine" hidden>
+        <h2 class="kn-score" id="kn-ready" tabindex="-1" data-i18n="ready">Your quiz is ready</h2>
+        <p class="kn-note" data-i18n="ready_note">Send this link. Your answers are seen only by those who have already tried to guess them.</p>
+        <p><input id="kn-link" type="text" readonly translate="no" aria-label="The link of your quiz" data-i18n-attr="aria-label:link"></p>
+        <div class="kn-row">
+            <button type="button" class="kn-main" id="kn-share" data-i18n="share">Share</button>
+            <button type="button" id="kn-copy" data-i18n="copy">Copy the link</button>
+        </div>
+        <p class="kn-note" id="kn-copied" role="status"></p>
+        <p class="kn-note" id="kn-nosave" data-i18n="no_save" hidden>This browser saves nothing: if you close the page you lose the results.</p>
+        <h3 data-i18n="who">Who has played</h3>
+        <ol class="kn-list" id="kn-plays"></ol>
+        <p class="kn-note" id="kn-nobody" data-i18n="nobody" hidden>Nobody yet. The link does not send itself.</p>
+        <div class="kn-row"><button type="button" id="kn-refresh" data-i18n="refresh">Refresh</button></div>
+        <details><summary data-i18n="yours">Your answers</summary><ol class="kn-answers" id="kn-yours"></ol></details>
+        <button type="button" class="kn-off" id="kn-del" data-i18n="del">Delete the quiz</button>
+        <p class="kn-note" id="kn-until"></p>
+    </div>
+    <div class="kn" id="kn-end" hidden>
+        <h2 class="kn-score" id="kn-score" tabindex="-1"></h2>
+        <p class="kn-lead" id="kn-say"></p>
+        <button type="button" class="kn-main" id="kn-make" data-i18n="make">Make your own quiz</button>
+        <h3 data-i18n="how">How it went</h3>
+        <ol class="kn-answers" id="kn-how"></ol>
+    </div>
+    <div id="vb-lang" style="text-align:center;margin:22px 0 10px"></div>
+    </main>
+<section class="vb-guide" aria-labelledby="vbg-h">
+  <div class="g-en" lang="en">
+    <h2 id="vbg-h">How to play How well do you know me?</h2>
+    <p>You answer ten questions about yourself: what you do with the pizza crust, where you really are when you write "on my way", how you behave when a spider is in your room. Then you send the link, and your friends try to guess what you said. There is nothing to install and no account.</p>
+    <h3>Rules</h3>
+    <ul>
+      <li>Write a name or a nickname and tap one answer for each question. If a question does not suit you, "Another question" changes it. There are sixty.</li>
+      <li>Send the link to anybody you like. Everybody plays from their own phone, when they want.</li>
+      <li>Your friends see your answers only after they have given all of theirs, together with their score.</li>
+      <li>You see who has played and how many they got, by opening the page again on the same phone. Your friends do not see each other's scores.</li>
+      <li>Each name plays once.</li>
+    </ul>
+    <h3>Tips</h3>
+    <ul>
+      <li>Answer what you really do, not what you would like to do. The people who know you will notice.</li>
+      <li>Send it to somebody who has known you for years and to somebody you met last month. It does not always end as you think.</li>
+      <li>In class or at a party you can play it aloud: one person answers in secret, the others write down their guesses.</li>
+    </ul>
+    <h3>What stays on the site</h3>
+    <p>The names, the answers you tapped and the scores, for thirty days from when you made the quiz. Then it all deletes itself. You can delete it earlier with the button under the results. The key to your results stays on your phone: if you clear the browser, the quiz still works but you cannot see who has played. More on the <a href="privacy.php">privacy page</a>.</p>
+  </div>
+  <div class="g-it" lang="it">
+    <h2>Come si gioca a Quanto mi conosci?</h2>
+    <p>Rispondi a dieci domande su di te: che cosa fai con il bordo della pizza, dove sei davvero quando scrivi "sto arrivando", come reagisci a un ragno in camera. Poi mandi il link e gli amici provano a indovinare che cosa hai detto. Non c'è niente da installare e non serve un account.</p>
+    <h3>Regole</h3>
+    <ul>
+      <li>Scrivi un nome o un soprannome e tocca una risposta per ogni domanda. Se una domanda non fa per te, "Cambia domanda" te ne dà un'altra. Sono sessanta.</li>
+      <li>Manda il link a chi vuoi. Ognuno gioca dal suo telefono, quando gli va.</li>
+      <li>Gli amici vedono le tue risposte solo dopo aver dato tutte le loro, insieme al punteggio.</li>
+      <li>Tu vedi chi ha giocato e quante ne ha prese, riaprendo la pagina sullo stesso telefono. Gli amici non vedono i punteggi degli altri.</li>
+      <li>Ogni nome gioca una volta sola.</li>
+    </ul>
+    <h3>Consigli</h3>
+    <ul>
+      <li>Rispondi quello che fai davvero, non quello che ti piacerebbe fare. Chi ti conosce se ne accorge.</li>
+      <li>Mandalo a chi ti conosce da anni e a chi hai conosciuto il mese scorso. Non finisce sempre come pensi.</li>
+      <li>In classe o a una festa si può fare anche a voce: uno risponde in segreto, gli altri scrivono che cosa ha detto secondo loro.</li>
+    </ul>
+    <h3>Che cosa resta sul sito</h3>
+    <p>I nomi, le risposte che hai toccato e i punteggi, per trenta giorni da quando hai creato il quiz. Poi si cancella tutto da solo. Puoi cancellarlo prima con il pulsante sotto i risultati. La chiave dei tuoi risultati resta sul tuo telefono: se svuoti il browser il quiz funziona ancora, ma non puoi più vedere chi ha giocato. Il resto è nella <a href="privacy.php">pagina sulla privacy</a>.</p>
+  </div>
+</section>
+</body>
+</html>

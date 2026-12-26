@@ -1,0 +1,23 @@
+/* True or made up?: a newspaper cutting on the table, stamped when you have answered (the rest is arcade.css) */
+.vr-card { width: 100%; max-width: 560px; min-height: 176px; display: flex; flex-direction: column; justify-content: center; margin: 2px 0 16px; padding: 22px 20px 26px; color: #1c1712; background: #efe6d0; background-image: linear-gradient(#0000 calc(100% - 1px), #1c17120f 0); background-size: 100% 6px; box-shadow: 0 8px 0 -2px var(--edge); clip-path: polygon(0 0, 100% 0, 100% 97%, 96% 100%, 90% 97%, 83% 100%, 76% 97%, 70% 100%, 62% 97%, 55% 100%, 47% 97%, 40% 100%, 33% 97%, 26% 100%, 18% 97%, 11% 100%, 5% 97%, 0 100%); }
+.vr-card h2 { margin: 0; font: 800 clamp(1.4rem, 5.6vw, 1.9rem)/1.15 var(--serif); letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; hyphens: auto; }
+.vr-card h2:focus { outline: none; }   /* it only takes the focus so that it is read out */
+.vr-answer { width: 100%; max-width: 560px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.vr-answer button { min-height: 58px; font-size: 1.15rem; }
+.vr-answer button:disabled { opacity: 0.45; box-shadow: none; }
+.vr-answer button.right { opacity: 1; border-color: var(--ok); color: var(--ok); }
+.vr-out { width: 100%; max-width: 560px; }
+.vr-out:not(:empty) { margin-top: 16px; padding: 2px 0 0; }
+.vr-stamp { display: inline-block; margin: 0 12px 0 2px; padding: 5px 12px 3px; border: 3px solid; border-radius: 6px; font: 700 1.15rem/1.1 var(--digits); text-transform: uppercase; transform: rotate(-4deg); }
+.vr-stamp.yes { color: var(--ok); }
+.vr-stamp.no { color: #ff8f7a; }
+.vr-hit { font-weight: 700; }
+.vr-why { margin: 14px 0 6px; font-size: 1.12rem; line-height: 1.45; text-wrap: pretty; }
+.vr-src { margin: 0; color: var(--muted); }
+.vr-src a { color: var(--gold); display: inline-block; padding: 10px 0; }
+.vr-next { display: block; width: 100%; max-width: 560px; min-height: 52px; margin-top: 12px; font-size: 1.1rem; background: var(--accent); border-color: var(--accent); color: #1d1108; }
+.vr-next[hidden], .vr-answer[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+    .vr-stamp { animation: vr-stamp 0.22s ease-out; }
+    @keyframes vr-stamp { from { transform: rotate(-4deg) scale(1.7); opacity: 0; } }
+}

@@ -220,6 +220,14 @@ return [
         'how'  => ['it' => 'un telefono a testa, da solo o uno da passare', 'en' => 'one phone each, alone, or one to pass around'],
     ],
     [
+        'group' => 'friends', 'href' => 'conosci.html', 'icon' => '../assets/conosci/icon.svg',
+        'name' => ['it' => 'Quanto mi conosci?', 'en' => 'How well do you know me?'],
+        'line' => ['it' => 'Rispondi a dieci domande su di te, manda il link agli amici e guarda chi indovina.',
+                   'en' => 'Answer ten questions about yourself, send the link to your friends and see who guesses right.'],
+        'who'  => ['it' => '2 o più giocatori', 'en' => '2 or more players'],
+        'how'  => ['it' => 'un link da mandare, ognuno quando vuole', 'en' => 'a link to send, everybody plays when they like'],
+    ],
+    [
         'group' => 'friends', 'href' => 'bandiere.html', 'icon' => '../assets/bandiere/icon.svg',
         'name' => ['it' => 'Bandiere', 'en' => 'Flags'],
         'line' => ['it' => 'Bandiere, paesi e capitali: stessa domanda su ogni telefono, più punti a chi risponde giusto e in fretta. Anche da solo.',
@@ -412,6 +420,14 @@ return [
                    'en' => 'From a harmless article to a historic disaster by clicking only the links of the real offline Wikipedia articles, before the rival.'],
         'who'  => ['it' => '1-8 giocatori', 'en' => '1-8 players'],
         'how'  => ['it' => 'senza account', 'en' => 'no account'],
+    ],
+    [
+        'group' => 'solo', 'href' => 'vero.html', 'icon' => '../assets/vero/icon.svg',
+        'name' => ['it' => 'Notizie assurde', 'en' => 'True or made up?'],
+        'line' => ['it' => 'Una notizia assurda alla volta: è successa davvero o ce la siamo inventata? Le vere hanno la fonte.',
+                   'en' => 'One absurd headline at a time: did it really happen or did we make it up? The true ones have their source.'],
+        'who'  => ['it' => '1 o più giocatori', 'en' => '1 or more players'],
+        'how'  => ['it' => 'da soli o leggendo ad alta voce', 'en' => 'alone or reading aloud'],
     ],
     [
         'group' => 'solo', 'href' => 'tris.html', 'icon' => '../assets/tris/icon.svg',

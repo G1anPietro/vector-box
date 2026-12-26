@@ -10,7 +10,7 @@ const { startSite } = require('./helpers');
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return {}; } })();
 
 const PUB = path.join(__dirname, '..', 'public');
-const ARCADE = ['minato', 'sudoku', 'dueamila', 'memory', 'tris', 'snake', 'forza4', 'dama', 'impiccato', 'simon', 'tetris', 'parola', 'vita', 'difesa', 'blackjack', 'roulette', 'phishing', 'cruciverba', 'nonogramma', 'scacchi', 'scacchiera', 'spider', 'freecell', 'sokoban'];
+const ARCADE = ['minato', 'sudoku', 'dueamila', 'memory', 'tris', 'snake', 'forza4', 'dama', 'impiccato', 'simon', 'tetris', 'parola', 'vita', 'difesa', 'blackjack', 'roulette', 'phishing', 'cruciverba', 'nonogramma', 'scacchi', 'scacchiera', 'spider', 'freecell', 'sokoban', 'vero', 'conosci'];
 const PARTY = ['spia', 'lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'nonhomai', 'solitario', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'vergogna', 'nomi', 'quizlive', 'codenames', 'dadi', 'navale', 'tavolo', 'disegna', 'nascondino'];
 const read = (p) => fs.readFileSync(path.join(PUB, p), 'utf8');
 

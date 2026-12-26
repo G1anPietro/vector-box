@@ -148,7 +148,7 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano, ingl
 - **Altri giochi da festa** (stanze con codice, un telefono a testa o uno da passare, vista LIVE dell'admin): Chi è più
   probabile che…, Obbligo o verità, Scommessa tra amici, Storia a catena, Undercover, Mimo, La bomba, Parola proibita,
   Preferiresti…?, **Codenames**, 10 su 10 ma…, **Carte senza vergogna** (3-20, 345 carte nere e 870 bianche scritte per il sito, dieci in mano, fino a 4 da cambiare a ogni giro; si entra anche a partita iniziata; mazzi che si spengono: attualità, 18+ "Senza filtri", acceso all'inizio, "Mondo assurdo" (cose vere e strane da tutto il mondo), acceso all'inizio, e uno per paese (Italia, Spagna, Francia, Germania, Regno Unito, Stati Uniti), acceso all'inizio solo quello della lingua di chi apre la stanza; senza limite di punti e di tempo, se chi ha aperto la stanza non li sceglie), Chi è il bugiardo, **Dadi bugiardi**, **Battaglia navale**, **Tavolo per due** (Tris, Forza 4, Memory e dama con un telefono a testa), **Disegna e indovina** (3-12, un telefono a testa, 285 parole in cinque lingue), **Nascondino in città** (2-20, all'aperto con il GPS), **Nomi, cose, città**, **Quiz live** (domande scritte da
-  chi ospita, su uno schermo), Indovina cosa, Bingo della lezione, **Botola** (quiz a eliminazione, 961 domande scritte per
+  chi ospita, su uno schermo), Indovina cosa, Bingo della lezione, **Quanto mi conosci?** (dieci domande su di te e un link agli amici, senza stanza né account), **Botola** (quiz a eliminazione, 961 domande scritte per
   il sito, facili/medie/difficili, in italiano e inglese; anche da soli), Vero o inventato, Bandiere. Elenco completo e
   testi in `includes/giochi-elenco.php`.
 - **Le carte delle persone** (Carte senza vergogna): nella stanza ognuno scrive le sue carte, che escono subito nelle partite di quella stanza e restano salvate sul telefono (`vergogna_mine`); con l'impostazione `write` si scrivono anche durante la partita (la bianca chi gioca, la nera il giudice); l'admin le trova in
@@ -169,7 +169,7 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano, ingl
 - **Altri giochi da soli:** **Blackjack**, **Tetris**, **Parola del giorno** (serie salvata sull'account), **Il Dungeon del
   Server** (roguelike, con la Sfida del giorno, la classifica e i replay; vedi `docs/ROGUELIKE.md`), **Skill check**, **Subnetting rush** (domande IPv4 in 90 secondi, giudicate
   dal server), **Trova la vulnerabilità** (una riga vulnerabile in un pezzo di codice), **Phishing o no?** (messaggi
-  inventati: veri o truffa?), **Difendi il server**, **Gioco della vita**. Tetris, 2048, Snake, Campo minato e Subnetting
+  inventati: veri o truffa?), **Notizie assurde** (80 notizie assurde in cinque lingue, metà vere con la fonte: `js/vero-titoli.js`), **Difendi il server**, **Gioco della vita**. Tetris, 2048, Snake, Campo minato e Subnetting
   rush hanno una classifica Top 10 (`pages/classifiche.php`); i record personali stanno nella sezione Record dell'Account.
 
 ## Strumenti
@@ -490,6 +490,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V104 | `chess_profiles` (Elo a scacchi contro le persone, e i numeri salvati dalla pagina per bot e problemi), `turn_matches.clock` |
 | V105 | `turn_matches.seek` (partita creata da «Cerca un avversario») |
 | V106 | `question_ideas` (le domande proposte in `pages/domande.html`: testo, seconda domanda, lingua, mazzo, stato; nessun nome) |
+| V107 | `conosci_quizzes`, `conosci_plays` (Quanto mi conosci?: domande scelte con la risposta, chi ha giocato e il punteggio; via dopo 30 giorni) |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente
@@ -631,6 +632,7 @@ Tipi di materiale (`kind`): `appunti`, `slide`, `libro`, `domande`, `prova`, `al
 | `subnet.php`, `vuln.php` | tutti | Subnetting rush e Trova la vulnerabilità: il server sceglie e giudica (la risposta non parte prima) |
 | `botola_solo.php`, `bandiere_solo.php`, `inventato_solo.php` | tutti | domande per le modalità senza stanza |
 | `dialetti.php` | tutti / registrati / admin | dizionario dei dialetti: lettura, invio con audio, segnalazioni, approvazione dell'admin |
+| `conosci.php` | tutti | Quanto mi conosci?: crea il quiz, lo fa giocare (le risposte giuste partono solo dopo quelle dell'amico), risultati e cancellazione con il codice segreto di chi l'ha creato |
 | `segreto.php` | tutti | segreto che si autodistrugge: salva e restituisce una volta sola il testo cifrato nel browser |
 | `domain_check.php` | tutti | controllo di dominio a passi (DNS, certificato, posta, intestazioni) |
 | `viaggio.php`, `cofano.php` | tutti | tempi veri per "Il viaggio del tuo pacchetto" e "Sotto il cofano" (solo GET, niente sessione) |
