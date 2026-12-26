@@ -153,6 +153,9 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano, ingl
   testi in `includes/giochi-elenco.php`.
 - **Le carte delle persone** (Carte senza vergogna): nella stanza ognuno scrive le sue carte, che escono subito nelle partite di quella stanza e restano salvate sul telefono (`vergogna_mine`); con l'impostazione `write` si scrivono anche durante la partita (la bianca chi gioca, la nera il giudice); l'admin le trova in
   `pages/idee.php#carte`, le corregge e sceglie il mazzo: da lì sono nel gioco di chi legge il sito in quella lingua.
+- **Domande scomode** (`pages/domande.html`) e **Primo appuntamento** (`pages/appuntamento.html`): una domanda alla volta, grande, solo per cominciare a parlare: niente voti, risposte o punti. Mazzi che si accendono e si spengono
+  (coppia e primo appuntamento all'inizio spenti), seconda domanda sempre visibile, informazioni con la fonte, immagine da condividere, anche senza internet. Le domande proposte dalle persone escono dopo l'approvazione dell'admin in
+  `pages/idee.php#domande`. In home c'è la domanda del giorno, uguale per tutti.
 - **Suggerimenti** (`pages/idee.php`): dalla home, da Giochi e da ogni gioco (`?g=<gioco>`), anche senza account; ogni idea è una notifica per l'admin.
 - **Inquadra il QR**: `pages/scansiona.php` legge con la fotocamera (o da una foto) il QR di una stanza e ci entra; bottone nella home, in Giochi e
   accanto a «Hai già un codice?» di ogni gioco. Le immagini restano sul telefono.
@@ -486,6 +489,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V103 | `vergogna_marks.note` (il commento dell'admin su una carta, per chi la riscrive) |
 | V104 | `chess_profiles` (Elo a scacchi contro le persone, e i numeri salvati dalla pagina per bot e problemi), `turn_matches.clock` |
 | V105 | `turn_matches.seek` (partita creata da «Cerca un avversario») |
+| V106 | `question_ideas` (le domande proposte in `pages/domande.html`: testo, seconda domanda, lingua, mazzo, stato; nessun nome) |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente
@@ -632,6 +636,7 @@ Tipi di materiale (`kind`): `appunti`, `slide`, `libro`, `domande`, `prova`, `al
 | `viaggio.php`, `cofano.php` | tutti | tempi veri per "Il viaggio del tuo pacchetto" e "Sotto il cofano" (solo GET, niente sessione) |
 | `news.php`, `news_ideas.php` | tutti / admin | pagina Novità e suggerimenti (`pages/idee.php`: anche senza account, 3 al giorno; voti e risposte per chi ha un account) |
 | `vergogna_carte.php` | admin | GET le carte scritte dalle persone; POST `{id, status:"ok"|"no", deck, text}` le mette nel mazzo di tutti o le scarta |
+| `domande.php` | tutti / admin | GET `?l=it` le domande approvate in quella lingua; POST `{text, l}` ne propone una (10-200 caratteri, 5 al giorno per indirizzo); admin: GET `?all=1` e POST `{id, status:"ok"\|"no", deck, text, next}` |
 | `hunter_hide.php` | admin o `can_use_hunter` | salva o nasconde un annuncio nelle proprie liste di Hunter |
 | `hunter_mail.php` | token `HUNTER_MAIL_TOKEN` | GET: e-mail non ancora lette da hunter.py nella casella `HUNTER_MAIL_ADDRESS` (predefinito `hunter@` + dominio); POST `{done, skip}`: segna lette/etichettate |
 | `meteo.php` | tutti | il tempo di una città per il terminale: Open-Meteo.com, risultati tenuti 30 minuti, spento con `METEO=false`. **L'API gratuita è solo per uso non commerciale** |

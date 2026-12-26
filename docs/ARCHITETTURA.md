@@ -229,6 +229,11 @@ La partita ricorda il numero della carta: quelle nuove si aggiungono in fondo al
 il buco non va mai dopo una preposizione, perché le bianche hanno l'articolo; in tedesco le bianche sono al nominativo, quindi il buco va dopo i due punti.
 Le notizie: satira su chi ha potere, mai sulle vittime o su persone private, e solo fatti pubblici verificati. `VergognaFill()` (`js/vergogna/texts.js`) mette insieme la frase, anche per la TV.
 
+**Domande scomode** (`pages/domande.html`, `pages/appuntamento.html`, un solo script `js/domande.js`): le carte sono in `assets/domande/carte.json`, una per riga; il formato lo controlla
+`tests/domande.test.js`. L'`id` non cambia mai (il telefono ricorda le carte viste con quello) e non comincia con `u`, che è delle domande delle persone (`question_ideas`, `api/domande.php`). Per una notizia:
+mazzo `attualita` e `date` con il mese; dopo 60 giorni non è più domanda del giorno (`questionOfDay()` in `api/domande_lib.php`, solo dalla data, senza database). Il file non ha `?v=`: la pagina lo chiede con `no-cache`, quindi basta cambiarlo.
+Un mazzo nuovo: `DECKS` in `js/domande.js` (con `d_<nome>` nelle due lingue), `QUESTION_DECKS` in `api/domande_lib.php`, `qDecks` in `js/idee.js`, poi `node tools/lingue.js`.
+
 ### Aggiungere un traguardo
 
 Una voce in `ACHIEVEMENTS` (`api/profilo_lib.php`): testo IT/EN, icona di `ACHIEVEMENT_ICONS`, `stat` e `min`. `stat` è una chiave di `profileNumbers()`;
