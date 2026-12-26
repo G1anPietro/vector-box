@@ -127,7 +127,7 @@ try {
             }
             jsonResponse(tvView($db, tvRoom($db, (string)$_SERVER['HTTP_X_SPIA_TV']) ?? spiaFail('gone', 404)));
         }
-        if ($action !== 'state' && $action !== 'draw') spiaUnknown();
+        if (!in_array($action, ['state', 'draw', 'dial'], true)) spiaUnknown();
         $turn = (int)($_GET['turn'] ?? 0); $since = (int)($_GET['since'] ?? 0);
         if ($action === 'draw' && isset($_SERVER['HTTP_X_SPIA_TV'])) {
             jsonResponse(disegnaStrokesSince($db, (int)(tvRoom($db, (string)$_SERVER['HTTP_X_SPIA_TV']) ?? spiaFail('gone', 404))['id'], $turn, $since));
@@ -142,6 +142,7 @@ try {
         $known = null;   // free the read before the write lock (see poker.php)
         if (!$exists) spiaFail('gone', 404);
         if ($action === 'draw') jsonResponse(disegnaStrokesSince($db, (int)$exists, $turn, $since));
+        if ($action === 'dial') jsonResponse(ondaDial($db, (int)$exists));
 
         $db->exec('BEGIN IMMEDIATE');
         $device = spiaDevice($db);
@@ -209,6 +210,7 @@ try {
     if ($action === 'card_add' && !checkRateLimit('vergogna_card', 60, 3600)) spiaFail('slow_down', 429);
     if (($action === 'black' || ($action === 'play' && is_array($in['cards'] ?? null) && array_filter($in['cards'], 'is_string'))) && !checkRateLimit('vergogna_write', 150, 3600, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
     if ($action === 'pos' && !checkRateLimit('nascondino_pos', 40, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
+    if ($action === 'dial' && !checkRateLimit('onda_dial', 150, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
     if ($action === 'strokes' && !checkRateLimit('disegna_draw', 150, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
     $db->exec('BEGIN IMMEDIATE');
     $device = spiaDevice($db);
@@ -232,7 +234,7 @@ try {
         $r = $late ? true : ($room['game'] . 'Handle')(...$args);
         if (is_string($r)) $fail($r, in_array($r, PARTY_FORBIDDEN, true) ? 403 : 409);
         $handled = $r === true;
-        if ($handled && in_array($action, ['strokes', 'pos'], true)) {   // the drawing travels apart (?action=draw), a position is kept and nothing more: no new state for anybody
+        if ($handled && in_array($action, ['strokes', 'pos', 'dial'], true)) {   // the drawing travels apart (?action=draw), the pointer too (?action=dial), a position is kept and nothing more: no new state for anybody
             $db->exec('COMMIT');
             jsonResponse(['success' => true]);
         }

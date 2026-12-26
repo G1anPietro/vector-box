@@ -76,6 +76,20 @@ body { margin: 0; background: var(--bar); }
 .cards .c-n { background: var(--bar); color: var(--ink-2); }
 .cards .c-a { background: var(--ink); color: var(--win); }
 .g-codenames { gap: 1.2rem; padding: 1.4rem; }
+/* Same wavelength: the scale, the bands of the target, the needle */
+.ends { display: flex; justify-content: space-between; gap: 3rem; width: 100%; font-size: 2.8rem; line-height: 1.15; }
+.ends b + b { text-align: right; }
+.dial { flex: none; width: 100%; height: 8rem; border: 0.3rem solid var(--ink); border-radius: 1rem; box-sizing: border-box; overflow: hidden; background: var(--card); }
+.dial div { position: relative; height: 100%; margin: 0 1.5rem; }
+.dial span { position: absolute; top: 0; bottom: 0; }
+.dial .b2 { background: color-mix(in srgb, var(--link) 25%, var(--card)); }
+.dial .b3 { background: color-mix(in srgb, var(--link) 55%, var(--card)); }
+.dial .b4 { background: var(--link); }
+.dial .needle { width: 0.8rem; margin-left: -0.4rem; background: var(--bad); box-shadow: 0 0 0 0.25rem var(--card); }
+.g-onda .team { flex-direction: row; justify-content: center; gap: 1.2rem; padding: 0.4rem; }
+.g-onda { gap: 1.5rem; }
+.g-onda .team b { font-size: 3rem; }
+.g-onda .team span { flex: none; }
 .g-codenames .team { flex-direction: row; justify-content: center; gap: 1.2rem; padding: 0.4rem; }
 .g-codenames .team b { font-size: 3rem; }
 .g-codenames .team span { flex: none; }

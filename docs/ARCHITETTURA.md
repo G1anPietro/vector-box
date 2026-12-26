@@ -234,6 +234,15 @@ Le notizie: satira su chi ha potere, mai sulle vittime o su persone private, e s
 mazzo `attualita` e `date` con il mese; dopo 60 giorni non è più domanda del giorno (`questionOfDay()` in `api/domande_lib.php`, solo dalla data, senza database). Il file non ha `?v=`: la pagina lo chiede con `no-cache`, quindi basta cambiarlo.
 Un mazzo nuovo: `DECKS` in `js/domande.js` (con `d_<nome>` nelle due lingue), `QUESTION_DECKS` in `api/domande_lib.php`, `qDecks` in `js/idee.js`, poi `node tools/lingue.js`.
 
+**Il processo** (`processo`): le carte stanno in `lib/processo-q.json`, tre elenchi (`charges`, `evidence`, `sentences`) di righe `[it, en, es, fr, de]`; quelle nuove in fondo,
+perché la partita ricorda il numero. Un reato continua la frase «{nome} …», quindi comincia con il verbo, minuscolo e senza maschile o femminile; una pena si fa sul posto e non
+umilia nessuno (niente alcol). L'orologio è morbido: a zero lo dice, e il server passa la parola solo `PROC_GRACE` secondi dopo.
+
+**Sulla stessa onda** (`onda`): la lancetta si sposta spesso, quindi viaggia a parte. `dial` (POST, al massimo 150 al minuto per telefono) la salva senza cambiare la versione
+della stanza, e chi guarda chiede solo quel numero (`GET ?action=dial`, `ondaDial()`, senza lock di scrittura); `patch()` in `js/onda/game.js` muove la lancetta senza ridisegnare la pagina.
+Il bersaglio esce solo nel campo `secret`, per il telefono di chi dà l'indizio; `target` è vuoto per tutti finché non si scopre (`tests/onda.test.js` confronta quello che ricevono gli altri
+con due bersagli diversi). Le fasce dei punti sono in `ONDA_BANDS` e disegnate in `dial()`: si cambiano insieme. Le scale: `lib/onda-q.json`, `[[sinistra in it, en, es, fr, de], [destra]]`.
+
 ### Aggiungere un traguardo
 
 Una voce in `ACHIEVEMENTS` (`api/profilo_lib.php`): testo IT/EN, icona di `ACHIEVEMENT_ICONS`, `stat` e `min`. `stat` è una chiave di `profileNumbers()`;

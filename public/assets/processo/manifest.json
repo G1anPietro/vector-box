@@ -1,0 +1,13 @@
+{
+  "name": "The trial",
+  "short_name": "The trial",
+  "description": "A ridiculous crime, a defendant, a lawyer, a prosecutor and a jury. Speak, laugh, vote.",
+  "start_url": "../../pages/processo.html",
+  "scope": "../../pages/",
+  "display": "standalone",
+  "background_color": "#f4b82e",
+  "theme_color": "#f4b82e",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

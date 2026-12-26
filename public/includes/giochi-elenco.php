@@ -148,6 +148,22 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
+        'group' => 'friends', 'href' => 'processo.html', 'icon' => '../assets/processo/icon.svg',
+        'name' => ['it' => 'Il processo', 'en' => 'The trial'],
+        'line' => ['it' => 'Un reato ridicolo, un imputato, chi lo accusa e chi lo difende. Si parla a voce, poi la giuria vota.',
+                   'en' => 'A ridiculous crime, a defendant, one player who accuses and one who defends. You speak aloud, then the jury votes.'],
+        'who'  => ['it' => '4–20 giocatori', 'en' => '4–20 players'],
+        'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
+    ],
+    [
+        'group' => 'friends', 'href' => 'onda.html', 'icon' => '../assets/onda/icon.svg',
+        'name' => ['it' => 'Sulla stessa onda', 'en' => 'Same wavelength'],
+        'line' => ['it' => 'Una scala fra due opposti e un punto segreto: uno dà un indizio, gli altri discutono e spostano la lancetta.',
+                   'en' => 'A scale between two opposites and a secret spot: one gives a clue, the others argue and move the needle.'],
+        'who'  => ['it' => '2–20 giocatori', 'en' => '2–20 players'],
+        'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
+    ],
+    [
         'group' => 'friends', 'href' => 'dieci.html', 'icon' => '../assets/dieci/icon.svg',
         'name' => ['it' => '10 su 10, ma…', 'en' => '10 out of 10, but…'],
         'line' => ['it' => 'Uno è un 10/10… ma: tutti scrivono il suo difetto più buffo, poi si vota in segreto la frase più divertente.',
