@@ -7,7 +7,7 @@
 // everybody in a random order, without names, and the judge picks the best one: its player scores 1. Only the winner's name comes out, the other
 // answers stay anonymous. As it starts there are no points to reach and no clock (goal 0, time 0): everybody takes their time, the host skips who is missing and
 // says when they are done. With a goal the first one with those points wins; with a clock three rounds in a row without a point end the match.
-// Cards: lib/vergogna-q.json, {black: [[deck, it, en, es, fr, de], ...], white: [...]}, deck 0 = always, 1 = the news (setting "news"), 2 = 18+ (setting "adult", on until the host turns it off), from 3 on = what only one country understands: its politicians, crimes and TV (VERGOGNA_DECKS; the page turns on the ones of the language it is read in). A match
+// Cards: lib/vergogna-q.json, {black: [[deck, it, en, es, fr, de], ...], white: [...]}, deck 0 = always, 1 = the news (setting "news"), 2 = 18+ (setting "adult", on until the host turns it off), from 3 on = what only one country understands: its politicians, crimes and TV (VERGOGNA_DECKS; the page turns on the ones of the language it is read in), "world" = the absurd things that really happen all over the world (on at the start). A match
 // keeps the NUMBERS of the cards: add new ones at the end of their list. Each phone gets the five languages and shows its own.
 // People's cards: table vergogna_cards, numbered VERGOGNA_OWN + id, one language only. The ones of the room are always in its matches; the ones an
 // admin approved (api/vergogna_carte.php) are in the matches of whoever reads the site in their language. With the setting "write" cards are written
@@ -20,12 +20,12 @@ const VERGOGNA_JUDGE_SECONDS = 60;
 const VERGOGNA_REVEAL_SECONDS = 12;
 const VERGOGNA_IDLE_ROUNDS = 3;
 const VERGOGNA_LANGS = ['it', 'en', 'es', 'fr', 'de'];
-const VERGOGNA_DECKS = ['always', 'news', 'adult', 'italy', 'spain', 'france', 'germany', 'uk', 'usa'];   // the number of a deck is its place here, its name is its setting
+const VERGOGNA_DECKS = ['always', 'news', 'adult', 'italy', 'spain', 'france', 'germany', 'uk', 'usa', 'world'];   // the number of a deck is its place here, its name is its setting
 const VERGOGNA_OWN = 1000000;
 const VERGOGNA_ROOM_CARDS = 300;
 
 function vergognaDefaultSettings(): array {
-    return ['goal' => 0, 'time' => 0, 'news' => true, 'adult' => true, 'write' => false] + array_fill_keys(array_slice(VERGOGNA_DECKS, 3), false);
+    return ['goal' => 0, 'time' => 0, 'news' => true, 'adult' => true, 'world' => true, 'write' => false] + array_fill_keys(array_slice(VERGOGNA_DECKS, 3), false);
 }
 
 function vergognaSanitizeSettings(array $in, array $base): array {

@@ -275,15 +275,15 @@ window.VergognaGame = (() => {
                 h('span', { class: 'vg-stand-n' }, t('vg_pts_n', { n: r.pts }))))));
     }
 
-    /** The decks, as in VERGOGNA_DECKS of api/vergogna_lib.php: the number is the place, the name is the setting. From 3 on, one for each country. */
-    const DECKS = ['always', 'news', 'adult', 'italy', 'spain', 'france', 'germany', 'uk', 'usa'];
-    const COUNTRIES = DECKS.slice(3);
+    /** The decks, as in VERGOGNA_DECKS of api/vergogna_lib.php: the number is the place, the name is the setting. From 3 on, one for each country, and the whole world. */
+    const DECKS = ['always', 'news', 'adult', 'italy', 'spain', 'france', 'germany', 'uk', 'usa', 'world'];
+    const COUNTRIES = DECKS.slice(3).filter((d) => d !== 'world');
     const deckSize = (i) => { const [b, w] = C.state.cards.decks[i]; return t('vg_deck_n', { b, w }); };
 
     function summary() {
         const s = C.state.settings, c = C.state.cards;
         const all = c.n + c.decks.reduce((n, [b, w], i) => n + (!i || s[DECKS[i]] ? b + w : 0), 0);
-        return h('div', { class: 'chips' }, [t('vg_cards_n', { n: all }), goalText(s.goal), s.time ? t('vg_seconds_n', { n: s.time }) : t('vg_time_free'), s.news ? t('vg_set_news') : null, s.adult ? t('vg_set_adult') : null, ...COUNTRIES.filter((c) => s[c]).map((c) => t('vg_set_' + c)), s.write ? t('vg_set_write') : null].filter(Boolean).map((c) => h('span', { class: 'chip soft' }, c)));
+        return h('div', { class: 'chips' }, [t('vg_cards_n', { n: all }), goalText(s.goal), s.time ? t('vg_seconds_n', { n: s.time }) : t('vg_time_free'), s.news ? t('vg_set_news') : null, s.adult ? t('vg_set_adult') : null, s.world ? t('vg_set_world') : null, ...COUNTRIES.filter((c) => s[c]).map((c) => t('vg_set_' + c)), s.write ? t('vg_set_write') : null].filter(Boolean).map((c) => h('span', { class: 'chip soft' }, c)));
     }
 
     function settings(s, { set, toggle, host }) {
@@ -295,6 +295,7 @@ window.VergognaGame = (() => {
         return [
             toggle('news', t('vg_set_news'), t('vg_set_news_d') + ' ' + deckSize(1)),
             toggle('adult', t('vg_set_adult'), t('vg_set_adult_d') + ' ' + deckSize(2)),
+            toggle('world', t('vg_set_world'), t('vg_set_world_d') + ' ' + deckSize(DECKS.indexOf('world'))),
             h('div', { class: 'set-row' },
                 h('div', { class: 'set-text' }, h('span', { class: 'set-title' }, t('vg_countries')), h('span', { class: 'set-desc' }, t('vg_countries_d'))),
                 h('div', { class: 'vg-choices', role: 'group', 'aria-label': t('vg_countries') }, COUNTRIES.map((c) => h('button', {

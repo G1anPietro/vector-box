@@ -223,7 +223,7 @@ telefoni: ogni campo nuovo di `nascondinoView()` va controllato con quel test. L
 `js/nascondino/mappa.js`; la pagina di gioco è a pezzi (`PARTS` in `game.js`), ognuno ridisegnato solo quando cambia ciò che mostra.
 
 **Carte senza vergogna** (`vergogna`): le carte stanno in `lib/vergogna-q.json`, una riga ciascuna, `[mazzo, it, en, es, fr, de]`. Il numero del mazzo
-è il posto in `VERGOGNA_DECKS` (`api/vergogna_lib.php`): 0 = sempre, 1 = attualità, 2 = 18+, da 3 in poi uno per paese. Per un paese nuovo: il nome in fondo a quell'elenco e a `DECKS`
+è il posto in `VERGOGNA_DECKS` (`api/vergogna_lib.php`): 0 = sempre, 1 = attualità, 2 = 18+, da 3 a 8 uno per paese, 9 = il mondo. Per un paese nuovo: il nome in fondo a quell'elenco e a `DECKS`
 in `js/vergogna/game.js` (con `HOME`, la lingua che lo accende), il testo `vg_set_<nome>`, e i nomi dei mazzi in `js/idee.js`, `js/vergogna-carte.js` e `pages/vergogna-carte.php`.
 La partita ricorda il numero della carta: quelle nuove si aggiungono in fondo all'elenco. Una carta nera ha uno o due `____` (gli stessi in ogni lingua) o nessuno (domanda);
 il buco non va mai dopo una preposizione, perché le bianche hanno l'articolo; in tedesco le bianche sono al nominativo, quindi il buco va dopo i due punti.

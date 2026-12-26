@@ -16,7 +16,7 @@ test.after(() => site.stop());
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const BANK = JSON.parse(read('lib/vergogna-q.json'));
-const DECKS = read('public/api/vergogna_lib.php').match(/const VERGOGNA_DECKS = \[([^\]]+)\]/)[1].match(/\w+/g), COUNTRIES = DECKS.slice(3);
+const DECKS = read('public/api/vergogna_lib.php').match(/const VERGOGNA_DECKS = \[([^\]]+)\]/)[1].match(/\w+/g), COUNTRIES = DECKS.slice(3).filter((d) => d !== 'world'), WORLD = DECKS.indexOf('world');
 const gaps = (s) => s.split('____').length - 1;
 
 class Phone {
@@ -73,7 +73,7 @@ test('the cards: five languages, the same gaps in each, no repeats, enough for 2
 test('settings are cleaned, three players are needed; the news and the 18+ cards are in the match only with their setting', async () => {
     const a = await Phone.fresh();
     await a.post({ action: 'create', game: 'vergogna', players: ['A', 'B'], settings: { goal: 99, time: 1, news: 'no', adult: 1 } });
-    assert.deepEqual((await a.state()).settings, { goal: 0, time: 0, news: true, adult: true, write: false, ...Object.fromEntries(COUNTRIES.map((c) => [c, false])) });
+    assert.deepEqual((await a.state()).settings, { goal: 0, time: 0, news: true, adult: true, world: true, write: false, ...Object.fromEntries(COUNTRIES.map((c) => [c, false])) });
     const no = await a.post({ action: 'start' });
     assert.equal(no.status, 409); assert.equal(no.json.error, 'need_players_vergogna');
     const decks = (g) => [...g.deck.white, ...Object.values(g.hands).flat()].map((i) => BANK.white[i][0]).concat([...g.deck.black, g.black].map((i) => BANK.black[i][0]));
@@ -81,8 +81,9 @@ test('settings are cleaned, three players are needed; the news and the 18+ cards
     const usual = decks((await room()).game());
     assert.ok(usual.includes(1)); assert.ok(!usual.includes(2), 'the 18+ cards are off until the host turns them on');
     assert.ok(decks((await room({ settings: { adult: true } })).game()).includes(2));
-    assert.ok(!usual.some((d) => d > 2), 'the cards of a country are for who asks for them');
-    for (const [i, c] of COUNTRIES.entries()) assert.deepEqual([...new Set(decks((await room({ settings: { [c]: true } })).game()))].filter((d) => d > 2), [i + 3], c);
+    assert.ok(usual.includes(WORLD)); assert.ok(!decks((await room({ settings: { world: false } })).game()).includes(WORLD));
+    assert.ok(!usual.some((d) => d > 2 && d !== WORLD), 'the cards of a country are for who asks for them');
+    for (const [i, c] of COUNTRIES.entries()) assert.deepEqual([...new Set(decks((await room({ settings: { [c]: true } })).game()))].filter((d) => d > 2 && d !== WORLD), [i + 3], c);
 });
 
 test('a round: secret hands, answers without names, only the winner is named, the hands are full again and the judge changes', async () => {
@@ -209,7 +210,7 @@ test('who leaves: without the judge the round starts again; under three players 
     assert.equal((await e.phones[1].post({ action: 'end' })).status, 403);
     await e.a.post({ action: 'end' });
     assert.equal((await e.view()).result.reason, 'host_ended');
-    g = e.game(); assert.equal([...g.deck.white, ...g.used.white, ...Object.values(g.hands).flat(), ...Object.values(g.plays).flat()].length, BANK.white.filter((c) => c[0] < 2).length, 'no card is lost');
+    g = e.game(); assert.equal([...g.deck.white, ...g.used.white, ...Object.values(g.hands).flat(), ...Object.values(g.plays).flat()].length, BANK.white.filter((c) => c[0] < 2 || c[0] === WORLD).length, 'no card is lost');
 });
 
 test('many rounds with a short deck: no card is lost or doubled, the used ones come back', async () => {
@@ -313,7 +314,7 @@ test('people write cards: they are in the matches of their room, and in everybod
     assert.equal((await new Client(site).init().then((c) => c.get('/api/vergogna_carte.php'))).status, 403);
     const set = (id, body, o) => admin.post('/api/vergogna_carte.php', { id, ...body }, o);
     assert.equal((await set(w.id, { status: 'ok', deck: 0 }, { csrf: false })).status, 403);
-    assert.equal((await set(w.id, { status: 'ok', deck: 9 })).status, 400); assert.equal((await set(w.id, { status: 'ok', deck: 0, text: '____' })).status, 400);
+    assert.equal((await set(w.id, { status: 'ok', deck: DECKS.length })).status, 400); assert.equal((await set(w.id, { status: 'ok', deck: 0, text: '____' })).status, 400);
     assert.equal((await set(99999, { status: 'ok', deck: 0 })).status, 404);
     assert.deepEqual((await admin.get('/api/vergogna_carte.php')).json.cards.map((c) => [c.id, c.status]), [[k.id, 'new'], [w.id, 'new']]);
     assert.ok(!all((await room()).game()).white.includes(OWN + w.id), 'not approved: only its room has it');
