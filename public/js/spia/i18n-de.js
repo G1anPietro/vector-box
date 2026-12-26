@@ -239,6 +239,7 @@ window.SpiaI18n.add('de', {
     set_family_d: "Entfernt die Orte ab 18 und derbe oder heftige Rollen (Drogen, Tod, Alkohol…).",
     phone_offline: "Handy offline: {names}",
     title: "Wer ist der Spion?",
+    joke_note: "Manche Orte und Rollen drehen sich um Drogen, Tod und Verbrechen. Das ist nur Spaß: Wer dieses Spiel gemacht hat, heißt nichts davon gut. Im Familienmodus verschwinden sie.",
     tagline: "Alle kennen den geheimen Ort. Nur der Spion nicht.",
     create_room: "Raum erstellen",
     room_code: "Raumcode",

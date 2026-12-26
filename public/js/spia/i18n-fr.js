@@ -239,6 +239,7 @@ window.SpiaI18n.add('fr', {
     set_family_d: "Retire les lieux interdits aux mineurs et les rôles vulgaires ou durs (drogue, morts, alcool…).",
     phone_offline: "Téléphone hors ligne : {names}",
     title: "Qui est l'espion ?",
+    joke_note: "Certains lieux et rôles parlent de drogue, de mort et de crime. C'est juste pour rire : la personne qui a fait ce jeu n'approuve rien de tout ça. Le mode famille les enlève.",
     tagline: "Tout le monde connaît le lieu secret. Sauf l'espion.",
     create_room: "Créer un salon",
     room_code: "Code du salon",

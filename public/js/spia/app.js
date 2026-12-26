@@ -677,6 +677,7 @@
         return roomView();
     }
 
+    const JOKE = { spia: 'joke_note', vergogna: 'vg_joke' }[GAME];   // games with dark humour: it is a joke, nobody here approves of these things
     function lobbyView() {
         return h('div', { class: 'lobby' },
             h('div', { class: 'hero' },
@@ -700,6 +701,7 @@
                 }),
                 h('button', { class: 'btn', type: 'submit' }, t('join')),
                 h('a', { class: 'btn ghost scan-btn', href: 'scansiona.php' }, t('scan_btn')))),
+            JOKE ? h('p', { class: 'muted small center' }, t(JOKE)) : null,
             h('section', { class: 'how' }, h('h2', null, t('how_to_play')), howSteps(),
                 GAME === 'spia' ? h('button', { class: 'link', onclick: () => openSheet('allloc') }, t('all_locations')) : null));
     }

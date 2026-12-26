@@ -239,6 +239,7 @@ window.SpiaI18n.add('es', {
     set_family_d: "Quita los lugares para adultos y los papeles groseros o duros (drogas, muertos, alcohol…).",
     phone_offline: "Móvil sin conexión: {names}",
     title: "¿Quién es el espía?",
+    joke_note: "Algunos lugares y papeles hablan de drogas, muerte y crimen. Es solo una broma: quien hizo el juego no aprueba nada de eso. Con el modo familiar desaparecen.",
     tagline: "Todos conocen el lugar secreto. Menos el espía.",
     create_room: "Crear una sala",
     room_code: "Código de sala",
