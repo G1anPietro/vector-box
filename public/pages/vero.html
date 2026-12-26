@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-lang-switch>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#16141c">
+    <title data-i18n="title">True or made up? — Talvera · vector-box</title>
+    <!-- link previews; the domain is written out here (static page): change it with the domain -->
+    <meta name="description" content="One absurd headline at a time: did it really happen or did we make it up? Free game, alone or read aloud to friends. The true ones have their source." data-i18n-attr="content:desc">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="vector-box">
+    <meta property="og:title" content="True or made up? — Talvera · vector-box">
+    <meta property="og:description" content="One absurd headline at a time: did it really happen or did we make it up? Free game, alone or read aloud to friends. The true ones have their source.">
+    <meta property="og:url" content="https://talvera.site/pages/vero.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/vero.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/vero.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/vero.html">
+    <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
+    <meta name="twitter:card" content="summary">
+    <script src="../js/i18n.js?v=1339920734"></script>
+    <link rel="icon" href="../assets/vero/icon.svg?v=1" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/arcade.css?v=1171045685">
+    <link rel="stylesheet" href="../css/vero.css?v=1969529514">
+    <script src="../js/arcade-fx.js?v=1279619657" defer></script>
+    <script src="../js/vero-titoli.js?v=1093751304" defer></script>
+    <script src="../js/vero.js?v=1894306053" defer></script>
+    <script src="../js/offline.js?v=1620359751" defer></script>
+    <script src="../js/visit.js?v=1068147432" defer></script>
+    <link rel="manifest" href="../assets/giochi/manifest.json">
+    <link rel="apple-touch-icon" href="../assets/giochi/icon-192.png">
+</head>
+<body>
+    <header class="ar-top" id="vr-top"><a href="giochi.php?g=solo" data-i18n="back">← Games</a><h1 data-i18n="h1">True or made up?</h1><span class="ar-hbtns"><span id="fx-toggle"></span><button type="button" id="vr-new" data-i18n="new">New</button></span></header>
+    <p class="idea-tab"><a href="idee.php?g=vero"><span class="g-en" lang="en">Got an idea? Tell me</span><span class="g-it" lang="it">Hai un'idea? Dimmela</span></a></p>
+    <main class="ar-main">
+    <div class="ar-bar">
+        <div class="ar-box"><small data-i18n="n">Headline</small><strong id="vr-n">1/10</strong></div>
+        <div class="ar-box"><small data-i18n="right">Right</small><strong id="vr-right">0</strong></div>
+        <div class="ar-box"><small data-i18n="streak">In a row</small><strong id="vr-streak">0</strong></div>
+        <div class="ar-box"><small data-i18n="long">Record</small><strong id="vr-long">0</strong></div>
+    </div>
+    <div class="vr-card"><h2 id="vr-head" tabindex="-1"></h2></div>
+    <div class="vr-answer" id="vr-answer">
+        <button type="button" id="vr-yes" data-i18n="yes">It happened</button>
+        <button type="button" id="vr-no" data-i18n="no">Made up</button>
+    </div>
+    <div class="vr-out" id="vr-out" role="status"></div>
+    <button type="button" class="vr-next" id="vr-next" hidden></button>
+    <p class="ar-help" data-i18n="help">Ten absurd headlines: some really happened, some did not. On the keyboard: T true, M made up, Enter to go on.</p>
+    <div id="vb-lang" style="text-align:center;margin:10px 0"></div>
+    </main>
+<section class="vb-guide" aria-labelledby="vbg-h">
+  <div class="g-en" lang="en">
+    <h2 id="vbg-h">How to play True or made up?</h2>
+    <p>An absurd headline comes up. You say whether it really happened or we invented it, and the answer comes at once, with the story behind it. You can play alone, or read the headlines aloud and let the whole table vote.</p>
+    <h3>Rules</h3>
+    <ul>
+      <li>A round is ten headlines. There are eighty in all, half true and half made up, but a single round can be more one than the other.</li>
+      <li>The true ones show the year and a link to the source, so you can check that we are not pulling your leg.</li>
+      <li>A headline does not come back until you have seen them all.</li>
+      <li>"In a row" counts the right answers one after the other, from one round to the next too. The record of answers in a row and your best round stay on your device.</li>
+      <li>Once the page has been opened, the game works without internet too. The links to the sources do not.</li>
+    </ul>
+    <h3>With friends</h3>
+    <ul>
+      <li>One person holds the phone and reads. The others put a thumb up or down, all together, on three.</li>
+      <li>Those who are wrong go out, and the last one left holds the phone in the next round.</li>
+      <li>Read everything in the same serious voice. If you laugh, you give it away.</li>
+    </ul>
+    <h3>Tips</h3>
+    <ul>
+      <li>If a headline is too neat, with a perfect punchline, be suspicious. Reality usually writes worse.</li>
+      <li>Armies, town councils and railways have done stranger things than you would believe.</li>
+    </ul>
+    <h3>Where the headlines come from</h3>
+    <p>We opened the source of every true story before writing it, and put the link next to it. We looked for every made-up one too, to be sure that it had not happened in the meantime. If one of them comes true, <a href="idee.php?g=vero">tell me</a>.</p>
+  </div>
+  <div class="g-it" lang="it">
+    <h2>Come si gioca a Vero o inventato?</h2>
+    <p>Esce una notizia assurda. Tu dici se è successa davvero o se ce la siamo inventata, e subito arriva la risposta con la storia che c'è dietro. Si gioca da soli, oppure leggendo le notizie ad alta voce e facendo votare tutto il tavolo.</p>
+    <h3>Regole</h3>
+    <ul>
+      <li>Una partita sono dieci notizie. In tutto sono ottanta, metà vere e metà inventate, ma in una partita possono capitarne di più di un tipo.</li>
+      <li>Quelle vere mostrano l'anno e il link alla fonte, così puoi controllare che non ti stiamo prendendo in giro.</li>
+      <li>Una notizia non torna finché non le hai viste tutte.</li>
+      <li>"Di fila" conta le risposte giuste una dopo l'altra, anche da una partita all'altra. Il record di risposte di fila e la partita migliore restano sul tuo dispositivo.</li>
+      <li>Una volta aperta la pagina, il gioco funziona anche senza internet. I link alle fonti no.</li>
+    </ul>
+    <h3>Con gli amici</h3>
+    <ul>
+      <li>Uno tiene il telefono e legge. Gli altri alzano o abbassano il pollice, tutti insieme, al tre.</li>
+      <li>Chi sbaglia esce, e l'ultimo rimasto tiene il telefono alla partita dopo.</li>
+      <li>Leggi tutto con la stessa voce seria. Se ridi, li aiuti.</li>
+    </ul>
+    <h3>Consigli</h3>
+    <ul>
+      <li>Se una notizia è troppo perfetta, con la battuta già pronta, sospetta. La realtà di solito scrive peggio.</li>
+      <li>Eserciti, comuni e ferrovie hanno fatto cose più strane di quanto credi.</li>
+    </ul>
+    <h3>Da dove vengono le notizie</h3>
+    <p>Abbiamo aperto la fonte di ogni storia vera prima di scriverla, e il link è lì accanto. Abbiamo cercato anche quelle inventate, per essere sicuri che nel frattempo non fossero successe. Se una si avvera, <a href="idee.php?g=vero">dimmelo</a>.</p>
+  </div>
+</section>
+</body>
+</html>

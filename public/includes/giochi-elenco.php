@@ -398,6 +398,14 @@ return [
         'how'  => ['it' => 'senza account', 'en' => 'no account'],
     ],
     [
+        'group' => 'solo', 'href' => 'vero.html', 'icon' => '../assets/vero/icon.svg',
+        'name' => ['it' => 'Vero o inventato?', 'en' => 'True or made up?'],
+        'line' => ['it' => 'Una notizia assurda alla volta: è successa davvero o ce la siamo inventata? Le vere hanno la fonte.',
+                   'en' => 'One absurd headline at a time: did it really happen or did we make it up? The true ones have their source.'],
+        'who'  => ['it' => '1 o più giocatori', 'en' => '1 or more players'],
+        'how'  => ['it' => 'da soli o leggendo ad alta voce', 'en' => 'alone or reading aloud'],
+    ],
+    [
         'group' => 'solo', 'href' => 'tris.html', 'icon' => '../assets/tris/icon.svg',
         'name' => ['it' => 'Tris', 'en' => 'Tic-tac-toe'],
         'line' => ['it' => 'Contro il computer (facile, medio o imbattibile), in due sullo stesso schermo o un telefono a testa.',

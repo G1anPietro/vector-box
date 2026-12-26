@@ -166,7 +166,7 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano, ingl
 - **Altri giochi da soli:** **Blackjack**, **Tetris**, **Parola del giorno** (serie salvata sull'account), **Il Dungeon del
   Server** (roguelike, con la Sfida del giorno, la classifica e i replay; vedi `docs/ROGUELIKE.md`), **Skill check**, **Subnetting rush** (domande IPv4 in 90 secondi, giudicate
   dal server), **Trova la vulnerabilità** (una riga vulnerabile in un pezzo di codice), **Phishing o no?** (messaggi
-  inventati: veri o truffa?), **Difendi il server**, **Gioco della vita**. Tetris, 2048, Snake, Campo minato e Subnetting
+  inventati: veri o truffa?), **Vero o inventato?** (80 notizie assurde in cinque lingue, metà vere con la fonte: `js/vero-titoli.js`), **Difendi il server**, **Gioco della vita**. Tetris, 2048, Snake, Campo minato e Subnetting
   rush hanno una classifica Top 10 (`pages/classifiche.php`); i record personali stanno nella sezione Record dell'Account.
 
 ## Strumenti
