@@ -1,6 +1,6 @@
 <?php
 // public/pages/idee.php — the suggestions: anybody writes one (api/news_ideas.php), with an account the answer comes here too. ?g=<game> = about that game.
-// The admin finds here all of them and the cards that people wrote for "Cards Without Shame" (api/vergogna_carte.php).
+// The admin finds here all of them the cards that people wrote for "Cards Without Shame" (api/vergogna_carte.php) and the questions for "Awkward questions" (api/domande.php).
 require_once __DIR__ . '/../includes/head.php';
 require_once __DIR__ . '/../includes/scrivania.php';
 $lang = pageLang();
@@ -36,6 +36,10 @@ foreach (require __DIR__ . '/../includes/giochi-elenco.php' as $g) if (pathinfo(
             <h2 id="carte"><?= tt('Cards to review', 'Carte da valutare') ?></h2>
             <div class="nv-list"></div>
             <p><a href="vergogna-carte.php"><?= tt('All the cards of the site', 'Tutte le carte del sito') ?></a></p>
+        </section>
+        <section id="id-questions" hidden>
+            <h2 id="domande"><?= tt('Questions to review', 'Domande da valutare') ?></h2>
+            <div class="nv-list"></div>
         </section>
         <section id="id-mine" hidden>
             <h2><?= tt('Ideas sent', 'Idee inviate') ?></h2>

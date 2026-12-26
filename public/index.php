@@ -31,6 +31,7 @@ require_once __DIR__ . '/api/database.php';
 require_once __DIR__ . '/includes/home-access.php';
 require_once __DIR__ . '/includes/scrivania.php';
 require_once __DIR__ . '/api/news_lib.php';
+require_once __DIR__ . '/api/domande_lib.php';
 
 initSession();
 
@@ -131,6 +132,7 @@ $GAMES = array_column(array_map(fn($g) => ['id' => pathinfo($g['href'], PATHINFO
 $TOOLS = ['password' => ['it' => 'Password', 'en' => 'Passwords'], 'qr' => ['it' => 'Codici QR', 'en' => 'QR codes'], 'unita' => ['it' => 'Unità di misura', 'en' => 'Units'],
     'colori' => ['it' => 'Colori', 'en' => 'Colours'], 'diff' => ['it' => 'Confronta testi', 'en' => 'Compare texts'], 'comandi' => ['it' => 'Comandi Linux', 'en' => 'Linux commands']];
 $WEEK = $lang === 'it' ? ['Italiano', 'Fisica', 'Storia', 'Inglese', 'Informatica', 'Matematica'] : ['Italian', 'Physics', 'History', 'English', 'Computing', 'Maths'];
+$question = questionOfDay(questionCards(), (new DateTime('now', new DateTimeZone('Europe/Rome')))->format('Y-m-d'));
 try { $news = newsLatest(getDbConnection(), 3); } catch (Throwable $e) { $news = []; }
 $title = $lang === 'it' ? 'Talvera (vector-box) — appunti di classe, giochi, strumenti e Wikipedia offline' : 'Talvera (vector-box) — class notes, games, tools and offline Wikipedia';
 ?>
@@ -180,6 +182,10 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — appunti di classe, giochi, s
             </section>
             <?php endforeach; ?>
         </div>
+
+        <?php if ($question): ?>
+        <a class="win wide today" href="pages/domande.html?c=<?= urlencode($question['id']) ?>"><span class="lead"><?= tt('Question of the day', 'Domanda del giorno') ?></span> <b translate="no"><?= htmlspecialchars($question['q'][uiLang()] ?? $question['q']['en']) ?></b></a>
+        <?php endif; ?>
 
         <?php if (is_file(__DIR__ . '/assets/app/talvera.apk') && !str_contains((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), ' TalveraApp/')): ?>
         <section class="win wide getapp"><div class="in">

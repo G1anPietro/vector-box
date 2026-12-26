@@ -136,6 +136,13 @@
 }
 @media (max-width: 370px) { .code label { flex-basis: 100%; } }
 
+/* the question of the day on the home page: one line, two on a phone */
+.today { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 13px 22px; text-decoration: none; }
+.today .lead { margin: 0; }
+.today b { flex: 0 1 auto; min-width: 0; line-height: 1.3; }
+.today:hover b { text-decoration: underline; }
+@media (max-width: 760px) { .today { padding: 11px 16px 13px; } .today .lead { flex-basis: 100%; font-size: 15px; } }
+
 /* the Android app on the home page: icon, words, button (one under the other when there is no room) */
 .getapp .in { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .getapp .in > div { flex: 1 1 220px; }

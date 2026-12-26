@@ -245,6 +245,22 @@ return [
     ],
     // not games, but what a group needs around a table or in class: kind 'table', not counted as games
     [
+        'group' => 'friends', 'href' => 'domande.html', 'icon' => '../assets/domande/icon.svg',
+        'name' => ['it' => 'Domande scomode', 'en' => 'Awkward questions'],
+        'line' => ['it' => 'Una domanda alla volta, da leggere insieme. Poi mettete giù il telefono e parlate.',
+                   'en' => 'One question at a time, to read together. Then put the phone down and talk.'],
+        'who'  => ['it' => '2 o più persone', 'en' => '2 or more people'],
+        'how'  => ['it' => 'un telefono in mezzo al tavolo', 'en' => 'one phone in the middle of the table'],
+    ],
+    [
+        'group' => 'friends', 'href' => 'appuntamento.html', 'icon' => '../assets/appuntamento/icon.svg', 'title_it' => 'Primo appuntamento: di cosa parlare',
+        'name' => ['it' => 'Primo appuntamento', 'en' => 'First date'],
+        'line' => ['it' => 'Domande da preparare prima di uscire, e una facile subito quando cala il silenzio.',
+                   'en' => 'Questions to prepare before you go out, and an easy one at once when a silence falls.'],
+        'who'  => ['it' => '2 persone', 'en' => '2 people'],
+        'how'  => ['it' => 'un telefono in tasca', 'en' => 'one phone in your pocket'],
+    ],
+    [
         'group' => 'friends', 'href' => 'segnapunti.html', 'title_it' => 'Segnapunti per Scopa, Scopone, Briscola, Burraco e Uno', 'icon' => '../assets/segnapunti/icon.svg',
         'name' => ['it' => 'Segnapunti', 'en' => 'Score keeper'],
         'line' => ['it' => 'Scopa, Scopone, Briscola, Burraco e Uno: tocchi chi ha fatto i punti, i conti li fa lui.',

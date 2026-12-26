@@ -37,7 +37,7 @@ $KINDS = [
 ];
 $KIND_OF = [
     'spia' => 'bluff', 'lupus' => 'bluff', 'undercover' => 'bluff', 'bugiardo' => 'bluff', 'dadi' => 'bluff',
-    'nonhomai' => 'talk', 'vergogna' => 'talk', 'dieci' => 'talk', 'storia' => 'talk', 'probabile' => 'talk', 'preferiresti' => 'talk', 'obbligo' => 'talk', 'bingo' => 'talk', 'nomi' => 'quiz', 'quizlive' => 'quiz',
+    'nonhomai' => 'talk', 'domande' => 'talk', 'appuntamento' => 'talk', 'vergogna' => 'talk', 'dieci' => 'talk', 'storia' => 'talk', 'probabile' => 'talk', 'preferiresti' => 'talk', 'obbligo' => 'talk', 'bingo' => 'talk', 'nomi' => 'quiz', 'quizlive' => 'quiz',
     'bomba' => 'action', 'codenames' => 'action', 'disegna' => 'action', 'mimo' => 'action', 'nascondino' => 'action', 'navale' => 'action', 'proibita' => 'action', 'scommessa' => 'action',
     'botola' => 'quiz', 'indovina' => 'quiz', 'bandiere' => 'quiz', 'inventato' => 'quiz', 'impiccato' => 'quiz', 'vuln' => 'quiz', 'phishing' => 'quiz', 'subnet' => 'quiz', 'dogana' => 'quiz', 'catena' => 'quiz',
     'parola' => 'daily', 'cruciverba' => 'daily', 'nonogramma' => 'daily', 'sudoku' => 'daily', 'scacchi' => 'daily',
@@ -53,7 +53,7 @@ function gameMeta(array $g, array $kindOf): array {
     $n = array_map('intval', $m[0]);
     $min = str_contains($g['who']['en'], 'up to') ? 1 : ($n[0] ?? 1);
     $max = str_contains($g['who']['en'], 'more') ? 99 : ($n ? end($n) : $min);
-    $one = (bool)preg_match('/one phone to pass|one to pass|one phone in the middle/', $g['how']['en']);   // playable with a single phone
+    $one = (bool)preg_match('/one phone (to pass|in)|one to pass/', $g['how']['en']);   // playable with a single phone
     return ['id' => $id, 'kind' => $kindOf[$id] ?? 'other', 'min' => $min, 'max' => $max, 'one' => $one];
 }
 

@@ -14,6 +14,8 @@ $pages = [
     ['/pages/spia.html', 'monthly', '0.8'],
     ['/pages/lupus.html', 'monthly', '0.8'],
     ['/pages/nonhomai.html', 'monthly', '0.8'],
+    ['/pages/domande.html', 'monthly', '0.8'],
+    ['/pages/appuntamento.html', 'monthly', '0.8'],
     ['/pages/probabile.html', 'monthly', '0.8'],
     ['/pages/preferiresti.html', 'monthly', '0.8'],
     ['/pages/bomba.html', 'monthly', '0.8'],
