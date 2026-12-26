@@ -1,5 +1,5 @@
 <?php
-// public/index.php — the desk people land on: "what do you want to do?", four doors of the same size (study, play, tools, read) and the other places as icons.
+// public/index.php — the desk people land on: "what do you want to do?", four doors of the same size (study, play, tools, Wikipedia) and the other places as icons.
 // nginx sends every unknown path here (try_files fallback): only "/" is the home page, the rest is a 404.
 $reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 if (!in_array($reqPath, ['/', '/index.php', null, false, ''], true)) {
@@ -52,6 +52,11 @@ $CARDS = [
         'look' => 'dialect', 'href' => 'pages/chat.php',
         'name' => ['it' => 'Chat', 'en' => 'Chat'],
         'line' => ['it' => 'Parla nelle stanze o in privato, in un posto solo.', 'en' => 'Talk in the rooms or in private, in one place.'],
+    ],
+    [
+        'look' => 'words', 'href' => 'pages/dialetti.php',
+        'name' => ['it' => 'Dizionario dei dialetti', 'en' => 'Dialect dictionary'],
+        'line' => ['it' => 'Parole e modi di dire dei dialetti, con l\'audio.', 'en' => 'Words and sayings of the dialects, with audio.'],
     ],
     [
         'look' => 'os', 'href' => 'desktop.php',
@@ -121,9 +126,9 @@ $DOORS = [
         'go' => [['pages/strumenti.php', ['it' => 'Tutti gli strumenti', 'en' => 'All the tools']]],
     ],
     [
-        'look' => 'wiki', 'name' => ['it' => 'Leggere e cercare', 'en' => 'Read and look up'],
-        'line' => ['it' => 'Tutta Wikipedia in italiano, senza pubblicità, e le parole dei dialetti con l\'audio.', 'en' => 'The whole Italian Wikipedia with no ads, and words of the dialects with audio.'],
-        'go' => [['pages/wikipedia.php', ['it' => 'Wikipedia offline', 'en' => 'Offline Wikipedia']], ['pages/dialetti.php', ['it' => 'Dizionario dei dialetti', 'en' => 'Dialect dictionary']]],
+        'look' => 'wiki', 'name' => ['it' => 'Cercare su Wikipedia', 'en' => 'Search Wikipedia'],
+        'line' => ['it' => 'Tutta Wikipedia in italiano, senza pubblicità.', 'en' => 'The whole Italian Wikipedia, with no ads.'],
+        'go' => [['pages/wikipedia.php', ['it' => 'Apri Wikipedia', 'en' => 'Open Wikipedia']]],
     ],
 ];
 $PICKS = ['spia', 'lupus', 'dadi', 'navale', 'tetris'];

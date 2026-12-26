@@ -15,6 +15,7 @@ const DESK_ICONS = [
     'wiki'     => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
     'toolbox'  => '<path d="M14 7a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-2.5 2.5-3-3z"/>',
     'dialect'  => '<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
+    'words'    => '<path d="M3 18L8 6l5 12M5 14h6M21 12v6"/><circle cx="18" cy="15" r="3"/>',
     'os'       => '<path d="M3 4h18v16H3zM7 9l3 3-3 3M13 15h4"/>',
     'account'  => '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.5-7 8-7s8 2 8 7"/>',
     'news'     => '<path d="M4 9v6h4l8 5V4L8 9zM19 9v6"/>',
