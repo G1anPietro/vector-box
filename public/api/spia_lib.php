@@ -93,13 +93,13 @@ function spiaDefaultSettings(): array {
  * any run of spaces (also non-breaking ones) becomes one space, letters with a separate accent are composed ("e" + dots = "ë").
  * A joiner is kept only between two symbols (emoji families such as the ones with a laptop).
  */
-function spiaCleanName($s): string {
+function spiaCleanName($s, int $max = SPIA_NAME_MAX): string {
     $s = str_replace("\u{200D}", "\u{E000}", (string)$s);                     // joiners set aside for a moment
     $s = preg_replace('/[\p{Cf}\x{2028}\x{2029}]+/u', '', $s) ?? '';            // zero-width, bidi marks, BOM
     $s = preg_replace('/(?<=\p{So})\x{E000}(?=\p{So})/u', "\u{200D}", $s) ?? ''; // a joiner between two symbols stays
     $s = str_replace("\u{E000}", '', $s);
     $s = preg_replace('/[\x00-\x1F\x7F\s]+/u', ' ', $s) ?? '';
-    return textCut(trim(spiaCompose($s)), SPIA_NAME_MAX);
+    return textCut(trim(spiaCompose($s)), $max);
 }
 
 /** Composes the common letter + combining mark pairs (the Normalizer class needs the intl extension, which may be missing). */

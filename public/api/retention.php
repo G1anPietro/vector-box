@@ -17,10 +17,12 @@
 //   RETENTION_ROULETTE_DAYS single spins of the roulette                   30   (the chips stay)
 //   RETENTION_MATCHES_DAYS matches by turns, after they ended              30   (challenges nobody answered: 14)
 //   RETENTION_CONOSCI_DAYS quizzes of "How well do you know me?", with who played them 30   (from the day they were made)
+//   RETENTION_SPESE_DAYS   groups of "Split the costs", after the last change      180
+//   RETENTION_QUANDO_DAYS  "When do we meet?", after the last day proposed         30
 require_once __DIR__ . '/helpers.php';
 
 function retentionDays(string $key): int {
-    static $defaults = ['VISITS' => 90, 'BOTS' => 30, 'IP' => 90, 'CHAT' => 365, 'DM' => 365, 'NOTIF' => 180, 'SHARE' => 30, 'ADMINLOG' => 365, 'SESSIONS' => 90, 'MAILQ' => 90, 'ROULETTE' => 30, 'DUNGEON' => 7, 'EXAMS' => 365, 'MATCHES' => 30, 'CONOSCI' => 30];
+    static $defaults = ['VISITS' => 90, 'BOTS' => 30, 'IP' => 90, 'CHAT' => 365, 'DM' => 365, 'NOTIF' => 180, 'SHARE' => 30, 'ADMINLOG' => 365, 'SESSIONS' => 90, 'MAILQ' => 90, 'ROULETTE' => 30, 'DUNGEON' => 7, 'EXAMS' => 365, 'MATCHES' => 30, 'CONOSCI' => 30, 'SPESE' => 180, 'QUANDO' => 30];
     $n = (int)envValue('RETENTION_' . $key . '_DAYS', (string)$defaults[$key]);
     return $n >= 1 ? $n : $defaults[$key];
 }
@@ -66,6 +68,10 @@ function runRetention(PDO $db): array {
     $run('match_notices', "DELETE FROM notifications WHERE kind = 'partita' AND url != '/pages/partite.php' AND url NOT IN (SELECT '/pages/partita.php?id=' || id FROM turn_matches UNION SELECT '/pages/partite.php#sfida-' || id FROM turn_matches)");   // they name the opponent and open nothing any more
     $run('conosci', 'DELETE FROM conosci_quizzes WHERE created_at <= :t', [':t' => $day(retentionDays('CONOSCI'))]);
     $run('conosci_plays', 'DELETE FROM conosci_plays WHERE quiz_id NOT IN (SELECT id FROM conosci_quizzes)');
+    $run('spese', 'DELETE FROM spese_groups WHERE changed_at <= :t', [':t' => $day(retentionDays('SPESE'))]);
+    $run('spese_items', 'DELETE FROM spese_items WHERE group_id NOT IN (SELECT id FROM spese_groups)');
+    $run('quando', 'DELETE FROM quando_polls WHERE last_day < :d', [':d' => date('Y-m-d', $day(retentionDays('QUANDO')))]);
+    $run('quando_people', 'DELETE FROM quando_people WHERE poll_id NOT IN (SELECT id FROM quando_polls)');
     $run('exam_sims', 'DELETE FROM exam_sims WHERE started_at < :t', [':t' => $day(retentionDays('EXAMS'))]);
     $run('share_links', 'DELETE FROM share_links WHERE expires_at < :t', [':t' => $day(retentionDays('SHARE'))]);
     // a row still pointing at attachments keeps them (their files are cleaned with the message they belong to)
