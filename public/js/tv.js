@@ -10,7 +10,7 @@
     let lang = I.initial(saved, LANGS, (late) => { lang = document.documentElement.lang = late; if (view) draw(); else if (!key) entry(); });
     document.documentElement.lang = lang;
     const PREFIX = { lupus: 'lw_', cucu: 'cu_', botola: 'bo_', probabile: 'pr_', preferiresti: 'pf_', bomba: 'bm_', undercover: 'uc_', mimo: 'mm_', obbligo: 'ob_', proibita: 'pb_', indovina: 'iv_', bugiardo: 'lb_',
-        bandiere: 'bd_', bingo: 'bg_', storia: 'st_', scommessa: 'sc_', inventato: 'vi_', dieci: 'dz_', nomi: 'nm_', quizlive: 'ql_', codenames: 'cn_', dadi: 'db_', navale: 'bn_', tavolo: 'tv_', disegna: 'di_', nascondino: 'hs_', vergogna: 'vg_', spia: '' };
+        bandiere: 'bd_', bingo: 'bg_', storia: 'st_', scommessa: 'sc_', inventato: 'vi_', dieci: 'dz_', nomi: 'nm_', quizlive: 'ql_', codenames: 'cn_', dadi: 'db_', navale: 'bn_', tavolo: 'tv_', disegna: 'di_', nascondino: 'hs_', vergogna: 'vg_', processo: 'pc_', spia: '' };
 
     // The words of this page: it, en, es, fr, de. The rest comes from the texts of each game.
     const W = {
@@ -82,6 +82,7 @@
         true_false: ['Vero o inventato?', 'True or made up?', '¿Verdadero o inventado?', 'Vrai ou inventé ?', 'Wahr oder erfunden?'],
         about: ['Scrivete una frase su {p}', 'Write a sentence about {p}', 'Escribid una frase sobre {p}', 'Écrivez une phrase sur {p}', 'Schreibt einen Satz über {p}'],
         letter: ['Lettera', 'Letter', 'Letra', 'Lettre', 'Buchstabe'],
+        speaks: ['Parla {p}', '{p} speaks', 'Habla {p}', '{p} a la parole', '{p} spricht'],
         clue_wait: ['{p} pensa a un indizio', '{p} is thinking of a clue', '{p} piensa una pista', '{p} cherche un indice', '{p} überlegt einen Hinweis'],
         clue_is: ['Indizio: {x}', 'Clue: {x}', 'Pista: {x}', 'Indice : {x}', 'Hinweis: {x}'],
         from_to: ['Da «{a}» a «{b}»', 'From “{a}” to “{b}”', 'De «{a}» a «{b}»', 'De « {a} » à « {b} »', 'Von „{a}“ zu „{b}“'],
@@ -239,6 +240,13 @@
             return { points: g.scores, now: g.result ? null : g.judge, done: g.played, top: w('round_n', { n: g.round }), body: g.result ? huge(won(g.result.winners))
                 : [winner ? note(t('vg_wins', { p: name(winner) })) : null, huge(say(winner ? g.answers[g.reveal.i] : [])), g.reveal && !winner ? big(t('vg_nobody')) : null,
                     rest.length ? answers(rest.map((x) => h('li', '', x.map(tx).join(' + ')))) : null] };
+        },
+        processo(g) {
+            const v = g.verdict;
+            return { points: g.scores, now: g.result ? null : g.speaker, done: g.voted, top: w('round', { n: g.round, m: g.total }), body: g.result ? huge(won(g.result.winners))
+                : [note(`${t('pc_r_prosecutor')}: ${name(g.prosecutor)} · ${t('pc_r_lawyer')}: ${name(g.lawyer)}`), v ? huge(t(v.guilty ? 'pc_guilty' : 'pc_innocent')) : null,
+                    (v ? big : huge)(`${name(g.defendant)} ${tx(g.charge)}.`), g.speaker ? big(w('speaks', { p: name(g.speaker) })) : g.phase === 'vote' ? big(w('vote')) : null,
+                    v && v.g + v.i ? note(t('pc_votes', { g: v.g, i: v.i })) : null, g.sentence ? big(`${t('pc_sentence')}: ${tx(g.sentence)}`) : null] };
         },
         nomi: (g) => ({ points: g.scores, done: g.sent, top: w('round', { n: g.round, m: g.rounds }), notes: g.review && Object.fromEntries(Object.entries(g.review.round || {}).map(([p, n]) => [p, '+' + n])),
             body: g.result ? huge(won(best(g.result.rows))) : [note(w('letter')), h('p', 'letter', g.letter), h('ul', 'pool', g.rules.cats.map((c) => h('li', '', t('nm_cat_' + c))))] }),

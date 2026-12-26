@@ -15,7 +15,7 @@ const ROOT = path.join(__dirname, '..');
 const API = path.join(ROOT, 'public', 'api');
 const GAMES = [...fs.readFileSync(path.join(API, 'spia_lib.php'), 'utf8').match(/const PARTY_GAMES = \[([^\]]+)\]/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
 const SETTINGS = { tavolo: { kind: 'memory' }, nascondino: { lat: 45.5, lng: 9.2, move: true } };   // of the four games for two, the one with a secret; a place for the hide and seek
-const PLAYERS = { lupus: 6, codenames: 4, navale: 4, proibita: 4, mimo: 4, undercover: 5 };   // the others: 3
+const PLAYERS = { lupus: 6, codenames: 4, navale: 4, proibita: 4, mimo: 4, undercover: 5, processo: 5 };   // the others: 3
 
 class Phone {
     constructor(c) { this.c = c; this.token = null; }
@@ -68,6 +68,7 @@ const MOVES = {
     scommessa: (v, id, ids) => [{ action: 'pick', target: any(ids), stake: 1 }, { action: 'accept' }, { action: 'bet', v: any([0, 1, true, false, 'yes', 'no']) }, { action: 'done' }, { action: 'vote', v: any([0, 1, true, false, 'yes', 'no']) }],
     inventato: () => [{ action: 'answer', choice: any([0, 1, true, false]) }],
     dieci: () => [{ action: 'write', text: 'idea ' + any('abcdefghijklmnopqrstuvwxyz'.split('')) + any('abcdefghijklmnopqrstuvwxyz'.split('')) }, { action: 'vote', idx: any([0, 1, 2]), prize: any(['best', 'fun', 'laugh', 0, 1]) }],
+    processo: (v) => [{ action: 'next', step: ['charge', 'speech'].includes(v.phase) ? v.step : 9 }, { action: 'vote', guilty: any([true, false]), best: any([v.lawyer, v.prosecutor, v.defendant]) }, { action: 'sentence', pick: any([0, 1, 2]) }],
     vergogna: (v, id) => { const me = (v.me || []).find((m) => m.player_id === id) || { hand: [] }; return [{ action: 'play', cards: me.hand.slice(0, v.black ? v.black.pick : 1).map((x) => x.c) }, { action: 'choose', idx: 0 }]; },
     nomi: () => [{ action: 'submit', answers: ['Anna', 'Roma', 'Albero', 'Ape', 'Arancia', 'Ago', 'Avvocato', 'Austria'] }],
     quizlive: () => [{ action: 'answer', choice: any([0, 1, 2, 3]) }],
@@ -179,6 +180,7 @@ const SECRETS = {
         g.show = g.show.map((p) => +k[(k.indexOf(String(p)) + k.length - 1) % k.length]);
         return g.phase === 'judge' && turn(g.plays);
     },
+    processo: (g) => (spin(g.evidence, (c) => c.map((x) => (x + 1) % 90)), g.phase === 'vote' ? spin(g.votes, (v) => ({ ...v, g: !v.g })) : g.phase === 'sentence' ? spin(g.picks, (x) => (x + 1) % 3) : true),
     nomi: (g) => g.phase === 'write' && (spin(g.answers, (a) => a.map(() => 'Zorro')), g.letters = g.letters.map((l, i) => (i < g.round ? l : 'Z')), true),
     quizlive: (g) => g.phase === 'question' && (answers(g), g.qs.forEach((q, i) => { q.r = (q.r + 1) % q.o.length; if (i >= g.n) q.q = 'another question'; }), true),
     codenames: (g) => turn(g.map, (i) => !g.up[i]),
