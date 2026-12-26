@@ -33,10 +33,10 @@ window.ProcessoGame = (() => {
     function figure(role) {
         const g = G(), id = g[role], on = g.speaker === id, NS = 'http://www.w3.org/2000/svg';
         const svg = document.createElementNS(NS, 'svg');
-        svg.setAttribute('viewBox', '0 0 80 70');
+        svg.setAttribute('viewBox', '0 0 80 96');
         svg.setAttribute('aria-hidden', 'true');
-        for (const [d, cls] of [['M8 70V56Q8 38 28 35L40 44L52 35Q72 38 72 56V70Z', 'robe'], ['M40 5a14 15 0 1 0 .1 0Z', 'head'],
-            role === 'defendant' ? ['M14 46h52v5h-52ZM14 57h52v5h-52Z', 'bars'] : ['M34 36h12l3 22l-9 6l-9-6Z', 'bib']]) {
+        for (const [d, cls] of [['M8 96V56Q8 38 28 35L40 44L52 35Q72 38 72 56V96Z', 'robe'], ['M40 5a14 15 0 1 0 .1 0Z', 'head'],
+            role === 'defendant' ? ['M14 46h52v5h-52ZM14 57h52v5h-52ZM14 68h52v5h-52ZM14 79h52v5h-52Z', 'bars'] : ['M34 36h12l3 22l-9 6l-9-6Z', 'bib']]) {
             const p = document.createElementNS(NS, 'path');
             p.setAttribute('d', d); p.setAttribute('class', cls);
             svg.append(p);

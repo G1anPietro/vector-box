@@ -229,6 +229,10 @@ La partita ricorda il numero della carta: quelle nuove si aggiungono in fondo al
 il buco non va mai dopo una preposizione, perché le bianche hanno l'articolo; in tedesco le bianche sono al nominativo, quindi il buco va dopo i due punti.
 Le notizie: satira su chi ha potere, mai sulle vittime o su persone private, e solo fatti pubblici verificati. `VergognaFill()` (`js/vergogna/texts.js`) mette insieme la frase, anche per la TV.
 
+**Il processo** (`processo`): le carte stanno in `lib/processo-q.json`, tre elenchi (`charges`, `evidence`, `sentences`) di righe `[it, en, es, fr, de]`; quelle nuove in fondo,
+perché la partita ricorda il numero. Un reato continua la frase «{nome} …», quindi comincia con il verbo, minuscolo e senza maschile o femminile; una pena si fa sul posto e non
+umilia nessuno (niente alcol). L'orologio è morbido: a zero lo dice, e il server passa la parola solo `PROC_GRACE` secondi dopo.
+
 ### Aggiungere un traguardo
 
 Una voce in `ACHIEVEMENTS` (`api/profilo_lib.php`): testo IT/EN, icona di `ACHIEVEMENT_ICONS`, `stat` e `min`. `stat` è una chiave di `profileNumbers()`;
