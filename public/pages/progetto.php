@@ -8,6 +8,12 @@ require_once __DIR__ . '/../api/database.php';   // DB_SCHEMA_VERSION
 $giochi = array_filter(require __DIR__ . '/../includes/giochi-elenco.php', fn($g) => !in_array($g['href'], ['segnapunti.html', 'sorteggio.html'], true));
 $soli = count(array_filter($giochi, fn($g) => $g['group'] === 'solo'));
 $amici = count($giochi) - $soli;
+$pagine = count(glob(__DIR__ . '/*.{php,html}', GLOB_BRACE)) + 2;   // and the home, the desktop and the TV page; dashboard.php is only a redirect
+$peso = $app = 0;   // bytes of the site and of the Android app
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__), FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD) as $f) {
+    if ($f->getExtension() === 'apk') $app += $f->getSize(); else $peso += $f->getSize();
+}
+$mb = fn(int $bytes) => round($bytes / 1e6);
 ?>
 <!DOCTYPE html>
 <html lang="it">
@@ -18,7 +24,7 @@ $amici = count($giochi) - $soli;
     <title>Il progetto — Talvera · vector-box</title>
     <?= socialMeta('Il progetto vector-box', 'Un sito e un server costruiti da zero da uno studente di informatica: architettura, sicurezza, giochi multigiocatore e i problemi veri risolti lungo la strada.', '/pages/progetto.php', '/assets/og/desktop.jpg') ?>
     <?= deskHead('../') ?>
-    <link rel="stylesheet" href="../css/progetto.css?v=2">
+    <link rel="stylesheet" href="../css/progetto.css?v=3">
 </head>
 <body>
     <?= deskBar('../', 'it', '', null) ?>
@@ -33,15 +39,17 @@ $amici = count($giochi) - $soli;
 
         <div class="numbers" id="numeri">
             <div><b><?= $soli + $amici ?></b><span>giochi</span></div>
-            <div><b>160.000</b><span>righe di codice</span></div>
-            <div><b>1.800</b><span>test automatici</span></div>
-            <div><b>900+</b><span>modifiche registrate (commit)</span></div>
+            <div><b><?= $pagine ?></b><span>pagine</span></div>
+            <div><b><?= $mb($peso) ?> MB</b><span>tutto il sito</span></div>
+            <div><b>170.000</b><span>righe di codice</span></div>
+            <div><b>1.900</b><span>test automatici</span></div>
+            <div><b>1.000+</b><span>modifiche registrate (commit)</span></div>
             <div><b><?= DB_SCHEMA_VERSION ?></b><span>versioni del database</span></div>
-            <div><b>5</b><span>lingue nei giochi da festa</span></div>
+            <div><b>5</b><span>lingue</span></div>
         </div>
 
         <nav class="toc" aria-label="Indice">
-            <a href="#cosa">Cos'è</a><a href="#come">Come funziona</a><a href="#parti">Le parti</a><a href="#sicurezza">Sicurezza</a>
+            <a href="#cosa">Cos'è</a><a href="#come">Come funziona</a><a href="#peso">Quanto è grande</a><a href="#parti">Le parti</a><a href="#sicurezza">Sicurezza</a>
             <a href="#server">Il server</a><a href="#problemi">Problemi risolti</a><a href="#limiti">I limiti</a><a href="#imparato">Cosa ho imparato</a>
         </nav>
 
@@ -69,6 +77,16 @@ $amici = count($giochi) - $soli;
             <li><strong>Node.js</strong> serve alla chat: invece di far chiedere a ogni browser "ci sono messaggi nuovi?", tiene aperta una sola
             connessione (<abbr title="Server-Sent Events">SSE</abbr>) e li spinge appena arrivano. Se si ferma, il sito torna da solo al sistema di
             riserva in PHP e non si perde niente.</li>
+        </ul>
+
+        <h2 id="peso">Quanto è grande</h2>
+        <ul>
+            <li><strong>Il sito:</strong> <?= $pagine ?> pagine in <?= $mb($peso) ?> MB, più o meno come quattro foto fatte con il telefono. Dentro ci sono il codice, le immagini, le carte dei giochi e le traduzioni.</li>
+<?php if ($app): ?>
+            <li><strong>L'app per Android:</strong> <?= $mb($app) ?> MB da scaricare.</li>
+<?php endif; ?>
+            <li><strong>I file delle persone:</strong> circa 300 MB fra libri, foto, audio e database. Non stanno nella cartella pubblica.</li>
+            <li><strong>La copia di Wikipedia:</strong> 32 GB, quasi duemila volte il sito che la ospita.</li>
         </ul>
 
         <h2 id="parti">Le parti</h2>

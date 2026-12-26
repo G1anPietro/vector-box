@@ -34,8 +34,8 @@
 .part > p { margin-top: 0; }
 .part > ul { margin-top: -6px; }
 .part > :last-child { padding-bottom: 16px; }
-.numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
-@media (max-width: 480px) { .numbers { grid-template-columns: 1fr 1fr; } }
+.numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18px; }
+@media (max-width: 640px) { .numbers { grid-template-columns: 1fr 1fr; } }
 .numbers div { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; }
 .numbers b { font-size: 28px; line-height: 1.1; }
 .numbers span { font-size: 15px; color: var(--ink-2); }
