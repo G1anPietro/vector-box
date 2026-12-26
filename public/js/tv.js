@@ -10,7 +10,7 @@
     let lang = I.initial(saved, LANGS, (late) => { lang = document.documentElement.lang = late; if (view) draw(); else if (!key) entry(); });
     document.documentElement.lang = lang;
     const PREFIX = { lupus: 'lw_', cucu: 'cu_', botola: 'bo_', probabile: 'pr_', preferiresti: 'pf_', bomba: 'bm_', undercover: 'uc_', mimo: 'mm_', obbligo: 'ob_', proibita: 'pb_', indovina: 'iv_', bugiardo: 'lb_',
-        bandiere: 'bd_', bingo: 'bg_', storia: 'st_', scommessa: 'sc_', inventato: 'vi_', dieci: 'dz_', nomi: 'nm_', quizlive: 'ql_', codenames: 'cn_', dadi: 'db_', navale: 'bn_', tavolo: 'tv_', disegna: 'di_', nascondino: 'hs_', vergogna: 'vg_', processo: 'pc_', spia: '' };
+        bandiere: 'bd_', bingo: 'bg_', storia: 'st_', scommessa: 'sc_', inventato: 'vi_', dieci: 'dz_', nomi: 'nm_', quizlive: 'ql_', codenames: 'cn_', dadi: 'db_', navale: 'bn_', tavolo: 'tv_', disegna: 'di_', nascondino: 'hs_', vergogna: 'vg_', processo: 'pc_', onda: 'wv_', spia: '' };
 
     // The words of this page: it, en, es, fr, de. The rest comes from the texts of each game.
     const W = {
@@ -247,6 +247,15 @@
                 : [note(`${t('pc_r_prosecutor')}: ${name(g.prosecutor)} · ${t('pc_r_lawyer')}: ${name(g.lawyer)}`), v ? huge(t(v.guilty ? 'pc_guilty' : 'pc_innocent')) : null,
                     (v ? big : huge)(`${name(g.defendant)} ${tx(g.charge)}.`), g.speaker ? big(w('speaks', { p: name(g.speaker) })) : g.phase === 'vote' ? big(w('vote')) : null,
                     v && v.g + v.i ? note(t('pc_votes', { g: v.g, i: v.i })) : null, g.sentence ? big(`${t('pc_sentence')}: ${tx(g.sentence)}`) : null] };
+        },
+        onda(g) {
+            const at = (cls, from, to, x) => { const el = h('span', cls, x); el.style.left = from + '%'; if (to !== null) el.style.width = to - from + '%'; return el; }, m = g.target;
+            const dial = h('div', 'dial', h('div', '', m === null ? null : [at('b2', m - 15.5, m + 15.5), at('b3', m - 9.5, m + 9.5), at('b4', m - 4.5, m + 4.5)], g.phase === 'clue' ? null : at('needle', g.pos, null)));
+            const two = g.team === null ? null : teams([0, 1].map((n) => ({ name: t('wv_team_' + n), score: g.scores[n], on: g.result ? g.result.team === n : g.team === n, players: Object.keys(g.team_of).filter((p) => g.team_of[p] === n) })));
+            const total = g.team === null ? big(t(g.result ? 'wv_out_of' : 'wv_points', { n: g.scores[0], m: g.result && g.result.max })) : null;
+            return { now: g.result ? null : g.giver, top: w('round', { n: g.round, m: g.total }), body: g.result ? [huge(g.result.team !== null ? t('wv_wins', { t: t('wv_team_' + g.result.team) }) : g.team === null ? w('over') : t('wv_draw')), total, two]
+                : [g.phase === 'clue' ? big(t('wv_wait_clue', { p: name(g.giver) })) : [note(t('wv_clue_of', { p: name(g.giver) })), huge(g.clue || t('wv_clue_aloud'))], h('div', 'ends', g.scale.map((x) => h('b', '', tx(x)))), dial,
+                    g.gain ? big(`${t('wv_got_' + g.gain.pts)} +${g.gain.pts}`) : g.phase === 'side' ? big(t('wv_side_q', { t: t('wv_team_' + (1 - g.team)) })) : null, total, two] };
         },
         nomi: (g) => ({ points: g.scores, done: g.sent, top: w('round', { n: g.round, m: g.rounds }), notes: g.review && Object.fromEntries(Object.entries(g.review.round || {}).map(([p, n]) => [p, '+' + n])),
             body: g.result ? huge(won(best(g.result.rows))) : [note(w('letter')), h('p', 'letter', g.letter), h('ul', 'pool', g.rules.cats.map((c) => h('li', '', t('nm_cat_' + c))))] }),

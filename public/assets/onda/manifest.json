@@ -1,0 +1,13 @@
+{
+  "name": "Same wavelength",
+  "short_name": "Same wavelength",
+  "description": "A scale between two opposites, a secret spot and one clue. The others argue and move the needle.",
+  "start_url": "../../pages/onda.html",
+  "scope": "../../pages/",
+  "display": "standalone",
+  "background_color": "#a9d3c2",
+  "theme_color": "#a9d3c2",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

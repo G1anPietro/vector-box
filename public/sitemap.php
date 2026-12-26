@@ -21,6 +21,7 @@ $pages = [
     ['/pages/dieci.html', 'monthly', '0.8'],
     ['/pages/vergogna.html', 'monthly', '0.8'],
     ['/pages/processo.html', 'monthly', '0.8'],
+    ['/pages/onda.html', 'monthly', '0.8'],
     ['/pages/codenames.html', 'monthly', '0.8'],
     ['/pages/nomi.html', 'monthly', '0.8'],
     ['/pages/quizlive.html', 'monthly', '0.8'],
