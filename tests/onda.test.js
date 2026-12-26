@@ -235,3 +235,10 @@ test('the texts: every key of the screens exists in five languages, every refusa
     for (const [, e] of lib.matchAll(/return '([a-z_]+)'/g)) assert.ok(keys.includes('err_' + e) || common.includes(`err_${e}:`), e);
     assert.match(lib, /\[4 => 4, 9 => 3, 15 => 2\]/); assert.match(own, /\[\[2, 15\.5, 9\.5\], \[3, 9\.5, 4\.5\]\]/);
 });
+
+test('the start screen: with no room yet the needle has nothing to move, and nothing breaks', () => {
+    const ctx = vm.createContext({ window: {}, document: { querySelector: () => null } });
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'public/js/onda/game.js'), 'utf8'), ctx);
+    const game = ctx.window.OndaGame.init({ state: null });
+    assert.equal(game.patch(), false); assert.equal(game.pollMs(), 0);
+});

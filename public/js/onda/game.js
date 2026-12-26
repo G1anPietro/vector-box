@@ -8,7 +8,7 @@ window.OndaGame = (() => {
     const SEND_MS = 500, SEE_MS = 900, SEE_QUIET_MS = 1800, STATE_MS = 3000;
     let C = null;
 
-    const G = () => C.state.onda;
+    const G = () => C.state && C.state.onda;   // no state yet on the start screen, and patch() is asked there too
     const t = (k, v) => C.t(k, v);
     const h = (...a) => C.h(...a);
     const name = (id) => C.pname(id);
@@ -60,7 +60,7 @@ window.OndaGame = (() => {
 
     /** The scale. target: where the bands go (null = hidden); needle: false before the clue; move: this phone may move it. */
     function dial({ target = null, needle = true, move = false }) {
-        const g = G(), band = (cls, from, to, n) => { const b = h('span', { class: 'wv-band ' + cls }, n); b.style.left = from + '%'; b.style.width = to - from + '%'; return b; };
+        const g = G(), band = (cls, from, to, n) => { const mid = (from + to) / 2, b = h('span', { class: 'wv-band ' + cls }, mid > 0 && mid < 100 ? n : null); b.style.left = from + '%'; b.style.width = to - from + '%'; return b; };
         const el = h('div', { class: 'wv-dial' + (move ? ' mine' : ''), dataset: needle ? { needle: '1' } : {}, role: move ? null : 'img', 'aria-label': move ? null : needle ? '' : dialName() + (target === null ? '' : ': ' + spoken(target)) },
             h('div', { class: 'wv-in' },
                 target === null ? null : [[2, 15.5, 9.5], [3, 9.5, 4.5]].map(([n, far, near]) => [band('b' + n, target - far, target - near, n), band('b' + n, target + near, target + far, n)]), target === null ? null : band('b4', target - 4.5, target + 4.5, 4),
@@ -94,7 +94,7 @@ window.OndaGame = (() => {
         const g = G(), move = iMove(), knows = mine().includes(g.giver) && !shared();
         clearTimeout(seeTimer);
         seeTimer = setTimeout(see, SEE_MS);
-        const lock = async () => { C.vibrate(30); const pos = place(); if (await C.run('lock', { pos })) { want = null; busyUntil = 0; } };
+        const lock = async () => { C.vibrate(30); const pos = place(); clearTimeout(sendTimer); sendTimer = null; if (await C.run('lock', { pos })) { want = null; busyUntil = 0; } };
         return [clueCard(), dial({ target: knows ? g.secret : null, move }),
             g.me.length ? h('p', { class: 'wv-say' }, t(move ? 'wv_move' : knows ? 'wv_quiet' : 'wv_other_moves', { t: g.team === null ? '' : team(g.team) })) : joinForm(),
             move ? h('button', { class: 'btn primary big', onclick: lock }, t('wv_lock')) : isHost() ? h('button', { class: 'btn ghost', onclick: () => C.run('next') }, t('wv_lock_now')) : null];

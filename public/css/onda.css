@@ -41,6 +41,7 @@ body { font: 18px/1.42 var(--type); background: var(--desk); }
 .pass-name { color: #fff; background: var(--ink); padding: 8px 24px; border-radius: 18px; font-family: var(--type); font-weight: 600; }
 
 /* ---------- the match ---------- */
+.wv { padding-bottom: 16px; }
 .wv p { margin: 0; }
 .wv-top { display: flex; justify-content: space-between; gap: 12px; color: var(--faded); font-weight: 500; }
 .wv-top b { color: var(--ink); font-weight: 600; }
@@ -53,8 +54,8 @@ body { font: 18px/1.42 var(--type); background: var(--desk); }
 .wv-ends b + b { text-align: right; }
 .wv-dial { --at: 50; position: relative; height: 148px; border-radius: 10px; overflow: hidden; background: var(--lit); }
 .wv-in { position: absolute; inset: 0 24px; }
-.wv-in::before, .wv-in::after { content: ""; position: absolute; left: 0; right: -2px; bottom: 0; height: 26px; background: repeating-linear-gradient(to right, var(--ink) 0 2px, transparent 2px 10%); }
-.wv-in::after { height: 14px; background: repeating-linear-gradient(to right, var(--ink) 0 1px, transparent 1px 2%); opacity: 0.6; }
+.wv-in::before, .wv-in::after { content: ""; position: absolute; left: 0; right: -2px; bottom: 0; height: 26px; background: repeating-linear-gradient(to right, var(--ink) 0 2px, transparent 2px calc((100% - 2px) / 10)); }
+.wv-in::after { height: 14px; background: repeating-linear-gradient(to right, var(--ink) 0 1px, transparent 1px calc((100% - 2px) / 50)); opacity: 0.6; }
 .wv-band { position: absolute; top: 0; bottom: 34px; display: grid; place-items: center; font: 600 20px/1 var(--type); animation: wv-open 0.4s ease-out backwards; }
 .wv-band.b4 { background: var(--ink); color: #fff; font-size: 24px; }
 .wv-band.b3 { background: #2f8a74; color: #fff; }
