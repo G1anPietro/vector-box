@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 105;
+const DB_SCHEMA_VERSION = 106;
 
 /**
  * Session bootstrap.
@@ -725,6 +725,22 @@ function migrateV91(PDO $db): void {
     )");
     $db->exec("CREATE INDEX IF NOT EXISTS idx_dungeon_runs_board ON dungeon_runs(day, status)");
     $db->exec("CREATE INDEX IF NOT EXISTS idx_dungeon_runs_pending ON dungeon_runs(checked_at) WHERE status = 'pending'");
+}
+
+/** v106: the questions people propose on pages/domande.html: in everybody's deck when an admin says yes (api/domande.php). No name and no account is kept.
+ *  told: the admins have had their notification. */
+function migrateV106(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS question_ideas (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        text TEXT NOT NULL,
+        next TEXT NOT NULL DEFAULT '',           -- the second question, to go on talking: written by the admin
+        lang TEXT NOT NULL,                      -- the language of who wrote it
+        deck TEXT NOT NULL DEFAULT 'profonde',   -- QUESTION_DECKS (api/domande_lib.php), chosen by the admin
+        status TEXT NOT NULL DEFAULT 'new',      -- new | ok | no
+        told INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL
+    )");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_question_ideas_status ON question_ideas(status, lang)');
 }
 
 function migrateV105(PDO $db): void {
@@ -2138,6 +2154,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 105) {
             migrateV105($db);
+        }
+        if ($current < 106) {
+            migrateV106($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

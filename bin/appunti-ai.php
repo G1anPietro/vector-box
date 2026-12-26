@@ -48,6 +48,7 @@ $digests = $safe('digests', fn() => digestRun($bellsDb, $now));
 $reviews = $safe('review reminders', fn() => reviewRemindRun($bellsDb, $now));
 $matches = $safe('matches by turns', fn() => matchesRun($bellsDb, $now));
 $safe('new cards', fn() => vergognaTellAdmins($bellsDb));   // cards people wrote in Cards Without Shame, waiting for an admin
+$safe('new questions', fn() => questionsTellAdmins($bellsDb));   // the same for the questions proposed on pages/domande.html
 $safe('hide and seek positions', fn() => nascondinoWipe($bellsDb));   // the places of the matches nobody came back to
 $safe('status measure', fn() => statoMeasure($bellsDb, time()));   // the public status page (bin/mail-worker.php does it too)
 // the e-mail queue, last: a slow mail service must not delay the bells (bin/mail-worker.php may run too, each message is claimed by one run)

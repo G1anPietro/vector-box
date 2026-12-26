@@ -313,14 +313,23 @@ function reviewRemindRun(PDO $db, int $now): int {
     return $sent;
 }
 
-/** One notification to the admins for all the cards of "Cards Without Shame" written since the last one, at most one an hour. */
-function vergognaTellAdmins(PDO $db): int {
-    $w = $db->query("SELECT COUNT(*) AS n, MIN(created_at) AS since, MAX(id) AS last FROM vergogna_cards WHERE status = 'new' AND told = 0")->fetch();
+/** One notification to the admins for all the rows of $table (status, told, created_at) written since the last one, at most one an hour. $it, $en: [one new, several new, where from]. */
+function tellAdminsNew(PDO $db, string $table, string $url, array $it, array $en): int {
+    $w = $db->query("SELECT COUNT(*) AS n, MIN(created_at) AS since, MAX(id) AS last FROM $table WHERE status = 'new' AND told = 0")->fetch();
     $n = (int)$w['n'];
     if ($n === 0 || (int)$w['since'] > time() - 3600) return 0;
-    $db->prepare("UPDATE vergogna_cards SET told = 1 WHERE status = 'new' AND told = 0 AND id <= :l")->execute([':l' => $w['last']]);
+    $db->prepare("UPDATE $table SET told = 1 WHERE status = 'new' AND told = 0 AND id <= :l")->execute([':l' => $w['last']]);
     $admins = array_map('intval', $db->query('SELECT id FROM accounts WHERE is_admin = 1')->fetchAll(PDO::FETCH_COLUMN));
-    notifyUsers($db, $admins, null, 'idea', $n === 1 ? 'Una carta nuova da valutare' : "$n carte nuove da valutare", 'Carte senza vergogna', '/pages/idee.php#carte', true, true, null,
-        [$n === 1 ? 'A new card to review' : "$n new cards to review", 'Cards Without Shame']);
+    notifyUsers($db, $admins, null, 'idea', $n === 1 ? $it[0] : "$n $it[1]", $it[2], $url, true, true, null, [$n === 1 ? $en[0] : "$n $en[1]", $en[2]]);
     return $n;
+}
+
+/** The cards people wrote in "Cards Without Shame". */
+function vergognaTellAdmins(PDO $db): int {
+    return tellAdminsNew($db, 'vergogna_cards', '/pages/idee.php#carte', ['Una carta nuova da valutare', 'carte nuove da valutare', 'Carte senza vergogna'], ['A new card to review', 'new cards to review', 'Cards Without Shame']);
+}
+
+/** The questions people proposed for "Awkward questions". */
+function questionsTellAdmins(PDO $db): int {
+    return tellAdminsNew($db, 'question_ideas', '/pages/idee.php#domande', ['Una domanda nuova da valutare', 'domande nuove da valutare', 'Domande scomode'], ['A new question to review', 'new questions to review', 'Awkward questions']);
 }
