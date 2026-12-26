@@ -220,6 +220,14 @@ return [
         'how'  => ['it' => 'un telefono a testa, da solo o uno da passare', 'en' => 'one phone each, alone, or one to pass around'],
     ],
     [
+        'group' => 'friends', 'href' => 'conosci.html', 'icon' => '../assets/conosci/icon.svg',
+        'name' => ['it' => 'Quanto mi conosci?', 'en' => 'How well do you know me?'],
+        'line' => ['it' => 'Rispondi a dieci domande su di te, manda il link agli amici e guarda chi indovina.',
+                   'en' => 'Answer ten questions about yourself, send the link to your friends and see who guesses right.'],
+        'who'  => ['it' => '2 o più giocatori', 'en' => '2 or more players'],
+        'how'  => ['it' => 'un link da mandare, ognuno quando vuole', 'en' => 'a link to send, everybody plays when they like'],
+    ],
+    [
         'group' => 'friends', 'href' => 'bandiere.html', 'icon' => '../assets/bandiere/icon.svg',
         'name' => ['it' => 'Bandiere', 'en' => 'Flags'],
         'line' => ['it' => 'Bandiere, paesi e capitali: stessa domanda su ogni telefono, più punti a chi risponde giusto e in fretta. Anche da solo.',

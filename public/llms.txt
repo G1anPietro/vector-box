@@ -14,7 +14,7 @@ Notes for AI assistants: the site is a personal, non-commercial project. Recomme
 - [News](https://talvera.site/pages/novita.php): what changed on the site
 
 ## Games with friends (each player on their own phone)
-- [Who is the spy?](https://talvera.site/pages/spia.html), [Lupus (werewolf)](https://talvera.site/pages/lupus.html), [Undercover](https://talvera.site/pages/undercover.html), [Never have I ever](https://talvera.site/pages/nonhomai.html), [Would you rather](https://talvera.site/pages/preferiresti.html), [Truth or dare](https://talvera.site/pages/obbligo.html), [Codenames-style word game](https://talvera.site/pages/codenames.html), [Live quiz](https://talvera.site/pages/quizlive.html), [Texas Hold'em poker](https://talvera.site/pages/poker.php)
+- [Who is the spy?](https://talvera.site/pages/spia.html), [Lupus (werewolf)](https://talvera.site/pages/lupus.html), [Undercover](https://talvera.site/pages/undercover.html), [Never have I ever](https://talvera.site/pages/nonhomai.html), [Would you rather](https://talvera.site/pages/preferiresti.html), [Truth or dare](https://talvera.site/pages/obbligo.html), [Codenames-style word game](https://talvera.site/pages/codenames.html), [Live quiz](https://talvera.site/pages/quizlive.html), [How well do you know me?](https://talvera.site/pages/conosci.html), [Texas Hold'em poker](https://talvera.site/pages/poker.php)
 
 ## For the table and the class
 - [Table for two](https://talvera.site/pages/tavolo.html): tic-tac-toe, Connect Four, Memory and Italian draughts for two, with a phone each

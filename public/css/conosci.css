@@ -1,0 +1,37 @@
+/* How well do you know me?: a page of a notebook with one question, the answers under it (the rest is arcade.css) */
+.kn { width: 100%; max-width: 560px; }
+.kn[hidden], .kn [hidden] { display: none; }
+.kn-lead { margin: 4px 0 18px; font-size: 1.2rem; line-height: 1.4; text-wrap: pretty; }
+.kn label { display: block; margin-bottom: 6px; font-weight: 700; }
+.kn input { width: 100%; min-height: 50px; padding: 8px 14px; color: var(--ink); background: var(--well); border: 1px solid var(--line); border-radius: 6px; font: 400 1.15rem var(--serif); }
+.kn input:focus-visible, .kn summary:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.kn-main { width: 100%; min-height: 52px; margin-top: 12px; font-size: 1.1rem; background: var(--accent); border-color: var(--accent); color: #1d1108; }
+.kn-note { margin: 12px 0 0; color: var(--muted); line-height: 1.45; }
+.kn-err:not(:empty) { margin: 14px 0 0; padding: 10px 14px; background: var(--plank); border-left: 4px solid #ff8f7a; border-radius: 4px; font-weight: 700; }
+.kn-step { margin: 0 0 8px; color: var(--muted); }
+.kn-step b { color: var(--ink); }
+.kn-page { min-height: 132px; display: flex; align-items: center; margin-bottom: 14px; padding: 16px 18px 16px 46px; color: #1c1712; border-radius: 4px; box-shadow: 0 6px 0 var(--edge); background: linear-gradient(90deg, #0000 31px, #d9705c 31px 33px, #0000 33px), repeating-linear-gradient(#efe6d0 0 27px, #b9c6d3 27px 28px); }
+.kn-page h2 { margin: 0; font: 800 clamp(1.35rem, 5.4vw, 1.75rem)/1.2 var(--serif); text-wrap: balance; overflow-wrap: anywhere; }
+.kn-page h2:focus { outline: none; }   /* it only takes the focus so that it is read out */
+.kn-options { display: grid; gap: 10px; }
+.kn-options button { min-height: 54px; padding: 10px 16px; text-align: left; font-size: 1.1rem; line-height: 1.25; }
+.kn-tools { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
+.kn-tools button, .kn-row button { min-height: 44px; }
+.kn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.kn-row button { flex: 1 1 auto; }
+.kn-row .kn-main { width: auto; margin-top: 0; }
+.kn h3 { margin: 26px 0 8px; font-size: 1.25rem; }
+.kn-list { margin: 0; padding: 0; list-style: none; }
+.kn-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 10px 2px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.kn-list b { font: 700 1.15rem var(--digits); white-space: nowrap; }
+.kn-score { margin: 4px 0 0; font: 800 clamp(2.2rem, 11vw, 3.2rem)/1.05 var(--serif); }
+.kn-score:focus { outline: none; }
+.kn-answers { margin: 0; padding: 0; list-style: none; }
+.kn-answers li { padding: 12px 2px; border-bottom: 1px solid var(--line); line-height: 1.35; }
+.kn-answers span { display: block; color: var(--muted); }
+.kn-answers .ok, .kn-answers .no { display: block; margin-top: 3px; font-weight: 700; }
+.kn-answers .ok { color: var(--ok); }
+.kn-answers .no { color: #ff8f7a; }
+.kn summary { padding: 12px 2px; min-height: 44px; font-weight: 700; color: var(--gold); cursor: pointer; }
+.kn-off { margin-top: 26px; min-height: 44px; }
+#kn-share[hidden] + #kn-copy { background: var(--accent); border-color: var(--accent); color: #1d1108; }   /* no Share menu in this browser: copying is the main thing */

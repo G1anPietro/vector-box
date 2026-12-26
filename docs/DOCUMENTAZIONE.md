@@ -486,6 +486,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V103 | `vergogna_marks.note` (il commento dell'admin su una carta, per chi la riscrive) |
 | V104 | `chess_profiles` (Elo a scacchi contro le persone, e i numeri salvati dalla pagina per bot e problemi), `turn_matches.clock` |
 | V105 | `turn_matches.seek` (partita creata da «Cerca un avversario») |
+| V107 | `conosci_quizzes`, `conosci_plays` (Quanto mi conosci?: domande scelte con la risposta, chi ha giocato e il punteggio; via dopo 30 giorni) |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente
@@ -627,6 +628,7 @@ Tipi di materiale (`kind`): `appunti`, `slide`, `libro`, `domande`, `prova`, `al
 | `subnet.php`, `vuln.php` | tutti | Subnetting rush e Trova la vulnerabilità: il server sceglie e giudica (la risposta non parte prima) |
 | `botola_solo.php`, `bandiere_solo.php`, `inventato_solo.php` | tutti | domande per le modalità senza stanza |
 | `dialetti.php` | tutti / registrati / admin | dizionario dei dialetti: lettura, invio con audio, segnalazioni, approvazione dell'admin |
+| `conosci.php` | tutti | Quanto mi conosci?: crea il quiz, lo fa giocare (le risposte giuste partono solo dopo quelle dell'amico), risultati e cancellazione con il codice segreto di chi l'ha creato |
 | `segreto.php` | tutti | segreto che si autodistrugge: salva e restituisce una volta sola il testo cifrato nel browser |
 | `domain_check.php` | tutti | controllo di dominio a passi (DNS, certificato, posta, intestazioni) |
 | `viaggio.php`, `cofano.php` | tutti | tempi veri per "Il viaggio del tuo pacchetto" e "Sotto il cofano" (solo GET, niente sessione) |

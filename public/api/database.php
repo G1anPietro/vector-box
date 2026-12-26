@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 105;
+const DB_SCHEMA_VERSION = 107;
 
 /**
  * Session bootstrap.
@@ -725,6 +725,26 @@ function migrateV91(PDO $db): void {
     )");
     $db->exec("CREATE INDEX IF NOT EXISTS idx_dungeon_runs_board ON dungeon_runs(day, status)");
     $db->exec("CREATE INDEX IF NOT EXISTS idx_dungeon_runs_pending ON dungeon_runs(checked_at) WHERE status = 'pending'");
+}
+
+function migrateV107(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS conosci_quizzes (  -- \"How well do you know me?\" (api/conosci.php), deleted after 30 days by retention.php
+        id TEXT PRIMARY KEY,                     -- the code of the link
+        token_hash TEXT NOT NULL,                -- of the secret that stays on the owner's phone
+        name TEXT NOT NULL,
+        answers TEXT NOT NULL,                   -- [[question, answer], …]
+        created_at INTEGER NOT NULL
+    ) WITHOUT ROWID");
+    $db->exec("CREATE INDEX IF NOT EXISTS idx_conosci_quizzes_created ON conosci_quizzes(created_at)");
+    $db->exec("CREATE TABLE IF NOT EXISTS conosci_plays (
+        id INTEGER PRIMARY KEY,
+        quiz_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        name_key TEXT NOT NULL,                  -- the name for comparing: one result for each name
+        score INTEGER NOT NULL,
+        created_at INTEGER NOT NULL,
+        UNIQUE (quiz_id, name_key)
+    )");
 }
 
 function migrateV105(PDO $db): void {
@@ -2138,6 +2158,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 105) {
             migrateV105($db);
+        }
+        if ($current < 107) {
+            migrateV107($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

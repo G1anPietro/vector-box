@@ -57,6 +57,7 @@ $pages = [
     ['/pages/subnet.html', 'monthly', '0.7'],
     ['/pages/tris.html', 'monthly', '0.7'],
     ['/pages/vero.html', 'monthly', '0.7'],
+    ['/pages/conosci.html', 'monthly', '0.7'],
     ['/pages/dogana.html', 'monthly', '0.7'],
     ['/pages/catena.html', 'monthly', '0.7'],
     ['/pages/blackjack.html', 'monthly', '0.7'],
