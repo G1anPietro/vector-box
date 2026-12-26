@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#fffaf3">
+    <title data-i18n="t_title">First date: what to talk about — Talvera</title>
+    <!-- link previews; the domain is written out here (static page): change it with the domain -->
+    <meta name="description" content="Questions for a first date: five to prepare before, an easy one for the silences, and a few short tips." data-i18n-attr="content:t_desc">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="vector-box">
+    <meta property="og:title" content="First date: what to talk about — Talvera">
+    <meta property="og:description" content="Questions for a first date: five to prepare before, an easy one for the silences, and a few short tips.">
+    <meta property="og:url" content="https://talvera.site/pages/appuntamento.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/appuntamento.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/appuntamento.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/appuntamento.html">
+    <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
+    <meta name="twitter:card" content="summary">
+    <script src="../js/tema.js?v=1384790897"></script>
+    <script src="../js/i18n.js?v=1339920734"></script>
+    <link rel="icon" href="../assets/appuntamento/icon.svg?v=1" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/scrivania.css?v=1715267884">
+    <link rel="stylesheet" href="../css/domande.css?v=1187933190">
+    <script src="../js/domande.js?v=1518243373" defer></script>
+    <script src="../js/offline.js?v=1620359751" defer></script>
+    <script src="../js/visit.js?v=1068147432" defer></script>
+    <link rel="manifest" href="../assets/giochi/manifest.json">
+    <link rel="apple-touch-icon" href="../assets/giochi/icon-192.png">
+</head>
+<body class="date">
+    <header class="ar-top"><a href="giochi.php?g=friends">← Games</a><h1 data-i18n="t_h1">First date</h1><button type="button" class="nightbtn" aria-pressed="false" aria-label="Night mode" data-i18n-attr="aria-label:night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button><div id="vb-lang"></div></header>
+    <main class="q-main">
+        <div class="q-stages" id="q-stages" role="group" aria-label="How far you are" data-i18n-attr="aria-label:stages">
+            <button type="button" data-stage="1" aria-pressed="true" data-i18n="s_1">Break the ice</button>
+            <button type="button" data-stage="2" aria-pressed="false" data-i18n="s_2">Get to know</button>
+            <button type="button" data-stage="3" aria-pressed="false" data-i18n="s_3">Go deeper</button>
+        </div>
+        <section class="win q-card" id="q-card">
+            <div class="q-line"><span id="q-deck"></span><button type="button" id="q-share" data-i18n="share">Share</button></div>
+            <div id="q-words" aria-live="polite">
+                <h2 id="q-text" translate="no"></h2>
+                <p id="q-next" translate="no"></p>
+                <div id="q-info" hidden><p translate="no"></p><ul translate="no"></ul></div>
+            </div>
+        </section>
+        <div class="q-do" id="q-do">
+            <button type="button" class="btn quiet" id="q-back" aria-label="Previous card" data-i18n-attr="aria-label:back" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11.5 5.5 5 12l6.5 6.5"/></svg></button>
+            <button type="button" class="btn quiet" id="q-about" aria-expanded="false" aria-controls="q-info" hidden data-i18n="info">Information</button>
+            <button type="button" class="btn" id="q-go" data-i18n="go">Next</button>
+        </div>
+        <button type="button" class="btn red" id="q-help" data-i18n="help">Help, silence</button>
+        <p id="q-said" role="status"></p>
+        <noscript><p class="win in">JavaScript is needed here.</p></noscript>
+        <section class="win q-more"><div class="in">
+            <div>
+                <h2 data-i18n="p_h">Prepare before</h2>
+                <p class="lead" data-i18n="p_lead">Read five before you go out: an easy one, then deeper. Do not learn them by heart, two are enough.</p>
+            </div>
+            <ol id="q-five" translate="no"></ol>
+            <button type="button" class="btn quiet" id="q-more5" data-i18n="p_more">Five more</button>
+            <div>
+                <h2 data-i18n="tips">Short tips</h2>
+                <ul class="q-tips">
+                    <li data-i18n="tip1">Answer your own question too, or it is an interrogation.</li>
+                    <li data-i18n="tip2">Nothing to say? Start from what is around you: the place, the food, the people.</li>
+                    <li data-i18n="tip3">The next question is almost always inside the answer: listen to that.</li>
+                    <li data-i18n="tip4">No exes and no salary, at least the first evening.</li>
+                </ul>
+            </div>
+            <p class="go"><a href="domande.html" data-i18n="to_all">All the other questions</a></p>
+            <section class="vb-guide" aria-labelledby="vbg-h">
+              <div class="g-en" lang="en">
+                <h2 id="vbg-h">How it works</h2>
+                <p>Before you go out, read the five questions: they are there again when you open the page. During the evening the phone stays in your pocket. If a silence falls, "Help, silence" gives you an easy question at once.</p>
+                <p>The card at the top is for reading together, if you both like the idea: choose how far you are, read it and put the phone down. It works without internet too, once you have opened it.</p>
+              </div>
+              <div class="g-it" lang="it">
+                <h2>Come funziona</h2>
+                <p>Prima di uscire leggi le cinque domande: le ritrovi quando riapri la pagina. Durante la serata il telefono resta in tasca. Se cala il silenzio, «Aiuto, silenzio» ti dà subito una domanda facile.</p>
+                <p>La carta in alto si può anche leggere insieme, se l’idea piace a tutti e due: scegliete a che punto siete, leggetela e mettete giù il telefono. Dopo la prima apertura funziona anche senza internet.</p>
+              </div>
+            </section>
+            <p class="idea-tab"><a href="idee.php?g=appuntamento"><span class="g-en" lang="en">Got an idea? Tell me</span><span class="g-it" lang="it">Hai un'idea? Dimmela</span></a></p>
+        </div></section>
+    </main>
+</body>
+</html>
