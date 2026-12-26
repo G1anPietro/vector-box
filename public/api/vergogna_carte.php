@@ -2,7 +2,7 @@
 // public/api/vergogna_carte.php — admin only: the cards that people wrote in their rooms of "Cards Without Shame" (table vergogna_cards).
 //   GET                                      -> {cards: the ones waiting, then the approved ones; at most 300}
 //   GET ?all=1                               -> {cards: every card of the site: [{kind, deck, it, en, mark, note, played, won, score}], place: how far the admin got}; score 1 = wins as often as luck would
-//   POST {id, status: ok|no, deck, text}     -> ok: in everybody's deck (0 always, 1 news, 2 18+), with the text as corrected; no: only its room keeps it
+//   POST {id, status: ok|no, deck, text}     -> ok: in everybody's deck (its number in VERGOGNA_DECKS), with the text as corrected; no: only its room keeps it
 //   POST {kind, card, mark: off|look|''}     -> a card of the site (its English text): no longer dealt, to review, or nothing
 //   POST {kind, card, note}                 -> what the admin says about that card, at most 500 characters; '' takes it away
 //   POST {place}                            -> how far the admin got: the position of the card in the list
@@ -56,7 +56,7 @@ try {
     $status = $in['status'] ?? '';
     $deck = $in['deck'] ?? 0;
     $text = vergognaClean($card['kind'], is_string($in['text'] ?? null) ? $in['text'] : $card['text']);
-    if (!in_array($status, ['ok', 'no'], true) || !in_array($deck, [0, 1, 2, 3], true) || $text === null) jsonFail('BAD_INPUT', 'Check the text of the card');
+    if (!in_array($status, ['ok', 'no'], true) || !is_int($deck) || !isset(VERGOGNA_DECKS[$deck]) || $text === null) jsonFail('BAD_INPUT', 'Check the text of the card');
     $db->prepare('UPDATE vergogna_cards SET status = :s, deck = :d, text = :t WHERE id = :i')->execute([':s' => $status, ':d' => $deck, ':t' => $text, ':i' => (int)$in['id']]);
     jsonResponse(['success' => true]);
 } catch (Throwable $e) {

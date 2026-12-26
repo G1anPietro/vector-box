@@ -7,7 +7,7 @@
 // everybody in a random order, without names, and the judge picks the best one: its player scores 1. Only the winner's name comes out, the other
 // answers stay anonymous. As it starts there are no points to reach and no clock (goal 0, time 0): everybody takes their time, the host skips who is missing and
 // says when they are done. With a goal the first one with those points wins; with a clock three rounds in a row without a point end the match.
-// Cards: lib/vergogna-q.json, {black: [[deck, it, en, es, fr, de], ...], white: [...]}, deck 0 = always, 1 = the news (setting "news"), 2 = 18+ (setting "adult", on until the host turns it off), 3 = Italy: its politicians and its news (setting "italy", the page turns it on for who reads it in Italian). A match
+// Cards: lib/vergogna-q.json, {black: [[deck, it, en, es, fr, de], ...], white: [...]}, deck 0 = always, 1 = the news (setting "news"), 2 = 18+ (setting "adult", on until the host turns it off), from 3 on = what only one country understands: its politicians, crimes and TV (VERGOGNA_DECKS; the page turns on the ones of the language it is read in). A match
 // keeps the NUMBERS of the cards: add new ones at the end of their list. Each phone gets the five languages and shows its own.
 // People's cards: table vergogna_cards, numbered VERGOGNA_OWN + id, one language only. The ones of the room are always in its matches; the ones an
 // admin approved (api/vergogna_carte.php) are in the matches of whoever reads the site in their language. With the setting "write" cards are written
@@ -20,18 +20,19 @@ const VERGOGNA_JUDGE_SECONDS = 60;
 const VERGOGNA_REVEAL_SECONDS = 12;
 const VERGOGNA_IDLE_ROUNDS = 3;
 const VERGOGNA_LANGS = ['it', 'en', 'es', 'fr', 'de'];
+const VERGOGNA_DECKS = ['always', 'news', 'adult', 'italy', 'spain', 'france', 'germany', 'uk', 'usa'];   // the number of a deck is its place here, its name is its setting
 const VERGOGNA_OWN = 1000000;
 const VERGOGNA_ROOM_CARDS = 300;
 
 function vergognaDefaultSettings(): array {
-    return ['goal' => 0, 'time' => 0, 'news' => true, 'adult' => true, 'italy' => false, 'write' => false];
+    return ['goal' => 0, 'time' => 0, 'news' => true, 'adult' => true, 'write' => false] + array_fill_keys(array_slice(VERGOGNA_DECKS, 3), false);
 }
 
 function vergognaSanitizeSettings(array $in, array $base): array {
     $s = array_merge(vergognaDefaultSettings(), array_intersect_key($base, vergognaDefaultSettings()));
     if (isset($in['goal']) && in_array($in['goal'], [0, 3, 5, 7, 10], true)) $s['goal'] = $in['goal'];
     if (isset($in['time']) && in_array($in['time'], [0, 45, 60, 90], true)) $s['time'] = $in['time'];
-    foreach (['news', 'adult', 'italy', 'write'] as $k) $s[$k] = isset($in[$k]) && is_bool($in[$k]) ? $in[$k] : (bool)$s[$k];
+    foreach (['write', ...array_slice(VERGOGNA_DECKS, 1)] as $k) $s[$k] = isset($in[$k]) && is_bool($in[$k]) ? $in[$k] : (bool)$s[$k];
     return $s;
 }
 
@@ -102,7 +103,7 @@ function vergognaRoomFull(PDO $db, int $roomId): bool {
 
 /** How many cards every deck has, for the settings: [[black, white], ...] with the approved ones in this language; the cards of the room are counted apart. */
 function vergognaDeckSizes(PDO $db, int $roomId): array {
-    $n = array_fill(0, 4, [0, 0]);
+    $n = array_fill(0, count(VERGOGNA_DECKS), [0, 0]);
     foreach (['black', 'white'] as $k => $kind) foreach (vergognaDealt($db, $kind) as $c) $n[$c[0]][$k]++;
     $st = $db->prepare("SELECT deck, kind, COUNT(*) AS n FROM vergogna_cards WHERE status = 'ok' AND lang = :l AND room_id != :r GROUP BY deck, kind");
     $st->execute([':l' => uiLang(), ':r' => $roomId]);
@@ -272,7 +273,7 @@ function vergognaStart(PDO $db, array $room): ?string {
     $players = spiaPlayers($db, (int)$room['id']);
     if (count($players) < VERGOGNA_MIN_PLAYERS) return 'need_players_vergogna';
     $order = vergognaShuffle(array_map(fn($p) => (int)$p['id'], $players));
-    $decks = array_keys(array_filter([true, $s['news'], $s['adult'], $s['italy']]));
+    $decks = array_keys(array_filter(VERGOGNA_DECKS, fn($d) => $d === 'always' || $s[$d]));
     // the cards the room has written come out early (the end of the list is drawn first): among hundreds nobody would see them
     $deck = function (string $kind, int $early) use ($db, $room, $decks): array {
         [$ours, $approved] = vergognaOwn($db, (int)$room['id'], $kind, $decks);

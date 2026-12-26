@@ -275,13 +275,15 @@ window.VergognaGame = (() => {
                 h('span', { class: 'vg-stand-n' }, t('vg_pts_n', { n: r.pts }))))));
     }
 
-    /** How many cards a deck has: 0 always, 1 news, 2 18+, 3 Italy. */
+    /** The decks, as in VERGOGNA_DECKS of api/vergogna_lib.php: the number is the place, the name is the setting. From 3 on, one for each country. */
+    const DECKS = ['always', 'news', 'adult', 'italy', 'spain', 'france', 'germany', 'uk', 'usa'];
+    const COUNTRIES = DECKS.slice(3);
     const deckSize = (i) => { const [b, w] = C.state.cards.decks[i]; return t('vg_deck_n', { b, w }); };
 
     function summary() {
         const s = C.state.settings, c = C.state.cards;
-        const all = c.n + c.decks.reduce((n, [b, w], i) => n + ([true, s.news, s.adult, s.italy][i] ? b + w : 0), 0);
-        return h('div', { class: 'chips' }, [t('vg_cards_n', { n: all }), goalText(s.goal), s.time ? t('vg_seconds_n', { n: s.time }) : t('vg_time_free'), s.news ? t('vg_set_news') : null, s.adult ? t('vg_set_adult') : null, s.italy ? t('vg_set_italy') : null, s.write ? t('vg_set_write') : null].filter(Boolean).map((c) => h('span', { class: 'chip soft' }, c)));
+        const all = c.n + c.decks.reduce((n, [b, w], i) => n + (!i || s[DECKS[i]] ? b + w : 0), 0);
+        return h('div', { class: 'chips' }, [t('vg_cards_n', { n: all }), goalText(s.goal), s.time ? t('vg_seconds_n', { n: s.time }) : t('vg_time_free'), s.news ? t('vg_set_news') : null, s.adult ? t('vg_set_adult') : null, ...COUNTRIES.filter((c) => s[c]).map((c) => t('vg_set_' + c)), s.write ? t('vg_set_write') : null].filter(Boolean).map((c) => h('span', { class: 'chip soft' }, c)));
     }
 
     function settings(s, { set, toggle, host }) {
@@ -293,7 +295,11 @@ window.VergognaGame = (() => {
         return [
             toggle('news', t('vg_set_news'), t('vg_set_news_d') + ' ' + deckSize(1)),
             toggle('adult', t('vg_set_adult'), t('vg_set_adult_d') + ' ' + deckSize(2)),
-            toggle('italy', t('vg_set_italy'), t('vg_set_italy_d') + ' ' + deckSize(3)),
+            h('div', { class: 'set-row' },
+                h('div', { class: 'set-text' }, h('span', { class: 'set-title' }, t('vg_countries')), h('span', { class: 'set-desc' }, t('vg_countries_d'))),
+                h('div', { class: 'vg-choices', role: 'group', 'aria-label': t('vg_countries') }, COUNTRIES.map((c) => h('button', {
+                    class: 'btn small' + (s[c] ? ' primary' : ' ghost'), disabled: !host, 'aria-pressed': String(!!s[c]), onclick: () => set({ [c]: !s[c] }),
+                }, t('vg_set_' + c) + ' (' + C.state.cards.decks[DECKS.indexOf(c)].reduce((a, b) => a + b) + ')')))),
             toggle('write', t('vg_set_write'), t('vg_set_write_d')),
             choice('goal', [0, 3, 5, 7, 10], 'vg_set_goal', 'vg_set_goal_d', (v) => (v ? String(v) : t('vg_free'))),
             choice('time', [0, 45, 60, 90], 'vg_set_time', 'vg_set_time_d', (v) => (v ? t('vg_seconds_n', { n: v }) : t('vg_free'))),
@@ -325,8 +331,9 @@ window.VergognaGame = (() => {
                 h('button', { class: 'btn small ghost', 'aria-label': t('vg_own_remove') + ': ' + x.text, onclick: () => { save({ kind: x.kind, text: x.text }, false); C.run('card_remove', { id: x.id }); } }, '✕')))) : null)];
     }
 
-    /** A new room: outside Italy nobody knows the people of the Italian deck. */
-    const lobbySettings = () => ({ italy: window.SpiaApp.lang === 'it' });
+    /** A new room starts with the countries of the language it is opened in: outside Italy nobody knows the people of the Italian deck. */
+    const HOME = { it: ['italy'], es: ['spain'], fr: ['france'], de: ['germany'], en: ['uk', 'usa'] };
+    const lobbySettings = () => Object.fromEntries((HOME[window.SpiaApp.lang] || []).map((c) => [c, true]));
 
     return { init(core) { C = core; return { playView, resultCard, summary, settings, roomEnd, lobbySettings }; } };
 })();

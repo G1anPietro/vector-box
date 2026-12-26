@@ -38,7 +38,7 @@ $select = function (string $id, string $label, array $options): string {
         <form id="vc-filters" role="search">
             <input id="vc-q" type="search" placeholder="<?= tt('Search the cards', 'Cerca nelle carte') ?>" aria-label="<?= tt('Search the cards', 'Cerca nelle carte') ?>" autocomplete="off">
             <?= $select('vc-kind', tt('Colour', 'Colore'), ['' => tt('White and black', 'Bianche e nere'), 'white' => tt('White', 'Bianche'), 'black' => tt('Black', 'Nere')]) ?>
-            <?= $select('vc-deck', tt('Deck', 'Mazzo'), ['' => tt('All the decks', 'Tutti i mazzi'), '0' => tt('Always', 'Sempre'), '1' => tt('News', 'Attualità'), '2' => tt('No filter (18+)', 'Senza filtri (18+)'), '3' => tt('Italy', 'Italia')]) ?>
+            <?= $select('vc-deck', tt('Deck', 'Mazzo'), ['' => tt('All the decks', 'Tutti i mazzi'), '0' => tt('Always', 'Sempre'), '1' => tt('News', 'Attualità'), '2' => tt('No filter (18+)', 'Senza filtri (18+)'), '3' => tt('Italy', 'Italia'), '4' => tt('Spain', 'Spagna'), '5' => tt('France', 'Francia'), '6' => tt('Germany', 'Germania'), '7' => tt('United Kingdom', 'Regno Unito'), '8' => tt('United States', 'Stati Uniti')]) ?>
             <?= $select('vc-mark', tt('State', 'Stato'), ['' => tt('In any state', 'In ogni stato'), 'none' => tt('Not marked', 'Non segnate'), 'look' => tt('To review', 'Da riguardare'), 'off' => tt('Taken out', 'Tolte'), 'note' => tt('With a comment', 'Con un commento')]) ?>
             <?= $select('vc-sort', tt('Order', 'Ordine'), ['' => tt('In the order of the decks', 'In ordine di mazzo'), 'best' => tt('The ones that win most', 'Quelle che vincono di più'), 'worst' => tt('The ones that win least', 'Quelle che vincono di meno')]) ?>
         </form>
