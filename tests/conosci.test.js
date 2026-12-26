@@ -187,6 +187,8 @@ test('in the browser: a quiz made in Italian, played in French with a name that 
         const late = await phone('en-US');
         await late.goto(link);
         await late.waitForFunction(() => /gone/.test(document.getElementById('kn-err').textContent));
+        assert.match(await late.textContent('#kn-lead'), /^Ten silly questions/);
+        assert.equal(await late.textContent('#kn-go'), 'Start');
         for (const p of [a, f, late]) assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         assert.deepEqual(errors, []);
     } finally { await b.close(); }

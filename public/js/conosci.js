@@ -41,7 +41,8 @@
         e_bad_name: 'Scrivi un nome.', e_slow_down: 'Troppe richieste: riprova tra qualche minuto.', e_net: 'Il server non risponde. Riprova.',
     });
     VBI18N.add('en', {
-        lead_friend: ' answered ten questions. Can you guess what they said?', send: 'Send the answers',
+        lead: 'Ten silly questions about you. Then you send the link to your friends: they try to guess what you answered, and you see who really knows you.',
+        go: 'Start', lead_friend: ' answered ten questions. Can you guess what they said?', send: 'Send the answers',
         step: 'Question {n} of {t}', step_friend: ': what was the answer?', wait: 'One moment…', retry: 'Try again',
         copied: 'Copied', no_copy: 'Cannot copy: select the link by hand.', share_text: 'How well do you know me? Ten questions about me, let us see how many you guess.',
         nobody: 'Nobody yet. The link does not send itself.', until: 'The quiz deletes itself on {d}.', del_sure: 'Delete the quiz and its results? The link will stop working.', no_save: 'This browser saves nothing: if you close the page you lose the results.',

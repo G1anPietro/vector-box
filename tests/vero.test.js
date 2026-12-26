@@ -115,6 +115,8 @@ test('the page: served, listed, in the sitemap; a whole round in the browser, in
         const es = await p.textContent('#vr-head');
         assert.ok(LIST.some((x) => x.es[0] === es), 'a Spanish headline: ' + es);
         assert.equal(await p.textContent('#vr-streak'), '10', 'kept on the device');
+        for (let i = 0; !await p.locator('.vr-src a').count(); i++) { if (i) await p.click('#vr-next'); await p.click('#vr-no'); }   // up to a true one: the source is in Spanish too
+        await p.waitForFunction(() => /^Leer la fuente: /.test(document.querySelector('.vr-src a').textContent));
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         assert.deepEqual(errors, []);
     } finally { if (b) await b.close(); await site.stop(); }

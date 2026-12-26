@@ -38,13 +38,13 @@
         back: '← Giochi', h1: 'Vero o inventato?', new: 'Nuova', n: 'Notizia', right: 'Giuste', streak: 'Di fila', long: 'Record',
         yes: 'È successo', no: 'Inventato', next: 'Prossima', finish: 'Com\'è andata',
         help: 'Dieci notizie assurde: alcune sono successe davvero, altre no. Da tastiera: V vero, I inventato, Invio per andare avanti.',
-        s_yes: 'Vero', s_no: 'Inventato', hit: 'Ci hai preso.', miss: 'Ci sei cascato.', source: 'Fonte: {s}, {y}', opens: 'si apre in una nuova scheda',
+        s_yes: 'Vero', s_no: 'Inventato', hit: 'Ci hai preso.', miss: 'Ci sei cascato.', source: 'Leggi la fonte: {s}, {y}', opens: 'si apre in una nuova scheda',
         end: '{k} su {n}', best_new: 'È il tuo record.', best_old: 'Il tuo record è {b} su {n}.',
         e0: 'Il mondo è più strano di quanto credi.', e1: 'Come tirare una monetina, ma con più fatica.', e2: 'Hai fiuto per le stupidaggini.', e3: 'Non ti si può raccontare niente.',
     });
     VBI18N.add('en', {
         next: 'Next', finish: 'See how it went',
-        s_yes: 'True', s_no: 'Made up', hit: 'You got it.', miss: 'It got you.', source: 'Source: {s}, {y}', opens: 'opens in a new tab',
+        s_yes: 'True', s_no: 'Made up', hit: 'You got it.', miss: 'It got you.', source: 'Read the source: {s}, {y}', opens: 'opens in a new tab',
         end: '{k} out of {n}', best_new: 'That is your record.', best_old: 'Your record is {b} out of {n}.',
         e0: 'The world is stranger than you think.', e1: 'Same as tossing a coin, only more work.', e2: 'You have a nose for nonsense.', e3: 'Nobody can fool you.',
     });
