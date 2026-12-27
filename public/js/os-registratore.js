@@ -274,7 +274,6 @@
         stop();
         if (dirty()) { leave().then((yes) => { if (yes) window.closeWindow('win-rec'); else window.openWindow('win-rec'); }); return false; }
         load(null, '', true); say(''); bits = [];
-        ctx?.close(); ctx = null;
         return true;
     };
     addEventListener('beforeunload', (e) => { if (dirty() || on) e.preventDefault(); });
