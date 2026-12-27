@@ -1,8 +1,6 @@
 // public/js/solitario.js
-// Klondike solitaire. Two layouts on the same game:
-//  - desktop (mouse, wide screen): menu bar, toolbar and status bar, like a classic desktop app;
-//  - touch (phones): top bar, big bottom buttons, everything else in the ⋯ menu.
-// Input: tap/click = best move, double-click = foundation, long press = pick then tap a pile,
+// Klondike solitaire: the same bar, table and buttons on a phone and on a computer; everything else is in the options.
+// Input: tap = best move (with the mouse a click picks the card, the next one places it), double-click = foundation, long press = pick then tap a pile,
 // drag and drop with finger or mouse. Undo/redo, restart, hint, classic scoring, four themes.
 // State, settings and stats live in localStorage. UI strings: js/spia/i18n.js (sol_* keys).
 (() => {
@@ -26,13 +24,14 @@
     let undoStack = [];
     let redoStack = [];
     let selected = null;      // a move source picked with a long press
-    let sheet = null;         // overlay: help | lang | theme | stats | new | more
-    let openMenu = null;      // desktop dropdown
+    let sheet = null;         // overlay: help | stats | new | more
     let opener = null;        // what had the focus before the overlay
-    let message = '';         // status-bar message (hints)
+    let message = '';         // the line over the buttons (hints)
     let autoTimer = null;
     let hintTimer = null;
     let GEO = null;
+    let last = null;          // where every card was drawn the last time: { h12: [x, y, up] }; null = just dealt, empty = nothing moves (page opened, window resized)
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const $ = (id) => document.getElementById(id);
     const board = $('board');
@@ -77,6 +76,7 @@
         selected = null;
         message = '';
         sheet = null;
+        last = null;
         saveAll();
         render();
     }
@@ -226,11 +226,7 @@
         } else {
             message = '';
             nodesFor(h.src).forEach((n) => n.classList.add('hint'));
-            const target = h.dst.to === 'found'
-                ? board.querySelector(`.slot.found[data-suit="${cardsOf(h.src)[0].s}"]`)
-                : (board.querySelector(`.card-sol[data-col="${h.dst.col}"][data-idx="${g.tab[h.dst.col].length - 1}"]`)
-                    || board.querySelector(`.slot.tab[data-col="${h.dst.col}"]`));
-            if (target) target.classList.add('hint');
+            targetNode(h.src, h.dst).classList.add('hint');
         }
         renderChrome();
         hintTimer = setTimeout(() => { clearHints(); message = ''; renderChrome(); }, 2200);
@@ -259,7 +255,7 @@
             const srcs = [{ from: 'waste' }];
             for (let col = 0; col < 7; col++) if (g.tab[col].length) srcs.push({ from: 'tab', col, idx: g.tab[col].length - 1 });
             for (const src of srcs) {
-                if (tryMove(src, { to: 'found' })) { autoTimer = setTimeout(step, 90); return; }
+                if (tryMove(src, { to: 'found' })) { autoTimer = setTimeout(step, 150); return; }
             }
         };
         step();
@@ -291,18 +287,28 @@
         const desk = isDesk();
         let W = Math.min(board.clientWidth, desk ? 900 : 640);
         const gap = W < 420 ? 4 : (desk ? 14 : 8);
-        // Cards also have to fit in height: top row + a long column (6 covered + 8 face up) must fit,
-        // otherwise long columns get squeezed until the values can't be read
+        // Cards also have to fit in height: top row + a usual column (6 covered + 6 face up); longer ones are squeezed below
         const H = board.clientHeight;
-        const maxCh = H / (1 + 0.15 + 1 + 6 * 0.13 + 9 * 0.3);
+        const maxCh = H / (1 + 0.15 + 1 + 6 * 0.13 + 5 * 0.3);
         const cw = Math.max(36, Math.floor(Math.min((W - 6 * gap) / 7, maxCh / 1.42)));
         W = 7 * cw + 6 * gap;
         const ch = Math.round(cw * 1.42);
         const x0 = (board.clientWidth - W) / 2;
         board.style.setProperty('--cw', cw + 'px');
+        board.classList.toggle('small', cw < 70);   // too small for the pips: value and one big suit
         const x = (i) => x0 + i * (cw + gap);
         const top0 = ch + (desk ? 22 : 14);
         GEO = { cw, ch, gap, x0, top0 };
+        const now = {}, before = last || {}, dealing = !last, still = last && !Object.keys(last).length;
+        /** A card slides from where it was the last time it was drawn (from the stock if it was not on the table). */
+        const slide = (node, c, left, top, order = 0) => {
+            now[c.s + c.r] = [left, top, c.up];
+            const from = before[c.s + c.r] || (dealing || (c.up && !still) ? [x0, 0, false] : null);
+            if (!from || calm.matches || !node.animate) return;
+            const [dx, dy] = [from[0] - left, from[1] - top];
+            if (Math.abs(dx) + Math.abs(dy) > 1) node.animate([{ transform: `translate(${dx}px, ${dy}px)`, zIndex: 700 + order, opacity: dealing ? 0 : 1 }, { opacity: 1, offset: 0.05 }, { transform: 'none', zIndex: 700 + order }], { duration: 170, delay: dealing ? order * 22 : 0, easing: 'ease-out', fill: 'backwards' });
+            else if (c.up && !from[2]) node.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 170, easing: 'ease-out' });
+        };
         const place = (node, left, top, z) => {
             node.style.left = left + 'px';
             node.style.top = top + 'px';
@@ -316,13 +322,14 @@
         const stock = place(el('button', 'slot stock' + (g.stock.length ? '' : ' empty')), x(0), 0);
         stock.setAttribute('aria-label', t('sol_stock'));
         stock.textContent = g.stock.length ? '' : '↻';
-        if (g.stock.length) stock.appendChild(cardEl(g.stock[g.stock.length - 1]));
+        if (g.stock.length) stock.append(cardEl(g.stock[g.stock.length - 1]), el('span', 'count', String(g.stock.length)));
         stock.addEventListener('click', drawFromStock);
 
         const shown = g.waste.slice(-(g.draw === 3 ? 3 : 1));
         if (g.waste.length > shown.length) place(cardEl(g.waste[g.waste.length - shown.length - 1]), x(1), 0, 9);
         shown.forEach((c, i) => {
-            const node = place(cardEl(c), x(1) + i * Math.round(cw * 0.32), 0, 10 + i);
+            const left = x(1) + i * Math.round(cw * 0.36), node = place(cardEl(c), left, 0, 10 + i);
+            slide(node, c, left, 0, i);
             if (i === shown.length - 1) bindCard(node, { from: 'waste' });
         });
 
@@ -335,7 +342,11 @@
             slot.addEventListener('click', () => { if (selected && !suppressed()) tryMove(selected, { to: 'found' }); });
             slot.addEventListener('dblclick', (e) => { e.preventDefault(); collectAll(); });
             if (pile.length > 1) place(cardEl(pile[pile.length - 2]), x(3 + i), 0, 4);
-            if (pile.length) bindCard(place(cardEl(pile[pile.length - 1]), x(3 + i), 0, 5), { from: 'found', s });
+            if (pile.length) {
+                const top = pile[pile.length - 1], node = place(cardEl(top), x(3 + i), 0, 5);
+                bindCard(node, { from: 'found', s });
+                slide(node, top, x(3 + i), 0);
+            }
         });
 
         const avail = Math.max(ch * 2, board.clientHeight - top0 - 6);
@@ -346,25 +357,32 @@
             slot.addEventListener('click', () => { if (selected && !suppressed()) tryMove(selected, { to: 'tab', col: ci }); });
             const downs = col.filter((c) => !c.up).length;
             const ups = col.length - downs;
-            let od = Math.round(ch * 0.13);
-            let ou = Math.round(ch * 0.3);
+            const tall = avail > ch * 4.4;   // a phone held upright: there is room to spread the cards
+            let od = Math.round(ch * (tall ? 0.18 : 0.13));
+            let ou = Math.round(ch * (tall ? 0.4 : 0.3));
             const need = downs * od + Math.max(0, ups - 1) * ou + ch;
             if (need > avail) {
                 const f = (avail - ch) / Math.max(1, downs * od + Math.max(0, ups - 1) * ou);
                 od = Math.max(4, Math.floor(od * f));
-                ou = Math.max(Math.round(cw * (settings.theme === 'night' ? 0.4 : 0.35)), Math.floor(ou * f));   // the value stays readable
+                ou = Math.max(Math.round(cw * (cw < 70 ? 0.36 : 0.27)), Math.floor(ou * f));   // the value stays readable
             }
             let y = top0;
             col.forEach((c, idx) => {
                 const node = place(cardEl(c), x(ci), y, 20 + idx);
                 node.dataset.col = ci;
                 node.dataset.idx = idx;
+                slide(node, c, x(ci), y, dealing ? idx * 7 + ci : idx);
                 if (c.up) bindCard(node, { from: 'tab', col: ci, idx });
                 else node.addEventListener('contextmenu', (e) => e.preventDefault());
                 y += c.up ? ou : od;
             });
         });
-        if (selected) nodesFor(selected).forEach((n) => n.classList.add('picked'));
+        last = now;
+        if (selected) {
+            nodesFor(selected).forEach((n) => n.classList.add('picked'));
+            const places = [{ to: 'found' }, ...g.tab.map((_, col) => ({ to: 'tab', col }))].filter((d) => canDrop(selected, d));
+            places.forEach((d) => targetNode(selected, d).classList.add('drop-ok'));   // where the picked card can go
+        }
         if (had) {   // the cards are drawn again: the keyboard stays on the same card, or on its pile
             const { src, col, suit } = had.dataset, last = (q) => [...board.querySelectorAll(q)].pop();
             ((src && [...board.querySelectorAll('.up')].find((n) => n.dataset.src === src)) || (col && (last(`.up[data-col="${col}"]`) || last(`.slot.tab[data-col="${col}"]`)))
@@ -385,16 +403,15 @@
 
     // ---------- chrome: status, buttons, menus ----------
     function renderChrome() {
-        const desk = isDesk();
-        document.body.classList.toggle('desk', desk);
-        document.body.classList.toggle('touch', !desk);
-        $('sol-time').textContent = $('sol-time2').textContent = fmtTime(elapsed());
-        $('sol-score').textContent = $('sol-score2').textContent = String(g.score || 0);
+        $('sol-time').textContent = fmtTime(elapsed());
+        $('sol-score').textContent = String(g.score || 0);
         $('sol-moves').textContent = String(g.moves);
-        $('sol-msg').textContent = message || t('sol_stats', { won: stats.won, played: stats.played });
+        $('sol-msg').textContent = message || (stats.played ? t('sol_stats', { won: stats.won, played: stats.played }) : '');
         document.querySelectorAll('[data-act="undo"]').forEach((b) => { b.disabled = !undoStack.length || g.won; });
         document.querySelectorAll('[data-act="redo"]').forEach((b) => { b.disabled = !redoStack.length || g.won; });
-        document.querySelectorAll('[data-act="auto"]').forEach((b) => { b.hidden = !canAutoComplete(); });
+        const auto = canAutoComplete();
+        document.querySelector('[data-act="auto"]').hidden = !auto;
+        document.querySelector('[data-act="hint"]').hidden = auto;
     }
 
     const ACTIONS = {
@@ -405,65 +422,12 @@
         deal: drawFromStock,
         auto: autoComplete,
         stats: () => { sheet = 'stats'; render(); },
-        theme: () => { sheet = 'theme'; render(); },
-        lang: () => { sheet = 'lang'; render(); },
         help: () => { sheet = 'help'; render(); },
         more: () => { sheet = 'more'; render(); },
-        draw: () => {
-            settings.draw = settings.draw === 1 ? 3 : 1;
-            saveAll();
-            if (g.moves === 0) newGame(); else { message = t('sol_draw_next'); buildChrome(); render(); }
-        },
         full: () => {
             try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { /* unsupported */ }
         },
-        exit: () => { location.href = 'giochi.php?g=solo'; },
     };
-
-    // Desktop menus, with the keyboard shortcut next to each command
-    const MENUS = () => [
-        ['sol_menu_game', [['new', t('sol_new'), 'F2'], ['restart', t('sol_restart')], null, ['stats', t('sol_stats_title')], null, ['exit', t('back_to_site')]]],
-        ['sol_menu_view', [['theme', t('sol_theme') + '…'], ['draw', settings.draw === 3 ? t('sol_draw1') : t('sol_draw3')], ['full', t('sol_fullscreen'), 'F11']]],
-        ['sol_menu_control', [['undo', t('nh_undo'), 'Ctrl+Z'], ['redo', t('sol_redo'), 'Ctrl+Y'], null, ['hint', t('sol_hint'), 'H'], ['deal', t('sol_deal'), 'D']]],
-        ['sol_menu_help', [['help', t('sol_rules'), 'F1'], ['lang', t('language') + '…']]],
-    ];
-
-    function buildChrome() {
-        const bar = $('sol-menubar');
-        bar.replaceChildren();
-        MENUS().forEach(([key, items], mi) => {
-            const wrap = el('div', 'menu' + (openMenu === mi ? ' open' : ''));
-            const btn = el('button', 'menu-title', t(key));
-            btn.addEventListener('click', (e) => { e.stopPropagation(); openMenu = openMenu === mi ? null : mi; buildChrome(); });
-            btn.addEventListener('mouseenter', () => { if (openMenu !== null && openMenu !== mi) { openMenu = mi; buildChrome(); } });
-            wrap.appendChild(btn);
-            if (openMenu === mi) {
-                const list = el('div', 'menu-list');
-                items.forEach((it) => {
-                    if (!it) { list.appendChild(el('hr')); return; }
-                    const [act, label, key2] = it;
-                    const b = el('button', 'menu-item');
-                    b.dataset.act = act;
-                    b.append(el('span', null, label), el('kbd', null, key2 || ''));
-                    b.addEventListener('click', (e) => { e.stopPropagation(); openMenu = null; buildChrome(); ACTIONS[act](); });
-                    list.appendChild(b);
-                });
-                wrap.appendChild(list);
-            }
-            bar.appendChild(wrap);
-        });
-
-        const tb = $('sol-toolbar');
-        tb.replaceChildren();
-        [['new', 'sol_new'], ['restart', 'sol_restart'], ['hint', 'sol_hint'], ['undo', 'nh_undo'], ['redo', 'sol_redo'], ['deal', 'sol_deal'], ['auto', 'sol_auto']]
-            .forEach(([act, key]) => {
-                const b = el('button', 'tool', t(key));
-                b.dataset.act = act;
-                b.addEventListener('click', ACTIONS[act]);
-                tb.appendChild(b);
-            });
-        renderChrome();
-    }
 
     function renderOverlay() {
         const ov = $('overlay');
@@ -503,27 +467,40 @@
              t('sol_stat_streak', { n: stats.streak, best: stats.bestStreak }), t('sol_stat_score', { n: stats.bestScore })]
                 .forEach((line) => box.appendChild(el('p', null, line)));
             box.appendChild(button(t('close'), 'primary', close));
-        } else if (sheet === 'theme') {
-            box.appendChild(el('h2', null, t('sol_theme')));
-            Object.keys(THEMES).forEach((key) => {
-                const b = button('', 'theme-pick' + (key === settings.theme ? ' primary' : ''), () => { settings.theme = key; applyTheme(); saveAll(); close(); });
-                b.append(el('span', 'swatch ' + key), document.createTextNode(t('sol_theme_' + key)));
-                box.appendChild(b);
-            });
-        } else if (sheet === 'lang') {
-            box.appendChild(el('h2', null, t('language')));
-            Object.entries(LANGS).forEach(([code, label]) => box.appendChild(button(label, code === lang ? 'primary' : '', () => {
-                lang = code; store.set('spia_lang', code); document.documentElement.lang = code; sheet = null; applyStatic(); render();
-            })));
         } else if (sheet === 'more') {
-            [['restart', t('sol_restart')], ['redo', t('sol_redo')], ['draw', settings.draw === 3 ? t('sol_draw1') : t('sol_draw3')],
-             ['stats', t('sol_stats_title')], ['theme', t('sol_theme')], ['lang', t('language')], ['help', t('sol_rules')], ['exit', t('back_to_site')]]
-                .forEach(([act, label]) => {
-                    const b = button(label, '', () => { sheet = null; ACTIONS[act](); if (!sheet) render(); });
-                    if (act === 'redo') b.disabled = !redoStack.length;
-                    box.appendChild(b);
+            box.classList.add('options');
+            box.appendChild(el('h2', null, t('sol_options')));
+            /** One row of choices, the chosen one pressed. */
+            const choice = (title, list, chosen, pick) => {
+                const group = el('div', 'choice');
+                group.setAttribute('role', 'group'); group.setAttribute('aria-label', title);
+                list.forEach(([value, label, cls]) => {
+                    const b = button(label, cls, () => { pick(value); saveAll(); render(); const again = $('overlay').querySelector(`[data-v="${value}"]`); if (again) again.focus(); });
+                    b.dataset.v = value;
+                    b.setAttribute('aria-pressed', String(value === chosen));
+                    if (cls) b.prepend(el('span', 'swatch ' + cls));
+                    group.appendChild(b);
                 });
-            box.appendChild(button(t('close'), 'primary', close));
+                box.append(el('h3', null, title), group);
+            };
+            choice(t('sol_draw'), [[1, t('sol_draw1')], [3, t('sol_draw3')]], settings.draw, (v) => {
+                if (settings.draw === v) return;
+                settings.draw = v;
+                if (g.moves === 0) { newGame(); sheet = 'more'; }
+            });
+            if (g.draw !== settings.draw) box.appendChild(el('p', 'muted', t('sol_draw_next')));
+            choice(t('sol_table'), Object.keys(THEMES).map((k) => [k, t('sol_theme_' + k), k]), settings.theme, (v) => { settings.theme = v; applyTheme(); });
+            const langs = el('select', 'lang-pick');
+            langs.setAttribute('aria-label', t('language'));
+            Object.entries(LANGS).forEach(([code, label]) => langs.add(new Option(label, code, false, code === lang)));
+            langs.addEventListener('change', () => { lang = langs.value; store.set('spia_lang', lang); document.documentElement.lang = lang; applyStatic(); render(); $('overlay').querySelector('select').focus(); });
+            box.append(el('h3', null, t('language')), langs);
+            const more = el('div', 'choice');
+            [['restart', t('sol_restart')], ['stats', t('sol_stats_title')], ['help', t('sol_rules')], ['full', t('sol_fullscreen')]].forEach(([act, label]) => {
+                if (act === 'full' && !document.fullscreenEnabled) return;
+                more.appendChild(button(label, '', () => { sheet = null; ACTIONS[act](); if (!sheet) render(); }));
+            });
+            box.append(el('hr'), more, button(t('close'), 'primary', close));
         }
         show();
     }
@@ -541,10 +518,8 @@
         $('sol-time-l').textContent = t('sol_time');
         $('sol-score-l').textContent = t('sol_score');
         $('sol-moves-l').textContent = t('sol_moves');
-        $('sol-score-l2').textContent = t('sol_score');
-        $('sol-time-l2').textContent = t('sol_time');
         document.querySelectorAll('[data-label]').forEach((b) => { b.textContent = t(b.dataset.label); });
-        buildChrome();
+        renderChrome();
     }
 
     // ---------- input: tap = best move, double-click = foundation, long press = pick, drag = move ----------
@@ -594,15 +569,17 @@
         if (dst.to === 'found') return src.from !== 'found' && canFound(run[0], run);
         return !(src.from === 'tab' && src.col === dst.col) && canTab(run[0], dst.col);
     }
+    /** The card (or the empty pile) a move lands on. */
+    function targetNode(src, dst) {
+        if (dst.to === 'found') {
+            const s = cardsOf(src)[0].s;
+            return board.querySelector(`.card-sol[data-src*='"found","s":"${s}"']`) || board.querySelector(`.slot.found[data-suit="${s}"]`);
+        }
+        return board.querySelector(`.card-sol[data-col="${dst.col}"][data-idx="${g.tab[dst.col].length - 1}"]`) || board.querySelector(`.slot.tab[data-col="${dst.col}"]`);
+    }
     let dropNode = null;
     function markDrop(src, dst) {
-        let node = null;
-        if (canDrop(src, dst)) {
-            node = dst.to === 'found'
-                ? board.querySelector(`.slot.found[data-suit="${cardsOf(src)[0].s}"]`)
-                : (board.querySelector(`.card-sol[data-col="${dst.col}"][data-idx="${g.tab[dst.col].length - 1}"]`)
-                    || board.querySelector(`.slot.tab[data-col="${dst.col}"]`));
-        }
+        const node = canDrop(src, dst) ? targetNode(src, dst) : null;
         if (node === dropNode) return;
         if (dropNode) dropNode.classList.remove('drop-ok');
         dropNode = node;
@@ -637,6 +614,7 @@
         if (p.dragging) {
             const dst = dropTarget(e.clientX, e.clientY);
             dropNode = null;
+            cardsOf(p.src).forEach((c) => { const o = last && last[c.s + c.r]; if (o) { o[0] += e.clientX - p.x0; o[1] += e.clientY - p.y0; } });   // it slides from the finger
             if (!dst || !tryMove(p.src, dst)) render();   // invalid drop: everything snaps back
             return;
         }
@@ -696,22 +674,21 @@
         else if (!ctrl && k === 'd') act = 'deal';
         else if (e.key === 'F2') act = 'new';
         else if (e.key === 'F1') act = 'help';
-        else if (e.key === 'Escape') { sheet = null; openMenu = null; selected = null; buildChrome(); render(); return; }
+        else if (e.key === 'Escape') { sheet = null; selected = null; render(); return; }
         if (act) { e.preventDefault(); ACTIONS[act](); }
     });
 
     // ---------- wiring ----------
     document.querySelectorAll('[data-act]').forEach((b) => { if (ACTIONS[b.dataset.act]) b.addEventListener('click', ACTIONS[b.dataset.act]); });
-    document.addEventListener('click', () => { if (openMenu !== null) { openMenu = null; buildChrome(); } });
     board.addEventListener('click', () => { if (selected && !suppressed()) { selected = null; render(); } });
-    window.addEventListener('resize', () => render());
-    [deskMQ, coarseMQ].forEach((mq) => mq.addEventListener('change', () => { buildChrome(); render(); }));
+    window.addEventListener('resize', () => { last = {}; render(); });
+    [deskMQ, coarseMQ].forEach((mq) => mq.addEventListener('change', render));
     let away = false;   // the time with the page hidden is not playing time
     document.addEventListener('visibilitychange', () => {
         if (!g) return;
         if (document.hidden) { saveAll(); away = !!g.startedAt; g.startedAt = null; } else if (away) { away = false; if (!g.won) g.startedAt = Date.now(); }
     });
-    setInterval(() => { if (g && g.startedAt && !g.won && !document.hidden) $('sol-time').textContent = $('sol-time2').textContent = fmtTime(elapsed()); }, 1000);
+    setInterval(() => { if (g && g.startedAt && !g.won && !document.hidden) $('sol-time').textContent = fmtTime(elapsed()); }, 1000);
 
     document.documentElement.lang = lang;
     applyTheme();
@@ -725,6 +702,7 @@
         if (saved && Array.isArray(saved.undo)) { undoStack = saved.undo; redoStack = saved.redo || []; }
         if (g.startedAt) g.startedAt = Date.now();
         applyStatic();
+        last = {};
         render();
     }
 })();
