@@ -87,11 +87,11 @@ test('in the browser: turned on, found on another device, changed on both, and g
     const text = (x, name) => x.p.evaluate((n) => fileSystem['~'].children[n]?.content, name);
 
     const guest = await device();
-    assert.match(await guest.line.innerText(), /stay in this browser.*Log in/s);
+    assert.match(await guest.line.innerText(), /Only in this browser.*Log in/s);
     const one = await device(ann);
     await put(one, 'mine.txt', 'before');
-    await one.line.getByRole('button', { name: 'Keep them on my account' }).click();
-    await one.line.getByText('On your account').waitFor();
+    await one.line.getByRole('button', { name: 'Save them on the server too' }).click();
+    await one.line.getByText('Also saved on the server').waitFor();
     await server('before');
     await put(one, 'later.txt', 'sent by itself'); await server('sent by itself');
 
@@ -118,7 +118,7 @@ test('in the browser: turned on, found on another device, changed on both, and g
     await two.ctx.clearCookies(); await two.open(); await has(two, 'visitor.txt');
 
     await one.line.getByRole('button', { name: 'Turn off' }).click();
-    await one.line.getByRole('button', { name: 'Keep them on my account' }).waitFor();
+    await one.line.getByRole('button', { name: 'Save them on the server too' }).waitFor();
     assert.equal(site.db('SELECT COUNT(*) AS n FROM desktop_files')[0].n, 0);
     assert.equal(await text(one, 'mine.txt'), 'from one', 'they stay here');
     assert.deepEqual(errors.filter((e) => !/Failed to fetch|NetworkError/.test(e)), []);

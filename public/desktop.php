@@ -151,8 +151,7 @@ function osWindow(string $id): void {
                     <ul id="files-list" class="drop" tabindex="-1" aria-label="<?= tt('Files and folders', 'File e cartelle') ?>"></ul>
                     <p id="files-none"><?= tt('This folder is empty.', 'Questa cartella è vuota.') ?></p>
                 </div>
-                <p id="files-status" role="status"></p>
-                <p id="files-account"></p>
+                <div class="files-foot"><p id="files-status" role="status"></p><p id="files-account"></p></div>
                 <template id="files-more"><?= deskIcon('more') ?></template>
             </div>
         </section>

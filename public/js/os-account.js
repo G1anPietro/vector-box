@@ -55,9 +55,9 @@ if (typeof document !== 'undefined') (() => {
     };
     const say = () => {
         const text = document.createElement('span'), b = document.createElement(uid ? 'button' : 'a');
-        text.textContent = !uid ? T('These files stay in this browser.', 'Questi file restano in questo browser.')
-            : on ? note || T('On your account: you find them on every device.', 'Sul tuo account: li ritrovi su ogni dispositivo.') : note || T('These files stay in this browser.', 'Questi file restano in questo browser.');
-        b.textContent = !uid ? T('Log in to keep them on your account', 'Accedi per tenerli sul tuo account') : on ? T('Turn off', 'Disattiva') : T('Keep them on my account', 'Tienili sul mio account');
+        text.textContent = !uid ? T('Only in this browser.', 'Solo in questo browser.')
+            : on ? note || T('Also saved on the server, in your account.', 'Salvati anche sul server, nel tuo account.') : note || T('Only in this browser.', 'Solo in questo browser.');
+        b.textContent = !uid ? T('Log in to save them on the server', 'Accedi per salvarli sul server') : on ? T('Turn off', 'Disattiva') : T('Save them on the server too', 'Salvali anche sul server');
         if (uid) { b.type = 'button'; b.className = 'link'; b.addEventListener('click', on ? turnOff : turnOn); } else b.href = 'pages/login.php';
         line.replaceChildren(text, ' ', b);
     };
@@ -83,7 +83,7 @@ if (typeof document !== 'undefined') (() => {
     };
     const off = () => { on = false; write(ACC, null); };
     const failed = (r) => tell(r.code === 'too_big' ? T('More than 1 MB: the last changes are only in this browser.', 'Più di 1 MB: le ultime modifiche sono solo in questo browser.')
-        : T('Not saved on the account yet: I will try again.', 'Non ancora salvati sull’account: riprovo.'));
+        : T('Not saved on the server yet: I will try again.', 'Non ancora salvati sul server: riprovo.'));
 
     /** Sends what changed. One tab at a time: they share the files and the number of the last exchange. */
     const send = () => (navigator.locks ? navigator.locks.request('vb-files', push) : push());
@@ -115,7 +115,7 @@ if (typeof document !== 'undefined') (() => {
         } catch { tell(T('That did not work: try again.', 'Non ha funzionato: riprova.')); }
     }
     async function turnOff() {
-        if (!confirm(T('Delete the copy on the account? The files stay in this browser.', 'Cancellare la copia sull’account? I file restano in questo browser.'))) return;
+        if (!confirm(T('Delete the copy on the server? The files stay in this browser.', 'Cancellare la copia sul server? I file restano in questo browser.'))) return;
         try {
             if ((await ask({ action: 'off' })).status !== 200) throw new Error('refused');
             off(); tell('');
