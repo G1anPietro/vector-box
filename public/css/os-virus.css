@@ -9,6 +9,7 @@
 
 /* a file of the game, over the real ones and with the same look */
 .vx-files { flex: none; margin: 0; padding: 4px 0 0; list-style: none; }
+.files-main:has(.vx-files:not([hidden])) { overflow: hidden auto; }   /* a low window: the real list never goes over the line at the bottom */
 .vx-files li { display: flex; border-radius: 7px; }
 .vx-files li:focus-within { background: var(--pick); }
 .vx-files .item { display: grid; grid-template-columns: 22px minmax(0, 1fr) 100px 124px 90px; column-gap: 10px; flex: 1; min-width: 0; padding: 4px 10px; }
