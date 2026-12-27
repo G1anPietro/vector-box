@@ -87,6 +87,9 @@ html.retro1999 .os-icons span { background: none; text-shadow: none; }
 html.retro1999 .os-icons button:focus-visible span, html.retro1999 .os-icons button:hover span { background: #000080; }
 html.retro1999 :is(.os-apps, .os-found, .os-context, .os-cal) button:hover { background: #000080; color: #fff; }
 html.retro1999 :is(.term-muted, .os-foot) { color: var(--r99-text) !important; }
+html.retro1999 .window-content-inner.os-music { --lcd: #000; --lcd-on: #30e030; }
+html.retro1999 .music-keys button { border: 2px solid; border-radius: 0; border-color: var(--r99-hi) var(--r99-dark) var(--r99-dark) var(--r99-hi); }
+html.retro1999 .music-keys button:active { border-color: var(--r99-dark) var(--r99-hi) var(--r99-hi) var(--r99-dark); }
 html.retro1999 .files-main { background: var(--r99-sheet); }
 html.retro1999 .os-files button, html.retro1999 #files-list li { border-radius: 0; }
 html.retro1999 #files-list li:has([aria-pressed="true"]), html.retro1999 #files-side [aria-current] { background: #000080; }

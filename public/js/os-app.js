@@ -1,4 +1,4 @@
-// public/js/os-app.js — the small apps of desktop.php that use its files (js/os-file.js): the Notepad, the Viewer of pictures, sounds, videos and PDFs,
+// public/js/os-app.js — the small apps of desktop.php that use its files (js/os-file.js): the Notepad, the Viewer of pictures, videos and PDFs,
 // the picture of the visitor as wallpaper (the drawn ones: js/os.js and css/os-sfondi.css) and the widgets on the desk (clock and note).
 (() => {
     'use strict';
@@ -28,7 +28,7 @@
         if (!all.length) { tell(T('There is nothing to open yet.', 'Non c’è ancora niente da aprire.')); return null; }
         return (await ask(text, { list: all.map((x) => [x, x.slice(2)]), chosen: path?.join('/') || '', ok: T('Open', 'Apri') }))?.split('/') || null;
     };
-    Object.assign(window.vbFiles, { item, askPlace, askFile });   // js/os-paint.js
+    Object.assign(window.vbFiles, { item, askPlace, askFile });   // js/os-paint.js, js/os-musica.js
 
     // ---------- the Notepad: one text at a time ----------
     const area = $('pad-text'), PAD = 'vb_os_pad';
