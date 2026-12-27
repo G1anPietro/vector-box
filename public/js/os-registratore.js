@@ -216,7 +216,7 @@
 
     const TOGGLES = ['back', 'echo', 'loud'];
     const paint = () => {
-        const asked = !!on, some = !!x, b = $('rec-go'), label = asked ? T('Stop recording', 'Ferma la registrazione') : T('Record', 'Registra');
+        const asked = !!on, some = !!x, b = $('rec-go'), label = asked ? T('Stop', 'Ferma') : T('Record', 'Registra');
         body.classList.toggle('live', asked); body.classList.toggle('on', !!player); body.classList.toggle('some', some);
         b.setAttribute('aria-pressed', String(asked)); b.lastElementChild.textContent = label;
         for (const id of ['play', 'save', 'beat', 'speed', 'pitch', ...TOGGLES]) $('rec-' + id).disabled = !some;
@@ -233,7 +233,7 @@
         for (const id of TOGGLES) $('rec-' + id).setAttribute('aria-pressed', String(!!s[id]));
         if (!asked) { $('rec-time').textContent = clock(some ? long() : 0); $('rec-level').style.setProperty('--l', 0); }
         $('rec-name').textContent = some ? name : '';
-        $('rec-size').textContent = some ? 'WAV ' + size({ size: 44 + Math.round(long() * RATE) * 2, blob: '-' }) : '';
+        $('rec-size').textContent = some ? '· WAV ' + size({ size: 44 + Math.round(long() * RATE) * 2, blob: '-' }) : '';
         look2();
     };
 
