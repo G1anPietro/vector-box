@@ -4,6 +4,7 @@
 require_once __DIR__ . '/../includes/head.php';
 require_once __DIR__ . '/../api/database.php';
 require_once __DIR__ . '/../api/totp_lib.php';
+require_once __DIR__ . '/../includes/termini.php';
 
 initSession();
 
@@ -191,7 +192,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
                 <label class="field" for="reg-password"><?= tt('Password', 'Password') ?></label>
                 <input type="password" id="reg-password" name="password" class="input" required autocomplete="new-password" minlength="8" maxlength="72">
                 <p class="tip"><?= tt('At least 8 characters.', 'Almeno 8 caratteri.') ?></p>
-                <label class="check"><input type="checkbox" name="accept_terms" value="1" required> <span><?php if (pageLang() === 'it'): ?>Ho letto la <a href="privacy.php">pagina sulla privacy</a> e ho almeno 14 anni (o un genitore è d'accordo).<?php else: ?>I have read the <a href="privacy.php">privacy page</a> and I am at least 14 years old (or a parent agrees).<?php endif; ?></span></label>
+                <label class="check"><input type="checkbox" name="accept_terms" value="1" required> <span><?php if (pageLang() === 'it'): ?>Ho letto la <a href="privacy.php">pagina sulla privacy</a><?= TERMS_DRAFT ? '' : ', accetto i <a href="termini.php">termini d’uso</a>' ?> e ho almeno 14 anni (o un genitore è d'accordo).<?php else: ?>I have read the <a href="privacy.php">privacy page</a><?= TERMS_DRAFT ? '' : ', I accept the <a href="termini.php">terms of use</a>' ?> and I am at least 14 years old (or a parent agrees).<?php endif; ?></span></label>
                 <?= $err ?>
                 <div class="actions"><button type="submit" class="btn wide"><?= tt('Create account', 'Crea account') ?></button></div>
                 <p class="swap"><?= tt('Already have an account?', 'Hai già un account?') ?> <a href="login.php<?= $q !== '' ? '?' . ltrim($q, '&') : '' ?>"><?= tt('Sign in', 'Accedi') ?></a></p>

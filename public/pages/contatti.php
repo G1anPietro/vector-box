@@ -4,8 +4,7 @@
 require_once __DIR__ . '/../includes/head.php';
 require_once __DIR__ . '/../api/helpers.php';
 
-$addr = trim((string)envValue('SUPPORT_EMAIL', ''));
-if ($addr === '') $addr = 'support@' . strtolower(trim((string)envValue('MAIL_DOMAIN', 'talvera.site')));
+$addr = supportEmail();
 $h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES);
 require_once __DIR__ . '/../includes/scrivania.php';
 ?>

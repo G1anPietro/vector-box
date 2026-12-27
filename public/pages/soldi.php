@@ -61,8 +61,8 @@ require_once __DIR__ . '/../includes/scrivania.php';
     <main class="doc dona win"><?= deskTitle() ?><div class="in">
         <h1><?= $it ? 'Dove vanno i soldi' : 'Where the money goes' ?></h1>
         <p class="lead"><?= $it
-            ? 'vector-box non è un’azienda: è un progetto personale che gira su un computer in casa. Qui trovi, senza giri di parole, cosa costa tenerlo acceso e cosa fa il sito con le donazioni e con la pubblicità.'
-            : 'vector-box is not a company: it is a personal project that runs on a computer at home. Here, plainly, is what it costs to keep it on and what the site does with donations and ad money.' ?></p>
+            ? 'vector-box non è un’azienda: è un progetto personale che gira su un computer in casa. Qui trovi, senza giri di parole, cosa costa tenerlo acceso e dove andrebbero i soldi delle donazioni e della pubblicità, se ci saranno.'
+            : 'vector-box is not a company: it is a personal project that runs on a computer at home. Here, plainly, is what it costs to keep it on and where money from donations and ads would go, if there is any.' ?></p>
 
         <h2><?= $it ? 'Cosa costa' : 'What it costs' ?></h2>
         <?php if ($costs): ?>
@@ -107,8 +107,8 @@ require_once __DIR__ . '/../includes/scrivania.php';
 
         <h2><?= $it ? 'Pubblicità e donazioni' : 'Ads and donations' ?></h2>
         <p><?= $it
-            ? 'Le donazioni sono volontarie e non danno vantaggi: nessuna funzione si sblocca a pagamento. Se sul sito vedi degli annunci, il loro ricavo va nelle stesse voci di questa pagina. Il sito non vede né conserva i dati dei pagamenti: restano al servizio di donazioni.'
-            : 'Donations are voluntary and give no advantages: no feature is locked behind a payment. If you see ads on the site, what they earn goes to the same items on this page. The site never sees or keeps payment data: it stays with the donation service.' ?></p>
+            ? 'Le donazioni sono volontarie e non danno vantaggi: nessuna funzione si sblocca a pagamento. ' . (adsOn() ? 'Il ricavo degli annunci va nelle stesse voci di questa pagina.' : 'Oggi sul sito non c’è pubblicità.') . ' Il sito non vede né conserva i dati dei pagamenti: restano al servizio di donazioni.'
+            : 'Donations are voluntary and give no advantages: no feature is locked behind a payment. ' . (adsOn() ? 'What the ads earn goes to the same items on this page.' : 'There are no ads on the site today.') . ' The site never sees or keeps payment data: it stays with the donation service.' ?></p>
 
         <?php if ($wall): ?>
             <h2><?= $it ? 'Grazie a' : 'Thanks to' ?></h2>

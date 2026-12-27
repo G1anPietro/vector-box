@@ -1,34 +1,21 @@
 // public/js/appunti-pdf.js — PDF viewer of the class archive: zoom (buttons, pinch, Ctrl+wheel), light/dark page and a
 // "Testo" view that re-sets the text like the AI notes (bold, italic, headings from the font size) for easy reading on a phone.
-// pdf.js comes from cdnjs, as in the book reader (the CSP already allows it). window.AppuntiPdf.view(url, name) -> element
+// window.AppuntiPdf.view(url, name) -> element
 (() => {
     'use strict';
     const { el } = window.AppuntiCommon;
-    const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+    const PDFJS = '../js/vendor/', PDFJS_V = '?v=v3.11.174';
     const THEME_KEY = 'vb_pdf_dark';
     const ZOOMS = [0.6, 0.8, 1, 1.25, 1.5, 2, 2.5, 3];
     let loading = null;
 
-    // A worker can't carry integrity="": fetch it, check its SHA-384 like the <script> tag does, and run it from a blob: URL.
-    let workerUrl = null;
-    function verifiedPdfWorker() {
-        workerUrl = workerUrl || fetch('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js', { credentials: 'omit' })
-            .then((r) => { if (!r.ok) throw new Error('pdf worker ' + r.status); return r.arrayBuffer(); })
-            .then(async (buf) => {
-                const got = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-384', buf))));
-                if (got !== 'SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2') throw new Error('pdf worker: integrity check failed');
-                return URL.createObjectURL(new Blob([buf], { type: 'text/javascript' }));
-            })
-            .catch((e) => { workerUrl = null; throw e; });
-        return workerUrl;
-    }
 
     function loadLib() {
         if (window.pdfjsLib) return Promise.resolve();
         if (!loading) {
             loading = new Promise((resolve, reject) => {
-                const s = el('script', { src: PDFJS + 'pdf.min.js', integrity: 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e', crossorigin: 'anonymous' });
-                s.onload = () => verifiedPdfWorker().then((u) => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = u; resolve(); }, (e) => { loading = null; reject(e); });
+                const s = el('script', { src: PDFJS + 'pdf.min.js' + PDFJS_V });
+                s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js' + PDFJS_V; resolve(); };
                 s.onerror = () => { loading = null; reject(new Error(VBLang.t('cannot_load_the_pdf_reader'))); };
                 document.head.append(s);
             });

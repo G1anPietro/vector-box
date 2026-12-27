@@ -136,4 +136,18 @@ test.describe('ads in the HTML: nothing from Google before consent', () => {
             assert.ok(!(await (await fetch(`${s3.base}/pages/privacy.php?lang=it`)).text()).includes('<button type="button" data-vb-cookie>'));
         } finally { await s3.stop(); }
     });
+
+    test('the AdSense id without an ad unit (Google still reviewing) is the same as no ads: no banner, and the pages say there are none', async () => {
+        const s4 = await startSite({ ADSENSE_CLIENT: 'ca-pub-1234567890123456', ADSENSE_SLOT_GAMES: '', ADSENSE_SLOT_SUPPORT: '' });
+        try {
+            const page = async (p) => (await fetch(`${s4.base}/pages/${p}.php?lang=it`)).text();
+            const [games, support, privacy, security] = [await page('giochi'), await page('ads'), await page('privacy'), await page('sicurezza')];
+            for (const h of [games, support, privacy, security]) assert.ok(!h.includes('vb-ads') && !h.includes('ads.js') && !/(src|href)="https:\/\/(cdnjs|cdn\.jsdelivr|pagead2)/.test(h));
+            assert.match(games, /href="privacy\.php#cookie">Cookie</);
+            assert.match(support, /Sul sito non c’è pubblicità/);
+            assert.match(privacy, /id="cookie"[\s\S]*solo cookie tecnici/);
+            assert.ok(!privacy.includes('AdSense') && !privacy.includes('vb_consent'));
+            assert.match(privacy, /mailto:support@/);
+        } finally { await s4.stop(); }
+    });
 });

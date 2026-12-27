@@ -518,6 +518,17 @@ function adsenseClient(): string {
     return preg_match('/^ca-pub-\d{10,20}$/', $c) ? $c : '';
 }
 
+/** Are there ads on the site? The AdSense id alone (needed while Google reviews the site) shows none: an ad unit is needed too. Until then no banner asks for a consent. */
+function adsOn(): bool {
+    return adsenseClient() !== '' && (trim((string)envValue('ADSENSE_SLOT_GAMES', '')) !== '' || trim((string)envValue('ADSENSE_SLOT_SUPPORT', '')) !== '');
+}
+
+/** The address people write to, also for their data: SUPPORT_EMAIL, or support@ the mail domain. Shown on contatti.php, privacy.php, termini.php and sicurezza.php. */
+function supportEmail(): string {
+    $a = trim((string)envValue('SUPPORT_EMAIL', ''));
+    return filter_var($a, FILTER_VALIDATE_EMAIL) ? $a : 'support@' . strtolower(trim((string)envValue('MAIL_DOMAIN', 'talvera.site')));
+}
+
 /** The languages the pages are written in. English is the default; Italian for Italy. */
 const SITE_LANGS = ['en', 'it'];
 /** The languages a visitor can choose: es, fr and de get the English page, translated in the browser by js/lingue.js (docs/TRADUZIONI.md). */
@@ -628,24 +639,23 @@ function accountLang(PDO $db, int $userId): string {
 function sendPageSecurityHeaders(): void {
     if (PHP_SAPI === 'cli' || headers_sent()) return;
 
-    $connect = ["'self'", 'https://cdnjs.cloudflare.com'];   // the pdf.js worker is fetched, hash-checked, then run from blob:
+    $connect = ["'self'"];
     $streamUrl = (string)envValue('CHAT_STREAM_URL', '');
     if (preg_match('#^(https?://[^/]+)#i', $streamUrl, $m)) {
         $connect[] = $m[1]; // chat hub on another origin
     }
 
     // Pages that show Google ads (they define VB_ADS_PAGE before including head.php, and only
-    // when ADSENSE_CLIENT is set) must let AdSense and Google's consent message load their
+    // when adsOn()) must let AdSense and Google's consent message load their
     // scripts, frames and images. Those pages are static content: no user input on them.
-    $ads = defined('VB_ADS_PAGE') && adsenseClient() !== '';
+    $ads = defined('VB_ADS_PAGE') && adsOn();
     $google = 'https://*.googlesyndication.com https://*.google.com https://*.googleadservices.com '
             . 'https://*.gstatic.com https://*.doubleclick.net https://*.adtrafficquality.google';
     if ($ads) $connect[] = $google;
 
     $policy = implode('; ', [
         "default-src 'self'",
-        // reader.php loads jszip/pdf.js/epub.js from these CDNs
-        "script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net" . ($ads ? " $google" : ''),
+        "script-src 'self'" . ($ads ? " $google" : ''),
         // many inline style="" attributes and element.style writes; epub.js loads the book's CSS as blob:
         "style-src 'self' 'unsafe-inline' blob:",
         "img-src 'self' data: blob:" . ($ads ? ' https:' : ''),

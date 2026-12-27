@@ -120,8 +120,9 @@ function recordVisit(string $page): void {
         $recent = (int)$db->query('SELECT COUNT(*) FROM visitors WHERE last_new > ' . ($now - 3600))->fetchColumn();
         if ($recent > $max) return; // a flood: still logged, not notified
 
-        $who = $user['name'] !== '' ? $user['name'] : ($returning ? 'Visitatore di ritorno' : 'Nuovo visitatore');
-        $body = "$who su $page\n$device" . ($ref !== '' ? "\nda $ref" : '') . "\nIP $ip";
+        // ntfy is somebody else's server: no name and no IP leave the site (they are in the log above and in the statistics)
+        $who = $user['name'] !== '' ? 'Un utente registrato' : ($returning ? 'Visitatore di ritorno' : 'Nuovo visitatore');
+        $body = "$who su $page\n$device" . ($ref !== '' ? "\nda $ref" : '');
         register_shutdown_function(function () use ($url, $body) {
             if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
             $ch = curl_init($url);

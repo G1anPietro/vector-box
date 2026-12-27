@@ -43,9 +43,9 @@ if (!$canRead) {
     ); 
     ?>
     <link rel="stylesheet" href="../css/dropzone.css?v=<?= APP_VERSION ?>">
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js" integrity="sha384-ZqmkDa/1AGF4SKdSmXgEG+3G+Gsb6yNqUSq2Mqp0jDf1GWk+UY5eNbEd7hgwiywI" crossorigin="anonymous"></script>
+    <script defer src="../js/vendor/jszip.min.js?v=v3.10.1"></script>
+    <script defer src="../js/vendor/pdf.min.js?v=v3.11.174"></script>
+    <script defer src="../js/vendor/epub.min.js?v=v0.3.93"></script>
 </head>
 <body data-uid="<?= (int)$userId ?>">
 

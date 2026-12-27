@@ -53,7 +53,7 @@ test('the about page is public, links to privacy/donations/source, and the home 
     const c = new Client(site);
     const page = await c.get('/pages/chi-siamo.php?lang=en');
     assert.equal(page.status, 200);
-    for (const link of ['dona.php', 'privacy.php', 'contatti.php', 'github.com/G1anPietro/vector-box']) assert.ok(page.text.includes(link), link);
+    for (const link of ['ads.php', 'privacy.php', 'contatti.php', 'github.com/G1anPietro/vector-box']) assert.ok(page.text.includes(link), link);
     assert.match((await c.get('/pages/chi-siamo.php?lang=it')).text, /<h1>Chi siamo<\/h1>/);
     assert.match((await c.get('/?lang=it')).text, /<footer[\s\S]*chi-siamo\.php[^>]*>Chi siamo</);
     assert.ok((await (await fetch(`${site.base}/sitemap.php`)).text()).includes('/pages/chi-siamo.php'));

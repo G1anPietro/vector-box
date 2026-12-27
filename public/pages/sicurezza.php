@@ -7,11 +7,10 @@ require_once __DIR__ . '/../api/retention.php';
 
 $lang = pageLang();
 $it = $lang === 'it';
-$email = trim((string)envValue('CONTACT_EMAIL', ''));
-$email = filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : '';
+$email = supportEmail();
 $mailto = $email ? '<a href="mailto:' . htmlspecialchars($email) . '">' . htmlspecialchars($email) . '</a>' : '';
 $cspOn = strtolower((string)envValue('CSP_ENFORCE', 'false')) === 'true';   // the same test as sendPageSecurityHeaders()
-$updated = '2026-12-25';
+$updated = '2026-12-27';
 require_once __DIR__ . '/../api/attacks.php';
 $atk = attacksRead();   // only totals, only when fresh
 $weekLine = $atk && time() - (int)$atk['generated_at'] < 2 * 86400
@@ -87,7 +86,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
             <?= $cspOn ? 'In questo momento è applicata.' : 'In questo momento è in modalità "solo segnalazione": il browser avvisa ma non blocca.' ?>
             Gli stili scritti dentro la pagina restano permessi.</li>
             <li>Le pagine PHP mandano anche le intestazioni contro il clickjacking e l'indovinare il tipo dei file, e in HTTPS chiedono al browser di non tornare più a HTTP (HSTS).</li>
-            <li>Le librerie esterne del lettore di libri (da due CDN) sono caricate con un controllo di integrità: se il file cambia, il browser non lo esegue.</li>
+            <li>Anche le librerie del lettore di libri e dei PDF stanno sul nostro server: le pagine non caricano codice da altri siti<?= adsOn() ? ', tranne Google per gli annunci e solo se li accetti' : '' ?>.</li>
         </ul>
 
         <h2>Limiti contro gli abusi</h2>
@@ -194,7 +193,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
             <?= $cspOn ? 'It is enforced right now.' : 'Right now it is in "report-only" mode: the browser warns but does not block.' ?>
             Styles written inside the page remain allowed.</li>
             <li>PHP pages also send the headers against clickjacking and file-type guessing, and on HTTPS ask the browser never to go back to HTTP (HSTS).</li>
-            <li>The book reader's outside libraries (from two CDNs) are loaded with an integrity check: if the file changes, the browser does not run it.</li>
+            <li>The libraries of the book and PDF reader are on our own server too: pages load no code from other sites<?= adsOn() ? ', except Google for the ads and only if you accept them' : '' ?>.</li>
         </ul>
 
         <h2>Limits against abuse</h2>

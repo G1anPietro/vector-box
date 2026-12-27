@@ -679,7 +679,7 @@ non sono endpoint: se richieste direttamente definiscono solo funzioni.
 - **IP del client:** solo con `getClientIp()`; `X-Forwarded-For` vale solo dai proxy in `TRUSTED_PROXIES`.
 - **XSS:** il testo degli utenti entra con `textContent`, mai `innerHTML` o `onclick` inline.
 - **Content-Security-Policy** (`sendPageSecurityHeaders()`): `CSP_ENFORCE=true` per applicarla; le pagine con annunci
-  (`VB_ADS_PAGE`) aprono solo i domini di Google necessari, e solo con `ADSENSE_CLIENT` impostato.
+  (`VB_ADS_PAGE`) aprono solo i domini di Google necessari, e solo quando ci sono annunci (`adsOn()`: `ADSENSE_CLIENT` più almeno uno `ADSENSE_SLOT_*`).
 - **Limiti di richieste** in SQLite (`checkRateLimit()`): login, registrazione, chat, messaggi privati, guestbook,
   modulo per l'admin, beacon delle visite, stanze dei giochi.
 - **Hub della chat:** token firmato (HMAC), valido 60 secondi e per **una sola** connessione. Se l'hub è sullo stesso
@@ -740,8 +740,7 @@ Si parte da `.env.example`, che spiega ogni voce.
 | `CHAT_HUB_SECRET`, `CHAT_STREAM_URL`, `CHAT_HUB_INTERNAL_URL`, `CHAT_STREAM_CORS_ORIGIN`, `PORT`, `BIND_HOST` | hub della chat |
 | `CSP_ENFORCE` | applica la Content-Security-Policy |
 | `STATUS_CHECKS` | servizi mostrati nella finestra STATUS (max 8) |
-| `ADSENSE_CLIENT`, `ADSENSE_SLOT_GAMES`, `ADSENSE_SLOT_SUPPORT` | annunci (spenti se vuoti), vedi `docs/ADSENSE.md` |
-| `CONTACT_EMAIL` | contatto nella pagina privacy |
+| `ADSENSE_CLIENT`, `ADSENSE_SLOT_GAMES`, `ADSENSE_SLOT_SUPPORT` | annunci: spenti (e nessun avviso sui cookie) finché manca uno slot, vedi `docs/ADSENSE.md` |
 | `VISIT_NTFY_URL`, `VISIT_NOTIFY`, `VISIT_GAP_MIN`, `VISIT_NOTIFY_MAX_PER_HOUR` | registro visite e notifiche |
 | `MC_DIR`, `WAKE_SCRIPT` | vecchio pannello Node (Minecraft, Wake-on-LAN) |
 | `GEMINI_API_KEY`, `GEMINI_AUTH` | chiave di Google AI Studio per gli Appunti; `bearer` per le chiavi nuove `AQ.` se Google rifiuta l'header |
@@ -758,7 +757,7 @@ Si parte da `.env.example`, che spiega ogni voce.
 | `PIHOLE_URL`, `PIHOLE_PASSWORD`, `PIHOLE_API_TOKEN` | numeri di Pi-hole nella finestra STATUS (solo admin) |
 | `WHISPER_CMD`, `WHISPER_MODEL`, `WHISPER_MODELS_DIR`, `WHISPER_TIMEOUT` | trascrizione degli audio sul server |
 | `TEMPMAIL` | `false` = mail temporanea spenta |
-| `SUPPORT_EMAIL` | indirizzo della pagina Contatti (predefinito `support@MAIL_DOMAIN`) |
+| `SUPPORT_EMAIL` | indirizzo delle pagine Contatti, Privacy, Sicurezza e Termini (predefinito `support@MAIL_DOMAIN`) |
 | `NEWS_TOKEN` | permette a `tools/news.php --remote` di scrivere nella pagina Novità (vuoto = solo l'admin dal browser) |
 | `GEOIP_AUTO` | `false` = non scarica ogni mese il database dei paesi per la mappa delle statistiche |
 | `RETENTION_DUNGEON_DAYS` | giorni per cui restano le mosse della Sfida del giorno (predefinito 7); il risultato resta |

@@ -32,13 +32,13 @@ test.describe('security page', () => {
             assert.match(html, /href="privacy\.php"/);
             assert.match(html, /href="\.\.\/\.well-known\/security\.txt"/);
             assert.match(html, /href="\.\.\/index\.php"/);                    // where the Uplink form is
-            assert.doesNotMatch(html, /mailto:/);                              // no CONTACT_EMAIL set: no address invented
+            assert.match(html, /href="mailto:support@/);                       // the same address as the Contact page
             assert.match(html, /og:url" content="https:\/\/example\.test\/pages\/sicurezza\.php"/);
         }
     });
 
-    test('CONTACT_EMAIL is shown when set; the CSP sentence follows CSP_ENFORCE', async () => {
-        const s = await startSite({ CONTACT_EMAIL: 'sicurezza@example.test', CSP_ENFORCE: 'true' });
+    test('SUPPORT_EMAIL is shown when set; the CSP sentence follows CSP_ENFORCE', async () => {
+        const s = await startSite({ SUPPORT_EMAIL: 'sicurezza@example.test', CSP_ENFORCE: 'true' });
         try {
             const html = await (await fetch(`${s.base}/pages/sicurezza.php?lang=en`)).text();
             assert.match(html, /href="mailto:sicurezza@example\.test"/);

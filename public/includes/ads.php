@@ -1,5 +1,5 @@
 <?php
-// public/includes/ads.php — Google AdSense, off until ADSENSE_CLIENT is set in .env.
+// public/includes/ads.php — Google AdSense, off until ADSENSE_CLIENT and an ad unit (ADSENSE_SLOT_*) are set in .env.
 // A page that shows ads defines VB_ADS_PAGE *before* including head.php (so the CSP lets
 // Google in), prints adsScriptTag() in <head> and adsSlot() where an ad unit goes.
 // Rules (AdSense policy): ads only on pages with real content, clearly labelled, never
@@ -38,7 +38,7 @@ function adsConsentMode(): string {
  */
 function adsScriptTag(): string {
     $client = adsenseClient();
-    if ($client === '' || adsHiddenForViewer()) return '';
+    if (!adsOn() || adsHiddenForViewer()) return '';
     $v = defined('APP_VERSION') ? APP_VERSION : '1';
     $mode = adsConsentMode();
     return '<meta name="vb-ads" content="' . $mode . '">' . "\n"
@@ -60,9 +60,10 @@ function adsSlot(string $slotEnvKey, string $lang): string {
 
 /** The footer link that reopens the consent choice ("Cookie"); nothing when there are no ads to consent to. */
 function adsCookieLink(string $lang): string {
-    if (adsenseClient() === '' || adsHiddenForViewer()) return '';
+    if (!adsOn()) return '<a href="privacy.php#cookie">' . ($lang === 'it' ? 'Cookie' : 'Cookies') . '</a>';   // technical cookies only: nothing to choose, only to read
+    if (adsHiddenForViewer()) return '';
     return '<a href="#" data-vb-cookie>' . ($lang === 'it' ? 'Cookie' : 'Cookies') . '</a>';
 }
 
 // Decide now, while headers can still be sent: the first call starts the session, which fails once the page has printed HTML.
-if (adsenseClient() !== '' && !headers_sent()) adsHiddenForViewer();
+if (adsOn() && !headers_sent()) adsHiddenForViewer();

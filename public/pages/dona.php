@@ -33,8 +33,8 @@ require_once __DIR__ . '/../includes/scrivania.php';
     <main class="doc dona win"><?= deskTitle() ?><div class="in">
         <h1><?= $it ? 'Offrimi un caffè' : 'Buy me a coffee' ?></h1>
         <p class="lead"><?= $it
-            ? 'vector-box è gratis, senza pubblicità invadenti e senza bisogno di un account per giocare. Gira su un vecchio portatile acceso giorno e notte in casa mia. Se ti ha fatto passare una bella serata e ti va, puoi aiutarmi a tenerlo acceso.'
-            : 'vector-box is free, without intrusive ads and with no account needed to play. It runs on an old laptop that is on day and night at my home. If it gave you a good evening and you feel like it, you can help keep it running.' ?></p>
+            ? 'vector-box è gratis e non serve un account per giocare. Gira su un vecchio portatile acceso giorno e notte in casa mia. Se ti ha fatto passare una bella serata e ti va, puoi aiutarmi a tenerlo acceso.'
+            : 'vector-box is free and you need no account to play. It runs on an old laptop that is on day and night at my home. If it gave you a good evening and you feel like it, you can help keep it running.' ?></p>
 
         <?php if ($goal): [$what, $target, $raised] = $goal; $pct = min(100, round(100 * $raised / $target)); ?>
             <section class="goal" aria-label="<?= $it ? 'Obiettivo' : 'Goal' ?>">
@@ -80,7 +80,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         <h2><?= $it ? 'Altri modi per aiutare' : 'Other ways to help' ?></h2>
         <ul>
             <li><?= $it ? 'Gioca e porta gli amici: i giochi da festa sono fatti per quello.' : 'Play, and bring your friends: the party games are made for it.' ?></li>
-            <li><?= $it ? 'Segnala problemi o idee con l\'Uplink nella pagina principale.' : 'Report problems or ideas through the Uplink on the main page.' ?></li>
+            <li><?= $it ? 'Segnala problemi o idee dalla pagina <a href="contatti.php">Contatti</a>.' : 'Report problems or ideas from the <a href="contatti.php">Contact</a> page.' ?></li>
             <li><?= $it ? 'Se programmi, il codice è su' : 'If you code, the source is on' ?> <a href="https://github.com/G1anPietro/vector-box" rel="noopener">GitHub</a>.</li>
         </ul>
         <p class="thanks"><?= $it ? 'Grazie, davvero.' : 'Thank you, really.' ?></p>

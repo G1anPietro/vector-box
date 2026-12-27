@@ -24,8 +24,9 @@ Ads are **off** until `ADSENSE_CLIENT` is set in `.env`. They appear only on
    ADSENSE_CLIENT=ca-pub-XXXXXXXXXXXXXXXX
    ```
 
-   PHP rereads `.env`: no restart needed. From this moment the two pages show the site's own cookie banner
-   (`js/cookie_consent.js`); Google's script is loaded by `js/ads.js` only after "Accept", so nothing from Google is
+   PHP rereads `.env`: no restart needed. With the id alone nothing changes on the site (no banner, no ads): it is there for
+   Google's review through `ads.txt`. From the first ad unit id (step 5) the two pages show the site's own cookie banner
+   (`js/cookie_consent.js`), and the privacy, support and security pages say there are ads (`adsOn()`); Google's script is loaded by `js/ads.js` only after "Accept", so nothing from Google is
    in the page before consent. Ads are never shown to the admin or to accounts marked `ads_free`.
 5. Once approved: AdSense > Ads > By ad unit > Display ads, create two units
    ("vector-box games", "vector-box support") and put their numeric ids in

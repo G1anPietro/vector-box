@@ -35,9 +35,9 @@ require_once __DIR__ . '/../includes/scrivania.php';
 
         <h2>Come dare una mano</h2>
         <ul>
-            <li><strong>Giocate e fate giocare.</strong> Nella pagina dei giochi c’è qualche annuncio: ogni visita aiuta un pochino a coprire le spese. Non serve cliccare niente.</li>
+            <li><strong>Giocate e fate giocare.</strong> <?= adsOn() ? 'Nella pagina dei giochi c’è qualche annuncio: ogni visita aiuta un pochino a coprire le spese. Non serve cliccare niente.' : 'Sul sito non c’è pubblicità e niente è a pagamento: le spese le copre chi lo gestisce. Il modo migliore di dare una mano è usarlo.' ?></li>
             <li><strong>Passate parola.</strong> Chi è la spia?, Lupus e Non ho mai… sono fatti per le serate con gli amici: se vi sono piaciuti, mandate il link a qualcuno.</li>
-            <li><strong>Segnalate problemi e idee</strong> con l’Uplink nella pagina principale: arrivano direttamente a chi gestisce il sito.</li>
+            <li><strong>Segnalate problemi e idee</strong> dalla pagina <a href="contatti.php">Contatti</a>: arrivano direttamente a chi gestisce il sito.</li>
             <li><strong>Il codice è pubblico</strong> su <a href="https://github.com/G1anPietro/vector-box" rel="noopener">GitHub</a>: se sapete programmare, potete guardarlo e proporre modifiche.</li>
         </ul>
         <?php if (donationsOn()): ?>
@@ -56,9 +56,9 @@ require_once __DIR__ . '/../includes/scrivania.php';
 
         <h2>How to help</h2>
         <ul>
-            <li><strong>Play, and get others to play.</strong> The games page shows a few ads: every visit helps a little with the costs. There is nothing to click.</li>
+            <li><strong>Play, and get others to play.</strong> <?= adsOn() ? 'The games page shows a few ads: every visit helps a little with the costs. There is nothing to click.' : 'The site has no ads and nothing is for sale: whoever runs it pays the costs. The best way to help is to use it.' ?></li>
             <li><strong>Spread the word.</strong> Who’s the spy?, Lupus and Never have I ever… are made for evenings with friends: if you liked them, send the link to someone.</li>
-            <li><strong>Report problems and ideas</strong> through the Uplink on the main page: they go straight to whoever runs the site.</li>
+            <li><strong>Report problems and ideas</strong> from the <a href="contatti.php">Contact</a> page: they go straight to whoever runs the site.</li>
             <li><strong>The code is public</strong> on <a href="https://github.com/G1anPietro/vector-box" rel="noopener">GitHub</a>: if you can program, have a look and suggest changes.</li>
         </ul>
         <?php if (donationsOn()): ?>

@@ -48,7 +48,7 @@ test.describe('visits', () => {
         assert.equal(cols[5], 'first');
         assert.equal(pushes.length, 1);
         assert.match(pushes[0].body, /Nuovo visitatore su \/pages\/giochi\.php/);
-        assert.match(pushes[0].body, /IP 203\.0\.113\.5/);
+        assert.ok(!pushes[0].body.includes('203.0.113.5'));   // no IP and no name to somebody else's server
     });
 
     test('the most played games are at the top of the games page: one for each person every half hour, only games, only the last 30 days', async () => {
@@ -82,13 +82,13 @@ test.describe('visits', () => {
         assert.match(pushes.at(-1).body, /\/pages\/spia\.html/);
     });
 
-    test('a logged-in user is named; an admin is logged but not notified', async () => {
+    test('a logged-in user is named in the log, not in the notification; an admin is logged but not notified', async () => {
         const user = new Client(site);
         await user.register('visit_user');
         await visit('198.51.100.20', '/index.php', FIREFOX, user);
         await sleep(300);
         assert.equal(logLines().at(-1).split('\t')[2], 'visit_user');
-        assert.match(pushes.at(-1).body, /^visit_user su \/index\.php/);
+        assert.match(pushes.at(-1).body, /^Un utente registrato su \/index\.php/);
 
         const pushesBefore = pushes.length;
         const admin = await makeAdmin(site, 'visit_admin');
