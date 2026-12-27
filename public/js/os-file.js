@@ -204,13 +204,14 @@
     /** A rhythm (js/os-ritmo.js) is a text: only its name says what it is. */
     const isBeat = (name) => /\.beat$/i.test(name);
     const isSound = (item) => !!item?.blob && look(item.mime) === 'audio';
+    const room = (size) => window.vbBytes.total() + size <= ALL;
     const plain = (buffer) => { try { const s = new TextDecoder('utf-8', { fatal: true }).decode(buffer); return s.includes('\0') ? null : s; } catch { return null; } };
     const bring = async (to, all) => {
         const moves = [], no = [];
         for (const f of all) {
             const name = f.name.replace(/[/\\"\x00-\x1f]/g, '_').replace(/^(\.\.?|~|__proto__)$/, '_').slice(-80) || '_', mime = typeOf(f);
             if (f.size > EACH) { no.push(T(`${name}: more than 20 MB`, `${name}: più di 20 MB`)); continue; }
-            if (window.vbBytes.total() + f.size > ALL) { no.push(T(`${name}: all together the files would be more than 200 MB`, `${name}: tutti insieme i file supererebbero i 200 MB`)); continue; }
+            if (!room(f.size)) { no.push(T(`${name}: all together the files would be more than 200 MB`, `${name}: tutti insieme i file supererebbero i 200 MB`)); continue; }
             try {
                 const buffer = await f.arrayBuffer(), text = f.size <= TEXT && !look(mime) ? plain(buffer) : null, item = { type: 'file', content: text ?? '', t: f.lastModified || Date.now() };
                 if (text === null) Object.assign(item, { blob: await window.vbBytes.add(new Blob([buffer])), size: f.size, mime });
@@ -720,7 +721,7 @@
         showMenu(e.clientX, e.clientY, [[T('Open', 'Apri'), () => b.click()], [T('Add to the desktop', 'Aggiungi al desktop'), () => { folder(DESK); addLink(DESK, p); }]], b);
     });
 
-    window.vbFiles = { at, ask, tell, save, wrong, has, same, did, look, typeOf, isSound, isBeat, canPaint, bring, size, download, names, open, picture, showMenu, T, el, TRASH };   // js/os-app.js, js/os-paint.js, js/os-musica.js, js/os-ritmo.js, js/os-barra.js
+    window.vbFiles = { at, ask, tell, save, wrong, has, same, did, look, typeOf, isSound, isBeat, canPaint, bring, room, size, download, names, open, picture, showMenu, T, el, TRASH };   // js/os-app.js, js/os-paint.js, js/os-musica.js, js/os-ritmo.js, js/os-barra.js
     addEventListener('vb-files', () => { drawDesk(); files(); });   // saved here, by a command of the terminal, by another tab or by the account
     /** Another tab of the desktop saved: its files take the place of ours, or the next one to save here would delete what was done there. */
     addEventListener('storage', (e) => {

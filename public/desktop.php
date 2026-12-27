@@ -9,6 +9,7 @@ require_once __DIR__ . '/includes/home-access.php';
 
 initSession();
 require_once __DIR__ . '/includes/scrivania.php';
+header('Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=()');   // js/os-registratore.js: asked for only when somebody presses Record
 
 $isLoggedIn = !empty($_SESSION['username']) && !str_starts_with($_SESSION['username'], 'guest_');
 $activeUsername = $_SESSION['username'] ?? 'GUEST';
@@ -26,6 +27,7 @@ $APPS = [
     'win-pad'       => ['pad', tt('Notepad', 'Blocco note'), 'top: 60px; left: 380px; width: 640px; height: 460px;'],
     'win-paint'     => ['paint', 'Paint', 'top: 20px; left: 300px; width: 880px; height: 672px;'],
     'win-music'     => ['sound', tt('Music', 'Musica'), 'top: 40px; left: 460px; width: 400px; height: 540px;'],
+    'win-rec'       => ['mic', tt('Recorder', 'Registratore'), 'top: 24px; left: 400px; width: 560px; height: 600px;'],
     'win-beat'      => ['beat', tt('Beat', 'Ritmo'), 'top: 16px; left: 290px; width: 900px; height: 640px;'],
     'win-view'      => ['picture', tt('Viewer', 'Visore'), 'top: 40px; left: 320px; width: 760px; height: 540px;', null, true],
     'win-browser'   => ['browser', 'Browser', 'top: 24px; left: 240px; width: 1000px; height: 620px;', 'pages/browser.php'],
@@ -80,6 +82,7 @@ function osWindow(string $id): void {
     <script src="js/os-app.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-paint.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-musica.js?v=<?= APP_VERSION ?>" defer></script>
+    <script src="js/os-registratore.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-ritmo.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-animale.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-barra.js?v=<?= APP_VERSION ?>" defer></script>
@@ -268,6 +271,39 @@ function osWindow(string $id): void {
             </div>
         </section>
 
+        <?php osWindow('win-rec'); ?>
+            <div class="window-content-inner os-pad os-rec drop">
+                <div class="files-bar" role="group" aria-label="<?= tt('What to do', 'Cosa fare') ?>">
+                    <button type="button" id="rec-open"><?= tt('Open from File', 'Apri da File') ?></button>
+                    <button type="button" id="rec-pick"><?= tt('Open from the device', 'Apri dal dispositivo') ?></button>
+                    <button type="button" id="rec-save"><?= tt('Save', 'Salva') ?></button>
+                    <span class="beat-undo"><?php foreach (['undo' => tt('Undo', 'Annulla'), 'redo' => tt('Redo', 'Ripeti')] as $id => $label): ?><button type="button" id="rec-<?= $id ?>" aria-label="<?= $label ?>" title="<?= $label ?>"><?= deskIcon('restore') ?></button><?php endforeach; ?></span>
+                    <input type="file" id="rec-file" accept="audio/*" hidden>
+                </div>
+                <div class="rec-top">
+                    <button type="button" id="rec-go" aria-pressed="false"><i aria-hidden="true"></i><span></span></button>
+                    <b id="rec-time"></b>
+                    <i id="rec-level" class="mic-level" aria-hidden="true"></i>
+                </div>
+                <div class="rec-wave">
+                    <canvas id="rec-wave" aria-hidden="true"></canvas>
+                    <input type="range" id="rec-from" min="0" step="0.01" aria-label="<?= tt('Where the sound begins', 'Dove comincia il suono') ?>"><input type="range" id="rec-to" min="0" step="0.01" aria-label="<?= tt('Where the sound ends', 'Dove finisce il suono') ?>">
+                    <p id="rec-hint"><?= tt('Press Record and speak, sing or make a noise: at most three minutes. The microphone is on only while you record, and what you record stays in this browser.', 'Premi Registra e parla, canta o fai un rumore: al massimo tre minuti. Il microfono è acceso solo mentre registri, e quello che registri resta in questo browser.') ?></p>
+                </div>
+                <div class="rec-keys">
+                    <button type="button" id="rec-play"><?= deskIcon('play') . deskIcon('stop') ?></button>
+                    <?php foreach (['loud' => [tt('Right volume', 'Volume giusto'), tt('Bring the loudest point to the right volume', 'Porta il punto più forte al volume giusto')], 'back' => [tt('Backwards', 'Al contrario'), ''], 'echo' => [tt('Echo', 'Eco'), '']] as $id => [$label, $title]): ?><button type="button" id="rec-<?= $id ?>" aria-pressed="false"<?= $title ? ' title="' . $title . '"' : '' ?>><?= $label ?></button><?php endforeach; ?>
+                    <button type="button" id="rec-first"><?= tt('As it was', 'Com’era') ?></button>
+                </div>
+                <div class="rec-keys">
+                    <label><span><?= tt('Speed', 'Velocità') ?></span><input type="range" id="rec-speed" min="50" max="200" step="5"><output id="rec-speed-out"></output></label>
+                    <label title="<?= tt('In semitones: twelve are an octave', 'In semitoni: dodici sono un’ottava') ?>"><span><?= tt('Lower or higher', 'Più grave o più acuto') ?></span><input type="range" id="rec-pitch" min="-12" max="12"><output id="rec-pitch-out"></output></label>
+                </div>
+                <div class="rec-keys"><button type="button" id="rec-beat" title="<?= tt('It becomes a new row of Beat: at most two seconds', 'Diventa una riga nuova di Ritmo: al massimo due secondi') ?>"><?= tt('Use it in Beat', 'Usa in Ritmo') ?></button><button type="button" id="rec-music" hidden><?= tt('Play it in Music', 'Suonala in Musica') ?></button></div>
+                <p id="rec-status"><span id="rec-note" role="status"></span> <span><span id="rec-name" translate="no"></span> <span id="rec-size"></span></span></p>
+            </div>
+        </section>
+
         <?php osWindow('win-beat'); ?>
             <div class="window-content-inner os-pad os-beat">
                 <div class="files-bar" role="group" aria-label="<?= tt('What to do', 'Cosa fare') ?>">
@@ -290,7 +326,16 @@ function osWindow(string $id): void {
                 </div>
                 <div id="beat-see" role="group" aria-label="<?= tt('What to show', 'Cosa mostrare') ?>"><button type="button" data-see="0"><?= tt('Steps', 'Passi') ?> 1–8</button><button type="button" data-see="1"><?= tt('Steps', 'Passi') ?> 9–16</button><button type="button" data-see="vol"><?= tt('Volumes', 'Volumi') ?></button></div>
                 <div id="beat-grid" role="group" aria-label="<?= tt('Grid: the arrows move, Enter turns a cell on or off, the space bar plays', 'Griglia: le frecce spostano, Invio accende o spegne una casella, la barra spaziatrice suona') ?>"></div>
+                <button type="button" id="beat-own"><span></span><i id="beat-own-level" class="mic-level" aria-hidden="true"></i></button>
                 <div class="beat-low"><b id="beat-notes-name"><?= tt('Note for bass and melody', 'Nota per basso e melodia') ?></b><div id="beat-notes" role="group" aria-labelledby="beat-notes-name"></div></div>
+                <div class="beat-voice" role="group" aria-label="<?= tt('Voice', 'Voce') ?>">
+                    <button type="button" id="beat-sing"></button><i id="beat-level" class="mic-level" aria-hidden="true"></i>
+                    <span id="beat-voice" hidden><button type="button" id="beat-voice-on" title="<?= tt('Silence it, or let it play', 'Azzittisci, o fai suonare') ?>"><?= tt('Voice', 'Voce') ?></button>
+                        <label><span><?= tt('Volume', 'Volume') ?></span><input type="range" id="beat-voice-vol" min="0" max="100"></label>
+                        <label title="<?= tt('If the voice comes late, move it to the left', 'Se la voce arriva in ritardo, sposta a sinistra') ?>"><span><?= tt('Earlier or later', 'Prima o dopo') ?></span><input type="range" id="beat-voice-shift" min="-500" max="500" step="10"><output id="beat-voice-out"></output></label>
+                        <button type="button" id="beat-voice-del"><?= tt('Remove the voice', 'Togli la voce') ?></button></span>
+                    <span id="beat-tip"></span>
+                </div>
                 <p id="beat-status"><span role="status"><span id="beat-name" translate="no"></span> <span id="beat-state"></span></span> <span id="beat-long"></span></p>
                 <p id="beat-done"><span id="beat-note" role="status"></span> <button type="button" id="beat-music" hidden><?= tt('Play it in Music', 'Suonala in Musica') ?></button></p>
             </div>
