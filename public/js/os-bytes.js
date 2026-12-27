@@ -21,6 +21,12 @@
         /** A Blob, or undefined: it was brought in with another browser. */
         get: async (id) => wait((await store('readonly')).objectStore('bytes').get(id)),
         set: (id, blob) => change((s) => s.put(blob, id)),
+        /** New bytes for one item: over the old ones (`id`), or in a new place when a copy of the item uses those too. Returns the place. */
+        put: async (id, blob) => {
+            if (!id || JSON.stringify(fileSystem).split(id).length > 2 || Object.keys(localStorage).some((k) => k !== STORAGE_KEY && localStorage.getItem(k).includes(id))) return window.vbBytes.add(blob);
+            await window.vbBytes.set(id, blob);
+            return id;
+        },
         del: (id) => change((s) => s.delete(id)),
         add: async (blob) => { const id = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join(''); await window.vbBytes.set(id, blob); return id; },
         /** The size of all the bytes the files of this tree use. */

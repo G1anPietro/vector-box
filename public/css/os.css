@@ -193,7 +193,28 @@ html:not(.cyber) .only-cyber, html:not(.aero) .only-aero, html:not(.retro1999) .
 body.home .window-content-inner #pad-text { flex: 1; min-height: 0; border: 0 !important; border-radius: 0; line-height: 1.5; font-family: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace; }
 #pad-text[wrap="off"] { overflow-x: auto; white-space: pre; }
 body.home #pad-text:focus-visible { outline: 2px solid var(--link) !important; outline-offset: -2px !important; box-shadow: none; }
-#pad-status { padding: 5px 14px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 14px; overflow-wrap: anywhere; }
+:is(#pad-status, #paint-status) { padding: 5px 14px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 14px; overflow-wrap: anywhere; }
+/* Paint (js/os-paint.js): tools at the side, colours below; on a phone the tools are a row and the sizes stay beside the colours. The sheet is always white paper. */
+.window-content-inner.os-paint { display: grid; grid-template: "bar bar" auto "side room" minmax(0, 1fr) "inks inks" auto "status status" auto / auto minmax(0, 1fr); user-select: none; -webkit-user-select: none; }
+.os-paint .files-bar { grid-area: bar; }
+.paint-side { grid-area: side; overflow-y: auto; }
+.paint-tools { display: grid; grid-template-columns: 40px 40px; gap: 2px; padding: 6px 6px 0; }
+.paint-sizes { display: grid; grid-template-columns: 40px 40px; gap: 2px; align-content: start; margin: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.paint-room { grid-area: room; display: grid; place-items: center; min-height: 0; overflow: hidden; border-left: 1px solid var(--line); background: var(--bar); }
+.paint-inks { grid-area: inks; display: flex; flex-wrap: wrap; gap: 3px; padding: 6px 8px; border-top: 1px solid var(--line); }
+#paint-status { grid-area: status; }
+.os-paint :is(.paint-tools, .paint-sizes) button { display: grid; place-items: center; min-width: 0; min-height: 40px; padding: 0; border: 0; border-radius: 7px; background: none; color: var(--ink); }
+.os-paint :is(.paint-tools, .paint-sizes) button:hover { background: var(--tint); }
+.os-paint :is(.paint-tools, .paint-sizes) button[aria-pressed="true"] { background: var(--pick); box-shadow: inset 0 0 0 2px var(--link); }
+.os-paint button:disabled { opacity: 0.4; background: none; }
+.paint-tools .di { width: 22px; height: 22px; }
+#paint-redo .di { transform: scaleX(-1); }
+.paint-sizes i { width: var(--s); height: var(--s); border-radius: 50%; background: currentColor; }
+.paint-inks > * { width: 30px; height: 30px; min-height: 0; padding: 0; border: 1px solid var(--field); border-radius: 6px; background: var(--c); cursor: pointer; }
+.paint-inks > [aria-pressed="true"], #paint-ink.on { box-shadow: 0 0 0 2px var(--win), 0 0 0 4px var(--link); }
+#paint-ink { width: 46px; padding: 4px; background: conic-gradient(#e02020, #ffd400, #35b54a, #5cc4f2, #2f6fe0, #c79be8, #e02020); }
+#paint-sheet { background: #fff; box-shadow: 0 0 0 1px var(--field); touch-action: none; cursor: crosshair; -webkit-touch-callout: none; }
+#paint-sheet.big { image-rendering: pixelated; }
 .os-view { overflow: hidden; }
 #view-box { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 10px; min-height: 0; overflow: auto; }
 #view-box :is(img, video) { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
@@ -316,4 +337,16 @@ html.night.retro1999 body.home.scanlines-active::after { opacity: 0.5; }
     .win-controls, .resize-handle { display: none; }
     .window-content-inner { background: var(--win); }
     .window-content-inner > textarea { flex: 0 1 220px; }
+}
+@media (max-height: 500px) and (orientation: landscape) { :is(.paint-tools, .paint-sizes) { grid-template-columns: repeat(4, 40px); } }   /* a phone on its side */
+@media (max-width: 768px) and (orientation: portrait) {   /* the same words as in js/os-paint.js */
+    .window-content-inner.os-paint { grid-template: "bar bar" auto "tools tools" auto "room room" minmax(0, 1fr) "sizes inks" auto "status status" auto / auto minmax(0, 1fr); }
+    .paint-side { display: contents; }
+    .paint-tools { grid-area: tools; grid-template-columns: repeat(8, 1fr); padding: 4px 6px; }
+    .os-paint .paint-tools button { min-height: 44px; }
+    .paint-room { border: 0; }
+    .paint-sizes { grid-area: sizes; align-content: center; margin: 0; padding: 6px; }
+    .paint-sizes, .paint-inks { border-top: 1px solid var(--line); }
+    .paint-inks { display: grid; grid-template-columns: repeat(7, 1fr); padding-left: 2px; }
+    .paint-inks > *, #paint-ink { width: auto; height: 38px; }
 }
