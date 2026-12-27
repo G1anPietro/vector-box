@@ -90,6 +90,7 @@
         function fail(code, focus) { say(code); if (focus) (typeof focus === 'string' ? $(focus) : focus).focus(); }
         function paint() {
             $('pr-start').hidden = view !== 'start'; $('pr-game').hidden = view !== 'game';
+            $('pr-err').parentNode.classList.toggle('pr-err', view !== 'game' || !P.closed);
             say(err); words();
             if (view === 'start') paintStart(); else if (view === 'game') paintGame();
         }
@@ -162,6 +163,7 @@
             $('pr-count').textContent = P.closed ? '' : T(n > 1 ? 'c' : 'c' + n, { n });
             $('pr-hidden').hidden = P.closed;
             $('pr-send-link').hidden = !own_it || P.closed;
+            $('pr-send-link').classList.toggle('pr-first', !n);
             $('pr-link').value = linkOf();
             $('pr-share').hidden = !navigator.share;
             $('pr-nosave').hidden = shelf.keeps || P.closed;
@@ -215,7 +217,7 @@
                     line.append(box, t); li.append(line); ul.append(li);
                 });
                 s.append(ul);
-                if (can) { const b = button(T('cancel'), 'cs-small', () => mark(i, -1)); b.dataset.at = i + ':-1'; b.setAttribute('aria-pressed', String(q.r === -1)); s.append(b); }
+                if (can) { const b = button(T('cancel'), 'pr-cancel', () => mark(i, -1)); b.dataset.at = i + ':-1'; b.setAttribute('aria-pressed', String(q.r === -1)); s.append(b); }
                 return s;
             }));
         }
@@ -264,7 +266,7 @@
             const r = await call({ action: 'answer', id: P.id, name, secret, p });
             busy = false;
             if (r.code === 'gone') return lost();
-            if (r.code === 'closed') { touched = false; fail(r.code); return again(); }
+            if (r.code === 'closed') { touched = false; fail(r.code); await again(); if (view === 'game') show('game', 'pr-name'); return; }
             if (r.code) return fail(r.code, r.code === 'name_taken' || r.code === 'bad_name' ? 'pr-who' : 'pr-send');
             shelf.put({ id: P.id, name, p });
             touched = false; err = ''; take(r); show('game');
