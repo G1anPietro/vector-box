@@ -306,16 +306,17 @@ appunti funzionano senza AI. Niente dati personali, voti o documenti.
 
 ## Comandi del terminale
 
-Si scrivono nella finestra TERMINAL. `help <comando>` spiega un comando.
+Si scrivono nella finestra Terminale. `help` li elenca, `help <comando>` ne spiega uno con un esempio. Tab completa, `↑` e Ctrl+R
+cercano nella cronologia, Ctrl+L pulisce, Ctrl+C butta la riga, Ctrl + / Ctrl − cambiano la grandezza del testo. `|`, `&&`, `>` e `>>` funzionano.
 
 | Gruppo | Comandi |
 |---|---|
-| **File (finti, solo nel browser)** | `ls`/`dir`, `cd`, `pwd`, `cat`, `nano`, `mkdir`, `touch`, `echo … > file`, `rm`, `find`, `grep` |
-| **Sistema e rete** | `whoami`/`id`, `uptime`, `history`, `ip` (il tuo IP pubblico), `ping`, `traceroute`, `scan`, `nmap`, `status`, `fetch`, `lang [it\|en]` |
-| **Aspetto** | `theme` (elenco) e `theme <nome>` (monochrome, cyan, matrix, amber, cyberpunk, dracula, synthwave, nord, blood, catppuccin, gruvbox, solarized, tokyonight, rosepine, ocean, forest, sunset, ice), `rice`, `matrix <on|off|colore>`, `cmatrix`, `glitch`, `nuke`, `1999 [on|off]`, `clear` |
-| **Chat** | `rooms`, `join <stanza>`, `create <id> [nome]`, `whois <utente>` |
-| **Finestre e giochi** | `poker …`, `vault`, `tools`, `hack` |
-| **Varie** | `fortune`/`quote`, `ascii <testo>`, `cowsay <testo>`, `meteo <città>` (dati Open-Meteo.com), `suoni on\|off` (spenti di partenza), `decrypt`, `sudo` |
+| **Terminale** | `help`/`man`, `history [-c]`, `alias`, `clear`, `exit`, `lang` |
+| **File (nel browser, gli stessi della finestra File)** | `ls`/`dir`, `cd`, `pwd`, `tree`, `cat`, `nano`, `touch`, `mkdir`, `cp`, `mv`, `rm [-r]`, `find`, `grep`, `head`, `tail`, `wc`, `sort`, `uniq`, `echo` |
+| **Sito** | `open <app, gioco o pagina>`, `games [parola]`, `wiki`, `msg <nome>`, `rooms`, `join`, `create`, `whois`, `whoami`/`id`, `ip`, `ping`, `uptime`, `fetch`, `poker`, `vault`, `tools` |
+| **Strumenti** | `calc`, `convert 10 km mi`, `date`, `cal`, `timer 5m`, `todo`, `meteo <città>` (dati Open-Meteo.com), `hash`, `base64`, `uuid`, `pass` |
+| **Aspetto** | `theme [nome]`, `rice add`, `matrix`, `1999`, `suoni on\|off` (spenti di partenza) |
+| **Svago** | `cowsay`, `ascii`, `fortune`/`quote`, `dice 2d6`, `coin`, `pick a, b` |
 | **Solo admin** | `/ban <utente>`, `/timeout <utente> [minuti]`, `/unban <utente>`, `/grantbook`/`/revokebook <utente>` (biblioteca), `/grantcv`/`/revokecv <utente>` (curriculum), `/badge`, `/donor`, `/adsfree` (sostenitori), `syslog` (log degli errori) |
 
 ---
@@ -328,7 +329,7 @@ Si scrivono nella finestra TERMINAL. `help <comando>` spiega un comando.
 |---|---|
 | **Home** (`public/index.php`) | "Cosa vuoi fare?": quattro riquadri (`$DOORS`: studiare, giocare, strumenti, leggere) e sotto le icone del resto (`$CARDS`); le voci private le decide `includes/home-access.php`. |
 | **Desktop** (`public/desktop.php`) | Icone, finestre, barra e menu; quattro stili; su telefono un'app alla volta (`js/os.js`, `js/window_manager.js`, `css/os.css`, `css/os-stili.css`). |
-| **Terminale** | `js/terminal.js`, `js/commands.js`, `js/admin_commands.js`. |
+| **Terminale** | `js/terminal.js` (la finestra: riga, tasti, cronologia, nano), `js/terminal-extra.js` (`\|`, `&&`, `>`, completamento e quasi tutti i comandi), `js/commands.js` (file, temi, comandi del sito), `js/terminal-texts.js` (i testi nelle cinque lingue), `js/admin_commands.js`, `css/terminale.css`. Un comando nuovo: funzione in `commandHandlers`, riga in `TERM_GROUPS`, testo `c_<nome>`; `tests/terminale.test.js` controlla che ci siano tutti. |
 | **Chat** (`pages/chat.php`) | Stanze pubbliche, private (solo l'admin scrive) e nascoste (solo l'admin legge). |
 | **Messaggi privati** | `api/dm.php`, `pages/chat.php` + `js/chat.js`, cifratura in `js/dm-cifra.js`. Nessuna via di accesso per l'admin nelle API. |
 | **Lettore di libri** | `pages/reader.php`, `js/reader.js` (epub.js e pdf.js da CDN), `api/books.php`. |

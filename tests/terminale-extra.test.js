@@ -129,7 +129,7 @@ test('cowsay: the bubble is as wide as its text, long words are cut, the text st
     assert.deepEqual(bubble.slice(1, -1).map((l) => l.slice(2, -2).trimEnd()), ['uno due', 'tre', 'quattro', 'xxxxxxxxxx', 'xxxxxxxxxx', 'xxxxx']);
     assert.equal(new Set(bubble.slice(1, -1).map((l) => l.length)).size, 1);
     assert.deepEqual([bubble[1][0], bubble[2][0], bubble.at(-2)[0]], ['/', '|', '\\']);
-    const [[text, , how]] = await run('cowsay <img src=x onerror=alert(1)>');
+    const [[text, , how]] = await run('cowsay "<img src=x onerror=alert(1)>"');
     assert.match(text, /<img src=x/);
     assert.equal(how, 'raw');
     assert.match((await run('cowsay'))[0][0], /Usage: cowsay <text>/);

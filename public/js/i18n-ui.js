@@ -2,7 +2,6 @@
 // Text that PHP writes itself uses tt() / tr() instead; this file is only for what JavaScript puts on the screen.
 VBI18N.add('en', {
     error: 'ERROR', failed: 'Failed', loading: 'Loading...', today: 'Today', warning: 'WARNING', uplink_error: 'Uplink error.',
-    lang_unknown: 'unknown language',
     up_sending: 'Sending…', up_done: 'Sent. Thank you!', up_fail: 'Not sent: the server does not answer. Try again in a while.', up_btn: 'Send',
     gb_empty: 'No signatures yet. Be the first.', gb_remove: 'Remove entry', gb_load_fail: 'Failed to load the wall.',
     gb_signed: 'Signed.', gb_sign_fail: 'Failed to sign.',
@@ -49,15 +48,14 @@ VBI18N.add('en', {
     no_read_only: 'only the administrators write in this room.', no_command: 'unknown command: nothing was sent.', no_room: 'this room does not exist: nothing was sent.',
     ch_help_mention: '@name calls somebody. /notify turns on the notifications for when somebody calls you.',
     rp_title: 'Report to the administrators', rp_sure: 'Report this message to the administrators?', rp_done: 'Reported', rp_fail: 'Report not sent: try again later.',
-    mt_usage: 'Usage: meteo <city>', mt_wait: 'Asking for the weather…', mt_off: 'The weather is switched off on this site.', mt_none: 'No city called "{c}".', mt_slow: 'Too many requests: try again in a few minutes.',
+    mt_wait: 'Asking for the weather…', mt_off: 'The weather is switched off on this site.', mt_none: 'No city called "{c}".', mt_slow: 'Too many requests: try again in a few minutes.',
     mt_fail: 'The weather service does not answer. Try again later.', mt_now: 'Now: {t}°C (feels like {f}), {w}, humidity {h}%, wind {v} km/h', mt_day: '{d}: {a} to {b}°C, {w}, chance of rain {r}%', mt_by: 'Weather: Open-Meteo.com (CC BY 4.0)',
     wx_0: 'clear sky', wx_1: 'mainly clear', wx_2: 'partly cloudy', wx_3: 'overcast', wx_fog: 'fog', wx_drizzle: 'drizzle', wx_rain: 'rain', wx_snow: 'snow', wx_showers: 'showers', wx_storm: 'thunderstorm', wx_x: 'unknown sky',
-    cow_usage: 'Usage: cowsay <text>', snd_usage: 'Usage: suoni on|off', snd_on: 'Sounds: on.', snd_off: 'Sounds: off.'
+    snd_on: 'Sounds: on.', snd_off: 'Sounds: off.'
 });
 VBI18N.add('it', {
     error: 'ERRORE', failed: 'Non riuscito', loading: 'Caricamento...', today: 'Oggi', warning: 'ATTENZIONE', uplink_error: 'Errore di collegamento.',
-    lang_unknown: 'lingua sconosciuta',
-    up_sending: 'Invio…', up_done: 'Inviato. Grazie!', up_fail: 'Non inviato: il server non risponde. Riprova tra poco.', up_btn: 'Invia',
+        up_sending: 'Invio…', up_done: 'Inviato. Grazie!', up_fail: 'Non inviato: il server non risponde. Riprova tra poco.', up_btn: 'Invia',
     gb_empty: 'Ancora nessuna firma. La prima può essere la tua.', gb_remove: 'Rimuovi la firma', gb_load_fail: 'Non riesco a caricare la bacheca.',
     gb_signed: 'Firmato.', gb_sign_fail: 'Firma non riuscita.',
     st_online: 'online', st_offline: 'non risponde', st_link: 'Server', st_uptime: 'Acceso da', st_load: 'Carico (1, 5, 15 min)', st_memory: 'Memoria usata', st_services: 'Servizi', st_up: 'funziona', st_down: 'fermo',
@@ -103,10 +101,10 @@ VBI18N.add('it', {
     no_read_only: 'in questa stanza scrivono solo gli amministratori.', no_command: 'comando sconosciuto: non è stato inviato niente.', no_room: 'questa stanza non esiste: non è stato inviato niente.',
     ch_help_mention: '@nome chiama qualcuno. /notify accende le notifiche per quando qualcuno ti chiama.',
     rp_title: 'Segnala agli amministratori', rp_sure: 'Segnalare questo messaggio agli amministratori?', rp_done: 'Segnalato', rp_fail: 'Segnalazione non inviata: riprova più tardi.',
-    mt_usage: 'Uso: meteo <città>', mt_wait: 'Chiedo il tempo che fa…', mt_off: 'Il meteo è spento su questo sito.', mt_none: 'Nessuna città che si chiama "{c}".', mt_slow: 'Troppe richieste: riprova tra qualche minuto.',
+    mt_wait: 'Chiedo il tempo che fa…', mt_off: 'Il meteo è spento su questo sito.', mt_none: 'Nessuna città che si chiama "{c}".', mt_slow: 'Troppe richieste: riprova tra qualche minuto.',
     mt_fail: 'Il servizio meteo non risponde. Riprova più tardi.', mt_now: 'Adesso: {t}°C (percepiti {f}), {w}, umidità {h}%, vento {v} km/h', mt_day: '{d}: da {a} a {b}°C, {w}, rischio pioggia {r}%', mt_by: 'Meteo: Open-Meteo.com (CC BY 4.0)',
     wx_0: 'sereno', wx_1: 'quasi sereno', wx_2: 'poco nuvoloso', wx_3: 'coperto', wx_fog: 'nebbia', wx_drizzle: 'pioviggine', wx_rain: 'pioggia', wx_snow: 'neve', wx_showers: 'rovesci', wx_storm: 'temporale', wx_x: 'cielo sconosciuto',
-    cow_usage: 'Uso: cowsay <testo>', snd_usage: 'Uso: suoni on|off', snd_on: 'Suoni: accesi.', snd_off: 'Suoni: spenti.'
+    snd_on: 'Suoni: accesi.', snd_off: 'Suoni: spenti.'
 });
 
 // the admin pages: e-mail box (mail.js) and people panel (admin_users.js)

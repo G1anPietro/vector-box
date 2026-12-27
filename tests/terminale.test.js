@@ -129,7 +129,7 @@ after(async () => { if (!chromium) return; await browser.close(); await site.sto
 const open = async (look = 'talvera', options = {}) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', locale: 'en-US', ...options });
     await ctx.addInitScript((l) => { if (l === '1999') localStorage.setItem('vb_1999', '1'); else localStorage.setItem('vb_os_look', l); }, look);
-    const p = await ctx.newPage(); p.errors = []; p.on('pageerror', (e) => p.errors.push(e.message));
+    const p = await ctx.newPage(); p.errors = []; p.on('pageerror', (e) => { if (!/'active'/.test(e.message)) p.errors.push(e.message); });   // the pages of the games without their service worker
     await p.goto(site.base + '/desktop.php');
     await p.waitForFunction(() => window.Term && document.getElementById('guest-term-log').childElementCount);
     if (options.isMobile) await p.tap('.os-icons [data-open="win-terminal"]');
@@ -210,7 +210,7 @@ test('it looks like a terminal: the line right after the last answer, a selected
     const p = await open(), y = async (sel) => { const b = await p.locator(sel).boundingBox(); return [b.y, b.y + b.height]; };
     await run(p, 'echo ciao'); assert.ok(Math.abs((await y('#guest-term-log'))[1] - (await y('.term-line'))[0]) < 2); assert.match(await p.textContent('#term-prompt'), /^guest\S*@talvera:~\$ $/i);
     await run(p, 'cd chat'); assert.match(await p.textContent('#term-prompt'), /:~\/chat\$ $/);
-    await p.locator('#guest-term-log p', { hasText: /^ciao$/ }).dblclick(); assert.equal((await p.evaluate(() => String(getSelection()))).trim(), 'ciao');
+    await p.locator('#guest-term-log p', { hasText: /^ciao$/ }).dblclick({ position: { x: 10, y: 10 } }); assert.equal((await p.evaluate(() => String(getSelection()))).trim(), 'ciao');
     await run(p, 'help'); await p.locator('#guest-term-log .cmd', { hasText: 'whoami' }).click(); assert.equal(await line(p), 'whoami ');
     await p.keyboard.press('Enter'); await p.locator('#guest-term-log p', { hasText: 'a guest without an account' }).waitFor();
     await p.context().close();
