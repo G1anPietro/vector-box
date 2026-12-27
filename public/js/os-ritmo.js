@@ -209,7 +209,7 @@
     const paintNotes = () => notes.forEach((b, i) => b.setAttribute('aria-pressed', String(i + 1 === note)));
 
     const clock = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-    const frames = () => Math.ceil((song.line.length * STEPS * beat() + TAIL) * RATE);
+    const barFrames = () => Math.round(STEPS * beat() * RATE), frames = () => song.line.length * barFrames() + TAIL * RATE;   // whole numbers: TAIL * RATE is one too
     const dress = () => {
         const label = timer ? T('Stop the rhythm', 'Ferma il ritmo') : T('Play the rhythm', 'Suona il ritmo'), b = $('beat-play');
         body.classList.toggle('on', !!timer);
@@ -318,9 +318,15 @@
 
     // ---------- the song as a WAV, in ~/Music ----------
     const wav = async () => {
-        const off = new OfflineAudioContext(1, frames(), RATE), out = mixer(off);
-        [...song.line].forEach((part, b) => { for (let s = 0; s < STEPS; s++) strike(out, part, s, (b * STEPS + s) * beat()); });
-        const pcm = Int16Array.from((await off.startRendering()).getChannelData(0), (v) => Math.round(v * 32767)), bytes = pcm.length * 2;
+        // one bar at a time, with the one before it that may still ring, and the same two only once: a long song in one piece takes a browser more than a minute
+        const long = barFrames(), pcm = new Int16Array(frames()), bytes = pcm.length * 2, ready = {};
+        const two = async (before, part) => {
+            const off = new OfflineAudioContext(1, long + (part ? long : TAIL * RATE), RATE), out = mixer(off);
+            [before, part].forEach((p, b) => { for (let s = 0; p && s < STEPS; s++) strike(out, p, s, b * long / RATE + s * beat()); });
+            return Int16Array.from((await off.startRendering()).getChannelData(0).subarray(long), (v) => Math.round(v * 32767));
+        };
+        const bars = Array.from({ length: song.line.length + 1 }, (x, b) => { const pair = [song.line[b - 1] || '', song.line[b] || '']; return ready[pair] ??= two(...pair); });   // all started now: the song may change in the meantime
+        (await Promise.all(bars)).forEach((x, b) => pcm.set(x, b * long));
         return new Blob([new Uint32Array([0x46464952, 36 + bytes, 0x45564157, 0x20746d66, 16, 0x10001, RATE, RATE * 2, 0x100002, 0x61746164, bytes]), pcm], { type: 'audio/wav' });   // RIFF, WAVE, fmt: one channel, 16 bits; data
     };
     let out = null;   // the last song exported

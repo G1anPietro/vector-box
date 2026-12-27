@@ -279,7 +279,7 @@ function osWindow(string $id): void {
                 <div class="beat-keys">
                     <button type="button" id="beat-play"><?= deskIcon('play') . deskIcon('stop') ?></button>
                     <button type="button" id="beat-whole" aria-pressed="false" title="<?= tt('Play all the parts in a line, not only the one you see', 'Suona tutte le parti in fila, non solo quella che vedi') ?>"><?= tt('Whole song', 'Canzone intera') ?></button>
-                    <label><span><?= tt('Beats per minute', 'Battiti al minuto') ?></span><input type="range" id="beat-bpm" min="60" max="180"><output id="beat-bpm-out"></output></label>
+                    <label title="<?= tt('Beats per minute', 'Battiti al minuto') ?>"><span>BPM</span><input type="range" id="beat-bpm" aria-label="<?= tt('Beats per minute', 'Battiti al minuto') ?>" min="60" max="180"><output id="beat-bpm-out"></output></label>
                     <label><span>Swing</span><input type="range" id="beat-swing" min="0" max="100" step="5"><output id="beat-swing-out"></output></label>
                 </div>
                 <div class="beat-parts">
