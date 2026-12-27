@@ -143,3 +143,69 @@ test('180 days after the last change, or after the closing if that is later, it 
     const left = (t, k) => site.db(`SELECT ${k} k FROM ${t}`).map((r) => r.k);
     for (const [t, k] of [['pronostici_games', 'id'], ['pronostici_people', 'game_id']]) assert.deepEqual([old, closedOld, later, young].map((id) => left(t, k).includes(id)), [false, false, true, true], t);
 });
+
+const pw = (() => { try { return require('playwright'); } catch (e) { return null; } })();
+test('in the browser: made in Italy, played in Germany and New York, closed, marked, corrected, level at the top, deleted', { skip: !pw && 'Playwright missing' }, async () => {
+    const b = await pw.chromium.launch(), errors = [];
+    try {
+        const phone = async (locale, timezoneId) => { const p = await (await b.newContext({ viewport: { width: 360, height: 640 }, locale, timezoneId })).newPage(); p.on('pageerror', (e) => errors.push(e.message)); p.on('dialog', (d) => d.accept()); return p; };
+        const err = (p, re) => p.waitForFunction((s) => new RegExp(s).test(document.getElementById('pr-err').textContent), re.source, { timeout: 8000 });
+        const again = (p) => p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+        const pick = (p, i, k) => p.click(`#pr-questions input[name="q${i}"][value="${k}"]`);
+        const sent = async (p) => { await p.click('#pr-send'); await p.waitForFunction(() => document.getElementById('pr-said').textContent.length > 5); };
+        const a = await phone('it-IT', 'Europe/Rome'), g = await phone('de-DE', 'Europe/Berlin'), n = await phone('en-US', 'America/New_York');
+        await a.goto(site.base + '/pages/pronostici.html?lang=it');
+        await a.click('#pr-start [type="submit"]'); await err(a, /titolo/);
+        await a.click('#pr-examples button >> nth=0');
+        assert.equal(await a.inputValue('#pr-title'), 'Sanremo');
+        await a.click('#pr-start [type="submit"]'); await err(a, /almeno due risposte/);
+        for (const name of ['<img src=x>', 'Bruno', 'Carla']) { await a.keyboard.type(name); await a.keyboard.press('Enter'); }   // a new line comes by itself
+        const day = new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10);
+        await a.fill('#pr-when', '2020-01-20T20:45'); await a.click('#pr-start [type="submit"]'); await err(a, /nel futuro/);
+        await a.fill('#pr-when', `${day}T20:45`); await a.click('#pr-start [type="submit"]');
+        await a.waitForSelector('#pr-game:not([hidden])');
+        const link = await a.inputValue('#pr-link'), id = link.split('#')[1];
+        assert.equal(new Date(site.db('SELECT closes_at c FROM pronostici_games WHERE id = ?', [id])[0].c * 1000).toLocaleString('sv', { timeZone: 'Europe/Rome' }), day + ' 20:45:00', 'the hour of Rome, kept in UTC');
+        assert.equal(await a.locator('.pr-q >> nth=0').locator('input').count(), 3);
+
+        await Promise.all([g.goto(link), n.goto(link)]);
+        for (const p of [g, n]) await p.waitForSelector('.pr-q');
+        assert.match(await a.textContent('#pr-state'), /20:45/); assert.match(await n.textContent('#pr-state'), /0[123]:45 PM/);   // two weeks a year the distance is another one
+        assert.equal(await g.isVisible('#pr-owner'), false);
+        await g.click('#pr-send'); await g.waitForFunction(() => document.getElementById('pr-err').textContent.length > 5);
+        for (const [p, name, k] of [[a, 'Ale', 0], [g, 'Bea', 0], [n, 'Cid', 1]]) { await pick(p, 0, k); await p.fill('#pr-who', name); }
+        await Promise.all([a, g, n].map(sent));
+        await again(g); await g.waitForFunction(() => /3/.test(document.getElementById('pr-count').textContent));
+        assert.ok(!/Ale|Cid/.test(await g.textContent('main')), 'no names before the closing');
+        // later, on the same phone: the picks are there and can be changed; a new question does not touch what is being picked
+        await g.reload(); await g.waitForSelector('.pr-q');
+        assert.deepEqual([await g.inputValue('#pr-who'), await g.locator('#pr-questions :checked').count()], ['Bea', 1]);
+        await pick(g, 1, 1);
+        await a.click('#pr-add-box summary');
+        for (const [i, text] of ['Piove?', 'Sì', 'No'].entries()) await a.fill(`#pr-new input >> nth=${i}`, text);
+        await a.click('#pr-add [type="submit"]'); await a.waitForFunction(() => document.getElementById('pr-added').textContent.length > 5);
+        await again(g); await g.waitForFunction(() => document.querySelectorAll('#pr-questions .pr-q').length === 4);
+        assert.equal(await g.isChecked('input[name="q1"][value="1"]'), true);
+        await sent(g);
+
+        await pick(n, 0, 0);
+        await a.click('#pr-close'); await a.waitForSelector('#pr-slip:not([hidden])');
+        await n.click('#pr-send'); await err(n, /Too late/); await n.waitForSelector('#pr-slip:not([hidden])');
+        const table = async (p) => { await again(p); await p.waitForTimeout(400); return p.$$eval('#pr-rank li', (l) => l.map((x) => x.innerText.replace(/\s+/g, ' ').trim())); };
+        const mark = async (at) => { await a.click(`[data-at="${at}"]`); await a.waitForSelector(`[data-at="${at}"][aria-pressed="true"]`); };
+        assert.equal(await n.locator('[data-at]').count(), 0, 'only who made it marks');
+        await mark('0:1'); assert.deepEqual(await table(n), ['1. Cid 5 points', '2. Ale 0 points', '2. Bea 0 points']);
+        await mark('0:0'); for (const x of ['1:-1', '2:0', '3:-1']) await mark(x);
+        assert.deepEqual(await table(n), ['1. Ale 3 points', '1. Bea 3 points', '3. Cid 0 points']);
+        assert.equal(await n.textContent('#pr-first strong'), 'Ale, Bea');
+        assert.match(await n.textContent('#pr-left'), /final/);
+        await again(g); await g.waitForSelector('#pr-sheet .right');
+        assert.match(await g.textContent('#pr-sheet .right >> nth=0'), /<img src=x>/);
+        for (const p of [a, g, n]) assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+
+        await a.click('#pr-del'); await a.waitForSelector('#pr-start:not([hidden])');
+        assert.equal(await a.locator('#pr-list li').count(), 0);
+        await again(n); await err(n, /gone/);
+        assert.deepEqual(errors, []);
+    } finally { await b.close(); }
+});
