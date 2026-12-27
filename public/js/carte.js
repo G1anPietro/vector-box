@@ -111,6 +111,7 @@
         if (c.r === 1) e.appendChild(el('span', 'ace', SYM[c.s]));
         else if (c.r > 10) {
             const court = el('span', 'court');
+            court.dataset.r = RANK[c.r];
             court.appendChild(el('b', null, RANK[c.r]));
             court.appendChild(el('i', null, SYM[c.s]));
             e.appendChild(court);

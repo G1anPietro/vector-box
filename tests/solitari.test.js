@@ -253,6 +253,17 @@ test('in the browser: tap, drag, keyboard, undo, a reload, a win; Solitaire keep
         assert.equal(await p.textContent('#sol-score'), '55', 'to the foundation (+10), a card turned over (+5)');
         await p.reload();
         assert.equal(await p.textContent('#sol-moves'), '13');
+        // the options keep the window open and are remembered; at the end of a game the button that finishes it takes the place of the hint
+        await p.click('[data-act="more"]'); await p.click('.options [data-v="3"]'); await p.click('.options [data-v="wood"]');
+        assert.ok(await p.isVisible('.options'));
+        assert.deepEqual(await p.evaluate(() => { const o = JSON.parse(localStorage.sol_settings); return [o.draw, o.theme, document.documentElement.dataset.theme]; }), [3, 'wood', 'wood']);
+        await p.click('.options .primary');
+        const upTo = (s) => Array.from({ length: 12 }, (_, i) => ({ s, r: i + 1, up: true }));
+        await put('sol_game', { stock: [], waste: [], found: { h: upTo('h'), d: upTo('d'), c: upTo('c'), s: upTo('s') }, tab: [c('Kh'), c('Kd'), c('Kc'), c('Ks'), [], [], []], draw: 1, moves: 90, score: 500, elapsed: 61000, startedAt: null, won: false, deal: null }, 'solitario');
+        assert.ok(!(await p.isVisible('[data-act="hint"]')));
+        await p.click('[data-act="auto"]');
+        await p.waitForSelector('.overlay .primary');
+        assert.equal(await p.evaluate(() => JSON.parse(localStorage.sol_game).won), true);
         assert.deepEqual(errors, []);
     } finally { await b.close(); await site.stop(); }
 });
