@@ -226,11 +226,11 @@
         h1: 'Basement Server', hint: 'Tap the laptop: every tap serves a request, and a request pays one euro.', per: 'a second', each_tap: 'Each tap:', hold: 'You can also hold it down.',
         temp_ok: 'As long as it is cool, the machines run at full speed.', temp_hot: 'Too hot: the machines slow down to {p}% so they do not cook.', power_ok: 'Bill: {n} € a second, already taken off what you earn.', power_off: 'The breaker has tripped: only {p}% of the machines are on.',
         contract: '{w} contract', cool_n: 'Takes away {w} of heat', max: 'Max', buy: 'Buy', twice: 'double at {n}',
-        move_far: 'Once you have served {n} requests here you can change cellar. The machines stay, the experience comes with you.', move_now: 'If you move now, your experience is worth {p}% more on everything, for good. If you stay it keeps growing, but slower and slower.', move_next: 'Next cellar:', move_do: 'Move', move_sure: 'The machines and the money stay here. Move?', move_yes: 'Yes, get the boxes', move_no: 'Stay', moved: 'Boxes unpacked. Your experience is now worth {p}% more on everything.', skill: 'Experience: {p}% more on everything. Requests served in all: {n}.',
-        off_do: 'Turn off', off_name: 'Turn off the old laptop', off_line: 'The one it all started from. Nobody remembers what runs on it.',
+        move_far: 'Once you have served {n} requests here you can change cellar. The machines stay, the experience comes with you.', move_now: 'If you move now, your experience is worth {p}% more on everything, for good. If you stay it keeps growing, but slower and slower.', move_next: 'Next cellar:', move_do: 'Change cellar', move_sure: 'The machines and the money stay here. Move?', move_yes: 'Yes, get the boxes', move_no: 'Stay', moved: 'Boxes unpacked. Your experience is now worth {p}% more on everything.', skill: 'Experience: {p}% more on everything. Requests served in all: {n}.',
+        off_do: 'Switch it off', off_name: 'Turn off the old laptop', off_line: 'The one it all started from. Nobody remembers what runs on it.',
         end_h: 'It was DNS', end_1: 'You turn the laptop off. Three seconds later everything stops: the data center, the warehouse, the neighbour\'s cellar.', end_2: 'The laptop was running DNS, the thing that turns the names of sites into addresses. It is always DNS.', end_3: 'You turn it back on. It takes four minutes, like on day one. Then everything comes back, and you stick a label on it: DO NOT TURN OFF.', end_go: 'Carry on', end_n: 'You finished the game, after {n} requests and {m} moves. The servers stay on, though: you can keep going if you like.',
         away: 'While you were away ({t}) you earned {n} €.', away_cap: 'After {t} everything stopped: somebody has to come and look now and then.', broken: 'The saved game was damaged. Back to the last good copy.', broken_all: 'The saved game was damaged and there was no copy. Back to the laptop.', trip: 'Click. The breaker has tripped: you need a bigger contract.', hot: 'It is getting hot: the machines are slowing down. You need more cooling.', mark: '{n} of the same kind: from now on they make twice as much.', boost: 'Everything at {p}% for {t} s more',
-        fx: 'Everything runs at {p}% for {t} seconds.', got: '{n} € come in.', lost: '{n} € go out.',
+        fx: 'Everything runs at {p}% for {t} seconds.', got: 'That brings in {n} €.', lost: 'That costs you {n} €.',
         copied: 'Copied.', copy_no: 'The text is selected: copy it yourself.', loaded: 'Game loaded.', load_bad: 'This text is not a saved game. Nothing has changed.',
         n_laptop: 'Old laptop', d_laptop: 'The screen is broken. Good, it uses less power.', n_rasp: 'Raspberry', d_rasp: 'Fits in your hand and uses as much power as a light bulb.', n_pc: 'Cousin\'s gaming PC', d_pc: 'A power station for playing solitaire.', n_server: 'Used server', d_server: 'Sounds like a hair dryer when it starts. And afterwards.',
         n_rack: 'Rack cabinet', d_rack: 'It is two metres tall. The cellar door is one ninety.', n_neighbour: 'Neighbour\'s cellar', d_neighbour: 'A hole in the wall, a cable and a bottle to say sorry.', n_shed: 'Warehouse', d_shed: 'The sign says “To let”. It used to.', n_center: 'Data center', d_center: 'You need a badge to get in. The badge is inside.',
@@ -274,7 +274,9 @@
             if (x >= 1e6) return v.toExponential(2).replace('e+', 'e');
             return new Intl.NumberFormat(VBLang.ui, { minimumSignificantDigits: 3, maximumSignificantDigits: 3 }).format(Math.floor(x * 100) / 100) + ' ' + WORDS[VBLang.ui][n];
         }
-        const euro = (v, digits) => num(v, digits) + ' €';
+        /** A number before a noun: "3 milioni di richieste", "3 millones de peticiones", but "3 million requests". */
+        const of = (v, digits) => num(v, digits) + (v >= 1e6 ? { it: ' di', es: ' de', fr: ' de' }[VBLang.ui] || '' : '');
+        const euro = (v, digits) => of(v, digits) + ' €';
         const watt = (v) => (v < 1000 ? plain(v, 0) + ' W' : v < 1e6 ? plain(v / 1e3, 1) + ' kW' : v < 1e9 ? plain(v / 1e6, 1) + ' MW' : num(v / 1e9, 1) + ' GW');
         const span = (secs) => { const m = Math.round(secs / 60), h = Math.floor(m / 60); return h ? h + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min'; };
 
@@ -294,7 +296,7 @@
         /** After a long time away: how much came in. */
         function back(r) {
             if (r.secs < 120 || !(r.money > 0)) return false;
-            say(T('away', { t: span(r.secs), n: num(r.money) }), r.paid < r.secs ? T('away_cap', { t: span(r.paid) }) : '');
+            say(T('away', { t: span(r.secs), n: of(r.money) }), r.paid < r.secs ? T('away_cap', { t: span(r.paid) }) : '');
             return true;
         }
 
@@ -314,7 +316,7 @@
 
         const units = MACHINES.map((m, i) => {
             const li = el('li', 'cn-unit'), text = el('div', 'cn-text'), name = el('h3', 'cn-tape'), n = el('span', 'cn-count'), line = el('p'), facts = el('p', 'cn-facts'), does = el('span'), twice = el('span');
-            li.dataset.id = m.id; name.id = 'cn-n-' + m.id; n.translate = false; does.translate = false; facts.append(does, twice);
+            li.dataset.id = m.id; name.id = 'cn-n-' + m.id; n.translate = false; does.translate = false; facts.append(does, ' ', twice);
             const head = el('div', 'cn-name'); head.append(name, n); text.append(head, line, facts);
             const b = shop('cn-b-' + m.id, name.id, () => {
                 const was = sums(s), k = s.own[i];
@@ -373,7 +375,7 @@
             put($('cn-temp'), Math.round(r.temp) + ' °C'); $('cn-temp-bar').style.width = Math.min(100, r.heat / r.cool * 100) + '%'; attr($('cn-cool'), 'data-bad', r.slow < 1);
             put($('cn-temp-t'), r.slow < 1 ? T('temp_hot', { p: percent(r.slow) }) : T('temp_ok'));
             put($('cn-watt'), watt(r.watt) + ' / ' + watt(r.limit)); $('cn-watt-bar').style.width = Math.min(100, r.watt / r.limit * 100) + '%'; attr($('cn-power'), 'data-bad', r.on < 1);
-            put($('cn-watt-t'), r.on < 1 ? T('power_off', { p: percent(r.on) }) : T('power_ok', { n: num(r.bill, 1) }));
+            put($('cn-watt-t'), r.on < 1 ? T('power_off', { p: percent(r.on) }) : T('power_ok', { n: of(r.bill, 1) }));
             priced($('cn-b-cool'), T('cool_' + Math.min(s.cool + 1, 13)), step(COOL, s.cool + 1).cost);
             priced($('cn-b-power'), T('contract', { w: watt(step(POWER, s.power + 1).watt * (p.power || 1)) }), step(POWER, s.power + 1).cost);
             units.forEach((u, i) => {
@@ -389,13 +391,13 @@
             improvements(); drawNote();
             const xp = gain(s), far = goal(s), nextPlace = PLACES[Math.min(s.moves + 1, PLACES.length - 1)].id;
             show($('cn-move'), s.moves || s.run >= far / 50);
-            put($('cn-move-t'), xp ? T('move_now', { p: percent((skill(s) + xp * XP_EACH) / skill(s) - 1) }) : T('move_far', { n: num(far) }));
+            put($('cn-move-t'), xp ? T('move_now', { p: percent((skill(s) + xp * XP_EACH) / skill(s) - 1) }) : T('move_far', { n: of(far) }));
             attr($('cn-move-bar'), 'value', Math.min(1, s.run / far).toFixed(3)); show($('cn-move-bar'), !xp);
             show($('cn-move-next'), xp); put($('cn-move-p'), T('p_' + nextPlace)); put($('cn-move-k'), T('k_' + nextPlace));
             show($('cn-move-do'), xp && asked !== 'move'); show($('cn-move-ask'), xp && asked === 'move');
             show($('cn-skill'), s.moves); put($('cn-skill'), T('skill', { p: percent(skill(s) - 1), n: num(s.all) }));
             show($('cn-reset'), asked !== 'reset'); show($('cn-reset-ask'), asked === 'reset');
-            if (!$('cn-end').hidden) put($('cn-end-n'), T('end_n', { n: num(s.all), m: s.moves }));
+            if (!$('cn-end').hidden) put($('cn-end-n'), T('end_n', { n: of(s.all), m: s.moves }));
         }
 
         /* ---- time: only while somebody can see the page ---- */
@@ -436,7 +438,7 @@
             const r = act(() => { const x = answer(s, w, Math.random); boost = s.boost; return x; });
             if (!r) return;
             const e = NOTES.find((n) => n.id === r.id)[w], k = (e.luck ? e[r.say.slice(2)] : e).k;
-            say(T('r_' + r.id + '_' + r.say), Math.abs(r.money) >= 1 ? T(r.money > 0 ? 'got' : 'lost', { n: num(Math.abs(r.money)) }) : '', k ? T('fx', { p: percent(k), t: Math.round(boost.left) }) : '');
+            say(T('r_' + r.id + '_' + r.say), Math.abs(r.money) >= 1 ? T(r.money > 0 ? 'got' : 'lost', { n: of(Math.abs(r.money)) }) : '', k ? T('fx', { p: percent(k), t: Math.round(boost.left) }) : '');
             VBFx.play(/lose/.test(r.say) ? 'bad' : 'good'); room.focus({ preventScroll: true });
         });
         for (const b of $('cn-many').children) b.addEventListener('click', () => { many = b.value; for (const x of $('cn-many').children) x.setAttribute('aria-pressed', String(x === b)); paint(); });
