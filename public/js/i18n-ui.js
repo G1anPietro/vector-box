@@ -55,7 +55,7 @@ VBI18N.add('en', {
 });
 VBI18N.add('it', {
     error: 'ERRORE', failed: 'Non riuscito', loading: 'Caricamento...', today: 'Oggi', warning: 'ATTENZIONE', uplink_error: 'Errore di collegamento.',
-        up_sending: 'Invio…', up_done: 'Inviato. Grazie!', up_fail: 'Non inviato: il server non risponde. Riprova tra poco.', up_btn: 'Invia',
+    up_sending: 'Invio…', up_done: 'Inviato. Grazie!', up_fail: 'Non inviato: il server non risponde. Riprova tra poco.', up_btn: 'Invia',
     gb_empty: 'Ancora nessuna firma. La prima può essere la tua.', gb_remove: 'Rimuovi la firma', gb_load_fail: 'Non riesco a caricare la bacheca.',
     gb_signed: 'Firmato.', gb_sign_fail: 'Firma non riuscita.',
     st_online: 'online', st_offline: 'non risponde', st_link: 'Server', st_uptime: 'Acceso da', st_load: 'Carico (1, 5, 15 min)', st_memory: 'Memoria usata', st_services: 'Servizi', st_up: 'funziona', st_down: 'fermo',
