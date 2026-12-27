@@ -57,7 +57,7 @@
         },
     }, {
         name: T('The toaster', 'Il tostapane'), what: T('You have won. A lot.', 'Hai vinto. Parecchio.'), bait: T('you_won.html.exe', 'hai_vinto.html.exe'), proc: 'toaster.exe',
-        clues: [T('Closing one makes two. Read the small print.', 'Ne chiudi una e ne arrivano due. Leggi le righe piccole.'), T('They are all copies of no. 1, and no. 1 is not in the pile.', 'Sono tutte copie della n. 1, e la n. 1 nel mucchio non c’è.'), T('No. 1 is down on the bar. Open it and close that one.', 'La n. 1 è giù nella barra. Aprila e chiudi quella.')],
+        clues: [T('Closing one makes two. Read the small print.', 'Ne chiudi una e ne arrivano due. Leggi le righe piccole.'), T('They are all copies of number 1, and number 1 is not in the pile.', 'Sono tutte copie della n. 1, e la n. 1 nel mucchio non c’è.'), T('Number 1 is down on the bar. Open it and close that one.', 'La n. 1 è giù nella barra. Aprila e chiudi quella.')],
         fact: T('Prizes that pop up on a computer often come from a site that was once allowed to send notifications. You can take the permission back in the settings of the browser. Nobody wins a lottery they never entered.', 'I premi che spuntano sul computer spesso arrivano da un sito a cui una volta hai dato il permesso di mandare notifiche. Il permesso si toglie nelle impostazioni del browser. Nessuno vince una lotteria a cui non ha partecipato.'),
         start() {
             const MOST = 12, open = new Set();
@@ -69,12 +69,12 @@
                     me.remove(); open.delete(me);
                     for (let i = open.size + 2 > MOST ? 1 : 2; i > 0; i--) toaster(++no);
                 }, el('p', 'vx-big', T('You have won a toaster.', 'Hai vinto un tostapane.')), button('btn', T('Claim it', 'Ritiralo'), () => { if (open.size < MOST) toaster(++no); else say(T('The toaster is on its way. So are the others.', 'Il tostapane è in arrivo. Anche gli altri.')); }),
-                el('p', 'vx-small', n === 1 ? T('Window no. 1. The others are copies of this one.', 'Finestra n. 1. Le altre sono copie di questa.') : T(`Window no. ${n}, copy of no. 1`, `Finestra n. ${n}, copia della n. 1`)));
+                el('p', 'vx-small', n === 1 ? T('Window number 1. The others are copies of this one.', 'Finestra n. 1. Le altre sono copie di questa.') : T(`Window number ${n}, copy of number 1`, `Finestra n. ${n}, copia della n. 1`)));
                 if (n > 1) open.add(win_);
                 win_.querySelector('.win-btn-close').focus({ preventScroll: true });
                 return win_;
             };
-            const bar = button('vx-bar', T('Toaster no. 1', 'Tostapane n. 1'), () => { if (first) window.bringToFront(first); else first = toaster(1); });
+            const bar = button('vx-bar', T('Toaster number 1', 'Tostapane n. 1'), () => { if (first) window.bringToFront(first); else first = toaster(1); });
             document.querySelector('.os-open').prepend(bar);
             run.undo.push(() => bar.remove());
             for (let i = 0; i < 4; i++) toaster(++no);
