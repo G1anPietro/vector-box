@@ -193,7 +193,7 @@ html:not(.cyber) .only-cyber, html:not(.aero) .only-aero, html:not(.retro1999) .
 body.home .window-content-inner #pad-text { flex: 1; min-height: 0; border: 0 !important; border-radius: 0; line-height: 1.5; font-family: ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace; }
 #pad-text[wrap="off"] { overflow-x: auto; white-space: pre; }
 body.home #pad-text:focus-visible { outline: 2px solid var(--link) !important; outline-offset: -2px !important; box-shadow: none; }
-:is(#pad-status, #paint-status) { padding: 5px 14px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 14px; overflow-wrap: anywhere; }
+:is(#pad-status, #paint-status, #beat-status) { padding: 5px 14px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 14px; overflow-wrap: anywhere; }
 /* Paint (js/os-paint.js): tools at the side, colours below; on a phone the tools are a row and the sizes stay beside the colours. The sheet is always white paper. */
 .window-content-inner.os-paint { display: grid; grid-template: "bar bar" auto "side room" minmax(0, 1fr) "inks inks" auto "status status" auto / auto minmax(0, 1fr); user-select: none; -webkit-user-select: none; }
 .os-paint .files-bar { grid-area: bar; }
@@ -258,6 +258,61 @@ body.home #pad-text:focus-visible { outline: 2px solid var(--link) !important; o
 #music-list .out .di { width: 16px; height: 16px; vertical-align: middle; }
 #music-none { flex: 1; margin: 0; padding: 18px 20px; color: var(--ink-2); text-align: center; }
 #music-status { flex: none; padding: 5px 14px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 14px; overflow-wrap: anywhere; }
+/* Beat (js/os-ritmo.js): in a narrow window, and on a phone, eight steps at a time or the volumes */
+.window-content-inner.os-beat { container: beat / inline-size; overflow-y: auto; user-select: none; -webkit-user-select: none; }
+.os-beat > * { flex: none; }
+#beat-undo { margin-left: auto; }
+#beat-redo .di { transform: scaleX(-1); }
+.beat-keys, .beat-parts, .beat-parts > div, .beat-low { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.beat-keys, .beat-parts, .beat-low { gap: 8px 18px; padding: 8px 14px; }
+.beat-parts { padding-top: 0; }
+.beat-parts > div { flex-wrap: nowrap; min-width: 0; }
+.beat-parts b, .beat-low b { color: var(--ink-2); font-size: 14px; font-weight: 600; }
+.os-beat :is(.beat-keys, .beat-parts, #beat-see, #beat-notes, #beat-done) button { position: relative; flex: none; min-width: 40px; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: min(var(--r), 7px); background: var(--bar); color: var(--ink); font-size: 15px; }
+.os-beat :is(.beat-keys, .beat-parts, #beat-see, #beat-notes, #beat-done) button:hover { background: var(--pick); }
+.os-beat :is(.beat-keys, .beat-parts, #beat-see, #beat-notes) [aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--link); font-weight: 700; }
+.os-beat button:disabled { opacity: 0.45; }
+.os-beat #beat-play { display: grid; place-items: center; width: 56px; background: var(--link); color: var(--win); }
+.os-beat #beat-play:hover { background: var(--link); filter: brightness(1.12); }
+.os-beat:not(.on) #beat-play .di + .di, .os-beat.on #beat-play .di:first-child { display: none; }
+.beat-keys label { display: flex; flex: 1 1 200px; align-items: center; gap: 8px; min-width: 0; font-size: 14px; }
+.beat-keys input { flex: 1; width: 0; min-width: 60px; }
+.beat-keys output { min-width: 40px; font-variant-numeric: tabular-nums; font-weight: 700; }
+.os-beat input[type="range"] { height: 32px; margin: 0; cursor: pointer; }
+[data-part].some::after { content: ""; position: absolute; right: 4px; top: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--link); }   /* there is something in it */
+#beat-line { display: flex; gap: 3px; min-width: 0; padding: 3px; overflow-x: auto; }
+#beat-line button { min-width: 32px; padding: 0; }
+:is(#beat-line, .beat-parts, #beat-see) .now { background: var(--sun); color: var(--ink); }
+#beat-see { display: none; gap: 6px; padding: 0 14px 8px; }
+#beat-grid { padding: 0 14px; }
+.beat-row { display: grid; grid-template-columns: 112px 76px repeat(16, minmax(0, 1fr)); gap: 3px 4px; align-items: center; }
+.beat-row + .beat-row { margin-top: 3px; }
+.beat-ruler { color: var(--ink-2); font-size: 13px; font-style: normal; text-align: center; }
+.beat-ruler .cell { height: 20px; border-radius: 4px; font-style: normal; line-height: 20px; }
+.beat-ruler .now { background: var(--sun); color: var(--ink); }
+.os-beat button.beat-name { min-height: 36px; padding: 0 8px; overflow: hidden; border: 0; border-radius: min(var(--r), 7px); background: var(--tint); color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.1; text-align: left; }
+.os-beat button.beat-name[aria-pressed="false"] { color: var(--ink-2); font-weight: 400; text-decoration: line-through; }
+.beat-row:has(.beat-name[aria-pressed="false"]) button.cell { opacity: 0.45; }
+.beat-vol { width: 100%; min-width: 0; }
+.os-beat button.cell { position: relative; min-width: 0; height: 36px; min-height: 0; padding: 0; border: 1px solid var(--field); border-radius: min(var(--r), 6px); background: var(--card); touch-action: none; cursor: pointer; }
+.os-beat button.cell.dim { background: var(--bar); }
+.os-beat button.cell[aria-pressed="true"] { background: var(--link); border-color: var(--link); }
+.os-beat button.cell.note[aria-pressed="true"] { background: var(--pick); }
+.cell.note[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 2px calc(2px + (100% - 12px) / 7 * (var(--n) - 1)); height: 8px; border-radius: min(var(--r), 3px); background: var(--link); }   /* the higher the note, the higher the mark */
+.os-beat button.cell.now { box-shadow: 0 0 0 2px var(--sun); }
+.os-beat button.cell.now[aria-pressed="true"] { filter: brightness(1.35); }
+#beat-notes { display: flex; gap: 4px; }
+#beat-status { display: flex; flex-wrap: wrap; gap: 0 16px; justify-content: space-between; margin: auto 0 0; }
+#beat-done { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; padding: 0 14px; font-size: 14px; }
+#beat-done:has([hidden]) { padding: 0; }
+@container beat (max-width: 640px) {
+    #beat-see { display: flex; }
+    #beat-see button { flex: 1; }
+    .beat-row { grid-template-columns: 84px repeat(8, minmax(0, 1fr)); }
+    .beat-row .beat-vol, #beat-grid[data-see="0"] .late, #beat-grid[data-see="1"] .cell:not(.late), #beat-grid[data-see="vol"] :is(.cell, .beat-ruler) { display: none; }
+    #beat-grid[data-see="vol"] input.beat-vol { display: block; grid-column: 2 / -1; }
+    .beat-keys, .beat-parts, .beat-low, #beat-grid, #beat-see { padding-inline: 10px; }
+}
 @media (prefers-reduced-motion: reduce) { #music-title.far span { animation: none; overflow: hidden; max-width: 100%; text-overflow: ellipsis; } #music-wave { visibility: hidden; } }
 .os-view { overflow: hidden; }
 #view-box { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 10px; min-height: 0; overflow: auto; }
