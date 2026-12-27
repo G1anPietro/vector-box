@@ -34,9 +34,9 @@ require_once __DIR__ . '/../includes/scrivania.php';
 
         <figure class="shot">
             <img src="../assets/home-menu.webp?v=<?= filemtime(__DIR__ . '/../assets/home-menu.webp') ?>" width="390" height="844" loading="lazy" decoding="async"
-                 alt="<?= $it ? 'La pagina iniziale sul telefono: in alto Giochi, Appunti, Strumenti e Novità, poi la domanda “Cosa vuoi fare?” e i riquadri Studiare, Giocare, Usare uno strumento e Cercare su Wikipedia.'
-                              : 'The home page on a phone: Games, Notes, Tools and News at the top, then the question “What do you want to do?” and the panels Study, Play, Use a tool and Search Wikipedia.' ?>">
-            <figcaption><?= $it ? 'La pagina iniziale: scegli cosa fare, il resto è più in basso.' : 'The home page: pick what to do, the rest is further down.' ?></figcaption>
+                 alt="<?= $it ? 'La pagina iniziale sul telefono: in alto la frase del giorno in dialetto, poi i giochi con la casella per il codice della stanza, e sotto le icone del resto del sito.'
+                              : 'The home page on a phone, in Italian: the dialect phrase of the day at the top, then the games with the box for the room code, and below them the icons of the rest of the site.' ?>">
+            <figcaption><?= $it ? 'La pagina iniziale: prima i giochi, il resto è più in basso.' : 'The home page: the games first, the rest is further down.' ?></figcaption>
         </figure>
 
         <h2><?= $it ? 'In tre mosse' : 'In three steps' ?></h2>
@@ -44,8 +44,8 @@ require_once __DIR__ . '/../includes/scrivania.php';
             <li>
                 <h3><?= $it ? 'Scegli dove andare' : 'Pick where to go' ?></h3>
                 <p><?= $it
-                    ? 'La pagina iniziale ti chiede cosa vuoi fare: studiare, giocare, usare uno strumento, leggere e cercare. Sotto ci sono le icone di tutto il resto (il Sistema operativo, la mail temporanea, Il progetto…). Giochi, Appunti, Strumenti, Chat e Novità sono sempre in alto. La scritta «Talvera» riporta qui.'
-                    : 'The home page asks what you want to do: study, play, use a tool, read and look things up. Below are the icons of everything else (the Operating system, temporary mail, The project…). Games, Notes, Tools, Chat and News are always at the top. The name “Talvera” brings you back here.' ?></p>
+                    ? 'La pagina iniziale comincia dai giochi. Sotto, in «Il resto del sito», ci sono le icone di tutto il resto (Strumenti, Wikipedia, Chat, il Sistema operativo, la mail temporanea…), poi gli appunti. Giochi, Appunti, Strumenti, Chat e Novità sono sempre in alto. La scritta «Talvera» riporta qui.'
+                    : 'The home page starts with the games. Below, in “The rest of the site”, are the icons of everything else (Tools, Wikipedia, Chat, the Operating system, temporary mail…), then the notes. Games, Notes, Tools, Chat and News are always at the top. The name “Talvera” brings you back here.' ?></p>
             </li>
             <li>
                 <h3><?= $it ? 'Gioca o leggi subito' : 'Play or read right away' ?></h3>
