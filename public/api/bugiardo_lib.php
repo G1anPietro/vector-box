@@ -88,9 +88,16 @@ function bgEnd(array &$g, string $reason): void {
         'winners' => $top > 0 ? array_values(array_map(fn($r) => $r['p'], array_filter($rows, fn($r) => $r['pts'] === $top))) : []];
 }
 
+/** The other pairs that are answered in the same way: same type, same unit or same four choices. */
+function bgTwins(int $pair): array {
+    $bank = bugiardoBank();
+    return array_values(array_filter(range(BG_FIRST_PAIR, count($bank) - 1), fn($i) => $i !== $pair && $bank[$i][0] === $bank[$pair][0] && ($bank[$i][3] ?? null) === ($bank[$pair][3] ?? null)));
+}
+
 function bgStartRound(array &$g): void {
     $bank = bugiardoBank();
     $all = range(BG_FIRST_PAIR, count($bank) - 1);
+    if (bgAnon($g)) $all = array_values(array_filter($all, fn($i) => count(bgTwins($i)) >= 3));   // the liar may have to guess: "how many cats" among hours and euros is no guess
     $free = array_values(array_diff($all, $g['used']));
     if (!$free) { $g['used'] = []; $free = $all; }
     $act = bgActive($g);
@@ -143,10 +150,10 @@ function bgResolve(array &$g): void {
     if ($n && count($tied) === 1 && (int)$tied[0] === (int)$g['liar']) {
         if (!bgAnon($g)) { bgReveal($g, 'caught'); return; }   // he has already seen the real question
         $bank = bugiardoBank();
-        $type = $bank[$g['pair']][0];
-        $others = array_values(array_filter(array_keys($bank), fn($i) => $i >= BG_FIRST_PAIR && $i !== $g['pair'] && $bank[$i][0] === $type));
-        shuffle($others);
-        $opts = array_merge([$g['pair']], array_slice($others, 0, 3));
+        $twins = bgTwins($g['pair']);
+        $others = array_values(array_diff(array_filter(array_keys($bank), fn($i) => $i >= BG_FIRST_PAIR && $i !== $g['pair'] && $bank[$i][0] === $bank[$g['pair']][0]), $twins));
+        shuffle($twins); shuffle($others);
+        $opts = array_merge([$g['pair']], array_slice(array_merge($twins, $others), 0, 3));   // (only a pair of an older match has too few twins)
         shuffle($opts);
         $g['guess'] = ['opts' => $opts];
         $g['phase'] = 'guess';

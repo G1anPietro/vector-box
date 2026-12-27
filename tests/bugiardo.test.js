@@ -299,6 +299,19 @@ test('with names (the first setting): the real question and the names come out o
     assert.deepEqual(P.last.opts, row[3]);
 });
 
+test('without names the wrong questions of the guess are answered in the same way (unit or choices), so the unit gives nothing away', async () => {
+    const kind = (i) => JSON.stringify([BANK[i][0], BANK[i][3] ?? null]);
+    for (let k = 0; k < 6; k++) {
+        const r = await room({}, 3);
+        await begin(r, 'u', 'P1');
+        const g = r.game(); g.pair = Number(g.used[0]); r.setGame(g);   // the pair the server drew
+        for (const pid of g.order) await answer(r, pid, BANK[g.pair][0] === 't' ? 'x' : 1);
+        await r.a.post({ action: 'next' }); await voteFor(r, r.id.P1);
+        const opts = r.game().guess.opts;
+        assert.equal(new Set(opts).size, 4); assert.deepEqual(new Set(opts.map(kind)).size, 1, kind(g.pair));
+    }
+});
+
 test('a match started before the setting existed goes on as it was: no names, the liar guesses, its old pair is still there; the next ones are new', async () => {
     const r = await room({ anon: false }, 3);
     await begin(r, 'n', 'P3');
