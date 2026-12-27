@@ -224,14 +224,15 @@
         $('beat-bpm').value = $('beat-bpm-out').value = song.bpm; $('beat-swing').value = song.swing; $('beat-swing-out').value = song.swing + '%';
         const focus = [...chips.children].indexOf(document.activeElement);
         chips.replaceChildren(...[...song.line].map((p, i) => {
-            const b = el('button', '', p), label = `${T('Take away part', 'Togli la parte')} ${p}, ${T('place', 'posto')} ${i + 1}`;
-            b.type = 'button'; b.translate = false; b.title = label; b.setAttribute('aria-label', label); b.disabled = song.line.length === 1;
+            const letter = el('span', '', p), b = el('button', '', letter), label = `${T('Take away part', 'Togli la parte')} ${p}, ${T('place', 'posto')} ${i + 1}`;
+            b.type = 'button'; letter.translate = false; b.title = label; b.setAttribute('aria-label', label); b.disabled = song.line.length === 1;
             b.addEventListener('click', () => { song.line = song.line.slice(0, i) + song.line.slice(i + 1); done(); });
             return b;
         }));
         if (focus >= 0) (chips.children[Math.min(focus, song.line.length - 1)].disabled ? $('beat-add') : chips.children[Math.min(focus, song.line.length - 1)]).focus({ preventScroll: true });
         $('beat-add').disabled = song.line.length === LONGEST;
         $('beat-undo').disabled = !past.length; $('beat-redo').disabled = !future.length;
+        $('beat-name').translate = !file;   // a name written by the visitor, or our words
         $('beat-name').textContent = file ? file.slice(1).join('/') : T('Not saved yet', 'Non ancora salvato');
         $('beat-state').textContent = '· ' + (dirty() ? T('changed', 'modificato') : file ? T('only in this browser', 'solo in questo browser') : T('a rhythm to start from', 'un ritmo da cui partire'));
         $('beat-long').textContent = `${T('Song', 'Canzone')}: ${clock(frames() / RATE)} · WAV ${size({ size: 44 + frames() * 2, blob: '-' })}`;

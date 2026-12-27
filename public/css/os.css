@@ -307,6 +307,7 @@ body.home #pad-text:focus-visible { outline: 2px solid var(--link) !important; o
 #beat-done:has([hidden]) { padding: 0; }
 @container beat (max-width: 640px) {
     #beat-see { display: flex; }
+    .window-content-inner.os-beat .files-bar button { padding: 0 6px; font-size: 15px; }
     #beat-see button { flex: 1; }
     .beat-row { grid-template-columns: 84px repeat(8, minmax(0, 1fr)); }
     .beat-row .beat-vol, #beat-grid[data-see="0"] .late, #beat-grid[data-see="1"] .cell:not(.late), #beat-grid[data-see="vol"] :is(.cell, .beat-ruler) { display: none; }
