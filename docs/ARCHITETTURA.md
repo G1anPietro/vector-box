@@ -215,7 +215,12 @@ Ogni ricetta elenca **tutti** i file da toccare. Alla fine, sempre: `bash tools/
 
 I QR delle stanze si leggono con `pages/scansiona.php` + `js/scansiona.js`: `BarcodeDetector` se il browser ce l'ha, altrimenti `js/vendor/jsqr.js`
 (jsQR 1.4.0, Apache-2.0). Del QR si tengono solo il nome della pagina e il codice (`roomLink()`), così un QR estraneo non porta fuori dal sito. La pagina manda
-un `Permissions-Policy` suo (`camera=(self)`): nginx vieta la fotocamera su tutte le altre.
+un `Permissions-Policy` suo (`camera=(self)`): nginx vieta la fotocamera alle altre; l'altra che la può chiedere è `pages/tessere.php`.
+
+**Tessere** (`pages/tessere.php`, `js/tessere.js`, `js/tessere-codici.js`): le carte fedeltà, solo in `localStorage` (`vb_tessere`: `{name, colour, format, code}`), niente sul server.
+I codici si disegnano con un numero intero di pixel dello schermo per modulo e 11 moduli bianchi ai lati: non ridimensionare quel `<canvas>` dal css. Dove manca `BarcodeDetector` (Firefox,
+iPhone) `readBars()` legge EAN, UPC e Code 128 e jsQR i QR; Code 39 e ITF lì si scrivono a mano. Dopo un cambio a `tessere-codici.js` fai girare `tests/tessere.test.js` con `ZXingReader`
+installato (pacchetto `zxing-cpp`): rilegge i disegni con un lettore che non è il nostro; senza, quel controllo si salta.
 
 5. Il profilo conta da solo le partite finite (`partyFinished()` in `api/profilo_lib.php`). Basta che lo stato abbia `status` `play` → `ended`, i giocatori in
    `order` e i vincitori in `result.winners` (elenco di id) o `result.winner` (un id); se si vince a squadre o a ruoli, una funzione `<gioco>Winners($g)`.

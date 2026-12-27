@@ -1,6 +1,6 @@
 <?php
 // public/pages/scansiona.php — the camera reads the QR code of a room and opens its game (js/scansiona.js). The pictures stay on the phone.
-// A page of its own: the web server forbids the camera to every other page, and this is the only one that may ask for it.
+// A page of its own: the web server forbids the camera to every other page, and only this one and tessere.php may ask for it.
 require_once __DIR__ . '/../includes/head.php';
 header('Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=()');
 require_once __DIR__ . '/../includes/scrivania.php';

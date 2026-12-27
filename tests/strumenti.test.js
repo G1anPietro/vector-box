@@ -16,8 +16,8 @@ test('the list, in Italian and English: every tool once, with its line, linked t
         const html = (await new Client(site).get('/pages/strumenti.php?lang=' + lang)).text;
         assert.match(html, title);
         for (const t of TOOLS) assert.equal(html.split(`href="?tool=${t}" data-tool="${t}"`).length, 2, lang + ' entry ' + t);
-        assert.equal((html.match(/<span class="line">[^<]{20,}<\/span>/g) || []).length, TOOLS.length + 4, lang + ' one line each');
-        for (const [p, ext] of [['spese', 'html'], ['quando', 'html'], ['pronostici', 'html'], ['manda', 'php']]) assert.equal(html.split(`href="${p}.${ext}" data-tool="${p}"`).length, 2, lang + ' page ' + p);
+        assert.equal((html.match(/<span class="line">[^<]{20,}<\/span>/g) || []).length, TOOLS.length + 5, lang + ' one line each');
+        for (const [p, ext] of [['spese', 'html'], ['quando', 'html'], ['pronostici', 'html'], ['manda', 'php'], ['tessere', 'php']]) assert.equal(html.split(`href="${p}.${ext}" data-tool="${p}"`).length, 2, lang + ' page ' + p);
         assert.equal((html.match(/<section class="group /g) || []).length, 5, lang + ' groups');
         assert.ok(html.includes('id="tool-search"') && !html.includes('id="tool-json"') && !html.includes('js/strumenti/'), lang + ' only the list');
         assert.match(html, /js\/strumenti\.js\?v=\d+/, lang + ' search script');
