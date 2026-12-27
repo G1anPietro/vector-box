@@ -21,6 +21,7 @@ $APPS = [
     'win-chat'      => ['dialect', 'Chat', 'top: 60px; left: 300px; width: 860px; height: 560px;', 'pages/chat.php'],
     'win-mail'      => $access['mail'] ? ['mail', tt('Mail', 'Posta'), 'top: 36px; left: 260px; width: 1000px; height: 600px;', 'pages/mail.php'] : null,
     'win-files'     => ['project', 'File', 'top: 90px; left: 340px; width: 700px; height: 440px;'],
+    'win-browser'   => ['browser', 'Browser', 'top: 24px; left: 240px; width: 1000px; height: 620px;', 'pages/browser.php'],
     'win-games'     => ['games', tt('Games', 'Giochi'), 'top: 30px; left: 250px; width: 960px; height: 600px;', 'pages/giochi.php'],
     'win-notes'     => ['notes', tt('Notes', 'Appunti'), 'top: 40px; left: 270px; width: 960px; height: 600px;', 'pages/appunti.php'],
     'win-tools'     => ['toolbox', tt('Tools', 'Strumenti'), 'top: 50px; left: 290px; width: 960px; height: 600px;', 'pages/strumenti.php'],

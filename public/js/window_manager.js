@@ -2,7 +2,10 @@
 document.addEventListener("DOMContentLoaded", () => {
     let topZIndex = 100;
 
+    let doll = false;   // a desktop inside the browser of pages/browser.php: its windows start afresh and leave those of the desktop around it alone
+    try { doll = !!parent.vbBrowser; } catch { /* inside a page of somebody else */ }
     const readSavedWindowState = (winId) => {
+        if (doll) return null;
         if (typeof window.getSystemCookie === 'function') {
             const cookieVal = window.getSystemCookie(`win_state_${winId}`);
             if (cookieVal) {
@@ -17,6 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const writeSavedWindowState = (winId, state) => {
+        if (doll) return;
         const jsonStr = JSON.stringify(state);
         if (typeof window.setSystemCookie === 'function') {
             window.setSystemCookie(`win_state_${winId}`, jsonStr, 30);

@@ -3,7 +3,8 @@
 // Loaded without defer: the style is on <html> before the first paint.
 (() => {
     'use strict';
-    if (self !== top) { top.location.href = location.href; return; }   // a link of a page inside a window: never a desktop inside the desktop
+    const doll = self !== top && (() => { try { return parent.vbBrowser; } catch { return false; } })();   // inside the browser of pages/browser.php, which counts how many
+    if (self !== top && !doll) { top.location.href = location.href; return; }   // a link of a page inside a window: never a desktop inside the desktop
     if (location.hash === '#dm') { location.replace('pages/chat.php#dm'); return; }   // the address of the private messages before the chat had its page (old notifications)
 
     const root = document.documentElement, KEY = 'vb_os_look', $ = (id) => document.getElementById(id);
@@ -91,6 +92,7 @@
         }
 
         // ---------- windows ----------
+        if (doll) $('win-browser').querySelector('iframe').dataset.src += location.search;   // a new address for every doll: browsers refuse the same one three times
         for (const f of all('iframe[data-src]')) {   // "open as a page": the page that is open now, not the first one
             f.closest('.draggable-window').querySelector('a.win-btn').addEventListener('click', (e) => { e.currentTarget.href = f.contentWindow.location.href; });
         }

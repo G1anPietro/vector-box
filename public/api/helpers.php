@@ -653,6 +653,9 @@ function sendPageSecurityHeaders(): void {
             . 'https://*.gstatic.com https://*.doubleclick.net https://*.adtrafficquality.google';
     if ($ads) $connect[] = $google;
 
+    // The browser of the desktop (pages/browser.php) shows other sites in a sandboxed frame: that page, and only that one, may frame any https address.
+    $anySite = defined('VB_BROWSER_PAGE');
+
     $policy = implode('; ', [
         "default-src 'self'",
         "script-src 'self'" . ($ads ? " $google" : ''),
@@ -664,7 +667,7 @@ function sendPageSecurityHeaders(): void {
         'connect-src ' . implode(' ', $connect),
         "worker-src 'self' blob:",
         // epub.js renders chapters in blob:/srcdoc iframes
-        "frame-src 'self' blob: data:" . ($ads ? " $google" : ''),
+        "frame-src 'self' blob: data:" . ($ads ? " $google" : '') . ($anySite ? ' https:' : ''),
         "frame-ancestors 'self'",
         "object-src 'none'",
         "base-uri 'self'",
