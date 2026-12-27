@@ -34,8 +34,15 @@ agganciano ai lati dello schermo; il browser ricorda dove erano (`js/window_mana
 Mentre si trascina una finestra verso un bordo, un riquadro mostra dove andrà.
 
 La barra (`js/os-barra.js`): tasto destro su una finestra aperta per ridurla, ingrandirla, metterla a metà schermo o chiuderla (la rotella del mouse la chiude); un clic sull'orologio apre il
-**calendario**; la striscia all'angolo destro **mostra il desktop** e un secondo clic rimette le finestre com'erano. La ricerca del menu trova anche i file, non quelli nel cestino. In Aspetto si
-accende il **salvaschermo**: parte dopo 5 minuti senza toccare nulla, mai sopra una pagina aperta in una finestra che si sta usando; con "riduci animazioni" il nome resta fermo.
+**calendario**; la striscia all'angolo destro **mostra il desktop** e un secondo clic rimette le finestre com'erano. La ricerca del menu trova anche i file, non quelli nel cestino.
+
+Il **salvaschermo** (`js/os-salva.js`, solo da computer) parte da solo dopo 5 minuti senza toccare nulla, mai mentre suona qualcosa o si sta usando la pagina di una finestra. In Aspetto si scelgono quale
+(tubi, stelle, logo che rimbalza, pioggia di lettere, orologio, schermo nero) e dopo quanto, anche mai; nel terminale `screensaver` o `salvaschermo`. Il tasto o il clic che lo toglie non fa altro. Con
+"riduci animazioni" c'è solo l'orologio fermo, o il nero.
+
+Gli **obiettivi nascosti** (`js/os-obiettivi.js`) sono venti piccole cose da scoprire usando il desktop: quelli non trovati mostrano solo un indizio. Un avviso nella barra dice quando se ne trova uno
+(si spegne in Aspetto); con 5 c'è un salvaschermo in più, con 12 uno sfondo. L'elenco si apre da Aspetto o con `goals` / `obiettivi` nel terminale, e lì si ricomincia da capo. Restano nel browser, e i file e
+i testi non vengono letti.
 
 Le pagine del sito si aprono **dentro una finestra** e prendono lo stile del desktop; il pulsante "Apri come pagina" le apre da sole.
 
@@ -356,7 +363,7 @@ cercano nella cronologia, Ctrl+L pulisce, Ctrl+C butta la riga, Ctrl + / Ctrl �
 | Parte | Cosa fa |
 |---|---|
 | **Home** (`public/index.php`) | i giochi, le icone del resto (`$CARDS`), la frase del giorno in dialetto (`dialectToday()`, frasi in `lib/dialetti-frasi.json`, `js/dialetto-oggi.js`), la domanda del giorno e gli appunti; le voci private le decide `includes/home-access.php`. |
-| **Desktop** (`public/desktop.php`) | Icone, finestre, barra e menu; quattro stili; su telefono un'app alla volta (`js/os.js`, `js/os-file.js`, `js/os-app.js`, `js/os-paint.js`, `js/os-musica.js`, `js/os-ritmo.js`, `js/os-animale.js`, `js/os-virus.js`, `js/os-barra.js`, `js/os-bytes.js`, `js/window_manager.js`, `css/os.css`, `css/os-stili.css`, `css/os-sfondi.css`, `css/os-virus.css`). |
+| **Desktop** (`public/desktop.php`) | Icone, finestre, barra e menu; quattro stili; su telefono un'app alla volta (`js/os.js`, `js/os-file.js`, `js/os-app.js`, `js/os-paint.js`, `js/os-musica.js`, `js/os-ritmo.js`, `js/os-animale.js`, `js/os-virus.js`, `js/os-barra.js`, `js/os-salva.js`, `js/os-obiettivi.js`, `js/os-bytes.js`, `js/window_manager.js`, `css/os.css`, `css/os-stili.css`, `css/os-sfondi.css`, `css/os-virus.css`, `css/os-salva.css`). |
 | **Terminale** | `js/terminal.js` (la finestra: riga, tasti, cronologia, nano), `js/terminal-extra.js` (`\|`, `&&`, `>`, completamento e quasi tutti i comandi), `js/commands.js` (file, temi, comandi del sito), `js/terminal-texts.js` (i testi nelle cinque lingue), `js/admin_commands.js`, `css/terminale.css`. Un comando nuovo: funzione in `commandHandlers`, riga in `TERM_GROUPS`, testo `c_<nome>`; `tests/terminale.test.js` controlla che ci siano tutti. |
 | **Chat** (`pages/chat.php`) | Stanze pubbliche, private (solo l'admin scrive) e nascoste (solo l'admin legge). |
 | **Messaggi privati** | `api/dm.php`, `pages/chat.php` + `js/chat.js`, cifratura in `js/dm-cifra.js`. Nessuna via di accesso per l'admin nelle API. |
