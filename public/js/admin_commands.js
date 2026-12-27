@@ -47,15 +47,15 @@
     commandHandlers['/ban'] = async function(args, printGuestLog) {
         const target = args[0];
         if (!target) {
-            printGuestLog(">> USAGE: /ban <username>", COLORS.ERROR);
+            printGuestLog("Usage: /ban <username>", COLORS.ERROR);
             return;
         }
-        printGuestLog(`>> Executing ban sequence on '${target}'...`, COLORS.WARNING);
+        printGuestLog(`Executing ban sequence on '${target}'...`, COLORS.WARNING);
         const res = await sendModerationCommand('ban', target);
         if (res.success) {
-            printGuestLog(`>> SUCCESS: User '${target}' permanently banned.`, COLORS.PRIMARY);
+            printGuestLog(`User '${target}' permanently banned.`, COLORS.PRIMARY);
         } else {
-            printGuestLog(`>> ERROR: ${res.error}`, COLORS.ERROR);
+            printGuestLog(res.error, COLORS.ERROR);
         }
     };
 
@@ -63,30 +63,30 @@
         const target = args[0];
         const minutes = parseInt(args[1] || '10', 10);
         if (!target) {
-            printGuestLog(">> USAGE: /timeout <username> [minutes]", COLORS.ERROR);
+            printGuestLog("Usage: /timeout <username> [minutes]", COLORS.ERROR);
             return;
         }
-        printGuestLog(`>> Executing ${minutes}-minute timeout on '${target}'...`, COLORS.WARNING);
+        printGuestLog(`Executing ${minutes}-minute timeout on '${target}'...`, COLORS.WARNING);
         const res = await sendModerationCommand('timeout', target, minutes);
         if (res.success) {
-            printGuestLog(`>> SUCCESS: User '${target}' timed out for ${minutes} min(s).`, COLORS.PRIMARY);
+            printGuestLog(`User '${target}' timed out for ${minutes} min(s).`, COLORS.PRIMARY);
         } else {
-            printGuestLog(`>> ERROR: ${res.error}`, COLORS.ERROR);
+            printGuestLog(res.error, COLORS.ERROR);
         }
     };
 
     commandHandlers['/unban'] = async function(args, printGuestLog) {
         const target = args[0];
         if (!target) {
-            printGuestLog(">> USAGE: /unban <username>", COLORS.ERROR);
+            printGuestLog("Usage: /unban <username>", COLORS.ERROR);
             return;
         }
-        printGuestLog(`>> Removing restrictions for '${target}'...`, COLORS.INFO);
+        printGuestLog(`Removing restrictions for '${target}'...`, COLORS.INFO);
         const res = await sendModerationCommand('unban', target);
         if (res.success) {
-            printGuestLog(`>> SUCCESS: User '${target}' unbanned.`, COLORS.PRIMARY);
+            printGuestLog(`User '${target}' unbanned.`, COLORS.PRIMARY);
         } else {
-            printGuestLog(`>> ERROR: ${res.error}`, COLORS.ERROR);
+            printGuestLog(res.error, COLORS.ERROR);
         }
     };
 
@@ -94,30 +94,30 @@
     commandHandlers['/grantbook'] = async function(args, printGuestLog) {
         const target = args[0];
         if (!target) {
-            printGuestLog(">> USAGE: /grantbook <username>", COLORS.ERROR);
+            printGuestLog("Usage: /grantbook <username>", COLORS.ERROR);
             return;
         }
-        printGuestLog(`>> Granting book reader access to '${target}'...`, COLORS.INFO);
+        printGuestLog(`Granting book reader access to '${target}'...`, COLORS.INFO);
         const res = await sendBookAccessCommand('grant', target);
         if (res.success) {
-            printGuestLog(`>> SUCCESS: ${res.message}`, COLORS.PRIMARY);
+            printGuestLog(res.message, COLORS.PRIMARY);
         } else {
-            printGuestLog(`>> ERROR: ${res.error}`, COLORS.ERROR);
+            printGuestLog(res.error, COLORS.ERROR);
         }
     };
 
     commandHandlers['/revokebook'] = async function(args, printGuestLog) {
         const target = args[0];
         if (!target) {
-            printGuestLog(">> USAGE: /revokebook <username>", COLORS.ERROR);
+            printGuestLog("Usage: /revokebook <username>", COLORS.ERROR);
             return;
         }
-        printGuestLog(`>> Revoking book reader access from '${target}'...`, COLORS.WARNING);
+        printGuestLog(`Revoking book reader access from '${target}'...`, COLORS.WARNING);
         const res = await sendBookAccessCommand('revoke', target);
         if (res.success) {
-            printGuestLog(`>> SUCCESS: ${res.message}`, COLORS.PRIMARY);
+            printGuestLog(res.message, COLORS.PRIMARY);
         } else {
-            printGuestLog(`>> ERROR: ${res.error}`, COLORS.ERROR);
+            printGuestLog(res.error, COLORS.ERROR);
         }
     };
 
@@ -125,12 +125,12 @@
     const cvCommand = (action) => async function(args, printGuestLog) {
         const target = args[0];
         if (!target) {
-            printGuestLog(`>> USAGE: /${action === 'grant' ? 'grantcv' : 'revokecv'} <username>`, COLORS.ERROR);
+            printGuestLog(`Usage: /${action === 'grant' ? 'grantcv' : 'revokecv'} <username>`, COLORS.ERROR);
             return;
         }
-        printGuestLog(`>> ${action === 'grant' ? 'Granting' : 'Revoking'} CV access for '${target}'...`, action === 'grant' ? COLORS.INFO : COLORS.WARNING);
+        printGuestLog(`${action === 'grant' ? 'Granting' : 'Revoking'} CV access for '${target}'...`, action === 'grant' ? COLORS.INFO : COLORS.WARNING);
         const res = await sendBookAccessCommand(action, target, 'resume');
-        printGuestLog(res.success ? `>> SUCCESS: ${res.message}` : `>> ERROR: ${res.error}`, res.success ? COLORS.PRIMARY : COLORS.ERROR);
+        printGuestLog(res.success ? res.message : res.error, res.success ? COLORS.PRIMARY : COLORS.ERROR);
     };
     commandHandlers['/grantcv'] = cvCommand('grant');
     commandHandlers['/revokecv'] = cvCommand('revoke');
@@ -152,20 +152,20 @@
             return { success: false, error: 'Network request failed' };
         }
     }
-    const USAGE_DONOR = '>> USAGE: /donor add <amount> [user=<username>] [name=<shown name>] [public] [date=YYYY-MM-DD] | /donor list | /donor remove <id>';
+    const USAGE_DONOR = 'Usage: /donor add <amount> [user=<username>] [name=<shown name>] [public] [date=YYYY-MM-DD] | /donor list | /donor remove <id>';
     commandHandlers['/donor'] = async function(args, printGuestLog) {
         const sub = (args[0] || '').toLowerCase();
         if (sub === 'list') {
             const res = await donorsApi('GET');
-            if (!res.success) return printGuestLog(`>> ERROR: ${res.error}`, COLORS.ERROR);
-            if (!res.donors.length) return printGuestLog('>> No donations recorded yet.', COLORS.INFO);
-            res.donors.forEach((d) => printGuestLog(`>> #${d.id} ${d.donated_at} ${(d.amount_cents / 100).toFixed(2)} ${d.currency}`
+            if (!res.success) return printGuestLog(res.error, COLORS.ERROR);
+            if (!res.donors.length) return printGuestLog('No donations recorded yet.', COLORS.INFO);
+            res.donors.forEach((d) => printGuestLog(`#${d.id} ${d.donated_at} ${(d.amount_cents / 100).toFixed(2)} ${d.currency}`
                 + ` | account: ${d.username || '-'} | name: ${d.display_name || '-'} | ${d.is_public ? 'public' : 'private'}`, COLORS.PRIMARY));
             return;
         }
         if (sub === 'remove' && args[1]) {
             const res = await donorsApi('POST', { action: 'remove', id: Number(args[1]) });
-            return printGuestLog(res.success ? `>> SUCCESS: ${res.message}` : `>> ERROR: ${res.error}`, res.success ? COLORS.PRIMARY : COLORS.ERROR);
+            return printGuestLog(res.success ? res.message : res.error, res.success ? COLORS.PRIMARY : COLORS.ERROR);
         }
         if (sub === 'add' && args[1]) {
             const body = { action: 'add', amount: args[1], public: false };
@@ -176,7 +176,7 @@
                 else if (a.startsWith('date=')) body.date = a.slice(5);
             }
             const res = await donorsApi('POST', body);
-            return printGuestLog(res.success ? `>> SUCCESS: ${res.message}` : `>> ERROR: ${res.error}`, res.success ? COLORS.PRIMARY : COLORS.ERROR);
+            return printGuestLog(res.success ? res.message : res.error, res.success ? COLORS.PRIMARY : COLORS.ERROR);
         }
         printGuestLog(USAGE_DONOR, COLORS.ERROR);
     };
@@ -186,9 +186,9 @@
         const sub = (args[0] || '').toLowerCase();
         if ((sub === 'add' || sub === 'remove') && args[1]) {
             const res = await donorsApi('POST', { action: 'badge', username: args[1], value: sub === 'add' });
-            return printGuestLog(res.success ? `>> SUCCESS: ${res.message}` : `>> ERROR: ${res.error}`, res.success ? COLORS.PRIMARY : COLORS.ERROR);
+            return printGuestLog(res.success ? res.message : res.error, res.success ? COLORS.PRIMARY : COLORS.ERROR);
         }
-        printGuestLog('>> USAGE: /badge add <username> | /badge remove <username>  (the supporter badge, by hand)', COLORS.ERROR);
+        printGuestLog('Usage: /badge add <username> | /badge remove <username>  (the supporter badge, by hand)', COLORS.ERROR);
     };
     commandHandlers['/badge'] = badgeCommand;
     commandHandlers['badge'] = badgeCommand;
@@ -197,13 +197,13 @@
         const sub = (args[0] || '').toLowerCase();
         if (sub === 'list') {
             const res = await donorsApi('GET');
-            return printGuestLog(res.success ? `>> Ad-free accounts: ${res.ads_free.join(', ') || '(none)'}` : `>> ERROR: ${res.error}`, res.success ? COLORS.PRIMARY : COLORS.ERROR);
+            return printGuestLog(res.success ? `Ad-free accounts: ${res.ads_free.join(', ') || '(none)'}` : res.error, res.success ? COLORS.PRIMARY : COLORS.ERROR);
         }
         if ((sub === 'add' || sub === 'remove') && args[1]) {
             const res = await donorsApi('POST', { action: 'ads_free', username: args[1], value: sub === 'add' });
-            return printGuestLog(res.success ? `>> SUCCESS: ${res.message}` : `>> ERROR: ${res.error}`, res.success ? COLORS.PRIMARY : COLORS.ERROR);
+            return printGuestLog(res.success ? res.message : res.error, res.success ? COLORS.PRIMARY : COLORS.ERROR);
         }
-        printGuestLog('>> USAGE: /adsfree add <username> | /adsfree remove <username> | /adsfree list  (the admin never sees ads)', COLORS.ERROR);
+        printGuestLog('Usage: /adsfree add <username> | /adsfree remove <username> | /adsfree list  (the admin never sees ads)', COLORS.ERROR);
     };
     commandHandlers['/adsfree'] = adsFreeCommand;
     commandHandlers['adsfree'] = adsFreeCommand;
@@ -216,7 +216,5 @@
     commandHandlers['revokebook'] = commandHandlers['/revokebook'];
 
     // Register commands for help lookup & tab completion
-    if (typeof baseSystemCommands !== 'undefined') {
-        baseSystemCommands.push('/ban', '/timeout', '/unban', '/grantbook', '/revokebook');
-    }
+    baseSystemCommands.push('syslog', ...Object.keys(ADMIN_HELP));
 })();

@@ -59,6 +59,7 @@ function osWindow(string $id): void {
     <link rel="stylesheet" href="css/os.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="css/os-stili.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="css/retro1999.css?v=<?= APP_VERSION ?>">
+    <link rel="stylesheet" href="css/terminale.css?v=<?= APP_VERSION ?>">
     <script src="js/retro1999.js?v=<?= APP_VERSION ?>"></script>
     <script src="js/os.js?v=<?= APP_VERSION ?>"></script>
     <?= socialMeta('vector-box', tt('A small operating system in your browser: terminal, chat, private messages, a wall to sign.', 'Un piccolo sistema operativo nel browser: terminale, chat, messaggi privati, una bacheca da firmare.'), '/desktop.php', '/assets/og/desktop.jpg') ?>
@@ -76,16 +77,17 @@ function osWindow(string $id): void {
         <?php foreach ($APPS as $id => $app) if (isset($app[3])) osWindow($id); ?>
 
         <?php osWindow('win-terminal'); ?>
-            <div class="terminal-box auth-terminal" id="guest-term-box">
-                <div id="guest-term-log">
-                    <p class="term-accent">>_ <?= tt('public_node initialized...', 'public_node avviato...') ?></p>
-                    <p class="term-muted">>_ <?= tt('establishing secure handshake...', 'handshake sicuro in corso...') ?></p>
-                    <p class="term-white">>_ <?= tt('connection stable. Type \'help\' for commands.', 'connessione stabile. Scrivi \'help\' per i comandi.') ?></p>
+            <div class="terminal-box" id="guest-term-box" tabindex="-1" data-user="<?= htmlspecialchars($activeUsername) ?>" data-version="<?= APP_VERSION ?>">
+                <div class="term-scroll" id="term-scroll">
+                    <div id="guest-term-log" role="log"></div>
+                    <div class="term-line">
+                        <span class="term-prompt" id="term-prompt" translate="no"></span>
+                        <span class="term-ghost" aria-hidden="true" translate="no"><span id="term-typed"></span><span id="guest-ghost-text"></span></span>
+                        <textarea id="guest-cmd-input" rows="1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" name="terminal_command_input" aria-label="<?= tt('Terminal command', 'Comando del terminale') ?>"></textarea>
+                    </div>
+                    <div id="term-words" role="group" translate="no" hidden></div>
                 </div>
-                <div class="terminal-input-line clean-input-line">
-                    <span class="prompt-symbol"><?php echo htmlspecialchars($activeUsername); ?>@vector-box:~$</span>
-                    <input type="text" id="guest-cmd-input" class="terminal-input" autocomplete="off" autocapitalize="off" spellcheck="false" name="terminal_command_input" aria-label="<?= tt('Terminal command', 'Comando del terminale') ?>">
-                </div>
+                <script type="application/json" id="term-games"><?= json_encode(array_map(fn($g) => [pathinfo($g['href'], PATHINFO_FILENAME), $g['href'], $g['name'][pageLang()], $g['line'][pageLang()]], require __DIR__ . '/includes/giochi-elenco.php'), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?></script>
             </div>
         </section>
 

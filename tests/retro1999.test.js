@@ -39,10 +39,10 @@ test('the modem sound is synthesised from a short plan that fits in the dial-up 
 });
 
 test('the terminal knows the 1999 command (completion, help, handler)', () => {
-    const src = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'commands.js'), 'utf8');
-    assert.match(src, /"tools", "\/whois", "whois", "1999"/);
-    assert.match(src, /"1999": "Switch 1999 mode/);
-    assert.match(src, /'1999'\(args, printGuestLog\)/);
+    const js = (f) => fs.readFileSync(path.join(__dirname, '..', 'public', 'js', f), 'utf8');
+    assert.match(js('terminal-extra.js'), /1999: \['1999 \[on\|off\]'/);
+    assert.match(js('terminal-texts.js'), /c_1999: /);
+    assert.match(js('commands.js'), /'1999'\(args, print\)/);
 });
 
 test('the desktop loads the 1999 mode (not deferred, before the first paint) and has the toggle, in English and Italian', async () => {

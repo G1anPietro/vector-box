@@ -1,35 +1,5 @@
 /* public/css/widgets.css */
 
-.terminal-box {
-    background: #06080c;
-    padding: 15px;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    font-family: monospace;
-    position: relative;
-    z-index: 10;
-    box-sizing: border-box;
-    overflow-y: auto;
-}
-
-.auth-terminal { 
-    margin-top: 0; 
-    background: #020304; 
-}
-
-#guest-term-log {
-    flex-grow: 1;
-    overflow-y: auto;
-    margin-bottom: 0;
-    padding-right: 5px;
-    color: #ffffff;
-    line-height: 1.45;
-    overflow-wrap: break-word;
-    word-break: normal;
-    white-space: normal;
-}
-
 .chat-user-tag {
     color: var(--accent-color, #00f3ff);
     font-weight: bold;
@@ -49,42 +19,14 @@ a.chat-user-tag:not(:hover, :focus-visible) { text-decoration: none; }
 .chat-report-btn { color: var(--text-muted, #8ab4f8); opacity: 0.7; margin-right: 4px; }
 .chat-report-btn:hover, .chat-report-btn:focus-visible { opacity: 1; }
 
-/* RESPONSIVE FLEX GRID FOR HELP COMMANDS */
-.terminal-cmd-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 16px;
-    margin: 8px 0;
-    width: 100%;
-}
-
-.cmd-item {
-    font-family: monospace;
-    font-size: 0.85rem;
-    white-space: nowrap;
-    display: inline-block;
-}
-
 .terminal-input-line {
     display: flex; align-items: center; background: rgba(0,0,0,0.6);
     border: 1px solid var(--border-color); padding: 10px; border-radius: 2px;
 }
-.clean-input-line { 
-    background: transparent; 
-    border: none; 
-    padding: 0; 
-    margin-top: 5px; 
-}
-
 .prompt-symbol { 
     color: var(--prompt-color, var(--accent-color)); 
     font-size: 0.85rem; 
     margin-right: 8px; 
     white-space: nowrap; 
     flex-shrink: 0;
-}
-
-.terminal-input {
-    background: transparent; border: none; color: #fff; outline: none;
-    font-family: inherit; font-size: 0.9rem; flex-grow: 1; width: 100%;
 }

@@ -29,8 +29,8 @@ const run = async (p, cmd, answer) => {
 test('the admin commands typed in the terminal run there and never reach the chat', opts, async () => {
     const p = await open(admin);
     await p.waitForFunction(() => commandHandlers['/donor'], null, { timeout: 5000 });
-    await run(p, '/donor add 20 user=mario name=Mario', 'SUCCESS');
-    await run(p, '/whois mario', 'USER PROFILE');
+    await run(p, '/donor add 20 user=mario name=Mario', 'recorded|Donation|donation');
+    await run(p, '/whois mario', 'Role +user');
     assert.equal(site.db('SELECT COUNT(*) AS n FROM donors')[0].n, 1);
     assert.equal(site.db('SELECT COUNT(*) AS n FROM transmissions')[0].n, 0);
     await p.context().close();
@@ -39,7 +39,7 @@ test('the admin commands typed in the terminal run there and never reach the cha
 test('terminal: touch creates and never empties; nano takes the click and closes with a button; Tab leaves an empty prompt', opts, async () => {
     const p = await open(null, { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
     await p.tap('.os-icons [data-open="win-terminal"]');
-    await run(p, 'touch nuovo.txt', 'File created');
+    await run(p, 'touch nuovo.txt');
     await run(p, 'touch motd.txt'); await run(p, 'touch chat');
     assert.match(await run(p, 'cat motd.txt', 'WELCOME'), /WELCOME/);
     assert.match(await run(p, 'ls', 'nuovo'), /chat\//);
@@ -120,7 +120,7 @@ test('the terminal never sends a path to the chat, and join does not open rooms 
     assert.equal(n(), before);
     await run(p, 'join genral', 'genral');
     assert.ok(!await p.isVisible('#win-chat'));
-    await run(p, 'join dev', 'Connected');
+    await run(p, 'join dev', 'Opening #dev');
     await p.waitForFunction(() => document.querySelector('#win-chat iframe').contentWindow.location.hash === '#room/dev');
     await p.context().close();
 });

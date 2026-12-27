@@ -92,16 +92,6 @@ html:not(.cyber) .only-cyber, html.retro1999 .not-1999 { display: none; }
 #files-list .del { flex: none; justify-content: center; width: 44px; color: var(--ink-2); font-size: 20px; }
 #files-list .di { flex: none; width: 24px; height: 24px; color: var(--link); }
 
-/* the terminal: the visitor's theme, see-through if they like */
-#win-terminal { background: none; }
-body.home:not(.no-glass) #win-terminal { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-#guest-term-box { background: var(--bg-color); padding: 14px 16px; line-height: 1.45; }
-body.home:not(.no-glass) #guest-term-box { background: color-mix(in srgb, var(--bg-color) 86%, transparent); }
-body.home .terminal-box .terminal-input { padding: 6px 0; border: 0 !important; background: transparent !important; color: #fff !important; }
-body.home .terminal-input:focus-visible { outline: 0 !important; box-shadow: none; }   /* the caret is enough: it is the only field of the window */
-.terminal-box .clean-input-line:focus-within { box-shadow: 0 1px 0 var(--accent-color); }
-#guest-ghost-text { font-size: 0.9rem; }
-
 /* the lines of an old monitor (css/components.css draws them for a black screen) */
 body.home.scanlines-active::after { opacity: 0.3; }
 html.night body.home.scanlines-active::after { opacity: 0.7; }
@@ -151,8 +141,5 @@ html.night body.home.scanlines-active::after { opacity: 0.7; }
     .win-btn.win-btn-back { display: inline-flex; }
     .win-controls, .resize-handle { display: none; }
     .window-content-inner { background: var(--win); }
-    #guest-term-box { background: var(--bg-color) !important; }
     .window-content-inner > textarea { flex: 0 1 220px; }
-    .terminal-box .terminal-input { font-size: 16px; }   /* 16px: iOS does not zoom into the field */
-    #guest-ghost-text { font-size: 16px; }
 }

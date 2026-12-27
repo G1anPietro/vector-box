@@ -162,8 +162,8 @@
         return { value, cat: f.cat, from: f.id, to };
     }
 
-    const api = { CATS, convert, convertAll, format, parseQuery, parseNumber, unitLookup };
-    if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
+    const api = { CATS, convert, convertAll, format, parseQuery, parseNumber, unitLookup, sym };
+    if (typeof module !== 'undefined' && module.exports) { module.exports = api; } else window.VBUnits = api;   // the `convert` command of the terminal
     if (typeof document === 'undefined') return;
 
     // ---- UI ----
