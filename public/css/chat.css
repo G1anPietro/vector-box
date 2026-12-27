@@ -144,7 +144,7 @@ a.m-name:hover { text-decoration: underline; }
 .cx-hint { color: var(--ink-2); font-size: 15px; line-height: 1.4; }
 .cx-err { color: var(--bad); font-weight: 600; }
 .cx-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-.cx-who { flex: 1; min-width: 0; color: var(--ink); font-weight: 600; }
+.cx-who { flex: 1 1 150px; min-width: 0; color: var(--ink); font-weight: 600; }
 .cx-tag { color: var(--ink-2); font-size: 15px; }
 .dm-dialog h2 + .cx-hint { margin-top: 6px; }
 #cx-info li { flex-wrap: wrap; padding: 4px 0; }

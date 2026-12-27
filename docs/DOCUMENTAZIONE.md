@@ -82,11 +82,13 @@ Le app che sono pagine del sito si aprono come pagine normali. Il pulsante "Talv
 
 ## Chat e messaggi privati
 
-- Scegli la stanza dalle schede in alto. Alcune stanze sono solo per gli annunci (scrive solo l'admin).
+- La chat è una pagina a sé (`pages/chat.php`): si apre da **Chat** nella barra in alto o dalla home. Due schede: **Persone** (messaggi privati e gruppi) e **Stanze pubbliche**. Alcune stanze sono solo per gli annunci (scrive solo l'admin).
 - Scrivi `@nome` per menzionare qualcuno: il messaggio si evidenzia e, se ha la scheda in background, riceve una notifica.
-- **Sondaggi:** `/poll Pizza o sushi? | Pizza | Sushi` (da 2 a 6 scelte). Un voto a testa, modificabile, solo con un account.
+- **Sondaggi:** il pulsante **+** accanto al messaggio (stanze e gruppi), oppure `/poll Pizza o sushi? | Pizza | Sushi` (da 2 a 6 scelte). Un voto a testa, modificabile, solo con un account.
 - Il pulsante `⋯` accanto a un messaggio serve per **rispondere** citandolo o per mettere una **reazione** (si toglie ripremendola). `/help` ricorda i comandi.
 - Quando il collegamento in tempo reale è attivo, sotto la chat vedi chi è online e chi sta scrivendo.
+- **Gruppi:** *Nuovo gruppo* nella scheda Persone: un nome e le persone, per nome utente (al massimo 50 persone, 20 gruppi a testa). Chi lo crea è il proprietario:
+  cambia il nome, aggiunge e toglie persone, elimina messaggi, passa il gruppo a un altro o lo elimina. Tutti possono uscire. Chi entra vede anche i messaggi di prima.
 - **Messaggi privati (DM):** cerca un utente per nome e scrivigli. Puoi **bloccare** qualcuno: nessuno dei due potrà più
   scrivere all'altro. Scorrendo verso l'alto i messaggi più vecchi si caricano da soli. Con la × elimini un tuo messaggio (sparisce per
   tutti e due), "Visto" dice fin dove l'altra persona ha letto, **Opzioni** elenca le persone bloccate
@@ -493,6 +495,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V107 | `conosci_quizzes`, `conosci_plays` (Quanto mi conosci?: domande scelte con la risposta, chi ha giocato e il punteggio; via dopo 30 giorni) |
 | V108 | `processo_games` (Il processo: stato della partita in JSON) |
 | V109 | `onda_games` (Sulla stessa onda: stato della partita in JSON, con il bersaglio segreto) |
+| V112 | gruppi della chat: `chat_groups`, `chat_group_members`, `chat_group_messages`, `chat_group_polls`, `chat_group_poll_votes`, `chat_group_reactions`; `app_devices.group_seen` |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente
@@ -541,12 +544,22 @@ a ogni `fetch` verso il sito (il token arriva da `check_session.php`).
 | GET `?action=conversations` | le mie conversazioni (ultimo messaggio, non letti) |
 | GET `?action=thread&with=ID[&before=ID]` | 50 messaggi con un utente in ordine cronologico, `more` se ce ne sono altri; segna come letti |
 | GET `?action=since&after=ID[&with=ID]` | i miei messaggi più nuovi di ID (polling); con `with` anche `seen` (ultimo mio letto) e `deleted` (eliminati di recente) |
-| GET `?action=unread` | quanti messaggi non ho letto (il numero nella barra) |
+| GET `?action=unread` | quanti messaggi, privati e dei gruppi, non ho letto (il numero nella barra) |
 | GET `?action=users&q=TESTO` | utenti registrati il cui nome inizia con TESTO |
 | GET `?action=blocks` | utenti che ho bloccato |
 | GET `?action=my_key` | la mia chiave (pubblica, e la privata avvolta con la frase) |
 | POST `{action:"key", public, wrapped, replace}` · `{action:"enc", on}` | chiave nuova · cifratura accesa o spenta |
 | POST `{action:"send", to, body[, from_key, to_key]}` (con le chiavi il testo è cifrato; 409 `needs_encryption`, `encryption_off`, `key_changed`) · `{action:"delete", id}` (solo i miei) · `{action:"block"|"unblock", user_id}` | esito |
+
+### Gruppi della chat — `groups.php` (registrati, solo i gruppi di cui si fa parte)
+
+| Richiesta | Risposta |
+|---|---|
+| GET `?action=list` | i miei gruppi (ultimo messaggio, non letti, `added_by`) |
+| GET `?action=thread&id=G[&before=M][&peek=1]` | il gruppo con le persone e 50 messaggi; segna letto (non con `peek`) |
+| GET `?action=since&id=G&after=M&rev=R[&peek=1]` | i miei gruppi e, di quello aperto, messaggi nuovi, cambiati ed eliminati (`open: null` = non ne faccio più parte) |
+| POST `create {name, people}` · `send {id, message, reply_to?}` · `delete {message_id}` · `react {message_id, emoji, on}` · `vote {message_id, choice}` · `accept {id}` · `leave {id, block?}` | per chi ne fa parte (`delete`: i propri; il proprietario tutti) |
+| POST `rename {id, name}` · `add {id, username}` · `remove {id, user_id}` · `owner {id, user_id}` · `drop {id}` | solo il proprietario |
 
 ### Biblioteca (autorizzati)
 
@@ -571,7 +584,7 @@ a ogni `fetch` verso il sito (il token arriva da `check_session.php`).
 | `poker.php` | utenti | GET `?action=state`; POST `?action=` `create_room` (`private=1` dà un codice casuale), `join`, `leave`, `deal`, `play`; GET `?action=rooms` (elenco pubblico) |
 | `poker_leaderboard.php` | tutti | classifica (`top`, e `me` se hai fatto l'accesso) |
 | `guestbook.php` | tutti / admin | GET: ultime frasi; POST `{action:"sign", message}` · admin `{action:"delete", id}` |
-| `report.php` | tutti | POST `{kind:"chat"|"guestbook", id}`: segnala un messaggio agli admin (notifica); chi segnala non viene salvato |
+| `report.php` | tutti | POST `{kind:"chat"|"guestbook"|"group", id}`: segnala un messaggio agli admin (notifica); chi segnala non viene salvato. `group`: solo chi è nel gruppo, e gli admin leggono solo quel messaggio |
 | `visit.php` | tutti | GET `?p=/pages/…` → 204 (registro visite delle pagine statiche) |
 
 ### Appunti di classe (registrati)

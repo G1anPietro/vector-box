@@ -367,7 +367,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
             <details class="card danger">
                 <summary><?= tt('Delete my account', 'Elimina il mio account') ?></summary>
                 <form id="delete-account-form">
-                    <p class="hint"><?= tt('Deletes your account, chat and private messages, progress, bookmarks and class membership. This cannot be undone. A class manager must hand the class over first.', 'Elimina il tuo account, la chat e i messaggi privati, i progressi, i segnalibri e l\'appartenenza alla classe. Non si può annullare. Chi gestisce una classe deve prima passarla a qualcun altro.') ?></p>
+                    <p class="hint"><?= tt('Deletes your account, chat, private and group messages, progress, bookmarks and class membership. This cannot be undone. A class manager must hand the class over first.', 'Elimina il tuo account, i messaggi della chat, privati e dei gruppi, i progressi, i segnalibri e l\'appartenenza alla classe. Non si può annullare. Chi gestisce una classe deve prima passarla a qualcun altro.') ?></p>
                     <label class="check"><input type="checkbox" id="delete-materials" checked> <span><?= tt('Also delete the class material I uploaded (otherwise it stays in the class, without my name)', 'Elimina anche il materiale di classe che ho caricato (altrimenti resta nella classe, senza il mio nome)') ?></span></label>
                     <label class="field" for="delete-password"><?= tt('Your password, to confirm', 'La tua password, per confermare') ?></label>
                     <input type="password" id="delete-password" class="input" autocomplete="current-password" required>

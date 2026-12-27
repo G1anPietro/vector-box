@@ -17,7 +17,7 @@ public/                 l'unica cartella servita da nginx
                         mail temporanea; lettore, posta, Hunter e statistiche solo per chi può) e la pagina 404
   desktop.php           il desktop: icone, finestre, barra, menu ($APPS = elenco delle app; con una pagina, la finestra la mostra in un iframe)
   sitemap.php           elenco delle pagine pubbliche per i motori di ricerca
-  pages/                una pagina per file: *.php passano da PHP, *.html sono giochi statici (pages/chat.php: stanze e messaggi privati in un'app sola)
+  pages/                una pagina per file: *.php passano da PHP, *.html sono giochi statici (pages/chat.php: stanze, messaggi privati e gruppi in un'app sola)
   api/                  endpoint JSON (un file = un indirizzo) e librerie (*_lib.php, helpers.php, database.php)
   includes/             pezzi di pagina: head.php (ogni pagina PHP), appunti-top.php (barra degli Appunti), ads.php,
                         home-access.php (chi vede le voci private della home e del desktop)
@@ -42,7 +42,7 @@ data/                   (non in git, FUORI da public/) database SQLite, sessioni
 | Fondamenta | `helpers.php`, `database.php`, `rate_limiter.php`, `debug_logger.php` | incluse da quasi tutto |
 | Controllo e attacchi | `health.php`, `stato.php`, `attacks.php` (+ `bin/attacks-collect.php`) | `stato.php` (+ `stato_lib.php`): pagina pubblica `pages/stato.php`, un controllo al minuto al massimo; le misure (ogni 5 minuti, tabella `status_days`) le fanno `bin/mail-worker.php` o `bin/appunti-ai.php`. `health.php`: pubblico, per il monitor esterno (200/503, nessun dettaglio). `attacks.php`: riepilogo attacchi, velocità (`speed`), digest giornaliero (`data/digest.state`) |
 | Sessione e account | `login.php`, `logout.php`, `check_session.php`, `save_theme.php`, `account_data.php` (+ `account_data_lib.php`), `get_user_profile.php`, `profilo.php` (+ `profilo_lib.php`), `sessions.php` (+ `sessions_lib.php`), `passkeys.php` (+ `webauthn_lib.php`), `totp.php` (+ `totp_lib.php`), `password_reset_lib.php`, `lang.php` | `totp.php` solo per l'admin |
-| Chat | `get_feed.php`, `uplink_send.php`, `uplink_stream.php`, `rooms.php`, `delete_message.php`, `chat_typing.php`, `chat_react.php`, `chat_lib.php`, `dm.php`, `guestbook.php`, `report.php`, `command.php` | stanze nascoste: vedi sezione 3 |
+| Chat | `get_feed.php`, `uplink_send.php`, `uplink_stream.php`, `rooms.php`, `delete_message.php`, `chat_typing.php`, `chat_react.php`, `chat_lib.php`, `dm.php`, `groups.php`, `guestbook.php`, `report.php`, `command.php` | stanze nascoste: vedi sezione 3 |
 | Biblioteca | `books.php` (+ `books_lib.php`), `bookmarks.php`, `highlights.php`, `progress.php`, `reading_stats.php`, `book_tags.php`, `book_convert.php`, `cover_lib.php`, `epub_meta.php`, `moderate_book_access.php` | |
 | Giochi con server | `poker.php` (+ `poker_stats.php`, `poker_leaderboard.php`), `spia.php` + `spia_lib.php` e un `<gioco>_lib.php` per ogni gioco da festa (`lupus_lib.php`, `cucu_lib.php`, `botola_lib.php`, `codenames_lib.php`, `catena_lib.php` per Wikisprint con gli amici, ...), `mappa.php` (le immagini della mappa per il Nascondino), `botola_solo.php`, `bandiere_solo.php`, `inventato_solo.php` | tutti i giochi da festa usano le stanze di `spia.php`; i `_solo` servono le modalità senza stanza |
 | Giochi da soli e record | `records.php` (+ `records_lib.php`), `game_scores.php` (+ `game_scores_lib.php`), `parola.php` (+ `parola_top.php`, le serie più lunghe), `subnet.php` (+ `subnet_lib.php`), `vuln.php`, `roulette.php` (+ `roulette_lib.php`), `dungeon.php` (+ `dungeon_lib.php`) | record sull'account, classifiche Top 10, serie della Parola del giorno |
@@ -118,7 +118,7 @@ le mosse, non il punteggio: `api/dungeon_lib.php` le rigioca con Node (`lib/dung
 
 ## 3. Come girano i dati
 
-**Chat.** `pages/chat.php` + `js/chat.js` (stile in `css/chat.css`) è l'app unica di stanze e messaggi privati: indirizzi `#room/<id>`, `#dm`, `#dm/<nome>`, nessuna dipendenza dal desktop. Legge con `api/get_feed.php` e resta in ascolto su `api/uplink_stream.php` (o sull'hub
+**Chat.** `pages/chat.php` + `js/chat.js` (stile in `css/chat.css`) è l'app unica di stanze e messaggi privati: indirizzi `#room/<id>`, `#dm`, `#dm/<nome>`, `#group/<id>`, nessuna dipendenza dal desktop. Legge con `api/get_feed.php` e resta in ascolto su `api/uplink_stream.php` (o sull'hub
 Node, se configurato: `chatStreamConfig()` in `helpers.php`). Si scrive con `api/uplink_send.php`, che salva nel
 database e avvisa l'hub con `notifyChatHub()`. Le stanze sono in `api/rooms.php`: `is_private = 1` = scrive solo
 l'admin, `is_hidden = 1` = legge solo l'admin (`isRoomHidden()`); una stanza nascosta va filtrata **in tutti e tre**:
@@ -126,6 +126,13 @@ feed, stream, invio (e in voti, reazioni e citazioni). Sondaggi (`/poll`), citaz
 messaggio per tutti e tre (`chatMessages()`) e dice chi può scrivere (`chatRoomRefusal()`), `api/chat_react.php` riceve voti e
 reazioni, poi parte l'evento `update` (hub: solo i totali; stream PHP: segue `transmissions.changed_at`). Un messaggio tolto
 porta via sondaggio e reazioni con un trigger. I messaggi privati sono a parte, in `api/dm.php` (stessa pagina, `js/chat.js`): `thread` segna letto, `thread&peek=1` no (si usa quando la conversazione non è davvero visibile).
+
+**Gruppi.** `api/groups.php` + tabelle `chat_group*` (v112), separate da quelle delle stanze: un messaggio di un gruppo non deve mai arrivare a chi non ne fa
+parte. Ogni richiesta passa da `groupOf()` (chi non è membro riceve 404, admin compreso); niente hub, `get_feed` o stream: la pagina chiede `since` ogni 4
+secondi. In `js/chat.js` un gruppo è una stanza che si chiama `g:<id>`: messaggi, sondaggi, reazioni e citazioni sono lo stesso codice
+(`chatMessages(…, CHAT_GROUP)`), ma stream, "sta scrivendo" e notifiche del browser lo saltano (`isGroup()`). Chi esce passa da `chatGroupLeave()`: il
+proprietario diventa chi c'è da più tempo, un gruppo vuoto si elimina. Le schede Persone / Stanze pubbliche: `setTab()`. Test: `tests/gruppi.test.js`
+(quello `LEAK` prova tutte le porte: aggiungi lì ogni endpoint nuovo che legge la chat), `tests/gruppi-schermo.test.js`.
 
 **Privati cifrati.** `js/dm-cifra.js` fa i conti (ECDH P-256, HKDF, AES-GCM; chiave privata avvolta con la frase via PBKDF2),
 `js/chat.js` decide quando (`loadCtx()`: `plain`, `sealed`, `locked`, `changed`, `stopped`; si scrive solo nei primi due), il server
