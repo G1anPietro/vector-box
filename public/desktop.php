@@ -22,6 +22,7 @@ $APPS = [
     'win-chat'      => ['dialect', 'Chat', 'top: 60px; left: 300px; width: 860px; height: 560px;', 'pages/chat.php'],
     'win-mail'      => $access['mail'] ? ['mail', tt('Mail', 'Posta'), 'top: 36px; left: 260px; width: 1000px; height: 600px;', 'pages/mail.php'] : null,
     'win-files'     => ['project', 'File', 'top: 70px; left: 300px; width: 860px; height: 460px;'],
+    'win-send'      => ['forward', tt('Send', 'Manda'), 'top: 40px; left: 340px; width: 720px; height: 560px;', 'pages/manda.php'],
     'win-pad'       => ['pad', tt('Notepad', 'Blocco note'), 'top: 60px; left: 380px; width: 640px; height: 460px;'],
     'win-view'      => ['picture', tt('Viewer', 'Visore'), 'top: 40px; left: 320px; width: 760px; height: 540px;', null, true],
     'win-browser'   => ['browser', 'Browser', 'top: 24px; left: 240px; width: 1000px; height: 620px;', 'pages/browser.php'],

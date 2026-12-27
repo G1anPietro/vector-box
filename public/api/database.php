@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 113;
+const DB_SCHEMA_VERSION = 114;
 
 /**
  * Session bootstrap.
@@ -813,6 +813,26 @@ function migrateV111(PDO $db): void {
         state TEXT NOT NULL,
         updated_at INTEGER NOT NULL
     )");
+}
+
+/** v114: two devices of one account that look for each other (api/device_send.php). The files never come here, only the two addresses, for two minutes at most. */
+function migrateV114(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS send_devices (
+        user_id INTEGER NOT NULL,
+        dev TEXT NOT NULL,
+        name TEXT NOT NULL,
+        seen INTEGER NOT NULL,
+        PRIMARY KEY (user_id, dev)
+    )");
+    $db->exec("CREATE TABLE IF NOT EXISTS send_signals (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        dev TEXT NOT NULL,                       -- who it is for
+        sender TEXT NOT NULL,
+        body TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+    )");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_send_signals_dev ON send_signals(user_id, dev)');
 }
 
 /** v113: the files of the desktop, for whoever keeps them on the account (api/desktop_files.php): one tree of text files as JSON. */
@@ -2325,6 +2345,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 113) {
             migrateV113($db);
+        }
+        if ($current < 114) {
+            migrateV114($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

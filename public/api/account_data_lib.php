@@ -155,7 +155,7 @@ function accountErase(PDO $db, int $userId, bool $deleteMaterials): array {
         $run("UPDATE poker_tables SET creator_username = 'deleted' WHERE creator_username = :n", [':n' => $username]);
         $run("UPDATE books SET uploaded_by = 'deleted' WHERE uploaded_by = :n", [':n' => $username]);
         foreach (['dm_keys', 'chat_poll_votes', 'chat_reactions', 'chat_group_poll_votes', 'chat_group_reactions', 'reading_progress', 'bookmarks', 'book_highlights', 'book_tags', 'reading_log', 'personal_records', 'read_progress', 'notifications', 'push_subscriptions', 'review_cards', 'custom_quizzes',
-                  'quiz_answers', 'quiz_seen', 'score_events', 'game_scores', 'class_log', 'share_links', 'class_members', 'room_months', 'achievements', 'roulette_accounts', 'roulette_spins', 'dungeon_runs', 'exam_sims', 'app_devices', 'flash_progress', 'chess_profiles', 'desktop_files'] as $t) {
+                  'quiz_answers', 'quiz_seen', 'score_events', 'game_scores', 'class_log', 'share_links', 'class_members', 'room_months', 'achievements', 'roulette_accounts', 'roulette_spins', 'dungeon_runs', 'exam_sims', 'app_devices', 'flash_progress', 'chess_profiles', 'desktop_files', 'send_devices', 'send_signals'] as $t) {
             $run("DELETE FROM $t WHERE user_id = :i", $u);
         }
         $run('UPDATE spia_devices SET user_id = NULL WHERE user_id = :i', $u);   // a match that ends later must not count for a deleted account

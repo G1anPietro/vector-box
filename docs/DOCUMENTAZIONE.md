@@ -194,7 +194,8 @@ uno in `css/strumenti/`.
 
 Due strumenti hanno una pagina intera, e si trovano anche tra le cose da fare in gruppo di `pages/giochi.php`: **Dividi le spese**
 (`pages/spese.html`: chi deve quanto a chi, con pochi pagamenti e conti in centesimi) e **Quando ci vediamo?** (`pages/quando.html`: ognuno
-dice in quali giorni può, la pagina trova il migliore). Si crea, si manda il link, nessun account.
+dice in quali giorni può, la pagina trova il migliore). Si crea, si manda il link, nessun account. Una terza, con un account, è
+**Manda a un altro tuo dispositivo** (`pages/manda.php`, più sotto).
 
 ## Altre pagine
 
@@ -511,6 +512,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V110 | `spese_groups`, `spese_items` (Dividi le spese: gruppo e persone, una riga per spesa in centesimi con la sua versione; via 180 giorni dopo l'ultima modifica), `quando_polls`, `quando_people` (Quando ci vediamo?: giorni proposti, risposte di ognuno; via 30 giorni dopo l'ultimo giorno) |
 | V111 | `scritto_games` (Chi l'ha scritto?: stato della partita in JSON, con gli autori segreti delle risposte) |
 | V112 | gruppi della chat: `chat_groups`, `chat_group_members`, `chat_group_messages`, `chat_group_polls`, `chat_group_poll_votes`, `chat_group_reactions`; `app_devices.group_seen` |
+| V114 | `send_devices`, `send_signals` (due dispositivi dello stesso account che si cercano: chi ha la pagina aperta e i messaggi di WebRTC, 2 minuti al massimo) |
 | V113 | `desktop_files` (i file del desktop di chi li tiene sull'account: un albero di testo in JSON e il numero dell'ultima modifica) |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
@@ -576,6 +578,16 @@ A scelta, spento all'inizio (finestra File). `js/os-account.js` manda l'albero q
 | GET `[?rev=N]` | `uid`, `on`, `rev`, `data` (`same: true` senza dati se N è l'ultimo) |
 | POST `{action:"save", rev, data}` | `rev` nuovo; 409 con `rev` e `data` se nel frattempo è cambiato |
 | POST `{action:"off"}` | la copia sul server viene cancellata |
+
+### Manda a un altro mio dispositivo — `device_send.php` (registrati, solo i propri dispositivi)
+
+`pages/manda.php` e `js/manda.js`: i file passano da un browser all'altro con WebRTC (cifrato), mai dal server. Un canale per invio: l'elenco, il sì di chi riceve, poi i byte; chi riceve dice quanti ne ha scritti e chi manda non lo supera mai di più di 8 MB. Chi riceve scrive sul disco privato del browser (OPFS) e poi scarica; un file solo più grande di 200 MB va dritto dove si sceglie, se il browser lo permette. Non c'è un relè (TURN): tra due reti che non si lasciano collegare l'invio non parte.
+
+| Richiesta | Risposta |
+|---|---|
+| POST `{action:"here", dev, name}` | `devices`: gli altri dispositivi con la pagina aperta; `signals`: i messaggi per questo, cancellati alla consegna |
+| POST `{action:"signal", dev, to, body}` | 404 se quel dispositivo non c'è più |
+| POST `{action:"bye", dev}` | la pagina è stata chiusa |
 
 ### Gruppi della chat — `groups.php` (registrati, solo i gruppi di cui si fa parte)
 

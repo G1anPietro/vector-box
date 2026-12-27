@@ -134,7 +134,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         </ul>
 
         <h2 id="segnala">Segnalare una vulnerabilità</h2>
-        <p>Se trovi un problema di sicurezza, scrivimi: <?= $mailto ? $mailto . ', oppure usa ' : 'usa ' ?>l'<strong>Uplink</strong> nella
+        <p>Se trovi un problema di sicurezza, scrivimi: <?= $mailto ? $mailto . ', oppure usa ' : 'usa ' ?><strong>«Scrivi all’admin»</strong> nella
         <a href="../desktop.php">pagina del sistema operativo</a> (arriva solo al gestore; è corto, quindi lascia un modo per risponderti e i dettagli te li chiedo io). In italiano o in inglese.</p>
         <ul>
             <li>Dimmi cosa hai trovato, dove, e come si riproduce.</li>
@@ -241,7 +241,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         </ul>
 
         <h2 id="segnala">Reporting a vulnerability</h2>
-        <p>If you find a security problem, write to me: <?= $mailto ? $mailto . ', or use ' : 'use ' ?>the <strong>Uplink</strong> on the
+        <p>If you find a security problem, write to me: <?= $mailto ? $mailto . ', or use ' : 'use ' ?><strong>“Write to the admin”</strong> on the
         <a href="../desktop.php">operating system page</a> (it reaches only the owner; it is short, so leave a way to answer you and I will ask for the details). In Italian or English.</p>
         <ul>
             <li>Tell me what you found, where, and how to reproduce it.</li>

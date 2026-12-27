@@ -1,0 +1,19 @@
+/* css/manda.css — pages/manda.php: the list of files, the devices, the files on their way. Colours come from css/scrivania.css. */
+.in [hidden] { display: none !important; }
+.in .md-list { display: grid; gap: 8px; margin: 10px 0; padding: 0; list-style: none; }
+#md-moves:not(:empty) { margin-top: 20px; }
+.md-list li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.md-list li span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.md-list li span:last-child { flex: none; color: var(--ink-2); }
+.md-row { display: flex; flex-wrap: wrap; gap: 8px; }
+#md-pick:focus-visible { outline: none; }
+.md-row:has(#md-pick:focus-visible) label { outline: 3px solid var(--link); outline-offset: 2px; }
+#md-devices .btn { justify-content: flex-start; }
+#md-msg { padding: 10px 14px; border-radius: 8px; background: var(--warn-bg); color: var(--warn); }
+.md-alone { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.md-alone p { flex: 1 1 260px; }
+.md-alone canvas { display: block; width: 150px; height: 150px; border-radius: 8px; image-rendering: pixelated; }
+.md-move { margin: 0 0 14px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.md-move p { margin: 0 0 8px; overflow-wrap: anywhere; }
+.md-move progress { display: block; width: 100%; height: 14px; margin: 0 0 8px; accent-color: var(--link); }
+.in.over { outline: 3px dashed var(--link); outline-offset: -8px; }

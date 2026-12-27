@@ -239,6 +239,18 @@
             await new Promise((r) => { setTimeout(r, 250); });   // browsers drop downloads that start together
         }
     };
+    /** Leaves the files to pages/manda.php, which sends them to another device of the same person. */
+    const send = async (path, some) => {
+        const out = [];
+        for (const n of some) {
+            const item = at(path)?.[n], blob = item?.blob ? await window.vbBytes.get(item.blob).catch(() => null) : item && (item.content || '');
+            if (blob === null || blob === undefined) { await tell(T('The content of this file is not in this browser: it is in the one where you brought it in.', 'Il contenuto di questo file non è in questo browser: è in quello dove l’hai portato dentro.'), n); return; }
+            out.push(new File([blob], n));
+        }
+        try { await window.vbBytes.set('send', out); } catch (e) { console.warn(e); }   // no storage: the page opens empty and the files are chosen there
+        window.openWindow('win-send');
+        $('win-send').querySelector('iframe').contentWindow?.vbTake?.();
+    };
     // dropped from the computer
     const fromOutside = (e) => e.dataTransfer?.types.includes('Files');
     let lit = null;
@@ -324,6 +336,7 @@
             !still && [T('Cut', 'Taglia'), () => take(path, some, true)],
             [T('Copy', 'Copia'), () => take(path, some, false)],
             some.every((n) => at(path)[n].type === 'file' && !at(path)[n].link) && [T('Download', 'Scarica'), () => download(path, some)],
+            some.every((n) => at(path)[n].type === 'file' && !at(path)[n].link) && [T('Send to another device of yours', 'Manda a un altro tuo dispositivo'), () => send(path, some)],
             clip && dir && [T('Paste inside', 'Incolla qui dentro'), () => paste([...path, some[0]])],
             !still && !same(path, DESK) && [T('Put on the desktop', 'Metti sul desktop'), () => put(path, some, DESK)],
             !still && one && [T('Rename', 'Rinomina'), () => rename(path, some[0])],

@@ -45,6 +45,7 @@ $TOOLS = [
 // tools with a page of their own, first in "Every day": [name, line, icon, search words]; the page is <id>.html
 $PAGES = [
     'spese' => [tt('Split the costs', 'Dividi le spese'), tt('Who owes how much to whom, after a dinner or a trip.', 'Chi deve quanto a chi, dopo una cena o un viaggio.'), '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h4"/>', 'conto dividere soldi debiti viaggio cena coinquilini tricount splitwise bill money debts trip dinner flatmates'],
+    'manda' => [tt('Send to another device of yours', 'Manda a un altro tuo dispositivo'), tt('Files of any size from the phone to the computer and back, without a cable.', 'File di qualsiasi grandezza dal telefono al computer e viceversa, senza cavo.'), '<path d="M15 7l5 5-5 5M20 12h-9a7 7 0 0 0-7 7"/>', 'send transfer share file airdrop wifi trasferire inviare condividere telefono computer foto'],
     'quando' => [tt('When do we meet?', 'Quando ci vediamo?'), tt('Everybody taps when they can, the page finds the best day.', 'Ognuno tocca quando può, la pagina trova il giorno migliore.'), '<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>', 'data giorno appuntamento sondaggio calendario riunione doodle date day poll calendar meeting schedule'],
 ];
 // extra search words (both languages), only used by the search box
@@ -199,7 +200,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         <section class="group <?= $look ?>">
             <h2><?= $group ?></h2>
             <div class="boxes">
-                <?php foreach ($key === 'day' ? $PAGES : [] as $id => [$name, $line, $icon, $words]): ?><a class="box" href="<?= $id ?>.html" data-tool="<?= $id ?>" data-k="<?= $words ?>">
+                <?php foreach ($key === 'day' ? $PAGES : [] as $id => [$name, $line, $icon, $words]): ?><a class="box" href="<?= $id . ($id === 'manda' ? '.php' : '.html') ?>" data-tool="<?= $id ?>" data-k="<?= $words ?>">
                     <span class="tile"><svg class="di" aria-hidden="true" viewBox="0 0 24 24"><?= $icon ?></svg></span>
                     <span class="name"><?= $name ?></span><span class="line"><?= $line ?></span></a>
                 <?php endforeach; ?>

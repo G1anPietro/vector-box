@@ -37,7 +37,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         <h2>Chi è il titolare del trattamento</h2>
         <p>Talvera (talvera.site, detto anche vector-box) è un sito personale e senza scopo commerciale gestito da Denys Khavruniak, in Italia, che decide perché e come
             si trattano i dati (titolare del trattamento). Per qualsiasi richiesta sui tuoi dati:
-            <?= $email ? '<a href="mailto:' . htmlspecialchars($email) . '">' . htmlspecialchars($email) . '</a>, oppure ' : '' ?>l’Uplink nella <a href="../desktop.php">pagina del sistema operativo</a>.
+            <?= $email ? '<a href="mailto:' . htmlspecialchars($email) . '">' . htmlspecialchars($email) . '</a>, oppure ' : '' ?>«Scrivi all’admin» nella <a href="../desktop.php">pagina del sistema operativo</a>.
             Non è stato nominato un responsabile della protezione dei dati (DPO) perché non è obbligatorio per un sito di questo tipo.</p>
 
         <h2>Quali dati, perché e per quanto tempo</h2>
@@ -54,6 +54,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
                 <em>Base:</em> esecuzione del servizio.
                 <em>Quanto:</em> i messaggi <?= retentionDays('DM') ?> giorni, oppure finché li elimini tu o il proprietario del gruppo; il gruppo finché c’è qualcuno dentro. Se esci, quello che hai scritto resta agli altri; se cancelli l’account sparisce subito, e un gruppo tuo passa a chi ne fa parte da più tempo.</li>
             <li><strong>File del desktop</strong> (solo se lo attivi tu, con un account): cartelle e file di testo che crei sul desktop e nel terminale si copiano sul server, per ritrovarli su ogni dispositivo. All’inizio è spento e restano nel tuo browser. Non sono cifrati: nel sito li vedi solo tu, ma chi gestisce il server potrebbe tecnicamente leggerli, quindi non metterci password. I file che porti dentro dal computer (foto, PDF) non vengono mai inviati. «Disattiva» nella finestra File cancella subito la copia dal server; se elimini l’account sparisce anche quella.</li>
+            <li><strong>Manda a un altro tuo dispositivo</strong> (<a href="manda.php">questa pagina</a>, con un account): i file vanno dritti da un dispositivo all’altro, cifrati, e non arrivano mai al server, che non ne sa nemmeno il nome. Per farli incontrare, il server tiene finché la pagina è aperta il tipo di browser e di sistema di ognuno, e per al massimo due minuti il messaggio con i loro indirizzi IP; ogni dispositivo vede l’IP dell’altro. Quando parte un invio, i dispositivi chiedono a Cloudflare (stun.cloudflare.com) qual è il loro indirizzo visto da fuori. <em>Base:</em> servizio.</li>
             <li><strong>Indirizzo IP e registri tecnici:</strong> tentativi di accesso, limiti di velocità, errori del server.
                 <em>Scopo:</em> sicurezza e blocco degli abusi. <em>Base:</em> legittimo interesse (art. 6.1.f).
                 <em>Quanto:</em> i contatori dei limiti circa un giorno; il registro degli errori è piccolo e si sovrascrive da solo; il registro del server web (indirizzo IP, ora, pagina chiesta, tipo di browser) si tiene 14 giorni.</li>
@@ -152,7 +153,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         <h2>Who is the data controller</h2>
         <p>Talvera (talvera.site, also called vector-box) is a personal, non-commercial website run by Denys Khavruniak, in Italy, who decides why and how data is handled (the
             data controller). For any request about your data:
-            <?= $email ? '<a href="mailto:' . htmlspecialchars($email) . '">' . htmlspecialchars($email) . '</a>, or ' : '' ?>the Uplink on the <a href="../desktop.php">operating system page</a>.
+            <?= $email ? '<a href="mailto:' . htmlspecialchars($email) . '">' . htmlspecialchars($email) . '</a>, or ' : '' ?>“Write to the admin” on the <a href="../desktop.php">operating system page</a>.
             No Data Protection Officer has been appointed because one is not required for a site like this.</p>
 
         <h2>Which data, why and for how long</h2>
@@ -169,6 +170,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
                 <em>Basis:</em> the service.
                 <em>How long:</em> the messages <?= retentionDays('DM') ?> days, or until you or the owner of the group delete them; the group, while there is somebody in it. If you leave, what you wrote stays with the others; if you delete the account it goes at once, and a group of yours passes to the person who has been in it longest.</li>
             <li><strong>Files of the desktop</strong> (only if you turn it on, with an account): the folders and text files you make on the desktop and in the terminal are copied to the server, so you find them on every device. It is off at the start and they stay in your browser. They are not encrypted: on the site only you see them, but whoever runs the server could technically read them, so keep no passwords there. The files you bring in from the computer (photos, PDFs) are never sent. "Turn off" in the File window deletes the copy on the server at once; if you delete the account that goes too.</li>
+            <li><strong>Send to another device of yours</strong> (<a href="manda.php">this page</a>, with an account): the files go straight from one device to the other, encrypted, and never reach the server, which does not even know their names. To make them meet, the server keeps the type of browser and system of each one while the page is open, and for two minutes at most the message with their IP addresses; each device sees the IP address of the other. When a sending starts, the devices ask Cloudflare (stun.cloudflare.com) which address they have from outside. <em>Basis:</em> service.</li>
             <li><strong>IP address and technical logs:</strong> login attempts, rate limits, server errors.
                 <em>Purpose:</em> security and stopping abuse. <em>Basis:</em> legitimate interest (art. 6.1.f).
                 <em>How long:</em> rate-limit counters about a day; the error log is small and overwrites itself.</li>
