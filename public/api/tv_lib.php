@@ -19,7 +19,7 @@ const TV_FIELDS = [
     'obbligo' => ['status', 'phase', 'lap', 'laps', 'active', 'cur', 'card' => ['k', 'text'], 'pts', 'voted', 'left', 'reveal' => ['ok', 'no', 'result'], 'next_left', 'result' => ['reason', 'winners']],
     'proibita' => ['status', 'phase', 'turn', 'turns', 'team', 'teams', 'score', 'giver', 'guardian', 'turn_pts', 'left', 'next_left', 'log' => ['*' => ['r', 'word']], 'result' => ['winner', 'reason']],
     'indovina' => ['status', 'phase', 'round', 'total', 'active', 'scores', 'limit', 'keeper', 'answers', 'left', 'next_left', 'reveal' => ['p', 'word'], 'result' => ['reason', 'winners']],
-    'bugiardo' => ['status', 'phase', 'round', 'total', 'active', 'scores', 'qtype', 'opts', 'answered', 'shown', 'voted', 'next_left', 'last' => ['kind', 'liar', 'true', 'fake'], 'result' => ['reason', 'winners']],
+    'bugiardo' => ['status', 'phase', 'round', 'total', 'active', 'scores', 'question', 'qtype', 'opts', 'answered', 'shown', 'voted', 'next_left', 'last' => ['kind', 'liar', 'true', 'fake'], 'result' => ['reason', 'winners']],
     'bandiere' => ['status', 'phase', 'round', 'total', 'alive', 'points', 'answered', 'q' => ['kind', 'flag', 'prompt', 'options', 'left'], 'reveal' => ['right', 'gain', 'info'], 'next_left', 'result' => ['reason', 'winners']],
     'bingo' => ['status', 'active', 'counts', 'pool', 'said', 'winners' => ['*' => ['p', 'place']], 'result' => ['reason']],
     'storia' => ['status', 'phase', 'active', 'turn', 'turns_total', 'writer', 'left', 'read_left', 'story' => ['*' => ['t', 'tr']], 'voted', 'result' => ['reason', 'winners', 'best', 'story']],

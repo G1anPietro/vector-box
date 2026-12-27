@@ -15,7 +15,8 @@ test.after(() => site.stop());
 
 const ROOT = path.join(__dirname, '..');
 const BANK = JSON.parse(fs.readFileSync(path.join(ROOT, 'lib', 'bugiardo-q.json'), 'utf8'));
-const IDX = { n: BANK.findIndex((r) => r[0] === 'n'), t: BANK.findIndex((r) => r[0] === 't'), c: BANK.findIndex((r) => r[0] === 'c') };
+const FIRST = 81;   // the pairs before are retired (BG_FIRST_PAIR)
+const IDX = Object.fromEntries(['n', 't', 'c', 'u'].map((k) => [k, BANK.findIndex((r, i) => i >= FIRST && r[0] === k)]));
 
 class Phone {
     constructor(c) { this.c = c; this.token = null; }
@@ -30,8 +31,9 @@ class Phone {
     async state() { return (await this.get('state')).json; }
 }
 
-/** Phone A (host) has P1, B has P2, ... (n players, one per phone). */
+/** Phone A (host) has P1, B has P2, ... (n players, one per phone). Without names unless asked: the way of most tests here. */
 async function room(settings = {}, n = 4) {
+    settings = { anon: true, ...settings };
     try { site.db('DELETE FROM rate_limits'); } catch (e) { /* not created yet */ }
     const a = await Phone.fresh();
     const code = (await a.post({ action: 'create', game: 'bugiardo', players: ['P1'], settings })).json.code;
@@ -67,16 +69,19 @@ async function voteFor(r, target) {
     for (const v of order) assert.equal((await vote(r, v, v === target ? order.find((p) => p !== target) : target)).status, 200);
 }
 
-test('the bank: at least 80 pairs, five languages, the two questions always differ, the three kinds are there', () => {
-    assert.ok(BANK.length >= 80);
+test('the bank: at least 200 pairs in play, five languages, every question once, units and choices complete; the retired ones keep their place', () => {
+    const live = BANK.slice(FIRST);
+    assert.ok(live.length >= 200, String(live.length));
+    assert.match(fs.readFileSync(path.join(ROOT, 'public', 'api', 'bugiardo_lib.php'), 'utf8'), new RegExp(`const BG_FIRST_PAIR = ${FIRST};`));
+    assert.equal(BANK[0][1][0], 'Quanto ti piace il mare d’estate?'); assert.equal(BANK[80][1][0], 'In quale giorno andresti al cinema?');
     for (const [i, row] of BANK.entries()) {
-        assert.ok(['n', 't', 'c'].includes(row[0]), `type ${i}`);
-        for (const side of [row[1], row[2]]) { assert.equal(side.length, 5, `pair ${i}`); assert.ok(side.every((x) => typeof x === 'string' && x.trim().length >= 8), `pair ${i}`); }
-        for (let l = 0; l < 5; l++) assert.notEqual(row[1][l], row[2][l], `pair ${i} lang ${l}`);
-        if (row[0] === 'c') { assert.equal(row[3].length, 4); assert.ok(row[3].every((o) => o.length === 5 && o.every((x) => x.trim()))); } else assert.equal(row[3], undefined);
+        assert.ok(['n', 'u', 't', 'c'].includes(row[0]), `type ${i}`);
+        for (const side of [row[1], row[2]]) { assert.equal(side.length, 5, `pair ${i}`); assert.ok(side.every((x) => typeof x === 'string' && x.trim().length >= 8 && x.length <= 125), `pair ${i}`); }
+        if (row[0] === 'c') { assert.equal(row[3].length, 4); assert.ok(row[3].every((o) => o.length === 5 && o.every((x) => x.trim()))); }
+        else if (row[0] === 'u') { assert.equal(row[3].length, 5); assert.ok(row[3].every((x) => /^[^|]+\|[^|]+$/.test(x)), `unit ${i}`); } else assert.equal(row[3], undefined);
     }
-    assert.equal(new Set(BANK.map((r) => r[1][1])).size, BANK.length, 'English true questions are unique');
-    for (const k of ['n', 't', 'c']) assert.ok(BANK.filter((r) => r[0] === k).length >= 15, 'kind ' + k);
+    for (let l = 0; l < 5; l++) assert.equal(new Set(live.flatMap((r) => [r[1][l], r[2][l]])).size, live.length * 2, 'no question twice, language ' + l);
+    for (const k of ['n', 't', 'c', 'u']) assert.ok(live.filter((r) => r[0] === k).length >= 15, 'kind ' + k);
 });
 
 test('migration V59 created bugiardo_games; settings are cleaned; three players are needed', async () => {
@@ -86,10 +91,12 @@ test('migration V59 created bugiardo_games; settings are cleaned; three players 
     await a.post({ action: 'create', game: 'bugiardo', players: ['A', 'B'], settings: { rounds: 9 } });
     const s = await a.state();
     assert.equal(s.game, 'bugiardo');
-    assert.deepEqual(s.settings, { rounds: 5 }, 'bad value cleaned');
+    assert.deepEqual(s.settings, { rounds: 5, anon: false }, 'bad value cleaned, names are shown unless asked');
     assert.equal((await a.post({ action: 'start' })).status, 409, 'two players are not enough');
-    assert.equal((await a.post({ action: 'settings', settings: { rounds: 8 } })).status, 200);
-    assert.deepEqual((await a.state()).settings, { rounds: 8 });
+    assert.equal((await a.post({ action: 'settings', settings: { rounds: 8, anon: 'yes' } })).status, 200);
+    assert.deepEqual((await a.state()).settings, { rounds: 8, anon: false });
+    await a.post({ action: 'settings', settings: { anon: true } });
+    assert.deepEqual((await a.state()).settings, { rounds: 8, anon: true });
 });
 
 test('SECRET: a phone gets its own question only; nobody is told who the liar is, and the liar\'s question reaches only the liar', async () => {
@@ -258,10 +265,58 @@ test('rounds: after the reveal the next round has its own question and liar; the
     assert.equal((await B(r)).match, 2);
 });
 
+test('with names (the first setting): the real question and the names come out only when the answers are in; the liar is caught without a guess', async () => {
+    const r = await room({ anon: false }, 4);
+    await begin(r, 'u', 'P2');
+    const row = BANK[IDX.u], liar = r.id.P2, order = r.game().order;
+    assert.equal((await answer(r, order[0], 10000)).status, 409, 'too big');
+    assert.equal((await answer(r, order[0], -1)).status, 409);
+    assert.equal((await answer(r, order[0], 2.5)).status, 409);
+    for (const pid of order.slice(0, 3)) assert.equal((await answer(r, pid, pid === order[0] ? 9999 : 3)).status, 200);
+    for (const ph of r.phones) {
+        const res = await ph.get('state'), P = res.json.bugiardo, isLiar = P.me[0].player_id === liar;
+        assert.deepEqual(P.opts, row[3], 'the unit'); assert.equal(P.question, null); assert.deepEqual(P.shown, []);
+        assert.ok(!res.text.includes(JSON.stringify(row[isLiar ? 1 : 2])), 'one question per phone while people answer');
+    }
+    assert.equal((await answer(r, order[3], '7')).status, 200, 'digits as text are fine');
+    for (const phase of ['show', 'vote']) {
+        const seen = new Set();
+        for (const ph of r.phones) {
+            const res = await ph.get('state'), P = res.json.bugiardo;
+            assert.equal(P.phase, phase); assert.deepEqual(P.question, row[1]); assert.equal(P.anon, false);
+            assert.deepEqual(Object.fromEntries(P.shown.map((a) => [a.p, a.v])), { [order[0]]: 9999, [order[1]]: 3, [order[2]]: 3, [order[3]]: 7 });
+            assert.ok(!/"liar"|"fake"|"pair"|"votes"/.test(res.text), 'nobody is told who the liar is');
+            if (P.me[0].player_id !== liar) assert.ok(!res.text.includes(JSON.stringify(row[2])), 'the other question is only on his phone');
+            const { me, ...common } = P; seen.add(JSON.stringify(common));
+        }
+        assert.equal(seen.size, 1, 'all the phones get the same, but for their own question');
+        if (phase === 'show') await r.a.post({ action: 'next' });
+    }
+    await voteFor(r, liar);
+    const P = await B(r);
+    assert.equal(P.phase, 'reveal', 'no guess: he has seen the real question'); assert.equal(P.last.kind, 'caught');
+    assert.equal(P.scores[liar], 0); assert.equal(P.scores[r.id.P1], 2);
+    assert.deepEqual(P.last.opts, row[3]);
+});
+
+test('a match started before the setting existed goes on as it was: no names, the liar guesses, its old pair is still there; the next ones are new', async () => {
+    const r = await room({ anon: false }, 3);
+    await begin(r, 'n', 'P3');
+    const g = r.game(); delete g.rules.anon; g.pair = 5; g.used = [5]; r.setGame(g);
+    assert.deepEqual((await B(r)).me[0].question, BANK[5][1]);
+    for (const pid of g.order) await answer(r, pid, 4);
+    let P = await B(r);
+    assert.equal(P.question, null); assert.ok(P.shown.every((a) => !('p' in a)));
+    await r.a.post({ action: 'next' }); await voteFor(r, r.id.P3);
+    assert.equal((await B(r)).phase, 'guess');
+    await r.a.post({ action: 'next' }); await r.a.post({ action: 'next' });
+    P = await B(r); assert.equal(P.round, 2); assert.ok(r.game().pair >= FIRST);
+});
+
 test('one shared phone: every local player gets own question; the liar is told nothing; the match plays through', async () => {
     try { site.db('DELETE FROM rate_limits'); } catch (e) { /* none */ }
     const a = await Phone.fresh();
-    const code = (await a.post({ action: 'create', game: 'bugiardo', players: ['X', 'Y', 'Z'] })).json.code;
+    const code = (await a.post({ action: 'create', game: 'bugiardo', players: ['X', 'Y', 'Z'], settings: { anon: true } })).json.code;
     assert.equal((await a.post({ action: 'start' })).status, 200);
     const where = 'room_id = (SELECT id FROM spia_rooms WHERE code = ?)';
     const g = JSON.parse(site.db(`SELECT state FROM bugiardo_games WHERE ${where}`, [code])[0].state);

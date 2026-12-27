@@ -1,7 +1,8 @@
 // public/js/bugiardo/game.js
 // "Chi è il bugiardo" (Find the liar) screens. Runs inside public/js/spia/app.js (rooms, phones, settings, help, render loop).
-// Everybody answers one secret question in private (the liar got a similar, different one: nothing on screen says who), the answers
-// are shown without names in the order the server drew, then everybody votes. Names of players are always put in with textContent
+// Everybody answers one secret question in private (the liar got a similar, different one: nothing on screen says who), then the real
+// question and the answers with their names are shown in the order the server drew (setting `anon`: no question, no names), then
+// everybody votes. Every phone shows the same words all along: the liar only finds out by reading the question. Names of players are always put in with textContent
 // (h() does that); the server never sends the liar's identity or question to the other phones before the round is over.
 window.BugiardoGame = (() => {
     'use strict';
@@ -19,7 +20,8 @@ window.BugiardoGame = (() => {
     const LANGS = ['it', 'en', 'es', 'fr', 'de'];
     const L = () => (LANGS.includes(lang()) ? lang() : 'en');
     const tx = (a) => (Array.isArray(a) ? a[LANGS.indexOf(L())] : '') || '';
-    const fmt = (type, v, opts) => (type === 'c' ? (opts && opts[v] ? tx(opts[v]) : '?') : String(v));
+    const unit = (opts, n) => tx(opts).split('|')[n === 1 ? 0 : 1] || '';   // "hour|hours"
+    const fmt = (type, v, opts) => (type === 'c' ? (opts && opts[v] ? tx(opts[v]) : '?') : type === 'u' ? v + ' ' + unit(opts, v) : String(v));
     const pts = (n) => t('lb_pts_n', { n });
 
     /** Per match UI state: what the player has picked or typed so far (kept while the screen is redrawn). */
@@ -81,11 +83,12 @@ window.BugiardoGame = (() => {
             return withPass(pid, t('pass_phone_to'), () => {
                 const key = `${g.round}:${pid}`;
                 if (u.key !== key) { u.key = key; u.pick = null; u.text = ''; }
-                const ready = () => (g.qtype === 't' ? u.text.trim() !== '' : u.pick !== null);
+                const typed = g.qtype === 't' || g.qtype === 'u';
+                const ready = () => (typed ? u.text.trim() !== '' : u.pick !== null);
                 const send = async () => {
                     if (!ready() || u.busy) return;
                     u.busy = true; C.vibrate(25);
-                    const value = g.qtype === 't' ? u.text.trim() : u.pick;
+                    const value = g.qtype === 'u' ? Number(u.text) : g.qtype === 't' ? u.text.trim() : u.pick;
                     try { const r = await C.run('answer', { player_id: pid, value }); if (r) { C.ui.passed = null; u.key = ''; } } finally { u.busy = false; }
                 };
                 const choose = (i) => { C.vibrate(15); u.pick = i; C.scheduleRender(true); };
@@ -98,15 +101,17 @@ window.BugiardoGame = (() => {
                     ctl = h('div', { class: 'bg-choices', role: 'group', 'aria-label': t('lb_choose_hint') }, g.opts.map((o, i) => h('button', {
                         class: 'bg-opt' + (u.pick === i ? ' on' : ''), 'aria-pressed': String(u.pick === i), lang: L(), onclick: () => choose(i) }, tx(o))));
                 } else {
-                    const input = h('input', { id: 'bg-text', class: 'bg-input', type: 'text', maxlength: '40', autocomplete: 'off', spellcheck: 'false', 'aria-label': t('lb_type_hint'), value: u.text });
-                    input.addEventListener('input', () => { u.text = input.value; btn.disabled = !ready(); });
+                    const num = g.qtype === 'u';
+                    const input = h('input', { id: 'bg-text', class: 'bg-input' + (num ? ' num' : ''), type: 'text', inputmode: num ? 'numeric' : null, maxlength: num ? '4' : '40', autocomplete: 'off', spellcheck: 'false',
+                        'aria-label': num ? `${t('lb_number_hint')}: ${unit(g.opts, 2)}` : t('lb_type_hint'), value: u.text });
+                    input.addEventListener('input', () => { if (num) input.value = input.value.replace(/\D/g, ''); u.text = input.value; btn.disabled = !ready(); });
                     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
-                    ctl = input;
+                    ctl = num ? h('div', { class: 'bg-unit' }, input, h('span', { 'aria-hidden': 'true', lang: L() }, unit(g.opts, 2))) : input;
                 }
                 return h('div', { class: 'stack' },
                     shared() ? h('p', { class: 'bg-who' }, t('lb_answering', { p: name(pid) })) : null,
                     questionBox(m),
-                    h('p', { class: 'bg-hint' }, t(g.qtype === 'n' ? 'lb_scale_hint' : (g.qtype === 'c' ? 'lb_choose_hint' : 'lb_type_hint'))),
+                    h('p', { class: 'bg-hint' }, t({ n: 'lb_scale_hint', c: 'lb_choose_hint', u: 'lb_number_hint' }[g.qtype] || 'lb_type_hint')),
                     ctl, btn);
             });
         }
@@ -115,12 +120,18 @@ window.BugiardoGame = (() => {
             isHost() && g.answered.length ? h('button', { class: 'btn ghost', onclick: () => C.run('next') }, t('lb_show_now')) : null);
     }
 
-    /** The answers on the table: numbered, no names, in the server's random order. Texts go in with textContent only. */
+    /** The answers on the table in the server's random order: each with its name, or numbered when the room plays without names. */
     function answersList() {
         const g = G();
         return h('ol', { class: 'bg-answers', 'aria-label': t('lb_answers_title') }, g.shown.map((a, i) => h('li', { class: 'bg-ans' },
-            h('span', { class: 'bg-ans-no', 'aria-hidden': 'true' }, '#' + (i + 1)),
+            a.p ? h('span', { class: 'bg-ans-name', translate: 'no' }, name(a.p)) : h('span', { class: 'bg-ans-no', 'aria-hidden': 'true' }, '#' + (i + 1)),
             h('span', { class: 'bg-ans-val', lang: g.qtype === 'c' ? L() : null }, fmt(g.qtype, a.v, g.opts)))));
+    }
+
+    /** The question everybody else got (null when the room plays without names: there nobody sees it before the end). */
+    function realQuestion() {
+        const g = G();
+        return g.question ? h('div', { class: 'bg-q' }, h('div', { class: 'bg-q-lead' }, t('lb_real_q')), h('div', { class: 'bg-q-text', lang: L() }, tx(g.question))) : null;
     }
 
     /** Re-read my own question (only when the phone is not shared: otherwise the others would see it). */
@@ -131,7 +142,7 @@ window.BugiardoGame = (() => {
 
     function showView() {
         const g = G();
-        return C.section(t('lb_answers_title'), answersList(), h('p', { class: 'bg-hint' }, t('lb_answers_hint')), myQuestion(),
+        return C.section(t('lb_answers_title'), realQuestion(), answersList(), h('p', { class: 'bg-hint' }, t(g.question ? 'lb_names_hint' : 'lb_answers_hint')), myQuestion(),
             isHost() ? h('button', { class: 'btn primary big', onclick: () => C.run('next') }, t('lb_to_vote')) : h('p', { class: 'bg-wait' }, t('lb_talk_wait')));
     }
 
@@ -144,12 +155,13 @@ window.BugiardoGame = (() => {
                 const key = `${g.round}:v:${pid}`;
                 if (u.key !== key) { u.key = key; u.pick = null; }
                 const targets = g.active.filter((id) => id !== pid && C.playerById(id));
-                return C.section(t('lb_vote_title', { n: g.round }), answersList(),
+                const said = (id) => { const a = g.shown.find((x) => x.p === id); return a ? h('small', { class: 'bg-opt-ans', lang: g.qtype === 'c' ? L() : null }, fmt(g.qtype, a.v, g.opts)) : null; };
+                return C.section(t('lb_vote_title', { n: g.round }), g.question ? realQuestion() : answersList(),
                     shared() ? h('p', { class: 'bg-who' }, t('lb_voting', { p: name(pid) })) : null,
                     h('p', { class: 'bg-hint' }, t('lb_vote_hint')),
                     h('div', { class: 'bg-choices', role: 'group', 'aria-label': t('lb_vote_hint') }, targets.map((id) => h('button', {
                         class: 'bg-opt' + (u.pick === id ? ' on' : ''), 'aria-pressed': String(u.pick === id),
-                        onclick: () => { C.vibrate(15); u.pick = id; C.scheduleRender(true); } }, name(id)))),
+                        onclick: () => { C.vibrate(15); u.pick = id; C.scheduleRender(true); } }, h('span', { translate: 'no' }, name(id)), said(id)))),
                     h('button', {
                         class: 'btn primary big', disabled: u.pick === null,
                         onclick: async () => {
@@ -160,7 +172,7 @@ window.BugiardoGame = (() => {
                         } }, t('lb_lock')));
             });
         }
-        return C.section(t('lb_vote_title', { n: g.round }), answersList(),
+        return C.section(t('lb_vote_title', { n: g.round }), realQuestion(), answersList(),
             h('p', { class: 'bg-wait' }, !g.me.length || g.me.some((m) => m.alive) ? t('lb_vote_wait', { n: g.voted.length, m: g.active.length }) : t('lb_gone')),
             myQuestion(),
             isHost() && g.voted.length ? h('button', { class: 'btn ghost', onclick: () => C.run('next') }, t('lb_count_now')) : null);
@@ -241,13 +253,14 @@ window.BugiardoGame = (() => {
     }
 
     function summary() {
-        return h('div', { class: 'chips' }, h('span', { class: 'chip soft' }, t('lb_sum_rounds', { n: C.state.settings.rounds })));
+        return h('div', { class: 'chips' }, h('span', { class: 'chip soft' }, t('lb_sum_rounds', { n: C.state.settings.rounds })), C.state.settings.anon ? h('span', { class: 'chip soft' }, t('lb_set_anon')) : null);
     }
 
-    function settings(s, { set, host }) {
+    function settings(s, { set, toggle, host }) {
         return [h('div', { class: 'set-row' }, h('div', { class: 'set-text' }, h('span', { class: 'set-title' }, t('lb_set_rounds')), h('span', { class: 'set-desc' }, t('lb_set_rounds_d'))),
             h('div', { class: 'bg-choices-row', role: 'group', 'aria-label': t('lb_set_rounds') }, [3, 5, 8].map((v) => h('button', {
-                class: 'btn small' + (s.rounds === v ? ' primary' : ' ghost'), disabled: !host, 'aria-pressed': String(s.rounds === v), onclick: () => set({ rounds: v }) }, String(v)))))];
+                class: 'btn small' + (s.rounds === v ? ' primary' : ' ghost'), disabled: !host, 'aria-pressed': String(s.rounds === v), onclick: () => set({ rounds: v }) }, String(v))))),
+        toggle('anon', t('lb_set_anon'), t('lb_set_anon_d'))];
     }
 
     return {

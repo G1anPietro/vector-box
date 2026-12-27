@@ -76,9 +76,13 @@ body {
 .bg-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 6px 0; }
 .bg-choices-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .bg-input { width: 100%; padding: 14px; font: 700 22px var(--type); text-align: center; background: #000; color: var(--phos); border: 2px solid var(--phos); border-radius: 0; caret-color: var(--phos); }
+.bg-unit { display: flex; align-items: center; justify-content: center; gap: 12px; font: 700 22px var(--type); color: var(--chalk); }
+.bg-input.num { width: 5.5em; font-size: 30px; }
 .bg-answers { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .bg-ans { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 2px solid var(--desk-line); background: #000; min-width: 0; }
 .bg-ans-no { font-size: 13px; letter-spacing: 0.12em; color: var(--faded); }
+.bg-ans-name { font-weight: 800; overflow-wrap: anywhere; }
+.bg-opt-ans { display: block; margin-top: 4px; font-size: 17px; color: var(--phos); }
 .bg-ans-val { font: 700 clamp(20px, 6vw, 26px)/1.2 var(--type); color: var(--phos); overflow-wrap: anywhere; }
 .bg-mine summary { cursor: pointer; font-weight: 700; margin: 6px 0; }
 
