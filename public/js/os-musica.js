@@ -36,8 +36,8 @@
             b.type = 'button'; b.title = t.name; name.translate = false;
             if (t === cur) b.setAttribute('aria-current', 'true');
             b.addEventListener('click', () => { delete t.bad; play(t); });
-            if (t.file) li.append(button('keep', T('Keep', 'Tieni'), T('Keep in File: ', 'Tieni in File: ') + t.name, () => keep(t)));
-            li.append(button('out', cross.cloneNode(true), T('Take off the list: ', 'Togli dalla lista: ') + t.name, () => drop(t)));
+            if (t.file) li.append(button('keep', T('Keep', 'Tieni'), T(`Keep in File: ${t.name}`, `Tieni in File: ${t.name}`), () => keep(t)));
+            li.append(button('out', cross.cloneNode(true), T(`Take off the list: ${t.name}`, `Togli dalla lista: ${t.name}`), () => drop(t)));
             return li;
         }));
         if (focus) (list.children[Math.min(focus[0], songs.length - 1)]?.querySelector('.' + focus[1].split(' ')[0]) || list).focus({ preventScroll: true });
@@ -121,7 +121,7 @@
         if (!seek.matches(':active')) seek.value = now;
         seek.setAttribute('aria-valuetext', clock(now));
         body.classList.toggle('on', on);
-        const label = on ? T('Pause', 'Pausa') : T('Play', 'Riproduci');
+        const label = on ? T('Pause', 'Pausa') : T('Play the song', 'Riproduci');
         $('music-play').setAttribute('aria-label', label); $('music-play').title = label;
         $('music-stop').disabled = !url;
         const m = navigator.mediaSession;

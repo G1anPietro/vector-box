@@ -59,7 +59,7 @@ test('songs of the device: they play at once, are not copied, and "Keep" puts on
 test('the buttons: pause, stop, next, previous, the bar of the time, keys; put away it goes on, closed it stops and lets go of the memory', opts, async () => {
     const p = await open(); await music(p); await pick(p, song('A.wav'), song('B.wav'), song('C.wav')); await playing(p, 'A');
     await p.waitForFunction(() => document.getElementById('music-now').textContent === '0:01');
-    await p.click('#music-play'); await p.waitForFunction(() => document.getElementById('music-play').getAttribute('aria-label') === 'Play');
+    await p.click('#music-play'); await p.waitForFunction(() => document.getElementById('music-play').getAttribute('aria-label') === 'Play the song');
     await p.click('#music-play'); await playing(p, 'A');
     await p.click('#music-next'); await playing(p, 'B'); assert.equal(await p.evaluate(() => window.urls.size), 1);
     assert.equal(await p.locator('#music-list [aria-current]').innerText().then((s) => /B/.test(s)), true);

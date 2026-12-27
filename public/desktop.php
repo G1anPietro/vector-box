@@ -244,12 +244,12 @@ function osWindow(string $id): void {
                 </div>
                 <input type="range" id="music-seek" min="0" max="0" step="1" value="0" aria-label="<?= tt('Position in the song', 'Punto della canzone') ?>">
                 <div class="music-keys" role="group" aria-label="<?= tt('Controls', 'Comandi') ?>">
-                    <?php foreach (['prev' => [tt('Previous song', 'Canzone precedente'), 'skip'], 'play' => [tt('Play', 'Riproduci'), 'play'], 'stop' => [tt('Stop', 'Ferma'), 'stop'], 'next' => [tt('Next song', 'Canzone successiva'), 'skip']] as $id => [$label, $icon]): ?>
+                    <?php foreach (['prev' => [tt('Previous song', 'Canzone precedente'), 'skip'], 'play' => [tt('Play the song', 'Riproduci'), 'play'], 'stop' => [tt('Stop', 'Ferma'), 'stop'], 'next' => [tt('Next song', 'Canzone successiva'), 'skip']] as $id => [$label, $icon]): ?>
                         <button type="button" id="music-<?= $id ?>" aria-label="<?= $label ?>" title="<?= $label ?>"><?= deskIcon($icon) . ($id === 'play' ? deskIcon('pause') : '') ?></button>
                     <?php endforeach; ?>
-                    <button type="button" id="music-shuffle" aria-pressed="false" aria-label="<?= tt('Shuffle', 'Ordine casuale') ?>" title="<?= tt('Shuffle', 'Ordine casuale') ?>"><?= deskIcon('shuffle') ?></button>
+                    <button type="button" id="music-shuffle" aria-pressed="false" aria-label="<?= tt('Random order', 'Ordine casuale') ?>" title="<?= tt('Random order', 'Ordine casuale') ?>"><?= deskIcon('shuffle') ?></button>
                     <button type="button" id="music-repeat"><?= deskIcon('repeat') ?><b aria-hidden="true">1</b></button>
-                    <label><?= deskIcon('news') ?><input type="range" id="music-volume" min="0" max="100" aria-label="<?= tt('Volume', 'Volume') ?>"></label>
+                    <label><?= deskIcon('news') ?><input type="range" id="music-volume" min="0" max="100" aria-label="<?= tt('Sound volume', 'Volume') ?>"></label>
                 </div>
                 <div class="files-bar" role="group" aria-label="<?= tt('What to do', 'Cosa fare') ?>">
                     <button type="button" id="music-open"><?= tt('Open songs', 'Apri canzoni') ?></button>

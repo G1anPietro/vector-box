@@ -224,7 +224,7 @@ body.home #pad-text:focus-visible { outline: 2px solid var(--link) !important; o
 #music-wave canvas { display: block; width: 100%; height: 52px; }
 #music-wave:focus-visible { outline-color: var(--lcd-on) !important; }
 #music-title { grid-area: title; margin: 6px 0 0; overflow: hidden; font-weight: 600; white-space: nowrap; }
-#music-title:empty::before { content: "–"; }
+#music-title span:empty::before { content: "–"; }
 #music-title span { display: inline-block; min-width: 100%; }
 #music-title.far span { animation: music-roll var(--ms) linear infinite alternate; }
 @keyframes music-roll { 0%, 12% { transform: none; } 88%, 100% { transform: translateX(var(--far)); } }
@@ -242,6 +242,7 @@ body.home #pad-text:focus-visible { outline: 2px solid var(--link) !important; o
 .music-keys label .di { flex: none; }
 .music-keys label input { flex: 1; width: 0; }
 .os-music .files-bar { flex: none; border-top: 1px solid var(--line); }
+.os-music .files-bar button { padding: 0 6px; font-size: 15px; }
 #music-list { flex: 1; min-height: 92px; margin: 0; padding: 4px 6px; overflow-y: auto; counter-reset: song; list-style: none; outline-offset: -3px; }
 #music-list li { display: flex; align-items: center; counter-increment: song; border-radius: 7px; }
 #music-list button { min-height: 40px; padding: 0 8px; border: 0; border-radius: 7px; background: none; color: inherit; }
