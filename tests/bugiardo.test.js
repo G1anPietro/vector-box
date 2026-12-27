@@ -78,7 +78,7 @@ test('the bank: at least 200 pairs in play, five languages, every question once,
         assert.ok(['n', 'u', 't', 'c'].includes(row[0]), `type ${i}`);
         for (const side of [row[1], row[2]]) { assert.equal(side.length, 5, `pair ${i}`); assert.ok(side.every((x) => typeof x === 'string' && x.trim().length >= 8 && x.length <= 125), `pair ${i}`); }
         if (row[0] === 'c') { assert.equal(row[3].length, 4); assert.ok(row[3].every((o) => o.length === 5 && o.every((x) => x.trim()))); }
-        else if (row[0] === 'u') { assert.equal(row[3].length, 5); assert.ok(row[3].every((x) => /^[^|]+\|[^|]+$/.test(x)), `unit ${i}`); } else assert.equal(row[3], undefined);
+        else if (row[0] === 'u') { assert.equal(row[3].length, 5); assert.ok(row[3].every((x) => /^[^|]+\|[^|]+$/.test(x)), `unit ${i}`); } else assert.equal(row[3], /di noi/.test(row[1][0]) ? 'who' : undefined);
     }
     for (let l = 0; l < 5; l++) assert.equal(new Set(live.flatMap((r) => [r[1][l], r[2][l]])).size, live.length * 2, 'no question twice, language ' + l);
     for (const k of ['n', 't', 'c', 'u']) assert.ok(live.filter((r) => r[0] === k).length >= 15, 'kind ' + k);

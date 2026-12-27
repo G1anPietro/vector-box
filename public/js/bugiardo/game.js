@@ -125,7 +125,7 @@ window.BugiardoGame = (() => {
         const g = G();
         return h('ol', { class: 'bg-answers', 'aria-label': t('lb_answers_title') }, g.shown.map((a, i) => h('li', { class: 'bg-ans' },
             a.p ? h('span', { class: 'bg-ans-name', translate: 'no' }, name(a.p)) : h('span', { class: 'bg-ans-no', 'aria-hidden': 'true' }, '#' + (i + 1)),
-            h('span', { class: 'bg-ans-val', lang: g.qtype === 'c' ? L() : null }, fmt(g.qtype, a.v, g.opts)))));
+            h('span', { class: 'bg-ans-val', lang: g.qtype === 't' ? null : L() }, g.qtype === 'u' ? [a.v + ' ', h('small', null, unit(g.opts, a.v))] : fmt(g.qtype, a.v, g.opts)))));
     }
 
     /** The question everybody else got (null when the room plays without names: there nobody sees it before the end). */

@@ -84,6 +84,7 @@ body {
 .bg-ans-name { font-weight: 800; overflow-wrap: anywhere; }
 .bg-opt-ans { display: block; margin-top: 4px; font-size: 17px; color: var(--phos); }
 .bg-ans-val { font: 700 clamp(20px, 6vw, 26px)/1.2 var(--type); color: var(--phos); overflow-wrap: anywhere; }
+.bg-ans-val small { font-size: 15px; }   /* the unit: "Nachrichten" must fit in a narrow card */
 .bg-mine summary { cursor: pointer; font-weight: 700; margin: 6px 0; }
 
 /* ---------- the verdict ---------- */

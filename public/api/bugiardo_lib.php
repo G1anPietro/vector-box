@@ -12,7 +12,7 @@
 // SECRET: who is the liar and the liar's question never leave this file except to the liar's own phone (his question only; never
 // the word "liar"), and the admin LIVE view. The real question and the names come out only when the answers are in, never with `anon`.
 // Bank: lib/bugiardo-q.json, [type n|u|t|c, [true question x5 langs], [liar question x5], extra?]: extra = 4 choices x [5 langs] (type c),
-// or the unit x5 langs, "one|many" (type u). A match remembers its pairs by their place here: add at the end, never move or remove.
+// the unit x5 langs, "one|many" (type u), or "who" (type t: the answer is one of the players). A match remembers its pairs by their place here: add at the end, never move or remove.
 
 const BG_MIN_PLAYERS = 3;
 const BG_REVEAL_SECONDS = 25;
