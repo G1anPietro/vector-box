@@ -369,9 +369,13 @@
         $('beat-' + id).addEventListener('change', done);
     }
     win.tabIndex = -1;   // a click on its title leaves the keys here
+    let tabbed = false, spaced = false;   // a button reached with Tab keeps its own space bar; after a click of the mouse the space bar plays
+    document.addEventListener('keydown', (e) => { if (e.key === 'Tab') tabbed = true; }, true);
+    document.addEventListener('pointerdown', () => { tabbed = false; }, true);
     win.addEventListener('keydown', (e) => {
         const ctrl = (e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase(), c = e.target.vbAt;
-        const what = ctrl ? { z: e.shiftKey ? redo : undo, y: redo, s: e.shiftKey ? saveAs : keep, o: choose }[ctrl] : e.key === ' ' && (c || !e.target.matches('button:focus-visible')) ? toggle : null;
+        const what = ctrl ? { z: e.shiftKey ? redo : undo, y: redo, s: e.shiftKey ? saveAs : keep, o: choose }[ctrl] : e.key === ' ' && (c || !tabbed || !e.target.closest('button')) ? toggle : null;
+        if (e.key === ' ') spaced = !!what;
         if (what) { e.preventDefault(); if (!e.repeat) what(); return; }
         const by = !ctrl && c && { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
         if (by) {
@@ -381,7 +385,7 @@
             cells[r][s].focus({ preventScroll: false });
         } else if (!ctrl && c?.[0] >= BASS && /^[1-8]$/.test(e.key)) tune(+e.key);
     });
-    win.addEventListener('keyup', (e) => { if (e.key === ' ' && e.target.vbAt) e.preventDefault(); });   // Firefox presses the button here
+    win.addEventListener('keyup', (e) => { if (e.key === ' ' && spaced) e.preventDefault(); });   // Firefox presses the button here
 
     see('0'); stand(0, 0); load(null, song);
 })();

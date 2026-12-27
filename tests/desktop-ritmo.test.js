@@ -62,6 +62,9 @@ test('the grid: mouse, drag, keys, notes, parts, undo; every cell says what it i
     await p.keyboard.press('Space'); assert.ok(!await p.evaluate(() => document.querySelector('.os-beat').classList.contains('on')));
     // parts, and the song
     await p.click('[data-part="C"]'); assert.equal(await row(p, 6), OFF); await p.click('[data-part="A"]');
+    const on = () => p.evaluate(() => document.querySelector('.os-beat').classList.contains('on'));
+    await p.keyboard.press('Space'); assert.ok(await on(), 'after a click on a button the space bar plays'); await p.keyboard.press('Space'); assert.ok(!await on());
+    await p.keyboard.press('Tab'); await p.keyboard.press('Space'); assert.ok(!await on()); assert.equal(await p.getAttribute('[data-part="B"]', 'aria-pressed'), 'true', 'a button reached with Tab is pressed'); await p.click('[data-part="A"]');
     await p.click('#beat-copy'); assert.equal(await p.getAttribute('[data-part="B"]', 'aria-pressed'), 'true'); assert.equal(await row(p, 6), '0300000000000000');
     await p.click('#beat-add'); assert.equal(await p.textContent('#beat-line'), 'AAABB'); await p.click('#beat-line button:first-child'); assert.equal(await p.textContent('#beat-line'), 'AABB');
     assert.match(await p.textContent('#beat-long'), /Song: 0:09 · WAV 807\.2 KB/); assert.match(await p.textContent('#beat-state'), /changed/);

@@ -272,9 +272,7 @@ function osWindow(string $id): void {
                         <button type="button" id="beat-<?= $id ?>"><?= $label ?></button>
                     <?php endforeach; ?>
                     <button type="button" id="beat-export"><?= tt('Export the song', 'Esporta canzone') ?></button>
-                    <?php foreach (['undo' => tt('Undo', 'Annulla'), 'redo' => tt('Redo', 'Ripeti')] as $id => $label): ?>
-                        <button type="button" id="beat-<?= $id ?>" aria-label="<?= $label ?>" title="<?= $label ?>"><?= deskIcon('restore') ?></button>
-                    <?php endforeach; ?>
+                    <span class="beat-undo"><?php foreach (['undo' => tt('Undo', 'Annulla'), 'redo' => tt('Redo', 'Ripeti')] as $id => $label): ?><button type="button" id="beat-<?= $id ?>" aria-label="<?= $label ?>" title="<?= $label ?>"><?= deskIcon('restore') ?></button><?php endforeach; ?></span>
                 </div>
                 <div class="beat-keys">
                     <button type="button" id="beat-play"><?= deskIcon('play') . deskIcon('stop') ?></button>
