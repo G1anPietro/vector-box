@@ -206,17 +206,19 @@ function osWindow(string $id): void {
                         <button type="button" id="paint-<?= $id ?>"><?= $label ?></button>
                     <?php endforeach; ?>
                 </div>
-                <div class="paint-tools" role="group" aria-label="<?= tt('Drawing tools', 'Strumenti per disegnare') ?>">
-                    <?php foreach (['pencil' => [tt('Pencil', 'Matita'), 'compose'], 'eraser' => [tt('Eraser', 'Gomma'), 'eraser'], 'line' => [tt('Straight line', 'Linea dritta'), 'line'], 'box' => [tt('Rectangle', 'Rettangolo'), 'box'], 'oval' => [tt('Ellipse', 'Ellisse'), 'oval'], 'bucket' => [tt('Fill with colour', 'Riempi di colore'), 'bucket']] as $id => [$label, $icon]): ?>
-                        <button type="button" data-tool="<?= $id ?>" aria-pressed="<?= $id === 'pencil' ? 'true' : 'false' ?>" aria-label="<?= $label ?>" title="<?= $label ?>"><?= deskIcon($icon) ?></button>
-                    <?php endforeach; ?>
-                    <button type="button" id="paint-undo" aria-label="<?= tt('Undo', 'Annulla') ?>" title="<?= tt('Undo', 'Annulla') ?>"><?= deskIcon('restore') ?></button>
-                    <button type="button" id="paint-redo" aria-label="<?= tt('Redo', 'Ripeti') ?>" title="<?= tt('Redo', 'Ripeti') ?>"><?= deskIcon('restore') ?></button>
-                </div>
-                <div class="paint-sizes" role="group" aria-label="<?= tt('Thickness', 'Spessore') ?>">
-                    <?php foreach ([2 => tt('Thin', 'Sottile'), 5 => tt('Medium thickness', 'Medio'), 10 => tt('Thick', 'Spesso'), 22 => tt('Very thick', 'Molto spesso')] as $size => $label): ?>
-                        <button type="button" data-size="<?= $size ?>" aria-pressed="<?= $size === 5 ? 'true' : 'false' ?>" aria-label="<?= $label ?>" title="<?= $label ?>"><i style="--s: <?= $size ?>px"></i></button>
-                    <?php endforeach; ?>
+                <div class="paint-side">
+                    <div class="paint-tools" role="group" aria-label="<?= tt('Drawing tools', 'Strumenti per disegnare') ?>">
+                        <?php foreach (['pencil' => [tt('Pencil', 'Matita'), 'compose'], 'eraser' => [tt('Eraser', 'Gomma'), 'eraser'], 'line' => [tt('Straight line', 'Linea dritta'), 'line'], 'box' => [tt('Rectangle', 'Rettangolo'), 'box'], 'oval' => [tt('Ellipse', 'Ellisse'), 'oval'], 'bucket' => [tt('Fill with colour', 'Riempi di colore'), 'bucket']] as $id => [$label, $icon]): ?>
+                            <button type="button" data-tool="<?= $id ?>" aria-pressed="<?= $id === 'pencil' ? 'true' : 'false' ?>" aria-label="<?= $label ?>" title="<?= $label ?>"><?= deskIcon($icon) ?></button>
+                        <?php endforeach; ?>
+                        <button type="button" id="paint-undo" aria-label="<?= tt('Undo', 'Annulla') ?>" title="<?= tt('Undo', 'Annulla') ?>"><?= deskIcon('restore') ?></button>
+                        <button type="button" id="paint-redo" aria-label="<?= tt('Redo', 'Ripeti') ?>" title="<?= tt('Redo', 'Ripeti') ?>"><?= deskIcon('restore') ?></button>
+                    </div>
+                    <div class="paint-sizes" role="group" aria-label="<?= tt('Thickness', 'Spessore') ?>">
+                        <?php foreach ([2 => tt('Thin', 'Sottile'), 5 => tt('Medium thickness', 'Medio'), 10 => tt('Thick', 'Spesso'), 22 => tt('Very thick', 'Molto spesso')] as $size => $label): ?>
+                            <button type="button" data-size="<?= $size ?>" aria-pressed="<?= $size === 5 ? 'true' : 'false' ?>" aria-label="<?= $label ?>" title="<?= $label ?>"><i style="--s: <?= $size ?>px"></i></button>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
                 <div class="paint-room"><canvas id="paint-sheet" width="0" height="0" tabindex="0" role="img" aria-label="<?= tt('Sheet to draw on', 'Foglio su cui disegnare') ?>"></canvas></div>
                 <div class="paint-inks" role="group" aria-label="<?= tt('Colours', 'Colori') ?>">

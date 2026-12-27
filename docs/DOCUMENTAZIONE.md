@@ -349,7 +349,7 @@ cercano nella cronologia, Ctrl+L pulisce, Ctrl+C butta la riga, Ctrl + / Ctrl âˆ
 | Parte | Cosa fa |
 |---|---|
 | **Home** (`public/index.php`) | "Cosa vuoi fare?": quattro riquadri (`$DOORS`: studiare, giocare, strumenti, leggere) e sotto le icone del resto (`$CARDS`); le voci private le decide `includes/home-access.php`. |
-| **Desktop** (`public/desktop.php`) | Icone, finestre, barra e menu; quattro stili; su telefono un'app alla volta (`js/os.js`, `js/os-file.js`, `js/os-app.js`, `js/os-barra.js`, `js/os-bytes.js`, `js/window_manager.js`, `css/os.css`, `css/os-stili.css`, `css/os-sfondi.css`). |
+| **Desktop** (`public/desktop.php`) | Icone, finestre, barra e menu; quattro stili; su telefono un'app alla volta (`js/os.js`, `js/os-file.js`, `js/os-app.js`, `js/os-paint.js`, `js/os-barra.js`, `js/os-bytes.js`, `js/window_manager.js`, `css/os.css`, `css/os-stili.css`, `css/os-sfondi.css`). |
 | **Terminale** | `js/terminal.js` (la finestra: riga, tasti, cronologia, nano), `js/terminal-extra.js` (`\|`, `&&`, `>`, completamento e quasi tutti i comandi), `js/commands.js` (file, temi, comandi del sito), `js/terminal-texts.js` (i testi nelle cinque lingue), `js/admin_commands.js`, `css/terminale.css`. Un comando nuovo: funzione in `commandHandlers`, riga in `TERM_GROUPS`, testo `c_<nome>`; `tests/terminale.test.js` controlla che ci siano tutti. |
 | **Chat** (`pages/chat.php`) | Stanze pubbliche, private (solo l'admin scrive) e nascoste (solo l'admin legge). |
 | **Messaggi privati** | `api/dm.php`, `pages/chat.php` + `js/chat.js`, cifratura in `js/dm-cifra.js`. Nessuna via di accesso per l'admin nelle API. |
