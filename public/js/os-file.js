@@ -148,7 +148,7 @@
         const item = at(path)?.[name];
         if (!item) return;
         if (item.link) { const p = place(item); if (p) p.run(); else tell(T('This link leads to a page that is not there.', 'Questo collegamento porta a una pagina che non c’è.')); return; }
-        if (item.type !== 'dir') { (!item.blob ? window.vbPad : item.by === 'paint' ? window.vbPaint : window.vbView)([...path, name]); return; }
+        if (item.type !== 'dir') { (!item.blob ? window.vbPad : item.by === 'paint' ? window.vbPaint : isSound(item) ? window.vbMusic : window.vbView)([...path, name]); return; }
         window.openWindow('win-files');
         go([...path, name]);
         list.focus();
@@ -194,16 +194,19 @@
     };
     // ---------- files of the computer: a short text becomes a file like the others, the bytes of the rest go in js/os-bytes.js ----------
     const MB = 1024 * 1024, EACH = 20 * MB, ALL = 200 * MB, TEXT = 200 * 1024;
-    const TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', bmp: 'image/bmp', ico: 'image/x-icon', svg: 'image/svg+xml', mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', wav: 'audio/wav', flac: 'audio/flac', mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', pdf: 'application/pdf' };
+    const TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', bmp: 'image/bmp', ico: 'image/x-icon', svg: 'image/svg+xml', mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg', opus: 'audio/ogg', wav: 'audio/wav', flac: 'audio/flac', mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', pdf: 'application/pdf' };
+    /** The type of a file of the computer: some systems do not say it. */
+    const typeOf = (f) => f.type || TYPES[f.name.split('.').pop().toLowerCase()] || '';
     /** How it can be shown: 'image', 'audio', 'video', 'pdf', or '' for everything else (a web page too: never opened as one of ours). */
     const look = (mime = '') => (/^image\/(png|jpeg|gif|webp|avif|bmp|x-icon|vnd\.microsoft\.icon|svg\+xml)$/.test(mime) ? 'image' : /^(audio|video)\/[\w.+-]+$/.test(mime) ? mime.slice(0, 5) : mime === 'application/pdf' ? 'pdf' : '');
     /** A picture Paint can change (js/os-paint.js): not an SVG, which has no pixels. */
     const canPaint = (item) => !!item?.blob && look(item.mime) === 'image' && item.mime !== 'image/svg+xml';
+    const isSound = (item) => !!item?.blob && look(item.mime) === 'audio';
     const plain = (buffer) => { try { const s = new TextDecoder('utf-8', { fatal: true }).decode(buffer); return s.includes('\0') ? null : s; } catch { return null; } };
     const bring = async (to, all) => {
         const moves = [], no = [];
         for (const f of all) {
-            const name = f.name.replace(/[/\\"\x00-\x1f]/g, '_').replace(/^(\.\.?|~|__proto__)$/, '_').slice(-80) || '_', mime = f.type || TYPES[name.split('.').pop().toLowerCase()] || '';
+            const name = f.name.replace(/[/\\"\x00-\x1f]/g, '_').replace(/^(\.\.?|~|__proto__)$/, '_').slice(-80) || '_', mime = typeOf(f);
             if (f.size > EACH) { no.push(T(`${name}: more than 20 MB`, `${name}: più di 20 MB`)); continue; }
             if (window.vbBytes.total() + f.size > ALL) { no.push(T(`${name}: all together the files would be more than 200 MB`, `${name}: tutti insieme i file supererebbero i 200 MB`)); continue; }
             try {
@@ -261,9 +264,9 @@
     document.addEventListener('dragover', (e) => {
         if (!fromOutside(e)) return;
         e.preventDefault();   // or the browser leaves the desktop to open the file
-        const hit = e.target.closest?.('.drop'), to = hit?.vbPath;
-        e.dataTransfer.dropEffect = to && !inTrash(to) ? 'copy' : 'none';
-        light(to && !inTrash(to) ? hit : null);
+        const hit = e.target.closest?.('.drop'), to = hit?.vbPath, may = hit?.vbDrop || (to && !inTrash(to));
+        e.dataTransfer.dropEffect = may ? 'copy' : 'none';
+        light(may ? hit : null);
     });
     document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) light(null); });
     document.addEventListener('drop', async (e) => {
@@ -271,6 +274,7 @@
         e.preventDefault();
         light(null);
         const hit = e.target.closest?.('.drop'), to = hit?.vbPath, some = [...e.dataTransfer.files];
+        if (hit?.vbDrop) { hit.vbDrop(some); return; }   // a window that takes files (js/os-musica.js)
         if (!to || inTrash(to)) return;
         const now = await bring(to, some);
         if (hit === desk && !PHONE.matches) for (const n of now) { const b = icons().find((i) => i.dataset.name === n); if (b) settle(b, e); }
@@ -337,6 +341,7 @@
         return [
             one && [T('Open', 'Apri'), () => open(path, some[0])],
             one && canPaint(at(path)[some[0]]) && [T('Open with Paint', 'Apri con Paint'), () => window.vbPaint([...path, some[0]])],
+            !one && some.every((n) => isSound(at(path)[n])) && [T('Play with Music', 'Suona con Musica'), () => window.vbMusic(...some.map((n) => [...path, n]))],
             !still && [T('Cut', 'Taglia'), () => take(path, some, true)],
             [T('Copy', 'Copia'), () => take(path, some, false)],
             some.every((n) => at(path)[n].type === 'file' && !at(path)[n].link) && [T('Download', 'Scarica'), () => download(path, some)],
@@ -414,6 +419,7 @@
     /** Dropped on a folder, on a place at the side, on the path or on the desk. With Ctrl it is a copy. */
     const drop = (where, thing, e) => {
         const to = where.vbPath;
+        if (where.vbDrop) { where.vbDrop(thing.names.map((n) => [...thing.path || [], n])); return; }
         if (!thing.path || thing.names.some((n) => same(to, [...thing.path, n]))) return;   // an app, or a folder on itself
         const now = put(thing.path, thing.names, to, e.ctrlKey && !inTrash(to) && !inTrash(thing.path));
         if (where === desk) now.forEach((n) => { const b = icons().find((i) => i.dataset.name === n); if (b) settle(b, e); });
@@ -698,6 +704,7 @@
         showMenu(e.clientX, e.clientY, [...folderMenu(DESK),
             [T('Tidy up the icons', 'Riordina le icone'), () => { spots = {}; keep(); layout(); }],
             [T('Tidy up the windows', 'Riordina le finestre'), tidy],
+            [window.vbPet.on() ? T('Send the pet away', 'Manda via la bestiola') : T('Call a pet', 'Chiama una bestiola'), window.vbPet.toggle],
             [T('Appearance', 'Aspetto'), () => window.openWindow('win-look')],
             [T('Full screen', 'Schermo intero'), () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())]]);
     });
@@ -711,7 +718,7 @@
         showMenu(e.clientX, e.clientY, [[T('Open', 'Apri'), () => b.click()], [T('Add to the desktop', 'Aggiungi al desktop'), () => { folder(DESK); addLink(DESK, p); }]], b);
     });
 
-    window.vbFiles = { at, ask, tell, save, wrong, has, same, did, look, canPaint, size, download, names, open, picture, showMenu, T, el, TRASH };   // js/os-app.js, js/os-paint.js, js/os-barra.js
+    window.vbFiles = { at, ask, tell, save, wrong, has, same, did, look, typeOf, isSound, canPaint, bring, size, download, names, open, picture, showMenu, T, el, TRASH };   // js/os-app.js, js/os-paint.js, js/os-musica.js, js/os-barra.js
     addEventListener('vb-files', () => { drawDesk(); files(); });   // saved here, by a command of the terminal, by another tab or by the account
     /** Another tab of the desktop saved: its files take the place of ours, or the next one to save here would delete what was done there. */
     addEventListener('storage', (e) => {

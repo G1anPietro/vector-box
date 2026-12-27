@@ -215,10 +215,53 @@ body.home #pad-text:focus-visible { outline: 2px solid var(--link) !important; o
 #paint-ink { width: 46px; padding: 4px; background: conic-gradient(#e02020, #ffd400, #35b54a, #5cc4f2, #2f6fe0, #c79be8, #e02020); }
 #paint-sheet { background: #fff; box-shadow: 0 0 0 1px var(--field); touch-action: none; cursor: crosshair; -webkit-touch-callout: none; }
 #paint-sheet.big { image-rendering: pixelated; }
+/* Music (js/os-musica.js): the display is dark in every style, like that of a stereo */
+.window-content-inner.os-music { --lcd: color-mix(in srgb, var(--night) 40%, black); --lcd-on: color-mix(in srgb, var(--link) 35%, white); overflow-y: auto; }
+.music-screen { display: grid; grid-template: "time wave" 52px "title title" auto / auto minmax(0, 1fr); gap: 0 14px; flex: none; margin: 10px 10px 4px; padding: 8px 12px 6px; border: 1px solid var(--line); border-radius: min(var(--r), 8px); background: var(--lcd); color: var(--lcd-on); }
+.music-time { align-self: center; margin: 0; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.music-time b { display: block; font: 700 30px/1 ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace; }
+#music-wave { min-width: 0; padding: 0; border: 0; background: none; color: inherit; }
+#music-wave canvas { display: block; width: 100%; height: 52px; }
+#music-wave:focus-visible { outline-color: var(--lcd-on) !important; }
+#music-title { grid-area: title; margin: 6px 0 0; overflow: hidden; font-weight: 600; white-space: nowrap; }
+#music-title span:empty::before { content: "–"; }
+#music-title span { display: inline-block; min-width: 100%; }
+#music-title.far span { animation: music-roll var(--ms) linear infinite alternate; }
+@keyframes music-roll { 0%, 12% { transform: none; } 88%, 100% { transform: translateX(var(--far)); } }
+.os-music input[type="range"] { min-width: 0; height: 32px; margin: 0; cursor: pointer; }
+#music-seek { flex: none; margin: 0 12px; }
+.music-keys { display: flex; flex: none; align-items: center; gap: 4px; padding: 2px 10px 8px; }
+.music-keys button { position: relative; display: grid; flex: 0 0 40px; place-items: center; height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 7px; background: var(--bar); color: var(--ink); }
+.music-keys button:hover { background: var(--pick); }
+.music-keys [aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--link); }
+.music-keys .di { width: 20px; height: 20px; }
+#music-prev .di { transform: scaleX(-1); }
+.os-music:not(.on) #music-play .di + .di, .os-music.on #music-play .di:first-child, #music-repeat:not(.one) b { display: none; }
+#music-repeat b { position: absolute; right: 3px; bottom: 1px; font-size: 12px; line-height: 1; }
+.music-keys label { display: flex; flex: 1; align-items: center; gap: 6px; min-width: 0; margin-left: 6px; }
+.music-keys label .di { flex: none; }
+.music-keys label input { flex: 1; width: 0; }
+.os-music .files-bar { flex: none; border-top: 1px solid var(--line); }
+.os-music .files-bar button { padding: 0 6px; font-size: 15px; }
+#music-list { flex: 1; min-height: 92px; margin: 0; padding: 4px 6px; overflow-y: auto; counter-reset: song; list-style: none; outline-offset: -3px; }
+#music-list li { display: flex; align-items: center; counter-increment: song; border-radius: 7px; }
+#music-list button { min-height: 40px; padding: 0 8px; border: 0; border-radius: 7px; background: none; color: inherit; }
+#music-list .song { display: flex; flex: 1; align-items: center; gap: 8px; min-width: 0; text-align: left; }
+#music-list .song::before { content: counter(song) "."; flex: none; min-width: 22px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+#music-list .song span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#music-list time { flex: none; color: var(--ink-2); font-size: 14px; font-variant-numeric: tabular-nums; }
+#music-list button:hover { background: var(--tint); }
+#music-list li:has([aria-current]) { background: var(--pick); font-weight: 700; }
+#music-list .gone { color: var(--ink-2); text-decoration: line-through; }
+#music-list .keep { color: var(--link); font-size: 14px; font-weight: 600; }
+#music-list .out { flex: none; width: 40px; padding: 0; }
+#music-list .out .di { width: 16px; height: 16px; vertical-align: middle; }
+#music-none { flex: 1; margin: 0; padding: 18px 20px; color: var(--ink-2); text-align: center; }
+#music-status { flex: none; padding: 5px 14px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 14px; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { #music-title.far span { animation: none; overflow: hidden; max-width: 100%; text-overflow: ellipsis; } #music-wave { visibility: hidden; } }
 .os-view { overflow: hidden; }
 #view-box { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 10px; min-height: 0; overflow: auto; }
 #view-box :is(img, video) { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
-#view-box audio { width: min(480px, 100%); }
 #view-box canvas { flex: none; width: min(100%, 900px); background: #fff; box-shadow: 0 0 0 1px var(--line); }
 .os-view .os-row { align-items: center; }
 #view-name { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
@@ -238,6 +281,25 @@ body.home #pad-text:focus-visible { outline: 2px solid var(--link) !important; o
 #wid-note { width: 230px; padding: 0; background: var(--warn-bg); }
 body.home #wid-text { width: 100%; height: 170px; padding: 10px 12px; resize: none; border: 0 !important; background: var(--warn-bg) !important; color: var(--ink) !important; font-size: 16px; line-height: 1.45; }
 #wid-text:focus-visible { outline-offset: -3px !important; }
+
+/* the pet (js/os-animale.js): only its body takes the mouse, so what is around it can always be pressed */
+.os-pet { position: absolute; top: 0; left: 0; z-index: 5; width: 52px; height: 46px; pointer-events: none; user-select: none; -webkit-user-select: none; will-change: translate; }
+.os-pet svg { display: block; width: 52px; height: 50px; margin-top: -4px; overflow: visible; transform-origin: 50% 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 1px rgba(20, 10, 30, 0.9)); }
+.os-pet svg :is(path, ellipse, circle) { pointer-events: visiblePainted; cursor: grab; }
+.os-pet { touch-action: none; }
+.os-pet[data-pose="held"] svg * { cursor: grabbing; }
+.os-pet .face > path { stroke: #1d1626; stroke-width: 1.2; }
+.os-pet:not([data-pose="walk"]) .side, .os-pet:is([data-pose="walk"], [data-pose="sleep"]) .front, .os-pet:not([data-pose="sleep"]) .curl, .os-pet[data-pose="back"] :is(.face, .paws, .behind), .os-pet:not([data-pose="back"]) .over, .os-pet[data-pose="sleep"] .eyes, .os-pet:not([data-pose="sleep"]) .shut { display: none; }
+.os-pet .side { transform: scaleX(var(--d, 1)); transform-origin: 23px 0; }
+.os-pet .look { transform: translate(var(--x, 0), var(--y, 0)); }
+.os-pet[data-pose="held"] .front { transform: rotate(-7deg); transform-origin: 24px 10px; }
+.os-pet .leg { transform-origin: center 30px; }
+.os-pet p { position: absolute; bottom: calc(100% + 6px); left: 50%; width: max-content; max-width: 210px; margin: 0; padding: 6px 11px; translate: -50% 0; border: 1px solid var(--night); border-radius: var(--r); background: var(--win); color: var(--ink); font-size: 15px; line-height: 1.3; text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+    .os-pet[data-pose="walk"] .leg { animation: pet-step 0.44s linear infinite; }
+    .os-pet[data-pose="walk"] .l2 { animation-delay: -0.22s; }
+    @keyframes pet-step { 0%, 100% { transform: rotate(-20deg); } 50% { transform: rotate(20deg); } }
+}
 
 /* what is selected on the desk, the trash with something inside, the rectangle of the mouse */
 .os-icons button[aria-pressed="true"] { background: color-mix(in srgb, var(--link) 45%, transparent); box-shadow: inset 0 0 0 2px #fff; }
@@ -337,6 +399,8 @@ html.night.retro1999 body.home.scanlines-active::after { opacity: 0.5; }
     .win-controls, .resize-handle { display: none; }
     .window-content-inner { background: var(--win); }
     .window-content-inner > textarea { flex: 0 1 220px; }
+    .music-keys button { flex-basis: 44px; height: 44px; }
+    #music-list button { min-height: 46px; }
 }
 @media (max-height: 500px) and (orientation: landscape) { :is(.paint-tools, .paint-sizes) { grid-template-columns: repeat(4, 40px); } }   /* a phone on its side */
 @media (max-width: 768px) and (orientation: portrait) {   /* the same words as in js/os-paint.js */

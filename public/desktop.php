@@ -25,6 +25,7 @@ $APPS = [
     'win-send'      => ['forward', tt('Send', 'Manda'), 'top: 40px; left: 340px; width: 720px; height: 560px;', 'pages/manda.php'],
     'win-pad'       => ['pad', tt('Notepad', 'Blocco note'), 'top: 60px; left: 380px; width: 640px; height: 460px;'],
     'win-paint'     => ['paint', 'Paint', 'top: 20px; left: 300px; width: 880px; height: 672px;'],
+    'win-music'     => ['sound', tt('Music', 'Musica'), 'top: 40px; left: 460px; width: 400px; height: 540px;'],
     'win-view'      => ['picture', tt('Viewer', 'Visore'), 'top: 40px; left: 320px; width: 760px; height: 540px;', null, true],
     'win-browser'   => ['browser', 'Browser', 'top: 24px; left: 240px; width: 1000px; height: 620px;', 'pages/browser.php'],
     'win-games'     => ['games', tt('Games', 'Giochi'), 'top: 30px; left: 250px; width: 960px; height: 600px;', 'pages/giochi.php'],
@@ -75,6 +76,8 @@ function osWindow(string $id): void {
     <script src="js/os-file.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-app.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-paint.js?v=<?= APP_VERSION ?>" defer></script>
+    <script src="js/os-musica.js?v=<?= APP_VERSION ?>" defer></script>
+    <script src="js/os-animale.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-barra.js?v=<?= APP_VERSION ?>" defer></script>
     <?= socialMeta('vector-box', tt('A small operating system in your browser: terminal, chat, private messages, a wall to sign.', 'Un piccolo sistema operativo nel browser: terminale, chat, messaggi privati, una bacheca da firmare.'), '/desktop.php', '/assets/og/desktop.jpg') ?>
 </head>
@@ -232,6 +235,34 @@ function osWindow(string $id): void {
             </div>
         </section>
 
+        <?php osWindow('win-music'); ?>
+            <div class="window-content-inner os-pad os-music drop">
+                <div class="music-screen">
+                    <p class="music-time"><b id="music-now">0:00</b> <span id="music-all"></span></p>
+                    <button type="button" id="music-wave" aria-label="<?= tt('Bars or wave', 'Barre o onda') ?>" title="<?= tt('Bars or wave', 'Barre o onda') ?>"><canvas aria-hidden="true"></canvas></button>
+                    <p id="music-title" translate="no"><span></span></p>
+                </div>
+                <input type="range" id="music-seek" min="0" max="0" step="1" value="0" aria-label="<?= tt('Position in the song', 'Punto della canzone') ?>">
+                <div class="music-keys" role="group" aria-label="<?= tt('Controls', 'Comandi') ?>">
+                    <?php foreach (['prev' => [tt('Previous song', 'Canzone precedente'), 'skip'], 'play' => [tt('Play the song', 'Riproduci'), 'play'], 'stop' => [tt('Stop', 'Ferma'), 'stop'], 'next' => [tt('Next song', 'Canzone successiva'), 'skip']] as $id => [$label, $icon]): ?>
+                        <button type="button" id="music-<?= $id ?>" aria-label="<?= $label ?>" title="<?= $label ?>"><?= deskIcon($icon) . ($id === 'play' ? deskIcon('pause') : '') ?></button>
+                    <?php endforeach; ?>
+                    <button type="button" id="music-shuffle" aria-pressed="false" aria-label="<?= tt('Random order', 'Ordine casuale') ?>" title="<?= tt('Random order', 'Ordine casuale') ?>"><?= deskIcon('shuffle') ?></button>
+                    <button type="button" id="music-repeat"><?= deskIcon('repeat') ?><b aria-hidden="true">1</b></button>
+                    <label><?= deskIcon('news') ?><input type="range" id="music-volume" min="0" max="100" aria-label="<?= tt('Sound volume', 'Volume') ?>"></label>
+                </div>
+                <div class="files-bar" role="group" aria-label="<?= tt('What to do', 'Cosa fare') ?>">
+                    <button type="button" id="music-open"><?= tt('Open songs', 'Apri canzoni') ?></button>
+                    <button type="button" id="music-mine" title="<?= tt('Add all the songs you keep in File', 'Aggiungi tutte le canzoni che tieni in File') ?>"><?= tt('Take from File', 'Prendi da File') ?></button>
+                    <button type="button" id="music-clear"><?= tt('Empty the list', 'Svuota la lista') ?></button>
+                    <input type="file" id="music-pick" accept="audio/*" multiple hidden>
+                </div>
+                <ol id="music-list" tabindex="-1" aria-label="<?= tt('Songs', 'Canzoni') ?>"></ol>
+                <p id="music-none"><?= tt('Open some songs from your device, or drop them here. They play in your browser: nothing is sent to the site.', 'Apri qualche canzone dal tuo dispositivo, o trascinala qui. Suonano nel tuo browser: al sito non arriva niente.') ?></p>
+                <p id="music-status"><span id="music-note" role="status"></span> <span id="music-count"></span></p>
+            </div>
+        </section>
+
         <?php osWindow('win-view'); ?>
             <div class="window-content-inner os-view">
                 <div id="view-box"></div>
@@ -272,6 +303,7 @@ function osWindow(string $id): void {
                 <input type="file" id="wall-pick" accept="image/*" hidden>
                 <label class="os-opt only-pc"><span><?= tt('Clock on the desktop', 'Orologio sul desktop') ?></span><input type="checkbox" id="wid-clock-on"></label>
                 <label class="os-opt only-pc"><span><?= tt('Note on the desktop', 'Foglietto sul desktop') ?></span><input type="checkbox" id="wid-note-on"></label>
+                <label class="os-opt only-pc"><span><?= tt('Pet on the desktop', 'Bestiola sul desktop') ?></span><select id="pet-kind"><option value=""><?= tt('No pet', 'Nessuna') ?></option><option value="cat"><?= tt('Cat', 'Gatto') ?></option><option value="fox"><?= tt('Fox', 'Volpe') ?></option><option value="dragon"><?= tt('Dragon', 'Drago') ?></option></select></label>
                 <label class="os-opt only-pc"><span><?= tt('Screen saver after 5 minutes', 'Salvaschermo dopo 5 minuti') ?></span><input type="checkbox" id="saver-toggle"></label>
                 <div class="os-row only-pc"><button type="button" class="btn quiet" id="saver-try"><?= tt('Try the screen saver', 'Prova il salvaschermo') ?></button></div>
                 <label class="os-opt only-cyber"><span><?= tt('Colours', 'Colori') ?></span><select id="rice-selector"><?php echo systemThemeOptions(savedAccountTheme()); ?></select></label>
