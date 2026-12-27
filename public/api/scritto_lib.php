@@ -280,8 +280,8 @@ function scrittoView(PDO $db, array $room, array $device, bool $adminSession): a
     $items = [];
     foreach ($g['items'] as $i => $x) {
         $open = $g['phase'] === 'reveal' && $i <= $k;
-        $items[] = $open || ($guess && ($g['solo'] || $i === $k)) ? ['text' => $x['text'], 'by' => $open ? $x['by'] : null,
-            'votes' => $open ? (object)array_diff_key($x['votes'], array_flip($x['by'])) : null] : null;
+        $items[] = ['text' => $open || ($guess && ($g['solo'] || $i === $k)) ? $x['text'] : null, 'by' => $open ? $x['by'] : null,
+            'votes' => $open ? (object)array_diff_key($x['votes'], array_flip($x['by'])) : null];
     }
     $view['scritto'] = [
         'match' => $g['match'], 'status' => $g['status'], 'phase' => $g['phase'], 'round' => $g['round'], 'total' => $g['rules']['rounds'], 'rules' => $g['rules'], 'step' => $g['step'],

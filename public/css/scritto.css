@@ -1,0 +1,100 @@
+/* public/css/scritto.css — "Who wrote it?" theme, loaded after spia.css on pages/scritto.html only.
+ * Direction: a slip of paper passed under the desk. The whole screen is ballpoint blue, the slip is the only white thing on it, and every answer is in
+ * the same hand (Caveat), so the writing gives nobody away. The red pen appears for one thing only: the name on the line for the signature.
+ * White on blue 9:1, blue ink on white 9:1, red on white 5.5:1. */
+@font-face { font-family: "Onest"; src: url("../assets/desk/fonts/onest.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: "Caveat"; src: url("../assets/nonhomai/fonts/caveat-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+:root {
+    --desk: #2b3bb8;
+    --desk-2: #24329f;
+    --desk-line: #8f9be8;
+    --chalk: #fff;
+    --faded: #dbe0fb;
+    --paper: #fff;
+    --sheet: #eef0fd;
+    --paper-edge: #b9c2f5;
+    --ink: #22309c;
+    --ink-soft: #46508f;
+    --rule: rgba(34, 48, 156, 0.2);
+    --stamp: #cf1f2b;
+    --archive: #22309c;
+    --pen: #cf1f2b;
+    --hand: "Caveat", "Segoe Script", "Bradley Hand", cursive;
+    --type: "Onest", system-ui, sans-serif;
+    --stencil: "Onest", system-ui, sans-serif;
+}
+body { font: 18px/1.45 var(--type); background: var(--desk); }
+.brand, .hero h1, .panel h2, .sheet-head h2 { font-family: var(--type); font-weight: 700; letter-spacing: -0.015em; }
+.hero h1 { font-size: clamp(42px, 13vw, 64px); line-height: 1; color: var(--ink); }
+.hero::before { display: none; }
+.panel { border: 0; border-radius: 6px; box-shadow: none; }
+.bottom-bar { background: linear-gradient(to bottom, rgba(43, 59, 184, 0), var(--desk) 28%); }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.panel :focus-visible, .sheet :focus-visible, .modal :focus-visible, .sw-slip :focus-visible { outline-color: var(--ink); }
+.btn { border-radius: 10px; }
+.btn.primary, .btn.primary:active:not(:disabled) { background: #fff; color: var(--ink); font-weight: 700; }
+.panel .btn.primary, .sheet .btn.primary, .modal .btn.primary, .sw-slip .btn.primary, .panel .btn.primary:not(:disabled) { background: var(--ink); color: #fff; }
+.btn.primary:disabled { background: transparent; color: var(--faded); border: 2px dashed var(--faded); }
+.chip.code { background: #fff; color: var(--ink); }
+.pass-name { color: var(--ink); background: #fff; padding: 10px 26px; border-radius: 6px; font-family: var(--type); font-weight: 700; }
+
+/* ---------- the match ---------- */
+.sw { padding-bottom: 16px; }
+.sw p, .sw h2, .sw h3 { margin: 0; }
+.sw-top { color: var(--faded); font-weight: 500; }
+.sw-q { font: 700 clamp(27px, 8vw, 38px)/1.14 var(--type); letter-spacing: -0.015em; color: #fff; text-wrap: balance; }
+.sw-say { font-size: 19px; font-weight: 500; }
+.sw-small { display: flex; justify-content: space-between; gap: 16px; font-weight: 500; color: var(--faded); }
+.sw-small span + span { flex: none; font-variant-numeric: tabular-nums; }
+
+/* the slip: a folded corner, the answer in one hand for everybody, the line for the signature */
+.sw-slip { position: relative; margin: 0; padding: 22px 20px 16px; background: #fff; color: var(--ink); border-radius: 3px; clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 0 100%); }
+.sw-slip::before { content: ""; position: absolute; top: 0; right: 0; width: 30px; height: 30px; background: linear-gradient(to top right, var(--paper-edge) 50%, transparent 50%); }
+.sw-slip blockquote { display: flex; align-items: center; margin: 0; min-height: 108px; padding-right: 14px; font: 700 clamp(38px, 11.5vw, 54px)/1.02 var(--hand); overflow-wrap: anywhere; }
+.sw-slip blockquote.long { font-size: clamp(30px, 8.8vw, 42px); }
+.sw-slip figcaption { display: flex; align-items: baseline; gap: 10px; min-height: 50px; padding-top: 6px; border-top: 2px solid var(--rule); color: var(--ink-soft); font-size: 16px; }
+.sw-slip figcaption b { min-width: 0; font: 700 40px/1.05 var(--hand); color: var(--pen); overflow-wrap: anywhere; }
+.sw-slip.signed figcaption b { animation: sw-sign 0.7s 0.25s ease-out backwards; }
+@keyframes sw-sign { from { clip-path: inset(-10px 100% -10px 0); } to { clip-path: inset(-10px 0 -10px 0); } }
+.sw-form { display: grid; gap: 12px; padding-bottom: 20px; }
+.sw-form label { font-weight: 600; padding-right: 26px; }
+.sw-form input { min-width: 0; width: 100%; box-sizing: border-box; min-height: 64px; padding: 4px 2px; border: 0; border-bottom: 3px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font: 700 34px/1.2 var(--hand); }
+.sw-form input::placeholder { color: var(--ink-soft); opacity: 1; }
+
+.sw-who { font: 700 25px/1.2 var(--type); color: #fff; }
+.sw-hint { color: var(--faded); min-height: 1.45em; }
+.sw-names { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.sw-name { min-width: 0; min-height: 58px; padding: 8px 12px; border: 2px solid var(--desk-line); border-radius: 10px; background: var(--desk-2); color: #fff; font: 600 19px/1.2 var(--type); overflow-wrap: anywhere; cursor: pointer; }
+.sw-name.on { background: #fff; color: var(--ink); border-color: #fff; }
+.sw-count { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.sw-out { display: grid; gap: 6px; font-size: 19px; }
+.sw-out h3 { display: flex; justify-content: space-between; gap: 12px; font: 700 19px/1.3 var(--type); color: #fff; }
+.sw-out h3 b { min-width: 0; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+.sw-out p + h3 { margin-top: 10px; }
+.sw-out p, .sw-out li { color: var(--faded); overflow-wrap: anywhere; }
+.sw-out ul { list-style: none; margin: 0; padding: 0; }
+
+.sw-crowd { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.sw-crowd li { display: flex; gap: 8px; max-width: 100%; padding: 4px 11px; border: 1px solid var(--desk-line); border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+.sw-crowd li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.sw-crowd li.done { background: #fff; color: var(--ink); border-color: #fff; }
+.sw-crowd li.gone { opacity: 0.6; text-decoration: line-through; }
+.sw-join { display: grid; gap: 10px; }
+.sw-join label { font-size: 20px; font-weight: 600; }
+.sw-join input { min-width: 0; width: 100%; box-sizing: border-box; min-height: 54px; padding: 8px 16px; border: 0; border-radius: 10px; background: #fff; color: var(--ink); font: 500 20px/1.3 var(--type); }
+.sw-fold summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.sw-fold summary::before { content: "+"; width: 1.2em; font-size: 20px; }
+.sw-fold[open] summary::before { content: "−"; }
+.sw-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+.sw-result h2 { font-size: 30px; line-height: 1.1; }
+.sw-standings { list-style: none; margin: 12px 0 0; padding: 0; text-align: left; }
+.sw-standings li { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 10px 0; border-top: 2px solid var(--rule); }
+.sw-standings span { min-width: 0; overflow-wrap: anywhere; }
+.sw-standings b { font-weight: 700; }
+.sw-standings small { display: block; font-size: 15px; color: var(--ink-soft); }
+.sw-standings .n { font-size: 26px; font-variant-numeric: tabular-nums; }
+.sw-standings .first b { color: var(--pen); }
+
+@media (prefers-reduced-motion: reduce) { .sw-slip.signed figcaption b { animation: none; } }

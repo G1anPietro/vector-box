@@ -6,7 +6,7 @@
     'use strict';
     const API = '../api/spia.php';
     // The same app runs both games: <html data-game="lupus"> on pages/lupus.html
-    const GAME = ['lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive', 'codenames', 'dadi', 'navale', 'tavolo', 'disegna', 'nascondino', 'vergogna', 'processo', 'onda'].includes(document.documentElement.dataset.game) ? document.documentElement.dataset.game : 'spia';
+    const GAME = ['lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive', 'codenames', 'dadi', 'navale', 'tavolo', 'disegna', 'nascondino', 'vergogna', 'processo', 'onda', 'scritto'].includes(document.documentElement.dataset.game) ? document.documentElement.dataset.game : 'spia';
     // Games other than the spy game are "modules" (js/lupus/game.js, js/cucu/game.js, js/botola/game.js, js/probabile/game.js, js/preferiresti/game.js, js/bomba/game.js) with the same interface:
     // playView(), resultCard(), summary(), settings(). META holds their texts; M is null for the spy game.
     const META = {
@@ -77,6 +77,9 @@
     META.onda = { key: 'onda', title: 'wv_title', tagline: 'wv_tagline', note: 'wv_one_phone_note', need: 'wv_need_two',
         start: 'wv_start', again: 'wv_new_match', intro: 'intro_wv_', nextMatch: 'wv_settings_next_match',
         topics: ['wv_basics', 'wv_clue', 'wv_dial', 'wv_teams', 'wv_host', 'phones', 'wv_settings'] };
+    META.scritto = { key: 'scritto', title: 'sw_title', tagline: 'sw_tagline', note: 'sw_one_phone_note', need: 'sw_need_three',
+        start: 'sw_start', again: 'sw_new_match', intro: 'intro_sw_', nextMatch: 'sw_settings_next_match',
+        topics: ['sw_basics', 'sw_write', 'sw_guess', 'sw_host', 'phones', 'sw_settings'] };
     META.quizlive = { key: 'quizlive', title: 'ql_title', tagline: 'ql_tagline', note: 'ql_one_phone_note', need: 'ql_need_one',
         start: 'ql_start', again: 'ql_new_match', intro: 'intro_ql_', nextMatch: 'ql_settings_next_match',
         topics: ['ql_basics', 'ql_screen', 'ql_scoring', 'ql_host', 'phones', 'ql_settings'] };
@@ -100,8 +103,8 @@
         topics: ['tv_basics', 'tv_lines', 'tv_memory', 'tv_dama', 'tv_chess', 'tv_host', 'phones'] };
     const M = META[GAME] || null;
     const K = (k) => `${GAME}_${k}`; // per-game storage keys (spia_token, lupus_token, ...)
-    const PAGES = { spia: 'spia.html', lupus: 'lupus.html', cucu: 'cucu.html', botola: 'botola.html', probabile: 'probabile.html', preferiresti: 'preferiresti.html', bomba: 'bomba.html', undercover: 'undercover.html', mimo: 'mimo.html', obbligo: 'obbligo.html', proibita: 'proibita.html', indovina: 'indovina.html', dieci: 'dieci.html', vergogna: 'vergogna.html', processo: 'processo.html', onda: 'onda.html', bugiardo: 'bugiardo.html', bandiere: 'bandiere.html', inventato: 'inventato.html', bingo: 'bingo.html', storia: 'storia.html', scommessa: 'scommessa.html', nomi: 'nomi.html', quizlive: 'quizlive.html', codenames: 'codenames.html', dadi: 'dadi.html', navale: 'navale.html', tavolo: 'tavolo.html', disegna: 'disegna.html', nascondino: 'nascondino.php', catena: 'catena.html' };
-    const MIN_PLAYERS = { lupus: 4, cucu: 2, botola: 2, probabile: 3, preferiresti: 3, bomba: 3, undercover: 3, mimo: 2 , obbligo: 3, proibita: 2, indovina: 3, bugiardo: 3, bandiere: 2, bingo: 2, storia: 3, scommessa: 3, inventato: 2, dieci: 3, nomi: 1, quizlive: 1, codenames: 4, dadi: 2, navale: 2, tavolo: 2, disegna: 3, nascondino: 2, vergogna: 3, processo: 4, onda: 2 }[GAME] || 3;
+    const PAGES = { spia: 'spia.html', lupus: 'lupus.html', cucu: 'cucu.html', botola: 'botola.html', probabile: 'probabile.html', preferiresti: 'preferiresti.html', bomba: 'bomba.html', undercover: 'undercover.html', mimo: 'mimo.html', obbligo: 'obbligo.html', proibita: 'proibita.html', indovina: 'indovina.html', dieci: 'dieci.html', vergogna: 'vergogna.html', processo: 'processo.html', onda: 'onda.html', scritto: 'scritto.html', bugiardo: 'bugiardo.html', bandiere: 'bandiere.html', inventato: 'inventato.html', bingo: 'bingo.html', storia: 'storia.html', scommessa: 'scommessa.html', nomi: 'nomi.html', quizlive: 'quizlive.html', codenames: 'codenames.html', dadi: 'dadi.html', navale: 'navale.html', tavolo: 'tavolo.html', disegna: 'disegna.html', nascondino: 'nascondino.php', catena: 'catena.html' };
+    const MIN_PLAYERS = { lupus: 4, cucu: 2, botola: 2, probabile: 3, preferiresti: 3, bomba: 3, undercover: 3, mimo: 2 , obbligo: 3, proibita: 2, indovina: 3, bugiardo: 3, bandiere: 2, bingo: 2, storia: 3, scommessa: 3, inventato: 2, dieci: 3, nomi: 1, quizlive: 1, codenames: 4, dadi: 2, navale: 2, tavolo: 2, disegna: 3, nascondino: 2, vergogna: 3, processo: 4, onda: 2, scritto: 3 }[GAME] || 3;
     let LG = null; // the module's screens (js/lupus/game.js or js/cucu/game.js), set up in boot()
     const POLL_MS = 2000;
     const POLL_HIDDEN_MS = 8000;
@@ -1434,6 +1437,7 @@
         if (GAME === 'vergogna') LG = window.VergognaGame.init(core());
         if (GAME === 'processo') LG = window.ProcessoGame.init(core());
         if (GAME === 'onda') LG = window.OndaGame.init(core());
+        if (GAME === 'scritto') LG = window.ScrittoGame.init(core());
         if (GAME === 'dieci') LG = window.DieciGame.init(core());
         if (GAME === 'codenames') LG = window.CodenamesGame.init(core());
         if (GAME === 'dadi') LG = window.DadiGame.init(core());
