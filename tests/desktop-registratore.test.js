@@ -37,6 +37,8 @@ const wav = async (p, name) => {
     return Float32Array.from({ length: (b.length - 44) / 2 }, (x, i) => b.readInt16LE(44 + i * 2) / 32768);
 };
 const save = async (p, name) => { await p.click('#rec-save'); await p.fill('#ask-field', name); await p.click('#ask-yes'); await closed(p); await text(p, 'rec-note', new RegExp('Music/' + name)); return wav(p, name); };
+/** Two sounds are the same, number by number (`by`: how far they may be; a sound kept in a file is rounded to 16 bits). Never assert.deepEqual here: when it fails Node writes the difference of all the samples and takes gigabytes. */
+const same = (a, b, why, by = 0) => { const i = a.length === b.length ? a.findIndex((v, n) => Math.abs(v - b[n]) > by) : -2; assert.ok(i === -1, `${why}: ${i === -2 ? `${a.length} numbers instead of ${b.length}` : `number ${i} is ${a[i]} instead of ${b[i]}`}`); };
 const loudest = (x, from = 0, to = x.length) => x.slice(from, to).reduce((a, v) => Math.max(a, Math.abs(v)), 0);
 const strength = (x, hz) => { let a = 0, b = 0; for (let i = 0; i < x.length; i++) { a += x[i] * Math.cos(2 * Math.PI * hz * i / 44100); b += x[i] * Math.sin(2 * Math.PI * hz * i / 44100); } return Math.hypot(a, b); };
 /** When the sounds begin, in ms: it was quiet for 20 ms and is not any more. */
@@ -64,7 +66,7 @@ test('record, cut, save, open again: the microphone is asked for only by Record 
     await slide(p, 'rec-from', 0.5); await slide(p, 'rec-to', 1.2); assert.equal(await p.textContent('#rec-time'), '0:00.7');
     await p.focus('#rec-to'); await p.keyboard.press('ArrowLeft'); await slide(p, 'rec-from', 5); assert.ok(await p.evaluate(() => document.getElementById('rec-to').value - document.getElementById('rec-from').value) >= 0.049, 'they never cross');
     await p.click('#rec-undo'); assert.equal((await save(p, 'cut.wav')).length, Math.round(0.69 * 44100));
-    await p.click('#rec-first'); assert.deepEqual(await save(p, 'again.wav'), all, 'the first sound was never touched');
+    await p.click('#rec-first'); same(await save(p, 'again.wav'), all, 'the first sound was never touched');
     // listening: it starts and ends by itself; the space bar too
     await slide(p, 'rec-to', 0.4); await p.click('#rec-play'); await has(p, '.os-rec', 'on'); await has(p, '.os-rec', 'on', false);
     await p.focus('#rec-from'); await p.keyboard.press('Space'); await has(p, '.os-rec', 'on'); await p.keyboard.press('Space'); await has(p, '.os-rec', 'on', false);
@@ -97,13 +99,13 @@ test('what can be done to a sound, measured: speed keeps the note, pitch keeps t
 });
 
 test('the microphone is off: window closed, put away, page hidden or left, and when the permission comes after the window was closed; a refusal is explained', opts, async () => {
-    const p = await open(), hide = (v) => p.evaluate((h) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); }, v), start = async (n) => { await p.click('#rec-go'); await live(p); await p.waitForFunction((x) => window.mics.length === x && document.getElementById('rec-time').textContent > '0:00.3', n); assert.match(await states(p), /live$/); };
+    const p = await open(), hide = (v) => p.evaluate((h) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); }, v), start = async (n) => { await p.click('#rec-go'); await live(p); await p.waitForFunction((x) => window.mics.length === x && document.getElementById('rec-time').textContent > '0:00.8', n); assert.match(await states(p), /live$/); };
     await start(1); await hide(true); assert.equal(await states(p), 'ended'); await hide(false); await text(p, 'rec-note', /put away/); assert.ok(!await p.isDisabled('#rec-play'), 'what came before is kept');
-    await p.click('#rec-go'); await p.click('#ask-other'); await live(p); await p.waitForFunction(() => window.mics.length === 2 && document.getElementById('rec-time').textContent > '0:00.3'); await p.click('#win-rec .win-btn-min'); assert.match(await states(p), /ended$/);
-    await p.evaluate(() => openWindow('win-rec')); await p.click('#rec-go'); await p.click('#ask-other'); await p.waitForFunction(() => window.mics.length === 3 && document.getElementById('rec-time').textContent > '0:00.3');
+    await p.click('#rec-go'); await p.click('#ask-other'); await live(p); await p.waitForFunction(() => window.mics.length === 2 && document.getElementById('rec-time').textContent > '0:00.8'); await p.click('#win-rec .win-btn-min'); assert.match(await states(p), /ended$/);
+    await p.evaluate(() => openWindow('win-rec')); await p.click('#rec-go'); await p.click('#ask-other'); await p.waitForFunction(() => window.mics.length === 3 && document.getElementById('rec-time').textContent > '0:00.8');
     await p.evaluate(() => closeWindow('win-rec')); assert.match(await states(p), /ended$/); await p.click('#ask-other'); await p.waitForFunction(() => document.getElementById('win-rec').classList.contains('hidden'));
     await p.evaluate(() => openWindow('win-rec')); await start(4); await p.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide'))); assert.match(await states(p), /ended$/);
-    await p.click('#rec-go'); await p.click('#ask-other'); await p.waitForFunction(() => window.mics.length === 5 && document.getElementById('rec-time').textContent > '0:00.3'); await p.evaluate(() => { window.mics.at(-1).dispatchEvent(new Event('ended')); }); await text(p, 'rec-note', /taken away/); assert.match(await states(p), /ended$/);
+    await p.click('#rec-go'); await p.click('#ask-other'); await p.waitForFunction(() => window.mics.length === 5 && document.getElementById('rec-time').textContent > '0:00.8'); await p.evaluate(() => { window.mics.at(-1).dispatchEvent(new Event('ended')); }); await text(p, 'rec-note', /taken away/); assert.match(await states(p), /ended$/);
     // the browser is still asking: closed in the meantime, then the permission comes
     await p.evaluate(() => { const old = navigator.mediaDevices.getUserMedia; navigator.mediaDevices.getUserMedia = async (c) => { await new Promise((r) => { window.allow = r; }); return old(c); }; });
     await p.click('#rec-go'); await p.click('#ask-other'); await p.waitForFunction(() => window.allow); await p.evaluate(() => { closeWindow('win-rec'); window.allow(); }); await p.waitForFunction(() => window.mics.length === 6 && window.mics[5].readyState === 'ended');
@@ -125,7 +127,7 @@ test('a sound becomes a row of Beat: on time, two seconds at most, over the bars
     // the file
     await p.keyboard.press('Control+s'); await p.waitForFunction(() => /only in this browser/.test(document.getElementById('beat-state').textContent)); const f = await kept(p, 'mine.beat'); assert.equal(f.mine[0].name, '<b>Boom</b>'); assert.equal(f.mine[0].size, 44 + 88200 * 2); assert.equal(f.parts.A[8], OFF.slice(1) + '1');
     assert.ok((await places(p)).includes(f.mine[0].blob)); assert.ok(await p.evaluate((n) => vbBytes.total() >= n, f.mine[0].size), 'it counts for the space');
-    await p.reload(); await p.evaluate(() => { closeWindow('win-terminal'); vbBeat(['~', 'mine.beat']); }); await p.waitForFunction(() => !document.querySelector('.beat-name.gone') && document.querySelector('.beat-who').offsetParent); assert.deepEqual(await exported(p), x, 'opened again it is the same song');
+    await p.reload(); await p.evaluate(() => { closeWindow('win-terminal'); vbBeat(['~', 'mine.beat']); }); await p.waitForFunction(() => !document.querySelector('.beat-name.gone') && document.querySelector('.beat-who').offsetParent); same(await exported(p), x, 'opened again it is the same song', 1e-4);
     // remove, undo, save, and the bytes go only when no song has them
     const more = () => p.locator('.beat-row:visible .beat-more').first().click(), menu = (t) => p.locator('#os-context button', { hasText: t }).click(); await more(); await menu('Rename'); await p.fill('#ask-field', 'Bum'); await p.click('#ask-yes'); await closed(p); assert.equal(await own.locator('.beat-name').textContent(), 'Bum');
     await more(); await menu('Remove'); assert.ok(!await p.isVisible('.beat-who')); await p.click('#beat-undo'); assert.equal(await cell(15).getAttribute('aria-pressed'), 'true'); await p.click('#beat-redo'); await p.keyboard.press('Control+s'); await p.waitForFunction(async (id) => !await vbBytes.get(id), f.mine[0].blob);
@@ -167,7 +169,7 @@ test('a voice over the song: in the WAV it is where it was sung, it moves by wha
     await p.click('#beat-play'); await p.waitForFunction(() => window.from.length === 1); const [wait, from] = await p.evaluate(() => window.from[0]); assert.ok(wait > 0.1 && wait < 0.2 && from === 0, `${wait} ${from}`); await p.waitForFunction(() => window.from.length === 2, null, { timeout: 8000 }); await p.click('#beat-play');
     // the file keeps it; sung again it takes the place of the old one, and its bytes go
     await p.keyboard.press('Control+s'); await p.waitForFunction(() => /only in this browser/.test(document.getElementById('beat-state').textContent)); const f = await kept(p, 'sing.beat'); assert.deepEqual([f.voice.bpm, f.voice.shift, f.voice.vol], [120, 100, 80]);
-    const last = await exported(p); await p.reload(); await p.evaluate(() => { closeWindow('win-terminal'); vbBeat(['~', 'sing.beat']); }); await p.waitForFunction(() => document.getElementById('beat-voice').offsetParent); await p.waitForTimeout(300); assert.deepEqual(await exported(p), last);
+    const last = await exported(p); await p.reload(); await p.evaluate(() => { closeWindow('win-terminal'); vbBeat(['~', 'sing.beat']); }); await p.waitForFunction(() => document.getElementById('beat-voice').offsetParent); await p.waitForTimeout(300); same(await exported(p), last, 'opened again it is the same song', 1e-4);
     for (let r = 0; r < 8; r++) await p.locator('.beat-row .beat-name').nth(r + 1).click();
     await p.click('#beat-sing'); await text(p, 'beat-tip', /Sing: 0:01/); await p.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); }); assert.match(await states(p), /ended$/); await text(p, 'beat-note', /microphone is off/);
     await p.keyboard.press('Control+s'); await p.waitForFunction(async (id) => !await vbBytes.get(id), f.voice.blob); assert.equal((await kept(p, 'sing.beat')).voice.shift, 100, 'the slider stays where it was good');
@@ -180,7 +182,7 @@ test('on a phone: everything fits, a finger moves a handle, "back" switches the 
     await p.tap('#rec-go'); await live(p); await p.waitForFunction(() => document.getElementById('rec-time').textContent > '0:01'); await p.tap('#rec-go'); await has(p, '.os-rec', 'some'); assert.equal(await wide('.os-rec'), 0);
     const r = await p.locator('.rec-wave').boundingBox(), cdp = await p.context().newCDPSession(p), y = r.y + r.height / 2, touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y }] });
     await touch('touchStart', r.x + 11); for (let i = 1; i <= 8; i++) await touch('touchMove', r.x + 11 + i * r.width / 16); await touch('touchEnd'); const a = await p.evaluate(() => document.getElementById('rec-from').value / document.getElementById('rec-from').max); assert.ok(a > 0.4 && a < 0.6, `${a}`);
-    await p.waitForTimeout(400); await p.tap('#rec-go'); await p.tap('#ask-other'); await p.waitForFunction(() => window.mics.length === 2 && document.getElementById('rec-time').textContent > '0:00.3'); await p.tap('#win-rec .win-btn-back'); await p.waitForFunction(() => window.mics[1].readyState === 'ended'); await p.locator('#os-ask').waitFor(); await p.tap('#ask-other'); await closed(p);
+    await p.waitForTimeout(400); await p.tap('#rec-go'); await p.tap('#ask-other'); await p.waitForFunction(() => window.mics.length === 2 && document.getElementById('rec-time').textContent > '0:00.8'); await p.tap('#win-rec .win-btn-back'); await p.waitForFunction(() => window.mics[1].readyState === 'ended'); await p.locator('#os-ask').waitFor(); await p.tap('#ask-other'); await closed(p);
     await p.evaluate(() => openWindow('win-beat')); assert.equal(await wide('.os-beat'), 0); await p.tap('#beat-own'); await p.locator('#os-ask').waitFor({ timeout: 9000 }); await p.tap('#ask-yes'); await closed(p); assert.equal(await wide('.os-beat'), 0);
     await p.tap('[data-see="vol"]'); assert.ok(await p.isVisible('.beat-row:not([hidden]) .beat-more')); await end(p);
 });
