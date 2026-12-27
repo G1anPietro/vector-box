@@ -9,7 +9,7 @@
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/rate_limiter.php';
 
-const SEND_SEEN = 10;       // seconds without a word: the page was closed
+const SEND_SEEN = 20;       // seconds without a word: the page was closed
 const SEND_KEEP = 120;
 const SEND_BODY = 20000;
 const SEND_WAITING = 20;    // messages, and devices, of one account

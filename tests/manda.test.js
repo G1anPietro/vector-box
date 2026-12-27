@@ -65,7 +65,7 @@ test('two browsers: several files, one empty and one of 40 MB, arrive as they we
     const big = Buffer.alloc(40 * 1024 * 1024 + 7, 'talvera-0123456789'), files = [{ name: 'big.bin', mimeType: '', buffer: big }, { name: 'empty.txt', mimeType: 'text/plain', buffer: Buffer.alloc(0) }, { name: 'perché <b>.html', mimeType: 'text/html', buffer: Buffer.from('<script>1</script>') }];
     await one.setInputFiles('#md-pick', files);
     await one.getByRole('button', { name: /^Send to/ }).click();
-    await two.getByRole('button', { name: 'Accept' }).click({ timeout: 40000 });
+    await two.getByRole('button', { name: 'Accept' }).click({ timeout: 40000 }).catch(async (e) => assert.fail(`${e.message}\nsender: ${await one.locator('.md-move').allInnerTexts()}\nreceiver: ${await two.locator('.md-move').allInnerTexts()}`));   // under load it says which side stopped
     await Promise.all([said(one, 'Arrived.'), said(two, 'Arrived.')]);
     await until(() => two.got.length === 3);
     for (const [i, f] of files.entries()) { assert.equal(two.got[i].suggestedFilename().replace(/[<>_]/g, ''), f.name.replace(/[<>]/g, '')); assert.ok(fs.readFileSync(await two.got[i].path()).equals(f.buffer), f.name); }
