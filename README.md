@@ -21,7 +21,7 @@ PHP + SQLite do the work; a small optional Node.js process delivers the chat in 
 | | |
 |---|---|
 | **Home menu** | The front page (`index.php`): "What do you want to do?", four panels (study, play, use a tool, read and look up) and an icon each for the desktop ("Operating system"), account, news, the project and temporary mail, plus the private book reader, mail, Hunter and statistics only for the accounts allowed to see them (`includes/home-access.php`). Every page outside the games and the cyberpunk desktop has the same look (`css/scrivania.css`): light windows on an evening landscape, a bar at the top (the same on phones) and a night mode. |
-| **Desktop** | `desktop.php`: a small operating system: icons, windows that move, snap and minimise, a bar with a clock, an app menu with search, a file manager. The pages of the site (chat, mail, games, notes, tools, books) open inside windows. Four styles: Talvera, Cyberpunk, Frutiger Aero and 1999 (with a dial-up screen); 18 terminal themes. On phones the icons are the home screen and an app takes the whole screen. |
+| **Desktop** | `desktop.php`: a small operating system: icons, windows that move, snap and minimise, a bar with a clock, an app menu with search, a file manager with a trash and undo, a notepad, a browser with a time machine, a terminal. Files can be kept on the account (off by default). The pages of the site (chat, mail, games, notes, tools, books) open inside windows. Four styles: Talvera, Cyberpunk, Frutiger Aero and 1999 (with a dial-up screen); 18 terminal themes. On phones the icons are the home screen and an app takes the whole screen. |
 | **Terminal** | A fake filesystem, network toys, themes, chat commands and admin moderation (`help` lists everything). |
 | **Chat** | One page for rooms and private messages (`pages/chat.php`). Rooms (announcement-only and admin-only ones too), @mentions, quotes, reactions, polls, who's online, "is typing", real-time through the hub. |
 | **Private messages** | Between registered users, with blocking and optional end-to-end encryption; no admin access path in the API. |
@@ -85,7 +85,7 @@ npm test                          # needs only PHP and Node on the PATH, no npm 
 node --test tests/chat.test.js    # one file
 ```
 
-About 1,800 tests in 212 files (`node:test`). Each suite starts a throwaway copy of the site on a free port with an empty database, so
+About 2,000 tests in 237 files (`node:test`). Each suite starts a throwaway copy of the site on a free port with an empty database, so
 the real one is never touched. Before a commit: `npm test`, `php -l` on every PHP file touched and `node --check` on
 every JS file touched. Every new endpoint or page gets a test.
 

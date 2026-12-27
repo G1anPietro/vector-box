@@ -71,7 +71,7 @@ test('the Appearance window of the desktop: matrix switch and theme list; scanli
     assert.match(html, /Monochrome \(default\)/);
     assert.doesNotMatch(html, /Monocromatico|predefinito/);
     assert.match(html, /id="scanline-toggle"/);
-    assert.match(html, /<body class="home">/);
+    assert.match(html, /<body class="home" /);
     const css = fs.readFileSync(path.join(REPO, 'public/css/components.css'), 'utf8');
     assert.match(css, /body\.home\.scanlines-active::after/);
     assert.doesNotMatch(css, /(^|\n)body\.scanlines-active::after/);
