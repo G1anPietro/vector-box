@@ -105,6 +105,7 @@ test('on a phone: icons first, an app of the desktop covers them and "back" retu
         assert.ok(!await p.isVisible('#win-status'));
     }
     await p.tap('#os-menu'); assert.ok(await p.isVisible('#os-start .os-out') && !await p.isVisible('.os-apps') && !await p.isVisible('#os-find'), 'no second copy of the icons');
+    await p.tap('#os-menu');   // the menu lies over the second row of icons
     await Promise.all([p.waitForURL('**/pages/strumenti.php'), p.tap('.os-icons [data-open="win-tools"]')]);
     assert.ok(!await p.evaluate(() => document.documentElement.classList.contains('inwin')));
     await p.goBack();

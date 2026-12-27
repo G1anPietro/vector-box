@@ -1,0 +1,39 @@
+/* css/os-sfondi.css — the wallpapers of desktop.php besides the one every style is born with. js/os.js writes data-wall on <html>; the same attribute draws the small squares of Appearance.
+ * They are gradients and small drawings; at night a dark veil goes over the light ones. "mine" is the picture of the visitor (js/os-app.js). */
+
+[data-wall] { --veil: linear-gradient(transparent 0 0); }
+html.night[data-wall], html.night [data-wall] { --veil: linear-gradient(rgba(9, 9, 32, 0.64) 0 0); }
+
+[data-wall="hills"] { --wall: url("../assets/desk/sfondo.svg") left bottom / cover; }
+[data-wall="tiles"] { --wall: var(--veil), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cpath fill='%23f6efdf' d='M0 0h80v80H0z'/%3E%3Cg fill='none' stroke='%231f4a94' stroke-width='3'%3E%3Cpath d='M0 0h80v80H0z'/%3E%3Cpath d='M40 6c9 12 9 22 0 34-9-12-9-22 0-34zM40 74c9-12 9-22 0-34-9 12-9 22 0 34zM6 40c12 9 22 9 34 0-12-9-22-9-34 0zM74 40c-12 9-22 9-34 0 12-9 22-9 34 0z' fill='%234f86c9'/%3E%3Cpath d='M0 20c12 0 20-8 20-20M60 0c0 12 8 20 20 20M80 60c-12 0-20 8-20 20M20 80c0-12-8-20-20-20' stroke='%23c4571f'/%3E%3C/g%3E%3Ccircle cx='40' cy='40' r='7' fill='%23f0b429' stroke='%231f4a94' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 96px; }
+[data-wall="sea"] { --wall: radial-gradient(circle at 72% 33%, #fff6d2 0 5%, rgba(255, 230, 160, 0.5) 5.4% 9%, transparent 24%), linear-gradient(#f3b691, #f4cf9c 45%, #4d8399 45.2%, #2d5b78 68%, #1b3a55); }
+html.night[data-wall="sea"], html.night [data-wall="sea"] { --wall: radial-gradient(circle at 72% 24%, #f3ecd0 0 3%, rgba(243, 236, 208, 0.16) 3.4% 9%, transparent 22%), linear-gradient(#0b0e2b, #2b2453 45%, #14304a 45.2%, #081525); }
+
+[data-wall="grid"] { --wall: linear-gradient(color-mix(in srgb, var(--accent-color) 25%, transparent) 1px, transparent 1px) 0 0 / 12px 12px, linear-gradient(90deg, color-mix(in srgb, var(--accent-color) 25%, transparent) 1px, transparent 1px) 0 0 / 12px 12px, var(--bg-color); }
+[data-wall="road"] { --wall: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90' preserveAspectRatio='xMidYMid slice'%3E%3Cpath d='M80 55 0 58M80 55-40 90M80 55 10 90M80 55 45 90M80 55V90M80 55 115 90M80 55 150 90M80 55 200 90M80 55 160 58M0 55h160M0 57h160M0 60h160M0 65h160M0 72h160M0 82h160' stroke='%23fff' stroke-opacity='.28' stroke-width='.3'/%3E%3C/svg%3E") center / cover, radial-gradient(circle at 50% 61%, color-mix(in srgb, var(--accent-color) 75%, transparent) 0 9%, color-mix(in srgb, var(--accent-color) 16%, transparent) 9.4%, transparent 45%), var(--bg-color); }
+[data-wall="dots"] { --wall: radial-gradient(color-mix(in srgb, var(--accent-color) 38%, transparent) 1.2px, transparent 1.7px) 0 0 / 22px 22px, radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--accent-color) 20%, var(--bg-color)), var(--bg-color) 75%); }
+
+[data-wall="meadow"] { --wall: url("../assets/desk/aero.svg") center bottom / cover; }
+[data-wall="bubbles"] { --wall: var(--veil), radial-gradient(circle at 18% 70%, transparent 0 7%, rgba(255, 255, 255, 0.75) 7.3%, rgba(255, 255, 255, 0.12) 7.8% 9%, transparent 9.2%), radial-gradient(circle at 76% 30%, rgba(255, 255, 255, 0.1) 0 10%, rgba(255, 255, 255, 0.8) 11.4%, transparent 11.8%), radial-gradient(circle at 60% 78%, rgba(255, 255, 255, 0.12) 0 4%, rgba(255, 255, 255, 0.85) 4.8%, transparent 5.1%), radial-gradient(circle at 38% 24%, rgba(255, 255, 255, 0.12) 0 3%, rgba(255, 255, 255, 0.85) 3.7%, transparent 4%), radial-gradient(ellipse at 90% 105%, #b9ec58, transparent 60%), linear-gradient(160deg, #1d8fd6, #5cc3ec 50%, #8fe0d0); }
+[data-wall="aurora"] { --wall: var(--veil), radial-gradient(ellipse 90% 34% at 30% 42%, rgba(150, 255, 170, 0.8), transparent 70%), radial-gradient(ellipse 80% 26% at 78% 62%, rgba(110, 235, 255, 0.75), transparent 70%), radial-gradient(ellipse 60% 20% at 60% 24%, rgba(200, 255, 120, 0.5), transparent 70%), linear-gradient(170deg, #06395a, #0c6d83 55%, #0a4a50); }
+
+[data-wall="teal"] { --wall: var(--r99-desk, #008080); }
+[data-wall="clouds"] { --wall: var(--veil), radial-gradient(ellipse 22% 12% at 24% 30%, #fff, transparent), radial-gradient(ellipse 16% 14% at 34% 24%, #fff, transparent), radial-gradient(ellipse 26% 12% at 72% 52%, #fff, transparent), radial-gradient(ellipse 15% 14% at 64% 44%, #fff, transparent), radial-gradient(ellipse 24% 10% at 30% 78%, #fff, transparent), linear-gradient(#2a6fc4, #8dbdee); }
+[data-wall="bricks"] { --wall: var(--veil), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 24' shape-rendering='crispEdges'%3E%3Cpath fill='%23b8b0a4' d='M0 0h48v24H0z'/%3E%3Cpath fill='%238a3324' d='M1 1h46v10H1zM0 13h23v10H0zM25 13h23v10H25z'/%3E%3Cpath fill='%23b5553f' d='M1 1h46v2H1zM0 13h23v2H0zM25 13h23v2H25z'/%3E%3C/svg%3E") 0 0 / 64px; }
+
+[data-wall="plain"] { --wall: linear-gradient(color-mix(in srgb, var(--link) 34%, var(--bar)) 0 0); }
+[data-wall="mine"] { --wall: var(--wall-mine, linear-gradient(var(--bar) 0 0)) center / cover no-repeat; }
+
+html[data-wall] body.home::before { display: block !important; background: var(--wall) !important; }
+html.retro1999[data-wall] body.home { background: none !important; }
+html.cyber[data-wall] #canvas { mix-blend-mode: screen; }   /* the rain is drawn on black: here only the letters are seen */
+/* the names of the icons stay readable over any drawing or picture */
+html[data-wall] .os-icons span { background: rgba(20, 14, 34, 0.78); color: #fff; }
+html.retro1999[data-wall] .os-icons span { background: #000; }
+
+/* the choice in Appearance */
+.os-walls i { flex: none; width: 58px; height: 36px; border: 1px solid var(--field); border-radius: 5px; background: var(--wall); background-attachment: local; }
+.os-walls input { position: absolute; opacity: 0; }
+.os-walls label { position: relative; padding: 5px 8px; }
+.os-walls label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.os-walls label:has(:checked) { box-shadow: inset 0 0 0 2px var(--link); }

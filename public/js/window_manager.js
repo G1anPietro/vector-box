@@ -119,7 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const hide = (win) => { win.classList.add('hidden'); win.style.display = 'none'; saveWindowState(win); paintBar(); };
     window.closeWindow = (winId) => {
         const win = document.getElementById(winId);
-        if (!win) return;
+        if (!win || win.vbClose?.() === false) return;   // js/os-app.js: a text that is not saved asks first and closes the window itself
         page(win, false);
         delete win.dataset.min;
         hide(win);

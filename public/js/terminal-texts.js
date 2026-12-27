@@ -124,6 +124,7 @@ const TERM_TEXTS = {
 
     // ---------- files ----------
     no_file: ['There is no {f} here.', 'Qui non c’è nessun {f}.', 'Aquí no hay ningún {f}.', 'Il n’y a pas de {f} ici.', 'Hier gibt es kein {f}.'],
+    not_text: ['{f} is not a text: open it in the File window.', '{f} non è un testo: aprilo nella finestra File.', '{f} no es un texto: ábrelo en la ventana File.', '{f} n’est pas un texte : ouvre-le dans la fenêtre File.', '{f} ist kein Text: Öffne es im Fenster File.'],
     is_dir: ['{f} is a folder.', '{f} è una cartella.', '{f} es una carpeta.', '{f} est un dossier.', '{f} ist ein Ordner.'],
     not_dir: ['{f} is not a folder.', '{f} non è una cartella.', '{f} no es una carpeta.', '{f} n’est pas un dossier.', '{f} ist kein Ordner.'],
     exists: ['{f} is already there.', '{f} c’è già.', '{f} ya existe.', '{f} existe déjà.', '{f} gibt es schon.'],

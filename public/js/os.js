@@ -17,6 +17,8 @@
     try { lines = { ...lines, ...JSON.parse(read('vb_os_lines')) }; } catch { /* not readable: as at the start */ }
     const style = () => (root.classList.contains('retro1999') ? '1999' : look);
     root.classList.toggle('crt43', read('vb_os_43') === '1');
+    let walls = {};   // the wallpaper of every style (css/os-sfondi.css); none = the one it was born with
+    try { walls = JSON.parse(read('vb_os_wall')) || {}; } catch { /* not readable: as at the start */ }
 
     /** Gives a page inside a window the style of the desktop (js/tema.js of that page calls it before its first paint). */
     window.vbDress = (html) => {
@@ -36,6 +38,10 @@
         root.classList.toggle('cyber', cyber);
         root.classList.toggle('aero', look === 'aero' && !old);
         for (const r of all('[name="os-look"]')) r.checked = r.value === style();
+        const wall = walls[style()] || '';
+        if (wall) root.dataset.wall = wall; else delete root.dataset.wall;
+        const w = all('[name="os-wall"]').find((r) => r.value === wall && r.closest(`.only-${style()}, label:not([class*="only"])`));
+        if (w) w.checked = true;
         document.body?.classList.toggle('scanlines-active', !!lines[style()]);
         for (const [id, o] of Object.entries(OPTIONS)) if ($(id)) $(id).checked = o.get();
         for (const f of all('iframe')) { const h = f.contentDocument?.documentElement; if (h?.classList.contains('inwin')) { window.vbDress(h); f.contentWindow.vbNight?.(); } }
@@ -43,6 +49,12 @@
         const on = cyber && window.matrixWanted?.();
         if (window.isMatrixEnabled && on !== window.isMatrixEnabled()) window.setMatrixEnabled(on, false);
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--win').trim());
+    };
+    /** Chooses the wallpaper of this style; with `drop` no style uses that one any more. */
+    window.vbWall = (name, drop) => {
+        if (drop) { for (const k of Object.keys(walls)) if (walls[k] === name) delete walls[k]; } else walls[style()] = name;
+        write('vb_os_wall', JSON.stringify(walls));
+        paint();
     };
     paint();
     new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['class'] });   // the night button, the terminal command `1999`, the strip of 1999
@@ -59,6 +71,7 @@
             window.VBRetro.set(false);
             paint();
         });
+        for (const r of all('[name="os-wall"]')) r.addEventListener('change', () => { window.vbWall(r.value); if (r.value === 'mine') window.dispatchEvent(new Event('vb-wall')); });
         for (const [id, o] of Object.entries(OPTIONS)) $(id).addEventListener('change', (e) => o.set(e.target.checked));
 
         // ---------- opening ----------

@@ -16,7 +16,7 @@ html.cyber :is(.os-icons, .os-apps) .di { background: color-mix(in srgb, var(--b
 html.cyber :is(.os-icons, .os-apps) button:hover .di { background: var(--accent-color); color: var(--bg-color); box-shadow: 0 0 14px var(--accent-color); }
 html.cyber .os-icons span { padding-inline: 2px; background: color-mix(in srgb, var(--bg-color) 82%, transparent); color: var(--accent-color); border-radius: 2px; }
 html.cyber body.home :is(.os-icons, .os-apps) button { font-size: 12.5px; }
-html.cyber #files-list :is(.k, .s) { font-size: 13.5px; }
+html.cyber #files-list :is(.k, .d, .s) { font-size: 13.5px; }
 html.cyber :is(#os-menu, .taskbar-btn, .btn) { border: 1px solid var(--border-color); border-radius: 2px; background: transparent; color: var(--accent-color); }
 html.cyber #os-menu::before { content: ">_ "; white-space: pre; }
 html.cyber :is(#os-menu, .btn):hover, html.cyber #os-menu[aria-expanded="true"] { background: var(--accent-color); color: var(--bg-color); filter: none; }
