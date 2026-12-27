@@ -19,7 +19,7 @@
     const vbMic = window.vbMic = async (ctx, win, { most, hear, end }) => {
         live?.('lost');
         const got = [], session = navigator.audioSession, before = session?.type;
-        let stream = null, source = null, node = null, over = false, first = 0;
+        let stream = null, source = null, node = null, over = false;
         const off = (why = '') => {
             if (over) return;
             over = true; live = null;
@@ -28,8 +28,8 @@
             if (session) session.type = before;
             if (!node) return;
             source.disconnect(); node.disconnect(); node.port.onmessage = null; node.port.postMessage('end');
-            const x = new Float32Array(got.length * 1024);
-            got.forEach((b, i) => x.set(b, i * 1024));
+            const place = (b) => Math.round((b.at - first) * RATE), first = got[0]?.at || 0, x = new Float32Array(got.length ? place(got.at(-1)) + 1024 : 0);
+            for (const b of got) x.set(b.x, place(b));   // each piece at its own time: some may be missing, and what comes after must not come early
             end(x, first, why);
         };
         live = off;
@@ -48,10 +48,9 @@
             track.addEventListener('ended', () => off('lost'));
             source = ctx.createMediaStreamSource(stream);
             const pipe = new AudioWorkletNode(ctx, 'vb-mic', { channelCount: 1, channelCountMode: 'explicit' });
-            pipe.port.onmessage = ({ data: { at, x } }) => {
-                if (!got.length) first = at;
-                got.push(x);
-                hear(loudest(x), got.length * 1024 / RATE);
+            pipe.port.onmessage = ({ data }) => {
+                got.push(data);
+                hear(loudest(data.x), got.length * 1024 / RATE);
                 if (got.length * 1024 >= most * RATE) off('full');
             };
             source.connect(pipe).connect(ctx.destination);   // it says nothing, but only what leads there is run everywhere

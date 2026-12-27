@@ -7,6 +7,8 @@ registerProcessor('vb-mic', class extends AudioWorkletProcessor {
     }
 
     process([[x]]) {
+        if (this.n && currentFrame !== this.next) this.n = 0;   // the browser skips some moments, above all at the start
+        this.next = currentFrame + 128;
         if (!this.n) this.at = currentTime;
         if (x) this.box.set(x, this.n);   // nothing yet: silence, or what comes later would be too early
         this.n += 128;
