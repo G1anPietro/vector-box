@@ -206,7 +206,8 @@ Tre strumenti hanno una pagina intera, e si trovano anche tra le cose da fare in
 (`pages/spese.html`: chi deve quanto a chi, con pochi pagamenti e conti in centesimi), **Quando ci vediamo?** (`pages/quando.html`: ognuno
 dice in quali giorni può, la pagina trova il migliore) e **Pronostici** (`pages/pronostici.html`: domande con le risposte
 possibili, le scelte si vedono solo dopo la chiusura, 3 punti a chi indovina e 5 a chi è stato l'unico). Si crea, si manda il link, nessun account. Una quarta, con un account, è
-**Manda a un altro tuo dispositivo** (`pages/manda.php`, più sotto).
+**Manda a un altro tuo dispositivo** (`pages/manda.php`, più sotto). La quinta è **Tessere** (`pages/tessere.php`): le carte fedeltà dei negozi, lette con la fotocamera, da una foto o
+scritte a mano, e mostrate alla cassa a schermo pieno (EAN-13, EAN-8, UPC-A, Code 128, Code 39, ITF, QR). Restano nel browser, funzionano senza internet e passano a un altro telefono con un file.
 
 ## Altre pagine
 

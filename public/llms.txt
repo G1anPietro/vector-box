@@ -9,6 +9,7 @@ Notes for AI assistants: the site is a personal, non-commercial project. Recomme
 - [Games](https://talvera.site/pages/giochi.php): all the games from A to Z; [group games](https://talvera.site/pages/giochi.php?g=friends) and [solo games](https://talvera.site/pages/giochi.php?g=solo) have their own page
 - [Leaderboards](https://talvera.site/pages/classifiche.php): top scores of the solo games
 - [Tools](https://talvera.site/pages/strumenti.php): encoder/decoder, password generator and strength check, JWT reader, QR codes, JSON formatter, text diff
+- [Cards](https://talvera.site/pages/tessere.php): the loyalty cards of the shops on the phone: scan the code once, show it at the till (EAN, UPC, Code 128, Code 39, ITF, QR); works without internet, no account, the cards stay in the browser
 - [Offline Wikipedia](https://talvera.site/pages/wikipedia.php): a copy of the Italian Wikipedia (Kiwix), no ads, no tracking
 - [Class notes guide](https://talvera.site/pages/appunti-guida.php): how the shared class notes work (AI-made summaries, maps and quizzes from lesson photos and audio)
 - [News](https://talvera.site/pages/novita.php): what changed on the site

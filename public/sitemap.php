@@ -85,6 +85,7 @@ $pages = [
     ['/pages/impiccato.html', 'monthly', '0.7'],
     ['/pages/simon.html', 'monthly', '0.7'],
     ['/pages/strumenti.php', 'monthly', '0.6'],
+    ['/pages/tessere.php', 'monthly', '0.7'],
     ['/pages/dialetti.php', 'weekly', '0.6'],
     ['/pages/progetto.php', 'monthly', '0.6'],
     ['/pages/appunti-guida.php', 'monthly', '0.6'],
