@@ -19,7 +19,7 @@ test('the home page is the menu: the games, nine cards and the notes for everyon
         }
         assert.deepEqual([...r.text.matchAll(/class="win door (\w+)"/g)].map((m) => m[1]), ['games', 'notes'], 'the games first');
         const at = (x) => r.text.indexOf(x);
-        assert.ok(at('class="win wide today"') < at('win door games') && at('win door games') < at('class="icons"') && at('class="icons"') < at('win door notes'), 'question of the day, games, the rest of the site, notes');
+        assert.ok(at('win door games') < at('class="icons"') && at('class="icons"') < at('class="win wide today"') && at('class="win wide today"') < at('win door notes'), 'games, the rest of the site, question of the day, notes');
         assert.equal((r.text.match(/class="mcard /g) || []).length, 9);
         assert.equal(r.text.includes('class="win wide getapp"') && r.text.includes('href="pages/app.php"'), APP.length === 1, 'the box of the Android app is there when its APK is');
         assert.ok(!r.text.includes('win-terminal') && !r.text.includes('id="canvas"'), 'the desktop is not on the menu');

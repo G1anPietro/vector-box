@@ -181,11 +181,11 @@ test('only this page may use the microphone: the header lets it record, the othe
     } finally { await site.stop(); }
 });
 
-test('the sentence of the day: first on the Italian home page, answered without an account, shown there only once approved', async () => {
+test('the sentence of the day: on the Italian home page, under the rest of the site, answered without an account, shown there only once approved', async () => {
     const home = async (l) => (await (await fetch(site.base + '/?lang=' + l)).text());
     const page = await home('it'), phrase = page.match(/id="say" data-phrase="([^"]+)"/)[1].replace(/&#0?39;/g, "'");
     assert.ok(JSON.parse(fs.readFileSync(path.join(site.root, 'lib/dialetti-frasi.json'), 'utf8')).includes(phrase));
-    assert.ok(page.indexOf('id="say"') < page.indexOf('win door games'));
+    assert.ok(page.indexOf('class="icons"') < page.indexOf('id="say"') && page.indexOf('id="say"') < page.indexOf('class="win wide today"'));
     assert.ok(!(await home('en')).includes('id="say"'), 'only for who reads Italian');
     const say = (c, o = {}) => c.post(API, { action: 'today', phrase, dialect: 'romano', term: 'Annamo <b>', ...o });
     assert.equal((await fetch(site.base + API, { method: 'POST', body: JSON.stringify({ action: 'today', phrase, dialect: 'romano', term: 'x' }) })).status, 403, 'no CSRF token');
