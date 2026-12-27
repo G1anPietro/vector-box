@@ -166,7 +166,8 @@
         if (i < 0) mine.marks.push(now); else mine.marks.splice(i, 1);
         keep(); paint();
     });
-    year.addEventListener('change', () => { if (now && !isOwn(now.address, own)) open(now.address, year.value); });
+    // an address typed and not opened yet: the year is for that one, not for the page behind it
+    year.addEventListener('change', () => { if (where.value.trim() && where.value !== (now?.address ?? '')) $('br-form').requestSubmit(); else if (now && !isOwn(now.address, own)) open(now.address, year.value); });
     $('br-old').addEventListener('click', () => open(now.address, html.classList.contains('retro1999') ? '1999' : '2005'));
     const engine = $('br-engine');
     engine.value = mine.engine;
