@@ -54,9 +54,6 @@ body.home [hidden] { display: none !important; }
 .os-half { position: absolute; inset: 6px; z-index: 5000; border: 2px solid var(--link); border-radius: var(--r); background: var(--pick); pointer-events: none; }
 .os-half[data-side="left"] { right: calc(50% + 3px); }
 .os-half[data-side="right"] { left: calc(50% + 3px); }
-.os-saver { position: fixed; inset: 0; z-index: 9999; overflow: hidden; background: #000; cursor: none; }
-.os-saver div { width: max-content; }
-.os-saver b { display: block; padding: 4px 10px; color: var(--red); font: 800 clamp(48px, 9vw, 120px)/1 "Onest", system-ui, sans-serif; letter-spacing: -0.03em; }
 
 .os-start, .os-context { position: fixed; z-index: 70; background: var(--win); border: 1px solid var(--night); border-radius: var(--r); box-shadow: 0 10px 0 -4px rgba(36, 16, 48, 0.35); }
 .os-start { left: 8px; bottom: 56px; width: min(420px, 100vw - 16px); max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overflow-y: auto; padding: 14px; }

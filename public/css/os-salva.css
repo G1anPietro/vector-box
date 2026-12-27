@@ -1,0 +1,29 @@
+/* css/os-salva.css — the screen saver (js/os-salva.js) and the hidden goals (js/os-obiettivi.js) of desktop.php. The screen saver is on black in every style, by day and by night. */
+.os-saver { position: fixed; inset: 0; z-index: 9999; overflow: hidden; background: #000; color: #eee6da; cursor: none; touch-action: none; }
+.os-saver.gone { background: none; cursor: auto; }   /* only to keep for itself the click that woke the desktop */
+.os-saver canvas { display: block; width: 100%; height: 100%; transition: opacity 0.9s; }
+.os-saver canvas.off { opacity: 0; }
+.os-saver > b { position: absolute; top: 0; left: 0; padding: 4px 10px; color: #d9532c; font: 800 clamp(48px, 9vw, 120px)/1 "Onest", system-ui, sans-serif; letter-spacing: -0.03em; will-change: transform; }
+.os-saver > p { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font: 700 28px/1 "Onest", system-ui, sans-serif; opacity: 0; transition: opacity 0.6s; }
+.os-saver > p.on { opacity: 1; }
+.saver-clock { position: absolute; inset: 0; width: max-content; height: max-content; margin: auto; text-align: center; font: 500 24px/1.4 "Onest", system-ui, sans-serif; }
+.saver-clock b { display: block; font-size: clamp(90px, 20vw, 280px); font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+
+/* the notice, in the bar */
+#goal-note { flex: 0 1 auto; min-width: 0; }
+#goal-note button { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 40px; padding: 0 12px; overflow: hidden; border: 1px solid var(--warn); border-radius: min(var(--r), 9px); background: var(--warn-bg); color: var(--ink); font: inherit; text-shadow: none; white-space: nowrap; }
+#goal-note button > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+#goal-note .di, .goal-star .di { flex: none; width: 20px; height: 20px; color: var(--warn); }
+
+/* the window */
+.goal-star .di { display: inline-block; margin-right: 8px; vertical-align: -4px; }
+#win-goals p { margin: 0; }
+#goal-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+#goal-list li { padding: 8px 12px; border: 1px dashed var(--line); border-radius: min(var(--r), 10px); color: var(--ink-2); }
+#goal-list li.won { border: 1px solid var(--good); background: var(--card); color: var(--ink); }
+#goal-list b, #goal-list span { display: block; }
+#goal-list li:not(.won) b { font-size: 14px; font-weight: 600; }
+#goal-list li:not(.won) span { color: var(--ink); }
+#goal-list li.won b::after { content: " ✓"; color: var(--good); }
+
+@media (prefers-reduced-motion: reduce) { .os-saver canvas, .os-saver > p { transition: none; } }

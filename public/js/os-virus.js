@@ -206,6 +206,7 @@
         const id = run.id;
         clean();
         change((s) => { if (!s.won.includes(id)) s.won.push(id); });
+        window.vbDid?.('virus');
         draw();
         say(T(`${LIST[id].name}: gone.`, `${LIST[id].name}: sparito.`));
         window.openWindow('win-virus');
@@ -231,7 +232,7 @@
     files.id = 'files-odd';
     files.setAttribute('aria-label', T('Other files', 'Altri file'));
     $('files-list').before(files);
-    const throwAway = () => { change((s) => { delete s.bait; s.thrown++; }); odd(); draw(); say(T('Deleted without opening it. That is all it takes.', 'Eliminato senza aprirlo. Basta questo.')); };
+    const throwAway = () => { change((s) => { delete s.bait; s.thrown++; }); window.vbDid?.('bait'); odd(); draw(); say(T('Deleted without opening it. That is all it takes.', 'Eliminato senza aprirlo. Basta questo.')); };
     const odd = () => {
         const bait = kept().bait, home = $('files-list').vbPath?.length === 1, had = files.contains(document.activeElement);
         const all = !home || PHONE.matches ? [] : run ? run.files : LIST[bait] ? [{ name: LIST[bait].bait, open: () => start(bait), drop: throwAway }] : [];

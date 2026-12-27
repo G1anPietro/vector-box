@@ -29,16 +29,16 @@ const TERM_GROUPS = {
     },
     look: {
         theme: ['theme [<name>]', 'theme nord', 'theme'], rice: ['rice add <name> <background> <colour>', 'rice add mine #101418 #7aa2f7', ['add']], matrix: ['matrix on|off|<colour>', 'matrix on', ['on', 'off']],
-        1999: ['1999 [on|off]', '1999 on', ['on', 'off']], suoni: ['suoni [on|off]', 'suoni on', ['on', 'off']],
+        1999: ['1999 [on|off]', '1999 on', ['on', 'off']], suoni: ['suoni [on|off]', 'suoni on', ['on', 'off']], screensaver: ['screensaver', 'screensaver'],
     },
     fun: {
         cowsay: ['cowsay <text>', 'fortune | cowsay'], ascii: ['ascii <text>', 'ascii hello'], fortune: ['fortune', 'fortune'], dice: ['dice [<number>d<number>]', 'dice 2d6'], coin: ['coin', 'coin'],
-        pick: ['pick <name>, <name>, <name>', 'pick pizza, sushi, pasta'], virus: ['virus', 'virus'],
+        pick: ['pick <name>, <name>, <name>', 'pick pizza, sushi, pasta'], virus: ['virus', 'virus'], goals: ['goals', 'goals'],
     },
 };
 const TERM_HELP = Object.assign({}, ...Object.values(TERM_GROUPS), { syslog: ['syslog', 'syslog'] });
 /** Other names of a command: `help dir` is `help ls`. */
-const TERM_SAME = { dir: 'ls', id: 'whoami', quote: 'fortune', man: 'help', '/whois': 'whois' };
+const TERM_SAME = { dir: 'ls', id: 'whoami', quote: 'fortune', man: 'help', salvaschermo: 'screensaver', obiettivi: 'goals', '/whois': 'whois' };
 /** Lines that stay out of the history kept in the browser: the commands of the admin and the passwords. */
 const TERM_SECRET = /(^|[|&]|\bsudo)\s*(sudo\b|\/(?!whois\b)|(pass|ban|timeout|unban|grantbook|revokebook|grantcv|revokecv|donor|badge|adsfree)\b)/i;
 
@@ -131,6 +131,7 @@ async function handleCommand(line, print, bigLetters) {
             else print(content, color, mode);
         };
         try {
+            if (Object.hasOwn(commandHandlers, name)) window.vbDid?.(text === undefined ? '$' + name : '$|');   // js/os-obiettivi.js: the name of the command, never the rest
             if (Object.hasOwn(commandHandlers, name)) await commandHandlers[name](cmd.words.slice(1), show, cmd.words.join(' '), bigLetters, text);   // not "constructor"
             else { const d = didYouMean(name); throw new TermError(d ? 'did_you_mean' : 'not_found', { c: cmd.words[0], d }); }
             text = kept.join('\n');
@@ -367,6 +368,8 @@ Object.assign(commandHandlers, {
         say(print, answer);
     },
     virus(args, print) { window.openWindow('win-virus'); say(print, 'virus_open'); },
+    goals(args, print) { window.openWindow('win-goals'); say(print, 'goals_open'); },
+    screensaver(args, print) { if (onPhone()) throw new TermError('saver_phone'); say(print, 'saver_on'); window.vbSaver.start(); },
     clear() { window.Term.clear(); },
     exit() { if (onPhone()) history.back(); else window.closeWindow('win-terminal'); },
 });

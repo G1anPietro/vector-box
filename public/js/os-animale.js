@@ -164,6 +164,7 @@
             seen = Date.now(); held = false;
             halt();
             const then = moved ? 'dropped' : sulky ? 'pardon' : slept ? 'woken' : 'stroke';
+            if (!moved && sulky) window.vbDid?.('pet');
             sulky = false;
             land(then);
             if (!moved && !still.matches) pet.firstElementChild.animate([{ transform: 'none' }, { transform: 'scaleY(0.88)' }, { transform: 'none' }], 260);

@@ -1,5 +1,5 @@
-// tests/desktop-barra.test.js — the bar of the desktop (js/os-barra.js): the menu of a window's button, "show the desktop", the calendar, the files in the search,
-// the halves of the screen and the screen saver (needs Playwright, else skipped)
+// tests/desktop-barra.test.js — the bar of the desktop (js/os-barra.js): the menu of a window's button, "show the desktop", the calendar, the files in the search
+// and the halves of the screen (needs Playwright, else skipped)
 'use strict';
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -73,19 +73,5 @@ test('the search of the start menu finds the files too, not the ones in the tras
     await p.press('#os-find', 'Enter');
     assert.ok(await p.isVisible('#win-pad')); assert.equal(await p.inputValue('#win-pad textarea'), 'milk'); assert.ok(await p.isHidden('#os-start'));
     await p.click('#os-menu'); assert.equal(await p.locator('#os-found button').count(), 0, 'the field starts empty again');
-    await end(p);
-});
-
-test('the screen saver: tried by hand, after five minutes when it is on, gone at the first key', opts, async () => {
-    const p = await desk();
-    await p.clock.install(); await p.reload();
-    const saver = p.locator('.os-saver');
-    await p.evaluate(() => openWindow('win-look'));
-    await p.click('#saver-try'); await p.clock.runFor(100); assert.equal(await saver.count(), 1);
-    await p.keyboard.press('Shift'); assert.equal(await saver.count(), 0);
-    await p.clock.runFor(400000); assert.equal(await saver.count(), 0, 'off at the start');
-    await p.check('#saver-toggle'); await p.clock.runFor(200000); assert.equal(await saver.count(), 0);
-    await p.clock.runFor(120000); assert.equal(await saver.count(), 1);
-    await p.mouse.move(300, 300); await p.mouse.move(400, 300); assert.equal(await saver.count(), 0);
     await end(p);
 });

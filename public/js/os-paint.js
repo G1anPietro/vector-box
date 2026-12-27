@@ -150,6 +150,7 @@
         if (!before) did([[null, path]]);
         file = name = path; saved = id;
         if (!save()) { saved = -1; paint(); return false; }
+        window.vbDid?.('paint');
         paint();
         return true;
     };

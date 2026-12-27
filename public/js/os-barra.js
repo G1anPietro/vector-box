@@ -1,10 +1,8 @@
 // public/js/os-barra.js — the bar of desktop.php: the menu of a window's button, "show the desktop", the calendar of the clock, the files in the search of the
-// start menu, and the screen saver. The windows are in js/window_manager.js, the files in js/os-file.js (window.vbFiles).
+// start menu. The windows are in js/window_manager.js, the files in js/os-file.js (window.vbFiles), the screen saver in js/os-salva.js.
 (() => {
     'use strict';
     const $ = (id) => document.getElementById(id), { T, el, at, names, open, picture, showMenu } = window.vbFiles;
-    const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-    const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage blocked: until the page closes */ } };
     const lang = window.VBLang?.ui || document.documentElement.lang;
     const button = (cls, ...kids) => { const b = el('button', cls, ...kids); b.type = 'button'; return b; };
 
@@ -83,36 +81,4 @@
         return out;
     };
     find.addEventListener('input', () => { found.replaceChildren(...(find.value.trim() ? lookIn(['~'], find.value, []) : [])); });   // js/os.js empties it when the menu opens
-
-    // ---------- the screen saver ----------
-    const KEY = 'vb_os_saver', WAIT = 300000, still = matchMedia('(prefers-reduced-motion: reduce)'), box = $('saver-toggle');
-    let saver = null, last = Date.now(), from = null;
-    const stop = () => { last = Date.now(); saver?.remove(); saver = null; };
-    const start = () => {
-        if (saver) return;
-        const name = el('b', '', 'Talvera'), lift = el('div', '', name);
-        saver = el('div', 'os-saver', lift);
-        saver.setAttribute('aria-hidden', 'true');
-        from = null;
-        document.body.append(saver);
-        if (still.matches) return;
-        const go = (e, axis, room, ms) => e.animate([{ transform: `translate${axis}(0)` }, { transform: `translate${axis}(${room}px)` }], { duration: ms, iterations: Infinity, direction: 'alternate' });
-        const w = saver.clientWidth - name.offsetWidth, h = saver.clientHeight - name.offsetHeight, me = saver;
-        go(lift, 'X', w, w * 7); go(name, 'Y', h, h * 7);   // the same speed both ways: every bounce is at 45 degrees
-        let turn = 0;
-        const bounce = () => { if (saver !== me) return; name.style.filter = `hue-rotate(${++turn * 67}deg)`; };   // another colour at every bounce, 67 degrees further
-        const every = (ms) => { const t = setInterval(() => (saver === me ? bounce() : clearInterval(t)), ms); };
-        every(w * 7); every(h * 7);
-    };
-    for (const type of ['pointerdown', 'keydown', 'wheel']) addEventListener(type, stop, { capture: true, passive: true });
-    addEventListener('pointermove', (e) => {
-        if (!saver) { last = Date.now(); return; }
-        from ??= [e.clientX, e.clientY];
-        if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 8) stop();   // the table shaking is not a person
-    }, { passive: true });
-    // Not over a page somebody is reading or playing in a window: what happens in there does not reach the desktop
-    setInterval(() => { if (box.checked && !document.hidden && Date.now() - last > WAIT && document.activeElement?.tagName !== 'IFRAME') start(); }, 10000);
-    box.checked = read(KEY) === '1';
-    box.addEventListener('change', () => write(KEY, box.checked ? '1' : '0'));
-    $('saver-try').addEventListener('click', () => setTimeout(start, 50));
 })();

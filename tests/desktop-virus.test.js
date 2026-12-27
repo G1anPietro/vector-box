@@ -27,11 +27,11 @@ const open = async (keep = {}, options = {}) => {
     p.first = await stored(p);
     return p;
 };
-/** Everything this browser keeps, but the memory of the game and which window is open or in front. */
+/** Everything this browser keeps, but the memory of the game, the hidden goals (js/os-obiettivi.js) and which window is open or in front. */
 const stored = (p) => p.evaluate(() => {
     const place = (k, v) => { if (!k.startsWith('win_state_')) return v; const { left, top, width, height, isMaximized } = JSON.parse(v); return { left, top, width, height, isMaximized }; };
     const cookies = document.cookie.split('; ').map((c) => { const i = c.indexOf('='); return [c.slice(0, i), decodeURIComponent(c.slice(i + 1))]; }).map(([k, v]) => [k, place(k, v)]);
-    return JSON.stringify([fileSystem, Object.keys(localStorage).filter((k) => k !== 'vb_os_virus').sort().map((k) => [k, place(k, localStorage[k])]), cookies.sort(), document.documentElement.className, document.documentElement.dataset.wall]);
+    return JSON.stringify([fileSystem, Object.keys(localStorage).filter((k) => k !== 'vb_os_virus' && k !== 'vb_os_goals').sort().map((k) => [k, place(k, localStorage[k])]), cookies.sort(), document.documentElement.className, document.documentElement.dataset.wall]);
 });
 const same = async (p, when) => assert.equal(await stored(p), p.first, when);
 const end = async (p) => { await same(p, 'at the end'); assert.deepEqual(p.errors, []); assert.deepEqual(p.posts, [], 'nothing goes to the server'); await p.context().close(); };

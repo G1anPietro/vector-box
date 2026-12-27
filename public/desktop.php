@@ -41,6 +41,7 @@ $APPS = [
     'win-dossier'   => $access['resume'] ? ['account', 'Dossier', 'top: 40px; left: 320px; width: 820px; height: 600px;', 'pages/resume.php'] : null,
     'win-vault'     => ['lock', tt('Vault', 'Cassaforte'), 'top: 110px; left: 400px; width: 460px; height: 300px;'],
     'win-virus'     => ['hunter', tt('Pretend viruses', 'Virus finti'), 'top: 30px; left: 360px; width: 560px; height: 560px;', null, true],
+    'win-goals'     => ['star', tt('Hidden achievements', 'Obiettivi nascosti'), 'top: 30px; left: 380px; width: 520px; height: 560px;', null, true],
     'win-look'      => ['look', tt('Appearance', 'Aspetto'), 'top: 40px; left: 440px; width: 460px; height: 600px;'],
 ];
 $APPS = array_filter($APPS);
@@ -70,6 +71,7 @@ function osWindow(string $id): void {
     <link rel="stylesheet" href="css/os-stili.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="css/os-sfondi.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="css/os-virus.css?v=<?= APP_VERSION ?>">
+    <link rel="stylesheet" href="css/os-salva.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="css/retro1999.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="css/terminale.css?v=<?= APP_VERSION ?>">
     <script src="js/retro1999.js?v=<?= APP_VERSION ?>"></script>
@@ -77,6 +79,7 @@ function osWindow(string $id): void {
     <script src="js/os-account.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-bytes.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-file.js?v=<?= APP_VERSION ?>" defer></script>
+    <script src="js/os-salva.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-app.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-paint.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-musica.js?v=<?= APP_VERSION ?>" defer></script>
@@ -84,6 +87,7 @@ function osWindow(string $id): void {
     <script src="js/os-animale.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-barra.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-virus.js?v=<?= APP_VERSION ?>" defer></script>
+    <script src="js/os-obiettivi.js?v=<?= APP_VERSION ?>" defer></script>
     <?= socialMeta('vector-box', tt('A small operating system in your browser: terminal, chat, private messages, a wall to sign.', 'Un piccolo sistema operativo nel browser: terminale, chat, messaggi privati, una bacheca da firmare.'), '/desktop.php', '/assets/og/desktop.jpg') ?>
 </head>
 <body class="home" data-uid="<?= $isLoggedIn ? (int)$_SESSION['user_id'] : 0 ?>">
@@ -312,6 +316,15 @@ function osWindow(string $id): void {
             </div>
         </section>
 
+        <?php osWindow('win-goals'); ?>
+            <div class="window-content-inner">
+                <p><span class="goal-star"><?= deskIcon('star') ?></span><?= tt('Things you find by using the desktop. Only what you do counts: your files and texts are not read, and nothing leaves this browser.', 'Cose che si scoprono usando il desktop. Conta solo quello che fai: i tuoi file e i tuoi testi non vengono letti, e niente esce da questo browser.') ?></p>
+                <p><b id="goal-count"></b> <span id="goal-gifts"></span></p>
+                <ol id="goal-list"></ol>
+                <div class="os-row"><button type="button" class="btn quiet" id="goal-reset"><?= tt('Start over', 'Ricomincia da capo') ?></button></div>
+            </div>
+        </section>
+
         <?php osWindow('win-look'); ?>
             <div class="window-content-inner">
                 <fieldset class="os-look"><legend><?= tt('Style', 'Stile') ?></legend>
@@ -339,6 +352,7 @@ function osWindow(string $id): void {
                     <label class="only-1999"><input type="radio" name="os-wall" value="clouds"><i data-wall="clouds"></i><span><?= tt('Clouds', 'Nuvole') ?></span></label>
                     <label class="only-1999"><input type="radio" name="os-wall" value="bricks"><i data-wall="bricks"></i><span><?= tt('Bricks', 'Mattoni') ?></span></label>
                     <label class=""><input type="radio" name="os-wall" value="plain"><i data-wall="plain"></i><span><?= tt('Plain', 'Tinta unita') ?></span></label>
+                    <label class="" hidden><input type="radio" name="os-wall" value="sky"><i data-wall="sky"></i><span><?= tt('Starry sky', 'Cielo stellato') ?></span></label>
                     <label class=""><input type="radio" name="os-wall" value="mine"><i data-wall="mine"></i><span><?= tt('My picture', 'La mia immagine') ?></span></label>
                 </fieldset>
                 <div class="os-row"><button type="button" class="btn quiet" id="wall-choose"><?= tt('Choose a picture', 'Scegli un’immagine') ?></button><button type="button" class="btn quiet" id="wall-forget" hidden><?= tt('Delete the picture', 'Elimina l’immagine') ?></button></div>
@@ -346,8 +360,11 @@ function osWindow(string $id): void {
                 <label class="os-opt only-pc"><span><?= tt('Clock on the desktop', 'Orologio sul desktop') ?></span><input type="checkbox" id="wid-clock-on"></label>
                 <label class="os-opt only-pc"><span><?= tt('Note on the desktop', 'Foglietto sul desktop') ?></span><input type="checkbox" id="wid-note-on"></label>
                 <label class="os-opt only-pc"><span><?= tt('Pet on the desktop', 'Bestiola sul desktop') ?></span><select id="pet-kind"><option value=""><?= tt('No pet', 'Nessuna') ?></option><option value="cat"><?= tt('Cat', 'Gatto') ?></option><option value="fox"><?= tt('Fox', 'Volpe') ?></option><option value="dragon"><?= tt('Dragon', 'Drago') ?></option></select></label>
-                <label class="os-opt only-pc"><span><?= tt('Screen saver after 5 minutes', 'Salvaschermo dopo 5 minuti') ?></span><input type="checkbox" id="saver-toggle"></label>
+                <label class="os-opt only-pc"><span><?= tt('Screen saver', 'Salvaschermo') ?></span><select id="saver-kind"><?php foreach (['pipes' => tt('Pipes', 'Tubi'), 'stars' => tt('Stars', 'Stelle'), 'logo' => tt('Bouncing logo', 'Logo che rimbalza'), 'rain' => tt('Falling letters', 'Pioggia di lettere'), 'clock' => tt('Clock', 'Orologio'), 'black' => tt('Black screen', 'Schermo nero'), 'eyes' => tt('Eyes in the dark', 'Occhi nel buio')] as $k => $label): ?><option value="<?= $k ?>"><?= $label ?></option><?php endforeach; ?></select></label>
+                <label class="os-opt only-pc"><span><?= tt('It starts after', 'Parte dopo') ?></span><select id="saver-min"><?php foreach ([0 => tt('Never', 'Mai'), 2 => tt('2 minutes', '2 minuti'), 5 => tt('5 minutes', '5 minuti'), 10 => tt('10 minutes', '10 minuti'), 20 => tt('20 minutes', '20 minuti')] as $m => $label): ?><option value="<?= $m ?>"><?= $label ?></option><?php endforeach; ?></select></label>
                 <div class="os-row only-pc"><button type="button" class="btn quiet" id="saver-try"><?= tt('Try the screen saver', 'Prova il salvaschermo') ?></button></div>
+                <label class="os-opt"><span><?= tt('Tell me when I find a hidden achievement', 'Avviso quando trovo un obiettivo nascosto') ?></span><input type="checkbox" id="goal-on"></label>
+                <div class="os-row"><button type="button" class="btn quiet" data-open="win-goals"><?= tt('See the hidden achievements', 'Vedi gli obiettivi nascosti') ?></button></div>
                 <label class="os-opt only-pc"><span><?= tt('A pretend virus among the files, now and then', 'Un virus finto tra i file, ogni tanto') ?></span><input type="checkbox" id="virus-on"></label>
                 <div class="os-row only-pc"><button type="button" class="btn quiet" data-open="win-virus"><?= tt('See the pretend viruses', 'Vedi i virus finti') ?></button></div>
                 <label class="os-opt only-cyber"><span><?= tt('Colours', 'Colori') ?></span><select id="rice-selector"><?php echo systemThemeOptions(savedAccountTheme()); ?></select></label>

@@ -140,6 +140,7 @@ document.addEventListener("DOMContentLoaded", () => {
         win.classList.remove('maximized');
         win.dataset.free ||= JSON.stringify([win.style.width, win.style.height]);
         Object.assign(win.style, { left: side === 'left' ? '0px' : w / 2 + 'px', top: '0px', width: w / 2 + 'px', height: h + 'px' });
+        window.vbDid?.('half');   // js/os-obiettivi.js
     };
     window.vbHalf = (winId, side) => { const win = document.getElementById(winId); window.openWindow(winId); half(win, side); saveWindowState(win); };
     /** Where the window would go if it were dropped now. */

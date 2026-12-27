@@ -63,7 +63,7 @@
         const moves = done.pop();
         if (!moves) return;
         const now = moves.reverse().map(([from, to]) => [shift(to, from || [...TRASH, to.at(-1)]), to]).filter(([from]) => from).reverse();
-        if (now.length) undone.push(now);
+        if (now.length) { undone.push(now); window.vbDid?.('undo'); }   // js/os-obiettivi.js
         after(now.map(([from]) => from), moves.length);
     };
     const redo = () => {
@@ -138,6 +138,7 @@
         did([[null, [...path, name]]]);
         choose(path, [name]);
         save();
+        window.vbDid?.('link');
     };
     const newLink = async (path) => {
         const all = termPlaces().filter((p) => p.href).sort((a, b) => a.name.localeCompare(b.name));
@@ -461,6 +462,7 @@
         if (how === 'back') { ahead.push(path); behind.pop(); } else if (how === 'ahead') { behind.push(path); ahead.pop(); } else if (!same(to, path)) { behind.push(path); ahead = []; }
         path = to; sel.clear(); last = '';
         files();
+        if (path.length > 5) window.vbDid?.('deep');
     };
     const empty = async () => {
         if (!names(TRASH).length || !await ask(T('Delete for good everything in the trash?', 'Eliminare per sempre tutto quello che c’è nel cestino?'), { ok: T('Empty the trash', 'Svuota il cestino') })) return;
@@ -469,6 +471,7 @@
         folder(TRASH);
         save();
         window.vbBytes.free(gone);
+        window.vbDid?.('trash');
     };
     const bytes = (item) => (item.type === 'dir' ? Object.keys(item.children).length : item.blob ? item.size : new Blob([item.content || '']).size);
     const size = (item) => {
