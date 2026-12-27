@@ -46,13 +46,15 @@
         box = null;
         return w > 0 && h > 0 ? [x, y, w, h] : null;
     };
+    /** A round tip that goes from one point to the other. What it covers has no hollows, so every row is one piece. */
     const line = ([x0, y0], [x1, y1]) => {
-        const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1, half = thick >> 1;
-        const disc = Array.from({ length: thick }, (_, i) => Math.round(thick / 2 - Math.sqrt((thick / 2) ** 2 - (i + 0.5 - thick / 2) ** 2)));   // how far from the side every row of the round tip starts
+        const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1, half = thick >> 1, top = Math.min(y0, y1) - half, left = [], right = [];
+        const disc = Array.from({ length: thick }, (_, i) => Math.round(thick / 2 - Math.sqrt((thick / 2) ** 2 - (i + 0.5 - thick / 2) ** 2)));   // how far from the side every row of the tip starts
         for (let i = 0; i <= steps; i++) {
-            const x = Math.round(x0 + (x1 - x0) * i / steps) - half, y = Math.round(y0 + (y1 - y0) * i / steps) - half;
-            disc.forEach((d, r) => rect(x + d, y + r, thick - 2 * d, 1));
+            const x = Math.round(x0 + (x1 - x0) * i / steps) - half, y = Math.round(y0 + (y1 - y0) * i / steps) - half - top;
+            disc.forEach((d, r) => { left[y + r] = Math.min(left[y + r] ?? Infinity, x + d); right[y + r] = Math.max(right[y + r] ?? -Infinity, x + thick - d); });
         }
+        left.forEach((x, r) => rect(x, top + r, right[r] - x, 1));
     };
     const frame = ([x0, y0], [x1, y1]) => [Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0) + 1, Math.abs(y1 - y0) + 1];
     const rectangle = (a, b) => {
