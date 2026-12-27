@@ -148,8 +148,9 @@ test('on a phone: eight steps at a time or the volumes, everything fits, a finge
     const cdp = await p.context().newCDPSession(p), e = await cell(p, 5, 6).boundingBox(), touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y: b.y + 15 }] });
     await touch('touchStart', b.x + 15); for (let i = 1; i <= 12; i++) await touch('touchMove', b.x + 15 + (e.x - b.x) * i / 12); await touch('touchEnd');
     assert.equal(await row(p, 5), '1111111000000000');
-    await p.tap('[data-see="1"]'); assert.ok(await cell(p, 5, 15).isVisible() && !await cell(p, 5, 0).isVisible()); await cell(p, 5, 15).tap(); assert.equal(await row(p, 5), '1111111000000001');
-    await p.tap('[data-see="vol"]'); assert.equal(await p.locator('#beat-grid input:visible').count(), 8); assert.equal(await p.locator('#beat-grid button.cell:visible').count(), 0);
+    await p.waitForTimeout(500);   // Chrome does not make a click of a tap that comes right after a drag
+    await p.tap('[data-see="1"]'); await cell(p, 5, 15).waitFor(); assert.ok(!await cell(p, 5, 0).isVisible()); await cell(p, 5, 15).tap(); await p.waitForFunction(() => document.activeElement.vbAt?.[1] === 15); assert.equal(await row(p, 5), '1111111000000001');
+    await p.tap('[data-see="vol"]'); await p.locator('#beat-grid input').first().waitFor(); assert.equal(await p.locator('#beat-grid input:visible').count(), 8); assert.equal(await p.locator('#beat-grid button.cell:visible').count(), 0);
     await p.tap('#win-beat .win-btn-back'); await p.locator('#os-ask').waitFor(); await p.tap('#ask-no'); await closed(p); await p.locator('#beat-grid').waitFor(); assert.equal(await row(p, 5), '1111111000000001');
     await end(p);
 });

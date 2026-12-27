@@ -340,7 +340,7 @@
             if (path) { out = path; say(`${T('Saved in File', 'Salvata in File')}: ${path.slice(1).join('/')}, ${size(item(path))}`); }
         } catch (e) { console.warn(e); tell(T('The song could not be exported.', 'Non sono riuscito a esportare la canzone.')); }
         b.disabled = false;
-        (out && !$('beat-music').hidden ? $('beat-music') : b).focus({ preventScroll: true });
+        (out && !$('beat-music').hidden ? $('beat-music') : b).focus();
     };
 
     // ---------- buttons and keys ----------
