@@ -74,7 +74,7 @@ function runRetention(PDO $db): array {
     $run('spese_items', 'DELETE FROM spese_items WHERE group_id NOT IN (SELECT id FROM spese_groups)');
     $run('quando', 'DELETE FROM quando_polls WHERE last_day < :d', [':d' => date('Y-m-d', $day(retentionDays('QUANDO')))]);
     $run('quando_people', 'DELETE FROM quando_people WHERE poll_id NOT IN (SELECT id FROM quando_polls)');
-    $run('pronostici', 'DELETE FROM pronostici_games WHERE max(changed_at, COALESCE(closes_at, 0)) <= :t', [':t' => $day(retentionDays('PRONOSTICI'))]);
+    $run('pronostici', 'DELETE FROM pronostici_games WHERE changed_at <= :t AND (closes_at IS NULL OR closes_at <= :c)', [':t' => $day(retentionDays('PRONOSTICI')), ':c' => $day(retentionDays('PRONOSTICI'))]);   // plain columns: an expression compared with a bound text is always smaller
     $run('pronostici_people', 'DELETE FROM pronostici_people WHERE game_id NOT IN (SELECT id FROM pronostici_games)');
     $run('exam_sims', 'DELETE FROM exam_sims WHERE started_at < :t', [':t' => $day(retentionDays('EXAMS'))]);
     $run('share_links', 'DELETE FROM share_links WHERE expires_at < :t', [':t' => $day(retentionDays('SHARE'))]);
