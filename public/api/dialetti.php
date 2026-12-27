@@ -5,6 +5,7 @@
 //   GET  ?audio=<id>                  -> the audio bytes (Range supported)        approved entry, or its author, or an admin
 //   GET  ?pending=1                   -> {items:[...]}                            admin: entries to approve + reported ones
 //   POST submit  (multipart: dialect, kind, term, meaning, example, audio_ms, audio file)  login + CSRF; admin entries are approved at once
+//   POST today   {phrase, dialect, term}  the sentence of the day on the home page; no account needed, CSRF; always waits for approval (an admin's does not)
 //   POST delete  {id}                 own entry, or any for an admin (login + CSRF)
 //   POST report  {id}                 once per user (login + CSRF)
 //   POST approve / reject {id}        admin + CSRF
@@ -15,6 +16,7 @@ require_once __DIR__ . '/dialetti_lib.php';
 
 const DIALECT_PAGE = 30;
 const DIALECT_MAX_PENDING = 10;
+const DIALECT_MAX_GUESTS = 200;   // entries without an account that wait, all together
 
 $isPost = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 initSession($isPost);
@@ -26,8 +28,8 @@ try {
     $in = [];
     if ($isPost) {
         requireCsrf();
-        requireLogin();
         $in = readJsonBody() ?: $_POST;
+        if (($in['action'] ?? '') !== 'today') requireLogin();
         session_write_close();   // nothing below writes the session; do not hold its lock during an upload
     }
     $isAdmin = $me > 0 && sessionIsAdmin();
@@ -96,7 +98,7 @@ try {
     }
 
     // ---------- writes ----------
-    if (!checkRateLimit('dialect_write', 60, 600, (string)$me, true, true)) jsonFail('RATE', 'Too many tries, wait a few minutes', 429);
+    if (!checkRateLimit('dialect_write', 60, 600, $me > 0 ? (string)$me : null, true, true)) jsonFail('RATE', 'Too many tries, wait a few minutes', 429);
 
     if ($action === 'submit') {
         $dialect = (string)($in['dialect'] ?? '');
@@ -108,11 +110,7 @@ try {
         $example = dialectClean((string)($in['example'] ?? ''), 201);
         if ($term === '' || $meaning === '') jsonFail('BAD_INPUT', 'Word and meaning are required', 400);
         if (textLength($term) > 60 || textLength($meaning) > 200 || textLength($example) > 200) jsonFail('TOO_LONG', 'Text too long (word 60, meaning 200, example 200)', 400);
-        $tn = dialectFold($term); $mn = dialectFold($meaning);
-        $dup = $db->prepare("SELECT 1 FROM dialect_words WHERE dialect = :d AND term_norm = :t AND meaning_norm = :m AND status != 'rejected' LIMIT 1");
-        $dup->execute([':d' => $dialect, ':t' => $tn, ':m' => $mn]);
-        if ($dup->fetchColumn()) jsonFail('DUPLICATE', 'This word with this meaning is already in the dictionary', 409);
-        $dup->closeCursor();
+        if (dialectKnown($db, $dialect, $term, $meaning)) jsonFail('DUPLICATE', 'This word with this meaning is already in the dictionary', 409);
         if (!$isAdmin) {
             $n = $db->prepare("SELECT COUNT(*) FROM dialect_words WHERE author_id = :u AND status = 'pending'");
             $n->execute([':u' => $me]);
@@ -138,15 +136,30 @@ try {
             if (!move_uploaded_file((string)$up['tmp_name'], $dest)) throw new RuntimeException('cannot store audio');
         }
         try {
-            $db->prepare('INSERT INTO dialect_words (dialect, kind, term, meaning_it, example, term_norm, meaning_norm, example_norm, audio_file, audio_mime, audio_ms, author_id, status, created_at, decided_at)
-                          VALUES (:d, :k, :t, :m, :e, :tn, :mn, :en, :af, :am, :ms, :u, :s, :n, :dn)')
-               ->execute([':d' => $dialect, ':k' => $kind, ':t' => $term, ':m' => $meaning, ':e' => $example, ':tn' => $tn, ':mn' => $mn, ':en' => dialectFold($example),
-                          ':af' => $stored, ':am' => $mime, ':ms' => $ms, ':u' => $me, ':s' => $isAdmin ? 'approved' : 'pending', ':n' => time(), ':dn' => $isAdmin ? time() : 0]);
+            $new = dialectAdd($db, $dialect, $kind, $term, $meaning, $example, [$stored, $mime, $ms], $me, $isAdmin);
         } catch (Throwable $e) {
             if ($dest !== '') @unlink($dest);
             throw $e;
         }
-        jsonResponse(['success' => true, 'id' => (int)$db->lastInsertId(), 'status' => $isAdmin ? 'approved' : 'pending']);
+        jsonResponse(['success' => true, 'id' => $new, 'status' => $isAdmin ? 'approved' : 'pending']);
+    }
+
+    if ($action === 'today') {
+        $dialect = (string)($in['dialect'] ?? '');
+        $phrase = (string)($in['phrase'] ?? '');
+        $term = dialectClean((string)($in['term'] ?? ''), 61);
+        if (!isset(DIALECTS[$dialect]) || !in_array($phrase, dialectPhrases(), true) || $term === '') jsonFail('BAD_INPUT', 'Dialect and words are required', 400);
+        if (textLength($term) > 60) jsonFail('TOO_LONG', 'At most 60 characters', 400);
+        if (dialectKnown($db, $dialect, $term, $phrase)) jsonFail('DUPLICATE', 'Already in the dictionary', 409);
+        $n = $db->prepare("SELECT COUNT(*) FROM dialect_words WHERE author_id IS :u AND status = 'pending'");
+        $n->execute([':u' => $me ?: null]);
+        $waiting = (int)$n->fetchColumn();
+        $n->closeCursor();
+        if (!$isAdmin && $waiting >= ($me ? DIALECT_MAX_PENDING : DIALECT_MAX_GUESTS)) jsonFail('LIMIT', 'Too many entries waiting for approval', 409);
+        if (!checkRateLimit('dialect_today', 5, 3600, $me > 0 ? (string)$me : null, true, true)) jsonFail('RATE', 'Too many entries this hour, try later', 429);
+        $kind = preg_match("/^(il|lo|la|i|gli|le|l')\s?\S+$/iu", $phrase) ? 'word' : 'phrase';   // "La forchetta" is a word
+        dialectAdd($db, $dialect, $kind, $term, $phrase, '', [null, null, 0], $me ?: null, $isAdmin);
+        jsonResponse(['success' => true, 'status' => $isAdmin ? 'approved' : 'pending']);
     }
 
     $st = $db->prepare('SELECT id, author_id, status, audio_file FROM dialect_words WHERE id = :i');

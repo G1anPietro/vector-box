@@ -12,10 +12,16 @@
 #code-msg { flex-basis: 100%; color: var(--bad); font-weight: 600; }
 #code-msg:empty { display: none; }
 
-/* ---------- home: four doors of the same size, then the rest as icons ---------- */
+/* ---------- home: the sentence of the day, the games, the rest as icons, the notes ---------- */
 .desk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; max-width: 1120px; margin: 0 auto; padding: 26px 20px 40px; }
-.hello h1 { width: fit-content; margin: 0 auto; padding: 6px 20px 9px; border-radius: 12px; background: var(--night); color: #fff; text-align: center; }
-.doors { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.say .in { display: grid; gap: 10px; }
+.say h2 { font-size: 18px; color: var(--ink-2); }
+.say .phrase { font-size: clamp(24px, 4vw, 34px); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.say form { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; gap: 8px; }
+.say .field { width: 100%; min-width: 0; }
+#say-msg { font-weight: 600; }
+#say-msg:empty { display: none; }
+.said { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 22px; }
 .door .in { display: flex; flex-direction: column; height: 100%; }
 .door h2 { display: flex; align-items: center; gap: 14px; font-size: 27px; line-height: 1.15; }
 .door h2 a { text-decoration: none; }
@@ -26,17 +32,12 @@
 .taste { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 14px; padding: 18px 0; }
 .taste > *:not(.week), .door .go { position: relative; z-index: 1; width: fit-content; max-width: 100%; }
 .door .go { display: flex; flex-wrap: wrap; gap: 8px; }
-.week { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; font-size: 14.5px; font-weight: 600; text-align: center; }
+.week { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 5px; font-size: 14.5px; font-weight: 600; text-align: center; }
 .week span { padding: 9px 4px; border: 1px solid hsl(var(--h) 32% 62%); border-radius: 8px; background: hsl(var(--h) 60% 89%); }
 @media screen { html.night .week span { background: hsl(var(--h) 32% 28%); border-color: hsl(var(--h) 30% 44%); } }
 .pics { display: flex; gap: 10px; }
 .pics a { flex: 0 1 64px; }
 .pics img { display: block; width: 100%; height: auto; border-radius: 22%; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chips a { display: flex; align-items: center; min-height: 44px; padding: 4px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 15.5px; font-weight: 600; text-decoration: none; }
-.chips a:hover { background: var(--bar); }
-.door .look { display: flex; gap: 8px; width: 100%; }
-.look .field { flex: 1; min-width: 0; }
 .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 10px; padding: 12px 14px 14px; }
 .mcard { position: relative; display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: center; column-gap: 10px; min-height: 58px; padding: 8px 4px 8px 6px; border-radius: 12px; text-decoration: none; }
 .mcard:hover { background: var(--bar); }
@@ -110,20 +111,18 @@
 
 @media (max-width: 760px) {
     .desk, .wrap { padding: 16px 12px 28px; gap: 18px; }
-    .doors { grid-template-columns: minmax(0, 1fr); }
-    /* on a phone all four doors must fit almost on the first screen: a door is its name, its line and the other ways in */
-    .hello h1 { font-size: 27px; }
-    .doors { gap: 12px; }
+    .say form { grid-template-columns: minmax(0, 1fr) auto; }
+    .say select { grid-column: 1 / -1; }
     .door .in { padding: 14px 16px 12px; }
     .door h2 { font-size: 22px; gap: 12px; }
     .door .tile { width: 44px; height: 44px; }
     .door .tile .di { width: 24px; height: 24px; }
     .door .lead { margin-top: 8px; font-size: 16px; line-height: 1.4; }
     .taste { padding: 0; }
-    .taste > :not(.code, .look), .door .go .btn:first-child { display: none; }
-    .taste .code, .taste .look { padding-top: 10px; }
-    .door .go { gap: 0 20px; }
-    .door .go .btn { min-height: 44px; padding: 0; background: none; font-weight: 600; text-decoration: underline; }
+    .taste .week, .pics a:nth-child(n + 6) { display: none; }
+    .taste .pics { padding-top: 12px; }
+    .door .go { gap: 0 20px; padding-top: 12px; }
+    .door .go .quiet { min-height: 44px; padding: 0; background: none; font-weight: 600; text-decoration: underline; }
     .finder { grid-template-columns: minmax(0, 1fr); }
     .finder > .in { border: 0; }
     .kinds { top: 47px; z-index: 5; display: flex; overflow-x: auto; padding: 6px 10px; background: var(--win); border-bottom: 1px solid var(--line); scrollbar-width: none; }

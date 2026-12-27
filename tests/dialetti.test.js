@@ -180,3 +180,24 @@ test('only this page may use the microphone: the header lets it record, the othe
         assert.match(await policy('/pages/giochi.php'), /microphone=\(\)/);
     } finally { await site.stop(); }
 });
+
+test('the sentence of the day: first on the Italian home page, answered without an account, shown there only once approved', async () => {
+    const home = async (l) => (await (await fetch(site.base + '/?lang=' + l)).text());
+    const page = await home('it'), phrase = page.match(/id="say" data-phrase="([^"]+)"/)[1].replace(/&#0?39;/g, "'");
+    assert.ok(JSON.parse(fs.readFileSync(path.join(site.root, 'lib/dialetti-frasi.json'), 'utf8')).includes(phrase));
+    assert.ok(page.indexOf('id="say"') < page.indexOf('win door games'));
+    assert.ok(!(await home('en')).includes('id="say"'), 'only for who reads Italian');
+    const say = (c, o = {}) => c.post(API, { action: 'today', phrase, dialect: 'romano', term: 'Annamo <b>', ...o });
+    assert.equal((await fetch(site.base + API, { method: 'POST', body: JSON.stringify({ action: 'today', phrase, dialect: 'romano', term: 'x' }) })).status, 403, 'no CSRF token');
+    for (const bad of [{ phrase: 'Una frase mia' }, { dialect: 'klingon' }, { term: '  ' }, { term: 'x'.repeat(61) }, { phrase: ['x'] }]) assert.equal((await say(guest, bad)).status, 400, JSON.stringify(bad));
+    assert.deepEqual((await say(guest)).json, { success: true, status: 'pending' });
+    assert.equal((await say(alice, { term: 'annamo  <B>' })).json.code, 'DUPLICATE');
+    assert.ok(!(await home('it')).includes('Annamo'));
+    const w = (await admin.get(`${API}?pending=1`)).json.items.find((i) => i.term === 'Annamo <b>');
+    assert.deepEqual([w.author, w.meaning], ['', phrase]);
+    assert.equal((await admin.post(API, { action: 'approve', id: w.id })).status, 200);
+    assert.ok((await home('it')).includes('<b>Romano</b> Annamo &lt;b&gt;'));
+    for (let i = 0; i < 4; i++) assert.equal((await say(guest, { term: 'n' + i })).status, 200);
+    assert.equal((await say(guest, { term: 'troppo' })).status, 429, 'five an hour');
+    assert.deepEqual((await say(admin, { term: 'mejo' })).json, { success: true, status: 'approved' });
+});

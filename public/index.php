@@ -1,5 +1,6 @@
 <?php
-// public/index.php — the desk people land on: "what do you want to do?", four doors of the same size (study, play, tools, Wikipedia) and the other places as icons.
+// public/index.php — the desk people land on: the sentence of the day to say in your dialect (in Italian; the question of the day in the other languages), the games,
+// the rest of the site as icons, then the class notes and what is new.
 // nginx sends every unknown path here (try_files fallback): only "/" is the home page, the rest is a 404.
 $reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 if (!in_array($reqPath, ['/', '/index.php', null, false, ''], true)) {
@@ -32,6 +33,7 @@ require_once __DIR__ . '/includes/home-access.php';
 require_once __DIR__ . '/includes/scrivania.php';
 require_once __DIR__ . '/api/news_lib.php';
 require_once __DIR__ . '/api/domande_lib.php';
+require_once __DIR__ . '/api/dialetti_lib.php';
 
 initSession();
 
@@ -41,13 +43,23 @@ $isLoggedIn = !empty($_SESSION['username']) && !str_starts_with($_SESSION['usern
 $who = $isLoggedIn ? (string)$_SESSION['username'] : '';
 $access = homeAccess();   // private cards (book reader, statistics) only for those allowed; the pages check again
 
-// The icons under the doors. look: its icon (DESK_ICONS in includes/scrivania.php) and its colour (.mcard in css/giochi.css); line: shown on hover.
+// The icons under the games. look: its icon (DESK_ICONS in includes/scrivania.php) and its colour (.mcard in css/giochi.css); line: shown on hover.
 $CARDS = [
     [
         'look' => 'books', 'href' => 'pages/reader.php', 'private' => true, 'show' => $access['books'],
         'name' => ['it' => 'Lettore di libri', 'en' => 'Book reader'],
         'line' => ['it' => 'La biblioteca privata: leggi i libri e riprendi da dove eri rimasto.',
                    'en' => 'The private library: read the books and pick up where you left off.'],
+    ],
+    [
+        'look' => 'toolbox', 'href' => 'pages/strumenti.php',
+        'name' => ['it' => 'Strumenti', 'en' => 'Tools'],
+        'line' => ['it' => 'Piccoli attrezzi che funzionano nel browser, per la scuola, il lavoro e i server.', 'en' => 'Small tools that run in your browser, for school, work and servers.'],
+    ],
+    [
+        'look' => 'wiki', 'href' => 'pages/wikipedia.php',
+        'name' => ['it' => 'Wikipedia', 'en' => 'Wikipedia'],
+        'line' => ['it' => 'Tutta Wikipedia in italiano, senza pubblicità.', 'en' => 'The whole Italian Wikipedia, with no ads.'],
     ],
     [
         'look' => 'dialect', 'href' => 'pages/chat.php',
@@ -108,36 +120,13 @@ $CARDS = [
         'line' => ['it' => 'Visite al sito e pagine più viste.', 'en' => 'Site visits and most viewed pages.'],
     ],
 ];
-// The four doors. go: the button and the other ways in; the first one is also where a click anywhere on the door goes.
-$DOORS = [
-    [
-        'look' => 'notes', 'name' => ['it' => 'Studiare', 'en' => 'Study'],
-        'line' => ['it' => 'Gli appunti di tutta la classe in un posto solo, con riassunti, quiz e le date delle verifiche.',
-                   'en' => 'The notes of the whole class in one place, with summaries, quizzes and the dates of the tests.'],
-        'go' => [['pages/appunti.php', ['it' => 'Appunti di classe', 'en' => 'Class notes']], ['pages/appunti-guida.php', ['it' => 'Come funzionano', 'en' => 'How they work']]],
-    ],
-    [
-        'look' => 'games', 'name' => ['it' => 'Giocare', 'en' => 'Play'],
-        'line' => ['it' => 'Da soli o in gruppo con i telefoni. Gratis e senza account.', 'en' => 'Alone, or in a group with your phones. Free, no account.'],
-        'go' => [['pages/giochi.php', ['it' => 'Tutti i giochi', 'en' => 'All the games']], ['pages/giochi.php?g=friends', ['it' => 'In gruppo', 'en' => 'In a group']], ['pages/giochi.php?g=solo', ['it' => 'Da solo', 'en' => 'Alone']]],
-    ],
-    [
-        'look' => 'toolbox', 'name' => ['it' => 'Usare uno strumento', 'en' => 'Use a tool'],
-        'line' => ['it' => 'Piccoli attrezzi che funzionano nel browser, per la scuola, il lavoro e i server.', 'en' => 'Small tools that run in your browser, for school, work and servers.'],
-        'go' => [['pages/strumenti.php', ['it' => 'Tutti gli strumenti', 'en' => 'All the tools']]],
-    ],
-    [
-        'look' => 'wiki', 'name' => ['it' => 'Cercare su Wikipedia', 'en' => 'Search Wikipedia'],
-        'line' => ['it' => 'Tutta Wikipedia in italiano, senza pubblicità.', 'en' => 'The whole Italian Wikipedia, with no ads.'],
-        'go' => [['pages/wikipedia.php', ['it' => 'Apri Wikipedia', 'en' => 'Open Wikipedia']]],
-    ],
-];
-$PICKS = ['spia', 'lupus', 'dadi', 'navale', 'tetris'];
+$PICKS = ['spia', 'vergogna', 'lupus', 'scacchiera', 'tetris', 'dadi', 'navale', 'bandiere', 'solitario', 'cucu'];   // a phone shows the first five
 $GAMES = array_column(array_map(fn($g) => ['id' => pathinfo($g['href'], PATHINFO_FILENAME)] + $g, require __DIR__ . '/includes/giochi-elenco.php'), null, 'id');
-$TOOLS = ['password' => ['it' => 'Password', 'en' => 'Passwords'], 'qr' => ['it' => 'Codici QR', 'en' => 'QR codes'], 'unita' => ['it' => 'Unità di misura', 'en' => 'Units'],
-    'colori' => ['it' => 'Colori', 'en' => 'Colours'], 'diff' => ['it' => 'Confronta testi', 'en' => 'Compare texts'], 'comandi' => ['it' => 'Comandi Linux', 'en' => 'Linux commands']];
 $WEEK = $lang === 'it' ? ['Italiano', 'Fisica', 'Storia', 'Inglese', 'Informatica', 'Matematica'] : ['Italian', 'Physics', 'History', 'English', 'Computing', 'Maths'];
-$question = questionOfDay(questionCards(), (new DateTime('now', new DateTimeZone('Europe/Rome')))->format('Y-m-d'));
+$day = (new DateTime('now', new DateTimeZone('Europe/Rome')))->format('Y-m-d');
+$question = questionOfDay(questionCards(), $day);
+$questionBox = !$question ? '' : '<a class="win wide today" href="pages/domande.html?c=' . urlencode($question['id']) . '"><span class="lead">' . tt('Question of the day', 'Domanda del giorno') . '</span> <b translate="no">' . htmlspecialchars($question['q'][uiLang()] ?? $question['q']['en']) . '</b></a>';
+try { $dialect = $lang === 'it' ? dialectToday(getDbConnection(), $day) : null; } catch (Throwable $e) { $dialect = null; }
 try { $news = newsLatest(getDbConnection(), 3); } catch (Throwable $e) { $news = []; }
 $title = $lang === 'it' ? 'Talvera (vector-box) — appunti di classe, giochi, strumenti e Wikipedia offline' : 'Talvera (vector-box) — class notes, games, tools and offline Wikipedia';
 ?>
@@ -153,50 +142,67 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — appunti di classe, giochi, s
     <?= deskHead('') ?>
     <link rel="stylesheet" href="css/giochi.css?v=<?= filemtime(__DIR__ . '/css/giochi.css') ?>">
     <script src="js/csrf.js?v=<?= filemtime(__DIR__ . '/js/csrf.js') ?>" defer></script>
+    <?php if ($dialect): ?><script src="js/dialetto-oggi.js?v=<?= filemtime(__DIR__ . '/js/dialetto-oggi.js') ?>" defer></script><?php endif; ?>
     <script src="js/codice.js?v=<?= filemtime(__DIR__ . '/js/codice.js') ?>" defer></script>
 </head>
 <body>
     <?= deskBar('', $lang, '') ?>
 
     <main class="desk">
-        <div class="hello">
-            <h1><?= $lang === 'it' ? 'Cosa vuoi fare?' : 'What do you want to do?' ?></h1>
-        </div>
+        <h1 class="sr">Talvera (vector-box)</h1>
 
-        <div class="doors">
-            <?php foreach ($DOORS as $d): ?>
-            <section class="win door <?= $d['look'] ?>">
-                <div class="in">
-                    <h2><span class="tile"><?= deskIcon($d['look']) ?></span><a href="<?= $d['go'][0][0] ?>"><?= $T($d['name']) ?></a></h2>
-                    <p class="lead"><?= $T($d['line']) ?></p>
-                    <div class="taste">
-                        <?php if ($d['look'] === 'notes'): ?>
-                        <div class="week" aria-hidden="true"><?php foreach ($WEEK as $i => $w): ?><span style="--h: <?= [280, 10, 90, 42, 155, 190][$i] ?>"><?= $w ?></span><?php endforeach; ?></div>
-                        <?php elseif ($d['look'] === 'games'): ?>
-                        <div class="pics"><?php foreach ($PICKS as $id): ?><a href="pages/<?= $GAMES[$id]['href'] ?>" title="<?= $T($GAMES[$id]['name']) ?>"><img src="<?= substr($GAMES[$id]['icon'], 3) ?>?v=2" alt="<?= $T($GAMES[$id]['name']) ?>" width="64" height="64"></a><?php endforeach; ?></div>
-                        <?= deskCode('', $lang) ?>
-                        <?php elseif ($d['look'] === 'toolbox'): ?>
-                        <div class="chips"><?php foreach ($TOOLS as $id => $n): ?><a href="pages/strumenti.php?tool=<?= $id ?>"><?= $T($n) ?></a><?php endforeach; ?></div>
-                        <?php else: ?>
-                        <form class="look" action="pages/wikipedia.php" role="search"><label class="sr" for="wq"><?= $lang === 'it' ? 'Cerca in Wikipedia' : 'Search Wikipedia' ?></label>
-                            <input class="field" id="wq" name="q" type="search" required maxlength="200" autocomplete="off" placeholder="<?= $lang === 'it' ? 'Cerca in Wikipedia…' : 'Search Wikipedia…' ?>"><button class="btn red" type="submit"><?= $lang === 'it' ? 'Cerca' : 'Search' ?></button></form>
-                        <?php endif; ?>
-                    </div>
-                    <p class="go"><?php foreach ($d['go'] as $i => [$href, $name]): ?><a class="btn<?= $i ? ' quiet' : '' ?>" href="<?= $href ?>"><?= $T($name) ?></a><?php endforeach; ?></p>
-                </div>
-            </section>
-            <?php endforeach; ?>
-        </div>
-
-        <section class="win wide getapp"><div class="in">
-            <div><h2>Chat</h2>
-            <p class="lead"><?= tt('Public rooms, private messages and groups with your friends.', 'Stanze pubbliche, messaggi privati e gruppi con i tuoi amici.') ?></p></div>
-            <a class="btn" href="pages/chat.php"><?= tt('Open the chat', 'Apri la chat') ?></a>
+        <?php if ($dialect): ?>
+        <section class="win wide say" aria-labelledby="say-h"><div class="in">
+            <h2 id="say-h">Come si dice da te?</h2>
+            <p class="phrase">«<?= htmlspecialchars($dialect['phrase']) ?>»</p>
+            <form id="say" data-phrase="<?= htmlspecialchars($dialect['phrase']) ?>">
+                <label class="sr" for="say-d">Dialetto</label>
+                <select class="field" id="say-d" required><option value="">Il tuo dialetto…</option><?php foreach (DIALECTS as $id => $d): ?><option value="<?= $id ?>"><?= htmlspecialchars($d['it']) ?></option><?php endforeach; ?></select>
+                <label class="sr" for="say-t">Come lo dici</label>
+                <input class="field" id="say-t" required maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Come lo dici">
+                <button class="btn">Manda</button>
+            </form>
+            <p id="say-msg" role="status"></p>
+            <?php if ($dialect['said']): ?><ul class="said"><?php foreach ($dialect['said'] as $w): ?><li><b><?= htmlspecialchars(DIALECTS[$w['dialect']]['it'] ?? $w['dialect']) ?></b> <?= htmlspecialchars($w['term']) ?></li><?php endforeach; ?></ul><?php endif; ?>
         </div></section>
-
-        <?php if ($question): ?>
-        <a class="win wide today" href="pages/domande.html?c=<?= urlencode($question['id']) ?>"><span class="lead"><?= tt('Question of the day', 'Domanda del giorno') ?></span> <b translate="no"><?= htmlspecialchars($question['q'][uiLang()] ?? $question['q']['en']) ?></b></a>
+        <?php else: ?><?= $questionBox ?>
         <?php endif; ?>
+
+        <section class="win door games">
+            <div class="in">
+                <h2><span class="tile"><?= deskIcon('games') ?></span><a href="pages/giochi.php"><?= $lang === 'it' ? 'Giocare' : 'Play' ?></a></h2>
+                <p class="lead"><?= tt('Alone, or in a group with your phones. Free, no account.', 'Da soli o in gruppo con i telefoni. Gratis e senza account.') ?></p>
+                <div class="taste">
+                    <div class="pics"><?php foreach ($PICKS as $id): ?><a href="pages/<?= $GAMES[$id]['href'] ?>" title="<?= $T($GAMES[$id]['name']) ?>"><img src="<?= substr($GAMES[$id]['icon'], 3) ?>?v=2" alt="<?= $T($GAMES[$id]['name']) ?>" width="64" height="64"></a><?php endforeach; ?></div>
+                    <?= deskCode('', $lang) ?>
+                </div>
+                <p class="go"><a class="btn" href="pages/giochi.php"><?= tt('All the games', 'Tutti i giochi') ?></a><a class="btn quiet" href="pages/giochi.php?g=friends"><?= tt('In a group', 'In gruppo') ?></a><a class="btn quiet" href="pages/giochi.php?g=solo"><?= tt('Alone', 'Da solo') ?></a></p>
+            </div>
+        </section>
+
+        <section class="win wide">
+        <?= deskTitle($lang === 'it' ? 'Il resto del sito' : 'The rest of the site') ?>
+        <nav class="icons" aria-label="<?= $lang === 'it' ? 'Il resto del sito' : 'The rest of the site' ?>">
+            <?php foreach ($CARDS as $c): if (isset($c['show']) && !$c['show']) continue; ?>
+                <a class="mcard <?= $c['look'] ?>" href="<?= htmlspecialchars($c['href']) ?>" title="<?= $T($c['line']) ?>">
+                    <span class="tile"><?= deskIcon($c['look']) ?></span>
+                    <?php if (!empty($c['private'])): ?><span class="badge"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="sr"><?= $lang === 'it' ? 'Riservato' : 'Private' ?></span></span><?php endif; ?>
+                    <span class="name"><?= $T($c['name']) ?></span>
+                </a>
+            <?php endforeach; ?>
+        </nav>
+        </section>
+
+        <section class="win door notes">
+            <div class="in">
+                <h2><span class="tile"><?= deskIcon('notes') ?></span><a href="pages/appunti.php"><?= $lang === 'it' ? 'Studiare' : 'Study' ?></a></h2>
+                <p class="lead"><?= tt('The notes of the whole class in one place, with summaries, quizzes and the dates of the tests.', 'Gli appunti di tutta la classe in un posto solo, con riassunti, quiz e le date delle verifiche.') ?></p>
+                <div class="taste"><div class="week" aria-hidden="true"><?php foreach ($WEEK as $i => $w): ?><span style="--h: <?= [280, 10, 90, 42, 155, 190][$i] ?>"><?= $w ?></span><?php endforeach; ?></div></div>
+                <p class="go"><a class="btn" href="pages/appunti.php"><?= tt('Class notes', 'Appunti di classe') ?></a><a class="btn quiet" href="pages/appunti-guida.php"><?= tt('How they work', 'Come funzionano') ?></a></p>
+            </div>
+        </section>
+
+        <?= $dialect ? $questionBox : '' ?>
 
         <?php if (is_file(__DIR__ . '/assets/app/talvera.apk') && !str_contains((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), ' TalveraApp/')): ?>
         <section class="win wide getapp"><div class="in">
@@ -212,19 +218,6 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — appunti di classe, giochi, s
             <p class="lead"><?= tt('A game, a tool, something to fix: tell me, no account needed.', 'Un gioco, uno strumento, qualcosa da sistemare: dimmelo, anche senza account.') ?></p></div>
             <a class="btn" href="pages/idee.php"><?= tt('Write a suggestion', 'Scrivi un suggerimento') ?></a>
         </div></section>
-
-        <section class="win wide">
-        <?= deskTitle($lang === 'it' ? 'Il resto del sito' : 'The rest of the site') ?>
-        <nav class="icons" aria-label="<?= $lang === 'it' ? 'Il resto del sito' : 'The rest of the site' ?>">
-            <?php foreach ($CARDS as $c): if (isset($c['show']) && !$c['show']) continue; ?>
-                <a class="mcard <?= $c['look'] ?>" href="<?= htmlspecialchars($c['href']) ?>" title="<?= $T($c['line']) ?>">
-                    <span class="tile"><?= deskIcon($c['look']) ?></span>
-                    <?php if (!empty($c['private'])): ?><span class="badge"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="sr"><?= $lang === 'it' ? 'Riservato' : 'Private' ?></span></span><?php endif; ?>
-                    <span class="name"><?= $T($c['name']) ?></span>
-                </a>
-            <?php endforeach; ?>
-        </nav>
-        </section>
 
         <?php if ($news): ?>
         <section class="win wide">

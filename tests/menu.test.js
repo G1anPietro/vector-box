@@ -9,7 +9,7 @@ let site;
 test.before(async () => { site = await startSite(); });
 test.after(() => site.stop());
 
-test('the home page is the menu: four doors and seven cards for everyone, the OS card goes to desktop.php, no desktop windows on it', async () => {
+test('the home page is the menu: the games, nine cards and the notes for everyone, the OS card goes to desktop.php, no desktop windows on it', async () => {
     for (const p of ['/', '/index.php']) {
         const r = await new Client(site).get(p + '?lang=en');
         assert.equal(r.status, 200, p);
@@ -17,8 +17,10 @@ test('the home page is the menu: four doors and seven cards for everyone, the OS
         for (const href of ['pages/giochi.php', 'pages/appunti.php', 'pages/login.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php', 'pages/wikipedia.php', 'pages/strumenti.php', 'pages/dialetti.php', 'pages/chat.php', 'desktop.php']) {
             assert.ok(r.text.includes(`href="${href}"`), p + ' links to ' + href);
         }
-        assert.deepEqual([...r.text.matchAll(/class="win door (\w+)"/g)].map((m) => m[1]), ['notes', 'games', 'toolbox', 'wiki'], 'four doors, study first');
-        assert.equal((r.text.match(/class="mcard /g) || []).length, 7);
+        assert.deepEqual([...r.text.matchAll(/class="win door (\w+)"/g)].map((m) => m[1]), ['games', 'notes'], 'the games first');
+        const at = (x) => r.text.indexOf(x);
+        assert.ok(at('class="win wide today"') < at('win door games') && at('win door games') < at('class="icons"') && at('class="icons"') < at('win door notes'), 'question of the day, games, the rest of the site, notes');
+        assert.equal((r.text.match(/class="mcard /g) || []).length, 9);
         assert.equal(r.text.includes('class="win wide getapp"') && r.text.includes('href="pages/app.php"'), APP.length === 1, 'the box of the Android app is there when its APK is');
         assert.ok(!r.text.includes('win-terminal') && !r.text.includes('id="canvas"'), 'the desktop is not on the menu');
         assert.match(r.text, /Operating system/);
@@ -27,13 +29,13 @@ test('the home page is the menu: four doors and seven cards for everyone, the OS
     assert.match(it.text, /<html lang="it"/); assert.match(it.text, /Sistema operativo/); assert.match(it.text, /Appunti di classe/);
 });
 
-test('the cards come in this order: book reader*, chat, dialects, desktop, account, news, project, temporary mail, mail*, hunter*, statistics*  (* only for who may see them)', async () => {
+test('the cards come in this order: book reader*, tools, Wikipedia, chat, dialects, desktop, account, news, project, temporary mail, mail*, hunter*, statistics*  (* only for who may see them)', async () => {
     const order = (html) => [...html.matchAll(/class="mcard [a-z]+" href="([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(order((await new Client(site).get('/?lang=en')).text),
-        ['pages/chat.php', 'pages/dialetti.php', 'desktop.php', 'pages/login.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php']);
+        ['pages/strumenti.php', 'pages/wikipedia.php', 'pages/chat.php', 'pages/dialetti.php', 'desktop.php', 'pages/login.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php']);
     const admin = await makeAdmin(site, 'order_admin');
     assert.deepEqual(order((await admin.get('/?lang=en')).text),
-        ['pages/reader.php', 'pages/chat.php', 'pages/dialetti.php', 'desktop.php', 'pages/account.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php', 'pages/mail.php', 'pages/hunter.php', 'pages/stats.php']);
+        ['pages/reader.php', 'pages/strumenti.php', 'pages/wikipedia.php', 'pages/chat.php', 'pages/dialetti.php', 'desktop.php', 'pages/account.php', 'pages/novita.php', 'pages/progetto.php', 'pages/tempmail.php', 'pages/mail.php', 'pages/hunter.php', 'pages/stats.php']);
 });
 
 test('"Support vector-box" is a banner under the cards, not a footer link, in both languages', async () => {
@@ -114,9 +116,7 @@ test('in English every link to the page of the project says that it is in Italia
     }
 });
 
-test('the Wikipedia box of the home page goes straight to the results of the copy that is served', async () => {
-    const home = (await new Client(site).get('/?lang=it')).text;
-    assert.match(home, /<form class="look" action="pages\/wikipedia\.php"[\s\S]*?name="q"/);
+test('a search of Wikipedia goes straight to the results of the copy that is served', async () => {
     const r = await new Client(site).get('/pages/wikipedia.php?q=' + encodeURIComponent(' Dante & Beatrice\r\n'));
     assert.equal(r.status, 302);
     assert.match(r.headers.get('location'), /^\/wiki\/search\?content=wikipedia_it_\w+-?\d*&pattern=Dante\+%26\+Beatrice$/);

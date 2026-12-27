@@ -54,6 +54,35 @@ function dialectSniffAudio(string $path): ?array {
     return null;
 }
 
+/** The sentences of "Come si dice da te?" on the home page (lib/dialetti-frasi.json, in Italian): one a day, in turn. */
+function dialectPhrases(): array { return json_decode((string)file_get_contents(dirname(__DIR__, 2) . '/lib/dialetti-frasi.json'), true) ?: []; }
+
+/** The sentence of a day ('2026-12-27') and how it is said in the dialects that already have it: the last approved entry of each one, at most four. */
+function dialectToday(PDO $db, string $day): ?array {
+    $all = dialectPhrases();
+    if (!$all) return null;
+    $phrase = $all[intdiv(strtotime($day . ' UTC'), 86400) % count($all)];
+    $st = $db->prepare("SELECT dialect, term, MAX(id) FROM dialect_words WHERE status = 'approved' AND meaning_norm = :m GROUP BY dialect ORDER BY MAX(id) DESC LIMIT 4");
+    $st->execute([':m' => dialectFold($phrase)]);
+    return ['phrase' => $phrase, 'said' => $st->fetchAll(PDO::FETCH_ASSOC)];
+}
+
+/** True when this word with this meaning is already there (approved or waiting). */
+function dialectKnown(PDO $db, string $dialect, string $term, string $meaning): bool {
+    $st = $db->prepare("SELECT 1 FROM dialect_words WHERE dialect = :d AND term_norm = :t AND meaning_norm = :m AND status != 'rejected' LIMIT 1");
+    $st->execute([':d' => $dialect, ':t' => dialectFold($term), ':m' => dialectFold($meaning)]);
+    return (bool)$st->fetchColumn();
+}
+
+/** Adds an entry; $author null = somebody without an account. $audio = [file, mime, ms]. Returns its id. */
+function dialectAdd(PDO $db, string $dialect, string $kind, string $term, string $meaning, string $example, array $audio, ?int $author, bool $approved): int {
+    $db->prepare('INSERT INTO dialect_words (dialect, kind, term, meaning_it, example, term_norm, meaning_norm, example_norm, audio_file, audio_mime, audio_ms, author_id, status, created_at, decided_at)
+                  VALUES (:d, :k, :t, :m, :e, :tn, :mn, :en, :af, :am, :ms, :u, :s, :n, :dn)')
+       ->execute([':d' => $dialect, ':k' => $kind, ':t' => $term, ':m' => $meaning, ':e' => $example, ':tn' => dialectFold($term), ':mn' => dialectFold($meaning), ':en' => dialectFold($example),
+                  ':af' => $audio[0], ':am' => $audio[1], ':ms' => $audio[2], ':u' => $author, ':s' => $approved ? 'approved' : 'pending', ':n' => time(), ':dn' => $approved ? time() : 0]);
+    return (int)$db->lastInsertId();
+}
+
 function dialectRow(array $r, bool $withAuthor = false): array {
     $o = ['id' => (int)$r['id'], 'dialect' => (string)$r['dialect'], 'kind' => (string)$r['kind'], 'term' => (string)$r['term'],
           'meaning' => (string)$r['meaning_it'], 'example' => (string)$r['example'], 'has_audio' => $r['audio_file'] !== null && $r['audio_file'] !== '',
