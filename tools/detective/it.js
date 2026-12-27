@@ -119,7 +119,7 @@ module.exports = [
     ],
     culprit: 1, proof: ['e', 'c', 'g'],
     pairs: [
-        { a: ['a', 'b'], b: ['d', 'c'], doc: { k: 'talk', t: 'Il notaio, seconda volta', l: ['«Dunque: il 10 marzo il gatto non era nato, e il foglio non era ancora stampato.»', '«È falso, e di corsa. Adesso bisogna capire di chi è la carta.»'] } },
+        { a: ['a', 'b'], b: ['d', 'c'], doc: { k: 'talk', t: 'Il notaio, seconda volta', l: ['«Dunque: il 10 marzo il gatto non era nato, e il foglio non era ancora stampato.»', '«È falso, e fatto di corsa. Adesso bisogna capire di chi è la carta.»'] } },
         { a: ['f'], b: ['e'], doc: { k: 'talk', t: 'Corrado, seconda volta', l: ['?La tessera 41 della farmacia è sua.', '«Ah, quella farmacia. Avevo mal di testa.»', '?E il blocco a righe?', '@g Te lo dà. È nuovo. Manca un foglio, il primo.', '«Ci ho scritto la lista della spesa.»', '?In stampatello?'] } },
     ],
     hints: ['Guarda la data del testamento, poi cerca che cosa a quella data non c\'era ancora.', 'Il foglio viene dal blocco di una farmacia. Chi l\'ha avuto, quel blocco?', 'La persona che ci guadagna, sul foglio, è Loredana. Ma se il foglio è falso, chi ci guadagna?'],
@@ -216,7 +216,7 @@ module.exports = [
 },
 {
     id: 'numero47', level: 2, title: 'Il quarantasette',
-    lead: 'Martedì, a mezzogiorno meno due, nonna Livia ha ricevuto un vocale: l\'avvocato di suo nipote, un incidente, servono soldi. Lei ha messo milleottocento euro nella busta gialla e l\'ha lasciata dove le hanno detto. Il nipote stava benissimo. Chi le ha scritto sapeva della busta gialla, quindi è uno che in quella cucina c\'è stato.',
+    lead: 'Martedì, due minuti prima di mezzogiorno, nonna Livia ha ricevuto un vocale: l\'avvocato di suo nipote, un incidente, servono soldi. Lei ha messo milleottocento euro nella busta gialla e l\'ha lasciata dove le hanno detto. Il nipote stava benissimo. Chi le ha scritto sapeva della busta gialla, quindi è uno che in quella cucina c\'è stato.',
     people: [['Denis', 'a maggio le ha rifatto il bagno'], ['Palmira', 'la vicina. Ha le chiavi di casa'], ['Loris', 'l\'assicuratore. Passa una volta al mese'], ['Ruggero', 'il nipote. Quello dell\'incidente che non c\'è stato']],
     docs: [
         { k: 'voice', t: 'Il vocale, martedì, 11:58, numero sconosciuto', l: ['Una voce coperta, come attraverso un fazzoletto: «Buongiorno signora, sono l\'avvocato di suo nipote.»', '«C\'è stato un incidente. Lui sta bene, ma entro l\'una servono milleottocento euro, se no lo trattengono.»', '«Li metta nella busta gialla, quella delle bollette, e la lasci dietro il vaso del portone. Non chiami nessuno, il telefono deve restare libero.»', '@a In sottofondo, una donna che grida: «Quarantasette! … Quarantasette? … Allora quarantotto!»'] },
@@ -256,7 +256,7 @@ module.exports = [
         { k: 'slip', t: 'Autovelox di Valle', l: ['domenica, ore 15:27', '78 all\'ora, limite 50', 'verso Molino', 'intestatario: EZIO G.'] },
         { k: 'table', t: 'La radio della gara', h: ['Ora', 'Messaggio'], l: ['15:14|Il 14 ha bucato, è fermo a Molino. Serve una ruota.', '@d 15:18|L\'assistenza è arrivata dal 14, ma in macchina non ha neanche una ruota.', '15:31|Il 14 è ancora fermo. Dice cose che per radio non si ripetono.'] },
         { k: 'talk', t: 'Silvano', l: ['@e «Sul ponte sono passato, è il mio lavoro. Ma avevo la macchina piena di ruote di scorta, fino al tetto. Non ci stava neanche un melone.»', '«Clara è bravissima. Lo scriva: bravissima.»'] },
-        { k: 'talk', t: 'Moreno', l: ['«Quarantotto chili in bici? Io faccio fatica con la borraccia.»', '«Ho perso la gara per una ruota. Quarta posizione, avevo.»'] },
+        { k: 'talk', t: 'Moreno', l: ['«Quarantotto chili in bici? Io faccio fatica con la borraccia.»', '«Ho perso la gara per una ruota. Ero quarto.»'] },
         { k: 'talk', t: 'Luisa', l: ['«Dalle due sono stata ferma a Molino. Poi sono andata a Pieve per uno che si era punto con una vespa. L\'insetto.»'] },
         { k: 'talk', t: 'Ezio', l: ['«Me ne sono andato alle tre e cinque, arrabbiato. A Molino ci abito. Si guida male, da arrabbiati.»'] },
         { k: 'talk', t: 'Clara', l: ['«Ero sul palco col microfono in mano, dalle tre alle quattro meno venti. Chieda alla piazza: non ne potevano più.»'] },
