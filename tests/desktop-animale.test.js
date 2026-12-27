@@ -15,7 +15,7 @@ const open = async (options = {}, kind = 'cat', dice = 0.3) => {
     const p = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', locale: 'en-US', ...options })).newPage();
     p.errors = []; p.on('pageerror', (e) => p.errors.push(e.message));
     await p.clock.install();
-    await p.addInitScript(([k, d]) => { window.dice = d; Math.random = () => window.dice; if (k && !localStorage.vb_os_pet) localStorage.vb_os_pet = k; }, [kind, dice]);
+    await p.addInitScript(([k, d]) => { localStorage.vb_os_saver = '{"min":0}'; window.dice = d; Math.random = () => window.dice; if (k && !localStorage.vb_os_pet) localStorage.vb_os_pet = k; }, [kind, dice]);
     await p.goto(site.base + '/desktop.php'); await p.evaluate(() => closeWindow('win-terminal'));
     return p;
 };
