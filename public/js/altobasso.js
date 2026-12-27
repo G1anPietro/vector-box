@@ -75,7 +75,7 @@
         more: 'Di più', less: 'Di meno', later: 'Dopo', earlier: 'Prima', hidden: 'numero nascosto',
         help: 'Da tastiera: freccia su per «di più», freccia giù per «di meno».',
         ok: 'Giusto.', no: 'Sbagliato.', now: 'Adesso:', end: '{n} di fila', end_day: 'Sfida del giorno: {n} di fila', tomorrow: 'La prossima è domani.', best_new: 'È il tuo record.', best_old: 'Il tuo record è {b}.', src: 'Da dove vengono i numeri:', opens: 'si apre in una nuova scheda',
-        e0: 'Capita. Una volta.', e1: 'Questa era cattiva.', e2: 'Niente male.', e3: 'Ne sai parecchio.', e4: 'Tu gli atlanti te li leggi a letto.',
+        e0: 'Capita. Una volta.', e1: 'Ti stavi scaldando.', e2: 'Niente male.', e3: 'Ne sai parecchio.', e4: 'Tu gli atlanti te li leggi a letto.',
     });
     VBI18N.add('en', {
         c_mix: 'A bit of everything', c_people: 'People in each country', c_area: 'Size of countries', c_cities: 'People in Italian cities', c_peaks: 'Height of mountains', c_rivers: 'Length of rivers',
@@ -83,7 +83,7 @@
         n_towers: 'with base and antenna', n_weight: 'adults, on average', n_speed: 'top speed', h1: 'Higher or Lower',
         more: 'More', less: 'Less', later: 'Later', earlier: 'Earlier', hidden: 'hidden number',
         ok: 'Correct.', no: 'Wrong.', now: 'Now:', end: '{n} in a row', end_day: 'Challenge of the day: {n} in a row', tomorrow: 'The next one is tomorrow.', best_new: 'That is your record.', best_old: 'Your record is {b}.', src: 'Where the numbers come from:', opens: 'opens in a new tab',
-        e0: 'It happens. Once.', e1: 'That was a nasty one.', e2: 'Not bad.', e3: 'You know your stuff.', e4: 'You read atlases in bed.',
+        e0: 'It happens. Once.', e1: 'You were just warming up.', e2: 'Not bad.', e3: 'You know your stuff.', e4: 'You read atlases in bed.',
     });
 
     document.addEventListener('DOMContentLoaded', () => {
