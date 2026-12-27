@@ -68,6 +68,7 @@ const DESK_ICONS = [
     'skip'     => '<path d="M5 5l10 7-10 7zM19 5v14"/>',
     'shuffle'  => '<path d="M3 7h3c5.5 0 5.5 10 11 10h3M3 17h3c1.8 0 3-1 4-2.5M13 9.5C14 8 15.2 7 17 7h3M17.5 4L20.5 7l-3 3M17.5 14l3 3-3 3"/>',
     'repeat'   => '<path d="M4 11v-1a4 4 0 0 1 4-4h11M16 3l3 3-3 3M20 13v1a4 4 0 0 1-4 4H5M8 21l-3-3 3-3"/>',
+    'mic'      => '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/>',
     'beat'     => '<path d="M4 10v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7M9 12.8v7M15 12.8v7M13 9l6-6"/><ellipse cx="12" cy="10" rx="8" ry="3"/>',
     'film'     => '<path d="M3 5h18v14H3zM10 9l5 3-5 3z"/>',
     'link'     => '<path d="M10 14l4-4M9 8l2-2a4 4 0 0 1 6 6l-2 2M15 16l-2 2a4 4 0 0 1-6-6l2-2"/>',

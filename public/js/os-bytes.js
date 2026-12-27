@@ -1,6 +1,6 @@
 // public/js/os-bytes.js — the bytes of the pictures, sounds and other files brought into the desktop (js/os-file.js), kept in IndexedDB of this browser: localStorage has no room for them.
 // An item of the file system has only the number of its bytes (`blob`); two copies have the same one. They are never cleaned up by guessing: free() is called
-// only when an item is deleted for good, because a tree set aside for another account (js/os-account.js) may still need them.
+// only when an item is deleted for good (or a song of Beat no longer has a sound), because a tree set aside for another account (js/os-account.js) may still need them.
 (() => {
     'use strict';
     let base = null;
@@ -14,7 +14,8 @@
     const store = async (mode) => (await open()).transaction('bytes', mode);
     /** Resolves when it is really written: a full disk is an error of the transaction, not of the request. */
     const change = async (what) => { const t = await store('readwrite'); what(t.objectStore('bytes')); await new Promise((ok, no) => { t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); }); };
-    const all = (item) => (item.type === 'dir' ? Object.values(item.children).flatMap(all) : item.blob ? [item] : []);
+    /** Everything with bytes in there. A song of Beat (js/os-ritmo.js) is a text that names the places of its sounds. */
+    const all = (item) => (item.type === 'dir' ? Object.values(item.children).flatMap(all) : item.blob ? [item] : [...(item.content || '').matchAll(/"blob":"([0-9a-f]{24})","size":(\d{1,8})\b/g)].map(([, blob, size]) => ({ blob, size: +size })));
     const needed = (id) => JSON.stringify(fileSystem).includes(id) || Object.keys(localStorage).some((k) => localStorage.getItem(k).includes(id));
 
     window.vbBytes = {
