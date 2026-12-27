@@ -1,0 +1,131 @@
+/* Basement Server: a cellar with a rack in it. The list of the machines is the rack, the two brakes are the panel on the wall, the notes are paper (the rest is arcade.css) */
+.cn { --steel: #20272c; --rail: #39444c; --led: #57e389; --amber: #ffb03a; --hot: #ff8b73; --paper: #efe6d0; --wall: #96a08c; --damp: #6f7c68; --brick: #94503a; --mortar: #5d2f22; --floor: #6a675e; --stone: #a9a797; }
+.cn[data-place="condo"] { --wall: #b3a88e; --damp: #8d8069; --brick: #a8987c; --mortar: #75694f; --floor: #77756f; }
+.cn[data-place="winery"] { --wall: #8c7a66; --damp: #66543f; --brick: #7d4a33; --mortar: #452419; --floor: #5d4a38; }
+.cn[data-place="bank"] { --wall: #7f8d99; --damp: #64717c; --brick: #9aa6b0; --mortar: #5d6a75; --floor: #55606a; }
+.cn[data-place="bunker"] { --wall: #7e866f; --damp: #5f6752; --brick: #6b7359; --mortar: #414836; --floor: #4f5348; }
+body:has(.cn) { background: #17191a; --bg: #17191a; --panel: #1e2224; --line: #3d474d; --plank: #2a3136; --edge: #0b0d0e; --well: #0e1112; --muted: #aab3b5; --ink: #ebe9e2; }
+body:has(.cn) .ar-top, body:has(.cn) .idea-tab { max-width: 1060px; }
+.cn-defs { position: absolute; }
+.cn [hidden] { display: none !important; }
+.cn { width: 100%; max-width: 560px; font-variant-numeric: lining-nums tabular-nums; }
+.cn h2 { margin: 0; font: 800 1.2rem/1.2 var(--serif); }
+.cn h3 { margin: 0; font: 700 1.05rem/1.2 var(--serif); }
+.cn p { margin: 0; }
+.cn ul { list-style: none; margin: 0; padding: 0; }
+
+.cn-money { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; padding: 6px 2px 8px; background: var(--bg); }
+.cn-money strong { font: 700 clamp(1.6rem, 7.4vw, 2.1rem)/1.15 var(--digits); color: var(--amber); }
+.cn-rate { color: var(--muted); }
+.cn-rate b { font: 700 1.05rem var(--digits); color: var(--ink); }
+.cn-boost { flex-basis: 100%; font-weight: 700; color: var(--led); }
+
+/* the cellar: one big button */
+.cn-room { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: 0; border-radius: 8px; background: #0c0e0e; box-shadow: none; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.cn-room:active:not(:disabled) { transform: none; box-shadow: none; }
+.cn-room:active .cn-laptop { transform: translateY(2px); }
+.cn-room > svg { display: block; width: 100%; height: auto; }
+.cn-wall { fill: var(--wall); } .cn-damp { fill: var(--damp); } .cn-brick { fill: var(--brick); } .cn-mortar { fill: var(--mortar); } .cn-floor { fill: var(--floor); } .cn-stone { fill: var(--stone); }
+.cn-glass { fill: #ffe9b8; }
+.cn-light, .cn-glass { transition: opacity 0.25s; }
+.cn[data-dark="true"] .cn-light { opacity: 0.12; }
+.cn[data-dark="true"] .cn-glass { opacity: 0.25; }
+.cn[data-dark="true"] .cn-lever { transform: translateY(3px); }
+.cn-prop, .cn-has-rasp, .cn-has-pc, .cn-has-server, .cn-has-neighbour { display: none; }
+.cn[data-place="nonna"] .cn-p-nonna, .cn[data-place="condo"] .cn-p-condo, .cn[data-place="winery"] .cn-p-winery, .cn[data-place="bank"] .cn-p-bank, .cn[data-place="bunker"] .cn-p-bunker,
+.cn[data-rasp="true"] .cn-has-rasp, .cn[data-pc="true"] .cn-has-pc, .cn[data-server="true"] .cn-has-server, .cn[data-neighbour="true"] .cn-has-neighbour { display: inline; }
+.cn[data-place="bunker"] .cn-window, .cn[data-place="bank"] .cn-window { display: none; }
+.cn-plus { position: absolute; top: 40%; font: 700 1.3rem var(--digits); color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; pointer-events: none; white-space: nowrap; }
+.cn-led { animation: cn-blink 2.3s steps(1) infinite; }
+.cn-late { animation-delay: -1.1s; animation-duration: 3.1s; }
+@keyframes cn-blink { 0%, 62%, 74% { opacity: 1; } 56%, 68% { opacity: 0.25; } }
+.cn-under { padding: 8px 2px 0; color: var(--muted); line-height: 1.35; }
+.cn-under > b { margin-right: 8px; color: var(--ink); }
+.cn-under span b { color: var(--ink); }
+.cn-say { min-height: 2.7em; padding: 6px 2px; font-weight: 700; line-height: 1.35; text-wrap: pretty; }
+
+/* a note: paper stuck on the wall with tape */
+.cn-note { position: relative; margin: 10px 0 14px; padding: 18px 16px 14px; color: #2a2419; background: var(--paper); border-radius: 2px; box-shadow: 0 4px 0 var(--edge); }
+.cn-note::before { content: ""; position: absolute; top: -8px; left: calc(50% - 38px); width: 76px; height: 18px; background: #c9b678; opacity: 0.85; }
+.cn-note p { font-size: 1.15rem; line-height: 1.3; }
+.cn-note div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.cn-note button { flex: 1 1 140px; min-height: 46px; color: #2a2419; background: #dccfae; border-color: #8a7d63; box-shadow: 0 3px 0 #a5977a; }
+.cn-note button:focus-visible { outline-color: #8a2f14; }
+
+/* the panel with the two brakes */
+.cn-board { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.cn-gauge { display: grid; grid-template-rows: auto auto auto 1fr auto; gap: 4px; min-width: 0; padding: 10px; background: var(--panel); }
+.cn-gauge h2 { font-size: 1rem; color: var(--muted); }
+.cn-gauge > b { font: 700 1.05rem/1.2 var(--digits); overflow-wrap: anywhere; }
+.cn-gauge > p { font-size: 0.95rem; line-height: 1.3; color: var(--muted); }
+.cn-bar { height: 12px; padding: 2px; background: var(--well); border-radius: 3px; }
+.cn-bar i { display: block; width: 0; height: 100%; background: var(--led); border-radius: 1px; }
+.cn-gauge[data-bad="true"] > b, .cn-gauge[data-bad="true"] > p { color: var(--hot); }
+.cn-gauge[data-bad="true"] .cn-bar i { background: var(--hot); }
+.cn-buy { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 6px 10px; line-height: 1.15; background: #245a3b; border-color: #3f8a5e; color: #f2fbf5; }
+.cn-buy b { font: 700 0.95rem/1.2 var(--digits); }
+.cn-buy[aria-disabled="true"] { background: var(--plank); border-color: var(--line); color: var(--muted); cursor: default; }
+.cn-buy[aria-disabled="true"]:active { transform: none; box-shadow: 0 3px 0 var(--edge); }
+.cn-gauge .cn-buy { margin: 6px 0 3px; font-size: 0.98rem; }
+
+.cn-two > * { margin-top: 18px; }
+.cn-text { min-width: 0; flex: 1 1 0; }
+.cn-text p { color: var(--muted); font-size: 0.98rem; line-height: 1.3; }
+.cn-improve li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.cn-improve h2 { margin-bottom: 8px; }
+.cn-improve .cn-buy, .cn-unit .cn-buy { flex: 0 0 112px; }
+.cn-off h3 { color: var(--amber); }
+
+/* the rack: rails with holes on the two sides, a machine in every place, blank panels where there is nothing yet */
+.cn-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.cn-head .ar-bar { margin: 0; }
+.cn-head .ar-bar button { min-width: 46px; padding-inline: 10px; }
+.cn-rack { padding: 8px 16px !important; background: radial-gradient(circle, #0b0d0e 2.5px, transparent 3px) 0 0 / 14px 16px repeat-y, radial-gradient(circle, #0b0d0e 2.5px, transparent 3px) 100% 0 / 14px 16px repeat-y, var(--rail); border-radius: 6px; box-shadow: 0 5px 0 var(--edge); }
+.cn-unit { display: flex; align-items: center; gap: 10px; min-height: 68px; padding: 8px; background: var(--steel); border-bottom: 3px solid #0b0d0e; }
+.cn-unit:last-child { border-bottom: 0; }
+.cn-unit[data-empty="true"] { min-height: 20px; padding: 0; background: linear-gradient(#2a3338, #20272c); }
+.cn-unit[data-empty="true"] .cn-front { display: none; }
+.cn-front { flex: 0 0 72px; width: 72px; height: 30px; }
+.cn-unit[data-own="false"] .cn-front { opacity: 0.45; filter: grayscale(1); }
+.cn-unit[data-own="false"] .cn-led { animation: none; opacity: 0; }
+.cn-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 3px; }
+.cn-tape { padding: 3px 7px 2px; font: 700 0.86rem/1.2 var(--digits) !important; letter-spacing: 0.04em; text-transform: uppercase; color: #fff; background: #0a0b0c; border: 1px solid #333b40; border-radius: 2px; }   /* a label maker's tape */
+.cn-count { font: 700 1rem var(--digits); color: var(--amber); }
+.cn-facts > span { display: inline-block; margin-right: 0.6em; }
+
+.cn-move { padding: 14px; background: #6f5434; color: #fff6e6; border-radius: 4px; box-shadow: 0 5px 0 var(--edge); }   /* a cardboard box */
+.cn-move::before { content: ""; display: block; height: 10px; margin: -14px -14px 12px; background: #b59a66; border-radius: 4px 4px 0 0; }
+.cn-move p { margin: 6px 0 10px; line-height: 1.4; }
+.cn-move progress { display: block; width: 100%; height: 14px; accent-color: var(--amber); }
+.cn-move button { min-height: 46px; }
+.cn-skill { margin-bottom: 0 !important; }
+.cn-end { padding: 18px 16px; background: var(--well); border: 1px solid var(--led); border-radius: 8px; }
+.cn-end h2 { font-size: 1.7rem; }
+.cn-end p { margin: 10px 0; line-height: 1.45; font-size: 1.1rem; }
+.cn-end button { min-height: 46px; }
+.cn-saves { border-top: 1px solid var(--line); }
+.cn-saves summary { padding: 12px 0; font-weight: 700; cursor: pointer; }
+.cn-saves summary:focus-visible, .cn-saves textarea:focus-visible, .cn h2:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.cn-saves p { margin: 0 0 10px; line-height: 1.4; }
+.cn-saves p button, #cn-reset-ask button { min-height: 44px; margin: 0 4px 8px 0; }
+.cn-saves textarea { display: block; width: 100%; margin-bottom: 10px; padding: 8px; background: var(--well); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; font: 400 0.9rem/1.35 ui-monospace, monospace; word-break: break-all; resize: vertical; }
+
+@media (max-width: 899px) {   /* the label goes over the drawing, so that a long name stays on one line; only the two cheapest improvements, or the rack is too far down */
+    .cn-unit:not([data-empty="true"]) { display: grid; grid-template-columns: 58px minmax(0, 1fr) 108px; gap: 3px 9px; }
+    .cn-unit > .cn-text { display: contents; }
+    .cn-name { grid-area: 1 / 1 / 2 / 3; }
+    .cn-front { grid-area: 2 / 1 / 4 / 2; width: 58px; height: 26px; }
+    .cn-unit p { grid-column: 2; }
+    .cn-tape { font-size: 0.8rem !important; letter-spacing: 0; padding-inline: 5px; }
+    .cn-unit .cn-buy { grid-area: 1 / 3 / 4 / 4; }
+    .cn-improve li:nth-child(n + 3) { display: none; }
+}
+@media (max-width: 359px) { .cn-board { grid-template-columns: 1fr; } }
+@media (min-width: 900px) {
+    .cn { max-width: 1060px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 32px; align-items: start; }
+    .cn-money { grid-column: 1 / -1; }
+    .cn-one { position: sticky; top: 56px; }
+    .cn-two > :first-child, .cn-two > [hidden] + section { margin-top: 0; }
+    .cn-front { flex-basis: 96px; width: 96px; height: 40px; }
+    .cn-improve .cn-buy, .cn-unit .cn-buy { flex-basis: 132px; }
+}

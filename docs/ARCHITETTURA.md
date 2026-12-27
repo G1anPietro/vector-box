@@ -338,6 +338,9 @@ I casi di Detective stanno in `tools/detective/it.js` (testi e logica: colpevole
 `node tools/build-detective.js` controlla che combacino e scrive `js/detective-casi.js`, con la soluzione in base64. Un caso nuovo va **in fondo**: ne esce uno
 ogni lunedì in quell'ordine, dal 14/12/2026 (`FIRST` in `js/detective.js`), e finiti tutti si ricomincia. Le righe segnate si salvano per posizione: in un caso
 già uscito non spostare le righe. Regola di ogni caso: documenti e foto veri, le persone possono mentire, tutti gli altri esclusi da un documento.
+Il server in cantina (`js/cantina.js`): prezzi, guadagni, scale di calore e contatore sono le tabelle in cima; `node tools/cantina-prova.js` gioca da solo e dice i tempi
+(primo acquisto, attese, traslochi, finale): rilanciarlo dopo ogni numero cambiato, `tests/cantina.test.js` ne controlla i limiti. Il salvataggio (`vb_cantina`) è uno stato
+con l'ora `t` in cui era vero, il resto si calcola: non cambiare l'ordine di `MACHINES` (le quantità sono per posizione) né gli id di `UPS` e `NOTES`.
 
 Le pagine che non sono giochi ma servono al gruppo (`segnapunti.html`, `sorteggio.html`, `spese.html`, `quando.html`, `pronostici.html`) stanno in `$GAMES` con il tipo `table`:
 si vedono nello scaffale in gruppo ma non entrano nel conto dei giochi (`giochi.php`, `progetto.php`). Quelle che sono anche strumenti
