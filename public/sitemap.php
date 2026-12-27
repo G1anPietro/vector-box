@@ -64,6 +64,7 @@ $pages = [
     ['/pages/tris.html', 'monthly', '0.7'],
     ['/pages/vero.html', 'monthly', '0.7'],
     ['/pages/altobasso.html', 'daily', '0.7'],
+    ['/pages/detective.html', 'weekly', '0.7'],
     ['/pages/conosci.html', 'monthly', '0.7'],
     ['/pages/spese.html', 'monthly', '0.8'],
     ['/pages/quando.html', 'monthly', '0.8'],

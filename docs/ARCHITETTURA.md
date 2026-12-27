@@ -334,6 +334,10 @@ livello: livelli nuovi vanno aggiunti in fondo, non in mezzo.
 I numeri di Più alto o più basso (`js/altobasso-dati.js`) li scrive `python3 tools/build-altobasso.py --cache <cartella>` (Wikidata, Banca Mondiale
 per gli abitanti dei paesi, Wikipedia per gli animali): non si cambiano a mano, si correggono nello script (`FIX`, `WEIGHTS`, `SPEEDS`). Rifarli
 cambia la sfida del giorno: chi ha già giocato quel giorno ne vede una diversa da chi gioca dopo.
+I casi di Detective stanno in `tools/detective/it.js` (testi e logica: colpevole, prove, coppie che si contraddicono) e `en.js` (gli stessi, solo testi);
+`node tools/build-detective.js` controlla che combacino e scrive `js/detective-casi.js`, con la soluzione in base64. Un caso nuovo va **in fondo**: ne esce uno
+ogni lunedì in quell'ordine, dal 14/12/2026 (`FIRST` in `js/detective.js`), e finiti tutti si ricomincia. Le righe segnate si salvano per posizione: in un caso
+già uscito non spostare le righe. Regola di ogni caso: documenti e foto veri, le persone possono mentire, tutti gli altri esclusi da un documento.
 
 Le pagine che non sono giochi ma servono al gruppo (`segnapunti.html`, `sorteggio.html`, `spese.html`, `quando.html`, `pronostici.html`) stanno in `$GAMES` con il tipo `table`:
 si vedono nello scaffale in gruppo ma non entrano nel conto dei giochi (`giochi.php`, `progetto.php`). Quelle che sono anche strumenti

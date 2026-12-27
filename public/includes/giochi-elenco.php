@@ -494,6 +494,14 @@ return [
         'how'  => ['it' => 'senza account', 'en' => 'no account'],
     ],
     [
+        'group' => 'solo', 'href' => 'detective.html', 'icon' => '../assets/detective/icon.svg',
+        'name' => ['it' => 'Detective', 'en' => 'Detective'],
+        'line' => ['it' => 'Un caso nuovo ogni lunedì: chi ha mangiato la torta della nonna? Leggi chat, scontrini e bugie, trova la contraddizione e accusa.',
+                   'en' => 'A new case every Monday: who ate Grandma\'s cake? Read chats, receipts and lies, find the contradiction and accuse.'],
+        'who'  => ['it' => '1 giocatore', 'en' => '1 player'],
+        'how'  => ['it' => 'senza account', 'en' => 'no account'],
+    ],
+    [
         'group' => 'solo', 'href' => 'tris.html', 'icon' => '../assets/tris/icon.svg',
         'name' => ['it' => 'Tris', 'en' => 'Tic-tac-toe'],
         'line' => ['it' => 'Contro il computer (facile, medio o imbattibile), in due sullo stesso schermo o un telefono a testa.',
