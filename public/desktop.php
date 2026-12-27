@@ -91,7 +91,7 @@ function osWindow(string $id): void {
                     <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><path d="M50 8v6M50 86v6M8 50h6M86 50h6"/><path id="hand-h" d="M50 52V28"/><path id="hand-m" d="M50 52V16"/></svg>
                     <b id="wid-time"></b><span id="wid-day"></span>
                 <?php else: ?>
-                    <textarea id="wid-text" spellcheck="false" translate="no" aria-label="<?= tt('Note, kept in Notes/note.txt', 'Foglietto, salvato in Notes/nota.txt') ?>"></textarea>
+                    <textarea id="wid-text" spellcheck="false" translate="no" aria-label="<?= tt('Note, kept in Notes/note.txt', 'Foglietto, salvato in Notes/note.txt') ?>"></textarea>
                 <?php endif; ?>
             </section>
         <?php endforeach; ?>

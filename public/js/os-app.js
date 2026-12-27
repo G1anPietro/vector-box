@@ -182,7 +182,7 @@
     addEventListener('vb-wall', () => { if (!paper) pick.click(); });   // "my picture" was chosen and there is none yet
 
     // ---------- widgets ----------
-    const PLACES = 'vb_os_widgets', view = document.querySelector('.desktop-viewport'), spots = json(PLACES), NOTE = ['~', 'Notes', T('note.txt', 'nota.txt')];
+    const PLACES = 'vb_os_widgets', view = document.querySelector('.desktop-viewport'), spots = json(PLACES), NOTE = ['~', 'Notes', 'note.txt'];   // the same name in every language, or a change of language would hide it
     const widgets = { clock: $('wid-clock'), note: $('wid-note') };
     const lay = (name) => {
         const w = widgets[name], s = spots[name] || {}, x = s.x ?? Infinity, y = s.y ?? (name === 'note' ? 250 : 20);

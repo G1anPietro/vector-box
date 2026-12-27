@@ -179,6 +179,10 @@ test('files of the computer: a text is a text, a picture is shown, nothing broug
     assert.match(await p.getAttribute('#view-box img', 'src'), /^data:/);
     await again(); await item(p, 'page.html').dblclick(); await p.locator('#view-box', { hasText: 'cannot be shown here' }).waitFor();
     assert.equal(await p.locator('#view-box :is(iframe, embed, object)').count(), 0);
+    const wav = Buffer.alloc(844); wav.write('RIFF'); wav.writeUInt32LE(836, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(8000, 24); wav.writeUInt32LE(8000, 28); wav.writeUInt16LE(1, 32); wav.writeUInt16LE(8, 34); wav.write('data', 36); wav.writeUInt32LE(800, 40);
+    await again(); await p.setInputFiles('#files-pick', { name: 'beep.wav', mimeType: 'audio/wav', buffer: wav }); await item(p, 'beep.wav').dblclick();
+    await p.waitForFunction(() => document.querySelector('#view-box audio')?.duration > 0.09, null, { timeout: 5000 });
+    await again(); await p.evaluate(() => handleCommand('rm beep.wav', () => {})); await item(p, 'page.html').dblclick(); await p.locator('#view-box', { hasText: 'cannot be shown here' }).waitFor();
     const [d] = await Promise.all([p.waitForEvent('download'), p.click('#view-save')]);
     assert.equal(d.suggestedFilename(), 'page.html'); assert.equal(fs.statSync(await d.path()).size, t['page.html'].size);
     await p.click('#win-view .win-btn-close'); assert.equal(await p.locator('#view-box > *').count(), 0);
