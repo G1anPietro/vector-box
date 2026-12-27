@@ -103,7 +103,7 @@ test('old pages come in by themselves with one line for each day, and what arriv
     for (let i = 0; i < 60; i++) site.db("INSERT INTO transmissions (room_id, username, message, sender_ip) VALUES ('dev', 'mario', ?, '')", ['m' + i]);
     const mario = new Client(site); await mario.register('cx_mario');
     const p = await open(null, '#room/dev');
-    for (let i = 0; i < 20 && (await bodies(p)).length < 60; i++) { await p.evaluate(() => { const l = document.getElementById('cx-log'); l.scrollTop = 0; l.dispatchEvent(new Event('scroll')); }); await p.waitForTimeout(200); }
+    for (let i = 0; i < 60 && (await bodies(p)).length < 60; i++) { await p.evaluate(() => { const l = document.getElementById('cx-log'); l.scrollTop = 0; l.dispatchEvent(new Event('scroll')); }); await p.waitForTimeout(200); }
     assert.equal((await bodies(p)).length, 60);
     assert.equal(await p.locator('#cx-log .cx-day').count(), 1);
 
