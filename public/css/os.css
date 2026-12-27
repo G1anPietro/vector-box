@@ -129,6 +129,30 @@ html:not(.cyber) .only-cyber, html:not(.aero) .only-aero, html:not(.retro1999) .
 .files-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; grid-column: 1 / -1; padding: 4px 14px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 14px; }
 .files-foot p { margin: 0; }
 @media (hover: hover) { #files-list li:not(:hover, :focus-within) .more { opacity: 0; } }
+/* a narrow window: the columns go one at a time, so the name always has room; then the words of the buttons, then those of the places */
+@media (min-width: 769px) {
+    #win-files { container: files / inline-size; }
+    @container files (max-width: 760px) {
+        .files-head [data-by="kind"], #files-list .k { display: none; }
+        .files-head { grid-template-columns: minmax(0, 1fr) 124px 90px; }
+        #files-list .item { grid-template-columns: 22px minmax(0, 1fr) 124px 90px; }
+        .files-bar button { gap: 0; font-size: 0; }
+    }
+    @container files (max-width: 640px) {
+        .files-head [data-by="date"], #files-list .d { display: none; }
+        .files-head { grid-template-columns: minmax(0, 1fr) 90px; }
+        #files-list .item { grid-template-columns: 22px minmax(0, 1fr) 90px; }
+    }
+    @container files (max-width: 480px) {
+        .os-files { grid-template-columns: 55px minmax(0, 1fr); }
+        #files-side button { gap: 0; font-size: 0; }
+    }
+    @container files (max-width: 340px) {
+        .files-head [data-by="size"], #files-list .s { display: none; }
+        .files-head { grid-template-columns: minmax(0, 1fr); }
+        #files-list .item { grid-template-columns: 22px minmax(0, 1fr); }
+    }
+}
 
 /* Notepad and Viewer (js/os-app.js) */
 .os-pad { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; }

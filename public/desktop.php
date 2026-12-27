@@ -159,12 +159,12 @@ function osWindow(string $id): void {
                     <?php foreach (['back' => [tt('Back', 'Indietro'), 'back'], 'ahead' => [tt('Forward', 'Avanti'), 'back'], 'up' => [tt('Up', 'Su'), 'back']] as $id => [$label, $icon]): ?>
                         <button type="button" id="files-<?= $id ?>" aria-label="<?= $label ?>" title="<?= $label ?>"><?= deskIcon($icon) ?></button>
                     <?php endforeach; ?>
-                    <button type="button" id="files-dir"><?= deskIcon('project') ?><span><?= tt('New folder', 'Nuova cartella') ?></span></button>
-                    <button type="button" id="files-new"><?= deskIcon('draft') ?><span><?= tt('New file', 'Nuovo file') ?></span></button>
-                    <button type="button" id="files-in"><?= deskIcon('bring') ?><span><?= tt('Bring in a file', 'Porta dentro un file') ?></span></button>
+                    <button type="button" id="files-dir" title="<?= tt('New folder', 'Nuova cartella') ?>"><?= deskIcon('project') ?><span><?= tt('New folder', 'Nuova cartella') ?></span></button>
+                    <button type="button" id="files-new" title="<?= tt('New file', 'Nuovo file') ?>"><?= deskIcon('draft') ?><span><?= tt('New file', 'Nuovo file') ?></span></button>
+                    <button type="button" id="files-in" title="<?= tt('Bring in a file', 'Porta dentro un file') ?>"><?= deskIcon('bring') ?><span><?= tt('Bring in a file', 'Porta dentro un file') ?></span></button>
                     <input type="file" id="files-pick" multiple hidden>
-                    <button type="button" id="files-paste"><?= deskIcon('clip') ?><span><?= tt('Paste', 'Incolla') ?></span></button>
-                    <button type="button" id="files-empty"><?= deskIcon('trash') ?><span><?= tt('Empty the trash', 'Svuota il cestino') ?></span></button>
+                    <button type="button" id="files-paste" title="<?= tt('Paste', 'Incolla') ?>"><?= deskIcon('clip') ?><span><?= tt('Paste', 'Incolla') ?></span></button>
+                    <button type="button" id="files-empty" title="<?= tt('Empty the trash', 'Svuota il cestino') ?>"><?= deskIcon('trash') ?><span><?= tt('Empty the trash', 'Svuota il cestino') ?></span></button>
                     <button type="button" id="files-view" aria-pressed="false" aria-label="<?= tt('Show as icons', 'Mostra come icone') ?>" title="<?= tt('Show as icons', 'Mostra come icone') ?>"><?= deskIcon('grid') ?></button>
                 </div>
                 <nav id="files-path" aria-label="<?= tt('Path', 'Percorso') ?>"></nav>
