@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 114;
+const DB_SCHEMA_VERSION = 115;
 
 /**
  * Session bootstrap.
@@ -812,6 +812,27 @@ function migrateV111(PDO $db): void {
         room_id INTEGER PRIMARY KEY,
         state TEXT NOT NULL,
         updated_at INTEGER NOT NULL
+    )");
+}
+
+/** v115: predictions among friends (api/pronostici.php), deleted 180 days after the last change or the closing by retention.php. */
+function migrateV115(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS pronostici_games (
+        id TEXT PRIMARY KEY,                     -- the code of the link
+        token_hash TEXT NOT NULL,                -- of the secret that stays on the phone of who made it
+        title TEXT NOT NULL,
+        questions TEXT NOT NULL,                 -- [{q, o: [answer, …], r: null | number of the right answer | -1 cancelled}, …]
+        closes_at INTEGER,                       -- UTC; NULL = when who made it closes it
+        changed_at INTEGER NOT NULL
+    ) WITHOUT ROWID");
+    $db->exec("CREATE TABLE IF NOT EXISTS pronostici_people (
+        id INTEGER PRIMARY KEY,
+        game_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        name_key TEXT NOT NULL,                  -- the name for comparing
+        picks TEXT NOT NULL,                     -- [number of the answer or null, …], one for each question
+        secret_hash TEXT NOT NULL,               -- of the secret that lets that phone change it
+        UNIQUE (game_id, name_key)
     )");
 }
 
@@ -2348,6 +2369,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 114) {
             migrateV114($db);
+        }
+        if ($current < 115) {
+            migrateV115($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

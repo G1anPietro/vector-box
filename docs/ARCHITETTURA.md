@@ -320,11 +320,11 @@ salvata è il numero più la lista delle mosse: se cambi le regole o `shuffled()
 I livelli di Sokoban (`js/sokoban-livelli.js`) li scrive `tools/sokoban-genera.js` (seme fisso, circa 3 minuti); i record sono per numero di
 livello: livelli nuovi vanno aggiunti in fondo, non in mezzo.
 
-Le pagine che non sono giochi ma servono al gruppo (`segnapunti.html`, `sorteggio.html`, `spese.html`, `quando.html`) stanno in `$GAMES` con il tipo `table`:
+Le pagine che non sono giochi ma servono al gruppo (`segnapunti.html`, `sorteggio.html`, `spese.html`, `quando.html`, `pronostici.html`) stanno in `$GAMES` con il tipo `table`:
 si vedono nello scaffale in gruppo ma non entrano nel conto dei giochi (`giochi.php`, `progetto.php`). Quelle che sono anche strumenti
 stanno in `$PAGES` di `strumenti.php`.
 
-**Pagina «la crei, mandi il link» senza account** (`conosci`, `spese`, `quando`): lato server `api/link_lib.php` (codice del link, segreto di chi
+**Pagina «la crei, mandi il link» senza account** (`conosci`, `spese`, `quando`, `pronostici`): lato server `api/link_lib.php` (codice del link, segreto di chi
 l'ha creata salvato come hash, rifiuti con codice, una scrittura = un `BEGIN IMMEDIATE`, `linkServe()` fa tutto l'endpoint), lato pagina
 `js/link.js` (richieste, elenco tenuto sul telefono, copia e condividi). La scadenza va in
 `retentionDays()` e l'endpoint la controlla anche prima della pulizia.

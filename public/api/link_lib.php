@@ -1,5 +1,5 @@
 <?php
-// public/api/link_lib.php — what the pages "make it, send the link" share (conosci.php, spese.php, quando.php): no account, whoever has
+// public/api/link_lib.php — what the pages "make it, send the link" share (conosci.php, spese.php, quando.php, pronostici.php): no account, whoever has
 // the code of the link takes part, whoever made it also has a secret token that stays on that phone (here only its hash).
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/rate_limiter.php';

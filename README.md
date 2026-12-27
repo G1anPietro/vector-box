@@ -98,7 +98,7 @@ public/               the web root (the only folder the web server serves)
   pages/              pages: games, reader, class notes, account, privacy, security, admin panels
   api/                JSON endpoints and shared libraries
     helpers.php         env, client IP, JSON answers, CSRF/login/admin guards, security headers
-    database.php        connection, session start, versioned migrations (schema v114)
+    database.php        connection, session start, versioned migrations (schema v115)
     rate_limiter.php    SQLite-backed rate limits
   includes/           head.php (headers, version, visit log), ads.php, appunti-top.php, home-access.php (who sees the private home cards)
   js/ css/ assets/    scripts, styles, icons, self-hosted fonts

@@ -19,10 +19,11 @@
 //   RETENTION_CONOSCI_DAYS quizzes of "How well do you know me?", with who played them 30   (from the day they were made)
 //   RETENTION_SPESE_DAYS   groups of "Split the costs", after the last change      180
 //   RETENTION_QUANDO_DAYS  "When do we meet?", after the last day proposed         30
+//   RETENTION_PRONOSTICI_DAYS predictions, after the last change or the closing    180
 require_once __DIR__ . '/helpers.php';
 
 function retentionDays(string $key): int {
-    static $defaults = ['VISITS' => 90, 'BOTS' => 30, 'IP' => 90, 'CHAT' => 365, 'DM' => 365, 'NOTIF' => 180, 'SHARE' => 30, 'ADMINLOG' => 365, 'SESSIONS' => 90, 'MAILQ' => 90, 'ROULETTE' => 30, 'DUNGEON' => 7, 'EXAMS' => 365, 'MATCHES' => 30, 'CONOSCI' => 30, 'SPESE' => 180, 'QUANDO' => 30];
+    static $defaults = ['VISITS' => 90, 'BOTS' => 30, 'IP' => 90, 'CHAT' => 365, 'DM' => 365, 'NOTIF' => 180, 'SHARE' => 30, 'ADMINLOG' => 365, 'SESSIONS' => 90, 'MAILQ' => 90, 'ROULETTE' => 30, 'DUNGEON' => 7, 'EXAMS' => 365, 'MATCHES' => 30, 'CONOSCI' => 30, 'SPESE' => 180, 'QUANDO' => 30, 'PRONOSTICI' => 180];
     $n = (int)envValue('RETENTION_' . $key . '_DAYS', (string)$defaults[$key]);
     return $n >= 1 ? $n : $defaults[$key];
 }
@@ -73,6 +74,8 @@ function runRetention(PDO $db): array {
     $run('spese_items', 'DELETE FROM spese_items WHERE group_id NOT IN (SELECT id FROM spese_groups)');
     $run('quando', 'DELETE FROM quando_polls WHERE last_day < :d', [':d' => date('Y-m-d', $day(retentionDays('QUANDO')))]);
     $run('quando_people', 'DELETE FROM quando_people WHERE poll_id NOT IN (SELECT id FROM quando_polls)');
+    $run('pronostici', 'DELETE FROM pronostici_games WHERE changed_at <= :t AND (closes_at IS NULL OR closes_at <= :c)', [':t' => $day(retentionDays('PRONOSTICI')), ':c' => $day(retentionDays('PRONOSTICI'))]);   // plain columns: an expression compared with a bound text is always smaller
+    $run('pronostici_people', 'DELETE FROM pronostici_people WHERE game_id NOT IN (SELECT id FROM pronostici_games)');
     $run('exam_sims', 'DELETE FROM exam_sims WHERE started_at < :t', [':t' => $day(retentionDays('EXAMS'))]);
     $run('share_links', 'DELETE FROM share_links WHERE expires_at < :t', [':t' => $day(retentionDays('SHARE'))]);
     // a row still pointing at attachments keeps them (their files are cleaned with the message they belong to)

@@ -5,7 +5,7 @@ require_once __DIR__ . '/../includes/head.php';
 require_once __DIR__ . '/../includes/scrivania.php';
 require_once __DIR__ . '/../api/database.php';   // DB_SCHEMA_VERSION
 // how many games there are, from the same list as pages/giochi.php (the pages of the shelf "table" there are not games)
-$giochi = array_filter(require __DIR__ . '/../includes/giochi-elenco.php', fn($g) => !in_array($g['href'], ['segnapunti.html', 'sorteggio.html', 'spese.html', 'quando.html'], true));
+$giochi = array_filter(require __DIR__ . '/../includes/giochi-elenco.php', fn($g) => !in_array($g['href'], ['segnapunti.html', 'sorteggio.html', 'spese.html', 'quando.html', 'pronostici.html'], true));
 $soli = count(array_filter($giochi, fn($g) => $g['group'] === 'solo'));
 $amici = count($giochi) - $soli;
 $pagine = count(glob(__DIR__ . '/*.{php,html}', GLOB_BRACE)) + 2;   // and the home, the desktop and the TV page; dashboard.php is only a redirect
