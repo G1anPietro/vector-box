@@ -88,6 +88,7 @@ function runRetention(PDO $db): array {
     require_once __DIR__ . '/spia_lib.php';
     require_once __DIR__ . '/nascondino_lib.php';
     $done['hide_and_seek'] = nascondinoWipe($db);   // the worker does it every few minutes: this is for a site without the worker
+    spiaPruneRooms($db);   // a new room does it too: this is for the days when nobody opens one
     $run('bot_stats', 'DELETE FROM bot_stats WHERE day < :d', [':d' => date('Y-m-d', $day(400))]);
 
     $visitsCutoff = date('Y-m-d', $day(retentionDays('VISITS')));

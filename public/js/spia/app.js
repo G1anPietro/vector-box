@@ -6,7 +6,7 @@
     'use strict';
     const API = '../api/spia.php';
     // The same app runs both games: <html data-game="lupus"> on pages/lupus.html
-    const GAME = ['lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive', 'codenames', 'dadi', 'navale', 'tavolo', 'disegna', 'nascondino', 'vergogna', 'processo', 'onda', 'scritto'].includes(document.documentElement.dataset.game) ? document.documentElement.dataset.game : 'spia';
+    const GAME = ['lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'proibita', 'indovina', 'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive', 'codenames', 'dadi', 'navale', 'tavolo', 'disegna', 'nascondino', 'vergogna', 'processo', 'onda', 'scritto', 'missioni'].includes(document.documentElement.dataset.game) ? document.documentElement.dataset.game : 'spia';
     // Games other than the spy game are "modules" (js/lupus/game.js, js/cucu/game.js, js/botola/game.js, js/probabile/game.js, js/preferiresti/game.js, js/bomba/game.js) with the same interface:
     // playView(), resultCard(), summary(), settings(). META holds their texts; M is null for the spy game.
     const META = {
@@ -80,6 +80,9 @@
     META.scritto = { key: 'scritto', title: 'sw_title', tagline: 'sw_tagline', note: 'sw_one_phone_note', need: 'sw_need_three',
         start: 'sw_start', again: 'sw_new_match', intro: 'intro_sw_', nextMatch: 'sw_settings_next_match',
         topics: ['sw_basics', 'sw_write', 'sw_guess', 'sw_host', 'phones', 'sw_settings'] };
+    META.missioni = { key: 'missioni', title: 'mi_title', tagline: 'mi_tagline', note: 'mi_one_phone_note', need: 'mi_need_three',
+        start: 'mi_start', again: 'mi_new_match', intro: 'intro_mi_', nextMatch: 'mi_settings_next_match',
+        topics: ['mi_basics', 'mi_buttons', 'mi_accuse', 'mi_contest', 'mi_pocket', 'mi_fair', 'mi_host', 'mi_settings'] };
     META.quizlive = { key: 'quizlive', title: 'ql_title', tagline: 'ql_tagline', note: 'ql_one_phone_note', need: 'ql_need_one',
         start: 'ql_start', again: 'ql_new_match', intro: 'intro_ql_', nextMatch: 'ql_settings_next_match',
         topics: ['ql_basics', 'ql_screen', 'ql_scoring', 'ql_host', 'phones', 'ql_settings'] };
@@ -103,11 +106,12 @@
         topics: ['tv_basics', 'tv_lines', 'tv_memory', 'tv_dama', 'tv_chess', 'tv_host', 'phones'] };
     const M = META[GAME] || null;
     const K = (k) => `${GAME}_${k}`; // per-game storage keys (spia_token, lupus_token, ...)
-    const PAGES = { spia: 'spia.html', lupus: 'lupus.html', cucu: 'cucu.html', botola: 'botola.html', probabile: 'probabile.html', preferiresti: 'preferiresti.html', bomba: 'bomba.html', undercover: 'undercover.html', mimo: 'mimo.html', obbligo: 'obbligo.html', proibita: 'proibita.html', indovina: 'indovina.html', dieci: 'dieci.html', vergogna: 'vergogna.html', processo: 'processo.html', onda: 'onda.html', scritto: 'scritto.html', bugiardo: 'bugiardo.html', bandiere: 'bandiere.html', inventato: 'inventato.html', bingo: 'bingo.html', storia: 'storia.html', scommessa: 'scommessa.html', nomi: 'nomi.html', quizlive: 'quizlive.html', codenames: 'codenames.html', dadi: 'dadi.html', navale: 'navale.html', tavolo: 'tavolo.html', disegna: 'disegna.html', nascondino: 'nascondino.php', catena: 'catena.html' };
-    const MIN_PLAYERS = { lupus: 4, cucu: 2, botola: 2, probabile: 3, preferiresti: 3, bomba: 3, undercover: 3, mimo: 2 , obbligo: 3, proibita: 2, indovina: 3, bugiardo: 3, bandiere: 2, bingo: 2, storia: 3, scommessa: 3, inventato: 2, dieci: 3, nomi: 1, quizlive: 1, codenames: 4, dadi: 2, navale: 2, tavolo: 2, disegna: 3, nascondino: 2, vergogna: 3, processo: 4, onda: 2, scritto: 3 }[GAME] || 3;
+    const PAGES = { spia: 'spia.html', lupus: 'lupus.html', cucu: 'cucu.html', botola: 'botola.html', probabile: 'probabile.html', preferiresti: 'preferiresti.html', bomba: 'bomba.html', undercover: 'undercover.html', mimo: 'mimo.html', obbligo: 'obbligo.html', proibita: 'proibita.html', indovina: 'indovina.html', dieci: 'dieci.html', vergogna: 'vergogna.html', processo: 'processo.html', onda: 'onda.html', scritto: 'scritto.html', missioni: 'missioni.html', bugiardo: 'bugiardo.html', bandiere: 'bandiere.html', inventato: 'inventato.html', bingo: 'bingo.html', storia: 'storia.html', scommessa: 'scommessa.html', nomi: 'nomi.html', quizlive: 'quizlive.html', codenames: 'codenames.html', dadi: 'dadi.html', navale: 'navale.html', tavolo: 'tavolo.html', disegna: 'disegna.html', nascondino: 'nascondino.php', catena: 'catena.html' };
+    const MIN_PLAYERS = { lupus: 4, cucu: 2, botola: 2, probabile: 3, preferiresti: 3, bomba: 3, undercover: 3, mimo: 2 , obbligo: 3, proibita: 2, indovina: 3, bugiardo: 3, bandiere: 2, bingo: 2, storia: 3, scommessa: 3, inventato: 2, dieci: 3, nomi: 1, quizlive: 1, codenames: 4, dadi: 2, navale: 2, tavolo: 2, disegna: 3, nascondino: 2, vergogna: 3, processo: 4, onda: 2, scritto: 3, missioni: 3 }[GAME] || 3;
     let LG = null; // the module's screens (js/lupus/game.js or js/cucu/game.js), set up in boot()
     const POLL_MS = 2000;
     const POLL_HIDDEN_MS = 8000;
+    const POLL_POCKET_MS = 300000;   // a game that goes on with the phone in a pocket (LG.pocket): the page asks again as soon as it is looked at
     const LANGS = { it: 'Italiano', en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch' };
 
     const GAMES_PAGE = 'giochi.php?g=friends';
@@ -395,7 +399,7 @@
         } else if (mode === 'local') {
             applyState(Local.state());
         }
-        const delay = document.hidden ? POLL_HIDDEN_MS : (mode === 'local' ? 1000 : (LG && LG.pollMs && LG.pollMs()) || POLL_MS);
+        const delay = document.hidden ? (LG && LG.pocket ? POLL_POCKET_MS : POLL_HIDDEN_MS) : (mode === 'local' ? 1000 : (LG && LG.pollMs && LG.pollMs()) || POLL_MS);
         if (mode) pollTimer = setTimeout(poll, delay * pace);
         keepAwake();
     }
@@ -514,7 +518,7 @@
 
     async function keepAwake() {
         const playing = (state && state.round && state.round.status === 'play') || !!(M && state && state[M.key] && state[M.key].status === 'play');
-        const want = !!(mode && playing && !document.hidden);
+        const want = !!(mode && playing && !document.hidden && !(LG && LG.pocket));
         try {
             if (want && !wakeLock && navigator.wakeLock) {
                 wakeLock = await navigator.wakeLock.request('screen');
@@ -722,7 +726,7 @@
     }
 
     /** Only the host takes over a sleeping phone, or anyone when the host's own phone sleeps (same rule as api/spia.php). */
-    const canTake = () => state.is_host || !state.devices.some((d) => d.host && d.online);
+    const canTake = () => !(LG && LG.pocket) && (state.is_host || !state.devices.some((d) => d.host && d.online));
 
     // ----- room (between rounds) -----
     function roomView() {
@@ -797,7 +801,7 @@
     }
 
     function myPlayersEditor() {
-        const mine = myPlayers();
+        const mine = myPlayers(), one = !!(LG && LG.pocket);   // one player for each phone
         const add = async () => {
             const input = document.getElementById('add-player');
             const name = input.value.trim();
@@ -808,14 +812,14 @@
             if (!r && fresh) fresh.value = name;                 // keep the text if it failed
             if (fresh) fresh.focus();
         };
-        const last = mine.length ? [] : store.get('party_names', []);   // the names of the last party game played on this phone
+        const last = mine.length ? [] : store.get('party_names', []).slice(0, one ? 1 : undefined);   // the names of the last party game played on this phone
         return [
             mine.length ? h('ul', { class: 'names', id: 'my-players' }, mine.map((p) => h('li', { class: 'name-chip', dataset: { playerId: p.id } },
                 GAME === 'spia' ? stampOf(p.id, 'xs') : null,
                 h('span', null, p.name),
                 h('button', { class: 'x', 'aria-label': t('remove'), onclick: () => run('player_remove', { player_id: p.id }) }, '×'))))
                 : h('p', { class: 'muted small' }, mode === 'local' ? t('add_everyone') : t('add_who_uses')),
-            h('form', { class: 'add-row', onsubmit: (e) => { e.preventDefault(); add(); } },
+            one && mine.length ? null : h('form', { class: 'add-row', onsubmit: (e) => { e.preventDefault(); add(); } },
                 h('input', { id: 'add-player', maxlength: '24', autocomplete: 'off', enterkeyhint: 'done', placeholder: t('player_name'), 'aria-label': t('player_name') }),
                 h('button', { class: 'btn', type: 'submit', 'aria-label': t('add') }, '+')),
             last.length ? h('button', { class: 'btn small ghost', onclick: async () => { for (const name of last) if (!await run('player_add', { name })) break; } }, t('same_players', { names: last.join(', ') })) : null,
@@ -1438,6 +1442,7 @@
         if (GAME === 'processo') LG = window.ProcessoGame.init(core());
         if (GAME === 'onda') LG = window.OndaGame.init(core());
         if (GAME === 'scritto') LG = window.ScrittoGame.init(core());
+        if (GAME === 'missioni') LG = window.MissioniGame.init(core());
         if (GAME === 'dieci') LG = window.DieciGame.init(core());
         if (GAME === 'codenames') LG = window.CodenamesGame.init(core());
         if (GAME === 'dadi') LG = window.DadiGame.init(core());

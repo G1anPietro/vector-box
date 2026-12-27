@@ -29,6 +29,8 @@ const TV_FIELDS = [
     'vergogna' => ['status', 'phase', 'round', 'rules' => ['goal'], 'active', 'judge', 'scores', 'black', 'played', 'q' => ['left'], 'answers', 'reveal' => ['p', 'i'], 'next_left', 'result' => ['reason', 'winners']],
     'processo' => ['status', 'phase', 'round', 'total', 'active', 'scores', 'defendant', 'lawyer', 'prosecutor', 'charge', 'speaker', 'left', 'voted', 'verdict' => ['guilty', 'g', 'i', 'best'], 'sentence', 'result' => ['reason', 'winners']],
     'scritto' => ['status', 'phase', 'round', 'total', 'active', 'scores', 'q', 'wrote', 'items' => ['*' => ['text', 'by', 'votes']], 'k', 'done', 'result' => ['reason', 'winners']],
+    // no mission before the end, not even how many were accused
+    'missioni' => ['status', 'phase', 'active', 'scores', 'names', 'ends', 'log' => ['*' => ['e', 'p', 'to', 't', 'by', 'st', 'text', 'q']], 'result' => ['reason', 'winners']],
     'onda' => ['status', 'phase', 'round', 'total', 'active', 'team_of', 'team', 'giver', 'scores', 'scale', 'clue', 'pos', 'side', 'gain', 'target', 'result' => ['reason', 'team', 'winners', 'max']],
     'nomi' => ['status', 'phase', 'round', 'rounds', 'active', 'letter', 'scores', 'sent', 'q' => ['left'], 'rules' => ['cats'], 'review' => ['round', 'next_left'], 'result' => ['reason', 'rows']],
     'quizlive' => ['status', 'phase', 'n', 'total', 'board', 'answered', 'q' => ['text', 'options', 'left'], 'reveal' => ['right', 'counts', 'gains'], 'next_left', 'result' => ['reason', 'winners', 'ranking']],
