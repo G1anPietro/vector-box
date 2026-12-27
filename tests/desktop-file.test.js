@@ -292,11 +292,14 @@ test('the night button works in every style with a light: the pages in the windo
         assert.equal(await page.evaluate((e) => getComputedStyle(e).getPropertyValue('--win')), win, 'the same colours inside');
         seen.add(win);
         if (l === 'aero') assert.match(await root(() => getComputedStyle(document.getElementById('win-look')).backgroundColor + getComputedStyle(document.getElementById('win-look')).backdropFilter), /rgba\(.+, 0\.\d+\)blur/);
-        await p.click('.nightbtn');
+        await p.check('[name="os-night"][value="0"]');   // the same choice from the Appearance window
+        assert.ok(!await night() && await p.evaluate(() => localStorage.getItem('vb_night')) === '0');
+        await p.check('[name="os-night"][value=""]');
+        assert.equal(await p.evaluate(() => localStorage.getItem('vb_night')), null, 'like the device again');
     }
     assert.equal(seen.size, 3);
     await p.check('[name="os-look"][value="cyber"]');
-    assert.ok(await night() && !await p.isVisible('.nightbtn'), 'Cyberpunk is always dark');
+    assert.ok(await night() && !await p.isVisible('.nightbtn') && !await p.isVisible('.os-light'), 'Cyberpunk is always dark');
     await end(p);
 });
 

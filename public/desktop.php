@@ -210,6 +210,11 @@ function osWindow(string $id): void {
                     <label><input type="radio" name="os-look" value="aero"> Frutiger Aero</label>
                     <label><input type="radio" name="os-look" value="1999"> 1999</label>
                 </fieldset>
+                <fieldset class="os-look os-light"><legend><?= tt('Light or dark', 'Chiaro o scuro') ?></legend>
+                    <label><input type="radio" name="os-night" value=""><span><?= tt('Like the device', 'Come il dispositivo') ?></span></label>
+                    <label><input type="radio" name="os-night" value="0"><span><?= tt('Light', 'Chiaro') ?></span></label>
+                    <label><input type="radio" name="os-night" value="1"><span><?= tt('Dark', 'Scuro') ?></span></label>
+                </fieldset>
                 <fieldset class="os-look os-walls"><legend><?= tt('Wallpaper', 'Sfondo') ?></legend>
                     <label class="only-talvera"><input type="radio" name="os-wall" value=""><i data-wall="hills"></i><span><?= tt('Hills', 'Colline') ?></span></label>
                     <label class="only-talvera"><input type="radio" name="os-wall" value="tiles"><i data-wall="tiles"></i><span><?= tt('Tiles', 'Mattonelle') ?></span></label>

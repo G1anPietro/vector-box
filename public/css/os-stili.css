@@ -1,7 +1,7 @@
 /* css/os-stili.css — two more styles of desktop.php (js/os.js puts the class on <html>): Cyberpunk, the first look of the site, and Frutiger Aero.
  * The colours are the variables in scrivania.css; here only shapes, fonts and wallpaper. 1999 has its own file (retro1999.css). */
 
-html.cyber .nightbtn { display: none; }   /* it is always dark */
+html.cyber :is(.nightbtn, .os-light) { display: none; }   /* it is always dark */
 
 /* ---------- Cyberpunk: the colours of the chosen theme, the rain of letters behind see-through windows ---------- */
 html.cyber { background: var(--bg-color); }

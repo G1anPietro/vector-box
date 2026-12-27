@@ -127,7 +127,8 @@
             $('br-old').hidden = deep;
         } else if (now) {
             load();
-            if (!isOwn(now.address, own)) say('empty', T('If the page stays empty, the site does not let itself be opened in here: use the arrow to open it in a new tab.', 'Se la pagina resta vuota, il sito non si lascia aprire qui dentro: usa la freccia per aprirlo in una nuova scheda.'));
+            if (now.year) say('archive', T('The pages of the past come from the Internet Archive and take a while. If you read “429 Too Many Requests”, it asks you to wait a few minutes: then press Reload.', 'Le pagine del passato arrivano da Internet Archive e ci mettono un po’. Se leggi «429 Too Many Requests», ti chiede di aspettare qualche minuto: poi premi Ricarica.'));
+            else if (!isOwn(now.address, own)) say('empty', T('If the page stays empty, the site does not let itself be opened in here: use the arrow to open it in a new tab.', 'Se la pagina resta vuota, il sito non si lascia aprire qui dentro: usa la freccia per aprirlo in una nuova scheda.'));
         }
         paint();
     };

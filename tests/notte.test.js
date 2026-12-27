@@ -28,7 +28,7 @@ function open(dark, store = {}) {
         window: {}, self: 0, top: 0,
         document: {
             documentElement: { matches: () => false, classList: { toggle: (c, v) => (v ? classes.add(c) : classes.delete(c)), contains: (c) => classes.has(c) } },
-            querySelector: () => null, addEventListener: (t, f) => { on[t] = f; },
+            querySelector: () => null, querySelectorAll: () => [], addEventListener: (t, f) => { on[t] = f; },
         },
         matchMedia: () => device, addEventListener: () => {},
         localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } },

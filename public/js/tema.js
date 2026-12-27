@@ -1,5 +1,5 @@
 // js/tema.js — night mode of the pages with the "desktop" look and of the class notes: the class "night" on <html>.
-// It follows the device; the button of the bar (nightButton() in includes/scrivania.php) chooses by hand. Loaded in the <head> without defer: no white flash.
+// It follows the device; the button of the bar (nightButton() in includes/scrivania.php) and the Appearance window of the desktop choose by hand. Loaded in the <head> without defer: no white flash.
 (() => {
     'use strict';
     const KEY = 'vb_night', root = document.documentElement, device = matchMedia('(prefers-color-scheme: dark)');
@@ -10,6 +10,12 @@
         root.classList.toggle('night', night);
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', night ? '#241b33' : '#fffaf3');
         document.querySelector('.nightbtn')?.setAttribute('aria-pressed', String(night));
+        for (const r of document.querySelectorAll('[name="os-night"]')) r.checked = r.value === (choice ?? '');
+    };
+    const choose = (c) => {
+        choice = c;
+        try { if (c) localStorage.setItem(KEY, c); else localStorage.removeItem(KEY); } catch { /* storage blocked: as above */ }
+        paint();
     };
     window.vbNight = paint;
     if (self !== top) try { parent.vbDress(root); } catch { /* not a window of the operating system */ }
@@ -20,10 +26,9 @@
     document.addEventListener('click', (e) => {
         if (!e.target.closest('.nightbtn')) return;
         const night = !root.classList.contains('night');
-        choice = night === device.matches ? null : night ? '1' : '0';   // the same as the device: follow it again
-        try { if (choice) localStorage.setItem(KEY, choice); else localStorage.removeItem(KEY); } catch { /* as above */ }
-        paint();
+        choose(night === device.matches ? null : night ? '1' : '0');   // the same as the device: follow it again
     });
+    document.addEventListener('change', (e) => { if (e.target.name === 'os-night') choose(e.target.value || null); });
     // es, fr, de: js/lingue.js translates the English page, hidden until then (the same block is in js/i18n.js and js/spia/i18n.js)
     if (typeof location === 'undefined' || !document.documentElement) return;   // the tests read this file without a page
     const l = (/[?&]lang=([a-z]{2})/.exec(location.search) || /(?:^|;\s*)vb_lang=([a-z]{2})/.exec(document.cookie) || [])[1]
