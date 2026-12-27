@@ -1,15 +1,17 @@
-// public/terminal.js
+// public/js/terminal.js — the window of the terminal: the line with its suggestion, the keys, the history, what is printed, and the editor nano.
+// What the commands do: js/terminal-extra.js and js/commands.js. The look: css/terminale.css.
 
 /** The sounds of an old terminal (command "suoni on|off"): off until asked for, made with WebAudio, no files. */
 const TermSound = {
     KEY: 'vb_term_sound',
     // [frequency Hz, length s, start s, wave, volume]
-    NOTES: { key: [[1500, 0.02, 0, 'square', 0.03]], enter: [[660, 0.04, 0, 'square', 0.04], [990, 0.05, 0.04, 'square', 0.04]], error: [[150, 0.22, 0, 'sawtooth', 0.06]] },
+    NOTES: { key: [[1500, 0.02, 0, 'square', 0.03]], enter: [[660, 0.04, 0, 'square', 0.04], [990, 0.05, 0.04, 'square', 0.04]], error: [[150, 0.22, 0, 'sawtooth', 0.06]],
+        bell: [[880, 0.25, 0, 'sine', 0.2], [880, 0.25, 0.35, 'sine', 0.2], [1175, 0.5, 0.7, 'sine', 0.2]] },
     ctx: null,
     on: (() => { try { return localStorage.getItem('vb_term_sound') === '1'; } catch (e) { return false; } })(),
     set(v) { this.on = v; try { localStorage.setItem(this.KEY, v ? '1' : '0'); } catch (e) { /* private mode: until the page closes */ } },
-    play(name) {
-        if (!this.on) return;
+    play(name, always = false) {   // always: the end of a timer
+        if (!this.on && !always) return;
         try {
             this.ctx = this.ctx || new AudioContext();   // made at the first sound, which always follows a key press
             if (this.ctx.state === 'suspended') this.ctx.resume();
@@ -24,47 +26,12 @@ const TermSound = {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-    // Primary DOM Cache
-    const guestCmdInput = document.getElementById('guest-cmd-input');
-    const guestTermLog = document.getElementById('guest-term-log');
-    const termBox = document.getElementById('guest-term-box');
+    const $ = (id) => document.getElementById(id);
+    const input = $('guest-cmd-input'), log = $('guest-term-log'), box = $('guest-term-box'), scroll = $('term-scroll'), prompt = $('term-prompt'), ghost = $('guest-ghost-text'), typed = $('term-typed'), wordBox = $('term-words');
+    if (!input) return;
 
-    // Command History & Autocomplete Cycling State
-    const cmdHistory = [];
-    let historyIndex = -1;
-    let tabMatchList = [];
-    let tabMatchIndex = -1;
-    let lastTabPrefix = "";
-
-    // FIGlet Font Parser Cache
+    // ---------- big letters (the command `ascii`) ----------
     let figletFontData = null;
-
-    // Universal Scroll-to-Bottom Engine
-    const scrollToBottom = () => {
-        const containers = [guestTermLog, termBox].filter(Boolean);
-        
-        containers.forEach(el => {
-            requestAnimationFrame(() => {
-                el.scrollTop = el.scrollHeight;
-            });
-        });
-
-        setTimeout(() => {
-            containers.forEach(el => {
-                el.scrollTop = el.scrollHeight;
-            });
-        }, 20);
-    };
-
-    // Auto-scroll on content height changes
-    if (guestTermLog && typeof ResizeObserver !== 'undefined') {
-        const logObserver = new ResizeObserver(() => {
-            scrollToBottom();
-        });
-        logObserver.observe(guestTermLog);
-    }
-
-    // Load Local FIGlet Font
     (async function loadFont() {
         try {
             const res = await fetch('assets/Slant.flf');
@@ -117,370 +84,262 @@ document.addEventListener("DOMContentLoaded", () => {
         return outputLines.join("\n");
     }
 
-    // High-performance DOM logger
-    // Text by default; HTML only when the caller passes 'html' (its own markup, never typed or server text). A third argument of true still means text.
-    const printGuestLog = (text, color = "#00ff66", mode = false) => {
-        if (!guestTermLog) return;
+    // ---------- what is printed ----------
+    let atEnd = true;   // somebody reading further up is not pulled down
+    const toEnd = () => { scroll.scrollTop = scroll.scrollHeight; };
+    scroll.addEventListener('scroll', () => { atEnd = scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 30; }, { passive: true });
+    new ResizeObserver(() => { if (atEnd) toEnd(); }).observe(scroll);
 
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
+    /** A piece of what a command prints (see js/terminal-extra.js); in plain text the addresses become links. */
+    const piece = (x) => {
+        if (x.cmd) { const b = el('button', x.dir ? 'cmd dir' : 'cmd', x.text); b.type = 'button'; b.dataset.cmd = x.cmd; return b; }
+        if (x.b) return el('b', x.now ? 'now' : '', x.b);
+        const s = document.createElement('span');
+        for (const part of String(x).split(/(https?:\/\/[^\s<>"']+)/)) {
+            if (!/^https?:\/\//.test(part)) { s.append(part); continue; }
+            const a = el('a', '', part); a.href = part; a.target = '_blank'; a.rel = 'noopener noreferrer';
+            s.append(a);
+        }
+        return s;
+    };
+    /** Prints a text or a list of pieces. mode: 'raw' (never translated), 'row', 'list', 'head', 'big' (css/terminale.css). */
+    const print = (content, color = COLORS.WHITE, mode = '') => {
         const p = document.createElement('p');
-        p.className = 'term-white';
-        p.style.cssText = `margin: 2px 0; color: ${color}; white-space: pre-wrap;`;
-        
-        if (mode === 'html') {
-            p.innerHTML = text;
+        p.className = mode;
+        p.style.color = color;
+        p.translate = !/\braw\b/.test(mode);
+        p.append(...(Array.isArray(content) ? content : [content]).map(piece));
+        log.append(p);
+        while (log.childElementCount > 2000) log.firstElementChild.remove();
+        if (color === COLORS.ERROR) TermSound.play('error');
+        if (atEnd) toEnd();
+    };
+
+    // ---------- the prompt: name@talvera:~/folder$ ----------
+    let find = null;     // Ctrl+R, the search in the history: { found, i, old }
+    const who = () => window.SESSION_STATE?.username || box.dataset.user;
+    const paintPrompt = () => {
+        if (find) prompt.replaceChildren(el('span', 'where', `(${termWord('search')}) `));
+        else prompt.replaceChildren(el('span', 'who', who() + '@talvera:'), el('span', 'where', here().join('/')), '$ ');
+        prompt.classList.remove('short');
+        if (prompt.offsetWidth > input.offsetWidth * 0.6) prompt.classList.add('short');   // a phone: only the folder
+        input.parentElement.style.setProperty('--prompt', prompt.getBoundingClientRect().width + 'px');
+    };
+    new ResizeObserver(paintPrompt).observe(input.parentElement);   // also when the window opens and when the letters change size
+    document.fonts?.ready.then(paintPrompt);
+
+    // ---------- the history: kept in this browser, without the lines of TERM_SECRET ----------
+    const HISTORY = 'vb_term_history', MAX = 200;
+    const past = termSaved(HISTORY, []).filter((l) => typeof l === 'string'), kept = [...past];
+    const remember = (line) => {
+        if (past[past.length - 1] !== line) { past.push(line); if (past.length > MAX) past.shift(); }
+        let whole = line;
+        try { whole = expandAliases(line); } catch (e) { /* a line with a mistake: as it is */ }
+        if (TERM_SECRET.test(whole) || kept[kept.length - 1] === line) return;
+        kept.push(line);
+        if (kept.length > MAX) kept.shift();
+        termKeep(HISTORY, kept);
+    };
+
+    window.Term = {
+        print, history: past, get who() { return who() + '@talvera'; },
+        clear: () => log.replaceChildren(),
+        forget: () => { past.length = kept.length = 0; termKeep(HISTORY, []); },
+        /** How many letters fit in a line. */
+        columns: () => { const s = el('span', '', '0'.repeat(20)); log.append(s); const w = s.getBoundingClientRect().width / 20; s.remove(); return w ? Math.floor(log.clientWidth / w) : 50; },
+    };
+
+    // ---------- the line and its suggestion ----------
+    const TOUCH = matchMedia('(pointer: coarse)');
+    let tab = null;      // the words Tab goes round: { from, words, i }
+    let back = null;     // going up in the history: { start: what was typed, i }
+    const showGhost = () => {
+        const line = input.value;
+        typed.textContent = line;   // invisible: it only pushes the suggestion to its place
+        ghost.textContent = !find && input.selectionStart === line.length && input.selectionEnd === line.length ? suggestion(line).slice(line.length) : '';
+    };
+    const setLine = (line) => { input.value = line; input.setSelectionRange(line.length, line.length); showGhost(); };
+    /** The possible words (or old lines) under the line; the chosen one is marked. */
+    const showWords = (words = [], chosen = -1, use = null) => {
+        wordBox.hidden = !words.length;
+        wordBox.replaceChildren(...words.map((w, i) => {
+            const b = el('button', i === chosen ? 'word on' : 'word', w);
+            b.type = 'button'; b.tabIndex = -1;
+            b.addEventListener('click', () => { use(w); input.focus(); });
+            return b;
+        }));
+        wordBox.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
+        if (atEnd) toEnd();
+    };
+    const useWord = (from) => (w) => { setLine(input.value.slice(0, from) + w + (/\/"?$/.test(w) ? '' : ' ')); tab = null; showWords(); };
+    const reset = () => { tab = back = null; showWords(); };
+    const onTab = (step) => {
+        if (!tab) {
+            tab = { ...complete(input.value), i: 0 };
+            if (tab.words.length === 1) { useWord(tab.from)(tab.words[0]); return; }
+            if (!tab.words.length) { tab = null; return; }
+            if (!input.value.slice(tab.from)) { showWords(tab.words, -1, useWord(tab.from)); tab.i = -1; return; }   // nothing typed yet: first the list
+            tab.i = Math.max(0, tab.words.indexOf(suggestion(input.value).slice(tab.from)));
         } else {
-            p.textContent = text;
+            tab.i = (tab.i + step + tab.words.length) % tab.words.length;
+            showWords(tab.words, tab.i, useWord(tab.from));
         }
-
-        guestTermLog.appendChild(p);
-        if (color === '#ff3333') TermSound.play('error');   // the colour of every error (COLORS.ERROR)
-        scrollToBottom();
+        setLine(input.value.slice(0, tab.from) + tab.words[tab.i]);
+        ghost.textContent = '';
     };
-
-    if (!guestCmdInput) return;
-
-    // Ghost Text Autocomplete Setup
-    const inputParent = guestCmdInput.parentElement;
-    let ghostText = document.getElementById('guest-ghost-text');
-
-    if (inputParent && !ghostText) {
-        inputParent.style.position = 'relative';
-        ghostText = document.createElement('span');
-        ghostText.id = 'guest-ghost-text';
-        ghostText.style.cssText = 'position: absolute; left: 0; color: #444; pointer-events: none; white-space: pre; font-family: inherit; font-size: inherit; z-index: 1;';
-        inputParent.insertBefore(ghostText, guestCmdInput);
-        
-        guestCmdInput.style.position = 'relative';
-        guestCmdInput.style.zIndex = '2';
-        guestCmdInput.style.background = 'transparent';
-    }
-
-    // Advanced Autocomplete Engine (Commands, Paths, Arguments, Sub-commands, Channels, Poker)
-    const getContextCompletions = (inputVal) => {
-        const parts = inputVal.split(/\s+/);
-
-        // 1. Root Command Level Completion
-        if (parts.length === 1) {
-            const val = parts[0].toLowerCase();
-            const commandsList = typeof getAvailableCommands === 'function' 
-                ? getAvailableCommands() 
-                : (typeof availableCommands !== 'undefined' ? availableCommands : []);
-            
-            return commandsList
-                .filter(cmd => cmd.toLowerCase().startsWith(val))
-                .map(cmd => cmd);
-        }
-
-        // 2. Multi-word Command / Argument Level Completion
-        const cmdName = parts[0].toLowerCase();
-        const argPrefix = parts[parts.length - 1].toLowerCase();
-        const pathCommands = ['cd', 'cat', 'nano', 'rm', 'grep', 'touch'];
-
-        // Path / File Name Autocomplete
-        if (pathCommands.includes(cmdName)) {
-            let entries = [];
-            if (typeof getCurrentDir === 'function') {
-                const currentDir = getCurrentDir();
-                entries = Object.keys(currentDir).map(name => {
-                    return currentDir[name].type === 'dir' ? `${name}/` : name;
-                });
-            }
-
-            if (cmdName === 'cd') {
-                entries = entries.filter(item => item.endsWith('/'));
-            }
-
-            return entries
-                .filter(entry => entry.toLowerCase().startsWith(argPrefix))
-                .map(match => {
-                    const prefixParts = [...parts];
-                    prefixParts[prefixParts.length - 1] = match;
-                    return prefixParts.join(' ');
-                });
-        }
-
-        // Join Room Channel Autocomplete
-        if (cmdName === 'join') {
-            const roomList = (window.chatRooms || [{ id: 'general' }, { id: 'dev' }, { id: 'lounge' }]).map(r => r.id);
-            return roomList
-                .filter(rId => rId.toLowerCase().startsWith(argPrefix))
-                .map(match => `${parts[0]} ${match}`);
-        }
-
-        // Sub-commands & Presets Autocomplete
-        if (cmdName === 'rice') {
-            const defaultRices = [...Object.keys(window.THEMES || {}), "add"];
-            const customThemes = JSON.parse(localStorage.getItem("custom_rices") || "{}");
-            const allRices = [...defaultRices, ...Object.keys(customThemes)];
-
-            return allRices
-                .filter(preset => preset.toLowerCase().startsWith(argPrefix))
-                .map(match => `${parts[0]} ${match}`);
-        }
-
-        if (cmdName === 'suoni') return ['on', 'off'].filter(v => v.startsWith(argPrefix)).map(v => `${parts[0]} ${v}`);
-
-        if (cmdName === 'theme') {
-            const presets = typeof window.THEME_PRESETS !== 'undefined' 
-                ? Object.keys(window.THEME_PRESETS) 
-                : ["monochrome", "cyberpunk", "nord"];
-
-            return presets
-                .filter(preset => preset.toLowerCase().startsWith(argPrefix))
-                .map(match => `${parts[0]} ${match}`);
-        }
-
-        return [];
+    /** Up and down go only through the lines that begin like what was typed. */
+    const goBack = (step) => {
+        back = back || { start: input.value, i: past.length };
+        let i = back.i + step;
+        while (i >= 0 && i < past.length && (!past[i].startsWith(back.start) || past[i] === input.value)) i += step;
+        if (i < 0) return;
+        back.i = Math.min(i, past.length);
+        setLine(past[i] ?? back.start);
+        ghost.textContent = '';
     };
-
-    // Update Ghost Text View
-    const updateGhostText = () => {
-        if (ghostText) ghostText.style.left = guestCmdInput.offsetLeft + 'px';   // on the typed text, not on the prompt
-        const val = guestCmdInput.value;
-        if (!val || !ghostText) {
-            if (ghostText) ghostText.textContent = '';
-            return;
-        }
-
-        const matches = getContextCompletions(val);
-        if (matches.length > 0) {
-            const bestMatch = matches[0];
-            if (bestMatch.toLowerCase().startsWith(val.toLowerCase())) {
-                ghostText.textContent = val + bestMatch.substring(val.length);
-            } else {
-                ghostText.textContent = '';
-            }
-        } else {
-            ghostText.textContent = '';
-        }
+    const search = () => {
+        const word = input.value.toLowerCase();
+        find.found = [...new Set([...past].reverse())].filter((l) => l.toLowerCase().includes(word)).slice(0, 8);
+        find.i = 0;
+        showWords(find.found, 0, (l) => stopSearch(l));
     };
+    const startSearch = () => {
+        find = { old: input.value };
+        reset(); setLine(''); paintPrompt();
+        search();
+    };
+    const stopSearch = (line = find.old) => { find = null; paintPrompt(); reset(); setLine(line); };
 
-    // Dynamic Autocomplete Input Event
-    guestCmdInput.addEventListener('input', () => {
+    input.addEventListener('input', () => {
         TermSound.play('key');
-        tabMatchList = [];
-        tabMatchIndex = -1;
-        lastTabPrefix = "";
-        updateGhostText();
+        if (/[\r\n]/.test(input.value)) input.value = input.value.replace(/\s*[\r\n]+\s*/g, ' ').trim();   // pasted: one line
+        if (find) { typed.textContent = input.value; search(); return; }
+        reset();
+        showGhost();
+        if (TOUCH.matches) { const c = complete(input.value); if (input.value.slice(c.from)) showWords(c.words.slice(0, 8), -1, useWord(c.from)); }   // a phone has no Tab key
     });
+    document.addEventListener('selectionchange', () => { if (document.activeElement === input && !tab && !back) showGhost(); });   // the suggestion only at the end of the line
 
-    // Command Execution Logic
-    const executeGuestCommand = async () => {
-        const rawVal = guestCmdInput.value.trim();
-        const cmd = rawVal.toLowerCase();
-        if (!rawVal) return;
+    // ---------- running ----------
+    const echo = (line) => {
+        const p = document.createElement('p');
+        p.className = 'done'; p.translate = false;
+        p.append(...[...prompt.childNodes].map((n) => n.cloneNode(true)), line);
+        if (prompt.classList.contains('short')) p.classList.add('short');
+        log.append(p);
+    };
+    let last = Promise.resolve();   // one command at a time, in the order they were typed
+    const run = async (line) => {
+        const cmd = line.split(/\s+/)[0].toLowerCase();
+        if (!/^\/[a-z][\w-]*$/.test(cmd) || Object.hasOwn(commandHandlers, cmd)) { await handleCommand(line, print, renderNativeAscii); return; }
+        // "/something" that is not a command of the terminal is for the chat server; a path (/bin/ls) is not
+        try {
+            const res = await fetch('api/uplink_send.php', {
+                method: 'POST',
+                // csrf.js adds X-CSRF-Token (and fetches it if not known yet)
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ message: line })
+            });
+            const data = await res.json();
+            if (data.notice || data.error) out(print, String(data.notice || data.error), data.notice ? COLORS.WHITE : COLORS.ERROR);
+        } catch (err) { say(print, 'offline', {}, COLORS.ERROR); }
+    };
+    const enter = () => {
+        const line = input.value.trim();
+        echo(line);
+        reset(); setLine('');
+        atEnd = true; toEnd();
+        if (!line) return;
         TermSound.play('enter');
-
-        if (cmdHistory[cmdHistory.length - 1] !== rawVal) {
-            cmdHistory.push(rawVal);
-        }
-        historyIndex = -1;
-        tabMatchList = [];
-        tabMatchIndex = -1;
-        lastTabPrefix = "";
-
-        printGuestLog(`${typeof getPromptText === 'function' ? getPromptText() : 'guest@vector-box:$'} ${rawVal}`, "#8ab4f8", true);   // what the user typed is text, never HTML
-        guestCmdInput.value = '';
-        if (ghostText) ghostText.textContent = '';
-        scrollToBottom();
-
-        if (cmd === 'clear') {
-            if (guestTermLog) guestTermLog.innerHTML = '';
-        } else if (cmd === 'history') {
-            if (cmdHistory.length === 0) {
-                printGuestLog(">> No commands in session history.", "#8ab4f8");
-            } else {
-                cmdHistory.forEach((item, index) => {
-                    printGuestLog(` ${index + 1}  ${item}`, "#8ab4f8", true);   // typed text: never parsed as HTML
-                });
-            }
-        } else if (/^\/[a-z][\w-]*(\s|$)/i.test(rawVal) && !(typeof commandHandlers !== 'undefined' && Object.hasOwn(commandHandlers, cmd.split(/\s+/)[0]))) {   // /whois and the admin's commands run here, the rest is for the server; a path (/bin/ls) is not a command of the chat
-            try {
-                const res = await fetch('api/uplink_send.php', {
-                    method: 'POST',
-                    // csrf.js adds X-CSRF-Token (and fetches it if not known yet)
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'same-origin',
-                    body: JSON.stringify({ message: rawVal })
-                });
-                const data = await res.json();
-                // forceText: server messages echo user input (e.g. usernames), never parse as HTML
-                if (data.notice) {
-                    printGuestLog(`>> ${data.notice}`, "#33ff77", true);
-                } else if (data.error) {
-                    printGuestLog(`>> ${data.error}`, "#ff3333", true);
-                }
-            } catch (err) {
-                printGuestLog(">> ERROR: Failed to execute terminal command", "#ff3333");
-            }
-        } else if (typeof handleCommand === 'function') {
-            await handleCommand(rawVal, printGuestLog, renderNativeAscii);
-        }
-
-        scrollToBottom();
+        remember(line);
+        last = last.then(() => run(line)).then(paintPrompt);
     };
 
-    // Keyboard Event Handling (Tab Cycling + Key Navigation)
-    guestCmdInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Tab' && !e.shiftKey && guestCmdInput.value) {   // empty prompt or Shift+Tab: the focus moves on, as everywhere
-            e.preventDefault();
-            const currentVal = guestCmdInput.value;
-
-            // Initialize or cycle tab match list
-            if (tabMatchList.length === 0 || lastTabPrefix !== currentVal) {
-                lastTabPrefix = currentVal;
-                tabMatchList = getContextCompletions(currentVal);
-                tabMatchIndex = 0;
-            } else {
-                tabMatchIndex = (tabMatchIndex + 1) % tabMatchList.length;
-            }
-
-            if (tabMatchList.length > 0) {
-                guestCmdInput.value = tabMatchList[tabMatchIndex];
-                if (ghostText) ghostText.textContent = '';
-            }
-            return;
-        }
-
-        // Reset tab cycle on any non-Tab keypress
-        tabMatchList = [];
-        tabMatchIndex = -1;
-        lastTabPrefix = "";
-
-        switch (e.key) {
-            case 'ArrowUp':
-                e.preventDefault();
-                if (cmdHistory.length > 0 && historyIndex < cmdHistory.length - 1) {
-                    historyIndex++;
-                    guestCmdInput.value = cmdHistory[cmdHistory.length - 1 - historyIndex];
-                    if (ghostText) ghostText.textContent = '';
-                }
-                break;
-
-            case 'ArrowDown':
-                e.preventDefault();
-                if (historyIndex > 0) {
-                    historyIndex--;
-                    guestCmdInput.value = cmdHistory[cmdHistory.length - 1 - historyIndex];
-                } else if (historyIndex === 0) {
-                    historyIndex = -1;
-                    guestCmdInput.value = '';
-                }
-                if (ghostText) ghostText.textContent = '';
-                break;
-
-            case 'Enter':
-                e.preventDefault();
-                executeGuestCommand();
-                break;
-        }
+    // ---------- keys ----------
+    const keys = {
+        Enter: () => { if (find) stopSearch(find.found[find.i] ?? input.value); else enter(); },
+        ArrowUp: () => { if (find) { find.i = Math.max(0, find.i - 1); showWords(find.found, find.i, stopSearch); } else goBack(-1); },
+        ArrowDown: () => { if (find) { find.i = Math.min(find.found.length - 1, find.i + 1); showWords(find.found, find.i, stopSearch); } else goBack(1); },
+        PageUp: () => scroll.scrollBy(0, -scroll.clientHeight * 0.9), PageDown: () => scroll.scrollBy(0, scroll.clientHeight * 0.9),
+    };
+    const ctrlKeys = {
+        l: () => window.Term.clear(),
+        c: () => { if (find) stopSearch(); echo(input.value + '^C'); reset(); setLine(''); last = Promise.resolve(); atEnd = true; toEnd(); },
+        r: () => { if (find) { find.i = (find.i + 1) % Math.max(1, find.found.length); showWords(find.found, find.i, stopSearch); } else startSearch(); },
+    };
+    input.addEventListener('keydown', (e) => {
+        if (e.isComposing) return;
+        const key = e.key.toLowerCase(), end = input.selectionStart === input.value.length && input.selectionEnd === input.value.length;
+        if (e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey && Object.hasOwn(ctrlKeys, key)) {
+            if (key === 'c' && (input.selectionStart !== input.selectionEnd || !getSelection().isCollapsed)) return;   // something is selected: copy it
+            e.preventDefault(); ctrlKeys[key]();
+        } else if (e.key === 'Tab' && !e.ctrlKey && !e.altKey) {
+            if (find || !input.value || (e.shiftKey && !tab)) return;   // empty line or Shift+Tab: the focus moves on, as everywhere
+            e.preventDefault(); onTab(e.shiftKey ? -1 : 1);
+        } else if (e.key === 'Escape' && (find || !wordBox.hidden)) {
+            e.preventDefault(); e.stopPropagation(); if (find) stopSearch(); else reset();
+        } else if ((e.key === 'ArrowRight' || e.key === 'End') && end && ghost.textContent && !e.shiftKey) {
+            e.preventDefault(); setLine(suggestion(input.value));
+        } else if (Object.hasOwn(keys, e.key) && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); keys[e.key](); }
     });
-
-    // Focus & Click handlers
-    if (termBox) {
-        termBox.addEventListener('click', (e) => {
-            if (e.target !== guestCmdInput && !e.target.closest('#nano-modal')) {
-                guestCmdInput.focus();
-            }
-        });
-
-        guestCmdInput.addEventListener('focus', () => {
-            scrollToBottom();
-        });
-    }
+    // the size of the letters, inside this window only
+    const SIZE = 'vb_term_size';
+    let size = Number(termSaved(SIZE, 15)) || 15;
+    const resize = (n) => { size = Math.max(10, Math.min(30, n)); box.style.setProperty('--term-size', size + 'px'); };
+    resize(size);
+    box.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && ['+', '=', '-', '0'].includes(e.key)) {
+            e.preventDefault(); resize(e.key === '0' ? 15 : size + (e.key === '-' ? -1 : 1)); termKeep(SIZE, size); paintPrompt();
+        } else if (e.target === box && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) input.focus();   // typing after a click on the text
+    });
+    box.addEventListener('click', (e) => {
+        const cmd = e.target.closest('.cmd');
+        if (cmd) { reset(); if (find) stopSearch(); setLine(cmd.dataset.cmd); input.focus(); atEnd = true; toEnd(); return; }
+        if (e.target !== input && !e.target.closest('#nano-modal, a, .word') && getSelection().isCollapsed) input.focus({ preventScroll: true });   // a selected text stays selected
+    });
+    paintPrompt();
+    wordBox.setAttribute('aria-label', termWord('words'));
+    say(print, 'hello', { u: who() }, COLORS.WHITE);
+    say(print, 'try');
 });
 
-// GNU Nano Text Editor Engine
-window.openNanoEditor = function(fileName, initialContent, onSaveCallback) {
+/** The editor: opens a text over the terminal and calls onSave(text). Used by `nano` and by the File window. */
+window.openNanoEditor = function (fileName, initialContent, onSave) {
     if (document.getElementById('nano-modal')) return;
-
-    const modal = document.createElement('div');
-    modal.id = 'nano-modal';
-    modal.style.cssText = `
-        position: absolute;
-        top: 0; left: 0; width: 100%; height: 100%;
-        background: #020304;
-        z-index: 1000;
-        display: flex;
-        flex-direction: column;
-        box-sizing: border-box;
-        border: 1px solid var(--accent-color, #00ff66);
-        font-family: monospace;
-    `;
-
-    const header = document.createElement('div');
-    header.style.cssText = `
-        background: var(--accent-color, #00ff66);
-        color: #000;
-        padding: 4px 8px;
-        font-weight: bold;
-        display: flex;
-        justify-content: space-between;
-        font-size: 0.85rem;
-    `;
-    for (const t of [' GNU nano 2.9.8', 'File: ' + fileName, 'Modified']) { const sp = document.createElement('span'); sp.textContent = t; header.appendChild(sp); }
-
-    const textarea = document.createElement('textarea');
-    textarea.value = initialContent;
-    textarea.style.cssText = `
-        flex: 1;
-        background: transparent;
-        color: #ffffff;
-        border: none;
-        outline: none;
-        padding: 10px;
-        font-family: inherit;
-        font-size: 0.9rem;
-        resize: none;
-        line-height: 1.4;
-    `;
-
-    const footer = document.createElement('div');
-    footer.style.cssText = `
-        background: rgba(0, 255, 102, 0.1);
-        border-top: 1px solid var(--border-color, rgba(0, 255, 102, 0.25));
-        padding: 6px 10px;
-        display: flex;
-        gap: 15px;
-        font-size: 0.75rem;
-        color: var(--text-muted, #8ab4f8);
-    `;
-    const saveNano = () => { onSaveCallback(textarea.value); closeNano(); };
-    for (const [key, label, run] of [['^O', 'Save (Ctrl+S)', () => saveNano()], ['^X', 'Exit (Esc)', () => closeNano()]]) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.style.cssText = 'background: none; border: 0; padding: 8px 4px; font: inherit; color: inherit; cursor: pointer;';
-        const k = document.createElement('strong');
-        k.style.color = 'var(--accent-color)';
-        k.textContent = key;
-        b.append(k, ' ' + label);
-        b.addEventListener('click', run);
-        footer.appendChild(b);
-    }
-
-    modal.appendChild(header);
-    modal.appendChild(textarea);
-    modal.appendChild(footer);
-
-    const termBox = document.getElementById('guest-term-box');
-    (termBox || document.body).appendChild(modal);
-
-    textarea.focus();
-
-    const closeNano = () => {
+    const make = (tag, cls, text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
+    const modal = make('div'), head = make('div', 'nano-head'), state = make('span'), area = make('textarea'), foot = make('div', 'nano-foot'), note = make('span');
+    modal.id = 'nano-modal'; modal.translate = false;
+    head.append(make('b', '', 'nano'), make('span', 'nano-name', fileName), state);
+    area.value = initialContent; area.spellcheck = false; area.setAttribute('aria-label', fileName);
+    note.setAttribute('role', 'status');
+    let saved = area.value, warned = false;   // as the field gives it back: with other line ends it would look changed
+    const close = () => {
+        if (area.value !== saved && !warned) { warned = true; note.textContent = termWord('nano_lost'); return; }
         modal.remove();
-        const input = document.getElementById('guest-cmd-input');
-        if (input) input.focus();
+        document.getElementById('guest-cmd-input')?.focus();
     };
-
-    textarea.addEventListener('keydown', (e) => {
+    const save = () => { saved = area.value; onSave(saved); close(); };
+    for (const [key, label, run] of [['Ctrl+S', 'nano_save', save], ['Esc', 'nano_exit', close]]) {
+        const b = make('button'); b.type = 'button';
+        b.append(make('b', '', key), ' ' + termWord(label));
+        b.addEventListener('click', run);
+        foot.append(b);
+    }
+    foot.append(note);
+    modal.append(head, area, foot);
+    document.getElementById('guest-term-box').append(modal);
+    area.focus();
+    area.addEventListener('input', () => { warned = false; note.textContent = ''; state.textContent = area.value === saved ? '' : termWord('nano_changed'); });
+    modal.addEventListener('keydown', (e) => {
         const key = e.key.toLowerCase(), ctrl = e.ctrlKey || e.metaKey;
-        if (key === 'escape' || (ctrl && key === 'x' && textarea.selectionStart === textarea.selectionEnd)) {   // with a selection Ctrl+X still cuts
+        if (key === 'escape' || (ctrl && key === 'x' && area.selectionStart === area.selectionEnd)) {   // with a selection Ctrl+X still cuts
             e.preventDefault();
-            closeNano();
+            close();
         } else if (ctrl && (key === 's' || key === 'o')) {
             e.preventDefault();
-            saveNano();
+            save();
         }
     });
 };

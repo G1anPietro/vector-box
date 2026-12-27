@@ -88,6 +88,8 @@ function renderHead($title = "Node // Vector-Box", $isSubpage = false, $customSc
             <script src="<?php echo $pathPrefix; ?>js/terminal.js?v=<?php echo $ver; ?>" defer></script>
             <script src="<?php echo $pathPrefix; ?>js/ascii-avatar.js?v=<?php echo $ver; ?>" defer></script>
             <script src="<?php echo $pathPrefix; ?>js/commands.js?v=<?php echo $ver; ?>" defer></script>
+            <script src="<?php echo $pathPrefix; ?>js/terminal-texts.js?v=<?php echo $ver; ?>" defer></script>
+            <script src="<?php echo $pathPrefix; ?>js/terminal-extra.js?v=<?php echo $ver; ?>" defer></script>
             <script src="<?php echo $pathPrefix; ?>js/uplink.js?v=<?php echo $ver; ?>" defer></script>
             <script src="<?php echo $pathPrefix; ?>js/window_manager.js?v=<?php echo $ver; ?>" defer></script>
             <script src="<?php echo $pathPrefix; ?>js/status.js?v=<?php echo $ver; ?>" defer></script>

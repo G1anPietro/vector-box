@@ -47,8 +47,7 @@ test('every PHP page loads i18n.js before any deferred script and the desktop ha
 });
 
 test('the terminal has a lang command (commands stay English)', async () => {
-    const src = (await fetch(`${site.base}/js/commands.js`)).headers && require('fs').readFileSync(require('path').join(require('./helpers').REPO, 'public/js/commands.js'), 'utf8');
-    assert.match(src, /"lang":/);
+    assert.match(await (await fetch(`${site.base}/js/terminal-extra.js`)).text(), /lang: \['lang \[it\|en\|es\|fr\|de\]'/);
 });
 
 test('schema 37: accounts.lang, set at registration from the page language and updated by the user', async () => {

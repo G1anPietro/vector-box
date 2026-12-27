@@ -106,17 +106,17 @@ test('meteo: limits per visitor and for everybody, and the switch', async () => 
     env('METEO', 'true');
 });
 
-/** commands.js in a small fake browser; returns what the terminal printed. */
+/** the scripts of the terminal in a small fake browser; returns what the terminal printed. */
 function terminal(lang = 'en', fetchFn) {
     const dict = {}, sound = { on: false, played: [], set(v) { this.on = v; }, play(n) { this.played.push(n); } };
     const ctx = vm.createContext({
-        console, localStorage: { getItem: () => null, setItem() {} }, document: { getElementById: () => null }, fetch: fetchFn, TermSound: sound,
+        console, localStorage: { getItem: () => null, setItem() {} }, document: { getElementById: () => null, querySelectorAll: () => [] }, fetch: fetchFn, TermSound: sound,
         VBI18N: { add: (l, t) => { dict[l] = Object.assign(dict[l] || {}, t); } },
         VBLang: { lang, t: (k, v) => (dict[lang][k] || dict.en[k] || k).replace(/\{(\w+)\}/g, (m, x) => (v && x in v ? v[x] : m)) },
     });
     ctx.window = ctx;
-    for (const f of ['i18n-ui.js', 'commands.js']) vm.runInContext(fs.readFileSync(path.join(REPO, 'public/js', f), 'utf8'), ctx);
-    const run = async (line) => { ctx.out = []; ctx.line = line; await vm.runInContext('handleCommand(line, (t, col, mode) => out.push([t, col, mode]))', ctx); return ctx.out; };
+    for (const f of ['i18n-ui.js', 'commands.js', 'terminal-texts.js', 'terminal-extra.js']) vm.runInContext(fs.readFileSync(path.join(REPO, 'public/js', f), 'utf8'), ctx);
+    const run = async (line) => { ctx.printed = []; ctx.line = line; await vm.runInContext('handleCommand(line, (t, col, mode) => printed.push([termPlain(t), col, mode]))', ctx); return ctx.printed; };
     return { ctx, run, sound };
 }
 
@@ -129,10 +129,10 @@ test('cowsay: the bubble is as wide as its text, long words are cut, the text st
     assert.deepEqual(bubble.slice(1, -1).map((l) => l.slice(2, -2).trimEnd()), ['uno due', 'tre', 'quattro', 'xxxxxxxxxx', 'xxxxxxxxxx', 'xxxxx']);
     assert.equal(new Set(bubble.slice(1, -1).map((l) => l.length)).size, 1);
     assert.deepEqual([bubble[1][0], bubble[2][0], bubble.at(-2)[0]], ['/', '|', '\\']);
-    const [[text, , how]] = await run('cowsay <img src=x onerror=alert(1)>');
+    const [[text, , how]] = await run('cowsay "<img src=x onerror=alert(1)>"');
     assert.match(text, /<img src=x/);
-    assert.notEqual(how, 'html');
-    assert.match((await run('cowsay'))[0][0], /Usage/);
+    assert.equal(how, 'raw');
+    assert.match((await run('cowsay'))[0][0], /Usage: cowsay <text>/);
 });
 
 test('the meteo command: words for the codes, the attribution, the refusals, in both languages', async () => {
@@ -158,7 +158,7 @@ test('suoni: off by default, on and off, wrong word', async () => {
     assert.equal(sound.on, true);
     await run('suoni off');
     assert.equal(sound.on, false);
-    assert.match((await run('suoni forse'))[0][0], /Uso: suoni on\|off/);
+    assert.match((await run('suoni forse'))[0][0], /Uso: suoni \[on\|off\]/);
 });
 
 test('help and completion know the three commands; the attribution is on the credits page', async () => {

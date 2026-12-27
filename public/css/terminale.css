@@ -1,0 +1,73 @@
+/* css/terminale.css — the terminal of desktop.php (js/terminal.js). Loaded after the styles of the desktop: they give the background and the frame,
+ * here are the letters. The colours of the visitor's theme are --accent-color and --text-muted (js/theme.js); the terminal is dark in every style. */
+#guest-term-box {
+    --term-ink: #ececec; --term-soft: var(--text-muted); --term-bad: #ff9088; --term-warn: #ffd074;
+    --term-font: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace;
+    position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+    background: var(--bg-color); color: var(--term-ink); font: var(--term-size, 15px)/1.55 var(--term-font); font-variant-ligatures: none; letter-spacing: normal;
+}
+/* see-through if the visitor likes it (Appearance) */
+#win-terminal { background: none; }
+body.home:not(.no-glass) #win-terminal { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+body.home:not(.no-glass) #guest-term-box { background: color-mix(in srgb, var(--bg-color) 86%, transparent); }
+#guest-term-box:focus { outline: 0 !important; }   /* it takes the click on the text, the line takes the keys */
+/* the styles of the desktop give buttons and fields their own letters: in here everything is the same */
+#guest-term-box :is(p, span, b, button, textarea, a) { font-family: inherit; font-size: inherit; line-height: inherit; letter-spacing: inherit; text-transform: none; }
+
+.term-scroll { flex: 1; min-height: 0; padding: 14px 16px 18px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--border-color) transparent; }
+#guest-term-log { cursor: text; user-select: text; -webkit-user-select: text; }
+#guest-term-log p { min-height: 1.55em; white-space: pre-wrap; overflow-wrap: anywhere; }
+#guest-term-log .big { line-height: 1.15; white-space: pre; overflow-x: auto; }
+#guest-term-log .head { margin-top: 0.7em; }
+#guest-term-log .row { display: grid; align-items: start; grid-template-columns: 12ch minmax(0, 1fr); column-gap: 1ch; }
+#guest-term-log .wide { grid-template-columns: 14ch minmax(0, 1fr); }
+#guest-term-log .row > :nth-child(2):not(:last-child) { display: none; }   /* the space for who copies or passes the text on */
+#guest-term-log .wide > :nth-child(n+4) { grid-column: 2; color: var(--term-soft); }
+#guest-term-log .list { display: flex; flex-wrap: wrap; column-gap: 3ch; }
+#guest-term-log .now { background: var(--accent-color); color: var(--bg-color); }
+#guest-term-box a { color: var(--accent-color); }
+#guest-term-box .cmd { min-height: 0; padding: 0; border: 0; background: none; color: var(--accent-color); text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; cursor: pointer; user-select: text; -webkit-user-select: text; }
+#guest-term-box p:not(.row, .list) .cmd { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+#guest-term-box .list .cmd:not(.dir) { color: inherit; }
+#guest-term-box .dir { font-weight: 700; }
+#guest-term-box .cmd:hover { text-decoration: underline; }
+
+/* the line: the prompt, the suggestion and the field are on top of each other, with the same letters and the same first indent (--prompt, js/terminal.js),
+ * so that a long line goes on below in all of them */
+.term-line { display: grid; }
+.term-line > * { grid-area: 1 / 1; min-width: 0; margin: 0; padding: 0; }
+.term-prompt { z-index: 1; justify-self: start; align-self: start; white-space: pre; pointer-events: none; }
+:is(.term-prompt, .done) .who { color: var(--prompt-color); font-weight: 700; }
+:is(.term-prompt, .done) .where { color: var(--accent-color); }
+.short .who { display: none; }
+.term-ghost, #guest-cmd-input { white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; text-indent: var(--prompt, 0); }
+.term-ghost { min-height: 1.55em; pointer-events: none; }
+.term-ghost span { text-indent: 0; }
+#term-typed { visibility: hidden; }
+#guest-ghost-text { color: color-mix(in srgb, var(--term-ink) 45%, transparent); }
+#guest-term-box #guest-cmd-input {
+    display: block; width: 100%; height: 100%; min-height: 0; border: 0 !important; border-radius: 0; background: none !important; box-shadow: none !important; color: var(--term-ink) !important;
+    caret-color: var(--accent-color); font-weight: inherit; resize: none; overflow: hidden; outline: 0 !important;   /* the caret is enough: it is the only field of the window */
+}
+#term-words { display: flex; flex-wrap: wrap; gap: 2px 1ch; max-height: 9.5em; margin-top: 4px; overflow-y: auto; }
+#term-words[hidden] { display: none; }
+#guest-term-box .word { min-height: 0; padding: 0 0.6ch; border: 0; border-radius: 3px; background: none; color: var(--term-soft); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+#guest-term-box :is(.word.on, .word:hover) { background: var(--accent-color); color: var(--bg-color); }
+
+/* the editor (nano) */
+#nano-modal { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; background: var(--bg-color); }
+.nano-head { display: flex; gap: 2ch; padding: 6px 16px; background: var(--accent-color); color: var(--bg-color); }
+.nano-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#guest-term-box #nano-modal textarea { flex: 1; min-height: 0; padding: 12px 16px; border: 0 !important; border-radius: 0; background: none !important; color: var(--term-ink) !important; caret-color: var(--accent-color); resize: none; outline: 0 !important; box-shadow: none !important; }
+.nano-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2ch; padding: 0 8px; border-top: 1px solid var(--border-color); color: var(--term-soft); }
+#guest-term-box .nano-foot button { min-height: 44px; padding: 0 8px; border: 0; background: none; color: inherit; cursor: pointer; }
+.nano-foot b { color: var(--accent-color); }
+
+/* 1999: the black window of DOS (its background and frame: css/retro1999.css) */
+html.retro1999 #guest-term-box { --term-font: "Lucida Console", "Courier New", "Liberation Mono", monospace; --term-ink: #c0c0c0; backdrop-filter: none; }
+@media (prefers-reduced-transparency: reduce) { body.home:not(.no-glass) #guest-term-box { background: var(--bg-color); } }
+@media (pointer: coarse) { #guest-term-box .word { min-height: 40px; padding: 0 1.2ch; border: 1px solid var(--border-color); } }
+@media (max-width: 768px) {
+    body.home:not(.no-glass) #guest-term-box, #guest-term-box { background: var(--bg-color); font-size: max(16px, var(--term-size, 16px)); }   /* under 16px an iPhone zooms into the field */
+    .term-scroll { padding: 12px 12px 18px; }
+}
