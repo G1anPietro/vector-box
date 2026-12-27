@@ -2,7 +2,10 @@
 document.addEventListener("DOMContentLoaded", () => {
     let topZIndex = 100;
 
+    let doll = false;   // a desktop inside the browser of pages/browser.php: its windows start afresh and leave those of the desktop around it alone
+    try { doll = !!parent.vbBrowser; } catch { /* inside a page of somebody else */ }
     const readSavedWindowState = (winId) => {
+        if (doll) return null;
         if (typeof window.getSystemCookie === 'function') {
             const cookieVal = window.getSystemCookie(`win_state_${winId}`);
             if (cookieVal) {
@@ -17,6 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const writeSavedWindowState = (winId, state) => {
+        if (doll) return;
         const jsonStr = JSON.stringify(state);
         if (typeof window.setSystemCookie === 'function') {
             window.setSystemCookie(`win_state_${winId}`, jsonStr, 30);
@@ -66,16 +70,29 @@ document.addEventListener("DOMContentLoaded", () => {
         if (f && !on) f.removeAttribute('src');
     };
 
+    /** All of the window inside the area: when it opens, or when the screen becomes smaller (4:3, js/os.js). */
+    const fit = (win) => {
+        if (isPhone.matches || win.classList.contains('maximized')) return;
+        const w = win.parentElement.clientWidth, h = win.parentElement.clientHeight;
+        if (win.offsetWidth > w) win.style.width = w + 'px';
+        if (win.offsetHeight > h) win.style.height = h + 'px';
+        if (win.offsetLeft + win.offsetWidth > w) win.style.left = w - win.offsetWidth + 'px';
+        if (win.offsetTop + win.offsetHeight > h) win.style.top = h - win.offsetHeight + 'px';
+    };
+    window.vbFitWindows = () => document.querySelectorAll('.draggable-window:not(.hidden)').forEach(fit);
+
     window.bringToFront = (winEl) => {
         if (!winEl) return;
         const f = winEl.querySelector('iframe[data-src]');
         if (f && isPhone.matches) { location.href = f.dataset.src; return; }   // on a phone the page itself is the app
         page(winEl, true);
+        const opens = winEl.classList.contains('hidden') && !winEl.dataset.min;
         delete winEl.dataset.min;
         topZIndex++;
         winEl.style.zIndex = topZIndex;
         winEl.classList.remove('hidden');
         winEl.style.display = 'flex';
+        if (opens) fit(winEl);
         document.querySelectorAll('.m-active').forEach((w) => w.classList.remove('m-active'));
         winEl.classList.add('m-active');
         paintBar();
@@ -165,7 +182,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const snap = (e) => {
             const a = winEl.parentElement.getBoundingClientRect(), side = e.clientX <= a.left + 4 ? 'left' : e.clientX >= a.right - 4 ? 'right' : '';
             if (!side) { if (e.clientY <= a.top + 1) winEl.classList.add('maximized'); return; }
-            winEl.dataset.free = JSON.stringify([winEl.style.width, winEl.style.height]);
+            winEl.dataset.free ||= JSON.stringify([winEl.style.width, winEl.style.height]);
             Object.assign(winEl.style, { left: side === 'left' ? '0px' : a.width / 2 + 'px', top: '0px', width: a.width / 2 + 'px', height: a.height + 'px' });
         };
 
@@ -219,10 +236,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (simple) e.preventDefault();   // no text selection while dragging
                 pin(false);
                 document.body.classList.add('os-drag');   // a page inside a window would swallow the mouse
-                if (winEl.dataset.free) {   // it was filling half of the screen: its own size again, under the mouse
-                    const [w, h] = JSON.parse(winEl.dataset.free); delete winEl.dataset.free;
-                    winEl.style.width = w; winEl.style.height = h; winEl.style.left = Math.max(0, e.clientX - winEl.parentElement.getBoundingClientRect().left - winEl.offsetWidth / 2) + 'px';
-                }
 
                 isDragging = true;
                 startX = e.clientX;
@@ -234,6 +247,15 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (!isDragging) return;
                     const dx = moveEvent.clientX - startX;
                     const dy = moveEvent.clientY - startY;
+                    if (!simple && (winEl.dataset.free || winEl.classList.contains('maximized'))) {   // it was filling the screen, or half of it: its own size again, under the mouse
+                        if (Math.hypot(dx, dy) < 5) return;   // a click, or the first of two
+                        const from = winEl.getBoundingClientRect(), part = (startX - from.left) / from.width;
+                        winEl.classList.remove('maximized');
+                        if (winEl.dataset.free) [winEl.style.width, winEl.style.height] = JSON.parse(winEl.dataset.free);
+                        delete winEl.dataset.free;
+                        startLeft = startX - winEl.parentElement.getBoundingClientRect().left - winEl.offsetWidth * part;
+                        startTop = 0;
+                    }
                     winEl.style.left = `${startLeft + dx}px`;
                     winEl.style.top = `${startTop + dy}px`;
                 };

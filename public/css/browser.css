@@ -1,0 +1,73 @@
+/* css/browser.css — pages/browser.php: the bar, the frame and the start page. Colours come from css/scrivania.css. The height comes from the grid of the body, as in css/chat.css:
+ * the page also lives inside a window of the desktop. In 1999 (html.retro1999) it looks like a browser of that year: big grey buttons, a doll that moves while a page arrives, a line of status. */
+
+body.br-page { height: 100vh; height: 100dvh; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; }
+.br { grid-row: 2; display: flex; flex-direction: column; min-height: 0; background: var(--win); }
+.br [hidden] { display: none !important; }
+
+.br-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 10px; background: var(--bar); border-bottom: 1px solid var(--line); }
+.br-tools { display: flex; gap: 2px; }
+.br-tools :is(button, a) { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 9px; background: none; color: var(--ink); }
+.br-tools :is(button, a):hover { background: var(--pick); }
+.br-tools :is(button:disabled, a:not([href])) { opacity: 0.35; background: none; cursor: default; }
+.br-tools .di { width: 22px; height: 22px; }
+.br-tools span, .br-doll, .br-tm, .br-status { display: none; }
+#br-ahead .di { transform: scaleX(-1); }
+#br-star[aria-pressed="true"] .di { fill: currentColor; color: var(--link); }
+#br-where { flex: 1 1 220px; min-width: 0; min-height: 44px; padding: 6px 14px; border: 1px solid var(--field); border-radius: 22px; background: var(--card); text-overflow: ellipsis; }
+.br-year { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+:is(.br-year, .br-engine) select { min-height: 44px; padding: 4px 8px; border: 1px solid var(--field); border-radius: 9px; background: var(--card); }
+
+.br-note { display: flex; align-items: center; gap: 8px; padding: 2px 4px 2px 14px; background: var(--warn-bg); color: var(--warn); font-size: 15px; line-height: 1.35; }
+.br-note span { flex: 1; }
+.br-note button { flex: none; display: grid; place-items: center; width: 44px; height: 40px; border: 0; background: none; }
+.br-note .di { width: 18px; height: 18px; }
+
+.br-view { flex: 1; min-height: 0; background: #fff; }   /* a site without a colour of its own expects white */
+.br-view iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+.br-start { flex: 1; min-height: 0; overflow-y: auto; padding: 18px max(18px, (100% - 900px) / 2) 28px; }
+.br-start section { margin-top: 24px; }
+.br-start h2 { margin-bottom: 10px; font-size: 19px; }
+.br-engine { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.br-sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.br-sites button { display: grid; align-content: start; gap: 2px; min-height: 64px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); text-align: left; line-height: 1.3; }
+.br-sites button:hover { border-color: var(--link); background: var(--pick); }
+.br-sites small { color: var(--ink-2); font-size: 14px; }
+.br-list { margin-bottom: 12px; list-style: none; }
+.br-list button { display: block; width: 100%; min-height: 40px; padding: 4px 10px; overflow: hidden; border: 0; border-radius: 7px; background: none; color: var(--link); text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.br-list button:hover { background: var(--pick); }
+.br-start .muted { margin-top: 28px; font-size: 15px; }
+.br-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+#br-no { padding-top: 40px; }
+#br-no .btn[hidden] { display: none; }
+
+@media (max-width: 700px) {
+    .br-bar { padding: 4px 6px; }
+    #br-where { order: 1; flex-basis: 60%; }
+    .br-year { order: 1; }
+    .br-year span { display: none; }
+    .br-tools:nth-of-type(2) { margin-left: auto; }
+    .br-sites { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 360px) { .br-sites { grid-template-columns: 1fr; } }
+
+/* ---------- 1999 ---------- */
+html.retro1999 .br-page { font-family: "Times New Roman", Times, serif; }
+html.retro1999 .br-bar { gap: 4px; padding: 3px 6px; }
+html.retro1999 .br-tools :is(button, a) { display: flex; flex-direction: column; justify-content: center; gap: 1px; width: auto; min-width: 58px; height: 50px; padding: 2px 6px; border: 2px solid transparent; border-radius: 0; text-decoration: none; }
+html.retro1999 .br-tools :is(button:not(:disabled), a[href]):hover { border-color: #fff #404040 #404040 #fff; background: none; }
+html.retro1999 .br-tools :is(button:not(:disabled), a[href]):active { border-color: #404040 #fff #fff #404040; }
+html.retro1999 .br-tools span { display: block; font-size: 13px; line-height: 1.1; }
+html.retro1999 .br-tools .di { color: var(--link); }
+html.retro1999 :is(#br-where, .br-year select, .br-engine select) { min-height: 34px; border: 2px inset var(--field); border-radius: 0; }
+html.retro1999 .br-doll { display: block; width: 44px; height: 44px; margin-left: auto; padding: 3px; border: 2px inset var(--field); background: #000; }
+html.retro1999 .br-status { display: block; min-height: 24px; padding: 1px 8px; border-top: 2px groove var(--field); font-size: 14px; }
+html.retro1999 .br-tm { display: block; margin-bottom: 14px; font-size: 26px; font-style: italic; }
+html.retro1999 .br-start { background: var(--card); }
+html.retro1999 .br-sites button { min-height: 0; padding: 4px 6px; border: 0; background: none; }
+html.retro1999 :is(.br-sites b, .br-list button) { color: var(--link); text-decoration: underline; }
+html.retro1999 .br-start h2 { padding-bottom: 4px; border-bottom: 2px groove var(--field); }
+@media (max-width: 700px) { html.retro1999 .br-tools :is(button, a) { min-width: 44px; } html.retro1999 .br-doll { display: none; } }
+@media (prefers-reduced-motion: no-preference) { html.br-wait .br-doll { animation: br-rock 0.5s ease-in-out infinite alternate; } }
+@keyframes br-rock { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }

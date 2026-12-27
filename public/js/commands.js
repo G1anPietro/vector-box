@@ -68,12 +68,17 @@ function loadFileSystem() {
     return defaultFileSystem;
 }
 
+/** Saves the files and tells who shows them (js/os-file.js). False: the browser has no room left. */
 function saveFileSystem() {
+    let saved = true;
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(fileSystem));
     } catch (e) {
         console.warn("Failed to save VFS to storage:", e);
+        saved = false;
     }
+    window.dispatchEvent(new Event('vb-files'));
+    return saved;
 }
 
 const fileSystem = loadFileSystem();

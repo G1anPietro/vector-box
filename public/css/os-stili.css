@@ -1,7 +1,7 @@
 /* css/os-stili.css — two more styles of desktop.php (js/os.js puts the class on <html>): Cyberpunk, the first look of the site, and Frutiger Aero.
  * The colours are the variables in scrivania.css; here only shapes, fonts and wallpaper. 1999 has its own file (retro1999.css). */
 
-:is(html.cyber, html.aero, html.retro1999) .nightbtn { display: none; }   /* these have one light only */
+html.cyber .nightbtn { display: none; }   /* it is always dark */
 
 /* ---------- Cyberpunk: the colours of the chosen theme, the rain of letters behind see-through windows ---------- */
 html.cyber { background: var(--bg-color); }
@@ -16,6 +16,7 @@ html.cyber :is(.os-icons, .os-apps) .di { background: color-mix(in srgb, var(--b
 html.cyber :is(.os-icons, .os-apps) button:hover .di { background: var(--accent-color); color: var(--bg-color); box-shadow: 0 0 14px var(--accent-color); }
 html.cyber .os-icons span { padding-inline: 2px; background: color-mix(in srgb, var(--bg-color) 82%, transparent); color: var(--accent-color); border-radius: 2px; }
 html.cyber body.home :is(.os-icons, .os-apps) button { font-size: 12.5px; }
+html.cyber #files-list :is(.k, .s) { font-size: 13.5px; }
 html.cyber :is(#os-menu, .taskbar-btn, .btn) { border: 1px solid var(--border-color); border-radius: 2px; background: transparent; color: var(--accent-color); }
 html.cyber #os-menu::before { content: ">_ "; white-space: pre; }
 html.cyber :is(#os-menu, .btn):hover, html.cyber #os-menu[aria-expanded="true"] { background: var(--accent-color); color: var(--bg-color); filter: none; }
@@ -55,7 +56,25 @@ html.aero .taskbar-btn:hover { background: rgba(80, 170, 220, 0.55); }
 html.aero .taskbar-btn.active { border-color: rgba(255, 255, 255, 0.8); background: radial-gradient(90% 80% at 50% 110%, rgba(140, 225, 255, 0.75), transparent 75%), rgba(6, 60, 96, 0.55); box-shadow: none; }
 html.aero :is(.os-start, .os-context) { border-color: rgba(20, 70, 105, 0.75); background: linear-gradient(rgba(255, 255, 255, 0.95), rgba(226, 243, 253, 0.95)); box-shadow: 0 10px 34px rgba(8, 48, 78, 0.5); }
 html.aero body.home .btn { border: 1px solid #2a6d92; border-radius: 6px; background: linear-gradient(#fff, #e3f2fb 48%, #c3e2f4 50%, #dcf1fc); color: #0d2b3e; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8); }
+/* night glass: the same sky with the moon, dark see-through windows, lights on the edges */
+@media screen {
+    html.aero.night { background: #071a2c; --gloss: linear-gradient(rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.08) 48%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.07)); }
+    html.aero.night body.home::before { background: linear-gradient(#0d2456, #1a4a80 55%, #1c4a4c), url("../assets/desk/aero.svg") center bottom / cover; background-blend-mode: multiply; }
+    html.aero.night body.home .cyber-panel { border-color: rgba(3, 14, 24, 0.9); background: rgba(12, 42, 64, 0.55); box-shadow: inset 0 0 0 1px rgba(170, 225, 255, 0.32), 0 10px 34px rgba(0, 8, 18, 0.7); }
+    html.aero.night .window-header { background: var(--gloss), rgba(20, 66, 98, 0.6); color: #f2faff; text-shadow: 0 1px 3px #00121f, 0 0 6px #00121f; }
+    html.aero.night .win-controls { border-color: rgba(3, 14, 24, 0.8); background: rgba(8, 32, 50, 0.55); }
+    html.aero.night .win-controls .win-btn { color: #f2faff; }
+    html.aero.night .win-controls .win-btn:hover { background: var(--gloss), #1f7fb8; }
+    html.aero.night .win-controls .win-btn-close { background: var(--gloss), #96291a; }
+    html.aero.night .win-controls .win-btn-close:hover { background: var(--gloss), #c8311a; }
+    html.aero.night .window-content-inner { background: linear-gradient(rgba(10, 32, 50, 0.7), rgba(8, 26, 42, 0.8)); }
+    html.aero.night .taskbar { border-color: rgba(170, 225, 255, 0.3); background: linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05) 48%, transparent 50%), rgba(5, 24, 40, 0.78); }
+    html.aero.night .taskbar-btn.active { border-color: rgba(170, 225, 255, 0.6); background: radial-gradient(90% 80% at 50% 110%, rgba(80, 165, 215, 0.6), transparent 75%), rgba(6, 40, 64, 0.6); }
+    html.aero.night :is(.os-start, .os-context, .os-ask, .os-ghost) { border-color: rgba(120, 190, 230, 0.55); background: linear-gradient(rgba(20, 58, 84, 0.93), rgba(10, 34, 54, 0.95)); box-shadow: 0 10px 34px rgba(0, 8, 18, 0.7); }
+    html.aero.night body.home .btn { border-color: #5aa3cb; background: linear-gradient(#2f6a8e, #1f5475 48%, #164562 50%, #20597b); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+}
 @media (max-width: 768px) {
+    html.aero.night body.m-open .draggable-window.m-active { background: #10344b; }
     html.aero body.m-open .draggable-window.m-active { background: #a9d7f0; }
     html.aero .draggable-window > :is(.window-content-inner, .terminal-box) { margin: 0; }
     html.cyber body.home .os-icons button { font-size: 12px; }

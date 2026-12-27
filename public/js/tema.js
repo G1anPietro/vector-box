@@ -6,8 +6,7 @@
     let choice = null;   // '1', '0' or null = like the device
     const read = () => { try { choice = localStorage.getItem(KEY); } catch { /* storage blocked: the choice lasts for this page */ } };
     const paint = () => {
-        // the other styles of the operating system (js/os.js) have one light only: Cyberpunk is dark, Frutiger Aero and 1999 are light
-        const night = root.matches('.cyber') || !root.matches('.aero, .retro1999') && (choice ? choice === '1' : device.matches);
+        const night = root.matches('.cyber') || (choice ? choice === '1' : device.matches);   // Cyberpunk, a style of the operating system (js/os.js), is always dark
         root.classList.toggle('night', night);
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', night ? '#241b33' : '#fffaf3');
         document.querySelector('.nightbtn')?.setAttribute('aria-pressed', String(night));
