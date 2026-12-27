@@ -172,6 +172,14 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
+        'group' => 'friends', 'href' => 'missioni.html', 'icon' => '../assets/missioni/icon.svg',
+        'name' => ['it' => 'Missioni segrete', 'en' => 'Secret Missions'],
+        'line' => ['it' => 'Durante la cena ognuno ha una missione segreta su un altro. Alla fine arriva il conto.',
+                   'en' => 'While you have dinner everybody has a secret mission, such as getting somebody to say a word. At the end the bill comes.'],
+        'who'  => ['it' => '3–12 giocatori', 'en' => '3–12 players'],
+        'how'  => ['it' => 'un telefono a testa, in tasca', 'en' => 'one phone each, in your pocket'],
+    ],
+    [
         'group' => 'friends', 'href' => 'dieci.html', 'icon' => '../assets/dieci/icon.svg',
         'name' => ['it' => '10 su 10, ma…', 'en' => '10 out of 10, but…'],
         'line' => ['it' => 'Uno è un 10/10… ma: tutti scrivono il suo difetto più buffo, poi si vota in segreto la frase più divertente.',

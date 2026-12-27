@@ -49,8 +49,9 @@ window.MissioniGame = (() => {
 
     function mission(m) {
         const back = h('div', { class: 'card-face card-back' }, h('div', { class: 'card-sub' }, t('mi_yours')), h('p', { class: 'mi-mission' }, words(m)));
-        const busy = m.accused.length > 0;   // first the answer
-        return [C.holdCard({ player_id: m.player_id }, null, back),
+        const busy = m.accused.length > 0, card = C.holdCard({ player_id: m.player_id }, null, back);   // busy: first the answer
+        card.setAttribute('aria-label', t('mi_hold')); card.querySelector('.card-hint').textContent = t('mi_hold');
+        return [card,
             h('button', { class: 'btn primary big', disabled: busy, onclick: () => (m.t ? C.askConfirm(t('mi_done_q', { p: name(m.t) }), t('mi_done'), () => finish('done')) : open('done')) }, t('mi_done')),
             h('div', { class: 'mi-two' }, h('button', { class: 'btn', disabled: busy, onclick: () => open('caught') }, t('mi_caught')),
                 h('button', { class: 'btn', disabled: busy || !m.swaps, onclick: () => C.askConfirm(t('mi_swap_q', { n: m.swaps }), t('mi_swap_ok'), () => finish('swap')) }, t('mi_swap', { n: m.swaps })))];
@@ -61,7 +62,7 @@ window.MissioniGame = (() => {
         const g = G(), waits = m ? m.accusing.map((a) => a.to) : [];
         return h('section', { class: 'mi-crowd' }, m ? h('div', null, h('h2', null, t('mi_people')), h('p', null, t('mi_people_d'))) : null,
             h('ul', null, g.active.map((id) => {
-                const inside = [h('span', { translate: 'no' }, name(id)), waits.includes(id) ? h('small', null, t('mi_waiting')) : m && id === m.player_id ? h('small', null, t('mi_you')) : null,
+                const inside = [h('span', null, h('span', { translate: 'no' }, name(id)), waits.includes(id) ? h('small', null, t('mi_waiting')) : m && id === m.player_id ? h('small', null, t('mi_you')) : null),
                     h('b', { 'aria-label': t('mi_pts_n', { n: g.scores[id] }) }, String(g.scores[id]))];
                 return h('li', null, m && id !== m.player_id ? h('button', { disabled: waits.includes(id), onclick: () => open('accuse', { pid: id }) }, inside) : h('div', null, inside));
             })));

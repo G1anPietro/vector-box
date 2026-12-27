@@ -262,6 +262,13 @@ Lo sa solo il suo telefono (`me.own`). Ogni campo nuovo di `scrittoView()` va co
 Con un telefono solo (`solo`) ognuno indovina in una volta tutte le risposte degli altri. Le domande: `lib/scritto-q.json`, `[it, en, es, fr, de]`, quelle nuove in fondo.
 Attenzione al francese: `js/lingue.js` passa anche sui testi già tradotti dei giochi, e la forma `On {0}` (una data) trasforma «On écrit» in «Le écrit»: niente testi di due parole che cominciano con «On».
 
+**Missioni segrete** (`missioni`): si gioca con il telefono in tasca. `pocket: true` nel modulo dice a `js/spia/app.js` che c'è un giocatore per telefono, che lo schermo si può spegnere e che
+una pagina nascosta chiede ogni 5 minuti (e subito quando la si guarda). Sul server chi ha creato la stanza resta tale per 3 ore di silenzio (`MISSIONI_HOST_AWAY`) e la stanza vive 3 giorni (`MISSIONI_ROOM_TTL`);
+`take` è vietato: prendere il giocatore di un telefono addormentato vorrebbe dire leggerne la missione. Il segreto è `hand` (la missione in mano), poi `own` (le missioni scritte nella stanza) e le accuse:
+ognuno riceve solo le sue, il resto esce in `log` e `left` a partita finita. `done`, `caught` e `swap` portano il numero della missione (`n`): un secondo tocco non fa niente.
+Il server non può sapere la verità: chi subisce una missione la vede e può contestarla (votano gli altri, a parità vale), e un «no» a un'accusa giusta si vede nel conto. Le missioni: `lib/missioni-q.json`,
+`[livello, tipo, it, en, es, fr, de]`, `{p}` = la persona, quelle nuove in fondo. Senza un genere: né chi gioca né `{p}`. Il nome lo mette `MissioniFill()` (`js/missioni/texts.js`: «ad Anna», « d'Anna »), anche in TV.
+
 ### Aggiungere un traguardo
 
 Una voce in `ACHIEVEMENTS` (`api/profilo_lib.php`): testo IT/EN, icona di `ACHIEVEMENT_ICONS`, `stat` e `min`. `stat` è una chiave di `profileNumbers()`;

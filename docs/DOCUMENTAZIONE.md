@@ -1,6 +1,6 @@
 # vector-box — documentazione
 
-> Aggiornata al 2026-12-27 (schema del database **v115**, circa 2.000 test in 239 file). Mappa del codice: [`ARCHITETTURA.md`](ARCHITETTURA.md). Codice: <https://github.com/G1anPietro/vector-box>
+> Aggiornata al 2026-12-27 (schema del database **v116**, circa 2.000 test in 239 file). Mappa del codice: [`ARCHITETTURA.md`](ARCHITETTURA.md). Codice: <https://github.com/G1anPietro/vector-box>
 
 vector-box è un sito personale: una home a schede e un piccolo sistema operativo nel browser (app, finestre e terminale). Dentro ci sono una chat con stanze e messaggi privati, un lettore di libri privato, giochi da festa per
 telefono e giochi da soli, gli **Appunti di classe** (appunti condivisi per classe, riassunti e dispense scritti da un'AI,
@@ -162,7 +162,7 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano, ingl
   in caso di parità); chi esce a metà mano passa il turno senza bloccare il tavolo.
 - **Altri giochi da festa** (stanze con codice, un telefono a testa o uno da passare, vista LIVE dell'admin): Chi è più
   probabile che…, Obbligo o verità, Scommessa tra amici, Storia a catena, Undercover, Mimo, La bomba, Parola proibita,
-  Preferiresti…?, **Codenames**, 10 su 10 ma…, **Carte senza vergogna** (3-20, 373 carte nere e 952 bianche scritte per il sito, dieci in mano, fino a 4 da cambiare a ogni giro; si entra anche a partita iniziata; mazzi che si spengono: attualità, 18+ "Senza filtri", acceso all'inizio, "Mondo assurdo" (cose vere e strane da tutto il mondo) e "Meme e brainrot", accesi all'inizio, e uno per paese (Italia, Spagna, Francia, Germania, Regno Unito, Stati Uniti), acceso all'inizio solo quello della lingua di chi apre la stanza; senza limite di punti e di tempo, se chi ha aperto la stanza non li sceglie), **Il processo** (4-20: imputato, difesa, accusa e giuria si danno il cambio; si parla a voce con un orologio di 45 secondi che si può spegnere; 71 reati, 90 prove e 50 pene innocue in cinque lingue), **Sulla stessa onda** (2-20: una scala fra due opposti, un bersaglio segreto, un indizio e una lancetta sola per tutti; insieme o in due squadre; 92 scale in cinque lingue), **Chi l'ha scritto?** (3-16: una domanda, risposte senza nome, si indovina di chi è ognuna mentre l'autore finge; 100 domande in cinque lingue), Chi è il bugiardo, **Dadi bugiardi**, **Battaglia navale**, **Tavolo per due** (Tris, Forza 4, Memory e dama con un telefono a testa), **Disegna e indovina** (3-12, un telefono a testa, 285 parole in cinque lingue), **Nascondino in città** (2-20, all'aperto con il GPS), **Nomi, cose, città**, **Quiz live** (domande scritte da
+  Preferiresti…?, **Codenames**, 10 su 10 ma…, **Carte senza vergogna** (3-20, 373 carte nere e 952 bianche scritte per il sito, dieci in mano, fino a 4 da cambiare a ogni giro; si entra anche a partita iniziata; mazzi che si spengono: attualità, 18+ "Senza filtri", acceso all'inizio, "Mondo assurdo" (cose vere e strane da tutto il mondo) e "Meme e brainrot", accesi all'inizio, e uno per paese (Italia, Spagna, Francia, Germania, Regno Unito, Stati Uniti), acceso all'inizio solo quello della lingua di chi apre la stanza; senza limite di punti e di tempo, se chi ha aperto la stanza non li sceglie), **Il processo** (4-20: imputato, difesa, accusa e giuria si danno il cambio; si parla a voce con un orologio di 45 secondi che si può spegnere; 71 reati, 90 prove e 50 pene innocue in cinque lingue), **Sulla stessa onda** (2-20: una scala fra due opposti, un bersaglio segreto, un indizio e una lancetta sola per tutti; insieme o in due squadre; 92 scale in cinque lingue), **Chi l'ha scritto?** (3-16: una domanda, risposte senza nome, si indovina di chi è ognuna mentre l'autore finge; 100 domande in cinque lingue), **Missioni segrete** (3-12, un telefono a testa: dura quanto una cena, ognuno ha una missione segreta su un altro; fatta, scoperto o cambiata, «Ti ho beccato», contestazioni a voto e il conto finale con tutto; 210 missioni in cinque lingue su tre livelli, 18+ spento all'inizio; più quelle scritte nella stanza), Chi è il bugiardo, **Dadi bugiardi**, **Battaglia navale**, **Tavolo per due** (Tris, Forza 4, Memory e dama con un telefono a testa), **Disegna e indovina** (3-12, un telefono a testa, 285 parole in cinque lingue), **Nascondino in città** (2-20, all'aperto con il GPS), **Nomi, cose, città**, **Quiz live** (domande scritte da
   chi ospita, su uno schermo), Indovina cosa, Bingo della lezione, **Quanto mi conosci?** (dieci domande su di te e un link agli amici, senza stanza né account), **Botola** (quiz a eliminazione, 961 domande scritte per
   il sito, facili/medie/difficili, in italiano e inglese; anche da soli), Vero o inventato, Bandiere. Elenco completo e
   testi in `includes/giochi-elenco.php`.
@@ -424,7 +424,7 @@ data/              (non in git) database, sessioni, libri, copertine, log, appun
 
 ## 4. Database
 
-SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi **115**): le modifiche sono funzioni
+SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi **116**): le modifiche sono funzioni
 `migrateVN()` in `public/api/database.php`, eseguite una sola volta sotto lock.
 
 | Versione | Cosa aggiunge |
@@ -526,6 +526,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V113 | `desktop_files` (i file del desktop di chi li tiene sull'account: un albero di testo in JSON e il numero dell'ultima modifica) |
 | V114 | `send_devices`, `send_signals` (due dispositivi dello stesso account che si cercano: chi ha la pagina aperta e i messaggi di WebRTC, 2 minuti al massimo) |
 | V115 | `pronostici_games`, `pronostici_people` (Pronostici: domande con la risposta giusta quando si sa, chiusura in UTC, scelte di ognuno; via 180 giorni dopo l'ultima modifica o la chiusura) |
+| V116 | `missioni_games` (Missioni segrete: stato della partita in JSON, con la missione segreta di ognuno; la stanza vive tre giorni senza mosse) |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente

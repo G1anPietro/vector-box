@@ -41,8 +41,9 @@ body { font: 18px/1.45 var(--type); }
 .mi-slip, .card-front, .card-back {
     --tooth: 14px;
     border-radius: 0; box-shadow: none; background: var(--paper); color: var(--ink);
-    -webkit-mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% / var(--tooth) 100%;
-    mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% / var(--tooth) 100%;
+    clip-path: inset(0 0 1px);   /* a height with half a pixel leaves a line under the teeth */
+    -webkit-mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% / var(--tooth) 100% repeat-x;
+    mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% / var(--tooth) 100% repeat-x;
 }
 .mi-slip { padding: 20px 20px 28px; }
 .mi-top { color: var(--faded); }
@@ -56,7 +57,7 @@ body { font: 18px/1.45 var(--type); }
 .card-hint { font-size: 17px; font-weight: 500; }
 .card-back { justify-content: flex-start; align-items: flex-start; gap: 6px; padding: 18px 20px 26px; text-align: left; overflow: auto; }
 .card-back .card-sub { font-size: 16px; }
-.mi-mission { margin: auto 0; font-size: clamp(23px, 6.6vw, 30px); font-weight: 600; line-height: 1.24; overflow-wrap: anywhere; text-wrap: pretty; }
+.mi .mi-mission { margin: auto 0; font-size: clamp(23px, 6.6vw, 30px); font-weight: 600; line-height: 1.24; overflow-wrap: anywhere; text-wrap: pretty; }
 .mi-who { font-weight: 800; }
 .mi-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .mi-two .btn { min-width: 0; padding-inline: 8px; }
@@ -76,7 +77,7 @@ body { font: 18px/1.45 var(--type); }
 .mi-crowd li > div { background: none; border-style: dashed; }
 .mi-crowd li button:disabled { cursor: default; }
 .mi-crowd span { min-width: 0; overflow-wrap: anywhere; }
-.mi-crowd small { font-size: 14px; font-weight: 400; color: var(--faded); }
+.mi-crowd small { display: block; font-size: 14px; font-weight: 400; color: var(--faded); }
 .mi-crowd b { margin-left: auto; font: 700 20px/1 var(--till); }
 
 .mi-line { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }

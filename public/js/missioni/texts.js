@@ -59,6 +59,7 @@ window.MissioniFill = (q, lang, who) => {
         "mi_until_host": ["Si va avanti finché {p} non chiude", "It goes on until {p} ends it", "Seguimos hasta que {p} cierre", "On continue jusqu’à ce que {p} arrête", "Es geht weiter, bis {p} Schluss macht"],
         "mi_until_you": ["Si va avanti finché non chiudi tu", "It goes on until you end it", "Seguimos hasta que tú cierres", "On continue jusqu’à ce que tu arrêtes", "Es geht weiter, bis du Schluss machst"],
         "mi_yours": ["La tua missione", "Your mission", "Tu misión", "Ta mission", "Deine Mission"],
+        "mi_hold": ["Tieni premuto per leggere la missione", "Hold to read your mission", "Mantén pulsado para leer tu misión", "Garde le doigt dessus pour lire ta mission", "Gedrückt halten, um deine Mission zu lesen"],
         "mi_done": ["Fatta", "Done", "Hecha", "Réussie", "Geschafft"],
         "mi_done_q": ["Fatta davvero? Si va sulla fiducia, e {p} vedrà che missione era.", "Really done? It goes on trust, and {p} will see what the mission was.", "¿Hecha de verdad? Nos fiamos de ti, y {p} verá qué misión era.", "Vraiment réussie ? On te fait confiance, et {p} verra quelle était la mission.", "Wirklich geschafft? Wir vertrauen dir, und {p} sieht, welche Mission es war."],
         "mi_with_who": ["Con chi ti è riuscita?", "Who did you do it with?", "¿Con quién te ha salido?", "Avec qui as-tu réussi ?", "Mit wem hat es geklappt?"],
@@ -141,4 +142,5 @@ window.MissioniFill = (q, lang, who) => {
         "mi_tv": ["Qualcuno a questo tavolo sta mentendo.", "Somebody at this table is lying.", "Alguien en esta mesa está mintiendo.", "Quelqu’un à cette table ment.", "Jemand an diesem Tisch lügt."],
     };
     ['it', 'en', 'es', 'fr', 'de'].forEach((l, i) => { S[l] = S[l] || {}; for (const k in T) S[l][k] = T[k][i]; });
+    for (const k in T) S.fr[k] = S.fr[k].replace(/ (?=[:;?!»])/g, '\u00a0').replace(/« /g, '«\u00a0');   // never a line that begins with "?"
 })();

@@ -10,7 +10,7 @@
     let lang = I.initial(saved, LANGS, (late) => { lang = document.documentElement.lang = late; if (view) draw(); else if (!key) entry(); });
     document.documentElement.lang = lang;
     const PREFIX = { lupus: 'lw_', cucu: 'cu_', botola: 'bo_', probabile: 'pr_', preferiresti: 'pf_', bomba: 'bm_', undercover: 'uc_', mimo: 'mm_', obbligo: 'ob_', proibita: 'pb_', indovina: 'iv_', bugiardo: 'lb_',
-        bandiere: 'bd_', bingo: 'bg_', storia: 'st_', scommessa: 'sc_', inventato: 'vi_', dieci: 'dz_', nomi: 'nm_', quizlive: 'ql_', codenames: 'cn_', dadi: 'db_', navale: 'bn_', tavolo: 'tv_', disegna: 'di_', nascondino: 'hs_', vergogna: 'vg_', processo: 'pc_', onda: 'wv_', scritto: 'sw_', spia: '' };
+        bandiere: 'bd_', bingo: 'bg_', storia: 'st_', scommessa: 'sc_', inventato: 'vi_', dieci: 'dz_', nomi: 'nm_', quizlive: 'ql_', codenames: 'cn_', dadi: 'db_', navale: 'bn_', tavolo: 'tv_', disegna: 'di_', nascondino: 'hs_', vergogna: 'vg_', processo: 'pc_', onda: 'wv_', scritto: 'sw_', missioni: 'mi_', spia: '' };
 
     // The words of this page: it, en, es, fr, de. The rest comes from the texts of each game.
     const W = {
@@ -263,6 +263,12 @@
                 : g.phase === 'write' ? [huge(tx(g.q)), note(w('answer'))]
                     : [note(tx(g.q)), x ? [huge(x.text), big(`${t('sw_signed')}: ${x.by.map(name).join(' + ')}`), note(`${t('sw_got')}: ${n} · ${t('sw_fell')}: ${Object.keys(x.votes).length - n}`)]
                         : on.length === 1 ? [huge(on[0].text), big(t('sw_who')), note(t('sw_chosen', { n: g.done, m: g.active.length }))] : [answers(on.map((i) => h('li', '', i.text))), big(t('sw_who'))]] };
+        },
+        missioni(g) {
+            const mission = (x) => window.MissioniFill(x.q, lang, g.names[x.t]).map((p) => (p.who ? h('b', '', p.t) : p.t));
+            const until = g.ends && t('mi_until', { t: new Date(g.ends * 1000).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }) });
+            return { points: g.scores, body: g.result ? [huge(g.result.winners.length ? won(g.result.winners) : w('over')), lines((g.log || []).filter((x) => x.e === 'done' && x.st !== 'void').slice(-8).reverse().map((x) => h('li', '', h('span', '', h('b', '', g.names[x.p] + ': '), mission(x)))))]
+                : [huge(t('mi_tv')), until ? note(until) : null] };
         },
         nomi: (g) => ({ points: g.scores, done: g.sent, top: w('round', { n: g.round, m: g.rounds }), notes: g.review && Object.fromEntries(Object.entries(g.review.round || {}).map(([p, n]) => [p, '+' + n])),
             body: g.result ? huge(won(best(g.result.rows))) : [note(w('letter')), h('p', 'letter', g.letter), h('ul', 'pool', g.rules.cats.map((c) => h('li', '', t('nm_cat_' + c))))] }),
