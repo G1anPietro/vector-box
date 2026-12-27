@@ -137,7 +137,7 @@ test('the word reaches only the mime on stage; the deadline never appears; the a
             assert.equal(P.passes_left, 3);
         } else {
             assert.equal(P.word, null);
-            assert.ok(!res.text.includes(JSON.stringify(row[1])), 'the word text is not in the response of the others');
+            assert.ok(!res.text.replace(/"\w+":/g, '').includes(JSON.stringify(row[1])), 'the word text is not in the response of the others');   // without the names of the fields: "cat" is a word and a setting
         }
         assert.ok(!/ends_at|deadline|"cur"/.test(res.text), 'no deadline or raw state');
         assert.ok(P.left > 0 && P.left <= 30, 'the seconds left are sent');

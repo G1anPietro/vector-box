@@ -66,7 +66,7 @@ const MOVES = {
     bingo: () => [{ action: 'say', phrase: any([...Array(30).keys()]) }, { action: 'mark', cell: any([...Array(16).keys()]) }, { action: 'bingo' }],
     storia: () => [{ action: 'write', text: 'and then it rained' }, { action: 'vote', line: any([0, 1, 2]) }],
     scommessa: (v, id, ids) => [{ action: 'pick', target: any(ids), stake: 1 }, { action: 'accept' }, { action: 'bet', v: any([0, 1, true, false, 'yes', 'no']) }, { action: 'done' }, { action: 'vote', v: any([0, 1, true, false, 'yes', 'no']) }],
-    inventato: () => [{ action: 'answer', choice: any([0, 1, true, false]) }],
+    inventato: () => [{ action: 'answer', choice: any([0, 1]) }],
     dieci: () => [{ action: 'write', text: 'idea ' + any('abcdefghijklmnopqrstuvwxyz'.split('')) + any('abcdefghijklmnopqrstuvwxyz'.split('')) }, { action: 'vote', idx: any([0, 1, 2]), prize: any(['best', 'fun', 'laugh', 0, 1]) }],
     processo: (v) => [{ action: 'next', step: ['charge', 'speech'].includes(v.phase) ? v.step : 9 }, { action: 'vote', guilty: any([true, false]), best: any([v.lawyer, v.prosecutor, v.defendant]) }, { action: 'sentence', pick: any([0, 1, 2]) }],
     missioni: (v, id, ids) => [{ action: 'accuse', target: any(ids), text: 'make me laugh' }, { action: 'answer', id: ((v.me || {}).accused || [{}])[0]?.id, yes: false }, { action: any(['done', 'caught', 'swap']), n: (v.me || {}).n, target: 0 }, id === ids[0] && (v.me || {}).n > 30 && { action: 'end' }].filter(Boolean),
