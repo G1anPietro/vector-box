@@ -61,6 +61,7 @@ Le pagine del sito si aprono **dentro una finestra** e prendono lo stile del des
 pioggia Matrix), **Frutiger Aero** (vetro, acqua e prato) e **1999** (finestre grigie, contatore di visite, schermata di connessione con il suono del modem; anche il comando `1999`).
 La modalità notte del sito vale per tutti gli stili, pagine nelle finestre comprese; Cyberpunk è sempre scuro. In Aspetto ci sono anche lo schermo 4:3, le righe da vecchio monitor (stile per stile)
 e, per il 1999, la barra in alto e la schermata di connessione da togliere. Ogni stile ha tre sfondi disegnati, la tinta unita e un'immagine propria; sul desktop si possono mettere un orologio e un foglietto (`~/Notes`).
+Da lì, o dal menu del tasto destro sullo sfondo, si chiama anche una **bestiola** (gatto, volpe o drago): cammina sulla barra e sul bordo delle finestre, si accarezza con un clic e si sposta trascinandola. Se per tre minuti nessuno le passa vicino si gira di spalle finché non la si accarezza. Sul telefono non c'è; con "riduci animazioni" sta solo seduta.
 
 I temi del terminale sono un elenco solo, in `js/theme.js` (`THEMES`) e in `api/helpers.php` (`SYSTEM_THEMES`; `tests/temi.test.js` controlla che coincidano): la finestra Aspetto e il
 terminale (`theme`, `rice`) usano lo stesso `setSystemTheme`, che salva la scelta sull'account (`api/save_theme.php`); le pagine scrivono il tema dell'account in
@@ -353,7 +354,7 @@ cercano nella cronologia, Ctrl+L pulisce, Ctrl+C butta la riga, Ctrl + / Ctrl �
 | Parte | Cosa fa |
 |---|---|
 | **Home** (`public/index.php`) | i giochi, le icone del resto (`$CARDS`), la frase del giorno in dialetto (`dialectToday()`, frasi in `lib/dialetti-frasi.json`, `js/dialetto-oggi.js`), la domanda del giorno e gli appunti; le voci private le decide `includes/home-access.php`. |
-| **Desktop** (`public/desktop.php`) | Icone, finestre, barra e menu; quattro stili; su telefono un'app alla volta (`js/os.js`, `js/os-file.js`, `js/os-app.js`, `js/os-paint.js`, `js/os-musica.js`, `js/os-barra.js`, `js/os-bytes.js`, `js/window_manager.js`, `css/os.css`, `css/os-stili.css`, `css/os-sfondi.css`). |
+| **Desktop** (`public/desktop.php`) | Icone, finestre, barra e menu; quattro stili; su telefono un'app alla volta (`js/os.js`, `js/os-file.js`, `js/os-app.js`, `js/os-paint.js`, `js/os-musica.js`, `js/os-animale.js`, `js/os-barra.js`, `js/os-bytes.js`, `js/window_manager.js`, `css/os.css`, `css/os-stili.css`, `css/os-sfondi.css`). |
 | **Terminale** | `js/terminal.js` (la finestra: riga, tasti, cronologia, nano), `js/terminal-extra.js` (`\|`, `&&`, `>`, completamento e quasi tutti i comandi), `js/commands.js` (file, temi, comandi del sito), `js/terminal-texts.js` (i testi nelle cinque lingue), `js/admin_commands.js`, `css/terminale.css`. Un comando nuovo: funzione in `commandHandlers`, riga in `TERM_GROUPS`, testo `c_<nome>`; `tests/terminale.test.js` controlla che ci siano tutti. |
 | **Chat** (`pages/chat.php`) | Stanze pubbliche, private (solo l'admin scrive) e nascoste (solo l'admin legge). |
 | **Messaggi privati** | `api/dm.php`, `pages/chat.php` + `js/chat.js`, cifratura in `js/dm-cifra.js`. Nessuna via di accesso per l'admin nelle API. |

@@ -281,6 +281,25 @@ body.home #pad-text:focus-visible { outline: 2px solid var(--link) !important; o
 body.home #wid-text { width: 100%; height: 170px; padding: 10px 12px; resize: none; border: 0 !important; background: var(--warn-bg) !important; color: var(--ink) !important; font-size: 16px; line-height: 1.45; }
 #wid-text:focus-visible { outline-offset: -3px !important; }
 
+/* the pet (js/os-animale.js): only its body takes the mouse, so what is around it can always be pressed */
+.os-pet { position: absolute; top: 0; left: 0; z-index: 5; width: 52px; height: 46px; pointer-events: none; user-select: none; -webkit-user-select: none; will-change: translate; }
+.os-pet svg { display: block; width: 52px; height: 50px; margin-top: -4px; overflow: visible; transform-origin: 50% 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 1px rgba(20, 10, 30, 0.9)); }
+.os-pet svg :is(path, ellipse, circle) { pointer-events: visiblePainted; cursor: grab; }
+.os-pet { touch-action: none; }
+.os-pet[data-pose="held"] svg * { cursor: grabbing; }
+.os-pet .face > path { stroke: #1d1626; stroke-width: 1.2; }
+.os-pet:not([data-pose="walk"]) .side, .os-pet:is([data-pose="walk"], [data-pose="sleep"]) .front, .os-pet:not([data-pose="sleep"]) .curl, .os-pet[data-pose="back"] :is(.face, .paws, .behind), .os-pet:not([data-pose="back"]) .over, .os-pet[data-pose="sleep"] .eyes, .os-pet:not([data-pose="sleep"]) .shut { display: none; }
+.os-pet .side { transform: scaleX(var(--d, 1)); transform-origin: 23px 0; }
+.os-pet .look { transform: translate(var(--x, 0), var(--y, 0)); }
+.os-pet[data-pose="held"] .front { transform: rotate(-7deg); transform-origin: 24px 10px; }
+.os-pet .leg { transform-origin: center 30px; }
+.os-pet p { position: absolute; bottom: calc(100% + 6px); left: 50%; width: max-content; max-width: 210px; margin: 0; padding: 6px 11px; translate: -50% 0; border: 1px solid var(--night); border-radius: var(--r); background: var(--win); color: var(--ink); font-size: 15px; line-height: 1.3; text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+    .os-pet[data-pose="walk"] .leg { animation: pet-step 0.44s linear infinite; }
+    .os-pet[data-pose="walk"] .l2 { animation-delay: -0.22s; }
+    @keyframes pet-step { 0%, 100% { transform: rotate(-20deg); } 50% { transform: rotate(20deg); } }
+}
+
 /* what is selected on the desk, the trash with something inside, the rectangle of the mouse */
 .os-icons button[aria-pressed="true"] { background: color-mix(in srgb, var(--link) 45%, transparent); box-shadow: inset 0 0 0 2px #fff; }
 .bin .in { display: none; }

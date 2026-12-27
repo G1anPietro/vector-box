@@ -77,6 +77,7 @@ function osWindow(string $id): void {
     <script src="js/os-app.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-paint.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-musica.js?v=<?= APP_VERSION ?>" defer></script>
+    <script src="js/os-animale.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-barra.js?v=<?= APP_VERSION ?>" defer></script>
     <?= socialMeta('vector-box', tt('A small operating system in your browser: terminal, chat, private messages, a wall to sign.', 'Un piccolo sistema operativo nel browser: terminale, chat, messaggi privati, una bacheca da firmare.'), '/desktop.php', '/assets/og/desktop.jpg') ?>
 </head>
@@ -302,6 +303,7 @@ function osWindow(string $id): void {
                 <input type="file" id="wall-pick" accept="image/*" hidden>
                 <label class="os-opt only-pc"><span><?= tt('Clock on the desktop', 'Orologio sul desktop') ?></span><input type="checkbox" id="wid-clock-on"></label>
                 <label class="os-opt only-pc"><span><?= tt('Note on the desktop', 'Foglietto sul desktop') ?></span><input type="checkbox" id="wid-note-on"></label>
+                <label class="os-opt only-pc"><span><?= tt('Pet on the desktop', 'Bestiola sul desktop') ?></span><select id="pet-kind"><option value=""><?= tt('No pet', 'Nessuna') ?></option><option value="cat"><?= tt('Cat', 'Gatto') ?></option><option value="fox"><?= tt('Fox', 'Volpe') ?></option><option value="dragon"><?= tt('Dragon', 'Drago') ?></option></select></label>
                 <label class="os-opt only-pc"><span><?= tt('Screen saver after 5 minutes', 'Salvaschermo dopo 5 minuti') ?></span><input type="checkbox" id="saver-toggle"></label>
                 <div class="os-row only-pc"><button type="button" class="btn quiet" id="saver-try"><?= tt('Try the screen saver', 'Prova il salvaschermo') ?></button></div>
                 <label class="os-opt only-cyber"><span><?= tt('Colours', 'Colori') ?></span><select id="rice-selector"><?php echo systemThemeOptions(savedAccountTheme()); ?></select></label>

@@ -704,6 +704,7 @@
         showMenu(e.clientX, e.clientY, [...folderMenu(DESK),
             [T('Tidy up the icons', 'Riordina le icone'), () => { spots = {}; keep(); layout(); }],
             [T('Tidy up the windows', 'Riordina le finestre'), tidy],
+            [window.vbPet.on() ? T('Send the pet away', 'Manda via la bestiola') : T('Call a pet', 'Chiama una bestiola'), window.vbPet.toggle],
             [T('Appearance', 'Aspetto'), () => window.openWindow('win-look')],
             [T('Full screen', 'Schermo intero'), () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())]]);
     });
