@@ -23,6 +23,7 @@ class Phone {
     h() { return this.token ? { 'X-Spia-Device': this.token } : {}; }
     async post(body) {
         const r = await this.c.post('/api/spia.php', body, { headers: this.h() });
+        (this.said ??= []).push(`${body.action}: ${r.json?.error || r.status}`);
         if (r.json && r.json.token) this.token = r.json.token;
         return r;
     }
@@ -125,20 +126,21 @@ async function play(r, look, steps = 10) {
     await check(r);
     const start = await r.a.post({ action: 'start' });
     assert.equal(start.status, 200, r.game + ' ' + start.text.slice(0, 200));
-    const seen = new Set();
+    const seen = new Set(), note = (tv) => seen.add(tv.play.status === 'ended' ? 'ended' : tv.play.phase || tv.play.status);
     for (let i = 0; i < steps; i++) {
         const tv = await check(r);
         assert.ok(tv.play, r.game + ': the television shows the match');
-        seen.add(tv.play.status === 'ended' ? 'ended' : tv.play.phase || tv.play.status);
+        note(tv);
         if (look) await look(tv, r);
         if (tv.play.status === 'ended') break;
         for (const [k, p] of r.phones.entries()) {
             const s = await p.state(), v = (r.game === 'spia' ? s.round : s[r.game]) || {};
             for (const m of (MOVES[r.game](v, r.ids[k], r.ids))) await p.post({ player_id: r.ids[k], ...m });
+            note(await r.tv());   // a phase can open and close within one round of the players
             if (k === 0) { const mid = await check(r); if (look) await look(mid, r); }   // one has played, the others have not
         }
         const now = await check(r);
-        seen.add(now.play.status === 'ended' ? 'ended' : now.play.phase || now.play.status);
+        note(now);
         if (look) await look(now, r);
         if (r.game === 'lupus' && i % 3 === 2) { await r.a.post({ action: 'vote_call' }); await check(r); await r.a.post({ action: 'vote_close' }); }
         if (i % 3 === 2) await r.a.post({ action: 'next' });
@@ -234,8 +236,9 @@ describe('every game', { concurrency: 4 }, () => { for (const game of GAMES) {  
             r.save(fake);
             try { assert.equal(still(await r.tv()), before, 'a secret of the match is on the television'); } finally { r.save(real); }
         });
-        assert.ok(changed, 'the secrets were really changed at least once');
-        assert.ok(seen.size > 1 || ['bingo', 'catena', 'tavolo'].includes(game), 'the match went through its phases (three games have only one): ' + [...seen]);
+        const said = () => '\n' + r.phones.map((p) => p.said.join(', ')).join('\n');   // what the server answered: a match that stays still explains itself
+        assert.ok(changed, 'the secrets were really changed at least once' + said());
+        assert.ok(seen.size > 1 || ['bingo', 'catena', 'tavolo'].includes(game), 'the match went through its phases (three games have only one): ' + [...seen] + said());
     });
 } });
 
