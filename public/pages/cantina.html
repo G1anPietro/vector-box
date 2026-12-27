@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" data-lang-switch>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#16141c">
+    <title data-i18n="title">Basement Server — Talvera · vector-box</title>
+    <!-- link previews; the domain is written out here (static page): change it with the domain -->
+    <meta name="description" content="Start from a broken laptop in the cellar and end up with a data center, between bills, heat and a cat asleep on the server. Free idle game, no account, it goes on while you are away." data-i18n-attr="content:desc">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="vector-box">
+    <meta property="og:title" content="Basement Server — Talvera · vector-box">
+    <meta property="og:description" content="Start from a broken laptop in the cellar and end up with a data center, between bills, heat and a cat asleep on the server. Free idle game, no account, it goes on while you are away.">
+    <meta property="og:url" content="https://talvera.site/pages/cantina.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/cantina.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/cantina.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/cantina.html">
+    <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
+    <meta name="twitter:card" content="summary">
+    <script src="../js/i18n.js?v=1339920734"></script>
+    <link rel="icon" href="../assets/cantina/icon.svg?v=1" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/arcade.css?v=1171045685">
+    <link rel="stylesheet" href="../css/cantina.css?v=1680617296">
+    <script src="../js/arcade-fx.js?v=1279619657" defer></script>
+    <script src="../js/cantina.js?v=1121554895" defer></script>
+    <script src="../js/offline.js?v=1620359751" defer></script>
+    <script src="../js/visit.js?v=1068147432" defer></script>
+    <link rel="manifest" href="../assets/giochi/manifest.json">
+    <link rel="apple-touch-icon" href="../assets/giochi/icon-192.png">
+</head>
+<body>
+    <svg width="0" height="0" class="cn-defs" aria-hidden="true">
+        <symbol id="cn-f-laptop" viewBox="0 0 96 40"><path d="M4 36h88" stroke="#4b5963" stroke-width="3"/><path d="M14 34l8-26h52l8 26z" fill="#8b929a"/><path d="M25 11h46l5.500 18h-57z" fill="#15262b"/><path d="M52 11l-7 7 6 3-9 8" fill="none" stroke="#dfe7ea" stroke-width="1.300"/><path class="cn-led" d="M27 26h9" stroke="#57e389" stroke-width="2"/><path d="M10 34h76" stroke="#6b737b" stroke-width="4" stroke-linecap="round"/></symbol>
+        <symbol id="cn-f-rasp" viewBox="0 0 96 40"><path d="M4 36h88" stroke="#4b5963" stroke-width="3"/><g id="cn-f-board"><path d="M8 12h24v22H8z" fill="#2f7a4b"/><path d="M11 5h7v9h-7zM21 7h8v7h-8z" fill="#b9c0c6"/><path d="M12 19h9v9h-9z" fill="#17201b"/><path d="M24 19v9M28 19v9" stroke="#d9b45a" stroke-width="2" stroke-dasharray="1.500 1.500"/><path class="cn-led" d="M11 31.500h3" stroke="#ff6a52" stroke-width="2"/></g><use href="#cn-f-board" x="28"/><use href="#cn-f-board" x="56"/></symbol>
+        <symbol id="cn-f-pc" viewBox="0 0 96 40"><rect x="4" y="4" width="88" height="33" rx="3" fill="#11151a" stroke="#4b5963" stroke-width="1.500"/><g fill="none" stroke-width="3"><circle cx="20" cy="20.500" r="10.500" stroke="#ff5fa8"/><circle cx="46" cy="20.500" r="10.500" stroke="#4fd8ff"/><circle cx="72" cy="20.500" r="10.500" stroke="#ffd84f"/></g><g stroke="#3b454d" stroke-width="2"><path d="M20 12v17M11.500 20.500h17M46 12v17M37.500 20.500h17M72 12v17M63.500 20.500h17"/></g><path class="cn-led" d="M87.500 10v3" stroke="#57e389" stroke-width="2"/></symbol>
+        <symbol id="cn-f-server" viewBox="0 0 96 40"><rect x="1" y="6" width="94" height="28" rx="1.500" fill="#5a656e"/><rect x="8" y="9" width="80" height="22" fill="#262e34"/><path d="M11 11h9v18h-9zM22 11h9v18h-9zM33 11h9v18h-9zM44 11h9v18h-9zM55 11h9v18h-9zM66 11h9v18h-9z" fill="#77838d"/><path d="M12.500 26h6M23.500 26h6M34.500 26h6M45.500 26h6M56.500 26h6M67.500 26h6" stroke="#262e34" stroke-width="2"/><path class="cn-led" d="M14 13.500h2M36 13.500h2M58 13.500h2" stroke="#57e389" stroke-width="2"/><path class="cn-led cn-late" d="M25 13.500h2M47 13.500h2M69 13.500h2" stroke="#ffb03a" stroke-width="2"/><path d="M80 13h5M80 18h5M80 23h5" stroke="#4b5963" stroke-width="2"/></symbol>
+        <symbol id="cn-f-rack" viewBox="0 0 96 40"><rect x="2" y="1" width="92" height="38" rx="2" fill="#3d4850"/><path d="M8 5h80v6H8zM8 13h80v6H8zM8 21h80v6H8zM8 29h80v6H8z" fill="#171d21"/><path d="M12 8h34M12 16h22M12 24h34M12 32h28" stroke="#5f6c76" stroke-width="3" stroke-dasharray="4 2"/><path class="cn-led" d="M60 8h16M72 16h8M60 32h20" stroke="#57e389" stroke-width="2" stroke-dasharray="2 3"/><path class="cn-led cn-late" d="M60 16h8M60 24h20" stroke="#ffb03a" stroke-width="2" stroke-dasharray="2 3"/></symbol>
+        <symbol id="cn-f-neighbour" viewBox="0 0 96 40"><rect width="96" height="40" fill="#94503a"/><path d="M0 10h96M0 20h96M0 30h96M14 0v10M44 0v10M74 0v10M28 10v10M58 10v10M88 10v10M14 20v10M44 20v10M74 20v10M28 30v10M58 30v10M88 30v10" stroke="#5d2f22" stroke-width="1.800"/><path d="M33 9l10-4 14 1 9 6 1 14-8 8-16 1-11-7z" fill="#0d1012"/><path d="M0 34c22-2 26-14 48-13" fill="none" stroke="#4aa3ff" stroke-width="3"/><path class="cn-led" d="M52 16h3M58 22h3" stroke="#57e389" stroke-width="2.500"/></symbol>
+        <symbol id="cn-f-shed" viewBox="0 0 96 40"><path d="M4 38V16L20 6v10L38 6v10L56 6v10L92 16v22z" fill="#77838d"/><path d="M34 38V21h28v17z" fill="#3d4850"/><path d="M34 25h28M34 29h28M34 33h28" stroke="#5a656e" stroke-width="1.500"/><path class="cn-led" d="M12 24h12M12 30h12M70 24h14M70 30h14" stroke="#ffd27a" stroke-width="3" stroke-dasharray="3 2"/></symbol>
+        <symbol id="cn-f-center" viewBox="0 0 96 40"><path d="M4 38V10h62v28z" fill="#4b5963"/><path d="M8 14h54v4H8zM8 21h54v4H8zM8 28h54v4H8z" fill="#171d21"/><path class="cn-led" d="M10 16h50M10 30h50" stroke="#4fd8ff" stroke-width="2" stroke-dasharray="2 4"/><path class="cn-led cn-late" d="M10 23h50" stroke="#57e389" stroke-width="2" stroke-dasharray="2 4"/><path d="M71 38c3-10 3-15 1-22h18c-2 7-2 12 1 22z" fill="#a9b2ba"/><path d="M74 12c2-5 6-3 7-7 2 3 8 2 7 7" fill="#dfe7ea" opacity=".7"/></symbol>
+    </svg>
+    <header class="ar-top"><a href="giochi.php?g=solo" data-i18n="back">← Games</a><h1 data-i18n="h1">Basement Server</h1><span class="ar-hbtns"><span id="fx-toggle"></span></span></header>
+    <p class="idea-tab"><a href="idee.php?g=cantina"><span class="g-en" lang="en">Got an idea? Tell me</span><span class="g-it" lang="it">Hai un'idea? Dimmela</span></a></p>
+    <main class="ar-main">
+    <div class="cn" id="cn" data-place="nonna">
+        <div class="cn-money"><strong id="cn-money" translate="no">0 €</strong><span class="cn-rate"><b id="cn-rate" translate="no">+0</b> <span data-i18n="per">a second</span></span><span class="cn-boost" id="cn-boost" hidden></span></div>
+        <div class="cn-one">
+            <button type="button" class="cn-room" id="cn-tap" aria-label="Serve a request" data-i18n-attr="aria-label:tap"><svg viewBox="0 0 480 230" aria-hidden="true">
+            <defs>
+                <pattern id="cn-bricks" width="34" height="18" patternUnits="userSpaceOnUse"><path d="M0 0h34v18H0z" class="cn-mortar"/><path d="M1 1h32v7H1zM-16 10h32v7h-32zM18 10h32v7H18z" class="cn-brick"/></pattern>
+                <radialGradient id="cn-glow"><stop offset="0" stop-color="#ffdf9a" stop-opacity=".75"/><stop offset=".35" stop-color="#ffc766" stop-opacity=".28"/><stop offset="1" stop-color="#ffc766" stop-opacity="0"/></radialGradient>
+                <linearGradient id="cn-shade" x2="0" y2="1"><stop offset="0" stop-color="#0c0e0e" stop-opacity=".55"/><stop offset=".5" stop-color="#0c0e0e" stop-opacity=".12"/><stop offset="1" stop-color="#0c0e0e" stop-opacity=".5"/></linearGradient>
+            </defs>
+            <path class="cn-wall" d="M0 0h480v192H0z"/>
+            <path class="cn-damp" d="M0 192v-44c34 10 40-14 78-6s52 26 98 14 60 8 104 2 62-24 108-14 60 4 92-8v56z"/>
+            <path fill="url(#cn-bricks)" d="M196 118h52v18h34v18h-68v-18h-18zM404 142h46v18h30v18h-76z" opacity=".8"/>
+            <path fill="url(#cn-bricks)" d="M0 0h480v104C452 44 366 22 240 22S28 44 0 104z"/>
+            <path d="M0 104C28 44 114 22 240 22s212 22 240 82" fill="none" stroke="#0c0e0e" stroke-opacity=".45" stroke-width="5"/>
+            <path class="cn-floor" d="M0 190h480v40H0z"/>
+            <path d="M0 190h480M0 208h480M70 190l-16 40M170 190l-6 40M290 190l6 40M400 190l18 40" stroke="#0c0e0e" stroke-opacity=".35" stroke-width="2" fill="none"/>
+            <g class="cn-window"><path d="M322 62h70v28h-70z" fill="#0c0e0e"/><path d="M326 66h62v20h-62z" fill="#38506a"/><path d="M326 82c10-6 14 2 22-3s16 3 24-1 10 2 16 0v8h-62z" fill="#23402f"/><path d="M338 64v24M350 64v24M364 64v24M377 64v24" stroke="#14171a" stroke-width="3"/><path d="M318 90h78v5h-78z" class="cn-stone"/></g>
+            <g class="cn-prop cn-p-nonna"><path d="M14 124h104v6H14z" fill="#6d4a2e"/><path d="M22 130v12M110 130v12" stroke="#4d331f" stroke-width="5"/><g id="cn-jar"><path d="M22 100h16v22a2 2 0 0 1-2 2H24a2 2 0 0 1-2-2z" fill="#b8321f"/><path d="M22 95h16v6H22z" fill="#d8c79a"/><path d="M25 108h10v8H25z" fill="#efe6d0"/></g><use href="#cn-jar" x="22"/><use href="#cn-jar" x="44"/><use href="#cn-jar" x="66"/><path d="M40 160c0-6 6-7 6-16h12c0 9 6 10 6 16 12 4 18 14 18 26 0 10-8 16-30 16s-30-6-30-16c0-12 6-22 18-26z" fill="#4d6b45"/><path d="M23 178h58c3 16-6 24-29 24s-32-8-29-24z" fill="#a5804a"/><path d="M24 184h56M25 191h54M30 198h44" stroke="#7a5c31" stroke-width="2"/></g>
+            <g class="cn-prop cn-p-condo"><path d="M16 88h42v104H16zM68 88h42v104H68z" fill="#6b7a72"/><path d="M22 96h30M22 102h30M22 108h30M74 96h30M74 102h30M74 108h30" stroke="#47534d" stroke-width="2"/><path d="M30 122h14v10H30zM82 122h14v10H82z" fill="#e9e3d2"/><path d="M34 129v-5M38 124v5M86 124v5M90 129v-5h3" stroke="#333" stroke-width="1.500"/><circle cx="52" cy="148" r="2.500" fill="#d8c79a"/><circle cx="104" cy="148" r="2.500" fill="#d8c79a"/></g>
+            <g class="cn-prop cn-p-winery"><g id="cn-barrel"><circle cx="38" cy="172" r="27" fill="#7a4e2b"/><circle cx="38" cy="172" r="21" fill="#935f35"/><path d="M27 154v36M38 151v42M49 154v36" stroke="#6d4425" stroke-width="2"/><circle cx="38" cy="184" r="3" fill="#2b1a0f"/><circle cx="38" cy="172" r="26" fill="none" stroke="#3d3a36" stroke-width="3"/></g><use href="#cn-barrel" x="56"/><use href="#cn-barrel" x="28" y="-48"/></g>
+            <g class="cn-prop cn-p-bank"><circle cx="66" cy="142" r="50" fill="#8d979f"/><circle cx="66" cy="142" r="41" fill="#a9b2ba"/><g stroke="#5a656e" stroke-width="7" stroke-linecap="round"><path d="M66 118v48M42 142h48M49 125l34 34M83 125l-34 34"/></g><circle cx="66" cy="142" r="10" fill="#5a656e"/><g fill="#5a656e"><circle cx="66" cy="96" r="3"/><circle cx="66" cy="188" r="3"/><circle cx="20" cy="142" r="3"/><circle cx="112" cy="142" r="3"/></g></g>
+            <g class="cn-prop cn-p-bunker"><path d="M20 192v-86l12-12h68l12 12v86z" fill="#59644f"/><path d="M30 192v-80l8-8h56l8 8v80z" fill="#6f7c62"/><circle cx="66" cy="146" r="16" fill="none" stroke="#39422f" stroke-width="5"/><path d="M66 130v32M50 146h32" stroke="#39422f" stroke-width="4"/><path d="M30 184h72" stroke="#e0b23a" stroke-width="8"/><path d="M34 188l8-8M50 188l8-8M66 188l8-8M82 188l8-8" stroke="#1c1f18" stroke-width="5"/></g>
+            <g class="cn-has-neighbour"><path d="M446 104l14-6 16 3 4 3v32l-20 2-16-8z" fill="#0c0e0e"/><path d="M462 122c-30 10-40 62-150 84" fill="none" stroke="#4aa3ff" stroke-width="3"/></g>
+            <g class="cn-meter"><path d="M416 106h28v42h-28z" fill="#d6d3c8" class="cn-meter-box"/><path d="M420 111h20v10h-20z" fill="#20272c"/><path d="M423 116h9" stroke="#ffb03a" stroke-width="3" stroke-dasharray="2 1.500"/><path d="M422 128h16v3h-16z" fill="#7d8674"/><path d="M426 136h8v8h-8z" fill="#20272c"/><path class="cn-lever" d="M428 136h4v5h-4z" fill="#e9543f"/></g>
+            <path d="M430 148v44" stroke="#3b454d" stroke-width="3"/>
+            <path d="M306 206C270 214 250 190 236 160" fill="none" stroke="#e0b23a" stroke-width="2.500"/>
+            <g class="cn-bulb"><path d="M240 22v32" stroke="#14171a" stroke-width="2"/><path d="M236 52h8v7h-8z" fill="#14171a"/><circle cx="240" cy="66" r="8.500" class="cn-glass"/></g>
+            <circle class="cn-light" cx="240" cy="72" r="190" fill="url(#cn-glow)"/>
+            <path d="M148 158h184v9H148z" fill="#8a6239"/><path d="M160 167v44M320 167v44" stroke="#6d4a2e" stroke-width="9"/>
+            <g class="cn-has-pc"><path d="M172 172h30v38h-30z" fill="#11151a" stroke="#4b5963" stroke-width="1.500"/><circle cx="187" cy="183" r="7" fill="none" stroke="#ff5fa8" stroke-width="2.500"/><circle cx="187" cy="200" r="7" fill="none" stroke="#4fd8ff" stroke-width="2.500"/></g>
+            <g class="cn-has-rasp"><path d="M284 146h22v12h-22z" fill="#2f7a4b"/><path d="M287 142h6v5h-6zM296 143h7v4h-7z" fill="#b9c0c6"/><path class="cn-led" d="M288 154h3" stroke="#ff6a52" stroke-width="2.500"/></g>
+            <g class="cn-has-server"><path d="M344 190h76v20h-76z" fill="#5a656e"/><path d="M349 193h66v14h-66z" fill="#262e34"/><path d="M353 200h34" stroke="#77838d" stroke-width="9" stroke-dasharray="6 2"/><path class="cn-led" d="M394 197h16" stroke="#57e389" stroke-width="2" stroke-dasharray="2 3"/>
+                <path d="M356 190c-4-14 8-22 24-21 16 0 26 7 25 21z" fill="#d98a3d"/><path d="M399 177c-1-8 3-13 4-14l5 5h6l5-5c2 4 3 9 1 13-2 8-17 10-21 1z" fill="#d98a3d"/><path d="M405 175q2 2 4 0M412 175q2 2 4 0" stroke="#5b3310" stroke-width="1.500" fill="none"/><path d="M368 170c-1 5-1 8 1 12M378 169c-1 5 0 9 1 12M388 170c0 4 0 7 2 11" stroke="#a9601f" stroke-width="3" fill="none"/><path d="M358 188c14 3 30 2 40-2" stroke="#d98a3d" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+            <g class="cn-laptop"><path d="M204 106h72l5 44h-82z" fill="#8b929a"/><path d="M209 110h62l3.500 35h-69z" fill="#10201f"/><path class="cn-lines" d="M213 118h30M213 125h42M213 132h24M213 139h36" stroke="#57e389" stroke-width="2.500"/><path d="M258 110l-9 12 8 4-12 19" fill="none" stroke="#dfe7ea" stroke-width="1.500" opacity=".8"/><path d="M192 150h96l6 8H186z" fill="#6b737b"/><path d="M204 153h72" stroke="#3b454d" stroke-width="3" stroke-dasharray="4 1.500"/></g>
+            <path d="M0 0h480v230H0z" fill="url(#cn-shade)"/>
+        </svg></button>
+            <p class="cn-under"><b id="cn-place"></b><span id="cn-hint" data-i18n="hint">Tap the laptop: every tap serves a request, and a request pays one euro.</span><span id="cn-tapline" hidden><span data-i18n="each_tap">Each tap:</span> <b id="cn-tap-n" translate="no"></b>. <span data-i18n="hold">You can also hold it down.</span></span></p>
+            <p class="cn-say" id="cn-say" role="status"></p>
+            <div class="cn-note" id="cn-note" hidden>
+                <p id="cn-note-t"></p>
+                <div><button type="button" id="cn-note-a"></button><button type="button" id="cn-note-b"></button></div>
+            </div>
+            <div class="cn-board">
+                <div class="cn-gauge" id="cn-cool"><h2 id="cn-t-cool" data-i18n="temp">Temperature</h2><b id="cn-temp" translate="no"></b><div class="cn-bar"><i id="cn-temp-bar"></i></div><p id="cn-temp-t"></p></div>
+                <div class="cn-gauge" id="cn-power"><h2 id="cn-t-power" data-i18n="power">Electricity meter</h2><b id="cn-watt" translate="no"></b><div class="cn-bar"><i id="cn-watt-bar"></i></div><p id="cn-watt-t"></p></div>
+            </div>
+        </div>
+        <div class="cn-two">
+            <section class="cn-improve" id="cn-improve" aria-labelledby="cn-h-ups" hidden><h2 id="cn-h-ups" data-i18n="improve">Improvements</h2><ul id="cn-ups"></ul></section>
+            <section aria-labelledby="cn-h-rack">
+                <div class="cn-head"><h2 id="cn-h-rack" data-i18n="rack">Machines</h2><div class="ar-bar" id="cn-many" role="group" aria-label="How many at a time" data-i18n-attr="aria-label:amount"><button type="button" value="1" aria-pressed="true">1</button><button type="button" value="10" aria-pressed="false">10</button><button type="button" value="max" aria-pressed="false" data-i18n="max">Max</button></div></div>
+                <ul class="cn-rack" id="cn-rack"></ul>
+            </section>
+            <section class="cn-move" id="cn-move" aria-labelledby="cn-h-move" hidden>
+                <h2 id="cn-h-move" data-i18n="move">Moving house</h2>
+                <p id="cn-move-t"></p>
+                <progress id="cn-move-bar" value="0" aria-labelledby="cn-h-move"></progress>
+                <p id="cn-move-next"><span data-i18n="move_next">Next cellar:</span> <b id="cn-move-p"></b>. <span id="cn-move-k"></span></p>
+                <button type="button" class="ar-end-main" id="cn-move-do" data-i18n="move_do">Move</button>
+                <div id="cn-move-ask" hidden><p data-i18n="move_sure">The machines and the money stay here. Move?</p><button type="button" class="ar-end-main" id="cn-move-yes" data-i18n="move_yes">Yes, get the boxes</button> <button type="button" id="cn-move-no" data-i18n="move_no">Stay</button></div>
+                <p class="cn-skill" id="cn-skill"></p>
+            </section>
+            <section class="cn-end" id="cn-end" aria-labelledby="cn-end-h" hidden>
+                <h2 id="cn-end-h" tabindex="-1" data-i18n="end_h">It was DNS</h2>
+                <p data-i18n="end_1">You turn the laptop off.</p><p data-i18n="end_2">The laptop was running DNS.</p><p data-i18n="end_3">You turn it back on.</p>
+                <p><b id="cn-end-n"></b></p>
+                <button type="button" class="ar-end-main" id="cn-end-go" data-i18n="end_go">Carry on</button>
+            </section>
+            <details class="cn-saves" id="cn-saves">
+                <summary data-i18n="saves">Saved game</summary>
+                <p data-i18n="saves_line">The game is only in this browser. To take it to another device, copy this text and paste it there.</p>
+                <textarea id="cn-save" rows="3" spellcheck="false" autocomplete="off" aria-label="Text of the saved game" data-i18n-attr="aria-label:saves_text"></textarea>
+                <p><button type="button" id="cn-copy" data-i18n="copy">Copy</button> <button type="button" id="cn-load" data-i18n="load">Load the text</button> <button type="button" id="cn-reset" data-i18n="reset">Start from zero</button></p>
+                <div id="cn-reset-ask" hidden><p data-i18n="reset_sure">Delete everything, the experience too?</p><button type="button" id="cn-reset-yes" data-i18n="reset_yes">Yes, delete</button> <button type="button" id="cn-reset-no" data-i18n="reset_no">No</button></div>
+                <p id="cn-save-say" role="status"></p>
+            </details>
+        </div>
+    </div>
+    <div id="vb-lang" style="text-align:center;margin:10px 0"></div>
+    </main>
+<section class="vb-guide" aria-labelledby="vbg-h">
+  <div class="g-en" lang="en">
+    <h2 id="vbg-h">How Basement Server works</h2>
+    <p>You have an old laptop in the cellar and somebody asking it for a page. Every request pays one euro, which is about one euro more than in real life. With the money you buy machines that answer by themselves, also while the page is closed.</p>
+    <h3>Rules</h3>
+    <ul>
+      <li>Two things slow you down. If it gets too hot, the machines go slower. If they use more power than your contract allows, the breaker trips and some of them stay off. More cooling and a bigger contract put it right: nothing breaks and nothing is lost.</li>
+      <li>At 10, 25, 50 and 100 machines of the same kind, that kind makes twice as much. After that, at every hundred up to 500.</li>
+      <li>With the page closed the machines go on for 8 hours, more with a UPS and with alerts on your phone.</li>
+      <li>From time to time a note appears with two choices. There is no hurry: it stays there until you answer.</li>
+      <li>When you move you start again from nothing, but with experience that makes everything worth more. There are five cellars, and at the end of the fifth the game has a real ending.</li>
+      <li>The game is saved in this browser. There is nothing to buy with real money.</li>
+    </ul>
+    <h3>What is true</h3>
+    <ul>
+      <li><b>All the electricity becomes heat.</b> A 500 watt computer heats a room like a 500 watt heater. When a processor gets too hot it slows itself down so it does not break: it is called thermal throttling.</li>
+      <li><b>3 kW is the usual contract of an Italian home.</b> With the oven and the washing machine on you are nearly there, server or no server.</li>
+      <li><b>A UPS is a battery between the socket and the server.</b> It lasts a few minutes: enough to turn everything off properly, or to wait for the power to come back.</li>
+      <li><b>A backup counts only once you have tried to open it.</b> Many people find out it was empty on the day they need it.</li>
+      <li><b>DNS turns names into addresses.</b> When it stops, the sites are all on and nobody can find them. This is why people who look after servers always check it first.</li>
+    </ul>
+  </div>
+  <div class="g-it" lang="it">
+    <h2>Come funziona Il server in cantina</h2>
+    <p>Hai un portatile vecchio in cantina e qualcuno che gli chiede una pagina. Ogni richiesta paga un euro, cioè circa un euro in più che nella realtà. Con i soldi compri macchine che rispondono da sole, anche a pagina chiusa.</p>
+    <h3>Regole</h3>
+    <ul>
+      <li>Due cose ti frenano. Se fa troppo caldo le macchine vanno più piano. Se consumano più di quanto regge il contratto salta il contatore, e una parte resta spenta. Si rimedia con più fresco e un contratto più grande: non si rompe niente e non perdi niente.</li>
+      <li>A 10, 25, 50 e 100 macchine dello stesso tipo, quel tipo rende il doppio. Poi a ogni centinaio, fino a 500.</li>
+      <li>A pagina chiusa le macchine vanno avanti 8 ore, di più con un UPS e con gli avvisi sul telefono.</li>
+      <li>Ogni tanto arriva un biglietto con due scelte. Nessuna fretta: resta lì finché non rispondi.</li>
+      <li>Quando traslochi riparti da niente, ma con l'esperienza che fa valere di più tutto. Le cantine sono cinque, e alla fine della quinta c'è un finale vero.</li>
+      <li>La partita si salva in questo browser. Non c'è niente da comprare con soldi veri.</li>
+    </ul>
+    <h3>Che cosa c'è di vero</h3>
+    <ul>
+      <li><b>Tutta la corrente diventa calore.</b> Un computer da 500 watt scalda la stanza come una stufetta da 500 watt. Quando un processore è troppo caldo rallenta da solo per non rompersi: si chiama thermal throttling.</li>
+      <li><b>3 kW è il contratto normale di una casa italiana.</b> Con forno e lavatrice accesi ci sei quasi, server o non server.</li>
+      <li><b>Un UPS è una batteria tra la presa e il server.</b> Dura qualche minuto: basta per spegnere tutto per bene, o per aspettare che torni la corrente.</li>
+      <li><b>Un backup conta solo dopo che hai provato ad aprirlo.</b> Molti scoprono che era vuoto il giorno in cui serve.</li>
+      <li><b>Il DNS traduce i nomi in indirizzi.</b> Quando si ferma, i siti sono tutti accesi e nessuno li trova. Per questo chi cura i server controlla sempre prima quello.</li>
+    </ul>
+  </div>
+</section>
+</body>
+</html>

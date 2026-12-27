@@ -43,7 +43,7 @@ $KIND_OF = [
     'parola' => 'daily', 'cruciverba' => 'daily', 'nonogramma' => 'daily', 'sudoku' => 'daily', 'scacchi' => 'daily',
     'cucu' => 'cards', 'tavolo' => 'cards', 'poker' => 'cards', 'solitario' => 'cards', 'spider' => 'cards', 'freecell' => 'cards', 'blackjack' => 'cards', 'roulette' => 'cards',
     'segnapunti' => 'table', 'sorteggio' => 'table', 'spese' => 'table', 'quando' => 'table', 'pronostici' => 'table',
-    'skillcheck' => 'arcade', 'simon' => 'arcade', 'snake' => 'arcade', 'tetris' => 'arcade', 'difesa' => 'arcade', 'dungeon' => 'arcade', 'hack' => 'arcade',
+    'skillcheck' => 'arcade', 'simon' => 'arcade', 'snake' => 'arcade', 'tetris' => 'arcade', 'difesa' => 'arcade', 'dungeon' => 'arcade', 'cantina' => 'arcade', 'hack' => 'arcade',
     'dueamila' => 'puzzle', 'sokoban' => 'puzzle', 'minato' => 'puzzle', 'vita' => 'puzzle', 'memory' => 'puzzle', 'forza4' => 'puzzle', 'dama' => 'puzzle', 'tris' => 'puzzle', 'vault' => 'puzzle', 'scacchiera' => 'puzzle',
 ];
 /** id (file name without extension), kind, and the player range read from the English "who" text ("3–20 players", "2 or more players", "up to 4"). */

@@ -43,7 +43,7 @@
     ];
     // the cellars, in order, each with something of its own; after the last one the moves go on from bunker to bunker
     const PLACES = [{ id: 'nonna' }, { id: 'condo', bill: 0.5 }, { id: 'winery', cool: 2 }, { id: 'bank', power: 2 }, { id: 'bunker', bill: 0.5, cool: 2, power: 2 }];
-    const MOVE_FROM = 60e6, MOVE_GROW = 20, XP_FIRST = 10, XP_POW = 0.3, XP_EACH = 0.1, END_COST = 2.5e11;   // a move: so many requests served in the first cellar, then so many times more in the next
+    const MOVE_FROM = 100e6, MOVE_GROW = 16, XP_FIRST = 10, XP_POW = 0.3, XP_EACH = 0.1, END_COST = 2.5e11;   // a move: so many requests served in the first cellar, then so many times more in the next
     const HOURS = 8, MAX = 1e300;
     // the notes on the wall: two choices each. k + secs: everything goes k times as fast for a while; cash: seconds of income, at once; luck: chance of `win`, else `lose`
     const NOTES = [
@@ -192,9 +192,9 @@
         title: 'Il server in cantina — Talvera · vector-box', desc: 'Parti da un portatile rotto in cantina e arrivi a un data center, tra bollette, caldo e un gatto che dorme sul server. Gioco gratis, senza account, va avanti anche quando chiudi.',
         back: '← Giochi', h1: 'Il server in cantina', tap: 'Servi una richiesta', hint: 'Tocca il portatile: ogni tocco serve una richiesta, e una richiesta paga un euro.', per: 'al secondo', each_tap: 'A ogni tocco:', hold: 'Puoi anche tenere premuto.',
         temp: 'Temperatura', power: 'Contatore', temp_ok: 'Finché c\'è fresco le macchine vanno a piena velocità.', temp_hot: 'Troppo caldo: per non cuocersi le macchine rallentano al {p}%.', power_ok: 'Bolletta: {n} € al secondo, già tolti dal guadagno.', power_off: 'È saltato il contatore: resta acceso solo il {p}% delle macchine.',
-        contract: 'Contratto da {w}', cool_n: 'Porta via {w} di calore', improve: 'Migliorie', rack: 'Macchine', amount: 'Quante per volta', max: 'Tutte', buy: 'Compra',
+        contract: 'Contratto da {w}', cool_n: 'Porta via {w} di calore', improve: 'Migliorie', rack: 'Macchine', amount: 'Quante per volta', max: 'Max', buy: 'Compra', twice: 'a {n} il doppio',
         move: 'Trasloco', move_far: 'Quando qui avrai servito {n} richieste potrai cambiare cantina. Le macchine restano, l\'esperienza viene con te.', move_now: 'Se traslochi adesso, l\'esperienza vale il {p}% in più su tutto, per sempre. Se resti cresce ancora, ma sempre più piano.', move_next: 'Prossima cantina:', move_do: 'Trasloca', move_sure: 'Le macchine e i soldi restano qui. Traslochi?', move_yes: 'Sì, porta gli scatoloni', move_no: 'Resto', moved: 'Scatoloni aperti. L\'esperienza adesso vale il {p}% in più su tutto.', skill: 'Esperienza: {p}% in più su tutto. Richieste servite in tutto: {n}.',
-        off_name: 'Spegni il portatile vecchio', off_line: 'Quello da cui è partito tutto. Nessuno si ricorda più cosa ci gira sopra.',
+        off_do: 'Spegni', off_name: 'Spegni il portatile vecchio', off_line: 'Quello da cui è partito tutto. Nessuno si ricorda più cosa ci gira sopra.',
         end_h: 'Era il DNS', end_1: 'Spegni il portatile. Dopo tre secondi si ferma tutto: il data center, il capannone, la cantina del vicino.', end_2: 'Sul portatile girava il DNS, quello che traduce i nomi dei siti in indirizzi. È sempre il DNS.', end_3: 'Lo riaccendi. Ci mette quattro minuti, come il primo giorno. Poi torna su tutto, e tu ci attacchi un\'etichetta: NON SPEGNERE.', end_go: 'Avanti così', end_n: 'Hai finito il gioco, dopo {n} richieste e {m} traslochi. I server però restano accesi: se vuoi, si continua.',
         away: 'Mentre non c\'eri ({t}) sono entrati {n} €.', away_cap: 'Dopo {t} si è fermato tutto: qualcuno deve pur passare a vedere.', broken: 'Il salvataggio era rovinato. Si riparte dall\'ultima copia buona.', broken_all: 'Il salvataggio era rovinato e non c\'era una copia. Si riparte dal portatile.', trip: 'Clac. È saltato il contatore: serve un contratto più grande.', hot: 'Comincia a fare caldo: le macchine rallentano. Serve più fresco.', mark: '{n} dello stesso tipo: da adesso rendono il doppio.', boost: 'Tutto va al {p}% ancora per {t} s',
         fx: 'Per {t} secondi tutto va al {p}%.', got: 'Entrano {n} €.', lost: 'Se ne vanno {n} €.',
@@ -225,9 +225,9 @@
     VBI18N.add('en', {
         h1: 'Basement Server', hint: 'Tap the laptop: every tap serves a request, and a request pays one euro.', per: 'a second', each_tap: 'Each tap:', hold: 'You can also hold it down.',
         temp_ok: 'As long as it is cool, the machines run at full speed.', temp_hot: 'Too hot: the machines slow down to {p}% so they do not cook.', power_ok: 'Bill: {n} € a second, already taken off what you earn.', power_off: 'The breaker has tripped: only {p}% of the machines are on.',
-        contract: '{w} contract', cool_n: 'Takes away {w} of heat', max: 'All', buy: 'Buy',
+        contract: '{w} contract', cool_n: 'Takes away {w} of heat', max: 'Max', buy: 'Buy', twice: 'double at {n}',
         move_far: 'Once you have served {n} requests here you can change cellar. The machines stay, the experience comes with you.', move_now: 'If you move now, your experience is worth {p}% more on everything, for good. If you stay it keeps growing, but slower and slower.', move_next: 'Next cellar:', move_do: 'Move', move_sure: 'The machines and the money stay here. Move?', move_yes: 'Yes, get the boxes', move_no: 'Stay', moved: 'Boxes unpacked. Your experience is now worth {p}% more on everything.', skill: 'Experience: {p}% more on everything. Requests served in all: {n}.',
-        off_name: 'Turn off the old laptop', off_line: 'The one it all started from. Nobody remembers what runs on it.',
+        off_do: 'Turn off', off_name: 'Turn off the old laptop', off_line: 'The one it all started from. Nobody remembers what runs on it.',
         end_h: 'It was DNS', end_1: 'You turn the laptop off. Three seconds later everything stops: the data center, the warehouse, the neighbour\'s cellar.', end_2: 'The laptop was running DNS, the thing that turns the names of sites into addresses. It is always DNS.', end_3: 'You turn it back on. It takes four minutes, like on day one. Then everything comes back, and you stick a label on it: DO NOT TURN OFF.', end_go: 'Carry on', end_n: 'You finished the game, after {n} requests and {m} moves. The servers stay on, though: you can keep going if you like.',
         away: 'While you were away ({t}) you earned {n} €.', away_cap: 'After {t} everything stopped: somebody has to come and look now and then.', broken: 'The saved game was damaged. Back to the last good copy.', broken_all: 'The saved game was damaged and there was no copy. Back to the laptop.', trip: 'Click. The breaker has tripped: you need a bigger contract.', hot: 'It is getting hot: the machines are slowing down. You need more cooling.', mark: '{n} of the same kind: from now on they make twice as much.', boost: 'Everything at {p}% for {t} s more',
         fx: 'Everything runs at {p}% for {t} seconds.', got: '{n} € come in.', lost: '{n} € go out.',
@@ -313,8 +313,8 @@
         const priced = (b, text, cost) => { put(b.firstChild, text); put(b.lastChild, euro(cost)); attr(b, 'aria-disabled', cost > s.money); };
 
         const units = MACHINES.map((m, i) => {
-            const li = el('li', 'cn-unit'), text = el('div', 'cn-text'), name = el('h3', 'cn-tape'), n = el('span', 'cn-count'), line = el('p'), facts = el('p', 'cn-facts');
-            li.dataset.id = m.id; name.id = 'cn-n-' + m.id; n.translate = false; facts.translate = false;
+            const li = el('li', 'cn-unit'), text = el('div', 'cn-text'), name = el('h3', 'cn-tape'), n = el('span', 'cn-count'), line = el('p'), facts = el('p', 'cn-facts'), does = el('span'), twice = el('span');
+            li.dataset.id = m.id; name.id = 'cn-n-' + m.id; n.translate = false; does.translate = false; facts.append(does, twice);
             const head = el('div', 'cn-name'); head.append(name, n); text.append(head, line, facts);
             const b = shop('cn-b-' + m.id, name.id, () => {
                 const was = sums(s), k = s.own[i];
@@ -322,7 +322,7 @@
                 bang(b); after(was, marks(s.own[i]) > marks(k) ? T('mark', { n: MARKS[marks(s.own[i]) - 1] }) : '');
             });
             li.append(use(m.id), text, b); $('cn-rack').append(li);
-            return { li, name, n, line, facts, b };
+            return { li, name, n, line, does, twice, b };
         });
         const count = (i) => (many === 'max' ? Math.max(1, most(s, i)) : +many);
         /** After a purchase: did one of the brakes bite just now? */
@@ -353,7 +353,7 @@
                 }));
                 if (at >= 0) (ul.children[Math.min(at, ul.children.length - 1)] || $('cn-rack')).querySelector('button').focus({ preventScroll: true });
             }
-            list.forEach((u) => priced($('cn-b-' + u.id), T('buy'), u.cost));
+            list.forEach((u) => priced($('cn-b-' + u.id), T(u.id === 'off' ? 'off_do' : 'buy'), u.cost));
         }
         function drawNote() {
             const n = s.note;
@@ -383,7 +383,7 @@
                 if (!on) return;
                 put(u.name, T('n_' + m.id)); put(u.n, '× ' + plain(s.own[i], 0)); show(u.n, s.own[i]);
                 put(u.line, T('d_' + m.id)); show(u.line, !s.own[i]);
-                put(u.facts, `+${num(r.each[i] * (1 - r.tax[i]), 1)}/s · ${watt(m.watt * r.thin)}` + (s.own[i] && next ? ` · ${next} → ×2` : ''));
+                put(u.does, `+${num(r.each[i] * (1 - r.tax[i]), 1)}/s · ${watt(m.watt * r.thin)}`); put(u.twice, s.own[i] && next ? T('twice', { n: next }) : '');
                 priced(u.b, T('buy') + (n > 1 ? ' ' + plain(n, 0) : ''), price(s, i, n));
             });
             improvements(); drawNote();

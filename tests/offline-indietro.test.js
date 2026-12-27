@@ -66,7 +66,7 @@ test('the pages load what they need: Back and QR in every room game, offline cop
         if (s.includes('js/spia/app.js')) assert.ok(s.indexOf('js/back-step.js') > 0 && s.indexOf('js/back-step.js') < s.indexOf('js/spia/app.js') && s.includes('vendor/qrcode.js'), f);
         if (s.includes('js/offline.js')) assert.match(s, /rel="manifest"/, f);
     }
-    for (const f of ['spia', 'nonhomai', 'solitario', 'tetris', 'tris', 'spider', 'freecell', 'sokoban', 'vero', 'altobasso', 'detective']) assert.ok(read(`pages/${f}.html`).includes('js/offline.js'), f);
+    for (const f of ['spia', 'nonhomai', 'solitario', 'tetris', 'tris', 'spider', 'freecell', 'sokoban', 'vero', 'altobasso', 'detective', 'cantina']) assert.ok(read(`pages/${f}.html`).includes('js/offline.js'), f);
     assert.match(read('js/giochi.js'), /serviceWorker\.ready.*keep: .*\.ways a/, 'the start page of the games saves its two shelves');
     for (const i of JSON.parse(read('assets/giochi/manifest.json')).icons) assert.ok(fs.existsSync(path.join(pub, 'assets/giochi', i.src)), i.src);
 });

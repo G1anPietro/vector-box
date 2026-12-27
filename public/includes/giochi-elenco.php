@@ -502,6 +502,14 @@ return [
         'how'  => ['it' => 'senza account', 'en' => 'no account'],
     ],
     [
+        'group' => 'solo', 'href' => 'cantina.html', 'icon' => '../assets/cantina/icon.svg',
+        'name' => ['it' => 'Il server in cantina', 'en' => 'Basement Server'],
+        'line' => ['it' => 'Da un portatile rotto a un data center, tra bollette, caldo e un gatto che dorme sul server. Va avanti anche quando chiudi.',
+                   'en' => 'From a broken laptop to a data center, between bills, heat and a cat asleep on the server. It goes on while you are away.'],
+        'who'  => ['it' => '1 giocatore', 'en' => '1 player'],
+        'how'  => ['it' => 'anche senza internet, senza account', 'en' => 'works offline, no account'],
+    ],
+    [
         'group' => 'solo', 'href' => 'tris.html', 'icon' => '../assets/tris/icon.svg',
         'name' => ['it' => 'Tris', 'en' => 'Tic-tac-toe'],
         'line' => ['it' => 'Contro il computer (facile, medio o imbattibile), in due sullo stesso schermo o un telefono a testa.',
