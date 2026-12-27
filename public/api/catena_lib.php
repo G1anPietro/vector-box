@@ -14,6 +14,7 @@ const CATENA_MIN_PLAYERS = 2;
 const CATENA_MAX_PLAYERS = 8;
 const CATENA_ROUNDS = [3, 5, 8, 10];
 const CATENA_TIMES = [60, 90, 120, 180, 300];
+const CATENA_LENGTHS = [0, 2, 3, 4];      // clicks of the known path: 0 = any, 4 = four or more
 const CATENA_REVEAL_SECONDS = 8;
 const CATENA_SABOTAGE_SECONDS = 7;
 const CATENA_MIN_MOVE_GAP = 0.4;        // seconds between two pages of the same player: faster is a script
@@ -21,13 +22,14 @@ const CATENA_MIN_SECONDS_PER_CLICK = 1.5;
 const CATENA_MIN_FINISH = 3.0;          // seconds from the start of the round
 
 function catenaDefaultSettings(): array {
-    return ['rounds' => 5, 'time' => 120, 'sabotage' => true, 'rainbow' => 1];
+    return ['rounds' => 5, 'time' => 120, 'sabotage' => true, 'rainbow' => 1, 'len' => 0];
 }
 
 function catenaSanitizeSettings(array $in, array $base): array {
     $s = array_merge(catenaDefaultSettings(), array_intersect_key($base, catenaDefaultSettings()));
     if (isset($in['rounds']) && in_array($in['rounds'], CATENA_ROUNDS, true)) $s['rounds'] = $in['rounds'];
     if (isset($in['time']) && in_array($in['time'], CATENA_TIMES, true)) $s['time'] = $in['time'];
+    if (isset($in['len']) && in_array($in['len'], CATENA_LENGTHS, true)) $s['len'] = $in['len'];
     if (is_bool($in['sabotage'] ?? null)) $s['sabotage'] = $in['sabotage'];
     if (is_int($in['rainbow'] ?? null)) $s['rainbow'] = max(0, min(3, $in['rainbow']));
     return $s;
@@ -41,6 +43,11 @@ function catenaBank(): array {
         $bank = preg_match('/const SFIDE = (\[.*\]);/', $js, $m) ? (json_decode($m[1], true) ?: []) : [];
     }
     return $bank;
+}
+
+/** The indexes of the challenges with a known path of that many clicks. Same rule as ofLength() in js/catena.js. */
+function catenaOfLength(int $len): array {
+    return array_keys(array_filter(catenaBank(), fn($c) => !$len || ($len === 4 ? count($c) > 4 : count($c) === $len + 1)));
 }
 
 /** Same formula as points() in js/catena.js: 1000 for the known path, -150 per extra click (at least 100), +5 per second left. */
@@ -133,14 +140,14 @@ function catenaStart(PDO $db, array $room): ?string {
     $players = spiaPlayers($db, (int)$room['id']);
     if (count($players) < CATENA_MIN_PLAYERS) return 'need_players_catena';
     if (count($players) > CATENA_MAX_PLAYERS) return 'room_full';
-    $bank = catenaBank();
+    $bank = catenaOfLength($s['len']);
     if (count($bank) < $s['rounds']) return 'no_questions';
     $order = array_map(fn($p) => (int)$p['id'], $players);
     $prev = catenaLoad($db, (int)$room['id']);
     $g = [
         'match' => (int)($prev['match'] ?? 0) + 1, 'status' => 'play', 'phase' => 'race', 'rules' => $s,
         'order' => $order, 'gone' => [], 'round' => 1,
-        'seq' => array_slice(spiaShuffle(array_keys($bank)), 0, $s['rounds']),
+        'seq' => array_slice(spiaShuffle($bank), 0, $s['rounds']),
         'points' => array_fill_keys(array_map('strval', $order), 0),
         'events' => [], 'event_seq' => (int)($prev['event_seq'] ?? 0), 'result' => null,
     ];

@@ -46,13 +46,13 @@ test('migration V77 created catena_games; settings are cleaned; two players are 
     await fetch(`${site.base}/api/rooms.php`);
     assert.ok(site.db('PRAGMA user_version')[0].user_version >= 77);
     const a = await Phone.fresh();
-    await a.post({ action: 'create', game: 'catena', players: ['Solo'], settings: { rounds: 99, time: 7, sabotage: 'yes', rainbow: 9 } });
+    await a.post({ action: 'create', game: 'catena', players: ['Solo'], settings: { rounds: 99, time: 7, sabotage: 'yes', rainbow: 9, len: 7 } });
     const s = await a.state();
     assert.equal(s.game, 'catena');
-    assert.deepEqual(s.settings, { rounds: 5, time: 120, sabotage: true, rainbow: 3 });
+    assert.deepEqual(s.settings, { rounds: 5, time: 120, sabotage: true, rainbow: 3, len: 0 });
     assert.equal((await a.post({ action: 'start' })).status, 409, 'one player is not enough');
-    assert.equal((await a.post({ action: 'settings', settings: { rounds: 3, time: 60, sabotage: false, rainbow: 0 } })).status, 200);
-    assert.deepEqual((await a.state()).settings, { rounds: 3, time: 60, sabotage: false, rainbow: 0 });
+    assert.equal((await a.post({ action: 'settings', settings: { rounds: 3, time: 60, sabotage: false, rainbow: 0, len: 3 } })).status, 200);
+    assert.deepEqual((await a.state()).settings, { rounds: 3, time: 60, sabotage: false, rainbow: 0, len: 3 });
 
     const r = await room(2);
     assert.equal((await r.phones[1].post({ action: 'start' })).status, 403);
@@ -121,6 +121,14 @@ test('sabotage: once per round, never yourself, only the target sees it; switche
     const q = await room(2, { sabotage: false });
     await q.a.post({ action: 'start' });
     assert.equal((await q.a.post({ action: 'sabotage', player_id: q.id[0], target: q.id[1], kind: 'babel' })).json.error, 'no_sabotage');
+});
+
+test('the length of the path chosen for the room', async () => {
+    const r = await room(2, { rounds: 10, len: 4 });
+    await r.a.post({ action: 'start' });
+    const bank = require('../public/js/catena-sfide.js'), seq = r.game().seq;
+    assert.equal(seq.length, 10);
+    assert.ok(seq.every((i) => bank[i].length > 4), 'four clicks or more');
 });
 
 test('time up, next round, end of the match; a player who leaves is out', async () => {

@@ -52,6 +52,8 @@
         <select id="cv-s-time"><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option><option value="180">180 s</option><option value="300">300 s</option></select>
         <label for="cv-s-rounds" data-i18n="s_rounds">Challenges per game</label>
         <select id="cv-s-rounds"><option value="3">3</option><option value="5">5</option><option value="8">8</option><option value="10">10</option></select>
+        <label for="cv-s-len" data-i18n="s_len">Shortest path</label>
+        <select id="cv-s-len"><option value="0" data-i18n="len_any">mixed</option><option value="2" data-i18n="len_2">2 clicks</option><option value="3" data-i18n="len_3">3 clicks</option><option value="4" data-i18n="len_4">4 clicks or more</option></select>
         <label class="cv-check"><input type="checkbox" id="cv-s-rival"> <span data-i18n="s_rival">Rival</span></label>
         <label for="cv-s-speed" data-i18n="s_speed">Rival speed</label>
         <select id="cv-s-speed"><option value="slow" data-i18n="sp_slow">slow</option><option value="normal" data-i18n="sp_normal">normal</option><option value="fast" data-i18n="sp_fast">fast</option></select>
@@ -90,6 +92,8 @@
             <h3 data-i18n="mp_rules">Rules</h3>
             <label for="cv-r-rounds" data-i18n="s_rounds">Challenges per game</label>
             <select id="cv-r-rounds"><option value="3">3</option><option value="5">5</option><option value="8">8</option><option value="10">10</option></select>
+            <label for="cv-r-len" data-i18n="s_len">Shortest path</label>
+            <select id="cv-r-len"><option value="0" data-i18n="len_any">mixed</option><option value="2" data-i18n="len_2">2 clicks</option><option value="3" data-i18n="len_3">3 clicks</option><option value="4" data-i18n="len_4">4 clicks or more</option></select>
             <label for="cv-r-time" data-i18n="s_time">Time per challenge</label>
             <select id="cv-r-time"><option value="60">60 s</option><option value="90">90 s</option><option value="120">120 s</option><option value="180">180 s</option><option value="300">300 s</option></select>
             <label for="cv-r-rainbow" data-i18n="s_rainbow">Rainbow links per challenge</label>
@@ -161,7 +165,7 @@
       <li>Rainbow links: a limited number per challenge. Pressing the button highlights a link on the known path, or tells you if there is none on this page.</li>
       <li>Sabotage lasts a few seconds. The Tower of Babel scrambles the letters of every link, and Censorship blacks the links out, so you must pick one at random.</li>
       <li>With friends: create a room with a four-letter code, share the invite link, and race with 2 to 8 players on the same challenges. The host chooses the rules, and players can sabotage each other.</li>
-      <li>In Settings you can change the time, the number of challenges, the rival, its speed, the sabotage and the rainbow links for Classic and Free. Your records stay on this device.</li>
+      <li>In Settings you can change the time, the number of challenges, how many clicks the shortest path takes, the rival, its speed, the sabotage and the rainbow links for Classic and Free. Your records stay on this device.</li>
     </ul>
     <h3>Strategy tips</h3>
     <ul>

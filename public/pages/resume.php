@@ -46,8 +46,8 @@ $L = fn(string $i, string $e) => $it ? $i : $e;
             <h1>Denys Khavruniak</h1>
             <p class="role"><?= $L('Studente di informatica', 'Computer science student') ?></p>
             <p class="intro"><?= $L(
-                'Mi occupo di Linux, reti e server. Ho trasformato un portatile senza schermo nel server che fa girare questo sito e i servizi della rete di casa, e ho scritto il sito che ci gira sopra: dalla chat in tempo reale ai giochi multigiocatore per telefono.',
-                'I work with Linux, networks and servers. I turned a screenless laptop into the server that runs this website and the services of my home network, and I built the site that runs on it: from real-time chat to multiplayer phone games.') ?></p>
+                'Mi occupo di Linux, reti e server. Ho trasformato un portatile senza schermo nel server che fa girare questo sito e i servizi della rete di casa, e ho scritto il sito che ci gira sopra: dai giochi multigiocatore per telefono alla chat in tempo reale, fino all’app Android.',
+                'I work with Linux, networks and servers. I turned a screenless laptop into the server that runs this website and the services of my home network, and I built the site that runs on it: from multiplayer phone games to real-time chat and an Android app.') ?></p>
         </header>
 
         <div class="cols">
@@ -64,7 +64,7 @@ $L = fn(string $i, string $e) => $it ? $i : $e;
                         <dt><?= $L('Linguaggi', 'Languages') ?></dt>
                         <dd>C, Java, Python, PHP, JavaScript</dd>
                         <dt><?= $L('Strumenti', 'Tools') ?></dt>
-                        <dd>Git, Let’s Encrypt, PM2, fail2ban</dd>
+                        <dd>Git, Playwright, Tauri, Let’s Encrypt, PM2, fail2ban, <?= $L('assistenti AI per il codice', 'AI coding assistants') ?></dd>
                         <dt><?= $L('Lingue', 'Spoken languages') ?></dt>
                         <dd><?= $L('Italiano, inglese', 'Italian, English') ?></dd>
                     </dl>
@@ -79,22 +79,26 @@ $L = fn(string $i, string $e) => $it ? $i : $e;
                     <h2><?= $L('Progetti', 'Projects') ?></h2>
 
                     <div class="item">
-                        <div class="head"><h3>vector-box — <?= $L('sito web', 'website') ?></h3><span class="when">2026 – <?= $L('oggi', 'present') ?></span></div>
-                        <p><?= $L('Sito personale con interfaccia in stile desktop (finestre, terminale, barra delle applicazioni), usato ogni giorno da un gruppo di amici.',
-                                  'Personal website with a desktop-style interface (windows, terminal, taskbar), used every day by a group of friends.') ?></p>
+                        <div class="head"><h3>Talvera (vector-box) — <?= $L('sito web', 'website') ?></h3><span class="when">2026 – <?= $L('oggi', 'present') ?></span></div>
+                        <p><?= $L('Sito personale (talvera.site) con giochi, appunti di classe e strumenti, in cinque lingue, usato ogni giorno da un gruppo di amici.',
+                                  'Personal website (talvera.site) with games, class notes and tools in five languages, used every day by a group of friends.') ?></p>
                         <ul>
-                            <li><?= $L('Chat con stanze e messaggi privati: PHP e SQLite, con un hub Node.js che invia i messaggi in tempo reale (Server-Sent Events) e ripiega sul polling se l’hub si ferma.',
-                                       'Chat with rooms and private messages: PHP and SQLite, with a Node.js hub that pushes messages in real time (Server-Sent Events) and falls back to polling if the hub stops.') ?></li>
-                            <li><?= $L('Giochi multigiocatore per telefono (Chi è la spia?, Lupus) con stanze, ruoli segreti e cinque lingue; solitario, poker e altri giochi.',
-                                       'Multiplayer phone games (Who’s the spy?, Lupus) with rooms, secret roles and five languages; solitaire, poker and more.') ?></li>
+                            <li><?= $L('Più di 70 giochi, 40 dei quali da fare in gruppo: stanze con codice, ruoli segreti e regole controllate dal server; scacchi con bot e partite tra due persone.',
+                                       'More than 70 games, 40 of them for groups: rooms with a code, secret roles and rules enforced by the server; chess against bots or another person.') ?></li>
+                            <li><?= $L('App Android in Rust (Tauri) e Kotlin: contiene i giochi che funzionano senza internet, riceve le notifiche e si aggiorna da sola.',
+                                       'Android app in Rust (Tauri) and Kotlin: it carries the games that work offline, receives notifications and updates itself.') ?></li>
+                            <li><?= $L('Desktop nel browser con finestre, terminale, gestore dei file e un programma per disegnare; i file restano nel browser (IndexedDB).',
+                                       'A desktop in the browser with windows, a terminal, a file manager and a drawing program; files stay in the browser (IndexedDB).') ?></li>
+                            <li><?= $L('Chat con stanze, gruppi e messaggi privati, che si possono cifrare da un capo all’altro: PHP e SQLite, con un hub Node.js che invia i messaggi in tempo reale (Server-Sent Events) e ripiega sul polling se l’hub si ferma.',
+                                       'Chat with rooms, groups and private messages that can be end-to-end encrypted: PHP and SQLite, with a Node.js hub that pushes messages in real time (Server-Sent Events) and falls back to polling if the hub stops.') ?></li>
                             <li><?= $L('Lettore di libri EPUB e PDF privato, con permessi per utente, segnalibri e avanzamento; MOBI, AZW3, FB2 e LIT convertiti in EPUB con Calibre.',
                                        'Private EPUB and PDF reader with per-user permissions, bookmarks and reading progress; MOBI, AZW3, FB2 and LIT converted to EPUB with Calibre.') ?></li>
                             <li><?= $L('Posta personale sul dominio del sito: indirizzi creati dall’admin, casella in stile Gmail, consegna interna, invio verso l’esterno tramite coda e ricezione da un Worker Cloudflare.',
                                        'Personal mail on the site’s own domain: admin-made addresses, a Gmail-style inbox, internal delivery, outgoing mail through a queue and incoming mail from a Cloudflare Worker.') ?></li>
-                            <li><?= $L('Sicurezza: protezione CSRF, Content Security Policy, limiti alle richieste, sessioni e password cifrate, migrazioni del database versionate.',
+                            <li><?= $L('Sicurezza: protezione CSRF, Content Security Policy, limiti alle richieste, sessioni protette e password salvate solo come hash, migrazioni del database versionate.',
                                        'Security: CSRF protection, Content Security Policy, rate limiting, hardened sessions and password hashing, versioned database migrations.') ?></li>
-                            <li><?= $L('Test automatici sulle API (account, permessi delle stanze, chat, giochi) eseguiti prima di ogni rilascio.',
-                                       'Automated API tests (accounts, room permissions, chat, games) run before every release.') ?></li>
+                            <li><?= $L('Più di 2000 test automatici, sulle API e nel browser, eseguiti prima di ogni rilascio.',
+                                       'More than 2,000 automated tests, on the APIs and in the browser, run before every release.') ?></li>
                         </ul>
                     </div>
 
@@ -103,12 +107,16 @@ $L = fn(string $i, string $e) => $it ? $i : $e;
                         <p><?= $L('Un portatile senza schermo con Ubuntu Server, acceso giorno e notte, che ospita il sito e i servizi della casa.',
                                   'A screenless laptop running Ubuntu Server around the clock, hosting the website and the household services.') ?></p>
                         <ul>
-                            <li><?= $L('nginx come reverse proxy con HTTPS (Let’s Encrypt), HTTP/2, compressione e cache; dominio proprio su Cloudflare (DNS, DNSSEC, SSL Full strict) con DuckDNS per l’IP dinamico.',
-                                       'nginx reverse proxy with HTTPS (Let’s Encrypt), HTTP/2, compression and caching; own domain on Cloudflare (DNS, DNSSEC, Full strict SSL) with DuckDNS for the dynamic IP.') ?></li>
+                            <li><?= $L('nginx come reverse proxy con HTTPS (Let’s Encrypt), HTTP/2, compressione e cache; dominio proprio su Cloudflare (DNS, DNSSEC, CDN, SSL Full strict) con DuckDNS per l’IP dinamico.',
+                                       'nginx reverse proxy with HTTPS (Let’s Encrypt), HTTP/2, compression and caching; own domain on Cloudflare (DNS, DNSSEC, CDN, Full strict SSL) with DuckDNS for the dynamic IP.') ?></li>
                             <li><?= $L('Pi-hole come DNS di tutta la rete di casa e VPN WireGuard per entrare nella rete da fuori; servizi in Docker.',
                                        'Pi-hole as the DNS of the whole home network and a WireGuard VPN to reach it from outside; services in Docker.') ?></li>
                             <li><?= $L('Firewall (ufw) e fail2ban; port forwarding sul router ridotto al minimo.',
                                        'Firewall (ufw) and fail2ban; router port forwarding cut down to the minimum.') ?></li>
+                            <li><?= $L('Prova di carico: circa 700 richieste al secondo sulle stanze dei giochi, senza errori.',
+                                       'Load test: about 700 requests per second on the game rooms, without errors.') ?></li>
+                            <li><?= $L('Wikipedia in italiano completa, con le immagini, consultabile dal server senza internet (Kiwix).',
+                                       'The whole Italian Wikipedia, with pictures, served from the machine itself (Kiwix).') ?></li>
                             <li><?= $L('Backup notturni su disco USB con prova di ripristino, e avvisi automatici sul telefono (ntfy) se il sito, il DNS, i backup o il disco hanno problemi.',
                                        'Nightly backups to a USB drive with a tested restore, and automatic phone alerts (ntfy) when the site, DNS, backups or disk have problems.') ?></li>
                             <li><?= $L('Diagnosi di un guasto: il disco NVMe spariva all’avvio per errori sul collegamento PCIe; risolto con i parametri del kernel e tenuto sotto controllo con SMART.',

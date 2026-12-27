@@ -17,8 +17,9 @@
     const NAMESPACES = ['File:', 'Categoria:', 'Aiuto:', 'Wikipedia:', 'Portale:', 'Template:', 'Speciale:', 'Discussione:',
         'Progetto:', 'Utente:', 'Modulo:', 'Immagine:', 'Media:'];
     // settings: the defaults are the original game; the same option lists as api/catena_lib.php for the room
-    const DEFAULTS = { time: TIME, rounds: ROUNDS, rival: true, speed: 'normal', sabotage: true, rainbow: 1 };
+    const DEFAULTS = { time: TIME, rounds: ROUNDS, rival: true, speed: 'normal', sabotage: true, rainbow: 1, len: 0 };
     const TIMES = [60, 90, 120, 180, 300], ROUND_OPTS = [3, 5, 8, 10], SPEEDS = { slow: 0.95, normal: 0.85, fast: 0.6 };
+    const LENS = [0, 2, 3, 4];   // clicks of the known path: 0 = any, 4 = four or more
 
     /** Article title (underscores) a link points to, or null if it is not an article of the copy. */
     function titleFromHref(href, pageUrl) {
@@ -45,6 +46,8 @@
     }
     /** The known (shortest) path of a challenge as readable text, and its clicks. */
     const shortest = (challenge) => ({ p: challenge.map((x) => show(x[0])).join(' → '), n: challenge.length - 1 });
+    /** The challenges with a known path of that many clicks. Same rule as catenaOfLength() in PHP. */
+    const ofLength = (list, len) => (len ? list.filter((c) => (len === 4 ? c.length > 4 : c.length === len + 1)) : list);
     /** n different challenges in random order. */
     function pickRounds(list, n, rnd) {
         const r = rnd || Math.random, a = list.slice();
@@ -65,6 +68,7 @@
             speed: c.speed in SPEEDS ? c.speed : DEFAULTS.speed,
             sabotage: typeof c.sabotage === 'boolean' ? c.sabotage : DEFAULTS.sabotage,
             rainbow: [0, 1, 2, 3].includes(c.rainbow) ? c.rainbow : DEFAULTS.rainbow,
+            len: LENS.includes(c.len) ? c.len : DEFAULTS.len,
         };
     }
     /** The day as YYYY-MM-DD in local time (the daily challenge changes at local midnight). */
@@ -79,8 +83,8 @@
         return { ...cfg, total: 0 };
     }
 
-    const api = { ZIM, BASE, TIME, ROUNDS, SPRINT, DEFAULTS, TIMES, ROUND_OPTS, SPEEDS, SKIP_TAGS, SKIP_CLASSES, NAMESPACES,
-        titleFromHref, articleUrl, show, points, nextOnPath, shortest, pickRounds, rivalStep, scramble, cleanCfg, dayKey, dailyIndex, rulesFor };
+    const api = { ZIM, BASE, TIME, ROUNDS, SPRINT, DEFAULTS, TIMES, ROUND_OPTS, SPEEDS, LENS, SKIP_TAGS, SKIP_CLASSES, NAMESPACES,
+        titleFromHref, articleUrl, show, points, nextOnPath, shortest, ofLength, pickRounds, rivalStep, scramble, cleanCfg, dayKey, dailyIndex, rulesFor };
     if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
     root.Catena = api;
 
@@ -94,7 +98,7 @@
         m_zen: 'Libera', m_zen_d: 'Niente tempo, niente rivale, niente sabotaggi: esplora e basta.',
         m_mp: 'Con gli amici', m_mp_d: 'Una stanza con un codice, da 2 a 8 giocatori, le stesse sfide: vince chi arriva prima. Sabotatevi a vicenda.',
         settings: 'Impostazioni', set_note: 'Per Classica e Libera. La sfida del giorno ha le stesse regole per tutti; quelle della stanza le sceglie chi la crea.',
-        s_time: 'Tempo per sfida', s_rounds: 'Sfide per partita', s_rival: 'Rivale', s_speed: 'Velocità del rivale', sp_slow: 'lento', sp_normal: 'normale', sp_fast: 'veloce',
+        s_time: 'Tempo per sfida', s_rounds: 'Sfide per partita', s_len: 'Strada più corta', len_any: 'mista', len_2: '2 clic', len_3: '3 clic', len_4: '4 clic o più', s_rival: 'Rivale', s_speed: 'Velocità del rivale', sp_slow: 'lento', sp_normal: 'normale', sp_fast: 'veloce',
         s_sabotage: 'Sabotaggi del rivale', s_rainbow: 'Link arcobaleno per sfida', s_sound: 'Suoni e vibrazione', s_reset: 'Predefinite', s_done: 'Fatto',
         mp_name: 'Il tuo nome', mp_create: 'Crea una stanza', mp_or: 'oppure entra in una', mp_code: 'Codice della stanza', mp_join: 'Entra',
         mp_room: 'Stanza', mp_invite: 'Copia il link di invito', mp_tv: 'Mostra sulla TV', mp_enter: 'Entra in gara', mp_players: 'Giocatori', mp_rules: 'Regole',
@@ -199,11 +203,11 @@
         function paintSettings() {
             $('cv-s-time').value = String(cfg.time); $('cv-s-rounds').value = String(cfg.rounds); $('cv-s-rival').checked = cfg.rival;
             $('cv-s-speed').value = cfg.speed; $('cv-s-speed').disabled = !cfg.rival; $('cv-s-sabotage').checked = cfg.sabotage;
-            $('cv-s-rainbow').value = String(cfg.rainbow); $('cv-s-sound').checked = !!(root.VBFx && VBFx.enabled());
+            $('cv-s-rainbow').value = String(cfg.rainbow); $('cv-s-len').value = String(cfg.len); $('cv-s-sound').checked = !!(root.VBFx && VBFx.enabled());
         }
         function readSettings() {
             cfg = cleanCfg({ time: +$('cv-s-time').value, rounds: +$('cv-s-rounds').value, rival: $('cv-s-rival').checked, speed: $('cv-s-speed').value,
-                sabotage: $('cv-s-sabotage').checked, rainbow: +$('cv-s-rainbow').value });
+                sabotage: $('cv-s-sabotage').checked, rainbow: +$('cv-s-rainbow').value, len: +$('cv-s-len').value });
             put('vb_catena_cfg', cfg);
             if (root.VBFx && VBFx.enabled() !== $('cv-s-sound').checked) { VBFx.setEnabled($('cv-s-sound').checked); const b = document.querySelector('#fx-toggle button'); if (b) { b.textContent = VBFx.enabled() ? '\u{1F50A}' : '\u{1F507}'; b.setAttribute('aria-pressed', String(VBFx.enabled())); } }
             paintSettings();
@@ -213,12 +217,13 @@
         function startSolo(mode) {
             const rules = rulesFor(mode, cfg);
             const day = dayKey(new Date());
+            const bank = ofLength(SFIDE, rules.len);
             let list;
             if (mode === 'daily') {
                 const d = get('vb_catena_daily', null);
                 if (d && d.day === day) { msg('daily_done', { n: d.score }); return; }
                 list = [SFIDE[dailyIndex(day, SFIDE.length)]];
-            } else list = pickRounds(SFIDE, Math.min(rules.rounds, SFIDE.length));
+            } else list = pickRounds(bank, Math.min(rules.rounds, bank.length));
             msg('');
             run = { mode, day, rules, list, idx: -1, total: 0, solved: 0, left: rules.total };
             next();
@@ -328,7 +333,7 @@
             lastEnd = { won, why, p, perfect: won && s.clicks <= s.best, path: s.history.map(show).join(' → '), clicks: s.clicks, c: s.c };
             fx(won ? 'win' : 'lose');
             if (run.rules.total && (run.left <= 0)) return finish();
-            if (run.rules.total && run.idx + 1 >= run.list.length) run.list = run.list.concat(pickRounds(SFIDE, SFIDE.length));   // sprint: never runs out
+            if (run.rules.total && run.idx + 1 >= run.list.length) { const more = ofLength(SFIDE, run.rules.len); run.list = run.list.concat(pickRounds(more, more.length)); }   // sprint: never runs out
             if (run.rules.total) { clearInterval(timer); return next(); }   // sprint: straight on, the clock keeps running
             paintEnd();
             screen('cv-end');
@@ -507,7 +512,7 @@
                 ul.append(li);
             }
             const set = st.settings;
-            for (const [id, k] of [['cv-r-rounds', 'rounds'], ['cv-r-time', 'time'], ['cv-r-rainbow', 'rainbow']]) { if (document.activeElement !== $(id)) $(id).value = String(set[k]); $(id).disabled = !st.is_host; }
+            for (const [id, k] of [['cv-r-rounds', 'rounds'], ['cv-r-time', 'time'], ['cv-r-rainbow', 'rainbow'], ['cv-r-len', 'len']]) { if (document.activeElement !== $(id)) $(id).value = String(set[k]); $(id).disabled = !st.is_host; }
             $('cv-r-sabotage').checked = set.sabotage; $('cv-r-sabotage').disabled = !st.is_host;
             const enough = st.players.length >= 2;
             $('cv-mp-start').hidden = !st.is_host;
@@ -564,7 +569,7 @@
         async function mpAct(body) { try { mpApply(await call('POST', body)); } catch (e) { msgText(errText(e.code)); } }
         function mpSettings() {
             if (!mp || !mp.st.is_host) return;
-            mpAct({ action: 'settings', settings: { rounds: +$('cv-r-rounds').value, time: +$('cv-r-time').value, rainbow: +$('cv-r-rainbow').value, sabotage: $('cv-r-sabotage').checked } });
+            mpAct({ action: 'settings', settings: { rounds: +$('cv-r-rounds').value, time: +$('cv-r-time').value, rainbow: +$('cv-r-rainbow').value, len: +$('cv-r-len').value, sabotage: $('cv-r-sabotage').checked } });
         }
         async function mpInvite() {
             const url = location.origin + location.pathname + '?room=' + mp.st.code;
@@ -601,7 +606,7 @@
             next();
         });
         $('cv-open-settings').addEventListener('click', () => { paintSettings(); screen('cv-settings'); $('cv-s-time').focus(); });
-        for (const id of ['cv-s-time', 'cv-s-rounds', 'cv-s-rival', 'cv-s-speed', 'cv-s-sabotage', 'cv-s-rainbow', 'cv-s-sound']) $(id).addEventListener('change', readSettings);
+        for (const id of ['cv-s-time', 'cv-s-rounds', 'cv-s-rival', 'cv-s-speed', 'cv-s-sabotage', 'cv-s-rainbow', 'cv-s-len', 'cv-s-sound']) $(id).addEventListener('change', readSettings);
         $('cv-s-reset').addEventListener('click', () => { cfg = cleanCfg(null); put('vb_catena_cfg', cfg); paintSettings(); });
         $('cv-s-done').addEventListener('click', menu);
         $('cv-create').addEventListener('click', mpCreate);
@@ -612,7 +617,7 @@
         const mpLeave = async () => { try { await call('POST', { action: 'leave' }); } catch (e) { /* gone already */ } mpExit(); };
         $('cv-leave').addEventListener('click', mpLeave);
         $('cv-mp-start').addEventListener('click', () => mpAct({ action: 'start' }));
-        for (const id of ['cv-r-rounds', 'cv-r-time', 'cv-r-rainbow', 'cv-r-sabotage']) $(id).addEventListener('change', mpSettings);
+        for (const id of ['cv-r-rounds', 'cv-r-time', 'cv-r-rainbow', 'cv-r-len', 'cv-r-sabotage']) $(id).addEventListener('change', mpSettings);
         document.addEventListener('visibilitychange', () => { if (!document.hidden && mp) mpPoll(); });
         window.addEventListener('vb-lang', () => { if (s && !s.done) bar(); if (!$('cv-end').hidden) paintEnd(); if (!$('cv-intro').hidden) menu(); if (mp && mp.st && !$('cv-mp').hidden) mpRoom(); });
 

@@ -45,8 +45,14 @@ test('catena: points, rainbow link and rounds', () => {
 
 test('catena: settings, modes and the daily challenge', () => {
     assert.deepEqual(C.cleanCfg(null), C.DEFAULTS, 'the defaults are the original game');
-    assert.deepEqual(C.DEFAULTS, { time: 120, rounds: 5, rival: true, speed: 'normal', sabotage: true, rainbow: 1 });
-    assert.deepEqual(C.cleanCfg({ time: 7, rounds: 99, rival: 'x', speed: 'warp', sabotage: false, rainbow: 3 }), { ...C.DEFAULTS, sabotage: false, rainbow: 3 });
+    assert.deepEqual(C.DEFAULTS, { time: 120, rounds: 5, rival: true, speed: 'normal', sabotage: true, rainbow: 1, len: 0 });
+    assert.deepEqual(C.cleanCfg({ time: 7, rounds: 99, rival: 'x', speed: 'warp', sabotage: false, rainbow: 3, len: 9 }), { ...C.DEFAULTS, sabotage: false, rainbow: 3 });
+    for (const len of [2, 3, 4]) {
+        const l = C.ofLength(SFIDE, C.cleanCfg({ len }).len);
+        assert.ok(l.length >= Math.max(...C.ROUND_OPTS), len + ': enough for the longest game');
+        assert.ok(l.every((c) => (len === 4 ? c.length - 1 >= 4 : c.length - 1 === len)), 'only that length');
+    }
+    assert.equal(C.ofLength(SFIDE, 0).length, SFIDE.length);
     assert.ok(C.rivalStep(3, 120, 'fast') < C.rivalStep(3, 120, 'normal') && C.rivalStep(3, 120, 'normal') < C.rivalStep(3, 120, 'slow'));
     assert.ok(C.rivalStep(3, 120, 'slow') * 3 < 120, 'even the slow rival arrives before the clock');
     const cfg = { ...C.DEFAULTS, time: 60, rival: false, rainbow: 0 };
