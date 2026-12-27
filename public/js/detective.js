@@ -52,7 +52,7 @@
     root.Detective = api;
     VBI18N.add('it', {
         title: 'Detective — Talvera · vector-box', desc: 'Un caso nuovo ogni lunedì: chi ha mangiato la torta della nonna? Chat, scontrini, foto e bugie, un colpevole solo. Gioco gratis, senza account.',
-        back: '← Giochi', h1: 'Detective', pick: 'Caso', this_week: 'Il caso della settimana', archive: 'Un caso già uscito', monday: 'Un caso nuovo ogni lunedì.', all_out: 'I casi sono tutti usciti: ogni lunedì ne torna uno.',
+        back: '← Giochi', h1: 'Detective', pick: 'Caso', this_week: 'Il caso della settimana.', archive: 'Un caso già uscito.', lv1: 'Facile.', lv2: 'Medio.', lv3: 'Difficile.', monday: 'Un caso nuovo ogni lunedì.', all_out: 'I casi sono tutti usciti: ogni lunedì ne torna uno.',
         note: 'I casi sono scritti in italiano e in inglese.',
         v_docs: 'Prove', v_book: 'Taccuino', v_end: 'Accusa', suspects: 'Chi può essere stato', how: 'Tocca una riga per segnarla nel taccuino. Documenti, registri e foto dicono il vero. Le persone non sempre.', extra: 'Indizi nuovi',
         book: 'Taccuino', book_empty: 'Qui finiscono le righe che segni nelle prove.', book_how: 'Scegline due che si contraddicono, o che si somigliano troppo.', join: 'Metti insieme', drop: 'Togli dal taccuino',
@@ -65,7 +65,7 @@
         g3: 'Al primo colpo. Con te in casa non si può rubare niente.', g2: 'Bel lavoro.', g1: 'Ci sei arrivato. Il colpevole aveva fatto in tempo a cenare.', g0: 'Succede anche nei film, a metà.',
     });
     VBI18N.add('en', {
-        this_week: 'The case of the week', archive: 'An earlier case', monday: 'A new case every Monday.', all_out: 'All the cases are out: every Monday one comes back.',
+        this_week: 'The case of the week.', archive: 'An earlier case.', lv1: 'Easy.', lv2: 'Medium.', lv3: 'Hard.', monday: 'A new case every Monday.', all_out: 'All the cases are out: every Monday one comes back.',
         extra: 'New clues', drop: 'Remove from the notebook',
         no0: 'Nothing. These two get along.', no1: 'Nothing comes of it. Try another two.', no2: 'They can both be true.', had: 'You already found this one.', yes: 'Something is off here. There is a new clue.',
         which_none: 'Mark some lines in the evidence first', need: 'Choose a person and a piece of evidence.',
@@ -193,7 +193,7 @@
             const all = list(), n = released(day, all.length), now = all[weekly(day, all.length)].id, s = $('dt-case');
             own(s).replaceChildren(...all.slice(0, n).map((x, i) => { const d = (rec.cases[x.id] || {}).d; return new Option(`${i + 1}. ${x.title}${d ? ' ✓ ' + d + '/10' : d === 0 ? ' ✓' : ''}`, x.id); }).reverse());
             s.value = c.id;
-            $('dt-when').textContent = T(c.id === now ? 'this_week' : 'archive'); $('dt-monday').textContent = T(n < all.length ? 'monday' : 'all_out');
+            $('dt-when').textContent = T(c.id === now ? 'this_week' : 'archive'); $('dt-level').textContent = T('lv' + c.level); $('dt-monday').textContent = T(n < all.length ? 'monday' : 'all_out');
             $('dt-lang').hidden = VBLang.ui === VBLang.lang;
         }
         const paint = () => { paintPick(); paintDocs(); paintBook(); paintHints(); paintEnd(); };

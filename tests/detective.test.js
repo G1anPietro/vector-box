@@ -94,7 +94,7 @@ test('the page: listed; a case from the first clue to the end, on a phone; it st
         }, errors = [];
         const p = await open('it-IT', 'it', '2026-12-28T00:30:00+01:00');   // the third Monday, just after midnight in Italy
         const ids = () => p.$$eval('#dt-case option', (o) => o.map((x) => x.value));
-        assert.deepEqual(await ids(), ['motorino', 'microfono', 'torta']); assert.equal(await p.inputValue('#dt-case'), 'motorino'); assert.equal(await p.textContent('#dt-when'), 'Il caso della settimana');
+        assert.deepEqual(await ids(), ['motorino', 'microfono', 'torta']); assert.equal(await p.inputValue('#dt-case'), 'motorino'); assert.equal(await p.textContent('#dt-when'), 'Il caso della settimana.');
         await p.selectOption('#dt-case', 'torta'); assert.equal(await p.textContent('#dt-title'), 'La torta della nonna');
         assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nothing sticks out');
 
