@@ -6,7 +6,7 @@
 // Loaded WITHOUT defer by desktop.php so the class is on <html> before the first paint. Pure helpers are tested in tests/retro1999.test.js.
 (function (root) {
     'use strict';
-    const KEY = 'vb_1999', MUTE_KEY = 'vb_1999_mute', HITS_KEY = 'vb_1999_hits';
+    const KEY = 'vb_1999', MUTE_KEY = 'vb_1999_mute', HITS_KEY = 'vb_1999_hits', BAR_KEY = 'vb_1999_bar', SKIP_KEY = 'vb_1999_skip';
     const DIAL_MS = 3400;   // the whole dial-up screen, sound included
 
     /** The mode after `1999 [arg]`: on/off set it, nothing toggles it, anything else is null (print the usage). */
@@ -51,9 +51,9 @@
             r99_marquee: '*** Welcome to my homepage! *** You are online at 56k *** Sign the guestbook before you go *** New: the terminal! *** Updated every week (maybe) ***',
             r99_pause: 'Pause or resume the scrolling text', r99_guest: 'Sign my guestbook!',
             r99_hits: 'Visits from this browser:', r99_hits_note: 'Counted only in your browser, nothing is sent anywhere',
-            r99_best: 'Best viewed at 800×600', r99_dial: 'Connecting… 56k', r99_skip: 'Skip', r99_mute: 'Sound', r99_region: '1999 mode',
+            r99_best: 'Best viewed at 800×600', r99_dial: 'Connecting… 56k', r99_skip: 'Skip', r99_never: 'Do not show it again', r99_mute: 'Sound', r99_region: '1999 mode', r99_close: 'Close this bar',
             r99_s1: 'Dialling…', r99_s2: 'Verifying user name and password…', r99_s3: 'Connected at 56,000 bps',
-            r99_on: '1999 MODE: ON. Type "1999" again (or use the button at the top) to go back to ' + YEAR + '.',
+            r99_on: '1999 MODE: ON. Type "1999" again (or choose another style in Appearance) to go back to ' + YEAR + '.',
             r99_off: '1999 MODE: OFF. Welcome back to ' + YEAR + '.', r99_usage: 'Usage: 1999 [on|off]',
         });
         root.VBI18N.add('it', {
@@ -61,9 +61,9 @@
             r99_marquee: '*** Benvenuti nella mia homepage! *** Sei collegato a 56k *** Firma il guestbook prima di andare *** Novità: il terminale! *** Aggiornato ogni settimana (forse) ***',
             r99_pause: 'Ferma o riprendi il testo che scorre', r99_guest: 'Firma il mio guestbook!',
             r99_hits: 'Visite da questo browser:', r99_hits_note: 'Contate solo nel tuo browser, non viene mandato niente',
-            r99_best: 'Si vede meglio a 800×600', r99_dial: 'Connessione in corso… 56k', r99_skip: 'Salta', r99_mute: 'Audio', r99_region: 'Modalità 1999',
+            r99_best: 'Si vede meglio a 800×600', r99_dial: 'Connessione in corso… 56k', r99_skip: 'Salta', r99_never: 'Non mostrarla più', r99_mute: 'Audio', r99_region: 'Modalità 1999', r99_close: 'Chiudi questa barra',
             r99_s1: 'Composizione del numero…', r99_s2: 'Verifica di nome utente e password…', r99_s3: 'Connesso a 56.000 bps',
-            r99_on: 'MODALITÀ 1999: ATTIVA. Scrivi di nuovo "1999" (o usa il pulsante in alto) per tornare al ' + YEAR + '.',
+            r99_on: 'MODALITÀ 1999: ATTIVA. Scrivi di nuovo "1999" (o scegli un altro stile in Aspetto) per tornare al ' + YEAR + '.',
             r99_off: 'MODALITÀ 1999: SPENTA. Bentornato nel ' + YEAR + '.', r99_usage: 'Uso: 1999 [on|off]',
         });
     }
@@ -146,9 +146,11 @@
         const row = el('div', 'r99-dial-row');
         const skip = el('button', 'r99-btn', t('r99_skip')); skip.type = 'button';
         const mute = el('button', 'r99-btn', t('r99_mute')); mute.type = 'button';
+        const never = el('button', 'r99-btn', t('r99_never')); never.type = 'button';
+        never.addEventListener('click', () => { root.VBRetro.skip = true; finish(); });
         const syncMute = () => mute.setAttribute('aria-pressed', read(MUTE_KEY) === '1' ? 'false' : 'true');
         syncMute();
-        row.append(mute, skip);
+        row.append(mute, skip, never);
         win.append(title, pcsSvg(), status, bar, row);
         box.appendChild(win);
         doc.body.appendChild(box);
@@ -171,7 +173,7 @@
         }
         function onKey(e) {
             if (e.key === 'Escape') { e.preventDefault(); finish(); }
-            else if (e.key === 'Tab') { e.preventDefault(); (doc.activeElement === skip ? mute : skip).focus(); }   // keep focus in the dialog
+            else if (e.key === 'Tab') { e.preventDefault(); const all = [mute, skip, never]; all[(all.indexOf(doc.activeElement) + (e.shiftKey ? 2 : 1)) % 3].focus(); }   // keep focus in the dialog
         }
         doc.addEventListener('keydown', onKey, true);
         skip.addEventListener('click', finish);
@@ -203,7 +205,11 @@
         counter.append(el('span', '', t('r99_hits') + ' '), el('span', 'r99-digits', counterDigits(read(HITS_KEY))));
 
         const best = el('span', 'r99-best', t('r99_best'));
-        strip.append(backBtn, sign, marquee, guest, counter, best);
+        const close = el('button', 'r99-btn r99-close', '×'); close.type = 'button';
+        close.title = t('r99_close'); close.setAttribute('aria-label', t('r99_close'));
+        close.addEventListener('click', () => { root.VBRetro.bar = false; });
+        strip.append(backBtn, sign, marquee, guest, counter, best, close);
+        strip.hidden = !root.VBRetro.bar;
         header.before(strip);
     }
 
@@ -214,7 +220,7 @@
         html.classList.toggle('retro1999', on);
         if (!on) return;
         buildChrome();
-        if (gesture && !reduced()) dialUp(scanIn);
+        if (gesture && !reduced() && !root.VBRetro.skip) dialUp(scanIn);
     }
     // Images and windows appear line by line for a moment, like on a slow line
     function scanIn() {
@@ -222,7 +228,16 @@
         setTimeout(() => html.classList.remove('r99-loading'), 1700);
     }
 
-    root.VBRetro = { get on() { return html.classList.contains('retro1999'); }, set: setMode, nextState };
+    const changed = () => root.dispatchEvent(new Event('vb-1999'));   // the checkboxes of Appearance (js/os.js)
+    root.VBRetro = {
+        get on() { return html.classList.contains('retro1999'); }, set: setMode, nextState,
+        /** The bar at the top: closed for good until it is asked for again in Appearance. */
+        get bar() { return read(BAR_KEY) !== '0'; },
+        set bar(on) { write(BAR_KEY, on ? '1' : '0'); const s = doc.getElementById('r99-strip'); if (s) s.hidden = !on; changed(); },
+        /** No dial-up screen when the mode starts. */
+        get skip() { return read(SKIP_KEY) === '1'; },
+        set skip(on) { write(SKIP_KEY, on ? '1' : '0'); changed(); },
+    };
 
     // Before the first paint: the class, so nothing flashes in today's colours
     function bumpHits() {

@@ -1,5 +1,5 @@
-// public/js/os.js — desktop.php as an operating system: the style (Talvera, Cyberpunk, Frutiger Aero, 1999), the start menu, the clock, the right-click menu,
-// the Files app (the same files as the terminal, js/commands.js) and what the windows tell the pages inside them. The windows: js/window_manager.js.
+// public/js/os.js — desktop.php as an operating system: the style (Talvera, Cyberpunk, Frutiger Aero, 1999), the start menu, the clock, the options of the screen
+// and what the windows tell the pages inside them. The windows: js/window_manager.js. The files, the icons and the right-click menu: js/os-file.js.
 // Loaded without defer: the style is on <html> before the first paint.
 (() => {
     'use strict';
@@ -8,8 +8,14 @@
 
     const root = document.documentElement, KEY = 'vb_os_look', $ = (id) => document.getElementById(id);
     const all = (sel, from = document) => [...from.querySelectorAll(sel)];
-    let look = 'talvera';
-    try { look = localStorage.getItem(KEY) || look; } catch { /* storage blocked: the choice lasts for this page */ }
+    const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+    const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage blocked: the choice lasts for this page */ } };
+    let look = read(KEY) || 'talvera';
+    // the lines of an old monitor: every style has its own answer, and at the start only 1999 has them
+    let lines = { 1999: true };
+    try { lines = { ...lines, ...JSON.parse(read('vb_os_lines')) }; } catch { /* not readable: as at the start */ }
+    const style = () => (root.classList.contains('retro1999') ? '1999' : look);
+    root.classList.toggle('crt43', read('vb_os_43') === '1');
 
     /** Gives a page inside a window the style of the desktop (js/tema.js of that page calls it before its first paint). */
     window.vbDress = (html) => {
@@ -17,11 +23,20 @@
         for (const c of ['cyber', 'aero', 'retro1999']) html.classList.toggle(c, root.classList.contains(c));
         for (const p of ['--bg-color', '--accent-color', '--text-muted']) html.style.setProperty(p, root.style.getPropertyValue(p));
     };
+    /** The checkboxes of Appearance that are not in js/theme.js and js/menu.js. */
+    const OPTIONS = {
+        'scanline-toggle': { get: () => !!lines[style()], set: (on) => { lines[style()] = on; write('vb_os_lines', JSON.stringify(lines)); paint(); } },
+        'crt-toggle': { get: () => root.classList.contains('crt43'), set: (on) => { root.classList.toggle('crt43', on); write('vb_os_43', on ? '1' : '0'); window.vbFitWindows(); } },
+        'r99-bar-toggle': { get: () => window.VBRetro.bar, set: (on) => { window.VBRetro.bar = on; } },
+        'r99-skip-toggle': { get: () => window.VBRetro.skip, set: (on) => { window.VBRetro.skip = on; } },
+    };
     const paint = () => {
         const old = root.classList.contains('retro1999'), cyber = look === 'cyber' && !old;
         root.classList.toggle('cyber', cyber);
         root.classList.toggle('aero', look === 'aero' && !old);
-        for (const r of all('[name="os-look"]')) r.checked = r.value === (old ? '1999' : look);
+        for (const r of all('[name="os-look"]')) r.checked = r.value === style();
+        document.body?.classList.toggle('scanlines-active', !!lines[style()]);
+        for (const [id, o] of Object.entries(OPTIONS)) if ($(id)) $(id).checked = o.get();
         for (const f of all('iframe')) { const h = f.contentDocument?.documentElement; if (h?.classList.contains('inwin')) { window.vbDress(h); f.contentWindow.vbNight?.(); } }
         window.vbNight?.();
         const on = cyber && window.matrixWanted?.();
@@ -31,6 +46,7 @@
     paint();
     new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['class'] });   // the night button, the terminal command `1999`, the strip of 1999
     addEventListener('vb-theme-change', paint);
+    addEventListener('vb-1999', paint);
 
     document.addEventListener('DOMContentLoaded', () => {
         const PHONE = matchMedia('(max-width: 768px)');
@@ -38,10 +54,11 @@
         for (const r of all('[name="os-look"]')) r.addEventListener('change', () => {
             if (r.value === '1999') { window.VBRetro.set(true, { gesture: true }); return; }
             look = r.value;
-            try { localStorage.setItem(KEY, look); } catch { /* as above */ }
+            write(KEY, look);
             window.VBRetro.set(false);
             paint();
         });
+        for (const [id, o] of Object.entries(OPTIONS)) $(id).addEventListener('change', (e) => o.set(e.target.checked));
 
         // ---------- opening ----------
         const start = $('os-start'), menu = $('os-menu'), context = $('os-context'), find = $('os-find');
@@ -66,7 +83,7 @@
             context.hidden = true;
             if (!start.hidden && !e.target.closest('#os-start, #os-menu')) showStart(false);
             const app = e.target.closest('[data-open]');
-            if (app) { showStart(false); if (app.dataset.open === 'win-files') files(); window.openWindow(app.dataset.open); }
+            if (app) { showStart(false); window.openWindow(app.dataset.open); }
         });
         for (const [sel, id] of [['.taskbar .dmcount', 'win-chat'], ['.taskbar .turncount', 'win-games']]) {
             const a = document.querySelector(sel);
@@ -84,23 +101,6 @@
         }));
         for (const h of all('.window-header')) h.addEventListener('dblclick', (e) => { if (!PHONE.matches && !e.target.closest('button, a')) window.toggleMaximize(h.parentElement.id); });
 
-        // ---------- right click on the desk ----------
-        const desk = document.querySelector('.desktop-viewport');
-        desk.addEventListener('contextmenu', (e) => {
-            if (PHONE.matches || e.target.closest('.draggable-window, button')) return;
-            e.preventDefault();
-            context.hidden = false;
-            context.style.left = Math.min(e.clientX, innerWidth - context.offsetWidth - 4) + 'px';
-            context.style.top = Math.min(e.clientY, innerHeight - context.offsetHeight - 4) + 'px';
-            context.querySelector('button').focus();
-        });
-        $('ctx-tidy').addEventListener('click', () => all('.draggable-window:not(.hidden)').forEach((win, i) => {
-            win.classList.remove('maximized');
-            win.style.left = 220 + (i % 8) * 34 + 'px'; win.style.top = 12 + (i % 8) * 34 + 'px';
-            window.bringToFront(win);
-        }));
-        $('ctx-full').addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()));
-
         // ---------- clock ----------
         const clock = $('os-clock'), lang = window.VBLang?.ui || root.lang;
         const tick = () => {
@@ -111,54 +111,5 @@
         };
         tick();
         setInterval(tick, 5000);
-
-        // ---------- files ----------
-        const list = $('files-list'), it = window.VBLang?.lang === 'it';
-        let path = ['~'];
-        const dir = () => path.reduce((d, name) => d[name].children, fileSystem);
-        const edit = (d, name) => {
-            window.openWindow('win-terminal');   // the editor (nano) lives in the terminal
-            window.openNanoEditor(name, d[name]?.content || '', (text) => {
-                d[name] = { type: 'file', content: text };
-                saveFileSystem();
-                if (name.endsWith('.conf')) parseAndApplyRiceConf(text);
-                files();
-            });
-        };
-        const button = (text, icon, run) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            if (icon) b.append(document.querySelector(`.os-icons [data-open="${icon}"] .di`).cloneNode(true));
-            b.append(text);
-            b.addEventListener('click', run);
-            return b;
-        };
-        function files() {
-            try { dir(); } catch { path = ['~']; }   // the folder was deleted from the terminal
-            const d = dir();
-            $('files-path').textContent = path.join('/');
-            $('files-up').disabled = path.length === 1;
-            list.replaceChildren(...Object.keys(d).sort((a, b) => (d[b].type === 'dir') - (d[a].type === 'dir') || a.localeCompare(b)).map((name) => {
-                const li = document.createElement('li'), folder = d[name].type === 'dir';
-                const del = button('×', '', () => {
-                    if (!confirm((it ? 'Eliminare ' : 'Delete ') + name + '?')) return;
-                    delete d[name]; saveFileSystem(); files();
-                });
-                del.className = 'del';
-                del.setAttribute('aria-label', (it ? 'Elimina: ' : 'Delete: ') + name);
-                li.append(button(name, folder ? 'win-files' : 'win-notes', () => { if (folder) { path.push(name); files(); } else edit(d, name); }), del);
-                return li;
-            }));
-        }
-        const newFile = () => {
-            const name = (prompt(it ? 'Nome del file' : 'Name of the file', 'note.txt') || '').trim().replaceAll('/', '-');
-            if (!name) return;
-            if (dir()[name]?.type === 'dir') { alert(it ? 'Esiste già una cartella con questo nome.' : 'There is already a folder with this name.'); return; }
-            edit(dir(), name);
-        };
-        $('files-up').addEventListener('click', () => { path.pop(); files(); });
-        $('files-new').addEventListener('click', newFile);
-        $('ctx-new').addEventListener('click', newFile);
-        files();
     });
 })();

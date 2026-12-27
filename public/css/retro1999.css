@@ -28,12 +28,11 @@ html.retro1999 body {
     color: #000;
 }
 html.retro1999 #canvas { display: none; }
-html.retro1999 body.scanlines-active::after { display: none !important; }
 html.retro1999 :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px dotted #000 !important; outline-offset: 1px; }
 html.retro1999 .terminal-box :focus-visible { outline-color: #fff !important; }
 
 /* bevels: raised (buttons, windows) and sunken (fields) */
-html.retro1999 :is(.cyber-panel, .taskbar, .os-start, .os-context, .btn, .win-btn, #os-menu, .taskbar-btn, .r99-btn, .r99-dial-win) {
+html.retro1999 :is(.cyber-panel, .taskbar, .os-start, .os-context, .os-ask, .os-ghost, .btn, .win-btn, #os-menu, .taskbar-btn, .r99-btn, .r99-dial-win) {
     background: var(--r99-face) !important;
     color: #000 !important;
     border: 2px solid !important;
@@ -73,6 +72,11 @@ html.retro1999 .os-icons span { background: none; text-shadow: none; }
 html.retro1999 .os-icons button:focus-visible span, html.retro1999 .os-icons button:hover span { background: #000080; }
 html.retro1999 :is(.os-apps, .os-context) button:hover { background: #000080; color: #fff; }
 html.retro1999 :is(.term-muted, .os-foot) { color: #000 !important; }
+html.retro1999 .files-main { background: #fff; }
+html.retro1999 .os-files button, html.retro1999 #files-list li { border-radius: 0; }
+html.retro1999 #files-list li:has([aria-pressed="true"]), html.retro1999 #files-side [aria-current] { background: #000080; }
+html.retro1999 #files-list li:has([aria-pressed="true"]) button { background: none; }
+html.retro1999 #files-list li:has([aria-pressed="true"]) *, html.retro1999 #files-side [aria-current], html.retro1999 #files-side [aria-current] .di { color: #fff; }
 
 /* windows */
 html.retro1999 .window-header {
@@ -103,6 +107,7 @@ html.retro1999 .r99-strip {
 }
 html.retro1999 .r99-btn { padding: 2px 10px; font-size: 0.9rem; cursor: pointer; white-space: nowrap; }
 html.retro1999 .r99-back { font-weight: bold; }
+html.retro1999 .r99-close { min-width: 30px; padding: 0 6px; font-size: 1.1rem; line-height: 1.4; }
 .r99-sign { display: inline-flex; align-items: center; gap: 4px; font-weight: bold; white-space: nowrap; }
 .r99-sign svg { width: 26px; height: 26px; flex: none; }
 .r99-marquee {
@@ -145,7 +150,7 @@ html.retro1999 .r99-back { font-weight: bold; }
 .r99-dial-status { margin: 10px 12px; min-height: 1.3em; }
 .r99-dial-bar { height: 16px; margin: 0 16px 12px; background: #fff; border: 2px inset #808080; overflow: hidden; }
 .r99-dial-bar i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #000080 0 10px, transparent 10px 12px); transition: width 3.2s linear; }
-.r99-dial-row { display: flex; gap: 8px; justify-content: center; }
+.r99-dial-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 0 12px; }
 .r99-dial .r99-btn { min-width: 80px; padding: 4px 10px; font-size: 0.95rem; }
 @media (prefers-reduced-motion: no-preference) { .r99-line { animation: r99-dash 0.6s linear infinite; } }
 @keyframes r99-dash { to { stroke-dashoffset: -18; } }

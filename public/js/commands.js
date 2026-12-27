@@ -124,12 +124,17 @@ function loadFileSystem() {
     return defaultFileSystem;
 }
 
+/** Saves the files and tells who shows them (js/os-file.js). False: the browser has no room left. */
 function saveFileSystem() {
+    let saved = true;
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(fileSystem));
     } catch (e) {
         console.warn("Failed to save VFS to storage:", e);
+        saved = false;
     }
+    window.dispatchEvent(new Event('vb-files'));
+    return saved;
 }
 
 const fileSystem = loadFileSystem();
@@ -958,7 +963,9 @@ async function handleCommand(rawVal, printGuestLog, renderNativeAscii) {
 
     const parts = trimmedInput.split(/\s+/);
     const commandName = parts[0].toLowerCase();
-    const args = parts.slice(1);
+    const args = ['cd', 'cat', 'nano', 'rm', 'touch', 'mkdir'].includes(commandName)
+        ? (trimmedInput.match(/"[^"]*"|\S+/g) || []).slice(1).map((a) => a.replaceAll('"', ''))   // cd "New folder"
+        : parts.slice(1);
 
     if (Object.hasOwn(commandHandlers, commandName)) {   // not "constructor"
         await commandHandlers[commandName](args, printGuestLog, rawVal, renderNativeAscii);

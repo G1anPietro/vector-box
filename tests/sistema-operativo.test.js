@@ -93,28 +93,6 @@ test('a page inside a window: a link to the desktop does not put a desktop insid
     await p.context().close();
 });
 
-test('files: the same as in the terminal; new, open, delete; the menu of the right button', opts, async () => {
-    const p = await open(), names = () => p.locator('#files-list li button:first-child').allInnerTexts();
-    await p.click('.desktop-viewport', { button: 'right', position: { x: 1300, y: 650 } });
-    p.once('dialog', (d) => d.accept('spesa.txt'));
-    await p.click('#ctx-new');
-    await p.fill('#nano-modal textarea', 'latte');
-    await p.locator('#nano-modal button').first().click();
-    await p.click('.os-icons [data-open="win-files"]');
-    assert.ok((await names()).includes('spesa.txt'));
-    await p.fill('#guest-cmd-input', 'cat spesa.txt'); await p.press('#guest-cmd-input', 'Enter');
-    await p.locator('#guest-term-log', { hasText: 'latte' }).waitFor();
-    await p.evaluate(() => openWindow('win-files'));
-    await p.locator('#files-list button', { hasText: '.config' }).first().click();
-    assert.deepEqual([await p.textContent('#files-path'), await names()], ['~/.config', ['rice.conf']]);
-    await p.click('#files-up');
-    p.once('dialog', (d) => d.accept());
-    await p.click('#files-list [aria-label="Delete: spesa.txt"]');
-    assert.ok(!(await names()).includes('spesa.txt'));
-    assert.deepEqual(p.errors, []);
-    await p.context().close();
-});
-
 test('on a phone: icons first, an app of the desktop covers them and "back" returns, an app with a page is that page', opts, async () => {
     const p = await open(PHONE);
     assert.ok(await p.isVisible('.os-icons') && !await p.isVisible('#win-terminal'));

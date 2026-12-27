@@ -50,6 +50,7 @@ const DESK_ICONS = [
     'bell'     => '<path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>',
     'eye'      => '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     'code'     => '<path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/>',
+    'grid'     => '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
     'restore'  => '<path d="M4 9h11a5 5 0 0 1 0 10H8M8 5L4 9l4 4"/>',
     'check'    => '<path d="M5 12l5 5 9-10"/>',
     'stats'    => '<path d="M4 20h16M7 16v-5M12 16V6M17 16V9"/>',

@@ -108,17 +108,5 @@
                 write('vb_glass', glassToggle.checked ? 'on' : 'off');
             });
         }
-
-        // Scanlines: only on the desktop (index), a CRT effect over the whole screen
-        const scanlineToggle = document.getElementById('scanline-toggle');
-        if (scanlineToggle) {
-            const on = read('scanlines_active') === 'true';
-            scanlineToggle.checked = on;
-            document.body.classList.toggle('scanlines-active', on);
-            scanlineToggle.addEventListener('change', () => {
-                document.body.classList.toggle('scanlines-active', scanlineToggle.checked);
-                write('scanlines_active', scanlineToggle.checked ? 'true' : 'false');
-            });
-        }
     });
 })();
