@@ -16,6 +16,7 @@ const COLORS = {
 const ADMIN_HELP = {
     "/ban": "Permanently ban user from system. Usage: /ban <username>",
     "/timeout": "Temporarily restrict user for specified minutes. Usage: /timeout <username> [minutes]",
+    "/delmsg": "Delete a reported message of a chat group. Usage: /delmsg <number>",
     "/unban": "Restore access for banned or timed-out user. Usage: /unban <username>",
     "/grantbook": "Grant book reader permissions to a user. Usage: /grantbook <username>",
     "/revokebook": "Revoke book reader permissions from a user. Usage: /revokebook <username>",

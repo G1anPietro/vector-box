@@ -4,6 +4,7 @@
 //
 // Erasure rules (kept in step with the privacy page):
 //  - chat (with its polls), votes, reactions, guestbook and private messages written or received by the account are deleted (both sides of a conversation), with the encryption keys;
+//  - the account leaves its groups: its messages, votes and reactions there are deleted, a group it owned passes to whoever has been there longest (chatGroupLeave), an empty one is deleted;
 //  - progress, bookmarks, highlights and notes, book labels, reading log, notifications, push subscriptions, quizzes, scores, room matches, achievements, share links and class membership are deleted;
 //  - class material the person made (notes, files, calendar entries, documents): deleted when $deleteMaterials, otherwise it
 //    stays in the class with no author (author_id 0, which the pages show as nobody);
@@ -12,7 +13,7 @@
 //  - an admin, or the manager of a class, cannot be erased here: the class must be handed over or closed first.
 // Not reachable from the account (no link to it): the visit counter (hash of IP + browser), rate-limit buckets, server logs;
 // they expire by themselves (see retention.php).
-require_once __DIR__ . '/database.php';
+require_once __DIR__ . '/chat_lib.php';
 require_once __DIR__ . '/appunti_lib.php';
 require_once __DIR__ . '/news_lib.php';
 
@@ -64,6 +65,11 @@ function accountExport(PDO $db, int $userId): array {
                                     WHERE m.sender_id = :i OR m.recipient_id = :i ORDER BY m.id', $u),
         'message_keys' => $all('SELECT id, public_key, wrapped AS private_key_wrapped_with_your_phrase, active, created_at FROM dm_keys WHERE user_id = :i', $u),   // what is encrypted stays encrypted: the server cannot open it
         'blocked_users' => $all('SELECT a.username, b.created_at FROM dm_blocks b LEFT JOIN accounts a ON a.id = b.blocked_id WHERE b.blocker_id = :i', $u),
+        // groups: what this person wrote, voted and is in; the words of the others are theirs (a vote is the number of the choice, from 1)
+        'chat_groups' => $all('SELECT g.name, g.owner_id = :i AS owner, m.joined_at FROM chat_group_members m JOIN chat_groups g ON g.id = m.group_id WHERE m.user_id = :i', $u),
+        'chat_group_messages' => $all('SELECT m.id, m.group_id, m.body, p.options AS poll, m.created_at FROM chat_group_messages m LEFT JOIN chat_group_polls p ON p.message_id = m.id WHERE m.user_id = :i AND m.deleted_at IS NULL ORDER BY m.id', $u),
+        'chat_group_poll_votes' => $all('SELECT message_id, choice + 1 AS choice FROM chat_group_poll_votes WHERE user_id = :i', $u),
+        'chat_group_reactions' => $all('SELECT message_id, emoji FROM chat_group_reactions WHERE user_id = :i', $u),
         'poker_stats' => $all('SELECT hands_played, hands_won, chips_won, biggest_pot, updated_at FROM poker_stats WHERE user_id = :i', $u),
         'roulette' => $all('SELECT chips, refill_day, full_hits FROM roulette_accounts WHERE user_id = :i', $u),
         'roulette_spins' => $all('SELECT bets, number, staked, paid, created_at FROM roulette_spins WHERE user_id = :i ORDER BY id', $u),
@@ -139,11 +145,15 @@ function accountErase(PDO $db, int $userId, bool $deleteMaterials): array {
         $gone['guestbook'] = $run('DELETE FROM guestbook WHERE user_id = :i OR username = :n', $name);
         $gone['private_messages'] = $run('DELETE FROM dm_messages WHERE sender_id = :i OR recipient_id = :i', $u);
         $run('DELETE FROM dm_blocks WHERE blocker_id = :i OR blocked_id = :i', $u);
+        $gone['group_messages'] = $run('DELETE FROM chat_group_messages WHERE user_id = :i', $u);
+        $groups = $db->prepare('SELECT group_id FROM chat_group_members WHERE user_id = :i'); $groups->execute($u);
+        foreach ($groups->fetchAll(PDO::FETCH_COLUMN) as $g) chatGroupLeave($db, (int)$g, $userId);
+        $run('UPDATE chat_group_members SET added_by = NULL WHERE added_by = :i', $u);
         $run('DELETE FROM poker_players WHERE user_id = :i', $u);
         $run('DELETE FROM poker_stats WHERE user_id = :i', $u);
         $run("UPDATE poker_tables SET creator_username = 'deleted' WHERE creator_username = :n", [':n' => $username]);
         $run("UPDATE books SET uploaded_by = 'deleted' WHERE uploaded_by = :n", [':n' => $username]);
-        foreach (['dm_keys', 'chat_poll_votes', 'chat_reactions', 'reading_progress', 'bookmarks', 'book_highlights', 'book_tags', 'reading_log', 'personal_records', 'read_progress', 'notifications', 'push_subscriptions', 'review_cards', 'custom_quizzes',
+        foreach (['dm_keys', 'chat_poll_votes', 'chat_reactions', 'chat_group_poll_votes', 'chat_group_reactions', 'reading_progress', 'bookmarks', 'book_highlights', 'book_tags', 'reading_log', 'personal_records', 'read_progress', 'notifications', 'push_subscriptions', 'review_cards', 'custom_quizzes',
                   'quiz_answers', 'quiz_seen', 'score_events', 'game_scores', 'class_log', 'share_links', 'class_members', 'room_months', 'achievements', 'roulette_accounts', 'roulette_spins', 'dungeon_runs', 'exam_sims', 'app_devices', 'flash_progress', 'chess_profiles'] as $t) {
             $run("DELETE FROM $t WHERE user_id = :i", $u);
         }

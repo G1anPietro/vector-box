@@ -151,15 +151,36 @@ window.vbLocalStamp = (utc) => {
 window.vbRefusal = (data) => {
     const left = data.code === 'restricted' && /(\d+) more minute/.exec(data.error);
     const key = left ? 'no_write_min' : { restricted: 'no_write', slow_down: 'no_fast', too_long: 'no_long', read_only: 'no_read_only', unknown_command: 'no_command', no_room: 'no_room',
-        poll_usage: 'ch_help_poll', quote_gone: 'ch_quote_gone_send', blocked: 'dm_cannot' }[data.code];
+        poll_usage: 'ch_help_poll', quote_gone: 'ch_quote_gone_send', blocked: 'dm_cannot',
+        bad_name: 'gr_bad_name', too_many: 'gr_too_many', full: 'gr_full', owner_full: 'gr_owner_full', already: 'gr_already', no_user: 'cx_no_user', not_owner: 'gr_not_owner', cannot_add: 'gr_blocked' }[data.code];
     return key ? VBLang.t(key, { n: left && left[1] }) : data.error || VBLang.t('ch_send_fail');
 };
 
 VBI18N.add('en', {
     cx_no_user: 'There is nobody with that name.', cx_ro: 'Only the admins write here', cx_unread: '{n} unread',
+    gr_added: '{u} added you', gr_empty: 'No messages yet', gr_info: 'People and settings of the group ({n} people)', gr_gone: 'This group does not exist, or you are not in it any more.',
+    gr_hello: '{u} added you to this group. You also see what was written before you came in, and the others see what you write.', gr_stay: 'Fine, I stay', gr_leave: 'Leave', gr_leave_block: 'Leave and block {u}',
+    gr_find: 'Add a person: write their username', gr_found: 'People found', gr_not: 'Do not add {u}', gr_refused: 'Not added: {u}. They do not exist or cannot be added by you.', gr_blocked: 'This person cannot be added by you.',
+    gr_owner: 'owner', gr_make_owner: 'Make owner', gr_owner_sure: 'Make {u} the owner of the group? You stay in it, but only they can change it.', gr_remove: 'Remove', gr_remove_sure: 'Remove {u} from the group? They will not see it any more.',
+    gr_leave_sure: 'Leave the group? You will not see its messages any more. What you wrote stays.', gr_leave_owner: 'Leave the group? The person who has been in it longest becomes the owner. What you wrote stays.',
+    gr_leave_last: 'You are the only one left: if you leave, the group and all its messages are deleted. Leave?', gr_drop_sure: 'Delete “{g}” with all its messages, for everybody? There is no way back.',
+    gr_delete_sure: 'Delete this message? It disappears for everybody in the group.', gr_report_sure: 'Report this message to the administrators? They will read this message and who wrote it, nothing else of the group.',
+    gr_bad_name: 'The name has 1 to 40 characters.', gr_too_many: 'You already own 20 groups: delete one or hand it over.', gr_full: 'The group is full: 50 people at most.', gr_owner_full: 'This person already owns too many groups.',
+    gr_already: 'Already in the group.', gr_not_owner: 'Only the owner of the group can do this.',
+    po_choice: 'Choice {n}', po_two: 'Write a question and at least two choices.', po_same: 'Two choices are the same.',
 });
 VBI18N.add('it', {
     cx_no_user: 'Non c\'è nessuno con questo nome.', cx_ro: 'Qui scrivono solo gli admin', cx_unread: '{n} non letti',
+    gr_added: '{u} ti ha aggiunto', gr_empty: 'Ancora nessun messaggio', gr_info: 'Persone e impostazioni del gruppo ({n} persone)', gr_gone: 'Questo gruppo non esiste, o non ne fai più parte.',
+    gr_hello: '{u} ti ha aggiunto a questo gruppo. Vedi anche quello che è stato scritto prima che entrassi, e gli altri vedono quello che scrivi.', gr_stay: 'Va bene, resto', gr_leave: 'Esci', gr_leave_block: 'Esci e blocca {u}',
+    gr_find: 'Aggiungi una persona: scrivi il suo nome utente', gr_found: 'Persone trovate', gr_not: 'Non aggiungere {u}', gr_refused: 'Non aggiunti: {u}. Non esistono o non puoi aggiungerli tu.', gr_blocked: 'Non puoi aggiungere questa persona.',
+    gr_owner: 'proprietario', gr_make_owner: 'Rendi proprietario', gr_owner_sure: 'Passare il gruppo a {u}? Tu resti dentro, ma potrà modificarlo solo il nuovo proprietario.', gr_remove: 'Togli', gr_remove_sure: 'Togliere {u} dal gruppo? Non lo vedrà più.',
+    gr_leave_sure: 'Uscire dal gruppo? Non vedrai più i suoi messaggi. Quello che hai scritto resta.', gr_leave_owner: 'Uscire dal gruppo? Il proprietario diventa chi ne fa parte da più tempo. Quello che hai scritto resta.',
+    gr_leave_last: 'Sei rimasto solo tu: se esci, il gruppo e tutti i suoi messaggi vengono eliminati. Uscire?', gr_drop_sure: 'Eliminare «{g}» con tutti i messaggi, per tutti? Non si torna indietro.',
+    gr_delete_sure: 'Eliminare questo messaggio? Sparisce per tutto il gruppo.', gr_report_sure: 'Segnalare questo messaggio agli amministratori? Leggeranno questo messaggio e chi l\'ha scritto, nient\'altro del gruppo.',
+    gr_bad_name: 'Il nome ha da 1 a 40 caratteri.', gr_too_many: 'Hai già 20 gruppi tuoi: eliminane uno o passalo a qualcuno.', gr_full: 'Il gruppo è pieno: al massimo 50 persone.', gr_owner_full: 'Questa persona ha già troppi gruppi suoi.',
+    gr_already: 'È già nel gruppo.', gr_not_owner: 'Può farlo solo il proprietario del gruppo.',
+    po_choice: 'Scelta {n}', po_two: 'Scrivi una domanda e almeno due scelte.', po_same: 'Due scelte sono uguali.',
 });
 
 /** The "[!]" next to a message somebody else wrote (chat, guestbook): asks, then tells the administrators (api/report.php). */

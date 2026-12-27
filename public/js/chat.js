@@ -1,5 +1,6 @@
-// public/js/chat.js — pages/chat.php: the rooms and the private messages in one app. A list on the left (rooms, people), one open conversation on the right.
+// public/js/chat.js — pages/chat.php: the public rooms, the private messages and the groups in one app. A list on the left with two tabs (people, public rooms), one open conversation on the right.
 // Rooms: api/get_feed.php, the live stream (the Node hub or api/uplink_stream.php), api/uplink_send.php. People: api/dm.php, sealed by js/dm-cifra.js when both switch it on.
+// Groups: api/groups.php, asked every few seconds with the private messages and never through the stream; here a group is a room called "g:<id>", so messages, polls, reactions and quotes are the same code.
 // The page asks nothing of the desktop: every address comes from <body data-base>. User text goes in with textContent only.
 (() => {
     'use strict';
@@ -31,11 +32,12 @@
         return data;
     };
 
-    // ---- what is open: { kind: 'room', id } | { kind: 'dm', user: { id, username } } | null ----
+    // ---- what is open: { kind: 'room', id } | { kind: 'group', id: 'g:<id>' } | { kind: 'dm', user: { id, username } } | null ----
     let conv = null;
-    const keyOf = (c) => c.kind === 'room' ? 'r:' + c.id : 'd:' + c.user.id;
+    const keyOf = (c) => c.kind === 'dm' ? 'd:' + c.user.id : 'r:' + c.id;
     const drafts = new Map();   // key -> what was being written there
-    const activeRoom = () => conv && conv.kind === 'room' ? conv.id : null;
+    const activeRoom = () => conv && conv.kind !== 'dm' ? conv.id : null;
+    const isGroup = (id) => String(id).startsWith('g:'), gid = (id) => Number(String(id).slice(2));
     const cur = () => conv && conv.kind === 'dm' ? conv.user : null;
     /** On the screen for real: what nobody sees must not become "read". */
     const convVisible = () => !document.hidden && $('cx-open').getClientRects().length > 0;
@@ -88,13 +90,14 @@
     // ---- the person, the rooms, the sidebar ----
     let rooms = [];
     const unread = {};      // room id -> messages that came while another conversation was open
+    let groups = [];        // my groups (api/groups.php?action=list)
     let convList = [];      // the conversations with people (api/dm.php?action=conversations)
     let found = null;       // the people the search box found, null = no search
     let needle = '';
     const known = new Map();   // lower-case name -> { id, username }, for #dm/<name>
     const roomName = (id) => { const r = rooms.find((x) => x.id === id); return r ? r.name : id; };
 
-    const row = (cls, av, name, prev, meta, badge, current, onClick) => {
+    const row = (cls, av, name, prev, meta, badge, current, onClick, said = false) => {   // said: the second line was written by a person, it is not translated
         const b = el('button', 'cx-item' + (cls ? ' ' + cls : ''));
         b.type = 'button';
         if (current) b.setAttribute('aria-current', 'true');
@@ -102,8 +105,10 @@
         const who = el('span', 'cx-name', name);
         who.translate = false;   // names are written by people
         t.append(who);
-        if (prev) t.append(el('span', 'cx-prev', prev));
-        b.append(el('span', 'cx-av', av), t);
+        if (prev) { const p = el('span', 'cx-prev', prev); p.translate = !said; t.append(p); }
+        const pic = el('span', 'cx-av');
+        pic.append(av);
+        b.append(pic, t);
         if (meta || badge) {
             const m = el('span', 'cx-meta');
             if (meta) m.append(el('span', 'cx-when', meta));
@@ -116,22 +121,38 @@
     const stamp = (utc) => { const d = vbLocalStamp(utc); return d.slice(0, 10) === vbLocalStamp(new Date().toISOString()).slice(0, 10) ? d.slice(11, 16) : d.slice(5, 10); };
 
     const renderRooms = () => {
-        const q = needle.toLowerCase();
-        const list = rooms.filter((r) => !q || (r.name + ' ' + r.id).toLowerCase().includes(q));
-        $('cx-rooms').replaceChildren(...list.map((r) => row('room', '#', r.name, Number(r.is_private) === 1 && !S.isAdmin ? T('cx_ro') : '', '',
+        $('cx-rooms').replaceChildren(...rooms.map((r) => row('room', '#', r.name, Number(r.is_private) === 1 && !S.isAdmin ? T('cx_ro') : '', '',
             r.id === activeRoom() ? 0 : unread[r.id] || 0, r.id === activeRoom(), () => go('#room/' + encodeURIComponent(r.id)))));
+        renderTabs();
+    };
+    /** The numbers on the two tabs: what waits in the other list must be seen from this one. */
+    const renderTabs = () => {
+        const set = (id, n) => {
+            const b = $(id).querySelector('b');
+            b.hidden = !n;
+            b.textContent = n > 99 ? '99+' : String(n);
+            if (n) $(id).setAttribute('aria-label', `${$(id).querySelector('span').textContent}: ${T('cx_unread', { n })}`); else $(id).removeAttribute('aria-label');
+        };
+        set('cx-tab-rooms', rooms.reduce((s, r) => s + (r.id === activeRoom() ? 0 : unread[r.id] || 0), 0));
+        set('cx-tab-people', convList.reduce((s, c) => s + (cur() && cur().id === c.user.id ? 0 : c.unread), 0) + groups.reduce((s, g) => s + ('g:' + g.id === activeRoom() ? 0 : g.unread), 0));
     };
     const renderPeople = () => {
         const box = $('cx-people');
         if (!box) return;
-        const list = found || convList.map((c) => c.user);
-        box.translate = !list.length;   // names and messages are written by people, the note of an empty list is not
+        renderTabs();
+        const q = needle.toLowerCase(), mine = groups.filter((g) => !q || g.name.toLowerCase().includes(q));
+        const list = [...(found || convList.map((c) => c.user)).map((user) => ({ user, at: found ? '' : convList.find((c) => c.user.id === user.id).last.created_at })), ...mine.map((group) => ({ group, at: group.at }))];
+        if (!found) list.sort((a, b) => b.at.localeCompare(a.at));   // people and groups together, the last to write first
         if (!list.length) { box.replaceChildren(el('p', 'cx-none', T(found ? 'dm_nouser' : 'dm_none'))); return; }
-        box.replaceChildren(...list.map((u) => {
+        box.replaceChildren(...list.map(({ user: u, group: g }) => {
+            if (g) {
+                const last = g.added_by ? T('gr_added', { u: g.added_by }) : g.last ? `${g.last.mine ? T('dm_you') : g.last.username + ':'} ${g.last.body.replace(/\s+/g, ' ')}` : T('gr_empty');
+                return row('group', $('cx-gicon').content.cloneNode(true), g.name, last, stamp(g.at), 'g:' + g.id === activeRoom() ? 0 : g.unread, 'g:' + g.id === activeRoom(), () => { $('cx-search').value = ''; setSearch(''); go('#group/' + g.id); }, !g.added_by && !!g.last);
+            }
             const c = found ? null : convList.find((x) => x.user.id === u.id);
             const prev = c ? (c.last.mine ? T('dm_you') + ' ' : '') + (c.last.deleted ? T('dm_deleted') : c.last.enc ? T('dm_sealed') : c.last.body.replace(/\s+/g, ' ')) : '';
             return row('', u.username.charAt(0).toUpperCase(), u.username + (c && c.blocked ? ` (${T('dm_blocked')})` : ''), prev, c ? stamp(c.last.created_at) : '',
-                c ? c.unread : 0, !!cur() && cur().id === u.id, () => { $('cx-search').value = ''; setSearch(''); go('#dm/' + encodeURIComponent(u.username)); });
+                c ? c.unread : 0, !!cur() && cur().id === u.id, () => { $('cx-search').value = ''; setSearch(''); go('#dm/' + encodeURIComponent(u.username)); }, !!c && !c.last.deleted && !c.last.enc);
         }));
     };
 
@@ -155,7 +176,7 @@
     // ---- rooms: messages, quotes, polls, reactions ----
     const EMOJI = ['👍', '❤️', '😂', '😮', '😢', '🎉'];   // the same list as in api/chat_lib.php
     const roomStates = {};
-    const getRoomState = (id) => roomStates[id] || (roomStates[id] = { messages: [], oldestId: 0, latestId: 0, hasMore: true, isInitialized: false });
+    const getRoomState = (id) => roomStates[id] || (roomStates[id] = { messages: [], oldestId: 0, latestId: 0, rev: 0, hasMore: true, isInitialized: false });
     let streamResumeId = 0;   // newest message id known before the stream starts
     let isSubmitting = false, isLoadingHistory = false;
     let replyTo = null;       // the message being answered: { id, username, message }
@@ -222,9 +243,9 @@
         const p = document.getElementById(`msg-${m.id}`);
         if (p) renderExtras(p, m);
     };
-    const react = async (body) => {
+    const react = async ({ id, room_id }, body) => {
         try {
-            const data = await ask('chat_react.php', body);
+            const data = await (isGroup(room_id) ? ask('groups.php', { ...body, message_id: id }) : ask('chat_react.php', { ...body, id }));
             if (data.success) handleUpdate(data.update); else say(window.vbRefusal(data), true);
         } catch (err) { say(T('ch_send_fail'), true); }
     };
@@ -234,7 +255,7 @@
         b.dataset.k = 'e' + emoji;
         b.setAttribute('aria-pressed', String((data.my || []).includes(emoji)));
         b.disabled = !mayReact(data.room_id);
-        b.addEventListener('click', () => react({ action: 'react', id: data.id, emoji, on: !(data.my || []).includes(emoji) }));
+        b.addEventListener('click', () => react(data, { action: 'react', emoji, on: !(data.my || []).includes(emoji) }));
         return b;
     };
     // Poll and reactions, under the text. Drawn again at every change: the keyboard stays on the button it was on.
@@ -256,7 +277,7 @@
                 b.style.setProperty('--part', `${total ? Math.round(100 * n / total) : 0}%`);
                 b.setAttribute('aria-pressed', String(data.poll.mine === i));
                 b.disabled = !mayReact(data.room_id);
-                b.addEventListener('click', () => { if (data.poll.mine !== i) react({ action: 'vote', id: data.id, choice: i }); });
+                b.addEventListener('click', () => { if (data.poll.mine !== i) react(data, { action: 'vote', choice: i }); });
                 poll.append(b);
             });
             const votes = T(total === 1 ? 'ch_vote1' : 'ch_votes', { n: total });
@@ -267,22 +288,24 @@
         if (focus) [...box.querySelectorAll('[data-k]')].find((b) => b.dataset.k === focus)?.focus();
     };
 
-    const reportMessage = async (b, id) => {
-        if (!confirm(T('rp_sure'))) return;
+    const reportMessage = async (b, { id, room_id }) => {
+        if (!confirm(T(isGroup(room_id) ? 'gr_report_sure' : 'rp_sure'))) return;
         b.disabled = true;
         try {
-            if (!(await ask('report.php', { kind: 'chat', id })).success) throw new Error('refused');
+            if (!(await ask('report.php', { kind: isGroup(room_id) ? 'group' : 'chat', id })).success) throw new Error('refused');
             b.textContent = T('rp_done');
         } catch (e) { b.disabled = false; alert(T('rp_fail')); }
     };
     const deleteMessage = async (data) => {
+        const group = isGroup(data.room_id);
+        if (group && !confirm(T('gr_delete_sure'))) return;
         try {
-            const r = await ask('delete_message.php', { id: data.id });
+            const r = await (group ? ask('groups.php', { action: 'delete', message_id: data.id }) : ask('delete_message.php', { id: data.id }));
             if (r.success) handleDeletedMessage({ id: data.id, room_id: data.room_id || 'general' });
         } catch (err) { /* it stays */ }
     };
 
-    // "⋯" under a message: answer it, react to it, report it, (admins) delete it. One open at a time.
+    // "⋯" under a message: answer it, react to it, report it, delete it (rooms: the admins; groups: who wrote it and the owner). One open at a time.
     const actionsButton = (p, data, mine) => {
         const b = el('button', 'chat-x chat-more', '⋯');
         b.type = 'button';
@@ -302,8 +325,9 @@
                     box.append(c);
                 });
             }
-            if (!S.isAdmin && !mine) { const r = button(T('rp_title'), 'chat-chip', () => reportMessage(r, data.id)); box.append(r); }
-            if (S.isAdmin) box.append(button(T('ch_delete'), 'chat-chip bad', () => { close(); deleteMessage(data); }));
+            const group = isGroup(data.room_id);
+            if (!mine && (group || !S.isAdmin)) { const r = button(T('rp_title'), 'chat-chip', () => reportMessage(r, data)); box.append(r); }
+            if (group ? mine || (groupNow() || {}).owner : S.isAdmin) box.append(button(T('ch_delete'), 'chat-chip bad', () => { close(); deleteMessage(data); }));
             p.append(box);
             b.setAttribute('aria-expanded', 'true');
             box.scrollIntoView({ block: 'nearest' });
@@ -318,8 +342,8 @@
     // Names for @-completion: who is online + recent authors
     let onlineUsers = [];
     const knownNames = () => {
-        const names = new Set(onlineUsers);
-        Object.values(roomStates).forEach((st) => st.messages.slice(-100).forEach((m) => m.username && names.add(m.username)));
+        const names = new Set(isGroup(activeRoom()) ? [] : onlineUsers);
+        Object.entries(roomStates).filter(([id]) => isGroup(id) ? id === activeRoom() : !isGroup(activeRoom())).forEach(([, st]) => st.messages.slice(-100).forEach((m) => m.username && names.add(m.username)));
         names.delete(S.username);
         return [...names].sort();
     };
@@ -349,12 +373,21 @@
     const roomView = { make: roomMsg, who: (m) => m.username, day: localDay };
     const paintRoom = (state, keep) => paint(state.messages, roomView, keep);
 
+    /** A page of a room or of a group, as { success, messages, has_more, latest_id (rooms) }. */
+    const feed = async (id, before) => {
+        if (!isGroup(id)) return ask(`get_feed.php?room_id=${encodeURIComponent(id)}${before ? '&before_id=' + before : ''}&limit=25`);
+        const data = await ask(`groups.php?action=thread&id=${gid(id)}${before ? '&before=' + before : ''}${convVisible() ? '' : '&peek=1'}`);
+        if (data.success && !before && id === activeRoom()) { inGroup = data.group; showGroup(); }
+        if (data.success) getRoomState(id).rev = Math.max(getRoomState(id).rev, ...data.messages.map((m) => m.rev));
+        if (data.code === 'not_found' && id === activeRoom()) groupGone();
+        return data;
+    };
     const loadOlderHistory = async () => {
         const roomId = activeRoom(), state = roomId && getRoomState(roomId);
         if (!roomId || isLoadingHistory || !state.hasMore || !state.oldestId) return false;
         isLoadingHistory = true;
         try {
-            const data = await ask(`get_feed.php?room_id=${encodeURIComponent(roomId)}&before_id=${state.oldestId}&limit=25`);
+            const data = await feed(roomId, state.oldestId);
             if (data.success && data.messages.length > 0) {
                 state.messages = [...data.messages, ...state.messages];
                 state.oldestId = data.messages[0].id;
@@ -373,7 +406,7 @@
         const state = getRoomState(roomId);
         if (!state.isInitialized) {
             try {
-                const data = await ask(`get_feed.php?room_id=${encodeURIComponent(roomId)}&limit=25`);
+                const data = await feed(roomId);
                 state.isInitialized = true;
                 if (data.success && data.latest_id > streamResumeId) streamResumeId = data.latest_id;
                 if (data.success && data.messages.length > 0) {
@@ -410,7 +443,7 @@
     const HUB_RETRY_MS = 60 * 1000;  // on the PHP fallback, try the hub again every minute
     const typers = new Map();        // username -> expiry (ms) for the open room
     const renderStatus = () => {
-        $('cx-status').hidden = !(usingHub && activeRoom());
+        $('cx-status').hidden = !(usingHub && activeRoom() && !isGroup(activeRoom()));
         if ($('cx-status').hidden) return;
         $('cx-online').textContent = T('ch_online', { n: onlineUsers.length });
         $('cx-online').title = onlineUsers.join(', ');
@@ -425,12 +458,12 @@
 
     const handleIncomingMessage = (data) => {
         if (!data || !data.id) return;
-        if (data.id > streamResumeId) streamResumeId = data.id;
         const rId = data.room_id || 'general', state = getRoomState(rId);
+        if (!isGroup(rId) && data.id > streamResumeId) streamResumeId = data.id;   // the groups have numbers of their own
         if (data.id <= state.latestId) return;   // already shown (history or replay)
         state.latestId = data.id;
         state.messages.push(data);
-        if (mentionsMe(data)) notifyMention(data);
+        if (!isGroup(rId) && mentionsMe(data)) notifyMention(data);
         if (typers.delete(data.username)) renderStatus();
         if (rId === activeRoom()) {
             const near = atBottom();
@@ -461,7 +494,7 @@
         const id = activeRoom();
         if (!id) return;
         try {
-            const data = await ask(`get_feed.php?room_id=${encodeURIComponent(id)}&limit=25`);
+            const data = await feed(id);
             if (!data.success || id !== activeRoom()) return;
             const state = getRoomState(id);
             data.messages.forEach(handleUpdate);   // votes and reactions we did not hear about
@@ -821,6 +854,8 @@
                 }
             } catch (e) { /* offline: try again later */ }
         }
+        if (!document.hidden) await pollGroups().catch(() => { /* offline: try again later */ });
+        clearTimeout(pollTimer);   // another round may have started meanwhile
         pollTimer = setTimeout(poll, document.hidden ? 15000 : 4000);
     }
     document.addEventListener('visibilitychange', () => { if (IN && !document.hidden) poll(); });
@@ -849,8 +884,6 @@
     let searchTimer = null;
     function setSearch(q) {
         needle = q;
-        renderRooms();
-        if (!IN) return;
         clearTimeout(searchTimer);
         if (!q) { found = null; renderPeople(); return; }
         searchTimer = setTimeout(async () => {
@@ -863,17 +896,130 @@
             } catch (e) { say(e.message); }
         }, 250);
     }
-    $('cx-search').addEventListener('input', (e) => setSearch(e.target.value.trim()));
+    if (IN) $('cx-search').addEventListener('input', (e) => setSearch(e.target.value.trim()));
+
+    // ---- the groups ----
+    let inGroup = null;       // the open group as the server tells it: { id, name, owner, added_by, people }
+    const groupNow = () => conv && conv.kind === 'group' && inGroup && inGroup.id === gid(conv.id) ? inGroup : null;
+    const setGroups = (list) => {
+        if (JSON.stringify(list) === JSON.stringify(groups)) return;   // nothing new: the focus stays where it is
+        groups = list;
+        renderPeople();
+        const g = conv && conv.kind === 'group' && groups.find((x) => 'g:' + x.id === conv.id);
+        if (g) headGroup(g.name, g.people);
+    };
+    const loadGroups = async () => { if (IN) { const r = await ask('groups.php?action=list').catch(() => ({})); if (r.success) setGroups(r.groups); } };
+    const headGroup = (name, people) => {
+        $('cx-title').textContent = name;
+        $('cx-ginfo').querySelector('span').textContent = people;
+        $('cx-ginfo').setAttribute('aria-label', T('gr_info', { n: people }));
+    };
+    const doGroup = async (action, body) => {
+        const r = await ask('groups.php', { action, id: gid(conv.id), ...body });
+        if (!r.success) throw new Error(window.vbRefusal(r));
+        return r;
+    };
+    function groupGone() {
+        leave();
+        $('cx-info').close();
+        $('cx-empty').textContent = T('gr_gone');
+        history.replaceState(null, '', '#dm');
+        loadGroups();
+    }
+    const leaveGroup = async (block) => { await doGroup('leave', { block }); leave(); $('cx-info').close(); history.replaceState(null, '', '#dm'); await loadGroups(); updateCount(); };
+    /** What the open group adds to the conversation: the number of people and, the first time, who added me. */
+    function showGroup() {
+        const g = inGroup, box = $('dm-alert');
+        headGroup(g.name, g.people.length);
+        box.hidden = !g.added_by;
+        if (!g.added_by) return;
+        const run = (fn) => async () => { try { await fn(); } catch (e) { say(e.message, true); } };
+        box.replaceChildren(el('p', '', T('gr_hello', { u: g.added_by })), button(T('gr_stay'), 'btn', run(async () => { await doGroup('accept'); box.hidden = true; g.added_by = null; loadGroups(); text.focus(); })), ' ',
+            button(T('gr_leave'), 'btn quiet', run(() => leaveGroup(false))), ' ', button(T('gr_leave_block', { u: g.added_by }), 'btn quiet', run(() => leaveGroup(true))));
+    }
+    async function pollGroups() {
+        const id = activeRoom(), st = id && isGroup(id) && getRoomState(id).isInitialized ? getRoomState(id) : null;
+        const r = await ask(`groups.php?action=since&id=${st ? gid(id) : 0}&after=${st ? st.latestId : 0}&rev=${st ? st.rev : 0}${convVisible() ? '' : '&peek=1'}`);
+        if (!r.success) return;
+        setGroups(r.groups);
+        if (!st || id !== activeRoom() || roomStates[id] !== st) return;
+        if (!r.open) return groupGone();
+        r.open.messages.forEach(handleIncomingMessage);
+        r.open.updates.forEach((u) => { handleUpdate(u); st.rev = Math.max(st.rev, u.rev); });
+        r.open.deleted.filter((d) => st.messages.some((m) => m.id === d || m.reply && m.reply.id === d && !m.reply.deleted)).forEach((d) => handleDeletedMessage({ id: d, room_id: id }));
+        if (r.open.messages.some((m) => m.username !== S.username)) updateCount();
+    }
+    /** A field that finds people by name; onPick gets the one chosen (or a click, or Enter on the exact name or on the only one found). */
+    function personField(box, onPick) {
+        const label = el('label', '', T('gr_find')), input = el('input', 'cx-input'), list = el('div', 'cx-found');
+        input.type = 'search'; input.maxLength = 32; input.autocomplete = 'off'; input.setAttribute('autocapitalize', 'off'); input.spellcheck = false;
+        list.setAttribute('role', 'group'); list.setAttribute('aria-label', T('gr_found'));
+        let timer = null, users = [];
+        const pick = (u) => { input.value = ''; list.replaceChildren(); users = []; onPick(u); input.focus(); };
+        const search = async () => {
+            const q = input.value.trim();
+            if (!q) { users = []; list.replaceChildren(); return; }
+            try {
+                const r = await dm(`?action=users&q=${encodeURIComponent(q)}`);
+                if (input.value.trim() !== q) return;
+                users = r.users;
+                list.translate = !users.length;
+                list.replaceChildren(...(users.length ? users.map((u) => button(u.username, 'chat-chip', () => pick(u))) : [el('p', 'cx-none', T('dm_nouser'))]));
+            } catch (e) { list.replaceChildren(el('p', 'cx-none', e.message)); }
+        };
+        input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 250); });
+        input.addEventListener('keydown', async (e) => {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            clearTimeout(timer);
+            await search();
+            const u = users.find((x) => x.username.toLowerCase() === input.value.trim().toLowerCase()) || (users.length === 1 ? users[0] : null);
+            if (u) pick(u);
+        });
+        label.append(input);
+        box.replaceChildren(label, list);
+        return input;
+    }
+    function openGroup(id) {
+        if (activeRoom() === id) return;
+        delete roomStates[id];   // asked again every time: what changed while it was closed
+        inGroup = null;
+        enter({ kind: 'group', id }, '');
+        const g = groups.find((x) => 'g:' + x.id === id);
+        headGroup(g.name, g.people);
+        return fillFeedToOverflow().then(() => { loadGroups(); updateCount(); });
+    }
+
+    // ---- the two tabs of the list ----
+    const TAB = 'vb_chat_tab', tabs = ['people', 'rooms'];
+    let tab = 'rooms';
+    const setTab = (name) => {
+        tab = name;
+        tabs.forEach((t) => { const b = $('cx-tab-' + t); b.setAttribute('aria-selected', String(t === name)); b.tabIndex = t === name ? 0 : -1; $('cx-panel-' + t).hidden = t !== name; });
+        try { localStorage.setItem(TAB, name); } catch (e) { /* storage blocked: it lasts for this page */ }
+    };
+    tabs.forEach((t) => {
+        $('cx-tab-' + t).addEventListener('click', () => setTab(t));
+        $('cx-tab-' + t).addEventListener('keydown', (e) => {
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+            e.preventDefault();
+            const other = e.key === 'Home' ? tabs[0] : e.key === 'End' ? tabs[1] : tabs[1 - tabs.indexOf(t)];
+            setTab(other); $('cx-tab-' + other).focus();
+        });
+    });
 
     // ---- opening and closing a conversation, the address ----
     const autosize = () => { text.style.height = 'auto'; text.style.height = Math.min(text.scrollHeight, 140) + 'px'; };
-    function closeMenu() { menu.hidden = true; $('cx-more').setAttribute('aria-expanded', 'false'); }
+    const pops = [[$('cx-more'), menu], [$('cx-plus'), $('cx-plus-menu')]];
+    function closeMenu() { pops.forEach(([b, m]) => { m.hidden = true; b.setAttribute('aria-expanded', 'false'); }); }
     /** Makes `c` the open conversation: its draft in the field, the head, the parts that belong to one kind only. */
     function enter(c, title) {
         if (conv) drafts.set(keyOf(conv), text.value);
         conv = c;
         text.value = drafts.get(keyOf(c)) || '';
         text.maxLength = c.kind === 'room' ? 500 : 1000;
+        $('cx-ginfo').hidden = c.kind !== 'group';
+        $('cx-plus-box').hidden = c.kind === 'dm' || !mayWrite(c.id);   // a poll in a private message would not be encrypted: not there
         autosize();
         setReply(null);
         typers.clear();
@@ -913,7 +1059,15 @@
         const [kind, ...rest] = location.hash.slice(1).split('/');
         let arg = '';
         try { arg = decodeURIComponent(rest.join('/')); } catch (e) { /* a broken address: the list */ }
-        if (kind === 'room' && arg) return openRoom(arg);
+        if (kind === 'room' && arg) { setTab('rooms'); return openRoom(arg); }
+        if (kind === 'dm' || kind === 'group') setTab('people');
+        if (kind === 'group') {
+            if (IN && !groups.some((g) => String(g.id) === arg)) await loadGroups();
+            if (IN && groups.some((g) => String(g.id) === arg)) return openGroup('g:' + arg);
+            leave();
+            $('cx-empty').textContent = T('gr_gone');
+            return;
+        }
         if (kind === 'dm' && IN && arg) {
             const u = await findUser(arg);
             if (u) return cur() && cur().id === u.id ? (cx.classList.add('on-conv'), document.body.classList.add('cx-in')) : openDm(u);
@@ -921,8 +1075,7 @@
             $('cx-empty').textContent = T('cx_no_user');
             return;
         }
-        if (kind === 'dm') { leave(); $('cx-people-h').scrollIntoView({ block: 'start' }); return; }
-        if (wide()) return openRoom('general');
+        if (kind !== 'dm' && wide() && tab === 'rooms') return openRoom('general');
         leave();
     }
     /** Goes to an address of the page. On a phone every opening is a step of the history, so that "back" returns to the list. */
@@ -939,17 +1092,30 @@
     window.addEventListener('hashchange', route);
     matchMedia('(min-width: 769px)').addEventListener('change', route);
 
-    // the menu of the head: block, options
-    $('cx-more').addEventListener('click', () => {
-        menu.hidden = !menu.hidden;
-        $('cx-more').setAttribute('aria-expanded', String(!menu.hidden));
-        if (!menu.hidden) menu.querySelector('button:not([hidden])')?.focus();
+    // the menu of the head (block, options) and the "+" next to the field (poll)
+    pops.forEach(([b, m]) => {
+        b.addEventListener('click', () => {
+            const show = m.hidden;
+            closeMenu();
+            m.hidden = !show;
+            b.setAttribute('aria-expanded', String(show));
+            if (show) m.querySelector('button:not([hidden])')?.focus();
+        });
+        m.addEventListener('click', closeMenu);
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.hidden) { closeMenu(); b.focus(); } });
     });
-    document.addEventListener('click', (e) => { if (!menu.hidden && !e.target.closest('.cx-menu')) closeMenu(); });
-    menu.addEventListener('click', closeMenu);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { closeMenu(); $('cx-more').focus(); } });
+    document.addEventListener('click', (e) => { if (!e.target.closest('.cx-menu')) closeMenu(); });
+    document.querySelectorAll('dialog [data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
 
     // ---- writing ----
+    /** Writes in the open room or group; what comes back from the server, whatever it says. */
+    async function post(message, roomId, replyId) {
+        const group = isGroup(roomId);
+        const data = await (group ? ask('groups.php', { action: 'send', id: gid(roomId), message, reply_to: replyId }) : ask('uplink_send.php', { message, room_id: roomId, reply_to: replyId }));
+        if (group && data.success) await pollGroups().catch(() => { /* the next round */ });   // not only mine: somebody may have written just before
+        if (group && data.code === 'not_found' && roomId === activeRoom()) groupGone();
+        return data;
+    }
     async function sendRoom() {
         const msg = text.value.trim(), roomId = activeRoom();
         if (!msg || isSubmitting || !roomId) return;
@@ -967,7 +1133,7 @@
         }
         isSubmitting = true;
         try {
-            const data = await ask('uplink_send.php', { message: msg, room_id: roomId, reply_to: replyTo ? replyTo.id : undefined });
+            const data = await post(msg, roomId, replyTo ? replyTo.id : undefined);
             if (data.code === 'quote_gone') setReply(null);
             if (data.success) {
                 if (data.username) S.username = data.username;
@@ -977,11 +1143,11 @@
         } catch (err) { console.error('Send Error:', err); }
         finally { isSubmitting = false; text.focus(); }
     }
-    form.addEventListener('submit', (e) => { e.preventDefault(); if (conv) (conv.kind === 'room' ? sendRoom : sendDm)(); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); if (conv) (conv.kind === 'dm' ? sendDm : sendRoom)(); });
     text.addEventListener('input', () => {
         autosize();
         const v = text.value;
-        if (!usingHub || !activeRoom() || !v.trim() || v.startsWith('/') || Date.now() - lastTypingSent < 2500) return;   // others see "typing" (hub only, at most every 2.5 s, not for /commands)
+        if (!usingHub || !activeRoom() || isGroup(activeRoom()) || !v.trim() || v.startsWith('/') || Date.now() - lastTypingSent < 2500) return;   // others see "typing" (hub only, at most every 2.5 s, not for /commands)
         lastTypingSent = Date.now();
         ask('chat_typing.php', { room_id: activeRoom() }).catch(() => {});
     });
@@ -1001,6 +1167,120 @@
             form.requestSubmit();
         }
     });
+
+    // ---- the form of a poll: it writes the same "/poll question | choice | choice" ----
+    {
+        const dlg = $('cx-poll'), box = $('cx-poll-choices'), add = $('cx-poll-add'), out = $('cx-poll-out');
+        const choice = () => {
+            const n = box.querySelectorAll('input').length + 1, label = el('label', '', T('po_choice', { n })), input = el('input', 'cx-input');
+            input.type = 'text'; input.maxLength = 50; input.autocomplete = 'off'; input.required = n <= 2;
+            label.append(input);
+            box.append(label);
+            add.hidden = n >= 6;
+            return input;
+        };
+        $('cx-poll-btn').addEventListener('click', () => {
+            $('cx-poll-form').reset();
+            box.querySelectorAll('label').forEach((l) => l.remove());
+            choice(); choice();
+            out.textContent = '';
+            dlg.showModal();
+            $('cx-poll-q').focus();
+        });
+        add.addEventListener('click', () => choice().focus());
+        $('cx-poll-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const clean = (i) => i.value.replace(/\|/g, '/').trim(), choices = [...box.querySelectorAll('input')].map(clean).filter(Boolean), go = e.submitter || $('cx-poll-form').querySelector('[type=submit]');
+            if (choices.length < 2 || !clean($('cx-poll-q'))) { out.textContent = T('po_two'); return; }
+            if (new Set(choices).size !== choices.length) { out.textContent = T('po_same'); return; }
+            go.disabled = true;
+            try {
+                const data = await post(`/poll ${[clean($('cx-poll-q')), ...choices].join(' | ')}`, activeRoom());
+                if (data.success) { dlg.close(); toBottom(); text.focus(); } else out.textContent = window.vbRefusal(data);
+            } catch (err) { out.textContent = T('ch_send_fail'); } finally { go.disabled = false; }
+        });
+    }
+
+    // ---- a new group, and the people and settings of the open one ----
+    if (IN) {
+        const dlg = $('cx-group'), out = $('cx-group-out'), info = $('cx-info'), iout = $('cx-info-out');
+        let picked = [];
+        const drawPicked = () => $('cx-group-picked').replaceChildren(...picked.map((u) => {
+            const li = el('li', '', u.username), b = button('×', 'chat-x', () => { picked = picked.filter((x) => x !== u); drawPicked(); });
+            b.setAttribute('aria-label', T('gr_not', { u: u.username }));
+            li.append(b);
+            return li;
+        }));
+        $('cx-newgroup').addEventListener('click', () => {
+            $('cx-group-form').reset();
+            picked = []; drawPicked(); out.textContent = '';
+            personField($('cx-group-find'), (u) => { if (!picked.some((x) => x.id === u.id)) picked.push(u); drawPicked(); });
+            dlg.showModal();
+            $('cx-group-name').focus();
+        });
+        $('cx-group-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = $('cx-group-form').querySelector('[type=submit]');
+            btn.disabled = true;
+            try {
+                const r = await ask('groups.php', { action: 'create', name: $('cx-group-name').value, people: picked.map((u) => u.username) });
+                if (!r.success) { out.textContent = window.vbRefusal(r); return; }
+                dlg.close();
+                await loadGroups();
+                await go('#group/' + r.id);
+                if (r.refused.length) say(T('gr_refused', { u: r.refused.join(', ') }), true);
+            } catch (err) { out.textContent = T('ch_send_fail'); } finally { btn.disabled = false; }
+        });
+
+        const act = async (action, body) => {
+            iout.textContent = '';
+            try { await doGroup(action, body); await refresh(); return true; } catch (e) { iout.textContent = e.message; return false; }
+        };
+        const refresh = async () => {
+            const r = await ask(`groups.php?action=thread&id=${gid(conv.id)}&peek=1`);
+            if (!r.success) return groupGone();
+            inGroup = r.group;
+            headGroup(inGroup.name, inGroup.people.length);
+            drawInfo();
+            loadGroups();
+        };
+        const drawInfo = () => {
+            const g = inGroup;
+            $('cx-info-h').textContent = g.name;
+            $('cx-info-n').textContent = `(${g.people.length})`;
+            $('cx-owner').hidden = $('cx-drop').hidden = !g.owner;
+            $('cx-rename-name').value = g.name;
+            $('cx-info-people').replaceChildren(...g.people.map((u) => {
+                const li = el('li'), name = el('a', 'cx-who', u.username);
+                name.href = `${BASE}pages/profilo.php?u=${encodeURIComponent(u.username)}`;
+                name.translate = false;
+                li.append(name);
+                if (u.owner) li.append(el('span', 'cx-tag', T('gr_owner')));
+                else if (g.owner) {
+                    const own = button(T('gr_make_owner'), 'btn quiet', () => { if (confirm(T('gr_owner_sure', { u: u.username }))) act('owner', { user_id: u.id }); });
+                    const off = button(T('gr_remove'), 'btn quiet', () => { if (confirm(T('gr_remove_sure', { u: u.username }))) act('remove', { user_id: u.id }); });
+                    own.setAttribute('aria-label', `${own.textContent}: ${u.username}`); off.setAttribute('aria-label', `${off.textContent}: ${u.username}`);
+                    li.append(own, off);
+                }
+                return li;
+            }));
+        };
+        $('cx-ginfo').addEventListener('click', async () => {
+            iout.textContent = '';
+            personField($('cx-info-find'), (u) => act('add', { username: u.username }));
+            await refresh().catch(() => {});
+            if (groupNow() && !info.open) info.showModal();
+        });
+        $('cx-rename').addEventListener('submit', (e) => { e.preventDefault(); act('rename', { name: $('cx-rename-name').value }); });
+        $('cx-leave').addEventListener('click', async () => {
+            if (!confirm(T(inGroup.people.length === 1 ? 'gr_leave_last' : inGroup.owner ? 'gr_leave_owner' : 'gr_leave_sure'))) return;
+            try { await leaveGroup(false); } catch (e) { iout.textContent = e.message; }
+        });
+        $('cx-drop').addEventListener('click', async () => {
+            if (!confirm(T('gr_drop_sure', { g: inGroup.name }))) return;
+            try { await doGroup('drop'); leave(); info.close(); history.replaceState(null, '', '#dm'); loadGroups(); } catch (e) { iout.textContent = e.message; }
+        });
+    }
 
     // ---- the options: who I blocked, the encryption ----
     if (IN) {
@@ -1077,10 +1357,11 @@
     }
 
     // ---- start ----
+    try { if (localStorage.getItem(TAB) === 'people') setTab('people'); } catch (e) { /* the rooms */ }
     (async () => {
         await checkSession();
         await fetchRooms();
-        await loadConvs();
+        await Promise.all([loadConvs(), loadGroups()]);
         await route();
         startStream();
         if (IN) poll();

@@ -75,6 +75,14 @@
         }
     };
 
+    // a message of a chat group that somebody reported: its number is in the notification
+    commandHandlers['/delmsg'] = async function(args, printGuestLog) {
+        if (!/^\d+$/.test(args[0] || '')) { printGuestLog("Usage: /delmsg <number>", COLORS.ERROR); return; }
+        const res = await fetch('api/groups.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', message_id: Number(args[0]) }) })
+            .then((r) => r.json()).catch(() => ({ error: 'Network request failed' }));
+        if (res.success) printGuestLog(`Message ${args[0]} deleted.`, COLORS.PRIMARY); else printGuestLog(res.error || 'Refused', COLORS.ERROR);
+    };
+
     commandHandlers['/unban'] = async function(args, printGuestLog) {
         const target = args[0];
         if (!target) {

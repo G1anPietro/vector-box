@@ -90,7 +90,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         </ul>
 
         <h2>Limiti contro gli abusi</h2>
-        <p>Oltre all'accesso, hanno un limite di richieste la chat, i messaggi privati, il muro, il modulo Uplink, i codici d'invito
+        <p>Oltre all'accesso, hanno un limite di richieste la chat, i messaggi privati, i gruppi, il muro, il modulo Uplink, i codici d'invito
         delle classi, i caricamenti, i link temporanei, le stanze dei giochi e altro. I programmi che raschiano il sito vengono
         rifiutati, e chi cerca a tappeto pagine di amministrazione che qui non esistono viene rallentato.<?= $weekLine ? ' ' . htmlspecialchars($weekLine) : '' ?></p>
 
@@ -103,7 +103,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         </ul>
 
         <h2>Chat e messaggi privati</h2>
-        <p>Nelle funzioni del sito non esiste un modo, nemmeno per l'amministratore, di leggere i messaggi privati di altri. I messaggi però
+        <p>Nelle funzioni del sito non esiste un modo, nemmeno per l'amministratore, di leggere i messaggi privati di altri, né quelli di un gruppo di cui non fa parte (di un messaggio segnalato vede solo quello). I messaggi però
         sono salvati in chiaro nel database, tranne quelli privati scritti con la cifratura da un capo all'altro (vedi i limiti più sotto). La chat in tempo reale usa un biglietto firmato che vale 60 secondi e una sola connessione.</p>
 
         <h2>E-mail</h2>
@@ -197,7 +197,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         </ul>
 
         <h2>Limits against abuse</h2>
-        <p>Besides login, there are request limits on the chat, private messages, the wall, the Uplink form, class invite codes,
+        <p>Besides login, there are request limits on the chat, private messages, groups, the wall, the Uplink form, class invite codes,
         uploads, temporary links, game rooms and more. Programs that scrape the site are refused, and whoever sweeps for admin pages
         that do not exist here is slowed down.<?= $weekLine ? ' ' . htmlspecialchars($weekLine) : '' ?></p>
 
@@ -210,7 +210,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         </ul>
 
         <h2>Chat and private messages</h2>
-        <p>The site has no feature, not even for the admin, to read other people's private messages. The messages are, however, stored
+        <p>The site has no feature, not even for the admin, to read other people's private messages, nor those of a group the admin is not in (of a reported message, only that one is shown). The messages are, however, stored
         unencrypted in the database, except private ones written with end-to-end encryption (see the limits below). The live chat uses a signed ticket valid for 60 seconds and one connection.</p>
 
         <h2>E-mail</h2>

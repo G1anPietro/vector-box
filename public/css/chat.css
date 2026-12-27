@@ -1,22 +1,30 @@
-/* css/chat.css — pages/chat.php: the rooms and the private messages in one app. Colours and buttons come from css/scrivania.css (night mode only changes its variables).
- * A list (300px) and the open conversation; up to 768px (the same number as js/chat.js) one of the two takes the whole screen. The height comes from the grid of the body,
+/* css/chat.css — pages/chat.php: the public rooms, the private messages and the groups in one app. Colours and buttons come from css/scrivania.css (night mode only changes its variables).
+ * A list and the open conversation; up to 768px (the same number as js/chat.js) one of the two takes the whole screen. The height comes from the grid of the body,
  * never from the size of the bar: the page also lives inside a window of the desktop, where the bar is not there. */
 
 body.cx-page { height: 100vh; height: 100dvh; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
-.cx { grid-row: 2; display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 0; background: var(--win); }
-.cx [hidden], .cx-pop[hidden] { display: none !important; }
+.cx { grid-row: 2; display: grid; grid-template-columns: clamp(300px, 26vw, 400px) minmax(0, 1fr); min-height: 0; background: var(--win); }
+.cx [hidden], .cx-pop[hidden], .dm-dialog [hidden] { display: none !important; }
 
 /* ---------- the list ---------- */
 .cx-side { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
 .cx-side h1 { padding: 14px 16px 4px; font-size: 22px; }
 .cx-field { width: calc(100% - 24px); min-height: 44px; margin: 6px 12px 4px; padding: 8px 10px; border: 1px solid var(--field); border-radius: 9px; background: var(--card); font-size: 15px; }
-.cx-lists { flex: 1; min-height: 0; overflow-y: auto; padding: 0 6px 16px; }
-.cx-lists h2 { padding: 14px 10px 4px; color: var(--ink-2); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.cx-tabs { flex: none; display: flex; padding: 4px 12px 0; border-bottom: 1px solid var(--line); }
+.cx-tabs button { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 0 8px; border: 0; background: none; color: var(--ink-2); font-weight: 600; font-size: 16px; white-space: nowrap; }
+.cx-tabs button:hover { color: var(--ink); }
+.cx-tabs [aria-selected="true"] { color: var(--ink); box-shadow: inset 0 -4px 0 var(--red); }
+.cx-panel { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 6px 16px; }
+.cx-panel .cx-field { width: calc(100% - 12px); margin-inline: 6px; }
+.cx-new { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 4px 10px; border: 0; border-radius: 10px; background: none; color: var(--link); text-align: left; font-weight: 600; font-size: 16px; }
+.cx-new:hover { background: var(--bar); }
+.cx-new .di { width: 40px; height: 26px; }
 .cx-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 58px; padding: 6px 10px; border: 0; border-radius: 10px; background: none; text-align: left; font: 600 16px/1.25 "Onest", system-ui, sans-serif; }
 .cx-item:hover { background: var(--bar); }
 .cx-item[aria-current] { background: var(--pick); }
 .cx-av { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--pick); color: var(--link); font-size: 17px; font-weight: 800; }
-.cx-item.room .cx-av { border-radius: 12px; }
+.cx-item:is(.room, .group) .cx-av { border-radius: 12px; }
+.cx-av .di { width: 24px; height: 24px; }
 .cx-item[aria-current] .cx-av { background: var(--link); color: var(--win); }
 .cx-text { flex: 1; min-width: 0; display: grid; }
 .cx-name, .cx-prev { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -37,6 +45,11 @@ body.cx-page { height: 100vh; height: 100dvh; min-height: 0; display: grid; grid
 #cx-back { display: none; margin-left: -6px; }
 .cx-menu { position: relative; }
 .cx-pop { position: absolute; z-index: 5; top: 48px; right: 0; min-width: 190px; padding: 4px; border: 1px solid var(--night); border-radius: 10px; background: var(--win); box-shadow: 0 8px 0 -3px rgba(36, 16, 48, 0.3); }
+.cx-people-btn { flex: none; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--ink); font-weight: 600; font-size: 16px; }
+.cx-people-btn:hover { background: var(--bar); }
+.cx-people-btn .di { width: 22px; height: 22px; }
+.cx-pop.up { top: auto; bottom: 48px; right: auto; left: 0; }
+.cx-pop .di { width: 22px; height: 22px; margin-right: 8px; vertical-align: -5px; }
 .cx-mi { display: block; width: 100%; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 8px; background: none; text-align: left; font-size: 16px; }
 .cx-mi:hover { background: var(--bar); }
 
@@ -115,6 +128,26 @@ a.m-name:hover { text-decoration: underline; }
 .dm-dialog li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .dm-dialog .dm-limits li { display: list-item; min-height: 0; margin-left: 20px; padding: 4px 0; border: 0; list-style: disc; }
 .dm-dialog .btn { min-height: 44px; }
+
+/* the forms: a poll, a new group, the people of a group */
+.cx-dform { display: grid; gap: 12px; }
+.cx-dform label, .cx-inline label, #cx-info-find label { display: grid; gap: 4px; font-weight: 600; }
+.cx-dform fieldset { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
+.cx-dform legend { padding: 0; font-weight: 700; font-size: 17px; }
+.cx-dform > .btn { justify-self: start; }
+.cx-input { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--field); border-radius: 9px; background: var(--card); color: var(--ink); font-size: 16px; font-weight: 400; }
+.cx-inline { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin: 14px 0; }
+.cx-inline label { flex: 1 1 150px; min-width: 0; }
+.cx-found { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cx-found:empty, .cx-err:empty, #cx-group-picked:empty { display: none; }
+.cx-dform ul { margin: 0; }
+.cx-hint { color: var(--ink-2); font-size: 15px; line-height: 1.4; }
+.cx-err { color: var(--bad); font-weight: 600; }
+.cx-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.cx-who { flex: 1 1 150px; min-width: 0; color: var(--ink); font-weight: 600; }
+.cx-tag { color: var(--ink-2); font-size: 15px; }
+.dm-dialog h2 + .cx-hint { margin-top: 6px; }
+#cx-info li { flex-wrap: wrap; padding: 4px 0; }
 
 @media (pointer: coarse) {
     /* a 44px target that does not make the bubble taller */

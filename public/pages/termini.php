@@ -52,7 +52,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         <h2>Giochi per adulti</h2>
         <p>Carte senza vergogna, con «Senza filtri» acceso, e alcune carte e domande di altri giochi sono umorismo nero, sesso e temi pesanti: sono solo per chi ha almeno 18 anni. Sono battute, non fatti né opinioni di chi gestisce il sito, anche quando nominano persone vere. Se una carta parla di te o di qualcuno che conosci e vuoi che sparisca, scrivici: la guardiamo e rispondiamo.</p>
         <h2>Segnalare un contenuto</h2>
-        <p>Nella chat e nel libro degli ospiti c’è il pulsante [!] accanto ai messaggi. Per tutto il resto, anche per un’opera tua pubblicata senza permesso, usa la pagina <a href="contatti.php">Contatti</a>: indica l’indirizzo della pagina, che cosa c’è che non va e come risponderti. Una persona legge la segnalazione, decide e, se hai lasciato un contatto, ti dice com’è finita.</p>
+        <p>Nella chat c’è Segnala nel menu ⋯ di ogni messaggio, nel libro degli ospiti il pulsante [!]. Per tutto il resto, anche per un’opera tua pubblicata senza permesso, usa la pagina <a href="contatti.php">Contatti</a>: indica l’indirizzo della pagina, che cosa c’è che non va e come risponderti. Una persona legge la segnalazione, decide e, se hai lasciato un contatto, ti dice com’è finita.</p>
         <h2>Se qualcuno non rispetta le regole</h2>
         <p>Possiamo togliere un contenuto, bloccare un account o impedire per qualche ora di scrivere a chi non ha un account. Lo decide sempre una persona, non un programma, e se abbiamo un tuo contatto ti diciamo il motivo. Chi pensa che sia un errore può scriverci e la decisione viene riguardata.</p>
         <h2>Testi scritti dall’intelligenza artificiale</h2>
@@ -93,7 +93,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         <h2>Games for adults</h2>
         <p>Cards Without Shame, with “No filter” on, and some cards and questions of other games are dark humour, sex and heavy subjects: they are only for people aged 18 or over. They are jokes, not facts or opinions of whoever runs the site, even when they name real people. If a card is about you or somebody you know and you want it gone, write to us: we look at it and answer.</p>
         <h2>Reporting something</h2>
-        <p>In the chat and in the guestbook there is a [!] button next to the messages. For anything else, including a work of yours published without permission, use the <a href="contatti.php">Contact</a> page: give the address of the page, what is wrong and how to answer you. A person reads the report, decides and, if you left a contact, tells you the outcome.</p>
+        <p>In the chat, Report is in the ⋯ menu of every message; in the guestbook there is a [!] button. For anything else, including a work of yours published without permission, use the <a href="contatti.php">Contact</a> page: give the address of the page, what is wrong and how to answer you. A person reads the report, decides and, if you left a contact, tells you the outcome.</p>
         <h2>When somebody breaks the rules</h2>
         <p>We may remove something, block an account, or stop people without an account from writing for some hours. A person always decides, not a program, and if we have a way to reach you we tell you why. Whoever thinks it is a mistake can write to us and the decision is looked at again.</p>
         <h2>Texts written by artificial intelligence</h2>
