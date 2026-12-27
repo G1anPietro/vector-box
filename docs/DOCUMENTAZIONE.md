@@ -721,7 +721,7 @@ non sono endpoint: se richieste direttamente definiscono solo funzioni.
   e `session_write_close()`.
   A ogni richiesta `initSession()` rilegge dal database se l'account esiste ancora e se è admin: un account cancellato
   torna ospite, un admin declassato perde subito i diritti (`sessionIsAdmin()`, `requireAdmin()`, `requireLogin()`
-  guardano il database, non il valore in sessione). Un accesso finisce dopo 7 giorni anche sul server (`account_sessions`), non solo nel cookie;
+  guardano il database, non il valore in sessione). Un accesso finisce dopo 30 giorni senza uso (`SESSION_DAYS`), anche sul server (`account_sessions`) e non solo nel cookie, che si rinnova usando il sito;
   una password nuova chiude gli altri dispositivi.
 - **Password:** solo l'hash (`password_hash(…, PASSWORD_DEFAULT)`, oggi bcrypt), da 8 a 72 byte; `verifyPasswordSafe()`
   costa lo stesso per un utente che non esiste. Recupero della password via e-mail confermata (vedi "17–26/11" in fondo);

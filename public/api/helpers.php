@@ -249,7 +249,7 @@ function refuseCrossSite(): void {
     }
 }
 
-const SESSION_DAYS = 7;   // a sign-in lasts this long: the cookie, the session file and its row in account_sessions
+const SESSION_DAYS = 30;   // a sign-in lasts this long after its last use: the cookie, the session file and its row in account_sessions
 
 /** Writable session start (does not close it). Uses the same cookie/save-path config as initSession(). */
 function startWritableSession(): void {

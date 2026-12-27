@@ -36,11 +36,11 @@ function sessionTrack(int $userId): void {
 
 /**
  * Called by initSession() for a logged-in session (one indexed read). Returns false when this session was revoked:
- * it had a row once ('tracked') and the row is gone, or it is older than SESSION_DAYS (the cookie is never renewed, so a browser has dropped it by then). A session older than the feature has no marker: its row is created.
+ * it had a row once ('tracked') and the row is gone, or it was not used for SESSION_DAYS. A session older than the feature has no marker: its row is created.
  */
 function sessionCheck(int $userId): bool {
     $db = getDbConnection();
-    $st = $db->prepare('SELECT last_seen FROM account_sessions WHERE sid_hash = :h AND user_id = :u AND created_at >= :t');
+    $st = $db->prepare('SELECT last_seen FROM account_sessions WHERE sid_hash = :h AND user_id = :u AND last_seen >= :t');
     $st->execute([':h' => sessionSidHash(), ':u' => $userId, ':t' => time() - SESSION_DAYS * 86400]);
     $last = $st->fetchColumn();
     $st->closeCursor();
@@ -49,6 +49,8 @@ function sessionCheck(int $userId): bool {
         sessionTrack($userId);
     } elseif (time() - (int)$last >= SESSION_TOUCH_EVERY) {
         $db->prepare('UPDATE account_sessions SET last_seen = :n WHERE sid_hash = :h')->execute([':n' => time(), ':h' => sessionSidHash()]);
+        $p = session_get_cookie_params();   // in use: its cookie starts from the beginning too
+        if (!headers_sent()) setcookie(session_name(), session_id(), ['expires' => time() + $p['lifetime']] + array_diff_key($p, ['lifetime' => 1]));
     }
     return true;
 }

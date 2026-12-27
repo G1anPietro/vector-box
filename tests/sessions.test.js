@@ -115,17 +115,18 @@ test('no raw session id or IP in the table; export lists devices; erase deletes 
     assert.equal(rows('ses_hal').length, 0);
 });
 
-test('a sign-in ends after 7 days, like its cookie: refused, not listed, cleaned; the notifications of the app stay', async () => {
+test('a sign-in ends after 30 days without use, like its cookie, which is renewed while it is used: refused, not listed, cleaned; the notifications of the app stay', async () => {
     await reg('ses_ivy');                                      // the registration session is the third device
     const a = await signIn('ses_ivy'), b = await signIn('ses_ivy');
     const hash = (c) => require('crypto').createHash('sha256').update(c.cookies.get('PHPSESSID')).digest('hex');
     const now = Math.floor(Date.now() / 1000);
-    const age = (c, days) => site.db('UPDATE account_sessions SET created_at = ? WHERE sid_hash = ?', [now - days * 86400, hash(c)]);
-    age(a, 6.9); age(b, 7.1);                                  // both used a moment ago (last_seen = now)
+    const age = (c, days) => site.db('UPDATE account_sessions SET created_at = ?1, last_seen = ?1 WHERE sid_hash = ?2', [now - days * 86400, hash(c)]);
+    age(a, 29.9); age(b, 30.1);
     site.db('INSERT INTO app_devices (user_id, token_hash, created_at, last_seen) SELECT id, ?, ?, ? FROM accounts WHERE username = ?', ['t'.repeat(64), now - 60 * 86400, now - 30 * 86400, 'ses_ivy']);
-    const list = (await a.get('/api/sessions.php')).json.sessions;
-    assert.equal(list.length, 2);
-    assert.ok(list.every((s) => s.created_at > now - 7 * 86400));
+    const first = await a.get('/api/sessions.php'), again = await a.get('/api/sessions.php');
+    assert.match(first.headers.get('set-cookie') || '', new RegExp(`PHPSESSID=${a.cookies.get('PHPSESSID')}; .*Max-Age=2592000; path=/; HttpOnly; SameSite=Lax`));
+    assert.equal(again.headers.get('set-cookie'), null);          // not at every request
+    assert.equal(first.json.sessions.length, 2);
     assert.equal((await b.get('/api/sessions.php')).status, 401);
     execFileSync('php', [path.join(site.root, 'public/api/retention.php')], { cwd: site.root });
     assert.equal(rows('ses_ivy').length, 2);

@@ -159,7 +159,7 @@ only `/api/chat/stream` to Node, never `/internal/`.
 ## Security in short
 
 Passwords stored only as hashes, login limits per address and per account, sessions re-checked against the database on
-every action that needs a login and ended by the server after 7 days, CSRF tokens on state-changing requests, a Content-Security-Policy (report-only until `CSP_ENFORCE=true`),
+every action that needs a login and ended by the server after 30 days without use, CSRF tokens on state-changing requests, a Content-Security-Policy (report-only until `CSP_ENFORCE=true`),
 SQLite-backed rate limits, user text rendered with `textContent` (AI-written Markdown too), uploads checked by content and
 stored outside the web root, one-use chat stream tokens, Web Push only to the browsers' push services.
 

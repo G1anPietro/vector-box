@@ -52,7 +52,7 @@ function runRetention(PDO $db): array {
     $run('chat', 'DELETE FROM transmissions WHERE created_at < :d', [':d' => $date(retentionDays('CHAT'))]);
     $run('guestbook', 'DELETE FROM guestbook WHERE created_at < :d', [':d' => $date(retentionDays('CHAT'))]);
     $run('admin_log', 'DELETE FROM admin_log WHERE created_at < :t', [':t' => $day(retentionDays('ADMINLOG'))]);
-    $run('sessions', 'DELETE FROM account_sessions WHERE created_at < :t', [':t' => $day(SESSION_DAYS)]);
+    $run('sessions', 'DELETE FROM account_sessions WHERE last_seen < :t', [':t' => $day(SESSION_DAYS)]);
     $run('idea_votes', 'DELETE FROM news_idea_votes WHERE idea_id NOT IN (SELECT id FROM news_ideas)', []);
     require_once __DIR__ . '/news_lib.php';
     $old = $db->prepare('SELECT id FROM news_ideas WHERE created_at < :t');
