@@ -146,7 +146,7 @@ test('the page: tap, buy, keyboard, note, away, broken save, two tabs, move, cop
         await p.click('#cn-move-do'); await p.click('#cn-move-yes');
         assert.equal((await saved()).moves, 1); assert.match(await say(), /condominio.*bolletta a metà.*esperienza/i); assert.equal(await p.getAttribute('#cn', 'data-place'), 'condo');
 
-        await p.click('#cn-saves summary'); const text = await p.inputValue('#cn-save');
+        await p.click('#cn-saves summary'); await p.waitForFunction(() => document.getElementById('cn-save').value); const text = await p.inputValue('#cn-save');
         await p.click('#cn-reset'); await p.click('#cn-reset-yes'); assert.equal((await saved()).moves, 0);
         await p.fill('#cn-save', 'ciao'); await p.click('#cn-load'); assert.match(await p.textContent('#cn-save-say'), /non è un salvataggio/); assert.equal((await saved()).moves, 0);
         await p.fill('#cn-save', ' ' + text + '\n'); await p.click('#cn-load'); assert.equal((await saved()).moves, 1);

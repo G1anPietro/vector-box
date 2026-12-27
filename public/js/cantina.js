@@ -308,7 +308,7 @@
         /** A button with a price. aria-disabled and not disabled: the focus stays there after the last money is gone. */
         function shop(id, label, onBuy) {
             const b = el('button', 'cn-buy'), t = el('span'), p = el('b'); b.type = 'button'; b.id = id; t.id = id + '-t'; p.id = id + '-p'; p.translate = false;
-            b.append(t, p); if (label) b.setAttribute('aria-labelledby', `${t.id} ${label} ${p.id}`);
+            b.append(t, ' ', p); if (label) b.setAttribute('aria-labelledby', `${t.id} ${p.id} ${label}`);
             b.addEventListener('click', () => { if (b.getAttribute('aria-disabled') !== 'true') onBuy(); });
             return b;
         }
