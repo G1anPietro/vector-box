@@ -7,14 +7,14 @@
 // GET  ?action=conversations              -> my conversations (last message, unread count)
 // GET  ?action=thread&with=ID[&before=ID][&peek=1] -> messages with one user (newest 50), marks them read (not with peek=1)
 // GET  ?action=since&after=ID[&with=ID]   -> my messages newer than ID (live polling); of the open conversation also the last of mine that was read and the ones deleted lately
-// GET  ?action=unread                   -> how many messages, and matches by turns, wait for me (the numbers in the bar, js/scrivania.js)
+// GET  ?action=unread                   -> how many messages (private and of my groups), and matches by turns, wait for me (the numbers in the bar, js/scrivania.js)
 // GET  ?action=users&q=TEXT               -> registered users whose name starts with TEXT
 // GET  ?action=blocks                     -> users I blocked
 // GET  ?action=my_key                     -> my encryption key, with the private half wrapped by my recovery phrase
 // POST {action:"send", to, body[, from_key, to_key]} (with the keys: body is sealed by js/dm-cifra.js) | {action:"delete", id} (my own: the text goes for both) | {action:"block"|"unblock", user_id}
 // POST {action:"key", public, wrapped:{salt, iv, iter, data}, replace: id of my present key or null} | {action:"enc", on:true|false}
 // Encryption holds in a conversation when both have it on: then a readable message is refused. The server never sees the private keys or the phrases.
-require_once __DIR__ . '/database.php';
+require_once __DIR__ . '/chat_lib.php';
 require_once __DIR__ . '/rate_limiter.php';
 
 const DM_MAX_LENGTH = 1000;
@@ -69,6 +69,9 @@ try {
             $st = $db->prepare('SELECT COUNT(*) FROM dm_messages WHERE recipient_id = :me AND read_at IS NULL AND deleted_at IS NULL');
             $st->execute([':me' => $me]);
             $unread = (int)$st->fetchColumn();
+            $st = $db->prepare('SELECT COALESCE(SUM(' . CHAT_GROUP_UNREAD . '), 0) FROM chat_group_members m WHERE m.user_id = :me');
+            $st->execute([':me' => $me]);
+            $unread += (int)$st->fetchColumn();
             $st = $db->prepare("SELECT COUNT(*) FROM turn_matches WHERE (status = 'play' AND turn_id = :me) OR (status = 'wait' AND b_id = :me)");
             $st->execute([':me' => $me]);
             jsonResponse(['success' => true, 'unread' => $unread, 'turns' => (int)$st->fetchColumn()]);

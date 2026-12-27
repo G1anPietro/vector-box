@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 109;
+const DB_SCHEMA_VERSION = 112;
 
 /**
  * Session bootstrap.
@@ -761,6 +761,53 @@ function migrateV107(PDO $db): void {
         created_at INTEGER NOT NULL,
         UNIQUE (quiz_id, name_key)
     )");
+}
+
+/** v112: the groups of the chat (api/groups.php). Tables of their own, never the ones of the rooms: what is in here must not reach the feed, the stream or the hub. */
+function migrateV112(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS chat_groups (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        owner_id INTEGER NOT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_chat_groups_owner ON chat_groups(owner_id)');
+    $db->exec("CREATE TABLE IF NOT EXISTS chat_group_members (
+        group_id INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+        added_by INTEGER,                        -- who added them, until they answer 'fine'
+        joined_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        last_read_id INTEGER,                    -- NULL = never opened
+        PRIMARY KEY (group_id, user_id)
+    ) WITHOUT ROWID");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_chat_group_members_user ON chat_group_members(user_id)');
+    $db->exec("CREATE TABLE IF NOT EXISTS chat_group_messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        group_id INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+        body TEXT NOT NULL,
+        reply_to INTEGER,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        changed_at INTEGER,                      -- ms, moves at every vote or reaction, like transmissions
+        deleted_at DATETIME,
+        reported_at INTEGER
+    )");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_chat_group_messages ON chat_group_messages(group_id, id)');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_chat_group_messages_user ON chat_group_messages(user_id)');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_chat_group_changed ON chat_group_messages(group_id, changed_at) WHERE changed_at IS NOT NULL');
+    $db->exec('CREATE TABLE IF NOT EXISTS chat_group_polls (message_id INTEGER PRIMARY KEY, options TEXT NOT NULL)');
+    $db->exec('CREATE TABLE IF NOT EXISTS chat_group_poll_votes (message_id INTEGER NOT NULL, user_id INTEGER NOT NULL, choice INTEGER NOT NULL, PRIMARY KEY (message_id, user_id)) WITHOUT ROWID');
+    $db->exec('CREATE TABLE IF NOT EXISTS chat_group_reactions (message_id INTEGER NOT NULL, user_id INTEGER NOT NULL, emoji TEXT NOT NULL, PRIMARY KEY (message_id, user_id, emoji)) WITHOUT ROWID');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_chat_group_votes_user ON chat_group_poll_votes(user_id)');
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_chat_group_reactions_user ON chat_group_reactions(user_id)');
+    // whoever removes a message or a group (its author, the retention, a deleted account) removes these too
+    $clean = 'DELETE FROM chat_group_polls WHERE message_id = old.id; DELETE FROM chat_group_poll_votes WHERE message_id = old.id; DELETE FROM chat_group_reactions WHERE message_id = old.id;';
+    $db->exec("CREATE TRIGGER IF NOT EXISTS chat_group_removed AFTER UPDATE OF deleted_at ON chat_group_messages WHEN new.deleted_at IS NOT NULL BEGIN $clean END");
+    $db->exec("CREATE TRIGGER IF NOT EXISTS chat_group_erased AFTER DELETE ON chat_group_messages BEGIN $clean END");
+    $db->exec('CREATE TRIGGER IF NOT EXISTS chat_group_closed AFTER DELETE ON chat_groups BEGIN DELETE FROM chat_group_messages WHERE group_id = old.id; DELETE FROM chat_group_members WHERE group_id = old.id; END');
+    // the notification "you were added" says the name of the group: it goes with the membership
+    $db->exec("CREATE TRIGGER IF NOT EXISTS chat_group_left AFTER DELETE ON chat_group_members BEGIN DELETE FROM notifications WHERE user_id = old.user_id AND kind = 'gruppo' AND url = '/pages/chat.php#group/' || old.group_id; END");
+    addColumnIfMissing($db, 'app_devices', 'group_seen', 'INTEGER');   // the last group message this phone was told about (api/app_notifiche.php)
 }
 
 /** v109: "Same wavelength" (onda, on the shared rooms): the match as JSON. */
@@ -2204,6 +2251,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 109) {
             migrateV109($db);
+        }
+        if ($current < 112) {
+            migrateV112($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

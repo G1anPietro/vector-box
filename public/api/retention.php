@@ -7,7 +7,7 @@
 //   RETENTION_BOTS_DAYS    bot log lines (IP addresses)                    30
 //   RETENTION_IP_DAYS      IP address stored with chat / guestbook         90   (the message stays, the address goes)
 //   RETENTION_CHAT_DAYS    public chat messages and guestbook entries      365
-//   RETENTION_DM_DAYS      private messages                                365
+//   RETENTION_DM_DAYS      private messages and messages of the groups     365
 //   RETENTION_NOTIF_DAYS   notifications                                   180
 //   RETENTION_SESSIONS_DAYS phones with the app that asked nothing for this long 90   (sign-ins: SESSION_DAYS, like their cookie)
 //   RETENTION_SHARE_DAYS   temporary links, after they expired             30
@@ -60,6 +60,7 @@ function runRetention(PDO $db): array {
     $run('vergogna_cards', "DELETE FROM vergogna_cards WHERE status != 'ok' AND created_at < :t", [':t' => $day(retentionDays('CHAT'))]);
     $run('question_ideas', "DELETE FROM question_ideas WHERE status != 'ok' AND created_at < :t", [':t' => $day(retentionDays('CHAT'))]);
     $run('dm', 'DELETE FROM dm_messages WHERE created_at < :d', [':d' => $date(retentionDays('DM'))]);
+    $run('group_messages', 'DELETE FROM chat_group_messages WHERE created_at < :d', [':d' => $date(retentionDays('DM'))]);
     $run('notifications', 'DELETE FROM notifications WHERE created_at < :t', [':t' => $day(retentionDays('NOTIF'))]);
     $run('app_devices', 'DELETE FROM app_devices WHERE last_seen < :t', [':t' => $day(retentionDays('SESSIONS'))]);
     $run('turn_matches', "DELETE FROM turn_matches WHERE (status = 'ended' AND moved_at < :t) OR (status = 'wait' AND created_at < :w)", [':t' => $day(retentionDays('MATCHES')), ':w' => $day(14)]);
