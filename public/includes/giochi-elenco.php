@@ -164,6 +164,14 @@ return [
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],
     [
+        'group' => 'friends', 'href' => 'scritto.html', 'icon' => '../assets/scritto/icon.svg',
+        'name' => ['it' => 'Chi l’ha scritto?', 'en' => 'Who wrote it?'],
+        'line' => ['it' => 'Una domanda e le risposte senza nome: indovinate chi ha scritto cosa, mentre chi l’ha scritto fa finta di niente.',
+                   'en' => 'One question and answers with no name: guess who wrote what, while whoever wrote it acts innocent.'],
+        'who'  => ['it' => '3–16 giocatori', 'en' => '3–16 players'],
+        'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
+    ],
+    [
         'group' => 'friends', 'href' => 'dieci.html', 'icon' => '../assets/dieci/icon.svg',
         'name' => ['it' => '10 su 10, ma…', 'en' => '10 out of 10, but…'],
         'line' => ['it' => 'Uno è un 10/10… ma: tutti scrivono il suo difetto più buffo, poi si vota in segreto la frase più divertente.',

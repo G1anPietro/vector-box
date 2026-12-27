@@ -243,6 +243,12 @@ della stanza, e chi guarda chiede solo quel numero (`GET ?action=dial`, `ondaDia
 Il bersaglio esce solo nel campo `secret`, per il telefono di chi dà l'indizio; `target` è vuoto per tutti finché non si scopre (`tests/onda.test.js` confronta quello che ricevono gli altri
 con due bersagli diversi). Le fasce dei punti sono in `ONDA_BANDS` e disegnate in `dial()`: si cambiano insieme. Le scale: `lib/onda-q.json`, `[[sinistra in it, en, es, fr, de], [destra]]`.
 
+**Chi l'ha scritto?** (`scritto`): il segreto è di chi è una risposta (`by`). Esce solo con la sua rivelazione, e le rivelazioni cominciano quando si sono indovinate **tutte** le risposte
+del giro: scoperte una per volta, le ultime si saprebbero per esclusione. Anche l'autore deve scegliere un nome, e i telefoni ricevono quanti hanno scelto, mai chi: chi manca sarebbe l'autore.
+Lo sa solo il suo telefono (`me.own`). Ogni campo nuovo di `scrittoView()` va controllato con `tests/scritto.test.js`, che scambia gli autori e pretende la stessa risposta byte per byte.
+Con un telefono solo (`solo`) ognuno indovina in una volta tutte le risposte degli altri. Le domande: `lib/scritto-q.json`, `[it, en, es, fr, de]`, quelle nuove in fondo.
+Attenzione al francese: `js/lingue.js` passa anche sui testi già tradotti dei giochi, e la forma `On {0}` (una data) trasforma «On écrit» in «Le écrit»: niente testi di due parole che cominciano con «On».
+
 ### Aggiungere un traguardo
 
 Una voce in `ACHIEVEMENTS` (`api/profilo_lib.php`): testo IT/EN, icona di `ACHIEVEMENT_ICONS`, `stat` e `min`. `stat` è una chiave di `profileNumbers()`;

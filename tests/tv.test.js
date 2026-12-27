@@ -69,6 +69,7 @@ const MOVES = {
     inventato: () => [{ action: 'answer', choice: any([0, 1, true, false]) }],
     dieci: () => [{ action: 'write', text: 'idea ' + any('abcdefghijklmnopqrstuvwxyz'.split('')) + any('abcdefghijklmnopqrstuvwxyz'.split('')) }, { action: 'vote', idx: any([0, 1, 2]), prize: any(['best', 'fun', 'laugh', 0, 1]) }],
     processo: (v) => [{ action: 'next', step: ['charge', 'speech'].includes(v.phase) ? v.step : 9 }, { action: 'vote', guilty: any([true, false]), best: any([v.lawyer, v.prosecutor, v.defendant]) }, { action: 'sentence', pick: any([0, 1, 2]) }],
+    scritto: (v, id, ids) => [{ action: 'write', text: any(['a queue', 'nothing', 'the neighbour']) + ' ' + id }, { action: 'vote', item: v.k, target: any(ids) }],
     onda: (v) => [{ action: 'clue', text: any(['a queue', '']) }, { action: 'dial', pos: any([10, 40, 80]) }, { action: 'side', side: any(['l', 'r']) }].concat(v.phase === 'guess' && Math.random() < 0.4 ? [{ action: 'lock', pos: 30 }] : []),
     vergogna: (v, id) => { const me = (v.me || []).find((m) => m.player_id === id) || { hand: [] }; return [{ action: 'play', cards: me.hand.slice(0, v.black ? v.black.pick : 1).map((x) => x.c) }, { action: 'choose', idx: 0 }]; },
     nomi: () => [{ action: 'submit', answers: ['Anna', 'Roma', 'Albero', 'Ape', 'Arancia', 'Ago', 'Avvocato', 'Austria'] }],
@@ -182,6 +183,12 @@ const SECRETS = {
         return g.phase === 'judge' && turn(g.plays);
     },
     processo: (g) => (spin(g.evidence, (c) => c.map((x) => (x + 1) % 90)), g.phase === 'vote' ? spin(g.votes, (v) => ({ ...v, g: !v.g })) : g.phase === 'sentence' ? spin(g.picks, (x) => (x + 1) % 3) : true),
+    scritto: (g, ids) => {   // what they write; then whose the answers not out yet are, and what they chose
+        if (g.phase === 'write') return spin(g.texts, () => 'another answer');
+        const next = g.items.filter((x, i) => g.phase === 'guess' || i > g.k), by = next.map((x) => x.by);
+        next.forEach((x, i) => { x.by = by[(i + 1) % by.length]; spin(x.votes, (p) => other(p, ids)); });
+        return next.length > 1;
+    },
     onda: (g) => g.phase !== 'reveal' && (g.target = g.target > 50 ? g.target - 40 : g.target + 40, true),
     nomi: (g) => g.phase === 'write' && (spin(g.answers, (a) => a.map(() => 'Zorro')), g.letters = g.letters.map((l, i) => (i < g.round ? l : 'Z')), true),
     quizlive: (g) => g.phase === 'question' && (answers(g), g.qs.forEach((q, i) => { q.r = (q.r + 1) % q.o.length; if (i >= g.n) q.q = 'another question'; }), true),

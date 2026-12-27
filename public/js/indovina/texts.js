@@ -80,7 +80,7 @@
         "iv_keeper_mark": ["Custode", "Keeper", "Guardián", "Gardien", "Hüter"],
         "iv_out_mark": ["Fuori dal round", "Out of the round", "Fuera de la ronda", "Éliminé de la manche", "In der Runde raus"],
         "iv_pts_n": ["{n} pt", "{n} pts", "{n} pts", "{n} pts", "{n} Pkt."],
-        "iv_hint_lead": ["Cerchiamo…", "We are looking for…", "Buscamos…", "On cherche…", "Gesucht wird…"],
+        "iv_hint_lead": ["Cerchiamo…", "We are looking for…", "Buscamos…", "Cherchons…", "Gesucht wird…"],
         "iv_hint_p": ["una persona o un personaggio", "a person or a character", "una persona o un personaje", "une personne ou un personnage", "eine Person oder Figur"],
         "iv_hint_o": ["un oggetto", "an object", "un objeto", "un objet", "ein Gegenstand"],
         "iv_hint_l": ["un luogo", "a place", "un lugar", "un lieu", "ein Ort"],

@@ -1,0 +1,13 @@
+{
+  "name": "Who wrote it?",
+  "short_name": "Who wrote it?",
+  "description": "One question and answers with no name. Guess who wrote what, while whoever wrote it acts innocent.",
+  "start_url": "../../pages/scritto.html",
+  "scope": "../../pages/",
+  "display": "standalone",
+  "background_color": "#2b3bb8",
+  "theme_color": "#2b3bb8",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
