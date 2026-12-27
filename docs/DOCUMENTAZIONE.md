@@ -509,6 +509,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V110 | `spese_groups`, `spese_items` (Dividi le spese: gruppo e persone, una riga per spesa in centesimi con la sua versione; via 180 giorni dopo l'ultima modifica), `quando_polls`, `quando_people` (Quando ci vediamo?: giorni proposti, risposte di ognuno; via 30 giorni dopo l'ultimo giorno) |
 | V111 | `scritto_games` (Chi l'ha scritto?: stato della partita in JSON, con gli autori segreti delle risposte) |
 | V112 | gruppi della chat: `chat_groups`, `chat_group_members`, `chat_group_messages`, `chat_group_polls`, `chat_group_poll_votes`, `chat_group_reactions`; `app_devices.group_seen` |
+| V113 | `desktop_files` (i file del desktop di chi li tiene sull'account: un albero di testo in JSON e il numero dell'ultima modifica) |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente
@@ -563,6 +564,16 @@ a ogni `fetch` verso il sito (il token arriva da `check_session.php`).
 | GET `?action=my_key` | la mia chiave (pubblica, e la privata avvolta con la frase) |
 | POST `{action:"key", public, wrapped, replace}` · `{action:"enc", on}` | chiave nuova · cifratura accesa o spenta |
 | POST `{action:"send", to, body[, from_key, to_key]}` (con le chiavi il testo è cifrato; 409 `needs_encryption`, `encryption_off`, `key_changed`) · `{action:"delete", id}` (solo i miei) · `{action:"block"|"unblock", user_id}` | esito |
+
+### File del desktop — `desktop_files.php` (registrati, solo i propri)
+
+A scelta, spento all'inizio (finestra File). `js/os-account.js` manda l'albero quando cambia e unisce quello che hanno scritto altri dispositivi: se lo stesso file è cambiato in due posti si tengono tutti e due. Al massimo 1 MB di testo; i file portati dentro dal computer (`blob`) restano nel browser.
+
+| Richiesta | Risposta |
+|---|---|
+| GET `[?rev=N]` | `uid`, `on`, `rev`, `data` (`same: true` senza dati se N è l'ultimo) |
+| POST `{action:"save", rev, data}` | `rev` nuovo; 409 con `rev` e `data` se nel frattempo è cambiato |
+| POST `{action:"off"}` | la copia sul server viene cancellata |
 
 ### Gruppi della chat — `groups.php` (registrati, solo i gruppi di cui si fa parte)
 

@@ -63,10 +63,11 @@ function osWindow(string $id): void {
     <link rel="stylesheet" href="css/terminale.css?v=<?= APP_VERSION ?>">
     <script src="js/retro1999.js?v=<?= APP_VERSION ?>"></script>
     <script src="js/os.js?v=<?= APP_VERSION ?>"></script>
+    <script src="js/os-account.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-file.js?v=<?= APP_VERSION ?>" defer></script>
     <?= socialMeta('vector-box', tt('A small operating system in your browser: terminal, chat, private messages, a wall to sign.', 'Un piccolo sistema operativo nel browser: terminale, chat, messaggi privati, una bacheca da firmare.'), '/desktop.php', '/assets/og/desktop.jpg') ?>
 </head>
-<body class="home">
+<body class="home" data-uid="<?= $isLoggedIn ? (int)$_SESSION['user_id'] : 0 ?>">
     <canvas id="canvas" aria-hidden="true"></canvas>
     <main class="desktop-viewport">
         <h1 class="sr"><?= tt('Operating system', 'Sistema operativo') ?></h1>
@@ -151,6 +152,7 @@ function osWindow(string $id): void {
                     <p id="files-none"><?= tt('This folder is empty.', 'Questa cartella è vuota.') ?></p>
                 </div>
                 <p id="files-status" role="status"></p>
+                <p id="files-account"></p>
                 <template id="files-more"><?= deskIcon('more') ?></template>
             </div>
         </section>

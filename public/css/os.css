@@ -121,6 +121,8 @@ html:not(.cyber) .only-cyber, html:not(.retro1999) .only-1999 { display: none; }
 #files-list.icons .n { display: -webkit-box; max-width: 100%; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-height: 1.25; }
 #files-list.icons .more { position: absolute; top: 0; right: 0; width: 34px; min-height: 34px; }
 #files-none { position: absolute; inset: 70px 12px auto; color: var(--ink-2); text-align: center; pointer-events: none; }
+#files-account { grid-column: 1 / -1; margin: 0; padding: 0 14px 7px; color: var(--ink-2); font-size: 14px; }
+#files-account .link { padding: 0; border: 0; background: none; color: var(--link, var(--ink)); font: inherit; text-decoration: underline; cursor: pointer; }
 #files-status { grid-column: 1 / -1; padding: 5px 14px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 14px; }
 @media (hover: hover) { #files-list li:not(:hover, :focus-within) .more { opacity: 0; } }
 

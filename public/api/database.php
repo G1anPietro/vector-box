@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 112;
+const DB_SCHEMA_VERSION = 113;
 
 /**
  * Session bootstrap.
@@ -811,6 +811,16 @@ function migrateV111(PDO $db): void {
     $db->exec("CREATE TABLE IF NOT EXISTS scritto_games (
         room_id INTEGER PRIMARY KEY,
         state TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+    )");
+}
+
+/** v113: the files of the desktop, for whoever keeps them on the account (api/desktop_files.php): one tree of text files as JSON. */
+function migrateV113(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS desktop_files (
+        user_id INTEGER PRIMARY KEY,
+        rev INTEGER NOT NULL,
+        data TEXT NOT NULL,
         updated_at INTEGER NOT NULL
     )");
 }
@@ -2312,6 +2322,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 112) {
             migrateV112($db);
+        }
+        if ($current < 113) {
+            migrateV113($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');
