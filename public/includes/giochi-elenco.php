@@ -478,6 +478,14 @@ return [
         'how'  => ['it' => 'da soli o leggendo ad alta voce', 'en' => 'alone or reading aloud'],
     ],
     [
+        'group' => 'solo', 'href' => 'altobasso.html', 'icon' => '../assets/altobasso/icon.svg',
+        'name' => ['it' => 'Più alto o più basso', 'en' => 'Higher or Lower'],
+        'line' => ['it' => 'Paesi, montagne, animali, film: il prossimo numero è più alto o più basso? Vai avanti finché indovini. Con la sfida del giorno.',
+                   'en' => 'Countries, mountains, animals, films: is the next number higher or lower? Keep going while you are right. With a challenge of the day.'],
+        'who'  => ['it' => '1 giocatore', 'en' => '1 player'],
+        'how'  => ['it' => 'senza account', 'en' => 'no account'],
+    ],
+    [
         'group' => 'solo', 'href' => 'tris.html', 'icon' => '../assets/tris/icon.svg',
         'name' => ['it' => 'Tris', 'en' => 'Tic-tac-toe'],
         'line' => ['it' => 'Contro il computer (facile, medio o imbattibile), in due sullo stesso schermo o un telefono a testa.',

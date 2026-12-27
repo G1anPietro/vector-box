@@ -319,6 +319,9 @@ salvataggio); un solitario nuovo scrive solo le regole, come `js/freecell.js` (l
 salvata è il numero più la lista delle mosse: se cambi le regole o `shuffled()`, le partite in corso si perdono.
 I livelli di Sokoban (`js/sokoban-livelli.js`) li scrive `tools/sokoban-genera.js` (seme fisso, circa 3 minuti); i record sono per numero di
 livello: livelli nuovi vanno aggiunti in fondo, non in mezzo.
+I numeri di Più alto o più basso (`js/altobasso-dati.js`) li scrive `python3 tools/build-altobasso.py --cache <cartella>` (Wikidata, Banca Mondiale
+per gli abitanti dei paesi, Wikipedia per gli animali): non si cambiano a mano, si correggono nello script (`FIX`, `WEIGHTS`, `SPEEDS`). Rifarli
+cambia la sfida del giorno: chi ha già giocato quel giorno ne vede una diversa da chi gioca dopo.
 
 Le pagine che non sono giochi ma servono al gruppo (`segnapunti.html`, `sorteggio.html`, `spese.html`, `quando.html`, `pronostici.html`) stanno in `$GAMES` con il tipo `table`:
 si vedono nello scaffale in gruppo ma non entrano nel conto dei giochi (`giochi.php`, `progetto.php`). Quelle che sono anche strumenti
