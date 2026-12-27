@@ -163,7 +163,7 @@ function locate(text) {
 }
 const there = (text) => { const at = locate(text); if (!at.node) throw new TermError('no_file', { f: text }); return at; };
 function folderAt(text) { const at = there(text); if (at.node.type !== 'dir') throw new TermError('not_dir', { f: text }); return at; }
-function readFile(text) { const { node } = there(text); if (node.type === 'dir') throw new TermError('is_dir', { f: text }); return node.content || ''; }
+function readFile(text) { const { node } = there(text); if (node.type === 'dir') throw new TermError('is_dir', { f: text }); if (node.blob) throw new TermError('not_text', { f: text }); return node.content || ''; }
 const saveFiles = () => { if (saveFileSystem() === false) throw new TermError('full'); };
 /** Puts a file or a folder where there is nothing yet. */
 function put(at, node) {
@@ -174,10 +174,12 @@ function put(at, node) {
 function writeFile(path, text, add = false) {
     const at = locate(path), old = at.node?.content || '';
     if (at.node?.type === 'dir') throw new TermError('is_dir', { f: path });
+    if (add && at.node?.blob) throw new TermError('not_text', { f: path });
     if (!at.node) put(at, { type: 'file', content: '' });
-    at.dir[at.name].content = add && old ? old.replace(/\n?$/, '\n') + text : text;
+    at.dir[at.name] = { type: 'file', content: add && old ? old.replace(/\n?$/, '\n') + text : text, t: Date.now() };
     if (at.name.endsWith('.conf')) parseAndApplyRiceConf(at.dir[at.name].content);
     saveFiles();
+    if (at.node) window.vbBytes?.free([at.node]);   // it was a picture: now it is a text
 }
 const textLines = (text) => (text === '' ? [] : text.replace(/\n$/, '').split('\n'));
 /** Takes the -x options out of the arguments: { opts: 'rn', rest, n: the number of -n 3 or -3 }. */
@@ -234,6 +236,7 @@ Object.assign(commandHandlers, {
         if (!path) throw wrongUse('nano');
         const at = locate(path);
         if (at.node?.type === 'dir') throw new TermError('is_dir', { f: path });
+        if (at.node?.blob) throw new TermError('not_text', { f: path });
         const full = at.path.join('/');   // the visitor can change folder while the editor is open
         window.openNanoEditor(at.name, at.node?.content || '', (text) => {
             try { writeFile(full, text); say(print, 'saved', { f: at.name }); } catch (e) { say(print, e.key || 'broken', e.vars || { c: 'nano' }, COLORS.ERROR); }
@@ -241,12 +244,12 @@ Object.assign(commandHandlers, {
     },
     touch(args) {
         if (!args.length) throw wrongUse('touch');
-        for (const f of args) { const at = locate(f); if (!at.node) put(at, { type: 'file', content: '' }); }
+        for (const f of args) { const at = locate(f); if (at.node) at.node.t = Date.now(); else put(at, { type: 'file', content: '', t: Date.now() }); }
         saveFiles();
     },
     mkdir(args) {
         if (!args.length) throw wrongUse('mkdir');
-        for (const f of args) put(locate(f), { type: 'dir', children: {} });
+        for (const f of args) put(locate(f), { type: 'dir', children: {}, t: Date.now() });
         saveFiles();
     },
     cp(args) {
@@ -271,16 +274,18 @@ Object.assign(commandHandlers, {
         saveFiles();
     },
     rm(args) {
-        const { opts, rest } = options(args);
+        const { opts, rest } = options(args), gone = [];
         if (!rest.length) throw wrongUse('rm');
         for (const f of rest) {
             const at = there(f);
             if (!at.dir) throw new TermError('keep_home');
             if (at.node.type === 'dir' && Object.keys(at.node.children).length && !/r/i.test(opts)) throw new TermError('not_empty', { f, q: quoted(f) });
+            gone.push(at.node);
             delete at.dir[at.name];
         }
         here();
         saveFiles();
+        window.vbBytes?.free(gone);
     },
     grep(args, print, line, big, piped) {
         const { opts, rest: [word, ...files] } = options(args);
@@ -369,14 +374,14 @@ const TERM_PAGES = {
     tempmail: 'pages/tempmail.php', articles: 'pages/articoli.php', privacy: 'pages/privacy.php', security: 'pages/sicurezza.php', credits: 'pages/credits.php', contacts: 'pages/contatti.php', project: 'pages/progetto.php',
 };
 let termPlacesList = null;
-/** What `open` can open: the apps of the desktop, the games (written in the page by desktop.php) and some pages. */
+/** What `open`, and a link among the files (js/os-file.js), can open: the apps of the desktop, the games (written in the page by desktop.php) and some pages. */
 function termPlaces() {
     if (termPlacesList) return termPlacesList;
     const data = document.getElementById('term-games');
     return termPlacesList = [
-        ...[...document.querySelectorAll('.os-apps [data-open]')].map((b) => ({ id: b.dataset.open.slice(4), name: b.textContent.trim(), run: () => b.click() })),
-        ...(data ? JSON.parse(data.textContent) : []).map(([id, href, name, line]) => ({ id, name, line, game: true, run: () => goIn('win-games', 'pages/' + href) })),
-        ...Object.entries(TERM_PAGES).map(([id, href]) => ({ id, name: id, run: () => { location.href = href; } })),
+        ...[...document.querySelectorAll('.os-apps [data-open]')].map((b) => ({ id: b.dataset.open.slice(4), name: b.textContent.trim(), href: document.querySelector(`#${b.dataset.open} iframe`)?.dataset.src, run: () => b.click() })),
+        ...(data ? JSON.parse(data.textContent) : []).map(([id, href, name, line]) => ({ id, name, line, game: true, href: 'pages/' + href, run: () => goIn('win-games', 'pages/' + href) })),
+        ...Object.entries(TERM_PAGES).map(([id, href]) => ({ id, name: id, href, run: () => { location.href = href; } })),
     ];
 }
 async function getJson(url) { try { return await (await fetch(url, { cache: 'no-store' })).json(); } catch (e) { throw new TermError('offline'); } }

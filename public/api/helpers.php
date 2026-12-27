@@ -656,7 +656,10 @@ function sendPageSecurityHeaders(): void {
     // The browser of the desktop (pages/browser.php) shows other sites in a sandboxed frame: that page, and only that one, may frame any https address.
     $anySite = defined('VB_BROWSER_PAGE');
 
-    $policy = implode('; ', [
+    // The desktop plays the sounds and videos a visitor brought into it: they are blob: addresses.
+    $files = defined('VB_FILES_PAGE');
+
+    $policy = implode('; ', array_filter([
         "default-src 'self'",
         "script-src 'self'" . ($ads ? " $google" : ''),
         // many inline style="" attributes and element.style writes; epub.js loads the book's CSS as blob:
@@ -665,6 +668,7 @@ function sendPageSecurityHeaders(): void {
         // fonts embedded in EPUBs are loaded as blob: too
         "font-src 'self' data: blob:",
         'connect-src ' . implode(' ', $connect),
+        $files ? "media-src 'self' blob:" : '',
         "worker-src 'self' blob:",
         // epub.js renders chapters in blob:/srcdoc iframes
         "frame-src 'self' blob: data:" . ($ads ? " $google" : '') . ($anySite ? ' https:' : ''),
@@ -672,7 +676,7 @@ function sendPageSecurityHeaders(): void {
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",
-    ]);
+    ]));
 
     $enforce = strtolower((string)envValue('CSP_ENFORCE', 'false')) === 'true';
     header(($enforce ? 'Content-Security-Policy: ' : 'Content-Security-Policy-Report-Only: ') . $policy);

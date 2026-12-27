@@ -24,12 +24,18 @@ const onDesk = (p, name) => p.locator(`.os-icons [data-name="${name}"]`);
 const menu = (p, text) => p.locator('#os-context').getByRole('menuitem', { name: text, exact: true }).click();
 const answer = async (p, text) => { await p.locator('#os-ask').waitFor(); if (text !== undefined) await p.fill('#ask-field', text); await p.click('#ask-yes'); await p.waitForFunction(() => !document.getElementById('os-ask').open); await p.waitForTimeout(50); };   // the answer arrives with the "close" event
 const drag = async (p, from, to, at) => {
-    const a = await from.boundingBox(), b = await to.boundingBox();
+    const n = from.locator('.n'), a = await (await n.count() ? n : from).boundingBox(), b = await to.boundingBox();   // a row is taken by its name: beside it the mouse draws a rectangle
     await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await p.mouse.down();
     await p.mouse.move(b.x + (at?.x ?? b.width / 2), b.y + (at?.y ?? b.height / 2), { steps: 6 }); await p.mouse.up();
     await p.waitForFunction(() => !document.body.classList.contains('os-drag'));
 };
-const term = async (p, cmd, text) => { await p.evaluate(() => openWindow('win-terminal')); await p.fill('#guest-cmd-input', cmd); await p.press('#guest-cmd-input', 'Enter'); if (text) await p.locator('#guest-term-log p', { hasText: text }).last().waitFor(); };
+/** A command; then its answer, or (true) the files that change: a command that succeeds says nothing. */
+const term = async (p, cmd, wait) => {
+    const before = await p.evaluate(() => { openWindow('win-terminal'); return JSON.stringify(fileSystem); });
+    await p.fill('#guest-cmd-input', cmd); await p.press('#guest-cmd-input', 'Enter');
+    if (wait === true) await p.waitForFunction((b) => JSON.stringify(fileSystem) !== b, before);
+    else if (wait) await p.locator('#guest-term-log p', { hasText: wait }).last().waitFor();
+};
 const files = async (p) => { await p.evaluate(() => openWindow('win-files')); };
 
 test('folders and files: made, opened, renamed, and the terminal sees the same things', opts, async () => {
@@ -44,9 +50,9 @@ test('folders and files: made, opened, renamed, and the terminal sees the same t
     assert.equal(await p.textContent('#files-path'), 'HomeMy school');
     assert.ok(await p.isVisible('#files-none'));
     await p.click('#files-new'); await answer(p, 'milk.txt');
-    await p.fill('#nano-modal textarea', 'two bottles'); await p.locator('#nano-modal button').first().click();
+    await p.fill('#pad-text', 'two bottles'); await p.click('#pad-save');
     await term(p, 'cd "My school"'); await term(p, 'cat milk.txt', 'two bottles');
-    await term(p, 'mkdir "in the terminal"', 'Directory created');
+    await term(p, 'mkdir "in the terminal"', true);
     await files(p);
     assert.deepEqual(await names(p), ['in the terminal', 'milk.txt']);
 
@@ -77,7 +83,7 @@ test('folders and files: made, opened, renamed, and the terminal sees the same t
 
 test('several at once: copy, cut, paste, dragging into a folder; nothing is ever overwritten', opts, async () => {
     const p = await open();
-    await term(p, 'mkdir box'); for (const f of ['a.txt', 'b.txt', 'c.txt']) await term(p, 'echo ' + f + ' > ' + f, 'Written to ' + f);
+    await term(p, 'mkdir box', true); for (const f of ['a.txt', 'b.txt', 'c.txt']) await term(p, 'echo ' + f + ' > ' + f, true);
     await files(p); await p.click('#win-files .win-btn-max');
     await item(p, 'a.txt').click(); await item(p, 'c.txt').click({ modifiers: ['Shift'] });
     assert.match(await p.textContent('#files-status'), /3 selected/);
@@ -103,7 +109,7 @@ test('several at once: copy, cut, paste, dragging into a folder; nothing is ever
 
 test('the trash: put back where it was, emptied only after a question', opts, async () => {
     const p = await open(), trash = () => p.locator('#files-side button', { hasText: 'Trash' }).click();
-    await term(p, 'mkdir box'); await term(p, 'echo one > a.txt', 'Written'); await files(p);
+    await term(p, 'mkdir box', true); await term(p, 'echo one > a.txt', true); await files(p);
     await drag(p, item(p, 'a.txt'), item(p, 'box'));
     await item(p, 'box').dblclick(); await item(p, 'a.txt').click(); await p.keyboard.press('Delete');
     assert.deepEqual(await names(p), []);
@@ -133,7 +139,7 @@ test('the desk: files and folders next to the apps, icons that stay where they a
     const right = (x = 1200, y = 600) => p.click('.os-icons', { button: 'right', position: { x, y } });
     await right(); await menu(p, 'New folder'); await answer(p, 'Photos');
     await right(); await menu(p, 'New file'); await answer(p, 'todo.txt');
-    await p.locator('#nano-modal button').first().click(); await p.click('#win-terminal .win-btn-close');
+    await p.click('#win-pad .win-btn-close');
     assert.ok(await onDesk(p, 'Photos').isVisible() && await onDesk(p, 'todo.txt').isVisible());
 
     const chat = await at(app('win-chat')), games = await at(app('win-games'));

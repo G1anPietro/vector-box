@@ -101,7 +101,8 @@ function syncVFSChannelLogs() {
         if (!chatDir[fileName]) {
             chatDir[fileName] = {
                 type: 'file',
-                content: `=== VIRTUAL UPLINK STREAM: #${r.id} ===\nType 'join ${r.id}' to connect buffer.`
+                content: `=== VIRTUAL UPLINK STREAM: #${r.id} ===\nType 'join ${r.id}' to connect buffer.`,
+                t: Date.now()
             };
         }
     });

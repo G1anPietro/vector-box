@@ -2,6 +2,7 @@
 // public/desktop.php — the small operating system: icons, windows (js/window_manager.js), a bar with the open windows, a menu and the clock (js/os.js), css/os.css.
 // Four styles (Appearance): Talvera, Cyberpunk (the first look of the site) and Frutiger Aero (css/os-stili.css), 1999. The pages of the site open inside windows.
 // On a phone the icons are the home screen, the bar is at the top and an app takes the whole screen. The menu people land on is index.php.
+define('VB_FILES_PAGE', true);   // sounds and videos of the visitor (sendPageSecurityHeaders())
 require_once __DIR__ . '/includes/head.php';
 require_once __DIR__ . '/api/database.php';
 require_once __DIR__ . '/includes/home-access.php';
@@ -15,12 +16,14 @@ $activeUsername = $_SESSION['username'] ?? 'GUEST';
 $access = homeAccess();   // what this visitor may see: the pages check it again
 // APP_VERSION, BUILD_DATE and BUILD_HASH come from includes/head.php (version.php in the project root).
 
-// The apps: id => [icon, name, where the window opens, page]. With a page the window shows that page of the site; the others are written below.
+// The apps: id => [icon, name, where the window opens, page, true = a window without an icon]. With a page the window shows that page of the site; the others are written below.
 $APPS = [
     'win-terminal'  => ['os', tt('Terminal', 'Terminale'), 'top: 24px; left: 330px; width: min(620px, 100% - 350px); height: 420px;'],
     'win-chat'      => ['dialect', 'Chat', 'top: 60px; left: 300px; width: 860px; height: 560px;', 'pages/chat.php'],
     'win-mail'      => $access['mail'] ? ['mail', tt('Mail', 'Posta'), 'top: 36px; left: 260px; width: 1000px; height: 600px;', 'pages/mail.php'] : null,
-    'win-files'     => ['project', 'File', 'top: 90px; left: 340px; width: 700px; height: 440px;'],
+    'win-files'     => ['project', 'File', 'top: 70px; left: 300px; width: 860px; height: 460px;'],
+    'win-pad'       => ['pad', tt('Notepad', 'Blocco note'), 'top: 60px; left: 380px; width: 640px; height: 460px;'],
+    'win-view'      => ['picture', tt('Viewer', 'Visore'), 'top: 40px; left: 320px; width: 760px; height: 540px;', null, true],
     'win-browser'   => ['browser', 'Browser', 'top: 24px; left: 240px; width: 1000px; height: 620px;', 'pages/browser.php'],
     'win-games'     => ['games', tt('Games', 'Giochi'), 'top: 30px; left: 250px; width: 960px; height: 600px;', 'pages/giochi.php'],
     'win-notes'     => ['notes', tt('Notes', 'Appunti'), 'top: 40px; left: 270px; width: 960px; height: 600px;', 'pages/appunti.php'],
@@ -33,9 +36,10 @@ $APPS = [
     'win-stats'     => $access['admin'] ? ['stats', tt('Statistics', 'Statistiche'), 'top: 30px; left: 250px; width: 1000px; height: 600px;', 'pages/stats.php'] : null,
     'win-dossier'   => $access['resume'] ? ['account', 'Dossier', 'top: 40px; left: 320px; width: 820px; height: 600px;', 'pages/resume.php'] : null,
     'win-vault'     => ['lock', tt('Vault', 'Cassaforte'), 'top: 110px; left: 400px; width: 460px; height: 300px;'],
-    'win-look'      => ['look', tt('Appearance', 'Aspetto'), 'top: 60px; left: 440px; width: 420px; height: 460px;'],
+    'win-look'      => ['look', tt('Appearance', 'Aspetto'), 'top: 40px; left: 440px; width: 460px; height: 600px;'],
 ];
 $APPS = array_filter($APPS);
+$ICONS = array_filter($APPS, fn($a) => empty($a[4]));
 
 /** The opening of a window, up to its title bar. The JavaScript moves, resizes and remembers it. */
 function osWindow(string $id): void {
@@ -59,12 +63,15 @@ function osWindow(string $id): void {
     <?php renderHead(tt('Operating system — Talvera', 'Sistema operativo — Talvera'), false); ?>
     <link rel="stylesheet" href="css/os.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="css/os-stili.css?v=<?= APP_VERSION ?>">
+    <link rel="stylesheet" href="css/os-sfondi.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="css/retro1999.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="css/terminale.css?v=<?= APP_VERSION ?>">
     <script src="js/retro1999.js?v=<?= APP_VERSION ?>"></script>
     <script src="js/os.js?v=<?= APP_VERSION ?>"></script>
     <script src="js/os-account.js?v=<?= APP_VERSION ?>" defer></script>
+    <script src="js/os-bytes.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-file.js?v=<?= APP_VERSION ?>" defer></script>
+    <script src="js/os-app.js?v=<?= APP_VERSION ?>" defer></script>
     <?= socialMeta('vector-box', tt('A small operating system in your browser: terminal, chat, private messages, a wall to sign.', 'Un piccolo sistema operativo nel browser: terminale, chat, messaggi privati, una bacheca da firmare.'), '/desktop.php', '/assets/og/desktop.jpg') ?>
 </head>
 <body class="home" data-uid="<?= $isLoggedIn ? (int)$_SESSION['user_id'] : 0 ?>">
@@ -72,10 +79,23 @@ function osWindow(string $id): void {
     <main class="desktop-viewport">
         <h1 class="sr"><?= tt('Operating system', 'Sistema operativo') ?></h1>
         <nav class="os-icons drop" aria-label="Desktop">
-            <?php foreach ($APPS as $id => [$icon, $name]): ?>
+            <?php foreach ($ICONS as $id => [$icon, $name]): ?>
                 <button type="button" data-open="<?= $id ?>"><?= deskIcon($icon) ?><span><?= $name ?></span></button>
             <?php endforeach; ?>
+            <button type="button" class="bin drop"><?= deskIcon('bin') ?><span><?= tt('Trash', 'Cestino') ?></span></button>
         </nav>
+
+        <?php foreach (['clock' => tt('Clock', 'Orologio'), 'note' => tt('Note', 'Foglietto')] as $id => $name): ?>
+            <section class="os-widget" id="wid-<?= $id ?>" aria-label="<?= $name ?>" hidden>
+                <div class="wid-bar"><button type="button" class="wid-grip" aria-label="<?= $name . ': ' . tt('drag it, or move it with the arrows', 'trascinalo, o spostalo con le frecce') ?>"><?= $name ?></button><button type="button" class="wid-close" aria-label="<?= tt('Close', 'Chiudi') . ': ' . $name ?>"><?= deskIcon('close') ?></button></div>
+                <?php if ($id === 'clock'): ?>
+                    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><path d="M50 8v6M50 86v6M8 50h6M86 50h6"/><path id="hand-h" d="M50 52V28"/><path id="hand-m" d="M50 52V16"/></svg>
+                    <b id="wid-time"></b><span id="wid-day"></span>
+                <?php else: ?>
+                    <textarea id="wid-text" spellcheck="false" translate="no" aria-label="<?= tt('Note, kept in Notes/note.txt', 'Foglietto, salvato in Notes/note.txt') ?>"></textarea>
+                <?php endif; ?>
+            </section>
+        <?php endforeach; ?>
 
         <?php foreach ($APPS as $id => $app) if (isset($app[3])) osWindow($id); ?>
 
@@ -140,6 +160,8 @@ function osWindow(string $id): void {
                     <?php endforeach; ?>
                     <button type="button" id="files-dir"><?= deskIcon('project') ?><span><?= tt('New folder', 'Nuova cartella') ?></span></button>
                     <button type="button" id="files-new"><?= deskIcon('draft') ?><span><?= tt('New file', 'Nuovo file') ?></span></button>
+                    <button type="button" id="files-in"><?= deskIcon('bring') ?><span><?= tt('Bring in a file', 'Porta dentro un file') ?></span></button>
+                    <input type="file" id="files-pick" multiple hidden>
                     <button type="button" id="files-paste"><?= deskIcon('clip') ?><span><?= tt('Paste', 'Incolla') ?></span></button>
                     <button type="button" id="files-empty"><?= deskIcon('trash') ?><span><?= tt('Empty the trash', 'Svuota il cestino') ?></span></button>
                     <button type="button" id="files-view" aria-pressed="false" aria-label="<?= tt('Show as icons', 'Mostra come icone') ?>" title="<?= tt('Show as icons', 'Mostra come icone') ?>"><?= deskIcon('grid') ?></button>
@@ -147,12 +169,35 @@ function osWindow(string $id): void {
                 <nav id="files-path" aria-label="<?= tt('Path', 'Percorso') ?>"></nav>
                 <nav id="files-side" aria-label="<?= tt('Places', 'Posizioni') ?>"></nav>
                 <div class="files-main">
-                    <div class="files-head" aria-hidden="true"><span><?= tt('Name', 'Nome') ?></span><span><?= tt('Type', 'Tipo') ?></span><span><?= tt('Size', 'Dimensione') ?></span></div>
+                    <div class="files-head" role="group" aria-label="<?= tt('Sort by', 'Ordina per') ?>"><?php foreach (['name' => tt('Name', 'Nome'), 'kind' => tt('Type', 'Tipo'), 'date' => tt('Changed', 'Modificato'), 'size' => tt('Size', 'Dimensione')] as $by => $label): ?><button type="button" data-by="<?= $by ?>"><?= $label ?></button><?php endforeach; ?></div>
                     <ul id="files-list" class="drop" tabindex="-1" aria-label="<?= tt('Files and folders', 'File e cartelle') ?>"></ul>
                     <p id="files-none"><?= tt('This folder is empty.', 'Questa cartella è vuota.') ?></p>
                 </div>
                 <div class="files-foot"><p id="files-status" role="status"></p><p id="files-account"></p></div>
                 <template id="files-more"><?= deskIcon('more') ?></template>
+                <template id="files-kinds"><?php foreach (['draft', 'picture', 'sound', 'film', 'books', 'link'] as $i) echo '<i data-i="' . $i . '">' . deskIcon($i) . '</i>'; ?></template>
+            </div>
+        </section>
+
+        <?php osWindow('win-pad'); ?>
+            <div class="window-content-inner os-pad">
+                <div class="files-bar" role="group" aria-label="<?= tt('What to do', 'Cosa fare') ?>">
+                    <?php foreach (['new' => tt('New', 'Nuovo'), 'open' => tt('Open', 'Apri'), 'save' => tt('Save', 'Salva'), 'as' => tt('Save as', 'Salva con nome')] as $id => $label): ?>
+                        <button type="button" id="pad-<?= $id ?>"><?= $label ?></button>
+                    <?php endforeach; ?>
+                    <button type="button" id="pad-wrap" aria-pressed="true"><?= tt('Word wrap', 'A capo automatico') ?></button>
+                    <button type="button" id="pad-less" aria-label="<?= tt('Smaller text', 'Testo più piccolo') ?>">A−</button>
+                    <button type="button" id="pad-more" aria-label="<?= tt('Bigger text', 'Testo più grande') ?>">A+</button>
+                </div>
+                <textarea id="pad-text" spellcheck="false" aria-label="<?= tt('Text', 'Testo') ?>" translate="no"></textarea>
+                <p id="pad-status" role="status"><span id="pad-name" translate="no"></span> <span id="pad-state"></span></p>
+            </div>
+        </section>
+
+        <?php osWindow('win-view'); ?>
+            <div class="window-content-inner os-view">
+                <div id="view-box"></div>
+                <div class="os-row"><p id="view-name" translate="no"></p><button type="button" class="btn quiet" id="view-save"><?= tt('Download', 'Scarica') ?></button></div>
             </div>
         </section>
 
@@ -164,6 +209,26 @@ function osWindow(string $id): void {
                     <label><input type="radio" name="os-look" value="aero"> Frutiger Aero</label>
                     <label><input type="radio" name="os-look" value="1999"> 1999</label>
                 </fieldset>
+                <fieldset class="os-look os-walls"><legend><?= tt('Wallpaper', 'Sfondo') ?></legend>
+                    <label class="only-talvera"><input type="radio" name="os-wall" value=""><i data-wall="hills"></i><span><?= tt('Hills', 'Colline') ?></span></label>
+                    <label class="only-talvera"><input type="radio" name="os-wall" value="tiles"><i data-wall="tiles"></i><span><?= tt('Tiles', 'Mattonelle') ?></span></label>
+                    <label class="only-talvera"><input type="radio" name="os-wall" value="sea"><i data-wall="sea"></i><span><?= tt('Sea', 'Mare') ?></span></label>
+                    <label class="only-cyber"><input type="radio" name="os-wall" value=""><i data-wall="grid"></i><span><?= tt('Grid', 'Griglia') ?></span></label>
+                    <label class="only-cyber"><input type="radio" name="os-wall" value="road"><i data-wall="road"></i><span><?= tt('Horizon', 'Orizzonte') ?></span></label>
+                    <label class="only-cyber"><input type="radio" name="os-wall" value="dots"><i data-wall="dots"></i><span><?= tt('Dots', 'Puntini') ?></span></label>
+                    <label class="only-aero"><input type="radio" name="os-wall" value=""><i data-wall="meadow"></i><span><?= tt('Meadow', 'Prato') ?></span></label>
+                    <label class="only-aero"><input type="radio" name="os-wall" value="bubbles"><i data-wall="bubbles"></i><span><?= tt('Bubbles', 'Bolle') ?></span></label>
+                    <label class="only-aero"><input type="radio" name="os-wall" value="aurora"><i data-wall="aurora"></i><span><?= tt('Aurora', 'Aurora') ?></span></label>
+                    <label class="only-1999"><input type="radio" name="os-wall" value=""><i data-wall="teal"></i><span><?= tt('Teal', 'Verde acqua') ?></span></label>
+                    <label class="only-1999"><input type="radio" name="os-wall" value="clouds"><i data-wall="clouds"></i><span><?= tt('Clouds', 'Nuvole') ?></span></label>
+                    <label class="only-1999"><input type="radio" name="os-wall" value="bricks"><i data-wall="bricks"></i><span><?= tt('Bricks', 'Mattoni') ?></span></label>
+                    <label class=""><input type="radio" name="os-wall" value="plain"><i data-wall="plain"></i><span><?= tt('Plain', 'Tinta unita') ?></span></label>
+                    <label class=""><input type="radio" name="os-wall" value="mine"><i data-wall="mine"></i><span><?= tt('My picture', 'La mia immagine') ?></span></label>
+                </fieldset>
+                <div class="os-row"><button type="button" class="btn quiet" id="wall-choose"><?= tt('Choose a picture', 'Scegli un’immagine') ?></button><button type="button" class="btn quiet" id="wall-forget" hidden><?= tt('Delete the picture', 'Elimina l’immagine') ?></button></div>
+                <input type="file" id="wall-pick" accept="image/*" hidden>
+                <label class="os-opt only-pc"><span><?= tt('Clock on the desktop', 'Orologio sul desktop') ?></span><input type="checkbox" id="wid-clock-on"></label>
+                <label class="os-opt only-pc"><span><?= tt('Note on the desktop', 'Foglietto sul desktop') ?></span><input type="checkbox" id="wid-note-on"></label>
                 <label class="os-opt only-cyber"><span><?= tt('Colours', 'Colori') ?></span><select id="rice-selector"><?php echo systemThemeOptions(savedAccountTheme()); ?></select></label>
                 <label class="os-opt only-cyber"><span><?= tt('Matrix rain', 'Pioggia Matrix') ?></span><input type="checkbox" id="matrix-toggle"></label>
                 <label class="os-opt only-cyber"><span><?= tt('Speed of the rain', 'Velocità della pioggia') ?></span><input type="range" id="matrix-speed-slider" min="10" max="70" value="45"></label>
@@ -179,10 +244,11 @@ function osWindow(string $id): void {
     <div class="os-start" id="os-start" hidden>
         <input type="search" id="os-find" class="field" placeholder="<?= tt('Search', 'Cerca') ?>" aria-label="<?= tt('Search the apps', 'Cerca tra le app') ?>" autocomplete="off">
         <div class="os-apps">
-            <?php foreach ($APPS as $id => [$icon, $name]): ?>
+            <?php foreach ($ICONS as $id => [$icon, $name]): ?>
                 <button type="button" data-open="<?= $id ?>"><?= deskIcon($icon) ?><span><?= $name ?></span></button>
             <?php endforeach; ?>
         </div>
+        <button type="button" class="os-add" id="os-add"><?= deskIcon('link') ?><span><?= tt('Add a page to the desktop', 'Aggiungi una pagina al desktop') ?></span></button>
         <p class="os-foot"><?= APP_VERSION ?>-<?= BUILD_HASH ?> (<?= BUILD_DATE ?>) <a href="pages/credits.php">ciao zuffi</a></p>
         <div class="os-out">
             <a href="pages/<?= $isLoggedIn ? 'account' : 'login' ?>.php"><?= deskIcon('account') ?><span><?= $isLoggedIn ? htmlspecialchars($activeUsername) : tt('Log in', 'Accedi') ?></span></a>
@@ -193,9 +259,10 @@ function osWindow(string $id): void {
     <dialog class="os-ask" id="os-ask" aria-labelledby="ask-text"><form method="dialog">
         <p id="ask-text"></p>
         <p id="ask-what" translate="no"></p>
+        <select id="ask-list" size="8" aria-labelledby="ask-text"></select>
         <input type="text" id="ask-field" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" aria-labelledby="ask-text" aria-describedby="ask-bad">
         <p id="ask-bad" role="alert"></p>
-        <div class="os-row"><button type="button" class="btn quiet" id="ask-no"><?= tt('Cancel', 'Annulla') ?></button><button class="btn" id="ask-yes" value="yes"></button></div>
+        <div class="os-row"><button type="button" class="btn quiet" id="ask-no"><?= tt('Cancel', 'Annulla') ?></button><button type="button" class="btn quiet" id="ask-other"></button><button class="btn" id="ask-yes" value="yes"></button></div>
     </form></dialog>
     <header class="taskbar">
         <button type="button" id="os-menu" aria-expanded="false" aria-controls="os-start">Talvera</button>
