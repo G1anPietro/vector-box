@@ -24,6 +24,7 @@ $APPS = [
     'win-files'     => ['project', 'File', 'top: 70px; left: 300px; width: 860px; height: 460px;'],
     'win-send'      => ['forward', tt('Send', 'Manda'), 'top: 40px; left: 340px; width: 720px; height: 560px;', 'pages/manda.php'],
     'win-pad'       => ['pad', tt('Notepad', 'Blocco note'), 'top: 60px; left: 380px; width: 640px; height: 460px;'],
+    'win-paint'     => ['paint', 'Paint', 'top: 20px; left: 300px; width: 880px; height: 672px;'],
     'win-view'      => ['picture', tt('Viewer', 'Visore'), 'top: 40px; left: 320px; width: 760px; height: 540px;', null, true],
     'win-browser'   => ['browser', 'Browser', 'top: 24px; left: 240px; width: 1000px; height: 620px;', 'pages/browser.php'],
     'win-games'     => ['games', tt('Games', 'Giochi'), 'top: 30px; left: 250px; width: 960px; height: 600px;', 'pages/giochi.php'],
@@ -73,6 +74,7 @@ function osWindow(string $id): void {
     <script src="js/os-bytes.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-file.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-app.js?v=<?= APP_VERSION ?>" defer></script>
+    <script src="js/os-paint.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-barra.js?v=<?= APP_VERSION ?>" defer></script>
     <?= socialMeta('vector-box', tt('A small operating system in your browser: terminal, chat, private messages, a wall to sign.', 'Un piccolo sistema operativo nel browser: terminale, chat, messaggi privati, una bacheca da firmare.'), '/desktop.php', '/assets/og/desktop.jpg') ?>
 </head>
@@ -194,6 +196,37 @@ function osWindow(string $id): void {
                 </div>
                 <textarea id="pad-text" spellcheck="false" aria-label="<?= tt('Text', 'Testo') ?>" translate="no"></textarea>
                 <p id="pad-status" role="status"><span id="pad-name" translate="no"></span> <span id="pad-state"></span></p>
+            </div>
+        </section>
+
+        <?php osWindow('win-paint'); ?>
+            <div class="window-content-inner os-pad os-paint">
+                <div class="files-bar" role="group" aria-label="<?= tt('What to do', 'Cosa fare') ?>">
+                    <?php foreach (['new' => tt('New', 'Nuovo'), 'open' => tt('Open', 'Apri'), 'save' => tt('Save', 'Salva'), 'as' => tt('Save as', 'Salva con nome')] as $id => $label): ?>
+                        <button type="button" id="paint-<?= $id ?>"><?= $label ?></button>
+                    <?php endforeach; ?>
+                </div>
+                <div class="paint-tools" role="group" aria-label="<?= tt('Drawing tools', 'Strumenti per disegnare') ?>">
+                    <?php foreach (['pencil' => [tt('Pencil', 'Matita'), 'compose'], 'eraser' => [tt('Eraser', 'Gomma'), 'eraser'], 'line' => [tt('Straight line', 'Linea dritta'), 'line'], 'box' => [tt('Rectangle', 'Rettangolo'), 'box'], 'oval' => [tt('Ellipse', 'Ellisse'), 'oval'], 'bucket' => [tt('Fill with colour', 'Riempi di colore'), 'bucket']] as $id => [$label, $icon]): ?>
+                        <button type="button" data-tool="<?= $id ?>" aria-pressed="<?= $id === 'pencil' ? 'true' : 'false' ?>" aria-label="<?= $label ?>" title="<?= $label ?>"><?= deskIcon($icon) ?></button>
+                    <?php endforeach; ?>
+                    <button type="button" id="paint-undo" aria-label="<?= tt('Undo', 'Annulla') ?>" title="<?= tt('Undo', 'Annulla') ?>"><?= deskIcon('restore') ?></button>
+                    <button type="button" id="paint-redo" aria-label="<?= tt('Redo', 'Ripeti') ?>" title="<?= tt('Redo', 'Ripeti') ?>"><?= deskIcon('restore') ?></button>
+                </div>
+                <div class="paint-sizes" role="group" aria-label="<?= tt('Thickness', 'Spessore') ?>">
+                    <?php foreach ([2 => tt('Thin', 'Sottile'), 5 => tt('Medium thickness', 'Medio'), 10 => tt('Thick', 'Spesso'), 22 => tt('Very thick', 'Molto spesso')] as $size => $label): ?>
+                        <button type="button" data-size="<?= $size ?>" aria-pressed="<?= $size === 5 ? 'true' : 'false' ?>" aria-label="<?= $label ?>" title="<?= $label ?>"><i style="--s: <?= $size ?>px"></i></button>
+                    <?php endforeach; ?>
+                </div>
+                <div class="paint-room"><canvas id="paint-sheet" width="0" height="0" tabindex="0" role="img" aria-label="<?= tt('Sheet to draw on', 'Foglio su cui disegnare') ?>"></canvas></div>
+                <div class="paint-inks" role="group" aria-label="<?= tt('Colours', 'Colori') ?>">
+                    <?php foreach (['#000000' => tt('Jet black', 'Nero'), '#5f5f5f' => tt('Dark grey', 'Grigio scuro'), '#b4b4b4' => tt('Light grey', 'Grigio chiaro'), '#ffffff' => tt('Paper white', 'Bianco'), '#7a1f1f' => tt('Dark red', 'Rosso scuro'), '#e02020' => tt('Red', 'Rosso'), '#ff8a00' => tt('Orange', 'Arancione'), '#ffd400' => tt('Yellow', 'Giallo'), '#7a4a21' => tt('Brown', 'Marrone'), '#f3c9a2' => tt('Beige', 'Beige'),
+                        '#1f6b2c' => tt('Dark green', 'Verde scuro'), '#35b54a' => tt('Green', 'Verde'), '#a8dc3c' => tt('Light green', 'Verde chiaro'), '#0f8f94' => tt('Teal', 'Verde acqua'), '#1b2f8f' => tt('Dark blue', 'Blu scuro'), '#2f6fe0' => tt('Blue', 'Blu'), '#5cc4f2' => tt('Light blue', 'Azzurro'), '#5b2a86' => tt('Purple', 'Viola'), '#c79be8' => tt('Lilac', 'Lilla'), '#ff6fae' => tt('Pink', 'Rosa')] as $ink => $label): ?>
+                        <button type="button" data-ink="<?= $ink ?>" style="--c: <?= $ink ?>" aria-pressed="<?= $ink === '#000000' ? 'true' : 'false' ?>" aria-label="<?= $label ?>" title="<?= $label ?>"></button>
+                    <?php endforeach; ?>
+                    <input type="color" id="paint-ink" aria-label="<?= tt('Another colour', 'Un altro colore') ?>" title="<?= tt('Another colour', 'Un altro colore') ?>">
+                </div>
+                <p id="paint-status" role="status"><span id="paint-name" translate="no"></span> <span id="paint-state"></span></p>
             </div>
         </section>
 

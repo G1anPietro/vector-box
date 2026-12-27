@@ -11,6 +11,25 @@
     /** Every folder but the trash, or every text in them: fn(path, item). */
     const walk = (path, fn) => { for (const [n, i] of Object.entries(at(path))) { const p = [...path, n]; if (same(p, TRASH)) continue; fn(p, i); if (i.type === 'dir') walk(p, fn); } };
 
+    /** Asks a name and a folder for something new, starting from `path` or from `name` on the desk; `end` finishes the name. The new path, or null. */
+    const askPlace = async (path, name, end = (n) => n) => {
+        const dirs = ['~'];
+        walk(['~'], (p, i) => { if (i.type === 'dir') dirs.push(p.join('/')); });
+        const a = await ask(T('Save with this name, in this folder', 'Salva con questo nome, in questa cartella'), {
+            value: path?.at(-1) || name, list: dirs.map((p) => [p, p === '~' ? 'Home' : p.slice(2)]), chosen: path ? path.slice(0, -1).join('/') : dirs.includes('~/Desktop') ? '~/Desktop' : '~',
+            ok: T('Save', 'Salva'), check: (n, dir) => wrong(dir.split('/'), end(n)),
+        });
+        return a && at(a[1].split('/')) ? [...a[1].split('/'), end(a[0])] : null;
+    };
+    /** Asks one of the files that `fits` accepts. Its path, or null. */
+    const askFile = async (text, fits, path) => {
+        const all = [];
+        walk(['~'], (p, i) => { if (fits(i)) all.push(p.join('/')); });
+        if (!all.length) { tell(T('There is nothing to open yet.', 'Non c’è ancora niente da aprire.')); return null; }
+        return (await ask(text, { list: all.map((x) => [x, x.slice(2)]), chosen: path?.join('/') || '', ok: T('Open', 'Apri') }))?.split('/') || null;
+    };
+    Object.assign(window.vbFiles, { item, askPlace, askFile });   // js/os-paint.js
+
     // ---------- the Notepad: one text at a time ----------
     const area = $('pad-text'), PAD = 'vb_os_pad';
     let file = null, was = '', base = '';   // where the text is kept (null: nowhere yet), what was in the file, and the same as the field gives it back
@@ -31,14 +50,9 @@
         paint();
     };
     const saveAs = async () => {
-        const dirs = ['~'];
-        walk(['~'], (p, i) => { if (i.type === 'dir') dirs.push(p.join('/')); });
-        const a = await ask(T('Save with this name, in this folder', 'Salva con questo nome, in questa cartella'), {
-            value: file?.at(-1) || T('note.txt', 'nota.txt'), list: dirs.map((p) => [p, p === '~' ? 'Home' : p.slice(2)]), chosen: file ? file.slice(0, -1).join('/') : dirs.includes('~/Desktop') ? '~/Desktop' : '~',
-            ok: T('Save', 'Salva'), check: (name, dir) => wrong(dir.split('/'), name),
-        });
-        if (!a || !at(a[1].split('/'))) return false;
-        file = [...a[1].split('/'), a[0]];
+        const path = await askPlace(file, T('note.txt', 'nota.txt'));
+        if (!path) return false;
+        file = path;
         store();
         return true;
     };
@@ -70,10 +84,8 @@
     };
     $('pad-new').addEventListener('click', async () => { if (await leave()) { load(null); area.focus(); } });
     const choose = async () => {
-        const all = [];
-        walk(['~'], (p, i) => { if (isText(i)) all.push(p.join('/')); });
-        const p = all.length && await ask(T('Which text?', 'Quale testo?'), { list: all.map((x) => [x, x.slice(2)]), chosen: file?.join('/') || '', ok: T('Open', 'Apri') });
-        if (p) window.vbPad(p.split('/'));
+        const p = await askFile(T('Which text?', 'Quale testo?'), isText, file);
+        if (p) window.vbPad(p);
     };
     $('pad-open').addEventListener('click', choose);
     $('pad-save').addEventListener('click', keep);

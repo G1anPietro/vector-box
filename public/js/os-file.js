@@ -40,7 +40,8 @@
         if (home[name]?.type !== 'dir') home[name] = { type: 'dir', children: home[name] ? { [name]: home[name] } : {} };
         return home[name].children;
     };
-    const save = () => { if (!saveFileSystem()) tell(T('This browser has no room left: what you did is lost when you close the page.', 'Questo browser non ha più spazio: quello che hai fatto si perde quando chiudi la pagina.')); };
+    /** False: no room, and it was said. */
+    const save = () => { const ok = saveFileSystem(); if (!ok) tell(T('This browser has no room left: what you did is lost when you close the page.', 'Questo browser non ha più spazio: quello che hai fatto si perde quando chiudi la pagina.')); return ok; };
     /** Moves one thing to another path; when the name is taken there it gets a number. Returns the new path, or null when it cannot be. */
     const shift = (from, to) => {
         const a = at(from.slice(0, -1)), up = to.slice(0, -1), b = same(up, DESK) || same(up, TRASH) ? folder(up) : at(up), name = from.at(-1);
@@ -147,7 +148,7 @@
         const item = at(path)?.[name];
         if (!item) return;
         if (item.link) { const p = place(item); if (p) p.run(); else tell(T('This link leads to a page that is not there.', 'Questo collegamento porta a una pagina che non c’è.')); return; }
-        if (item.type !== 'dir') { if (item.blob) window.vbView([...path, name]); else window.vbPad([...path, name]); return; }
+        if (item.type !== 'dir') { (!item.blob ? window.vbPad : item.by === 'paint' ? window.vbPaint : window.vbView)([...path, name]); return; }
         window.openWindow('win-files');
         go([...path, name]);
         list.focus();
@@ -196,6 +197,8 @@
     const TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', bmp: 'image/bmp', ico: 'image/x-icon', svg: 'image/svg+xml', mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', wav: 'audio/wav', flac: 'audio/flac', mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', pdf: 'application/pdf' };
     /** How it can be shown: 'image', 'audio', 'video', 'pdf', or '' for everything else (a web page too: never opened as one of ours). */
     const look = (mime = '') => (/^image\/(png|jpeg|gif|webp|avif|bmp|x-icon|vnd\.microsoft\.icon|svg\+xml)$/.test(mime) ? 'image' : /^(audio|video)\/[\w.+-]+$/.test(mime) ? mime.slice(0, 5) : mime === 'application/pdf' ? 'pdf' : '');
+    /** A picture Paint can change (js/os-paint.js): not an SVG, which has no pixels. */
+    const canPaint = (item) => !!item?.blob && look(item.mime) === 'image' && item.mime !== 'image/svg+xml';
     const plain = (buffer) => { try { const s = new TextDecoder('utf-8', { fatal: true }).decode(buffer); return s.includes('\0') ? null : s; } catch { return null; } };
     const bring = async (to, all) => {
         const moves = [], no = [];
@@ -333,6 +336,7 @@
         if (inTrash(path)) return [path.length === 2 && [T('Put back', 'Ripristina'), () => restore(some)], [T('Delete for good', 'Elimina per sempre'), () => remove(path, some)], ...past()];
         return [
             one && [T('Open', 'Apri'), () => open(path, some[0])],
+            one && canPaint(at(path)[some[0]]) && [T('Open with Paint', 'Apri con Paint'), () => window.vbPaint([...path, some[0]])],
             !still && [T('Cut', 'Taglia'), () => take(path, some, true)],
             [T('Copy', 'Copia'), () => take(path, some, false)],
             some.every((n) => at(path)[n].type === 'file' && !at(path)[n].link) && [T('Download', 'Scarica'), () => download(path, some)],
@@ -707,7 +711,7 @@
         showMenu(e.clientX, e.clientY, [[T('Open', 'Apri'), () => b.click()], [T('Add to the desktop', 'Aggiungi al desktop'), () => { folder(DESK); addLink(DESK, p); }]], b);
     });
 
-    window.vbFiles = { at, ask, tell, save, wrong, has, same, did, look, download, names, open, picture, showMenu, T, el, TRASH };   // js/os-app.js, js/os-barra.js
+    window.vbFiles = { at, ask, tell, save, wrong, has, same, did, look, canPaint, size, download, names, open, picture, showMenu, T, el, TRASH };   // js/os-app.js, js/os-paint.js, js/os-barra.js
     addEventListener('vb-files', () => { drawDesk(); files(); });   // saved here, by a command of the terminal, by another tab or by the account
     /** Another tab of the desktop saved: its files take the place of ours, or the next one to save here would delete what was done there. */
     addEventListener('storage', (e) => {
