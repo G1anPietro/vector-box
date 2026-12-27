@@ -79,7 +79,7 @@
         const showStart = (on) => {
             start.hidden = !on;
             menu.setAttribute('aria-expanded', String(on));
-            if (on) { find.value = ''; filter(); if (!PHONE.matches) find.focus(); }   // on a phone the keyboard would cover the menu
+            if (on) { find.value = ''; find.dispatchEvent(new Event('input')); if (!PHONE.matches) find.focus(); }   // on a phone the keyboard would cover the menu
         };
         const filter = () => { for (const b of all('.os-apps button')) b.hidden = !window.vbFind(b.textContent, find.value); };
         /** Shows an address of the site in the window of an app. */
@@ -87,7 +87,7 @@
         window.openChatRoom = (room) => goIn('win-chat', 'pages/chat.php#room/' + room);   // the terminal commands `join` and `create`
         menu.addEventListener('click', () => showStart(start.hidden));
         find.addEventListener('input', filter);
-        find.addEventListener('keydown', (e) => { if (e.key === 'Enter') start.querySelector('.os-apps button:not([hidden])')?.click(); });
+        find.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; e.preventDefault(); /* or the Notepad that opens gets the new line */ start.querySelector('.os-apps button:not([hidden]), #os-found button')?.click(); });
         document.addEventListener('keydown', (e) => {
             if (e.key !== 'Escape') return;
             context.hidden = true;
@@ -122,7 +122,7 @@
             const d = new Date();
             clock.dateTime = d.toISOString();
             clock.textContent = d.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
-            clock.title = d.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            clock.parentElement.title = d.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
         };
         tick();
         setInterval(tick, 5000);

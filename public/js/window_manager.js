@@ -134,6 +134,18 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
+    /** Fills the left or the right half of the screen; dragged away from there it takes back the size it had. */
+    const half = (win, side) => {
+        const { clientWidth: w, clientHeight: h } = win.parentElement;
+        win.classList.remove('maximized');
+        win.dataset.free ||= JSON.stringify([win.style.width, win.style.height]);
+        Object.assign(win.style, { left: side === 'left' ? '0px' : w / 2 + 'px', top: '0px', width: w / 2 + 'px', height: h + 'px' });
+    };
+    window.vbHalf = (winId, side) => { const win = document.getElementById(winId); window.openWindow(winId); half(win, side); saveWindowState(win); };
+    /** Where the window would go if it were dropped now. */
+    const shade = document.querySelector('.os-half');
+    const preview = (side) => { if (shade) { shade.hidden = !side; shade.dataset.side = side; } };
+
     // The bar: brings up a window that is behind or put away, puts away the one in front
     window.toggleTaskbarWindow = (winId) => {
         if (paintBar() === document.getElementById(winId)) window.minimizeWindow(winId); else window.openWindow(winId);
@@ -179,12 +191,11 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         // Dropped on the left or right edge: half of the screen; on the top edge: all of it
-        const snap = (e) => {
-            const a = winEl.parentElement.getBoundingClientRect(), side = e.clientX <= a.left + 4 ? 'left' : e.clientX >= a.right - 4 ? 'right' : '';
-            if (!side) { if (e.clientY <= a.top + 1) winEl.classList.add('maximized'); return; }
-            winEl.dataset.free ||= JSON.stringify([winEl.style.width, winEl.style.height]);
-            Object.assign(winEl.style, { left: side === 'left' ? '0px' : a.width / 2 + 'px', top: '0px', width: a.width / 2 + 'px', height: a.height + 'px' });
+        const edge = (e) => {
+            const a = winEl.parentElement.getBoundingClientRect();
+            return e.clientX <= a.left + 4 ? 'left' : e.clientX >= a.right - 4 ? 'right' : e.clientY <= a.top + 1 ? 'top' : '';
         };
+        const snap = (side) => { if (side === 'top') winEl.classList.add('maximized'); else if (side) half(winEl, side); };
 
         const savedState = readSavedWindowState(id);
         if (simple && savedState && !phone()) {
@@ -258,12 +269,14 @@ document.addEventListener("DOMContentLoaded", () => {
                     }
                     winEl.style.left = `${startLeft + dx}px`;
                     winEl.style.top = `${startTop + dy}px`;
+                    if (!simple) preview(edge(moveEvent));
                 };
 
                 const onMouseUp = (up) => {
                     isDragging = false;
                     document.body.classList.remove('os-drag');
-                    if (!simple && !winEl.classList.contains('maximized')) snap(up);
+                    preview('');
+                    if (!simple && !winEl.classList.contains('maximized')) snap(edge(up));
                     keepReachable();
                     save();
                     document.removeEventListener('mousemove', onMouseMove);

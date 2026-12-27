@@ -47,7 +47,7 @@ html.retro1999 :is(a, button, input, select, textarea, summary, [tabindex]):focu
 html.retro1999 .terminal-box :focus-visible { outline-color: #fff !important; }
 
 /* bevels: raised (buttons, windows) and sunken (fields) */
-html.retro1999 :is(.cyber-panel, .taskbar, .os-start, .os-context, .os-ask, .os-ghost, .btn, .win-btn, #os-menu, .taskbar-btn, .r99-btn, .r99-dial-win) {
+html.retro1999 :is(.cyber-panel, .taskbar, .os-start, .os-context, .os-cal, .os-ask, .os-ghost, .btn, .win-btn, #os-menu, .taskbar-btn, .r99-btn, .r99-dial-win) {
     background: var(--r99-face) !important;
     color: var(--r99-text) !important;
     border: 2px solid !important;
@@ -85,7 +85,7 @@ html.retro1999 :is(.os-icons, .os-apps) .di { background: var(--r99-face); color
 html.retro1999 body.home :is(.os-icons, .os-apps) button { font-family: 'Times New Roman', Times, serif; font-size: 15px; }
 html.retro1999 .os-icons span { background: none; text-shadow: none; }
 html.retro1999 .os-icons button:focus-visible span, html.retro1999 .os-icons button:hover span { background: #000080; }
-html.retro1999 :is(.os-apps, .os-context) button:hover { background: #000080; color: #fff; }
+html.retro1999 :is(.os-apps, .os-found, .os-context, .os-cal) button:hover { background: #000080; color: #fff; }
 html.retro1999 :is(.term-muted, .os-foot) { color: var(--r99-text) !important; }
 html.retro1999 .files-main { background: var(--r99-sheet); }
 html.retro1999 .os-files button, html.retro1999 #files-list li { border-radius: 0; }

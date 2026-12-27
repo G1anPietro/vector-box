@@ -28,7 +28,35 @@ body.home [hidden] { display: none !important; }
 .taskbar-btn .di { flex: none; width: 20px; height: 20px; }
 .taskbar-btn:hover { background: var(--bar); }
 .taskbar-btn.active { background: var(--pick); box-shadow: inset 0 -3px 0 var(--red); }
-#os-clock { padding: 0 8px; font-variant-numeric: tabular-nums; }
+#os-clock { font-variant-numeric: tabular-nums; }
+#os-when { flex: none; min-height: 40px; padding: 0 8px; border: 0; border-radius: 9px; background: none; color: inherit; font: inherit; }
+#os-when:hover { background: var(--bar); }
+#os-bare { flex: none; align-self: stretch; width: 24px; margin-right: -10px; padding: 0; border: 0; border-left: 1px solid var(--line); background: none; }
+#os-bare:hover { background: var(--pick); }
+.os-cal { position: fixed; right: 8px; bottom: 56px; z-index: 70; width: min(316px, 100vw - 16px); padding: 12px; background: var(--win); border: 1px solid var(--night); border-radius: var(--r); box-shadow: 0 10px 0 -4px rgba(36, 16, 48, 0.35); }
+.os-cal { -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); }   /* cyber and aero are see-through */
+.os-cal button { min-height: 40px; border: 0; border-radius: 9px; background: none; font-weight: 600; }
+.os-cal button:hover { background: var(--pick); }
+.os-cal .cal-day { width: 100%; padding: 0 8px; color: var(--link); font-size: 17px; text-align: left; }
+.cal-top { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--line); }
+.cal-top button { width: 44px; font-size: 22px; }
+.cal-top p { margin: 0; font-weight: 600; }
+.os-cal table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; text-align: center; }
+.os-cal :is(th, td) { height: 36px; padding: 0; }
+.os-cal th { color: var(--ink-2); font-weight: 600; font-size: 14px; }
+.os-cal td[aria-current] { border-radius: 9px; background: var(--ink); color: var(--win); font-weight: 700; }
+.os-found button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 4px 8px; border: 0; border-radius: 9px; background: none; text-align: left; }
+.os-found button:hover { background: var(--pick); }
+.os-found .di { flex: none; width: 24px; height: 24px; }
+.os-found span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.os-found small { display: block; color: var(--ink-2); font-size: 13px; }
+/* where the window goes if it is dropped now */
+.os-half { position: absolute; inset: 6px; z-index: 5000; border: 2px solid var(--link); border-radius: var(--r); background: var(--pick); pointer-events: none; }
+.os-half[data-side="left"] { right: calc(50% + 3px); }
+.os-half[data-side="right"] { left: calc(50% + 3px); }
+.os-saver { position: fixed; inset: 0; z-index: 9999; overflow: hidden; background: #000; cursor: none; }
+.os-saver div { width: max-content; }
+.os-saver b { display: block; padding: 4px 10px; color: var(--red); font: 800 clamp(48px, 9vw, 120px)/1 "Onest", system-ui, sans-serif; letter-spacing: -0.03em; }
 
 .os-start, .os-context { position: fixed; z-index: 70; background: var(--win); border: 1px solid var(--night); border-radius: var(--r); box-shadow: 0 10px 0 -4px rgba(36, 16, 48, 0.35); }
 .os-start { left: 8px; bottom: 56px; width: min(420px, 100vw - 16px); max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overflow-y: auto; padding: 14px; }
@@ -38,7 +66,7 @@ body.home [hidden] { display: none !important; }
 .os-out a { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 46px; padding: 0 4px; font-weight: 600; text-decoration: none; }
 .os-out span { overflow: hidden; text-overflow: ellipsis; }
 .os-out .di { flex: none; width: 22px; height: 22px; }
-html.night :is(.os-start, .os-context, .os-ask) { border-color: var(--line); }
+html.night :is(.os-start, .os-context, .os-ask, .os-cal) { border-color: var(--line); }
 .os-context { display: grid; min-width: 210px; padding: 6px; }
 .os-context button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 7px; background: none; text-align: left; }
 .os-context button:hover { background: var(--pick); }

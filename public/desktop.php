@@ -73,11 +73,13 @@ function osWindow(string $id): void {
     <script src="js/os-bytes.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-file.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-app.js?v=<?= APP_VERSION ?>" defer></script>
+    <script src="js/os-barra.js?v=<?= APP_VERSION ?>" defer></script>
     <?= socialMeta('vector-box', tt('A small operating system in your browser: terminal, chat, private messages, a wall to sign.', 'Un piccolo sistema operativo nel browser: terminale, chat, messaggi privati, una bacheca da firmare.'), '/desktop.php', '/assets/og/desktop.jpg') ?>
 </head>
 <body class="home" data-uid="<?= $isLoggedIn ? (int)$_SESSION['user_id'] : 0 ?>">
     <canvas id="canvas" aria-hidden="true"></canvas>
     <main class="desktop-viewport">
+        <div class="os-half" hidden></div>
         <h1 class="sr"><?= tt('Operating system', 'Sistema operativo') ?></h1>
         <nav class="os-icons drop" aria-label="Desktop">
             <?php foreach ($ICONS as $id => [$icon, $name]): ?>
@@ -235,6 +237,8 @@ function osWindow(string $id): void {
                 <input type="file" id="wall-pick" accept="image/*" hidden>
                 <label class="os-opt only-pc"><span><?= tt('Clock on the desktop', 'Orologio sul desktop') ?></span><input type="checkbox" id="wid-clock-on"></label>
                 <label class="os-opt only-pc"><span><?= tt('Note on the desktop', 'Foglietto sul desktop') ?></span><input type="checkbox" id="wid-note-on"></label>
+                <label class="os-opt only-pc"><span><?= tt('Screen saver after 5 minutes', 'Salvaschermo dopo 5 minuti') ?></span><input type="checkbox" id="saver-toggle"></label>
+                <div class="os-row only-pc"><button type="button" class="btn quiet" id="saver-try"><?= tt('Try the screen saver', 'Prova il salvaschermo') ?></button></div>
                 <label class="os-opt only-cyber"><span><?= tt('Colours', 'Colori') ?></span><select id="rice-selector"><?php echo systemThemeOptions(savedAccountTheme()); ?></select></label>
                 <label class="os-opt only-cyber"><span><?= tt('Matrix rain', 'Pioggia Matrix') ?></span><input type="checkbox" id="matrix-toggle"></label>
                 <label class="os-opt only-cyber"><span><?= tt('Speed of the rain', 'Velocità della pioggia') ?></span><input type="range" id="matrix-speed-slider" min="10" max="70" value="45"></label>
@@ -248,12 +252,13 @@ function osWindow(string $id): void {
     </main>
 
     <div class="os-start" id="os-start" hidden>
-        <input type="search" id="os-find" class="field" placeholder="<?= tt('Search', 'Cerca') ?>" aria-label="<?= tt('Search the apps', 'Cerca tra le app') ?>" autocomplete="off">
+        <input type="search" id="os-find" class="field" placeholder="<?= tt('Search apps and files', 'Cerca app e file') ?>" aria-label="<?= tt('Search apps and files', 'Cerca app e file') ?>" autocomplete="off">
         <div class="os-apps">
             <?php foreach ($ICONS as $id => [$icon, $name]): ?>
                 <button type="button" data-open="<?= $id ?>"><?= deskIcon($icon) ?><span><?= $name ?></span></button>
             <?php endforeach; ?>
         </div>
+        <div class="os-found" id="os-found"></div>
         <button type="button" class="os-add" id="os-add"><?= deskIcon('link') ?><span><?= tt('Add a page to the desktop', 'Aggiungi una pagina al desktop') ?></span></button>
         <p class="os-foot"><?= APP_VERSION ?>-<?= BUILD_HASH ?> (<?= BUILD_DATE ?>) <a href="pages/credits.php">ciao zuffi</a></p>
         <div class="os-out">
@@ -262,6 +267,7 @@ function osWindow(string $id): void {
         </div>
     </div>
     <div class="os-context" id="os-context" role="menu" hidden></div>
+    <section class="os-cal" id="os-cal" aria-label="<?= tt('Calendar', 'Calendario') ?>" hidden></section>
     <dialog class="os-ask" id="os-ask" aria-labelledby="ask-text"><form method="dialog">
         <p id="ask-text"></p>
         <p id="ask-what" translate="no"></p>
@@ -282,7 +288,8 @@ function osWindow(string $id): void {
             <a class="dmcount" href="pages/chat.php#dm" hidden><?= deskIcon('mail') ?><b class="unread-badge"></b></a>
         <?php endif; ?>
         <?= nightButton(pageLang()) . langMenu() ?>
-        <time id="os-clock"></time>
+        <button type="button" id="os-when" aria-expanded="false" aria-controls="os-cal"><time id="os-clock"></time></button>
+        <button type="button" id="os-bare" class="only-pc" title="<?= tt('Show the desktop', 'Mostra il desktop') ?>" aria-label="<?= tt('Show the desktop', 'Mostra il desktop') ?>"></button>
     </header>
 </body>
 </html>

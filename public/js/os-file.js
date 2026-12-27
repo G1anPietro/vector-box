@@ -707,7 +707,7 @@
         showMenu(e.clientX, e.clientY, [[T('Open', 'Apri'), () => b.click()], [T('Add to the desktop', 'Aggiungi al desktop'), () => { folder(DESK); addLink(DESK, p); }]], b);
     });
 
-    window.vbFiles = { at, ask, tell, save, wrong, has, same, did, look, download, T, el, TRASH };   // js/os-app.js
+    window.vbFiles = { at, ask, tell, save, wrong, has, same, did, look, download, names, open, picture, showMenu, T, el, TRASH };   // js/os-app.js, js/os-barra.js
     addEventListener('vb-files', () => { drawDesk(); files(); });   // saved here, by a command of the terminal, by another tab or by the account
     /** Another tab of the desktop saved: its files take the place of ours, or the next one to save here would delete what was done there. */
     addEventListener('storage', (e) => {
