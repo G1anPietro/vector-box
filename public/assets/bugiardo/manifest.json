@@ -1,7 +1,7 @@
 {
   "name": "Chi è il bugiardo",
   "short_name": "Bugiardo",
-  "description": "Chi è il bugiardo. Tutti ricevono la stessa domanda segreta tranne uno: confronta le risposte e scopri chi mente.",
+  "description": "Chi è il bugiardo. Il gioco dell’impostore: la stessa domanda per tutti, tranne uno.",
   "start_url": "../../pages/bugiardo.html",
   "scope": "../../pages/",
   "display": "standalone",
