@@ -6,6 +6,8 @@
 #          sudo bash tools/backup.sh --restore-test  restores the newest daily/weekly/monthly copy into a temp folder, runs the site's migrations on it
 #                                                 and checks the books and covers are there (monthly cron; writes nothing on the stick)
 #                                                 (exit 0 = fine, 1 = problem; handy for a monitor or a weekly cron)
+#          sudo OFFSITE_SSH=user@host bash tools/backup.sh --offsite         sends the newest copy, encrypted, to a machine in another house (restic)
+#          sudo OFFSITE_SSH=user@host bash tools/backup.sh --offsite-check   is that copy fresh, whole, and does the database in it open?
 #
 # What it saves, under $BACKUP_DIR:
 #   db/vector_uplink-YYYY-MM-DD_HHMM.sqlite.gz   consistent copy of the live database (daily ones kept $KEEP_DAYS days)
@@ -24,6 +26,7 @@
 # Environment variables (all optional):
 #   PROJECT_DIR (/var/www/vector-box)  BACKUP_MOUNT (/mnt/usb)  BACKUP_DIR ($BACKUP_MOUNT/vector-box-backups)
 #   KEEP_DAYS (30)  KEEP_WEEKS (12)  KEEP_MONTHS (12)  WEB_USER (www-data)  BACKUP_REQUIRE_MOUNT (1; 0 only for testing)
+#   OFFSITE_SSH (no default)  OFFSITE_KEY (/root/.ssh/vector-box-offsite)  OFFSITE_PASSWORD_FILE (/root/vector-box-offsite.password)  OFFSITE_LIMIT_KB (500 KB/s)
 #   BACKUP_MAX_AGE_HOURS (26: --check calls a backup older than this stale)  BACKUP_NOTIFY (1; 0 to stay silent)
 
 set -euo pipefail
@@ -127,7 +130,33 @@ if [ "$MODE" = "--restore-test" ]; then
     [ "$tested" -gt 0 ] || die "restore test: no backup found in $BACKUP_DIR/db"
     exit 0
 fi
-[ "$MODE" = "backup" ] || { echo "usage: $0 [--check|--restore-test]"; exit 2; }
+# ---------- --offsite, --offsite-check: a copy in another house, encrypted here before it leaves (docs/BACKUP.md, "A copy in another house") ----------
+# The other machine has no password and cannot read anything; its SSH key only lets this one ADD copies (rclone serve restic --append-only): who breaks in here cannot delete them.
+if [ "$MODE" = "--offsite" ] || [ "$MODE" = "--offsite-check" ]; then
+    PASS="${OFFSITE_PASSWORD_FILE:-/root/vector-box-offsite.password}"
+    [ -n "${OFFSITE_SSH:-}" ] || die "offsite: OFFSITE_SSH is not set"
+    [ -s "$PASS" ] || die "offsite: the password file is missing"
+    command -v restic >/dev/null 2>&1 || die "offsite: restic is not installed"
+    far() { restic -q -r rclone:copy -o rclone.program="ssh -i ${OFFSITE_KEY:-/root/.ssh/vector-box-offsite} -o BatchMode=yes -o ConnectTimeout=30 $OFFSITE_SSH" --password-file "$PASS" --limit-upload "${OFFSITE_LIMIT_KB:-500}" "$@"; }
+    if [ "$MODE" = "--offsite" ]; then
+        newest="$(ls -1t "$BACKUP_DIR"/db/vector_uplink-*.sqlite.gz 2>/dev/null | head -1 || true)"
+        [ -n "$newest" ] || die "offsite: no backup found in $BACKUP_DIR/db"
+        [ -n "$(find "$newest" -mmin -$(( MAX_AGE_H * 60 )))" ] || die "offsite: the newest backup here is older than $MAX_AGE_H hours"
+        far backup --host vector-box "$newest" "$BACKUP_DIR/files" "$BACKUP_DIR/env" || die "offsite: the copy did not leave (is the other machine on?)"
+        log "offsite: sent $(basename "$newest"), files and .env"
+        exit 0
+    fi
+    T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
+    far check --read-data-subset=5% >/dev/null || die "offsite: the copy is damaged, or the other machine does not answer"
+    far restore latest --target "$T" --include '*.sqlite.gz' || die "offsite: the newest copy does not come back"
+    gz="$(find "$T" -name 'vector_uplink-*.sqlite.gz' | head -1)"
+    [ -n "$gz" ] || die "offsite: no database in the newest copy"
+    [ -n "$(find "$gz" -mmin -$(( (MAX_AGE_H + 24) * 60 )))" ] || die "offsite: the newest copy is old ($(basename "$gz"))"
+    gunzip -c "$gz" > "$T/check.sqlite" && info="$(sqlite_probe "$T/check.sqlite")" || die "offsite: the database in the newest copy does not open"
+    log "offsite OK: $(basename "$gz"), $info"
+    exit 0
+fi
+[ "$MODE" = "backup" ] || { echo "usage: $0 [--check|--restore-test|--offsite|--offsite-check]"; exit 2; }
 
 # ---------- 0. One run at a time ----------
 exec 9>"${TMPDIR:-/tmp}/vector-box-backup.lock"

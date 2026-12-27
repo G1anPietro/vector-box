@@ -96,10 +96,55 @@ sudo chown www-data:www-data data/vector_uplink.sqlite && sudo chmod 640 data/ve
 sudo systemctl start php8.5-fpm
 ```
 
+## A copy in another house
+
+The stick is next to the server: a thief, a fire or a power surge takes both. `--offsite` sends the newest copy to a machine in another
+house (about 320 MB the first time, then only what changed) with [restic](https://restic.net). It is encrypted **before** it leaves: the other machine
+never sees the password and cannot read anything. Its SSH key only lets this server **add** copies, so whoever breaks in here cannot
+delete them. Not active until these steps are done.
+
+**On the other machine** (Debian or Ubuntu; `KEY` = the public key made below, `PLACE` = a folder with a few GB free):
+
+```bash
+sudo apt install rclone
+sudo useradd --system --create-home --home-dir PLACE --shell /bin/sh copie
+sudo install -d -o copie -g copie -m 700 PLACE/.ssh PLACE/copia
+echo 'restrict,command="rclone serve restic --stdio --append-only PLACE/copia" KEY' | sudo tee PLACE/.ssh/authorized_keys
+```
+
+**On this server** (`HOST` = the other machine, better through Tailscale or WireGuard than with an open port):
+
+```bash
+sudo apt install restic
+sudo ssh-keygen -t ed25519 -N '' -C vector-box-offsite -f /root/.ssh/vector-box-offsite    # the .pub file is KEY
+openssl rand -base64 30 | sudo tee /root/vector-box-offsite.password && sudo chmod 600 /root/vector-box-offsite.password
+sudo ssh -i /root/.ssh/vector-box-offsite copie@HOST        # once, to accept the other machine's key; then Ctrl+C
+sudo restic -r rclone:copy -o rclone.program="ssh -i /root/.ssh/vector-box-offsite copie@HOST" --password-file /root/vector-box-offsite.password init
+sudo OFFSITE_SSH=copie@HOST bash /var/www/vector-box/tools/backup.sh --offsite
+sudo OFFSITE_SSH=copie@HOST bash /var/www/vector-box/tools/backup.sh --offsite-check
+```
+
+**Write the password on paper or in a password manager, outside this house.** Without it the copy is useless, and the only other place it is
+written is the server you may have lost. Then, every night and every Sunday:
+
+```bash
+printf '%s\n' 'OFFSITE_SSH=copie@HOST' '50 4 * * * root bash /var/www/vector-box/tools/backup.sh --offsite >> /var/log/vector-box-backup.log 2>&1' \
+    '20 5 * * 0 root bash /var/www/vector-box/tools/backup.sh --offsite-check >> /var/log/vector-box-backup.log 2>&1' | sudo tee /etc/cron.d/vector-box-offsite
+```
+
+A failure sends the same short push as the other backups. The upload is kept under 500 KB/s, about 40% of the line.
+
+**Getting everything back on a new machine:** install restic, put the password in a file and the SSH key in place, then
+`restic -r rclone:copy -o rclone.program="ssh -i KEYFILE copie@HOST" --password-file FILE restore latest --target /tmp/copy`, and go on from "Restoring the database".
+If the key was lost with the server, copy the folder `PLACE/copia` from the other machine and use `restic -r /path/to/copia`.
+
+**Old copies** are never deleted, on purpose (about 1 GB a year). To make room, once in a while, sitting at the other machine and typing the password there:
+`restic -r PLACE/copia forget --keep-daily 30 --keep-weekly 12 --keep-monthly 24 --prune`, then `sudo chown -R copie: PLACE/copia`.
+
 ## Options
 
 Environment variables for `tools/backup.sh`: `BACKUP_MOUNT` (default `/mnt/usb`), `BACKUP_DIR`,
-`KEEP_DAYS` (30), `KEEP_WEEKS` (12), `KEEP_MONTHS` (12), `PROJECT_DIR` (default `/var/www/vector-box`), `BACKUP_MAX_AGE_HOURS` (26, for `--check`), `BACKUP_NOTIFY=0` to stay silent.
+`KEEP_DAYS` (30), `KEEP_WEEKS` (12), `KEEP_MONTHS` (12), `PROJECT_DIR` (default `/var/www/vector-box`), `BACKUP_MAX_AGE_HOURS` (26, for `--check`), `BACKUP_NOTIFY=0` to stay silent, and for the copy in another house `OFFSITE_SSH`, `OFFSITE_KEY`, `OFFSITE_PASSWORD_FILE`, `OFFSITE_LIMIT_KB` (500).
 
 The Minecraft server now runs on the other machine under Crafty Controller, which has its own
 scheduled backups (Crafty → server → Backups): use those for the worlds.

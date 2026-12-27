@@ -118,3 +118,25 @@ test('--restore-test: a folder the user cannot read is said plainly (and is not 
         assert.match(r.stdout + r.stderr, /cannot read .*run this as root/);
     } finally { fs.chmodSync(path.join(dest, 'b', 'db'), 0o755); }
 });
+
+test('a copy in another house: sent encrypted, comes back, and cannot be deleted from here', { skip: spawnSync('restic', ['version']).error || spawnSync('rclone', ['version']).error ? 'needs restic and rclone' : false }, () => {
+    const far = path.join(dest, 'far'), bin = path.join(dest, 'bin'), pass = path.join(dest, 'pass');
+    fs.mkdirSync(far); fs.mkdirSync(bin); fs.writeFileSync(pass, 'a long password');
+    // the other machine: whatever is asked, sshd runs the command of the key
+    fs.writeFileSync(path.join(bin, 'ssh'), `#!/bin/sh\nexec rclone serve restic --stdio --append-only ${far}\n`, { mode: 0o755 });
+    const env = { PATH: bin + ':' + process.env.PATH, OFFSITE_SSH: 'copie@far', OFFSITE_PASSWORD_FILE: pass, OFFSITE_LIMIT_KB: '0' };
+    const restic = (...args) => spawnSync('restic', ['-r', 'rclone:copy', '-o', 'rclone.program=ssh far', '--password-file', pass, ...args], { encoding: 'utf8', env: { ...process.env, ...env } });
+    assert.equal(run(['--offsite'], { ...env, OFFSITE_SSH: '' }).status, 1, 'not set up yet: it says so');
+    assert.equal(restic('init').status, 0);
+    let r = run(['--offsite'], env);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    r = run(['--offsite-check'], env);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /offsite OK: .*tables=\d+/);
+    const all = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(path.join(d, e.name)) : [path.join(d, e.name)]));
+    assert.ok(all(far).length > 3 && all(far).every((f) => !fs.readFileSync(f).includes('a book')), 'nothing readable over there');
+    assert.match(restic('forget', 'latest').stderr, /403 Forbidden/);   // restic itself exits with 0
+    assert.equal(JSON.parse(restic('snapshots', '--json').stdout).length, 1, 'the copy is still there');
+    fs.rmSync(far, { recursive: true });
+    assert.equal(run(['--offsite'], env).status, 1, 'the other machine lost everything: an error, not silence');
+});
