@@ -25,7 +25,7 @@
     <script src="../js/csrf.js?v=1507642355" defer></script>
     <script src="../js/link.js?v=1024079601" defer></script>
     <script src="../js/back-step.js?v=1405250502" defer></script>
-    <script src="../js/spese.js?v=1675999094" defer></script>
+    <script src="../js/spese.js?v=1339696648" defer></script>
     <script src="../js/visit.js?v=1068147432" defer></script>
 </head>
 <body>
@@ -43,7 +43,7 @@
         </div>
         <p class="kn-lead" data-i18n="lead">Make a group and send the link. Everybody writes what they paid, the page says who owes how much to whom.</p>
         <label for="cs-group-name" data-i18n="group">Name of the group</label>
-        <input id="cs-group-name" type="text" maxlength="40" autocomplete="off" translate="no" placeholder="Weekend by the sea" data-i18n-attr="placeholder:group_eg">
+        <input id="cs-group-name" type="text" maxlength="40" autocomplete="off" placeholder="Weekend by the sea" data-i18n-attr="placeholder:group_eg">
         <fieldset class="cs-gap">
             <legend data-i18n="people">Who is in it</legend>
             <div class="cs-people" id="cs-people"></div>
@@ -67,7 +67,7 @@
             <button type="button" id="cs-copy" data-i18n="copy">Copy the link</button>
             <button type="button" id="cs-sums" data-i18n="copy_sums">Copy the accounts</button>
         </div>
-        <p><input id="cs-link" type="text" hidden readonly translate="no" aria-label="The link of the group" data-i18n-attr="aria-label:link"></p>
+        <p><input id="cs-link" type="text" hidden readonly aria-label="The link of the group" data-i18n-attr="aria-label:link"></p>
         <p class="kn-note" data-i18n="link_note">Whoever has the link sees everything and can write.</p>
         <p class="kn-note" id="cs-copied" role="status"></p>
         <p class="kn-note" id="cs-nosave" data-i18n="no_save" hidden>This browser saves nothing: keep the link somewhere, or you lose the group.</p>
@@ -77,7 +77,7 @@
             <p class="kn-note" data-i18n="who_note">Plus: they get it back. Minus: they have to give it. To correct a name, tap it.</p>
             <ul class="cs-list cs-who" id="cs-who"></ul>
             <form class="cs-add" id="cs-add-person" novalidate>
-                <input id="cs-new-person" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" translate="no" aria-label="Name of the new person" data-i18n-attr="aria-label:new_person">
+                <input id="cs-new-person" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Name of the new person" data-i18n-attr="aria-label:new_person">
                 <button type="submit" data-i18n="add_person">Add</button>
             </form>
         </details>
@@ -90,7 +90,7 @@
         <p class="cs-pay-line" id="cs-pay-line"></p>
         <div id="cs-what-box">
             <label for="cs-what" data-i18n="what">What</label>
-            <input id="cs-what" type="text" maxlength="60" autocomplete="off" translate="no" placeholder="Pizza" data-i18n-attr="placeholder:what_eg">
+            <input id="cs-what" type="text" maxlength="60" autocomplete="off" placeholder="Pizza" data-i18n-attr="placeholder:what_eg">
         </div>
         <label for="cs-amount" class="cs-gap" data-i18n="amount">How much</label>
         <input id="cs-amount" class="cs-amount" type="text" inputmode="decimal" maxlength="16" autocomplete="off" translate="no" aria-describedby="cs-hint">

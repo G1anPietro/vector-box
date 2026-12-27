@@ -109,7 +109,7 @@
         }
         function personInput() {
             const i = document.createElement('input');
-            Object.assign(i, { type: 'text', maxLength: 24, autocomplete: 'off', spellcheck: false, translate: false });
+            Object.assign(i, { type: 'text', maxLength: 24, autocomplete: 'off', spellcheck: false });
             i.setAttribute('autocapitalize', 'words');
             $('cs-people').append(i);
             $('cs-more').hidden = $('cs-people').children.length >= 30;
@@ -148,7 +148,7 @@
                 const used = new Set(G.items.flatMap((x) => [x.by, ...x.for]));
                 $('cs-who').replaceChildren(...G.people.map(([id, name]) => {
                     const li = el('li'), i = document.createElement('input');
-                    Object.assign(i, { type: 'text', maxLength: 24, value: name, autocomplete: 'off', spellcheck: false, translate: false });
+                    Object.assign(i, { type: 'text', maxLength: 24, value: name, autocomplete: 'off', spellcheck: false });
                     i.setAttribute('aria-label', T('name_of'));
                     i.addEventListener('change', async () => {
                         const text = i.value.trim();

@@ -123,7 +123,7 @@
             $('qd-share').hidden = !navigator.share;
             $('qd-nosave').hidden = shelf.keeps;
             $('qd-answers').hidden = !n;
-            const slots = [...best(P.days, per(), P.people, '')].sort((a, b) => a.i - b.i);
+            const slots = best(P.days, per(), P.people, '').filter((s) => s.who[0].length < n).sort((a, b) => a.i - b.i);
             $('qd-all').replaceChildren(...slots.map((s) => { const li = el('li'), h = el('h4'); h.append(when(s)); li.append(h, ...names('yes', s.who[1]), ...names('maybe', s.who[2]), ...names('cant', s.who[3])); return li; }));
             const token = (shelf.get(P.id) || {}).token;
             $('qd-owner').hidden = !token;
