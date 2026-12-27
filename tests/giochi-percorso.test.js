@@ -22,6 +22,8 @@ test('games: start page and shelves', async (t) => {
     assert.deepEqual([...listed].sort(), [...shelved].sort(), 'the A-Z list has every game of the two shelves, once');
     assert.ok(home.includes('href="?g=friends"') && home.includes('href="?g=solo"') && home.includes('id="code"'), 'three ways in');
 
+    for (const [name, html] of [['start page', home], ['shelf', friends]]) for (const w of ['impostore', 'impostor ']) assert.match(html, new RegExp(`data-id="bugiardo"[^>]* data-name="[^"]*${w}`), `${name}: "${w}" finds the game`);
+
     const one = Object.fromEntries(cells(friends));
     assert.equal(one.spia, '1'); assert.equal(one.nonhomai, '1');
     assert.equal(one.cucu, '0', 'secret cards: a phone each'); assert.equal(one.quizlive, '0');
