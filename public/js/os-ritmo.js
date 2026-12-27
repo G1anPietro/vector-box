@@ -292,7 +292,7 @@
     const barFrames = () => Math.round(STEPS * beat() * RATE), tail = () => (song.mine.length ? LONG : TAIL) * RATE, frames = () => song.line.length * barFrames() + tail();   // whole numbers: TAIL * RATE is one too
     const dress = () => {
         const label = timer ? T('Stop the rhythm', 'Ferma il ritmo') : T('Play the rhythm', 'Suona il ritmo'), b = $('beat-play');
-        body.classList.toggle('on', !!timer);
+        body.classList.toggle('on', !!timer || !!take);   // the screen saver stays away
         b.setAttribute('aria-label', label); b.title = `${label} (${T('space bar', 'barra spaziatrice')})`;
     };
     const paint = () => {
@@ -495,7 +495,7 @@
         for (const e of body.children) e.inert = !!on && e !== o && e !== b.parentElement;   // what is being recorded over does not change
         b.disabled = on === 'sound'; o.disabled = on === 'voice';
         o.hidden = song.mine.length === MINE && on !== 'sound';
-        body.classList.toggle('live', !!on);
+        body.classList.toggle('live', !!on); dress();
         b.classList.toggle('rec', on === 'voice'); o.classList.toggle('rec', on === 'sound');
         b.textContent = on === 'voice' ? T('Stop singing', 'Ferma la voce') : v ? T('Sing it again', 'Canta di nuovo') : T('Sing over it', 'Canta sopra');
         o.firstElementChild.textContent = on === 'sound' ? T('Make your noise now', 'Fai il tuo rumore adesso') : T('+ Record a sound of yours', '+ Registra un tuo suono');

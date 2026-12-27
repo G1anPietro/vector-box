@@ -331,7 +331,7 @@ function osWindow(string $id): void {
                 <div class="beat-voice" role="group" aria-label="<?= tt('Voice', 'Voce') ?>">
                     <button type="button" id="beat-sing"></button><i id="beat-level" class="mic-level" aria-hidden="true"></i>
                     <span id="beat-voice" hidden><button type="button" id="beat-voice-on" title="<?= tt('Silence it, or let it play', 'Azzittisci, o fai suonare') ?>"><?= tt('Voice', 'Voce') ?></button>
-                        <label><span><?= tt('Volume', 'Volume') ?></span><input type="range" id="beat-voice-vol" min="0" max="100"></label>
+                        <label><span><?= tt('Sound volume', 'Volume') ?></span><input type="range" id="beat-voice-vol" min="0" max="100"></label>
                         <label title="<?= tt('If the voice comes late, move it to the left', 'Se la voce arriva in ritardo, sposta a sinistra') ?>"><span><?= tt('Earlier or later', 'Prima o dopo') ?></span><input type="range" id="beat-voice-shift" min="-500" max="500" step="10"><output id="beat-voice-out"></output></label>
                         <button type="button" id="beat-voice-del"><?= tt('Remove the voice', 'Togli la voce') ?></button></span>
                     <span id="beat-tip"></span>

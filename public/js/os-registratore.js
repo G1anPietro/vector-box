@@ -216,7 +216,8 @@
     const TOGGLES = ['back', 'echo', 'loud'];
     const paint = () => {
         const asked = !!on, some = !!x, b = $('rec-go'), label = asked ? T('Stop', 'Ferma') : T('Record', 'Registra');
-        body.classList.toggle('live', asked); body.classList.toggle('on', !!player); body.classList.toggle('some', some);
+        body.classList.toggle('live', asked); body.classList.toggle('on', asked || !!player);   // on: the screen saver stays away
+        body.classList.toggle('some', some);
         b.setAttribute('aria-pressed', String(asked)); b.lastElementChild.textContent = label;
         for (const id of ['play', 'save', 'beat', 'speed', 'pitch', ...TOGGLES]) $('rec-' + id).disabled = !some;
         for (const id of ['open', 'pick']) $('rec-' + id).disabled = asked;

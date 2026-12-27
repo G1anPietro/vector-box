@@ -101,7 +101,7 @@ test('what can be done to a sound, measured: speed keeps the note, pitch keeps t
 });
 
 test('the microphone is off: window closed, put away, page hidden or left, and when the permission comes after the window was closed; a refusal is explained', opts, async () => {
-    const p = await open(), hide = (v) => p.evaluate((h) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); }, v), start = async (n) => { await p.click('#rec-go'); await live(p); await goes(p, n); assert.match(await states(p), /live$/); };
+    const p = await open(), hide = (v) => p.evaluate((h) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); }, v), start = async (n) => { await p.click('#rec-go'); await live(p); await goes(p, n); assert.match(await states(p), /live$/); assert.ok(await p.evaluate(() => document.querySelector('.os-rec').classList.contains('on')), 'the screen saver stays away'); };
     await start(1); await hide(true); assert.equal(await states(p), 'ended'); await hide(false); await text(p, 'rec-note', /put away/); assert.ok(!await p.isDisabled('#rec-play'), 'what came before is kept');
     await p.click('#rec-go'); await p.click('#ask-other'); await live(p); await goes(p, 2); await p.click('#win-rec .win-btn-min'); assert.match(await states(p), /ended$/);
     await p.evaluate(() => openWindow('win-rec')); await p.click('#rec-go'); await p.click('#ask-other'); await goes(p, 3);
@@ -155,7 +155,7 @@ const EAR = () => {
 test('a voice over the song: in the WAV it is where it was sung, it moves by what the slider says, and it is mixed as it is played', opts, async () => {
     const p = await open('win-beat', EAR), A = blank(); A[4] = '1000001000100000'; A[1] = '0000000000000100';
     await beat(p, 'sing.beat', song({ line: 'AA' }, A)); const alone = await exported(p), want = [0, 6, 10, 13, 16, 22, 26, 29].map((s) => s * 125);
-    await p.click('#beat-sing'); await live(p, '.os-beat'); await text(p, 'beat-tip', /Get ready: [1-4]/); assert.ok(await p.evaluate(() => document.getElementById('beat-grid').inert), 'the song does not change while somebody sings');
+    await p.click('#beat-sing'); await live(p, '.os-beat'); await text(p, 'beat-tip', /Get ready: [1-4]/); assert.ok(await p.evaluate(() => document.getElementById('beat-grid').inert), 'the song does not change while somebody sings'); assert.ok(await p.evaluate(() => document.querySelector('.os-beat').classList.contains('on')), 'the screen saver stays away');
     await text(p, 'beat-tip', /Sing: 0:0[1-4]/); await has(p, '.os-beat', 'live', false); assert.equal(await states(p), 'ended', 'at the end of the song the microphone is off');
     await has(p, '.os-beat', 'on'); await p.click('#beat-play'); assert.ok(await p.isVisible('#beat-voice'));
     const both = await exported(p); assert.equal(both.length, alone.length);
