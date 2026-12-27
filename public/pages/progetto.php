@@ -41,8 +41,8 @@ $mb = fn(int $bytes) => round($bytes / 1e6);
             <div><b><?= $soli + $amici ?></b><span>giochi</span></div>
             <div><b><?= $pagine ?></b><span>pagine</span></div>
             <div><b><?= $mb($peso) ?> MB</b><span>tutto il sito</span></div>
-            <div><b>170.000</b><span>righe di codice</span></div>
-            <div><b>1.900</b><span>test automatici</span></div>
+            <div><b>180.000</b><span>righe di codice</span></div>
+            <div><b>2.000</b><span>test automatici</span></div>
             <div><b>1.000+</b><span>modifiche registrate (commit)</span></div>
             <div><b><?= DB_SCHEMA_VERSION ?></b><span>versioni del database</span></div>
             <div><b>5</b><span>lingue</span></div>
@@ -108,6 +108,12 @@ $mb = fn(int $bytes) => round($bytes / 1e6);
             <li>Un'AI li unisce in appunti, schemi, riassunti, flashcard e quiz, divisi per materia e argomento. Lavora solo nelle classi dichiarate di soli maggiorenni.</li>
             <li>Le risposte dei quiz le giudica il server: la pagina non conosce quella giusta prima che tu risponda.</li>
             <li>Ci sono la ricerca nel materiale, il calendario, i turni delle interrogazioni e una classe di esempio aperta a tutti.</li>
+        </ul></details>
+        <details class="part"><summary><b>Il sistema operativo</b> <span>finestre, file e terminale nel browser</span></summary><ul>
+            <li>Le <a href="../desktop.php">finestre</a> si trascinano, si agganciano ai lati e si ritrovano dove erano. Dentro si aprono le pagine del sito, un browser, un blocco note e un terminale.</li>
+            <li>I file restano nel browser di chi li crea; chi vuole li tiene sull'account. Cestino e annulla compresi.</li>
+            <li><a href="manda.php">Manda</a> passa i file dal telefono al computer da un browser all'altro (WebRTC), senza limite di grandezza: il server fa solo incontrare i due dispositivi.</li>
+            <li>Ha quattro stili, dal 1999 con il suono del modem al cyberpunk, ognuno con le sue regole di colore.</li>
         </ul></details>
         <details class="part"><summary><b>Leggere e cercare</b> <span>biblioteca, Wikipedia, strumenti</span></summary><ul>
             <li>Il lettore apre EPUB e PDF, con segnalibri e avanzamento salvato; gli altri formati vengono controllati e convertiti.</li>

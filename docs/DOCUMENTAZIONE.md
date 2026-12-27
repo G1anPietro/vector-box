@@ -1,6 +1,6 @@
 # vector-box — documentazione
 
-> Aggiornata al 2026-12-27 (schema del database **v113**, circa 2.000 test in 237 file). Mappa del codice: [`ARCHITETTURA.md`](ARCHITETTURA.md). Codice: <https://github.com/G1anPietro/vector-box>
+> Aggiornata al 2026-12-27 (schema del database **v114**, circa 2.000 test in 239 file). Mappa del codice: [`ARCHITETTURA.md`](ARCHITETTURA.md). Codice: <https://github.com/G1anPietro/vector-box>
 
 vector-box è un sito personale: una home a schede e un piccolo sistema operativo nel browser (app, finestre e terminale). Dentro ci sono una chat con stanze e messaggi privati, un lettore di libri privato, giochi da festa per
 telefono e giochi da soli, gli **Appunti di classe** (appunti condivisi per classe, riassunti e dispense scritti da un'AI,
@@ -30,6 +30,11 @@ sicurezza e **Sotto il cofano** (`pages/cofano.php`: la strada di una richiesta 
 Il desktop (`desktop.php`, icona "Sistema operativo" della home) è un piccolo sistema operativo: icone sullo sfondo, **finestre**, una barra in basso con le finestre aperte
 e l'orologio, il **menu delle app** con la ricerca, il menu del tasto destro. Le finestre si trascinano, si allargano dai bordi, si riducono a icona, si ingrandiscono e si
 agganciano ai lati dello schermo; il browser ricorda dove erano (`js/window_manager.js`, `js/os.js`, `css/os.css`).
+Mentre si trascina una finestra verso un bordo, un riquadro mostra dove andrà.
+
+La barra (`js/os-barra.js`): tasto destro su una finestra aperta per ridurla, ingrandirla, metterla a metà schermo o chiuderla (la rotella del mouse la chiude); un clic sull'orologio apre il
+**calendario**; la striscia all'angolo destro **mostra il desktop** e un secondo clic rimette le finestre com'erano. La ricerca del menu trova anche i file, non quelli nel cestino. In Aspetto si
+accende il **salvaschermo**: parte dopo 5 minuti senza toccare nulla, mai sopra una pagina aperta in una finestra che si sta usando; con "riduci animazioni" il nome resta fermo.
 
 Le pagine del sito si aprono **dentro una finestra** e prendono lo stile del desktop; il pulsante "Apri come pagina" le apre da sole.
 
@@ -184,11 +189,12 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano, ingl
 
 ## Strumenti
 
-`pages/strumenti.php`: 21 piccoli strumenti, ognuno anche su una pagina sua (`?tool=<id>`): codifica, generatore di
+`pages/strumenti.php`: 27 piccoli strumenti, ognuno anche su una pagina sua (`?tool=<id>`): codifica, generatore di
 password, segreto che si autodistrugge (cifrato nel browser, si apre una volta: `pages/segreto.php`), "quanto ci mettono a
 romperla?", JWT, QR, riconoscimento dal ritmo di battitura, JSON, confronto di testi, regex, basi numeriche, date, colori,
 unità, cron, generatore di configurazioni nginx, controllo di dominio, intestazioni e-mail, il viaggio del tuo pacchetto,
-comandi Linux per problema, biglietto da visita. Funzionano nel browser, tranne il controllo di dominio, il segreto e il
+comandi Linux per problema, biglietto da visita, media dei voti, timer per studiare, conta parole, tabelle di verità, immagini
+più leggere, permessi dei file. Funzionano nel browser, tranne il controllo di dominio, il segreto e il
 viaggio del pacchetto, che parlano con il server. Per aggiungerne uno: una voce in `$TOOLS`, un file in `js/strumenti/` e
 uno in `css/strumenti/`.
 
@@ -343,7 +349,7 @@ cercano nella cronologia, Ctrl+L pulisce, Ctrl+C butta la riga, Ctrl + / Ctrl �
 | Parte | Cosa fa |
 |---|---|
 | **Home** (`public/index.php`) | "Cosa vuoi fare?": quattro riquadri (`$DOORS`: studiare, giocare, strumenti, leggere) e sotto le icone del resto (`$CARDS`); le voci private le decide `includes/home-access.php`. |
-| **Desktop** (`public/desktop.php`) | Icone, finestre, barra e menu; quattro stili; su telefono un'app alla volta (`js/os.js`, `js/os-file.js`, `js/os-app.js`, `js/os-bytes.js`, `js/window_manager.js`, `css/os.css`, `css/os-stili.css`, `css/os-sfondi.css`). |
+| **Desktop** (`public/desktop.php`) | Icone, finestre, barra e menu; quattro stili; su telefono un'app alla volta (`js/os.js`, `js/os-file.js`, `js/os-app.js`, `js/os-barra.js`, `js/os-bytes.js`, `js/window_manager.js`, `css/os.css`, `css/os-stili.css`, `css/os-sfondi.css`). |
 | **Terminale** | `js/terminal.js` (la finestra: riga, tasti, cronologia, nano), `js/terminal-extra.js` (`\|`, `&&`, `>`, completamento e quasi tutti i comandi), `js/commands.js` (file, temi, comandi del sito), `js/terminal-texts.js` (i testi nelle cinque lingue), `js/admin_commands.js`, `css/terminale.css`. Un comando nuovo: funzione in `commandHandlers`, riga in `TERM_GROUPS`, testo `c_<nome>`; `tests/terminale.test.js` controlla che ci siano tutti. |
 | **Chat** (`pages/chat.php`) | Stanze pubbliche, private (solo l'admin scrive) e nascoste (solo l'admin legge). |
 | **Messaggi privati** | `api/dm.php`, `pages/chat.php` + `js/chat.js`, cifratura in `js/dm-cifra.js`. Nessuna via di accesso per l'admin nelle API. |
@@ -413,7 +419,7 @@ data/              (non in git) database, sessioni, libri, copertine, log, appun
 
 ## 4. Database
 
-SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi **111**): le modifiche sono funzioni
+SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi **114**): le modifiche sono funzioni
 `migrateVN()` in `public/api/database.php`, eseguite una sola volta sotto lock.
 
 | Versione | Cosa aggiunge |
@@ -512,8 +518,8 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V110 | `spese_groups`, `spese_items` (Dividi le spese: gruppo e persone, una riga per spesa in centesimi con la sua versione; via 180 giorni dopo l'ultima modifica), `quando_polls`, `quando_people` (Quando ci vediamo?: giorni proposti, risposte di ognuno; via 30 giorni dopo l'ultimo giorno) |
 | V111 | `scritto_games` (Chi l'ha scritto?: stato della partita in JSON, con gli autori segreti delle risposte) |
 | V112 | gruppi della chat: `chat_groups`, `chat_group_members`, `chat_group_messages`, `chat_group_polls`, `chat_group_poll_votes`, `chat_group_reactions`; `app_devices.group_seen` |
-| V114 | `send_devices`, `send_signals` (due dispositivi dello stesso account che si cercano: chi ha la pagina aperta e i messaggi di WebRTC, 2 minuti al massimo) |
 | V113 | `desktop_files` (i file del desktop di chi li tiene sull'account: un albero di testo in JSON e il numero dell'ultima modifica) |
+| V114 | `send_devices`, `send_signals` (due dispositivi dello stesso account che si cercano: chi ha la pagina aperta e i messaggi di WebRTC, 2 minuti al massimo) |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente
