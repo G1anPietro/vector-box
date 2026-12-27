@@ -217,12 +217,12 @@
                 : [huge(w('keeps', { p: name(g.keeper) })), big(`${w('questions', { n: Object.keys(g.answers || {}).length, m: g.limit })} · ${w('yes')} ${count('yes')} · ${w('no')} ${count('no')}`)] };
         },
         bugiardo(g) {
-            const val = (v) => (g.qtype === 'c' ? tx(g.opts[v]) : g.qtype === 'p' ? name(v) : tx(v));
-            const list = g.shown ? answers(g.shown.map((a) => h('li', '', val(a.v)))) : null;
+            const val = (v) => (g.qtype === 'c' ? tx(g.opts[v]) : g.qtype === 'u' ? `${v} ${tx(g.opts).split('|')[v === 1 ? 0 : 1]}` : tx(v));
+            const list = g.shown ? answers(g.shown.map((a) => h('li', '', val(a.v), a.p ? h('small', '', name(a.p)) : null))) : null;
             const l = g.last;
             return { points: g.scores, done: g.phase === 'vote' ? g.voted : g.answered, top: w('round', { n: g.round, m: g.total }), body: g.result ? huge(won(g.result.winners))
                 : g.phase === 'reveal' && l ? [huge(l.liar ? w('liar_was', { p: name(l.liar) }) : w('over')), l.true ? [note(w('real_q')), big(tx(l.true)), note(w('fake_q')), big(tx(l.fake))] : null]
-                    : [huge(g.phase === 'answer' ? w('answer') : w('liar')), list] };
+                    : [g.question ? note(w('real_q')) : null, huge(g.phase === 'answer' ? w('answer') : g.question ? tx(g.question) : w('liar')), list] };
         },
         bingo: (g) => ({ points: g.counts, body: [g.result ? huge(won((g.winners || []).filter((x) => x.place === 1).map((x) => x.p))) : g.said.length ? huge(g.pool[g.said[g.said.length - 1]]) : huge('Bingo'),
             h('ul', 'pool', g.pool.map((p, i) => h('li', g.said.includes(i) ? 'on' : '', p)))] }),

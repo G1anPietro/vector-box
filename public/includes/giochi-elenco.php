@@ -190,8 +190,8 @@ return [
     [
         'group' => 'friends', 'href' => 'bugiardo.html', 'icon' => '../assets/bugiardo/icon.svg',
         'name' => ['it' => 'Chi è il bugiardo', 'en' => 'Find the liar'],
-        'line' => ['it' => 'Tutti ricevono la stessa domanda segreta, tranne uno. Confrontate le risposte, votate e scoprite il bugiardo prima che indovini la domanda vera.',
-                   'en' => 'Everybody gets the same secret question, except one. Compare the answers, vote and catch the liar before he guesses the real question.'],
+        'line' => ['it' => 'Il gioco dell’impostore: la stessa domanda per tutti, tranne uno. Escono le risposte con i nomi: chi ha risposto strano deve spiegarsi.',
+                   'en' => 'The impostor game: the same question for everybody, except one. The answers come out with names: whoever said something odd has to explain.'],
         'who'  => ['it' => '3–20 giocatori', 'en' => '3–20 players'],
         'how'  => ['it' => 'un telefono a testa, o uno da passare', 'en' => 'one phone each, or one to pass around'],
     ],

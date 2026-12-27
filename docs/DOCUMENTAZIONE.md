@@ -151,6 +151,10 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano, ingl
   chi ospita, su uno schermo), Indovina cosa, Bingo della lezione, **Quanto mi conosci?** (dieci domande su di te e un link agli amici, senza stanza né account), **Botola** (quiz a eliminazione, 961 domande scritte per
   il sito, facili/medie/difficili, in italiano e inglese; anche da soli), Vero o inventato, Bandiere. Elenco completo e
   testi in `includes/giochi-elenco.php`.
+- **Chi è il bugiardo** (il gioco dell'impostore, 3-20): la stessa domanda per tutti, tranne uno. Finite le risposte, tutti vedono la domanda vera e le risposte
+  con i nomi; il bugiardo si scopre lì. L'impostazione «Risposte senza nomi» tiene il modo di prima (chi è scoperto prova a indovinare la domanda). 230 coppie in
+  cinque lingue in `lib/bugiardo-q.json`: numero con unità (0-9999), voto da 1 a 10, testo, quattro scelte. Le prime 81 righe sono quelle vecchie: non escono più
+  (`BG_FIRST_PAIR`), ma restano al loro posto perché lo stato di una partita ricorda il numero della riga. Coppie nuove sempre in fondo.
 - **Le carte delle persone** (Carte senza vergogna): nella stanza ognuno scrive le sue carte, che escono subito nelle partite di quella stanza e restano salvate sul telefono (`vergogna_mine`); con l'impostazione `write` si scrivono anche durante la partita (la bianca chi gioca, la nera il giudice); l'admin le trova in
   `pages/idee.php#carte`, le corregge e sceglie il mazzo: da lì sono nel gioco di chi legge il sito in quella lingua.
 - **Domande scomode** (`pages/domande.html`) e **Primo appuntamento** (`pages/appuntamento.html`): una domanda alla volta, grande, solo per cominciare a parlare: niente voti, risposte o punti. Mazzi che si accendono e si spengono

@@ -59,11 +59,14 @@ function gameMeta(array $g, array $kindOf): array {
 
 function gameIcon(array $g): void { ?><img class="icon" src="<?= htmlspecialchars($g['icon']) ?>?v=2" alt="" width="84" height="84" loading="lazy"><?php }
 
-function gameRow(array $g, callable $T, string $id): void { ?><li data-id="<?= htmlspecialchars($id) ?>" data-name="<?= htmlspecialchars(mb_strtolower($g['name']['it'] . ' ' . $g['name']['en'])) ?>"><a href="<?= htmlspecialchars($g['href']) ?>"><?php gameIcon($g); ?><span><?= $T($g['name']) ?></span></a></li>
+// What the search box looks into: also the line, so that "impostore" finds Find the liar on the start page too.
+function gameWords(array $g): string { return mb_strtolower($g['name']['it'] . ' ' . $g['name']['en'] . ' ' . $g['line']['it'] . ' ' . $g['line']['en']); }
+
+function gameRow(array $g, callable $T, string $id): void { ?><li data-id="<?= htmlspecialchars($id) ?>" data-name="<?= htmlspecialchars(gameWords($g)) ?>"><a href="<?= htmlspecialchars($g['href']) ?>"><?php gameIcon($g); ?><span><?= $T($g['name']) ?></span></a></li>
 <?php }
 
 function gameBox(array $g, callable $T, array $meta): void { ?>
-    <div class="cell" data-id="<?= htmlspecialchars($meta['id']) ?>" data-kind="<?= $meta['kind'] ?>" data-one="<?= (int)$meta['one'] ?>" data-min="<?= $meta['min'] ?>" data-max="<?= $meta['max'] ?>" data-name="<?= htmlspecialchars(mb_strtolower($g['name']['it'] . ' ' . $g['name']['en'] . ' ' . $g['line']['it'] . ' ' . $g['line']['en'])) ?>">
+    <div class="cell" data-id="<?= htmlspecialchars($meta['id']) ?>" data-kind="<?= $meta['kind'] ?>" data-one="<?= (int)$meta['one'] ?>" data-min="<?= $meta['min'] ?>" data-max="<?= $meta['max'] ?>" data-name="<?= htmlspecialchars(gameWords($g)) ?>">
     <button type="button" class="fav" hidden aria-pressed="false" data-label="<?= htmlspecialchars($T($g['name'])) ?>">☆</button>
     <a class="box" href="<?= htmlspecialchars($g['href']) ?>">
         <?php gameIcon($g); ?>

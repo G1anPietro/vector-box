@@ -3,26 +3,29 @@
 // One JSON state per room (table bugiardo_games), changed inside the caller's BEGIN IMMEDIATE transaction.
 //
 // Each round everybody gets the SAME secret question on their own phone, except the liar, who gets a SIMILAR but different one
-// (same kind of answer: a number 0-10, a few words, or one of four choices). Everybody answers in secret; then the answers are
-// shown to all in a random, anonymous order; discussion out loud; then everybody votes for the liar in secret. The server counts:
-// the liar is caught only when ONE player has more votes than any other (a tie catches nobody). A caught liar may still guess the
-// real question among four (judged here): right = he steals the round. Points: liar not caught +3; caught but guesses right +2;
-// caught and wrong: +2 for every civilian who voted for him. Rounds 3, 5 or 8 (host), then the standings.
+// (same kind of answer: a number 0-10, a number with its unit, a few words, or one of four choices). Everybody answers in secret; then
+// the real question and the answers WITH their names are shown to all: there the liar finds out, and must explain his answer. Discussion
+// out loud, then everybody votes for the liar in secret. The server counts: the liar is caught only when ONE player has more votes than
+// any other (a tie catches nobody). Points: liar not caught +3; caught: +2 for every civilian who voted for him.
+// Setting `anon` (the first way of playing): the answers have no names and nobody sees the real question; a caught liar may still guess
+// it among four (judged here): right = he steals the round, +2. Rounds 3, 5 or 8 (host), then the standings.
 // SECRET: who is the liar and the liar's question never leave this file except to the liar's own phone (his question only; never
-// the word "liar"), and the admin LIVE view. Answers are shown without names until the round is over.
-// Bank: lib/bugiardo-q.json, [type n|t|c, [true question x5 langs], [liar question x5], opts?] (opts = 4 x [5 langs], type c only).
+// the word "liar"), and the admin LIVE view. The real question and the names come out only when the answers are in, never with `anon`.
+// Bank: lib/bugiardo-q.json, [type n|u|t|c, [true question x5 langs], [liar question x5], extra?]: extra = 4 choices x [5 langs] (type c),
+// the unit x5 langs, "one|many" (type u), or "who" (type t: the answer is one of the players). A match remembers its pairs by their place here: add at the end, never move or remove.
 
 const BG_MIN_PLAYERS = 3;
 const BG_REVEAL_SECONDS = 25;
-const BG_LANGS = ['it', 'en', 'es', 'fr', 'de'];
+const BG_FIRST_PAIR = 81;   // the pairs before this one are retired: they stay for the matches started with them
 
 function bugiardoDefaultSettings(): array {
-    return ['rounds' => 5];
+    return ['rounds' => 5, 'anon' => false];
 }
 
 function bugiardoSanitizeSettings(array $in, array $base): array {
     $s = array_merge(bugiardoDefaultSettings(), array_intersect_key($base, bugiardoDefaultSettings()));
     if (isset($in['rounds']) && in_array($in['rounds'], [3, 5, 8], true)) $s['rounds'] = $in['rounds'];
+    if (is_bool($in['anon'] ?? null)) $s['anon'] = $in['anon'];
     return $s;
 }
 
@@ -45,6 +48,11 @@ function bugiardoSave(PDO $db, int $roomId, array $g): void {
        ->execute([':r' => $roomId, ':s' => json_encode($g), ':t' => time()]);
 }
 
+/** Answers without names. A match started before this setting existed has always been played like that. */
+function bgAnon(array $g): bool {
+    return $g['rules']['anon'] ?? true;
+}
+
 function bgActive(array $g): array {
     return array_values(array_filter($g['order'], fn($p) => !in_array($p, $g['gone'], true)));
 }
@@ -55,10 +63,10 @@ function bgRow(array $g): ?array {
 
 /** A typed answer for this kind of question, or null when it is not valid. Text: no tags, no control characters, 40 characters. */
 function bgCleanAnswer(string $type, $raw) {
-    if ($type === 'n' || $type === 'c') {
-        if (is_string($raw) && preg_match('/^\d{1,2}$/', $raw)) $raw = (int)$raw;
-        if (!is_int($raw)) return null;
-        return $raw >= 0 && $raw <= ($type === 'n' ? 10 : 3) ? $raw : null;
+    $max = ['n' => 10, 'c' => 3, 'u' => 9999][$type] ?? null;
+    if ($max !== null) {
+        if (is_string($raw) && preg_match('/^\d{1,4}$/D', $raw)) $raw = (int)$raw;
+        return is_int($raw) && $raw >= 0 && $raw <= $max ? $raw : null;
     }
     if (!is_string($raw)) return null;
     $s = trim(preg_replace('/\s+/u', ' ', str_replace(['<', '>'], '', preg_replace('/[\x00-\x1f\x7f]/', ' ', $raw))) ?? '');
@@ -80,10 +88,18 @@ function bgEnd(array &$g, string $reason): void {
         'winners' => $top > 0 ? array_values(array_map(fn($r) => $r['p'], array_filter($rows, fn($r) => $r['pts'] === $top))) : []];
 }
 
+/** The other pairs that are answered in the same way: same type, same unit or same four choices. */
+function bgTwins(int $pair): array {
+    $bank = bugiardoBank();
+    return array_values(array_filter(range(BG_FIRST_PAIR, count($bank) - 1), fn($i) => $i !== $pair && $bank[$i][0] === $bank[$pair][0] && ($bank[$i][3] ?? null) === ($bank[$pair][3] ?? null)));
+}
+
 function bgStartRound(array &$g): void {
     $bank = bugiardoBank();
-    $free = array_values(array_diff(array_keys($bank), $g['used']));
-    if (!$free) { $g['used'] = []; $free = array_keys($bank); }
+    $all = range(BG_FIRST_PAIR, count($bank) - 1);
+    if (bgAnon($g)) $all = array_values(array_filter($all, fn($i) => count(bgTwins($i)) >= 3));   // the liar may have to guess: "how many cats" among hours and euros is no guess
+    $free = array_values(array_diff($all, $g['used']));
+    if (!$free) { $g['used'] = []; $free = $all; }
     $act = bgActive($g);
     $cand = array_values(array_diff($act, [$g['prev_liar']]));
     $g['round']++;
@@ -99,10 +115,10 @@ function bgStartRound(array &$g): void {
     $g['next_at'] = null;
 }
 
-/** Everybody answered (or the host moved on): the answers go on the table in random order, without names. */
+/** Everybody answered (or the host moved on): the answers go on the table in random order, each with its player unless `anon`. */
 function bgToShow(array &$g): void {
     $vals = [];
-    foreach ($g['answers'] as $p => $v) if (!in_array((int)$p, $g['gone'], true)) $vals[] = ['v' => $v];
+    foreach ($g['answers'] as $p => $v) if (!in_array((int)$p, $g['gone'], true)) $vals[] = bgAnon($g) ? ['v' => $v] : ['p' => (int)$p, 'v' => $v];
     shuffle($vals);
     $g['shown'] = $vals;
     $g['phase'] = 'show';
@@ -124,7 +140,7 @@ function bgReveal(array &$g, string $kind, ?int $pick = null): void {
     $g['next_at'] = microtime(true) + BG_REVEAL_SECONDS;
 }
 
-/** Counts the votes: one player with more than all the others is caught (he may then guess the real question); a tie catches nobody. */
+/** Counts the votes: one player with more than all the others is caught (with `anon` he may then guess the real question); a tie catches nobody. */
 function bgResolve(array &$g): void {
     $act = bgActive($g);
     $n = [];
@@ -132,11 +148,12 @@ function bgResolve(array &$g): void {
     $top = $n ? max($n) : 0;
     $tied = array_keys(array_filter($n, fn($c) => $c === $top));
     if ($n && count($tied) === 1 && (int)$tied[0] === (int)$g['liar']) {
+        if (!bgAnon($g)) { bgReveal($g, 'caught'); return; }   // he has already seen the real question
         $bank = bugiardoBank();
-        $type = $bank[$g['pair']][0];
-        $others = array_values(array_filter(array_keys($bank), fn($i) => $i !== $g['pair'] && $bank[$i][0] === $type));
-        shuffle($others);
-        $opts = array_merge([$g['pair']], array_slice($others, 0, 3));
+        $twins = bgTwins($g['pair']);
+        $others = array_values(array_diff(array_filter(array_keys($bank), fn($i) => $i >= BG_FIRST_PAIR && $i !== $g['pair'] && $bank[$i][0] === $bank[$g['pair']][0]), $twins));
+        shuffle($twins); shuffle($others);
+        $opts = array_merge([$g['pair']], array_slice(array_merge($twins, $others), 0, 3));   // (only a pair of an older match has too few twins)
         shuffle($opts);
         $g['guess'] = ['opts' => $opts];
         $g['phase'] = 'guess';
@@ -272,7 +289,7 @@ function bugiardoHandle(PDO $db, array $room, array $device, bool $isHost, array
     return true;
 }
 
-/** What one phone may see: the question of ITS OWN players only (the liar's differs, nothing says so), the answers without names. */
+/** What one phone may see: the question of ITS OWN players only (the liar's differs, nothing says so); then the real one and the names, unless `anon`. */
 function bugiardoView(PDO $db, array $room, array $device, bool $adminSession): array {
     $view = spiaView($db, $room, $device, $adminSession);
     $view['game'] = 'bugiardo';
@@ -299,6 +316,7 @@ function bugiardoView(PDO $db, array $room, array $device, bool $adminSession): 
     $view['bugiardo'] = [
         'match' => $g['match'], 'status' => $g['status'], 'phase' => $ph, 'round' => $g['round'], 'total' => $g['rules']['rounds'],
         'order' => $g['order'], 'active' => $act, 'scores' => $g['scores'], 'rules' => $g['rules'],
+        'anon' => bgAnon($g), 'question' => $row && !bgAnon($g) && in_array($ph, ['show', 'vote'], true) ? $row[1] : null,
         'qtype' => $row ? $row[0] : null, 'opts' => $row ? ($row[3] ?? null) : null,
         'answered' => $ph === 'answer' ? array_map('intval', array_keys($g['answers'])) : [],
         'shown' => in_array($ph, ['show', 'vote', 'guess'], true) ? $g['shown'] : [],
