@@ -10,6 +10,8 @@ const SPIA_NAME_MAX = 24;
 const SPIA_OFFLINE_AFTER = 20;   // seconds without a poll -> phone shown as offline
 const SPIA_HOST_TIMEOUT = 30;    // seconds -> host role moves automatically
 const SPIA_ROOM_TTL = 86400;     // idle rooms are deleted after a day
+const MISSIONI_ROOM_TTL = 259200;   // Secret Missions lasts an evening or a trip: three days
+const MISSIONI_HOST_AWAY = 10800;   // and its phones are in a pocket: while it is played the host changes only after three hours
 const SPIA_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I/O (look like 1/0)
 const SPIA_NO_SPIES = 0;         // vote target meaning "no spies (left)"
 
@@ -19,7 +21,7 @@ const SPIA_NO_SPIES = 0;         // vote target meaning "no spies (left)"
  */
 const PARTY_GAMES = ['lupus', 'cucu', 'botola', 'probabile', 'preferiresti', 'bomba', 'undercover', 'mimo', 'obbligo', 'proibita', 'indovina',
     'bugiardo', 'bandiere', 'bingo', 'storia', 'scommessa', 'inventato', 'dieci', 'nomi', 'quizlive', 'codenames', 'catena', 'dadi', 'navale', 'tavolo', 'disegna', 'nascondino', 'vergogna',
-    'processo', 'onda', 'scritto'];
+    'processo', 'onda', 'scritto', 'missioni'];
 /** Refusals of a game that mean "not you" (403); the others mean "not now" (409). */
 const PARTY_FORBIDDEN = ['host_only', 'not_your_player', 'not_your_turn', 'you_are_out', 'not_white', 'not_liar', 'not_target', 'not_judge', 'not_captain', 'not_your_team', 'captain_cant_guess', 'drawer_cant_guess', 'not_jury'];
 
@@ -532,7 +534,8 @@ function spiaTick(PDO $db, array $room): bool {
     $devices = $st->fetchAll();
     $host = null;
     foreach ($devices as $d) if ((int)$d['id'] === (int)$room['host_device_id']) $host = $d;
-    if (!$host || $now - (int)$host['last_seen'] > SPIA_HOST_TIMEOUT) {
+    $away = $room['game'] === 'missioni' && (missioniLoad($db, (int)$room['id'])['status'] ?? '') === 'play' ? MISSIONI_HOST_AWAY : SPIA_HOST_TIMEOUT;
+    if (!$host || $now - (int)$host['last_seen'] > $away) {
         foreach ($devices as $d) {
             if ((int)$d['id'] !== (int)($host['id'] ?? 0) && $now - (int)$d['last_seen'] <= SPIA_OFFLINE_AFTER) {
                 $db->prepare('UPDATE spia_rooms SET host_device_id = :d WHERE id = :id')->execute([':d' => $d['id'], ':id' => $room['id']]);
@@ -616,8 +619,8 @@ function spiaDeleteRooms(PDO $db, array $roomIds): void {
 }
 
 function spiaPruneRooms(PDO $db): void {
-    $st = $db->prepare('SELECT id FROM spia_rooms WHERE updated_at < :t');
-    $st->execute([':t' => time() - SPIA_ROOM_TTL]);
+    $st = $db->prepare("SELECT id FROM spia_rooms WHERE updated_at < CASE WHEN game = 'missioni' THEN :m ELSE :t END");
+    $st->execute([':t' => time() - SPIA_ROOM_TTL, ':m' => time() - MISSIONI_ROOM_TTL]);
     spiaDeleteRooms($db, array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN)));
 }
 
