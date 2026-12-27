@@ -36,9 +36,8 @@ window.ScrittoGame = (() => {
     // ---------- the phases ----------
     function writeView() {
         const g = G(), who = mine().find((m) => m.text === null);
-        if (!who) {
-            const own = !shared() && mine()[0];
-            return [question(), own ? slip(own.text, null, 'sent') : null, g.me.length ? h('p', { class: 'sw-say', role: 'status' }, t('sw_wait_write')) : null,
+        if (!who) {   // their own answer is not shown again: the neighbour could read it
+            return [question(), g.me.length ? h('p', { class: 'sw-say', role: 'status' }, t('sw_wait_write')) : null,
                 isHost() && g.wrote.length > 1 ? h('button', { class: 'btn ghost', onclick: next }, t('sw_go_without')) : null];
         }
         if (shared() && C.ui.passed !== who.player_id) return C.passView(who.player_id, t('sw_pass_write'), () => { C.ui.passed = who.player_id; C.scheduleRender(true); });
