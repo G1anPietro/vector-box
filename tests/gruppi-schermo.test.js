@@ -34,7 +34,7 @@ const title = (p, t) => p.waitForFunction((x) => document.getElementById('cx-tit
 
 test('the chat is a page of its own: a link in the bar of every page and on the home, and it uses the whole window', opts, async () => {
     for (const u of ['/', '/pages/giochi.php', '/pages/chat.php']) assert.match((await new Client(site).get(u + '?lang=en')).text, /<nav class="desknav"[\s\S]*?pages\/chat\.php"( aria-current="page")?>Chat<\/a>/, u);
-    assert.match((await new Client(site).get('/?lang=en')).text, /href="pages\/chat\.php">Open the chat</);
+    assert.match((await new Client(site).get('/?lang=en')).text, /<a class="mcard[^"]*" href="pages\/chat\.php"/);
     const p = await open(null, '', { viewport: { width: 1920, height: 1000 } });
     const box = await p.locator('#cx').boundingBox();
     assert.ok(box.width === 1920 && box.y + box.height === 1000, JSON.stringify(box));
