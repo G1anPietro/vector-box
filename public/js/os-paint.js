@@ -213,7 +213,7 @@
         const b = e.target.closest('[data-tool], [data-size], [data-ink]');
         if (b?.dataset.tool) { tool = b.dataset.tool; press('tool', b); } else if (b?.dataset.size) { thick = +b.dataset.size; press('size', b); } else if (b) colour(b.dataset.ink, b);
     });
-    $('paint-ink').addEventListener('input', (e) => colour(e.target.value, null));
+    for (const type of ['click', 'input']) $('paint-ink').addEventListener(type, (e) => colour(e.target.value, null));   // the click: the colour already chosen, again
     win.tabIndex = -1;   // a click on its title or its edges leaves the keys here
     win.addEventListener('keydown', (e) => {
         const key = (e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase(), what = { z: e.shiftKey ? redo : undo, y: redo, s: e.shiftKey ? keepAs : keep, o: choose }[key];

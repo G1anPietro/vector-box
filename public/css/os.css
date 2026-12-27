@@ -211,7 +211,7 @@ body.home #pad-text:focus-visible { outline: 2px solid var(--link) !important; o
 .paint-sizes i { width: var(--s); height: var(--s); border-radius: 50%; background: currentColor; }
 .paint-inks > * { width: 30px; height: 30px; min-height: 0; padding: 0; border: 1px solid var(--field); border-radius: 6px; background: var(--c); cursor: pointer; }
 .paint-inks > [aria-pressed="true"], #paint-ink.on { box-shadow: 0 0 0 2px var(--win), 0 0 0 4px var(--link); }
-#paint-ink { width: 46px; padding: 2px; background: var(--card); }
+#paint-ink { width: 46px; padding: 4px; background: conic-gradient(#e02020, #ffd400, #35b54a, #5cc4f2, #2f6fe0, #c79be8, #e02020); }
 #paint-sheet { background: #fff; box-shadow: 0 0 0 1px var(--field); touch-action: none; cursor: crosshair; -webkit-touch-callout: none; }
 #paint-sheet.big { image-rendering: pixelated; }
 .os-view { overflow: hidden; }
@@ -340,7 +340,7 @@ html.night.retro1999 body.home.scanlines-active::after { opacity: 0.5; }
 @media (max-width: 768px) and (orientation: portrait) {   /* the same words as in js/os-paint.js */
     .window-content-inner.os-paint { grid-template: "bar bar" auto "tools tools" auto "room room" minmax(0, 1fr) "sizes inks" auto "status status" auto / auto minmax(0, 1fr); }
     .paint-tools { grid-template-columns: repeat(8, 1fr); padding: 4px 6px; }
-    .paint-tools button { min-height: 44px; }
+    .os-paint .paint-tools button { min-height: 44px; }
     .paint-room { border: 0; }
     .paint-sizes { align-content: center; margin: 0; padding: 6px; }
     .paint-sizes, .paint-inks { border-top: 1px solid var(--line); }
