@@ -157,7 +157,9 @@ main.win { width: calc(100% - 32px); margin: 26px auto 40px; padding: 0; }
     .deskbar .nightbtn { margin-left: auto; }
     .deskbar :is(.dmcount, .turncount) { padding: 0 8px; }
     .dmcount:not([hidden]) + .user, .turncount:not([hidden]) ~ .user { max-width: calc(100vw - 290px); }   /* a long name must not push the row onto two lines */
-    .desknav { order: 1; flex: 1 0 100%; margin: 0 0 0 -10px; }
+    .desknav { order: 1; flex: 1 0 100%; margin: 0 0 0 -10px; overflow-x: auto; scrollbar-width: none; contain: inline-size; }   /* five long words on a small phone: the line scrolls, not the page */
+    .desknav a:focus-visible { outline-offset: -3px; }
+    .desknav:lang(de) a { font-size: clamp(13px, 3.8vw, 16px); }
     .desknav a { flex: 1 0 auto; justify-content: center; padding: 0 4px; }
     .in { padding: 16px 16px 20px; }
     main.win { width: calc(100% - 24px); margin: 16px auto 28px; }

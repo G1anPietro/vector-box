@@ -97,7 +97,7 @@
     const known = new Map();   // lower-case name -> { id, username }, for #dm/<name>
     const roomName = (id) => { const r = rooms.find((x) => x.id === id); return r ? r.name : id; };
 
-    const row = (cls, av, name, prev, meta, badge, current, onClick) => {
+    const row = (cls, av, name, prev, meta, badge, current, onClick, said = false) => {   // said: the second line was written by a person, it is not translated
         const b = el('button', 'cx-item' + (cls ? ' ' + cls : ''));
         b.type = 'button';
         if (current) b.setAttribute('aria-current', 'true');
@@ -105,7 +105,7 @@
         const who = el('span', 'cx-name', name);
         who.translate = false;   // names are written by people
         t.append(who);
-        if (prev) t.append(el('span', 'cx-prev', prev));
+        if (prev) { const p = el('span', 'cx-prev', prev); p.translate = !said; t.append(p); }
         const pic = el('span', 'cx-av');
         pic.append(av);
         b.append(pic, t);
@@ -143,17 +143,16 @@
         const q = needle.toLowerCase(), mine = groups.filter((g) => !q || g.name.toLowerCase().includes(q));
         const list = [...(found || convList.map((c) => c.user)).map((user) => ({ user, at: found ? '' : convList.find((c) => c.user.id === user.id).last.created_at })), ...mine.map((group) => ({ group, at: group.at }))];
         if (!found) list.sort((a, b) => b.at.localeCompare(a.at));   // people and groups together, the last to write first
-        box.translate = !list.length;   // names and messages are written by people, the note of an empty list is not
         if (!list.length) { box.replaceChildren(el('p', 'cx-none', T(found ? 'dm_nouser' : 'dm_none'))); return; }
         box.replaceChildren(...list.map(({ user: u, group: g }) => {
             if (g) {
                 const last = g.added_by ? T('gr_added', { u: g.added_by }) : g.last ? `${g.last.mine ? T('dm_you') : g.last.username + ':'} ${g.last.body.replace(/\s+/g, ' ')}` : T('gr_empty');
-                return row('group', $('cx-gicon').content.cloneNode(true), g.name, last, stamp(g.at), 'g:' + g.id === activeRoom() ? 0 : g.unread, 'g:' + g.id === activeRoom(), () => { $('cx-search').value = ''; setSearch(''); go('#group/' + g.id); });
+                return row('group', $('cx-gicon').content.cloneNode(true), g.name, last, stamp(g.at), 'g:' + g.id === activeRoom() ? 0 : g.unread, 'g:' + g.id === activeRoom(), () => { $('cx-search').value = ''; setSearch(''); go('#group/' + g.id); }, !g.added_by && !!g.last);
             }
             const c = found ? null : convList.find((x) => x.user.id === u.id);
             const prev = c ? (c.last.mine ? T('dm_you') + ' ' : '') + (c.last.deleted ? T('dm_deleted') : c.last.enc ? T('dm_sealed') : c.last.body.replace(/\s+/g, ' ')) : '';
             return row('', u.username.charAt(0).toUpperCase(), u.username + (c && c.blocked ? ` (${T('dm_blocked')})` : ''), prev, c ? stamp(c.last.created_at) : '',
-                c ? c.unread : 0, !!cur() && cur().id === u.id, () => { $('cx-search').value = ''; setSearch(''); go('#dm/' + encodeURIComponent(u.username)); });
+                c ? c.unread : 0, !!cur() && cur().id === u.id, () => { $('cx-search').value = ''; setSearch(''); go('#dm/' + encodeURIComponent(u.username)); }, !!c && !c.last.deleted && !c.last.enc);
         }));
     };
 
