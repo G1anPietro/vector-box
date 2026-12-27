@@ -317,6 +317,14 @@ return [
         'how'  => ['it' => 'un link nella chat del gruppo', 'en' => 'one link in the chat of the group'],
     ],
     [
+        'group' => 'friends', 'href' => 'pronostici.html', 'title_it' => 'Pronostici tra amici: chi ci prende di più', 'icon' => '../assets/pronostici/icon.svg',
+        'name' => ['it' => 'Pronostici', 'en' => 'Predictions'],
+        'line' => ['it' => 'Sanremo, una partita, fatti vostri: ognuno sceglie prima, la pagina conta i punti dopo. Niente soldi.',
+                   'en' => 'A match, a contest, your own business: everybody picks before, the page counts the points after. No money.'],
+        'who'  => ['it' => '2–60 persone', 'en' => '2–60 people'],
+        'how'  => ['it' => 'un link nella chat del gruppo', 'en' => 'one link in the chat of the group'],
+    ],
+    [
         'group' => 'friends', 'href' => 'sorteggio.html', 'title_it' => 'Ruota dei nomi: chi viene interrogato, squadre e turni', 'icon' => '../assets/sorteggio/icon.svg',
         'name' => ['it' => 'Chi viene interrogato?', 'en' => 'Who goes next?'],
         'line' => ['it' => 'Una ruota che estrae un nome, fa le squadre o decide i turni. Da proiettare in classe.',

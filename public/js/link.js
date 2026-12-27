@@ -1,4 +1,4 @@
-// js/link.js — what the pages "make it, send the link" share (conosci, spese, quando): asking the server, the list kept on this phone, copy and share.
+// js/link.js — what the pages "make it, send the link" share (conosci, spese, quando, pronostici): asking the server, the list kept on this phone, copy and share.
 // Each page keeps its own words; the ones here are the same everywhere. Load it before the script of the page.
 (function (root) {
     'use strict';

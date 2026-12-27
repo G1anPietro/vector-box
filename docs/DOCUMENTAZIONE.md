@@ -1,6 +1,6 @@
 # vector-box — documentazione
 
-> Aggiornata al 2026-12-27 (schema del database **v114**, circa 2.000 test in 239 file). Mappa del codice: [`ARCHITETTURA.md`](ARCHITETTURA.md). Codice: <https://github.com/G1anPietro/vector-box>
+> Aggiornata al 2026-12-27 (schema del database **v115**, circa 2.000 test in 239 file). Mappa del codice: [`ARCHITETTURA.md`](ARCHITETTURA.md). Codice: <https://github.com/G1anPietro/vector-box>
 
 vector-box è un sito personale: una home a schede e un piccolo sistema operativo nel browser (app, finestre e terminale). Dentro ci sono una chat con stanze e messaggi privati, un lettore di libri privato, giochi da festa per
 telefono e giochi da soli, gli **Appunti di classe** (appunti condivisi per classe, riassunti e dispense scritti da un'AI,
@@ -198,9 +198,10 @@ più leggere, permessi dei file. Funzionano nel browser, tranne il controllo di 
 viaggio del pacchetto, che parlano con il server. Per aggiungerne uno: una voce in `$TOOLS`, un file in `js/strumenti/` e
 uno in `css/strumenti/`.
 
-Due strumenti hanno una pagina intera, e si trovano anche tra le cose da fare in gruppo di `pages/giochi.php`: **Dividi le spese**
-(`pages/spese.html`: chi deve quanto a chi, con pochi pagamenti e conti in centesimi) e **Quando ci vediamo?** (`pages/quando.html`: ognuno
-dice in quali giorni può, la pagina trova il migliore). Si crea, si manda il link, nessun account. Una terza, con un account, è
+Tre strumenti hanno una pagina intera, e si trovano anche tra le cose da fare in gruppo di `pages/giochi.php`: **Dividi le spese**
+(`pages/spese.html`: chi deve quanto a chi, con pochi pagamenti e conti in centesimi), **Quando ci vediamo?** (`pages/quando.html`: ognuno
+dice in quali giorni può, la pagina trova il migliore) e **Pronostici** (`pages/pronostici.html`: domande con le risposte
+possibili, le scelte si vedono solo dopo la chiusura, 3 punti a chi indovina e 5 a chi è stato l'unico). Si crea, si manda il link, nessun account. Una quarta, con un account, è
 **Manda a un altro tuo dispositivo** (`pages/manda.php`, più sotto).
 
 ## Altre pagine
@@ -419,7 +420,7 @@ data/              (non in git) database, sessioni, libri, copertine, log, appun
 
 ## 4. Database
 
-SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi **114**): le modifiche sono funzioni
+SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi **115**): le modifiche sono funzioni
 `migrateVN()` in `public/api/database.php`, eseguite una sola volta sotto lock.
 
 | Versione | Cosa aggiunge |
@@ -520,6 +521,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V112 | gruppi della chat: `chat_groups`, `chat_group_members`, `chat_group_messages`, `chat_group_polls`, `chat_group_poll_votes`, `chat_group_reactions`; `app_devices.group_seen` |
 | V113 | `desktop_files` (i file del desktop di chi li tiene sull'account: un albero di testo in JSON e il numero dell'ultima modifica) |
 | V114 | `send_devices`, `send_signals` (due dispositivi dello stesso account che si cercano: chi ha la pagina aperta e i messaggi di WebRTC, 2 minuti al massimo) |
+| V115 | `pronostici_games`, `pronostici_people` (Pronostici: domande con la risposta giusta quando si sa, chiusura in UTC, scelte di ognuno; via 180 giorni dopo l'ultima modifica o la chiusura) |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente
@@ -694,6 +696,7 @@ Tipi di materiale (`kind`): `appunti`, `slide`, `libro`, `domande`, `prova`, `al
 | `conosci.php` | tutti | Quanto mi conosci?: crea il quiz, lo fa giocare (le risposte giuste partono solo dopo quelle dell'amico), risultati e cancellazione con il codice segreto di chi l'ha creato |
 | `spese.php` | tutti con il link | Dividi le spese: crea il gruppo, aggiunge, corregge e toglie spese e persone, segna i pagamenti; chi ha creato il gruppo lo cancella. I conti li fa la pagina (`js/spese.js`) |
 | `quando.php` | tutti con il link | Quando ci vediamo?: crea la pagina con i giorni, raccoglie e cambia le risposte (con il segreto di quel telefono); chi l'ha creata toglie una persona o cancella tutto |
+| `pronostici.php` | tutti con il link | Pronostici: crea la pagina, raccoglie e cambia le scelte (con il segreto di quel telefono) e le mostra solo dopo la chiusura; chi l'ha creata aggiunge domande, chiude, segna le risposte giuste, toglie una persona o cancella tutto. I punti li conta la pagina (`js/pronostici.js`) |
 | `segreto.php` | tutti | segreto che si autodistrugge: salva e restituisce una volta sola il testo cifrato nel browser |
 | `domain_check.php` | tutti | controllo di dominio a passi (DNS, certificato, posta, intestazioni) |
 | `viaggio.php`, `cofano.php` | tutti | tempi veri per "Il viaggio del tuo pacchetto" e "Sotto il cofano" (solo GET, niente sessione) |
