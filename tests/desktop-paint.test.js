@@ -132,7 +132,7 @@ test('it asks before a drawing is lost; with no room left it says so and keeps t
     await p.evaluate(() => { IDBObjectStore.prototype.put = window.put; });
     await p.click('#win-paint .win-btn-close'); await p.click('#ask-yes'); await p.locator('#ask-list').waitFor(); await p.fill('#ask-field', 'a.png'); await p.click('#ask-yes');
     await p.waitForFunction(() => document.getElementById('win-paint').classList.contains('hidden')); assert.ok((await desk(p))['a.png'].size);
-    await onDesk(p, 'a.png').click(); await p.waitForFunction(() => /a\.png/.test(document.getElementById('paint-name').textContent)); assert.equal(await sheet(p), mine);
+    await onDesk(p, 'a.png').click(); await p.waitForFunction(() => document.getElementById('paint-sheet').width === 720); assert.equal(await sheet(p), mine);
     await draw(p, [300, 300]); await p.click('#win-paint .win-btn-close'); await p.click('#ask-other');
     await p.waitForFunction(() => document.getElementById('win-paint').classList.contains('hidden'));
     assert.equal(await p.evaluate(() => document.getElementById('paint-sheet').width), 0, 'closed: no memory used');
