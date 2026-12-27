@@ -94,7 +94,7 @@ test('in the browser', { skip: !chromium && 'Playwright missing' }, async (t) =>
                 assert.ok(Math.abs(sharp[0]) < 0.6 && Math.abs(sharp[1]) < 0.6, name + ': a pixel of the drawing is a pixel of the screen'); assert.ok(sharp[2] >= 0 && sharp[3] >= 0, name + ' fits');
                 await p.screenshot({ path: file }); shots.push([file, format, code]); assert.equal(await p.evaluate(() => window.awake), 1, 'the screen stays on');
                 await p.goBack(); await p.waitForSelector('#ts-show:not([open])', { state: 'attached' });   // the Back button of the phone closes it, and stays here
-                assert.equal(await p.evaluate(() => window.awake), 0);
+                await p.waitForFunction(() => window.awake === 0);   // the "close" event comes a moment after the dialog is closed
             }
             assert.ok(p.url().includes('tessere.php')); assert.deepEqual(errors, []);
             await t2.test('ZXing', { skip: !hasZxing && 'ZXingReader is not installed' }, () => {
