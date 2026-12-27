@@ -26,6 +26,7 @@ $APPS = [
     'win-pad'       => ['pad', tt('Notepad', 'Blocco note'), 'top: 60px; left: 380px; width: 640px; height: 460px;'],
     'win-paint'     => ['paint', 'Paint', 'top: 20px; left: 300px; width: 880px; height: 672px;'],
     'win-music'     => ['sound', tt('Music', 'Musica'), 'top: 40px; left: 460px; width: 400px; height: 540px;'],
+    'win-beat'      => ['beat', tt('Beat', 'Ritmo'), 'top: 16px; left: 290px; width: 900px; height: 640px;'],
     'win-view'      => ['picture', tt('Viewer', 'Visore'), 'top: 40px; left: 320px; width: 760px; height: 540px;', null, true],
     'win-browser'   => ['browser', 'Browser', 'top: 24px; left: 240px; width: 1000px; height: 620px;', 'pages/browser.php'],
     'win-games'     => ['games', tt('Games', 'Giochi'), 'top: 30px; left: 250px; width: 960px; height: 600px;', 'pages/giochi.php'],
@@ -77,6 +78,7 @@ function osWindow(string $id): void {
     <script src="js/os-app.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-paint.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-musica.js?v=<?= APP_VERSION ?>" defer></script>
+    <script src="js/os-ritmo.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-animale.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-barra.js?v=<?= APP_VERSION ?>" defer></script>
     <?= socialMeta('vector-box', tt('A small operating system in your browser: terminal, chat, private messages, a wall to sign.', 'Un piccolo sistema operativo nel browser: terminale, chat, messaggi privati, una bacheca da firmare.'), '/desktop.php', '/assets/og/desktop.jpg') ?>
@@ -260,6 +262,34 @@ function osWindow(string $id): void {
                 <ol id="music-list" tabindex="-1" aria-label="<?= tt('Songs', 'Canzoni') ?>"></ol>
                 <p id="music-none"><?= tt('Open some songs from your device, or drop them here. They play in your browser: nothing is sent to the site.', 'Apri qualche canzone dal tuo dispositivo, o trascinala qui. Suonano nel tuo browser: al sito non arriva niente.') ?></p>
                 <p id="music-status"><span id="music-note" role="status"></span> <span id="music-count"></span></p>
+            </div>
+        </section>
+
+        <?php osWindow('win-beat'); ?>
+            <div class="window-content-inner os-pad os-beat">
+                <div class="files-bar" role="group" aria-label="<?= tt('What to do', 'Cosa fare') ?>">
+                    <?php foreach (['new' => tt('New', 'Nuovo'), 'open' => tt('Open', 'Apri'), 'save' => tt('Save', 'Salva'), 'as' => tt('Save as', 'Salva con nome')] as $id => $label): ?>
+                        <button type="button" id="beat-<?= $id ?>"><?= $label ?></button>
+                    <?php endforeach; ?>
+                    <button type="button" id="beat-export"><?= tt('Export the song', 'Esporta canzone') ?></button>
+                    <span class="beat-undo"><?php foreach (['undo' => tt('Undo', 'Annulla'), 'redo' => tt('Redo', 'Ripeti')] as $id => $label): ?><button type="button" id="beat-<?= $id ?>" aria-label="<?= $label ?>" title="<?= $label ?>"><?= deskIcon('restore') ?></button><?php endforeach; ?></span>
+                </div>
+                <div class="beat-keys">
+                    <button type="button" id="beat-play"><?= deskIcon('play') . deskIcon('stop') ?></button>
+                    <button type="button" id="beat-whole" aria-pressed="false" title="<?= tt('Play all the parts in a line, not only the one you see', 'Suona tutte le parti in fila, non solo quella che vedi') ?>"><?= tt('Whole song', 'Canzone intera') ?></button>
+                    <label title="<?= tt('Beats per minute', 'Battiti al minuto') ?>"><span>BPM</span><input type="range" id="beat-bpm" aria-label="<?= tt('Beats per minute', 'Battiti al minuto') ?>" min="60" max="180"><output id="beat-bpm-out"></output></label>
+                    <label><span>Swing</span><input type="range" id="beat-swing" min="0" max="100" step="5"><output id="beat-swing-out"></output></label>
+                </div>
+                <div class="beat-parts">
+                    <div role="group" aria-label="<?= tt('Part to change', 'Parte da modificare') ?>"><b aria-hidden="true"><?= tt('Part', 'Parte') ?></b><?php foreach (['A', 'B', 'C', 'D'] as $p): ?><button type="button" data-part="<?= $p ?>" translate="no"><?= $p ?></button><?php endforeach; ?>
+                        <button type="button" id="beat-copy" title="<?= tt('Copy this part to the next one', 'Copia questa parte nella successiva') ?>"><?= tt('Copy', 'Copia') ?></button><button type="button" id="beat-clear" title="<?= tt('Turn off all the cells of this part', 'Spegni tutte le caselle di questa parte') ?>"><?= tt('Clear', 'Svuota') ?></button></div>
+                    <div role="group" aria-label="<?= tt('Order of the song', 'Ordine della canzone') ?>"><b aria-hidden="true"><?= tt('Song', 'Canzone') ?></b><span id="beat-line"></span><button type="button" id="beat-add" aria-label="<?= tt('Add this part to the song', 'Aggiungi questa parte alla canzone') ?>" title="<?= tt('Add this part to the song', 'Aggiungi questa parte alla canzone') ?>">+</button></div>
+                </div>
+                <div id="beat-see" role="group" aria-label="<?= tt('What to show', 'Cosa mostrare') ?>"><button type="button" data-see="0"><?= tt('Steps', 'Passi') ?> 1–8</button><button type="button" data-see="1"><?= tt('Steps', 'Passi') ?> 9–16</button><button type="button" data-see="vol"><?= tt('Volumes', 'Volumi') ?></button></div>
+                <div id="beat-grid" role="group" aria-label="<?= tt('Grid: the arrows move, Enter turns a cell on or off, the space bar plays', 'Griglia: le frecce spostano, Invio accende o spegne una casella, la barra spaziatrice suona') ?>"></div>
+                <div class="beat-low"><b id="beat-notes-name"><?= tt('Note for bass and melody', 'Nota per basso e melodia') ?></b><div id="beat-notes" role="group" aria-labelledby="beat-notes-name"></div></div>
+                <p id="beat-status"><span role="status"><span id="beat-name" translate="no"></span> <span id="beat-state"></span></span> <span id="beat-long"></span></p>
+                <p id="beat-done"><span id="beat-note" role="status"></span> <button type="button" id="beat-music" hidden><?= tt('Play it in Music', 'Suonala in Musica') ?></button></p>
             </div>
         </section>
 

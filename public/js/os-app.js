@@ -24,11 +24,11 @@
     /** Asks one of the files that `fits` accepts. Its path, or null. */
     const askFile = async (text, fits, path) => {
         const all = [];
-        walk(['~'], (p, i) => { if (fits(i)) all.push(p.join('/')); });
+        walk(['~'], (p, i) => { if (fits(i, p)) all.push(p.join('/')); });
         if (!all.length) { tell(T('There is nothing to open yet.', 'Non c’è ancora niente da aprire.')); return null; }
         return (await ask(text, { list: all.map((x) => [x, x.slice(2)]), chosen: path?.join('/') || '', ok: T('Open', 'Apri') }))?.split('/') || null;
     };
-    Object.assign(window.vbFiles, { item, askPlace, askFile });   // js/os-paint.js, js/os-musica.js
+    Object.assign(window.vbFiles, { item, askPlace, askFile });   // js/os-paint.js, js/os-musica.js, js/os-ritmo.js
 
     // ---------- the Notepad: one text at a time ----------
     const area = $('pad-text'), PAD = 'vb_os_pad';

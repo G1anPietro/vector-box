@@ -148,7 +148,7 @@
         const item = at(path)?.[name];
         if (!item) return;
         if (item.link) { const p = place(item); if (p) p.run(); else tell(T('This link leads to a page that is not there.', 'Questo collegamento porta a una pagina che non c’è.')); return; }
-        if (item.type !== 'dir') { (!item.blob ? window.vbPad : item.by === 'paint' ? window.vbPaint : isSound(item) ? window.vbMusic : window.vbView)([...path, name]); return; }
+        if (item.type !== 'dir') { (!item.blob ? (isBeat(name) ? window.vbBeat : window.vbPad) : item.by === 'paint' ? window.vbPaint : isSound(item) ? window.vbMusic : window.vbView)([...path, name]); return; }
         window.openWindow('win-files');
         go([...path, name]);
         list.focus();
@@ -201,6 +201,8 @@
     const look = (mime = '') => (/^image\/(png|jpeg|gif|webp|avif|bmp|x-icon|vnd\.microsoft\.icon|svg\+xml)$/.test(mime) ? 'image' : /^(audio|video)\/[\w.+-]+$/.test(mime) ? mime.slice(0, 5) : mime === 'application/pdf' ? 'pdf' : '');
     /** A picture Paint can change (js/os-paint.js): not an SVG, which has no pixels. */
     const canPaint = (item) => !!item?.blob && look(item.mime) === 'image' && item.mime !== 'image/svg+xml';
+    /** A rhythm (js/os-ritmo.js) is a text: only its name says what it is. */
+    const isBeat = (name) => /\.beat$/i.test(name);
     const isSound = (item) => !!item?.blob && look(item.mime) === 'audio';
     const plain = (buffer) => { try { const s = new TextDecoder('utf-8', { fatal: true }).decode(buffer); return s.includes('\0') ? null : s; } catch { return null; } };
     const bring = async (to, all) => {
@@ -718,7 +720,7 @@
         showMenu(e.clientX, e.clientY, [[T('Open', 'Apri'), () => b.click()], [T('Add to the desktop', 'Aggiungi al desktop'), () => { folder(DESK); addLink(DESK, p); }]], b);
     });
 
-    window.vbFiles = { at, ask, tell, save, wrong, has, same, did, look, typeOf, isSound, canPaint, bring, size, download, names, open, picture, showMenu, T, el, TRASH };   // js/os-app.js, js/os-paint.js, js/os-musica.js, js/os-barra.js
+    window.vbFiles = { at, ask, tell, save, wrong, has, same, did, look, typeOf, isSound, isBeat, canPaint, bring, size, download, names, open, picture, showMenu, T, el, TRASH };   // js/os-app.js, js/os-paint.js, js/os-musica.js, js/os-ritmo.js, js/os-barra.js
     addEventListener('vb-files', () => { drawDesk(); files(); });   // saved here, by a command of the terminal, by another tab or by the account
     /** Another tab of the desktop saved: its files take the place of ours, or the next one to save here would delete what was done there. */
     addEventListener('storage', (e) => {

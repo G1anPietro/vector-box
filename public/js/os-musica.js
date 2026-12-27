@@ -164,12 +164,18 @@
         if (t === cur) { release(); cur = null; }
         paint(); save();
     };
-    const keep = async (t) => {
+    /** Puts a sound of the device, or one made here (js/os-ritmo.js), in ~/Music. Its path, or null. */
+    const toMusic = window.vbFiles.toMusic = async (f) => {
         const home = at(['~']);
-        if (home.Music?.type !== 'dir') { if (home.Music) return; home.Music = { type: 'dir', children: {}, t: Date.now() }; }
-        const [name] = await bring(HOME, [t.file]);   // it says by itself what goes wrong
-        if (!name) { saveFiles(); return; }
-        Object.assign(t, { path: [...HOME, name], name, file: null });
+        if (home.Music?.type !== 'dir') { if (home.Music) return null; home.Music = { type: 'dir', children: {}, t: Date.now() }; }
+        const [name] = await bring(HOME, [f]);   // it says by itself what goes wrong
+        if (!name) saveFiles();
+        return name ? [...HOME, name] : null;
+    };
+    const keep = async (t) => {
+        const path = await toMusic(t.file);
+        if (!path) return;
+        Object.assign(t, { path, name: path.at(-1), file: null });
         say(T('Kept in File, in the folder Music.', 'Tenuta in File, nella cartella Music.'));
         paint(); save();
     };
