@@ -53,7 +53,7 @@
     };
 
     // ---------- where it can stand ----------
-    const windows = () => [...view.querySelectorAll('.draggable-window:not(.hidden)')];
+    const windows = () => [...view.querySelectorAll('.draggable-window[id]:not(.hidden)')];   // those of js/os-virus.js have no id
     const floors = () => [{ win: null, from: 0, to: view.clientWidth, y: view.clientHeight }, ...windows().filter((w) => w.offsetTop >= ROOM).map((w) => ({ win: w, from: Math.max(0, w.offsetLeft), to: Math.min(view.clientWidth, w.offsetLeft + w.offsetWidth), y: w.offsetTop }))];
     /** Nothing under it that somebody may want to press or read: icons, widgets, other windows. */
     const free = (px, py, win) => {

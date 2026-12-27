@@ -729,6 +729,7 @@
         try { const home = JSON.parse(e.newValue)['~']; if (home?.type !== 'dir') return; fileSystem['~'] = home; } catch { return; }
         window.dispatchEvent(new CustomEvent('vb-files', { detail: 'tab' }));
     });
+    window.vbFiles.draggable = draggable;   // js/os-virus.js
     PHONE.addEventListener('change', layout);
     drawDesk();
     files();

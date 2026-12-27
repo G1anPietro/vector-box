@@ -40,6 +40,7 @@ $APPS = [
     'win-stats'     => $access['admin'] ? ['stats', tt('Statistics', 'Statistiche'), 'top: 30px; left: 250px; width: 1000px; height: 600px;', 'pages/stats.php'] : null,
     'win-dossier'   => $access['resume'] ? ['account', 'Dossier', 'top: 40px; left: 320px; width: 820px; height: 600px;', 'pages/resume.php'] : null,
     'win-vault'     => ['lock', tt('Vault', 'Cassaforte'), 'top: 110px; left: 400px; width: 460px; height: 300px;'],
+    'win-virus'     => ['hunter', tt('Pretend viruses', 'Virus finti'), 'top: 30px; left: 360px; width: 560px; height: 560px;', null, true],
     'win-look'      => ['look', tt('Appearance', 'Aspetto'), 'top: 40px; left: 440px; width: 460px; height: 600px;'],
 ];
 $APPS = array_filter($APPS);
@@ -68,6 +69,7 @@ function osWindow(string $id): void {
     <link rel="stylesheet" href="css/os.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="css/os-stili.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="css/os-sfondi.css?v=<?= APP_VERSION ?>">
+    <link rel="stylesheet" href="css/os-virus.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="css/retro1999.css?v=<?= APP_VERSION ?>">
     <link rel="stylesheet" href="css/terminale.css?v=<?= APP_VERSION ?>">
     <script src="js/retro1999.js?v=<?= APP_VERSION ?>"></script>
@@ -81,6 +83,7 @@ function osWindow(string $id): void {
     <script src="js/os-ritmo.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-animale.js?v=<?= APP_VERSION ?>" defer></script>
     <script src="js/os-barra.js?v=<?= APP_VERSION ?>" defer></script>
+    <script src="js/os-virus.js?v=<?= APP_VERSION ?>" defer></script>
     <?= socialMeta('vector-box', tt('A small operating system in your browser: terminal, chat, private messages, a wall to sign.', 'Un piccolo sistema operativo nel browser: terminale, chat, messaggi privati, una bacheca da firmare.'), '/desktop.php', '/assets/og/desktop.jpg') ?>
 </head>
 <body class="home" data-uid="<?= $isLoggedIn ? (int)$_SESSION['user_id'] : 0 ?>">
@@ -300,6 +303,15 @@ function osWindow(string $id): void {
             </div>
         </section>
 
+        <?php osWindow('win-virus'); ?>
+            <div class="window-content-inner">
+                <p><?= tt('Six viruses for show. They stay on this page and touch nothing of yours; Esc ends them at any time. Each one goes away in its own way: when you find it, here you read how the real thing works.', 'Sei virus per finta. Restano in questa pagina e non toccano niente di tuo; con Esc finiscono in qualsiasi momento. Ognuno se ne va a modo suo: quando lo trovi, qui leggi come funziona quello vero.') ?></p>
+                <p id="virus-phone" hidden><?= tt('They need a mouse and a big screen: open the desktop on a computer.', 'Servono un mouse e uno schermo grande: apri il desktop da un computer.') ?></p>
+                <p id="virus-count"></p>
+                <ol id="virus-list"></ol>
+            </div>
+        </section>
+
         <?php osWindow('win-look'); ?>
             <div class="window-content-inner">
                 <fieldset class="os-look"><legend><?= tt('Style', 'Stile') ?></legend>
@@ -336,6 +348,8 @@ function osWindow(string $id): void {
                 <label class="os-opt only-pc"><span><?= tt('Pet on the desktop', 'Bestiola sul desktop') ?></span><select id="pet-kind"><option value=""><?= tt('No pet', 'Nessuna') ?></option><option value="cat"><?= tt('Cat', 'Gatto') ?></option><option value="fox"><?= tt('Fox', 'Volpe') ?></option><option value="dragon"><?= tt('Dragon', 'Drago') ?></option></select></label>
                 <label class="os-opt only-pc"><span><?= tt('Screen saver after 5 minutes', 'Salvaschermo dopo 5 minuti') ?></span><input type="checkbox" id="saver-toggle"></label>
                 <div class="os-row only-pc"><button type="button" class="btn quiet" id="saver-try"><?= tt('Try the screen saver', 'Prova il salvaschermo') ?></button></div>
+                <label class="os-opt only-pc"><span><?= tt('A pretend virus among the files, now and then', 'Un virus finto tra i file, ogni tanto') ?></span><input type="checkbox" id="virus-on"></label>
+                <div class="os-row only-pc"><button type="button" class="btn quiet" data-open="win-virus"><?= tt('See the pretend viruses', 'Vedi i virus finti') ?></button></div>
                 <label class="os-opt only-cyber"><span><?= tt('Colours', 'Colori') ?></span><select id="rice-selector"><?php echo systemThemeOptions(savedAccountTheme()); ?></select></label>
                 <label class="os-opt only-cyber"><span><?= tt('Matrix rain', 'Pioggia Matrix') ?></span><input type="checkbox" id="matrix-toggle"></label>
                 <label class="os-opt only-cyber"><span><?= tt('Speed of the rain', 'Velocità della pioggia') ?></span><input type="range" id="matrix-speed-slider" min="10" max="70" value="45"></label>

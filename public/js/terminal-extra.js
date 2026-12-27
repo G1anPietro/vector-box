@@ -7,7 +7,7 @@
 const TERM_GROUPS = {
     shell: {
         help: ['help [<command>]', 'help cp', 'command'], history: ['history [-c]', 'history'], alias: ['alias [-d] [<name>="<command>"]', 'alias ll="ls -a"'],
-        clear: ['clear', 'clear'], exit: ['exit', 'exit'], lang: ['lang [it|en|es|fr|de]', 'lang en', ['it', 'en', 'es', 'fr', 'de']],
+        ps: ['ps', 'ps'], kill: ['kill <number>', 'kill 4'], clear: ['clear', 'clear'], exit: ['exit', 'exit'], lang: ['lang [it|en|es|fr|de]', 'lang en', ['it', 'en', 'es', 'fr', 'de']],
     },
     files: {
         ls: ['ls [-a] [<folder>]', 'ls chat', 'folder'], cd: ['cd <folder>', 'cd chat', 'folder'], pwd: ['pwd', 'pwd'], tree: ['tree [<folder>]', 'tree', 'folder'],
@@ -33,7 +33,7 @@ const TERM_GROUPS = {
     },
     fun: {
         cowsay: ['cowsay <text>', 'fortune | cowsay'], ascii: ['ascii <text>', 'ascii hello'], fortune: ['fortune', 'fortune'], dice: ['dice [<number>d<number>]', 'dice 2d6'], coin: ['coin', 'coin'],
-        pick: ['pick <name>, <name>, <name>', 'pick pizza, sushi, pasta'],
+        pick: ['pick <name>, <name>, <name>', 'pick pizza, sushi, pasta'], virus: ['virus', 'virus'],
     },
 };
 const TERM_HELP = Object.assign({}, ...Object.values(TERM_GROUPS), { syslog: ['syslog', 'syslog'] });
@@ -357,6 +357,16 @@ Object.assign(commandHandlers, {
         }
         termKeep('vb_term_alias', termAliases);
     },
+    // the pretend viruses of js/os-virus.js, and what runs on a desktop where nothing runs
+    ps(args, print) { for (const p of window.vbVirus?.procs() || []) out(print, `${String(p.pid).padStart(4)}  ${String(p.cpu).padStart(3)}%  ${p.name}`); },
+    kill(args, print) {
+        const p = args.at(-1);   // kill -9 4
+        if (!p) throw wrongUse('kill');
+        const answer = window.vbVirus?.kill(p);
+        if (!answer) throw new TermError('kill_none', { c: p });
+        say(print, answer);
+    },
+    virus(args, print) { window.openWindow('win-virus'); say(print, 'virus_open'); },
     clear() { window.Term.clear(); },
     exit() { if (onPhone()) history.back(); else window.closeWindow('win-terminal'); },
 });

@@ -29,7 +29,7 @@
     // ---------- show the desktop ----------
     let away = [];
     $('os-bare').addEventListener('click', () => {
-        const seen = [...document.querySelectorAll('.draggable-window:not(.hidden)')].sort((a, b) => a.style.zIndex - b.style.zIndex).map((w) => w.id);
+        const seen = [...document.querySelectorAll('.draggable-window[id]:not(.hidden)')].sort((a, b) => a.style.zIndex - b.style.zIndex).map((w) => w.id);
         if (seen.length) { away = seen; seen.forEach(window.minimizeWindow); return; }
         for (const id of away) if ($(id).dataset.min) window.openWindow(id);   // in the order they had, not the ones closed since
         away = [];
