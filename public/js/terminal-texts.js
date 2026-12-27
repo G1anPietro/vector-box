@@ -28,6 +28,9 @@ const TERM_TEXTS = {
     no_help: ['There is no command called {c}. `help` lists them all.', 'Non c’è nessun comando {c}. `help` li elenca tutti.', 'No hay ningún comando {c}. `help` los muestra todos.', 'Il n’y a pas de commande {c}. `help` les montre toutes.', 'Es gibt keinen Befehl {c}. `help` zeigt alle.'],
 
     c_help: ['List of the commands, or how to use one', 'Elenco dei comandi, o come se ne usa uno', 'Lista de comandos, o cómo se usa uno', 'Liste des commandes, ou comment en utiliser une', 'Liste der Befehle, oder wie einer funktioniert'],
+    c_ps: ['What is running on the desktop', 'Che cosa sta girando sul desktop', 'Qué se está ejecutando en el escritorio', 'Ce qui tourne sur le bureau', 'Was auf dem Desktop gerade läuft'],
+    c_kill: ['Stops something that is running (see `ps`)', 'Ferma una cosa che sta girando (vedi `ps`)', 'Detiene algo que se está ejecutando (mira `ps`)', 'Arrête quelque chose qui tourne (voir `ps`)', 'Beendet etwas, das läuft (siehe `ps`)'],
+    c_virus: ['Six pretend viruses to get rid of', 'Sei virus finti da togliere di mezzo', 'Seis virus de mentira para quitarse de encima', 'Six faux virus dont il faut se débarrasser', 'Sechs falsche Viren zum Loswerden'],
     c_history: ['What you typed before; -c empties it', 'Quello che hai scritto prima; -c lo svuota', 'Lo que has escrito antes; -c lo vacía', 'Ce que tu as tapé avant ; -c vide la liste', 'Was du vorher getippt hast; -c leert die Liste'],
     c_alias: ['Your own short names for commands; -d removes one', 'Nomi corti tuoi per i comandi; -d ne toglie uno', 'Nombres cortos tuyos para los comandos; -d quita uno', 'Tes raccourcis pour les commandes ; -d en enlève un', 'Eigene Kurznamen für Befehle; -d entfernt einen'],
     c_clear: ['Clears the screen', 'Pulisce lo schermo', 'Limpia la pantalla', 'Efface l’écran', 'Leert den Bildschirm'],
@@ -124,6 +127,14 @@ const TERM_TEXTS = {
 
     // ---------- files ----------
     no_file: ['There is no {f} here.', 'Qui non c’è nessun {f}.', 'Aquí no hay ningún {f}.', 'Il n’y a pas de {f} ici.', 'Hier gibt es kein {f}.'],
+    kill_none: ['Nothing called {c} is running. `ps` shows what is.', 'Non sta girando niente che si chiami {c}. `ps` dice che cosa gira.', 'No se está ejecutando nada llamado {c}. `ps` dice qué hay.', 'Rien ne tourne sous le nom {c}. `ps` montre ce qui tourne.', 'Es läuft nichts mit dem Namen {c}. `ps` zeigt, was läuft.'],
+    kill_desktop: ['You are standing on it.', 'Ci stai in piedi sopra.', 'Estás de pie encima.', 'Tu es debout dessus.', 'Du stehst gerade drauf.'],
+    kill_clock: ['Stopped. Time went on anyway.', 'Fermato. Il tempo è andato avanti lo stesso.', 'Detenido. El tiempo siguió igual.', 'Arrêté. Le temps a continué quand même.', 'Beendet. Die Zeit lief trotzdem weiter.'],
+    kill_trash: ['It was not doing anything.', 'Non stava facendo niente.', 'No estaba haciendo nada.', 'Elle ne faisait rien.', 'Er hat gar nichts gemacht.'],
+    kill_wallpaper: ['It has nowhere else to go.', 'Non ha un altro posto dove andare.', 'No tiene otro sitio adonde ir.', 'Il n’a nulle part où aller.', 'Es kann sonst nirgendwohin.'],
+    kill_back: ['Stopped. Then it started again, with another number.', 'Fermato. Poi è ripartito, con un altro numero.', 'Detenido. Luego volvió a arrancar, con otro número.', 'Arrêté. Puis il est reparti, avec un autre numéro.', 'Beendet. Dann ist es mit einer anderen Nummer wieder gestartet.'],
+    kill_ok: ['Stopped. This time it stays that way.', 'Fermato. Stavolta resta fermo.', 'Detenido. Esta vez se queda así.', 'Arrêté. Cette fois, il le reste.', 'Beendet. Diesmal bleibt es dabei.'],
+    virus_open: ['Pretend viruses, in their own window.', 'I virus finti, nella loro finestra.', 'Los virus de mentira, en su ventana.', 'Les faux virus, dans leur fenêtre.', 'Die falschen Viren, in ihrem eigenen Fenster.'],
     not_text: ['{f} is not a text: open it in the File window.', '{f} non è un testo: aprilo nella finestra File.', '{f} no es un texto: ábrelo en la ventana File.', '{f} n’est pas un texte : ouvre-le dans la fenêtre File.', '{f} ist kein Text: Öffne es im Fenster File.'],
     is_dir: ['{f} is a folder.', '{f} è una cartella.', '{f} es una carpeta.', '{f} est un dossier.', '{f} ist ein Ordner.'],
     not_dir: ['{f} is not a folder.', '{f} non è una cartella.', '{f} no es una carpeta.', '{f} n’est pas un dossier.', '{f} ist kein Ordner.'],

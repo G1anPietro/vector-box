@@ -1,0 +1,61 @@
+/* css/os-virus.css — the pretend viruses of desktop.php (js/os-virus.js): the strip with the way out, the file that is not there, the six effects and the collection.
+ * Nothing blinks. With reduced motion things change place at once. */
+.vx-strip { position: fixed; z-index: 9000; bottom: 60px; left: 50%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; width: max-content; max-width: min(860px, 100% - 16px); translate: -50% 0; pointer-events: none; }
+.vx-strip.on { padding: 8px 10px 8px 16px; border: 2px solid var(--link); border-radius: var(--r); background: var(--win); color: var(--ink); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); pointer-events: auto; }
+.vx-strip p { flex: 0 1 auto; max-width: 440px; margin: 0; font-size: 16px; line-height: 1.35; }
+.vx-strip .btn { flex: none; min-height: 44px; }
+.vx-strip b:empty { display: none; }
+
+/* a file of the game, over the real ones and with the same look */
+.vx-files { flex: none; margin: 0; padding: 4px 0 0; list-style: none; }
+.vx-files li { display: flex; border-radius: 7px; }
+.vx-files li:focus-within { background: var(--pick); }
+.vx-files .item { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; column-gap: 10px; flex: 1; min-width: 0; padding: 4px 10px; }
+.vx-files .n { overflow-wrap: anywhere; }
+.vx-files .k { color: var(--ink-2); font-size: 15px; }
+.vx-files .more { flex: none; justify-content: center; width: 44px; padding: 0; }
+
+/* its windows */
+.vx-tag { flex: none; margin: 0 auto 0 10px; padding: 1px 8px 2px; border: 1px solid currentColor; border-radius: min(var(--r), 9px); font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.vx-win .window-content-inner { flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
+.vx-win p { margin: 0; }
+.vx-win .btn { flex: none; }
+.vx-big { font-size: 20px; font-weight: 700; }
+.vx-small { margin-top: auto !important; color: var(--ink-2); font-size: 14px; }
+.vx-bar { flex: none; min-height: 40px; padding: 0 10px; border: 1px solid currentColor; border-radius: min(var(--r), 9px); background: var(--win); color: var(--ink); font-weight: 600; white-space: nowrap; }
+.vx-bar:hover { background: var(--pick); }
+
+/* 1 shy icons */
+.vx-shy button { transition: translate 0.16s ease-out; }
+/* 3 gravity */
+.vx-paper { position: relative; align-self: stretch; flex: 1; min-height: 0; overflow: hidden; font: 19px/1.45 ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace; }
+.vx-word { white-space: nowrap; }
+.vx-word span { display: inline-block; transition: translate 0.7s cubic-bezier(0.5, 0, 0.9, 0.6); }
+.vx-word .down { color: var(--ink-2); }
+.vx-paper.over .stay { font-weight: 700; }
+/* 4 the ransom */
+.vx-gone { visibility: hidden; }
+/* 5 upside down */
+.desktop-viewport { transition: rotate 0.7s ease-in-out; }
+.vx-flip { rotate: 180deg; }
+/* 6 SafeEnough: what it did to the icons */
+.os-icons[data-vx] { filter: grayscale(1); }
+.os-icons:is([data-vx="2"], [data-vx="3"]) button { rotate: 7deg; }
+.os-icons:is([data-vx="2"], [data-vx="3"]) button:nth-child(even) { rotate: -10deg; }
+.os-icons[data-vx="3"] .di { scale: 0.6; }
+.vx-found { align-self: stretch; margin: 0; padding: 0; list-style: none; }
+.vx-found li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); }
+.vx-found small { display: block; color: var(--ink-2); font-size: 15px; }
+
+/* the collection */
+#virus-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+#virus-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; padding: 10px 12px; border: 1px solid var(--line); border-radius: min(var(--r), 10px); background: var(--card); }
+#virus-list li.won { border-color: var(--good); }
+#virus-list li.won b::after { content: " ✓"; color: var(--good); }
+#virus-list li span { display: block; color: var(--ink-2); }
+#virus-list li p { grid-column: 1 / -1; margin: 0; }
+#win-virus p { margin: 0; }
+#virus-count { font-weight: 700; }
+
+@media (max-width: 768px) { .vx-strip { bottom: 12px; } }
+@media (prefers-reduced-motion: reduce) { .vx-shy button, .vx-word span, .desktop-viewport { transition: none; } }
