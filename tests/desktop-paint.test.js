@@ -115,7 +115,7 @@ test('a copy has bytes of its own as soon as one of the two changes', opts, asyn
     assert.equal(Object.keys(await bytes(p)).length, 2);
     await tool(p, 'pencil'); await draw(p, [10, 10]); await p.click('#paint-save'); await saved(p);
     assert.equal(Object.keys(await bytes(p)).length, 2, 'alone now: written over');
-    await onDesk(p, 'one.png').click(); await p.waitForFunction(() => document.getElementById('paint-name').textContent === 'Desktop/one.png');
+    await onDesk(p, 'one.png').press('Enter'); await p.waitForFunction(() => document.getElementById('paint-name').textContent === 'Desktop/one.png');
     assert.equal(await sheet(p), before, 'the original is as it was');
     await end(p);
 });
