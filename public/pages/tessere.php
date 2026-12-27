@@ -6,7 +6,7 @@ header('Permissions-Policy: camera=(self), microphone=(), geolocation=(), paymen
 require_once __DIR__ . '/../includes/scrivania.php';
 $v = fn(string $f) => '../' . $f . '?v=' . filemtime(__DIR__ . '/../' . $f);
 $colours = ['red' => tt('Red', 'Rosso'), 'orange' => tt('Orange', 'Arancione'), 'green' => tt('Green', 'Verde'), 'teal' => tt('Teal', 'Verde acqua'),
-    'blue' => tt('Blue', 'Blu'), 'violet' => tt('Violet', 'Viola'), 'pink' => tt('Pink', 'Rosa'), 'black' => tt('Black', 'Nero')];   // the values are in css/tessere.css, the list again in js/tessere.js
+    'blue' => tt('Blue', 'Blu'), 'violet' => tt('Violet', 'Viola'), 'pink' => tt('Pink', 'Rosa'), 'grey' => tt('Dark grey', 'Grigio scuro')];   // the values are in css/tessere.css, the list again in js/tessere.js
 $kinds = ['ean_13' => 'EAN-13', 'ean_8' => 'EAN-8', 'upc_a' => 'UPC-A', 'code_128' => 'Code 128', 'code_39' => 'Code 39', 'itf' => 'ITF', 'qr_code' => 'QR'];
 ?>
 <!DOCTYPE html>
@@ -26,12 +26,12 @@ $kinds = ['ean_13' => 'EAN-13', 'ean_8' => 'EAN-8', 'upc_a' => 'UPC-A', 'code_12
 <body>
     <?= deskBar('../', pageLang(), 'toolbox') ?>
     <main class="doc win ts"><?= deskTitle() ?><div class="in">
-        <h1><?= tt('Cards', 'Tessere') ?></h1>
+        <h1><?= tt('My cards', 'Tessere') ?></h1>
         <section id="ts-home">
             <p class="lead"><?= tt('The loyalty cards of your shops, ready for the till. They stay only on this phone.', 'Le carte fedeltà dei tuoi negozi, pronte per la cassa. Restano solo su questo telefono.') ?></p>
             <ul id="ts-list" class="ts-list" translate="no"></ul>
             <p id="ts-none" class="ts-none" hidden><?= tt('No cards yet. Add the first one: it takes a moment.', 'Ancora nessuna tessera. Aggiungi la prima: ci vuole un attimo.') ?></p>
-            <p><button type="button" class="btn" id="ts-add"><?= tt('Add a card', 'Aggiungi una tessera') ?></button></p>
+            <p><button type="button" class="btn" id="ts-add"><?= tt('Add a new card', 'Aggiungi una tessera') ?></button></p>
             <p id="ts-msg" role="status"></p>
             <details class="ts-more"><summary><?= tt('Take them to another phone', 'Portale su un altro telefono') ?></summary>
                 <p><?= tt('Just one? Open it here and scan it from this page on the other phone. All of them: save the file and open it there.', 'Una sola? Aprila qui e inquadrala da questa pagina sull’altro telefono. Tutte: salva il file e aprilo di là.') ?></p>
@@ -76,7 +76,7 @@ $kinds = ['ean_13' => 'EAN-13', 'ean_8' => 'EAN-8', 'upc_a' => 'UPC-A', 'code_12
         <h2 id="ts-shop" translate="no"></h2>
         <div id="ts-stage"><canvas id="ts-big" role="img" aria-label="<?= tt('The code for the till', 'Il codice per la cassa') ?>"></canvas></div>
         <p id="ts-number" translate="no"></p>
-        <p class="ts-row"><button type="button" class="btn quiet" id="ts-turn"><?= tt('Turn', 'Gira') ?></button>
+        <p class="ts-row"><button type="button" class="btn quiet" id="ts-turn"><?= tt('Rotate', 'Gira') ?></button>
             <button type="button" class="btn quiet" id="ts-edit"><?= tt('Edit', 'Modifica') ?></button>
             <button type="button" class="btn" id="ts-close" autofocus><?= tt('Close', 'Chiudi') ?></button></p>
     </dialog>

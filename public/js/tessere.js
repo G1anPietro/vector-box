@@ -3,7 +3,7 @@
 (() => {
     'use strict';
     const $ = (id) => document.getElementById(id), it = document.documentElement.lang === 'it', T = (en, ita) => (it ? ita : en);
-    const C = window.VBCodici, KEY = 'vb_tessere', COLOURS = ['red', 'orange', 'green', 'teal', 'blue', 'violet', 'pink', 'black'], MAX = 300;
+    const C = window.VBCodici, KEY = 'vb_tessere', COLOURS = ['red', 'orange', 'green', 'teal', 'blue', 'violet', 'pink', 'grey'], MAX = 300;
     const jsqr = document.currentScript.dataset.jsqr;
 
     // ---------- the list ----------

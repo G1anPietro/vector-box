@@ -23,7 +23,7 @@ test('the page: the camera is allowed, both languages, in the site map', async (
     const r = await fetch(site.base + '/pages/tessere.php?lang=it'), t = await r.text();
     assert.equal(r.status, 200); assert.match(r.headers.get('permissions-policy'), /camera=\(self\), microphone=\(\)/);
     assert.match(t, /<h1>Tessere<\/h1>/); assert.match(t, /Restano solo su questo telefono/); assert.match(t, /mai il numero di una carta di pagamento/);
-    assert.match(await (await fetch(site.base + '/pages/tessere.php?lang=en')).text(), /<h1>Cards<\/h1>/);
+    assert.match(await (await fetch(site.base + '/pages/tessere.php?lang=en')).text(), /<h1>My cards<\/h1>/);
     assert.ok((await (await fetch(site.base + '/sitemap.php')).text()).includes('/pages/tessere.php'));
 });
 
@@ -82,6 +82,7 @@ test('in the browser', { skip: !chromium && 'Playwright missing' }, async (t) =>
     try {
         await t.test('by hand, then at the till: whole pixels, and another reader reads every one', async (t2) => {
             const p = await (await b.newContext(phone)).newPage(), errors = []; p.on('pageerror', (e) => errors.push(e.message));
+            await p.addInitScript(() => { window.awake = 0; Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => { window.awake++; return { released: false, release: async () => { window.awake--; } }; } } }); });
             await p.goto(url); assert.ok(await p.isVisible('#ts-none'));
             for (const c of CARDS) await add(p, c, !['ean_13', 'ean_8', 'upc_a'].includes(c[1]));
             assert.deepEqual((await kept(p)).map((c) => [c.name, c.format, c.code]), [...CARDS].sort((x, y) => x[0].localeCompare(y[0])));
@@ -91,8 +92,9 @@ test('in the browser', { skip: !chromium && 'Playwright missing' }, async (t) =>
                 await p.click(`.ts-list button:has(b:text-is("${name}"))`); await p.waitForSelector('#ts-show[open]');
                 const file = path.join(dir, name + '.png'), sharp = await p.evaluate(() => { const c = document.getElementById('ts-big'), r = c.getBoundingClientRect(); return [r.width * devicePixelRatio - c.width, r.height * devicePixelRatio - c.height, r.left, innerWidth - r.right]; });
                 assert.ok(Math.abs(sharp[0]) < 0.6 && Math.abs(sharp[1]) < 0.6, name + ': a pixel of the drawing is a pixel of the screen'); assert.ok(sharp[2] >= 0 && sharp[3] >= 0, name + ' fits');
-                await p.screenshot({ path: file }); shots.push([file, format, code]);
+                await p.screenshot({ path: file }); shots.push([file, format, code]); assert.equal(await p.evaluate(() => window.awake), 1, 'the screen stays on');
                 await p.goBack(); await p.waitForSelector('#ts-show:not([open])', { state: 'attached' });   // the Back button of the phone closes it, and stays here
+                assert.equal(await p.evaluate(() => window.awake), 0);
             }
             assert.ok(p.url().includes('tessere.php')); assert.deepEqual(errors, []);
             await t2.test('ZXing', { skip: !hasZxing && 'ZXingReader is not installed' }, () => {
