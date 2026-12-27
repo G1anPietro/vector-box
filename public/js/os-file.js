@@ -461,6 +461,7 @@
     const door = (to, text, app) => {   // a button that leads to a folder, and takes what is dropped on it
         const b = button('drop', ...(app ? [icon(app)] : []), text);
         b.vbPath = to;
+        if (typeof text === 'string') b.title = text;   // a narrow window shows only the icon
         if (same(to, path)) b.setAttribute('aria-current', 'true');
         b.addEventListener('click', () => { go(to); list.focus(); });
         return b;

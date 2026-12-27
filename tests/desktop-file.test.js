@@ -299,3 +299,24 @@ test('the night button works in every style with a light: the pages in the windo
     assert.ok(await night() && !await p.isVisible('.nightbtn'), 'Cyberpunk is always dark');
     await end(p);
 });
+
+test('a narrow File window: the names keep their room, no column covers another', opts, async () => {
+    const p = await open();
+    await p.click('.os-icons [data-open="win-files"]');
+    for (const style of ['', 'cyber', 'aero', 'retro1999']) for (const width of [900, 780, 700, 600, 515, 400, 300, 257]) {
+        const bad = await p.evaluate(([css, w]) => {
+            document.documentElement.classList.remove('cyber', 'aero', 'retro1999'); if (css) document.documentElement.classList.add(css);
+            const win = document.getElementById('win-files'); win.style.width = w + 'px'; win.style.left = '10px';
+            const out = [];
+            for (const row of [document.querySelector('.files-head'), ...document.querySelectorAll('#files-list .item')]) {
+                const cells = [...row.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width);
+                cells.forEach((r, i) => { if (i && r.left < cells[i - 1].right - 17) out.push('covered ' + row.textContent); });   // the buttons of the head reach 8 pixels out on each side
+                const n = row.querySelector('.n'); if (n && n.getBoundingClientRect().width < 60) out.push('name ' + n.getBoundingClientRect().width);
+            }
+            const list = document.getElementById('files-list'); if (list.scrollWidth > list.clientWidth) out.push('scrolls sideways');
+            return out;
+        }, [style, width]);
+        assert.deepEqual(bad, [], `${style || 'talvera'} ${width}`);
+    }
+    await end(p);
+});
