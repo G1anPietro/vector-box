@@ -44,7 +44,8 @@ test.describe('reader page', { skip: !chromium && 'Playwright missing' }, () => 
         p = await ctx.newPage();
         await p.route('**/*', async (r) => {
             const url = r.request().url();
-            if (!url.startsWith(site.base)) return /epub/.test(url) ? r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: STAND_IN }) : r.abort();
+            if (!url.startsWith(site.base)) return r.abort();   // the reader needs nothing from other sites
+            if (/vendor\/epub/.test(url)) return r.fulfill({ contentType: 'text/javascript', body: STAND_IN });
             if (/pages\/reader\.php/.test(url)) { const res = await r.fetch(); return r.fulfill({ response: res, body: (await res.text()).replace(/ integrity="[^"]*"/g, ''), headers: { ...res.headers(), 'content-security-policy': '' } }); }
             const m = /action=stream&id=(\d+)/.exec(url);
             if (!m) return r.continue();
