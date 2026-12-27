@@ -80,7 +80,7 @@
     META.scritto = { key: 'scritto', title: 'sw_title', tagline: 'sw_tagline', note: 'sw_one_phone_note', need: 'sw_need_three',
         start: 'sw_start', again: 'sw_new_match', intro: 'intro_sw_', nextMatch: 'sw_settings_next_match',
         topics: ['sw_basics', 'sw_write', 'sw_guess', 'sw_host', 'phones', 'sw_settings'] };
-    META.missioni = { key: 'missioni', title: 'mi_title', tagline: 'mi_tagline', note: 'mi_one_phone_note', need: 'mi_need_three',
+    META.missioni = { key: 'missioni', title: 'mi_title', tagline: 'mi_tagline', note: 'mi_one_phone_note', need: 'mi_need_three', who: 'mi_your_name',
         start: 'mi_start', again: 'mi_new_match', intro: 'intro_mi_', nextMatch: 'mi_settings_next_match',
         topics: ['mi_basics', 'mi_buttons', 'mi_accuse', 'mi_contest', 'mi_pocket', 'mi_fair', 'mi_host', 'mi_settings'] };
     META.quizlive = { key: 'quizlive', title: 'ql_title', tagline: 'ql_tagline', note: 'ql_one_phone_note', need: 'ql_need_one',
@@ -818,7 +818,7 @@
                 GAME === 'spia' ? stampOf(p.id, 'xs') : null,
                 h('span', null, p.name),
                 h('button', { class: 'x', 'aria-label': t('remove'), onclick: () => run('player_remove', { player_id: p.id }) }, '×'))))
-                : h('p', { class: 'muted small' }, mode === 'local' ? t('add_everyone') : t('add_who_uses')),
+                : h('p', { class: 'muted small' }, mode === 'local' ? t('add_everyone') : t((M && M.who) || 'add_who_uses')),
             one && mine.length ? null : h('form', { class: 'add-row', onsubmit: (e) => { e.preventDefault(); add(); } },
                 h('input', { id: 'add-player', maxlength: '24', autocomplete: 'off', enterkeyhint: 'done', placeholder: t('player_name'), 'aria-label': t('player_name') }),
                 h('button', { class: 'btn', type: 'submit', 'aria-label': t('add') }, '+')),

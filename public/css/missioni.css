@@ -1,0 +1,119 @@
+/* public/css/missioni.css — "Secret Missions" theme, loaded after spia.css on pages/missioni.html only.
+ * Direction: a restaurant order. The desk is the tablecloth (wine red), and whatever is written is on the yellow carbon copy of the waiter's pad, in violet
+ * carbon ink: the mission is the slip in your hand, the end of the match is the bill. Numbers and amounts are typed (Courier Prime); all the rest is Onest.
+ * Yellow on wine 10:1, violet on yellow 9:1, red on yellow 5.5:1. */
+@font-face { font-family: "Onest"; src: url("../assets/desk/fonts/onest.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+:root {
+    --desk: #64162f;
+    --desk-2: #521026;
+    --desk-line: #b06a80;
+    --chalk: #fff;
+    --faded: #f0cfd8;
+    --paper: #fbe98c;
+    --sheet: #fdf3bd;
+    --paper-edge: #dcc55a;
+    --ink: #2f2a86;
+    --ink-soft: #4f4a86;
+    --rule: rgba(47, 42, 134, 0.28);
+    --stamp: #b3122b;
+    --archive: #2f2a86;
+    --type: "Onest", system-ui, sans-serif;
+    --stencil: "Onest", system-ui, sans-serif;
+    --till: "Courier Prime", "Courier New", ui-monospace, monospace;
+}
+body { font: 18px/1.45 var(--type); }
+.brand, .hero h1, .panel h2, .sheet-head h2 { font-family: var(--type); font-weight: 700; letter-spacing: -0.015em; }
+.hero h1 { font-size: clamp(42px, 13vw, 64px); line-height: 1; color: var(--ink); }
+.hero::before, .card-front::before { display: none; }
+.panel { border: 0; border-radius: 4px; box-shadow: none; }
+.bottom-bar { background: linear-gradient(to bottom, rgba(100, 22, 47, 0), var(--desk) 12%); }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.panel :focus-visible, .sheet :focus-visible, .modal :focus-visible, .mi-slip :focus-visible { outline-color: var(--ink); }
+.btn { border-radius: 10px; }
+.btn.primary, .btn.primary:active:not(:disabled) { background: var(--paper); color: var(--ink); font-weight: 700; }
+.panel .btn.primary, .sheet .btn.primary, .modal .btn.primary, .mi-slip .btn.primary { background: var(--ink); color: #fff; }
+.btn.primary:disabled { background: transparent; color: var(--faded); border: 2px dashed var(--faded); }
+.chip.code { background: var(--paper); color: var(--ink); }
+.modal .btn.danger { color: #fff; }
+
+/* ---------- the slip: the torn edge of the pad at the bottom ---------- */
+.mi p, .mi h2, .mi-bill p, .mi-bill h2, .mi-bill h3 { margin: 0; }
+.mi-slip, .card-front, .card-back {
+    --tooth: 14px;
+    border-radius: 0; box-shadow: none; background: var(--paper); color: var(--ink);
+    -webkit-mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% / var(--tooth) 100%;
+    mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% / var(--tooth) 100%;
+}
+.mi-slip { padding: 20px 20px 28px; }
+.mi-top { color: var(--faded); }
+.mi-big, .mi-slip .mi-big { font: 700 26px/1.2 var(--type); letter-spacing: -0.015em; overflow-wrap: anywhere; }
+
+/* the mission: the cover says whose it is, the order is under it */
+.card { width: 100%; aspect-ratio: auto; height: clamp(230px, 38vh, 300px); max-height: none; margin: 0; }
+.card-front { gap: 8px; padding: 18px 20px 26px; background: linear-gradient(var(--ink) 0 0) 0 0 / 100% 10px no-repeat, var(--paper); }
+.card-front .fp { width: 64px; height: 64px; margin: 4px 0; opacity: 0.8; }
+.card-name { border: 0; background: none; padding: 0; font-size: 24px; }
+.card-hint { font-size: 17px; font-weight: 500; }
+.card-back { justify-content: flex-start; align-items: flex-start; gap: 6px; padding: 18px 20px 26px; text-align: left; overflow: auto; }
+.card-back .card-sub { font-size: 16px; }
+.mi-mission { margin: auto 0; font-size: clamp(23px, 6.6vw, 30px); font-weight: 600; line-height: 1.24; overflow-wrap: anywhere; text-wrap: pretty; }
+.mi-who { font-weight: 800; }
+.mi-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mi-two .btn { min-width: 0; padding-inline: 8px; }
+
+/* an answer is wanted: an accusation, a vote */
+.mi-ask { display: grid; gap: 12px; }
+.mi-ask h2 { font: 700 22px/1.25 var(--type); overflow-wrap: anywhere; }
+.mi-ask blockquote { margin: 0; padding: 10px 0; border-block: 2px dashed var(--rule); font-size: 21px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.mi-ask .btn { color: var(--ink); border-color: var(--ink); }
+
+.mi-crowd, .mi-feed { display: grid; gap: 10px; }
+.mi-crowd h2, .mi-feed h2 { font: 700 20px/1.25 var(--type); }
+.mi-crowd p { color: var(--faded); }
+.mi-crowd ul, .mi-feed ul, .mi-own, .mi-bill ol, .mi-bill ul { list-style: none; margin: 0; padding: 0; }
+.mi-crowd ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.mi-crowd li > * { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 50px; padding: 6px 12px; border: 2px solid var(--desk-line); border-radius: 10px; background: var(--desk-2); color: #fff; font: 600 18px/1.2 var(--type); text-align: left; }
+.mi-crowd li > div { background: none; border-style: dashed; }
+.mi-crowd li button:disabled { cursor: default; }
+.mi-crowd span { min-width: 0; overflow-wrap: anywhere; }
+.mi-crowd small { font-size: 14px; font-weight: 400; color: var(--faded); }
+.mi-crowd b { margin-left: auto; font: 700 20px/1 var(--till); }
+
+.mi-line { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+.mi-line > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.mi-line > b { flex: none; font-family: var(--till); font-size: 1.1em; }
+.mi-feed li { padding: 10px 0; border-top: 1px solid var(--desk-line); }
+.mi-feed .mi-text { color: var(--faded); overflow-wrap: anywhere; }
+.mi-feed small { display: block; font-size: 15px; }
+.mi-feed .link { min-height: 44px; }
+.mi-feed .void .mi-text, .mi-bill .void .mi-line > span { text-decoration: line-through; }
+
+.mi-fold summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.mi-fold summary::before { content: "+"; flex: none; width: 1.2em; font-size: 20px; }
+.mi-fold[open] summary::before { content: "−"; }
+.mi-fold p { color: var(--faded); margin: 0; }
+.mi-form { display: grid; gap: 12px; }
+.mi-form input { min-width: 0; width: 100%; min-height: 54px; padding: 8px 14px; border: 2px solid transparent; border-radius: 10px; background: #fff; color: var(--ink); font: 500 19px/1.3 var(--type); }
+.mi-form input::placeholder { color: var(--ink-soft); opacity: 1; }
+.mi-slip input { border-color: var(--ink); }
+.mi-join label { font-size: 20px; font-weight: 600; }
+.mi-own li { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--desk-line); }
+.mi-own span { min-width: 0; overflow-wrap: anywhere; }
+.mi-own .x { flex: none; width: 44px; height: 44px; border: 0; background: none; font-size: 26px; }
+.mi-names { display: grid; gap: 10px; }
+.mi-names .btn { min-width: 0; min-height: 58px; font-size: 20px; overflow-wrap: anywhere; }
+.mi-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.mi-end { margin-bottom: 20px; }
+
+/* ---------- the bill ---------- */
+.mi-bill h2 { font: 700 38px/1.1 var(--type); letter-spacing: -0.02em; }
+.mi-account { margin-top: 18px; padding-top: 14px; border-top: 2px dashed var(--ink); }
+.mi-account h3 { display: flex; align-items: center; gap: 8px; font: 800 24px/1.2 var(--type); overflow-wrap: anywhere; }
+.mi-account h3 span { min-width: 0; }
+.mi-account h3 .ico { flex: none; width: 24px; height: 24px; color: var(--stamp); }
+.mi-account li { padding: 7px 0; }
+.mi-account small { display: block; font-size: 15px; color: var(--ink-soft); }
+.mi-account .left .mi-line, .mi-account .void .mi-line { color: var(--ink-soft); }
+.mi-sum { padding: 8px 0; border-top: 1px solid var(--rule); font-weight: 700; }
+.mi-sum b { font-size: 26px; line-height: 1; }
+.mi-no { padding: 8px 0 8px 12px; border-left: 4px solid var(--stamp); font-size: 16px; overflow-wrap: anywhere; }

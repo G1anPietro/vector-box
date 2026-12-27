@@ -1,0 +1,13 @@
+{
+  "name": "Secret Missions",
+  "short_name": "Secret Missions",
+  "description": "You have dinner, and meanwhile everybody has a mission the others know nothing about.",
+  "start_url": "../../pages/missioni.html",
+  "scope": "../../pages/",
+  "display": "standalone",
+  "background_color": "#64162f",
+  "theme_color": "#64162f",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
