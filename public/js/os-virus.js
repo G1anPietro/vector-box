@@ -115,7 +115,7 @@
         },
     }, {
         name: T('The ransom', 'Il riscatto'), what: T('Somebody has your Trash.', 'Qualcuno ha il tuo Cestino.'), bait: T('open_me_first.txt.exe', 'aprimi_subito.txt.exe'), proc: 'ransom.exe',
-        clues: [T('You can pay. See how that goes.', 'Puoi pagare. Vedi come va.'), T('Whoever has a copy pays nothing.', 'Chi ha una copia non paga niente.'), T('In File, in Home: trash_copy.zip. Open it.', 'In File, nella Home: trash_copy.zip. Aprilo.')],
+        clues: [T('You can pay. See how that goes.', 'Puoi pagare. Vedi come va.'), T('Whoever has a copy pays nothing.', 'Chi ha una copia non paga niente.'), T('In File, in Home: trash_copy.zip. Open it.', 'In File, nella Home: copia_cestino.zip. Aprilo.')],
         fact: T('The real one is called ransomware: it locks your files and asks for money. Police and experts say not to pay, because nobody guarantees that the files come back. What works is a copy on a disk that is not always plugged in. For some of them there are free keys at nomoreransom.org.', 'Quello vero si chiama ransomware: blocca i tuoi file e chiede soldi. Polizia ed esperti dicono di non pagare, perché nessuno garantisce che i file tornino. Quello che funziona è una copia su un disco che non sta sempre collegato. Per alcuni ci sono chiavi gratis su nomoreransom.org.'),
         start() {
             const bin = desk.querySelector('.bin'), pet = window.vbPet.on();
@@ -127,7 +127,7 @@
             fake(T('Ransom note', 'Richiesta di riscatto'), 'top: 60px; left: 340px; width: 420px; height: 270px;', (me) => { me.remove(); say(T('You closed the note. The Trash is still not here.', 'Hai chiuso la lettera. Il Cestino continua a non esserci.')); },
                 el('p', 'vx-big', pet ? T('It is me, the pet. I have your Trash.', 'Sono la bestiola. Ho il tuo Cestino.') : T('I have your Trash.', 'Ho il tuo Cestino.')), el('p', '', T('It is fine. It has not asked about you.', 'Sta bene. Non ha chiesto di te.')), line,
                 button('btn', T('Hand over the list', 'Consegna l’elenco'), () => { line.textContent = more.length > 1 ? more.shift() : more[0]; }));
-            run.files = [{ name: 'trash_copy.zip', open: win, drop: () => say(T('That was the only copy. Luckily it is a pretend one: here it is again.', 'Era l’unica copia. Per fortuna è finta: rieccola.')) }];
+            run.files = [{ name: T('trash_copy.zip', 'copia_cestino.zip'), open: win, drop: () => say(T('That was the only copy. Luckily it is a pretend one: here it is again.', 'Era l’unica copia. Per fortuna è finta: rieccola.')) }];
         },
     }, {
         name: T('Upside down', 'Sottosopra'), what: T('The floor is now the ceiling.', 'Il pavimento adesso è il soffitto.'), bait: T('free_wallpapers.zip.exe', 'sfondi_gratis.zip.exe'), proc: 'ceiling.exe',
@@ -213,7 +213,7 @@
         li.scrollIntoView({ block: 'nearest' }); li.focus({ preventScroll: true });
     };
     const start = (id) => {
-        if (PHONE.matches) { say(T('They need a mouse and a desk: open the desktop on a computer.', 'Servono un mouse e una scrivania: apri il desktop da un computer.')); return; }
+        if (PHONE.matches) { say(T('They need a mouse and a big screen: open the desktop on a computer.', 'Servono un mouse e uno schermo grande: apri il desktop da un computer.')); return; }
         clean();
         change((s) => { delete s.bait; });
         run = { id, files: [], off: new AbortController(), undo: [], clue: 0, pid: 60 + Math.floor(Math.random() * 30) };

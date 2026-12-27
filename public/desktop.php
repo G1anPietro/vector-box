@@ -276,7 +276,7 @@ function osWindow(string $id): void {
         <?php osWindow('win-virus'); ?>
             <div class="window-content-inner">
                 <p><?= tt('Six viruses for show. They stay on this page and touch nothing of yours; Esc ends them at any time. Each one goes away in its own way: when you find it, here you read how the real thing works.', 'Sei virus per finta. Restano in questa pagina e non toccano niente di tuo; con Esc finiscono in qualsiasi momento. Ognuno se ne va a modo suo: quando lo trovi, qui leggi come funziona quello vero.') ?></p>
-                <p id="virus-phone" hidden><?= tt('They need a mouse and a desk: open the desktop on a computer.', 'Servono un mouse e una scrivania: apri il desktop da un computer.') ?></p>
+                <p id="virus-phone" hidden><?= tt('They need a mouse and a big screen: open the desktop on a computer.', 'Servono un mouse e uno schermo grande: apri il desktop da un computer.') ?></p>
                 <p id="virus-count"></p>
                 <ol id="virus-list"></ol>
             </div>
