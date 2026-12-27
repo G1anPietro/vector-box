@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" data-lang-switch>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#16141c">
+    <title data-i18n="title">Split the costs: who owes how much to whom — Talvera · vector-box</title>
+    <!-- link previews; the domain is written out here (static page): change it with the domain -->
+    <meta name="description" content="Split the costs of a dinner, a trip or a flat: everybody writes what they paid and the page says who owes how much to whom. Free, no account." data-i18n-attr="content:desc">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="vector-box">
+    <meta property="og:title" content="Split the costs: who owes how much to whom — Talvera · vector-box">
+    <meta property="og:description" content="Split the costs of a dinner, a trip or a flat: everybody writes what they paid and the page says who owes how much to whom. Free, no account.">
+    <meta property="og:url" content="https://talvera.site/pages/spese.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/spese.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/spese.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/spese.html">
+    <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
+    <meta name="twitter:card" content="summary">
+    <script src="../js/i18n.js?v=1339920734"></script>
+    <link rel="icon" href="../assets/spese/icon.svg?v=1" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/arcade.css?v=1171045685">
+    <link rel="stylesheet" href="../css/conosci.css?v=1183381073">
+    <link rel="stylesheet" href="../css/spese.css?v=1402079516">
+    <script src="../js/csrf.js?v=1507642355" defer></script>
+    <script src="../js/link.js?v=1024079601" defer></script>
+    <script src="../js/back-step.js?v=1405250502" defer></script>
+    <script src="../js/spese.js?v=1339696648" defer></script>
+    <script src="../js/visit.js?v=1068147432" defer></script>
+</head>
+<body>
+    <header class="ar-top" id="cs-top"><a href="giochi.php?g=friends" data-i18n="back">← Games</a><h1 data-i18n="h1">Split the costs</h1></header>
+    <p class="idea-tab"><a href="idee.php?g=spese"><span class="g-en" lang="en">Got an idea? Tell me</span><span class="g-it" lang="it">Hai un'idea? Dimmela</span></a></p>
+    <main class="ar-main">
+    <div class="kn">
+        <p class="kn-err" id="cs-err" role="alert"></p>
+    </div>
+    <form class="kn" id="cs-start" hidden novalidate>
+        <div id="cs-yours" hidden>
+            <h2 data-i18n="yours">Your groups</h2>
+            <ul class="cs-list" id="cs-list"></ul>
+            <h2 class="cs-gap" data-i18n="new_group">A new group</h2>
+        </div>
+        <p class="kn-lead" data-i18n="lead">Make a group and send the link. Everybody writes what they paid, the page says who owes how much to whom.</p>
+        <label for="cs-group-name" data-i18n="group">Name of the group</label>
+        <input id="cs-group-name" type="text" maxlength="40" autocomplete="off" placeholder="Weekend by the sea" data-i18n-attr="placeholder:group_eg">
+        <fieldset class="cs-gap">
+            <legend data-i18n="people">Who is in it</legend>
+            <div class="cs-people" id="cs-people"></div>
+            <button type="button" class="cs-small" id="cs-more" data-i18n="one_more">One more person</button>
+        </fieldset>
+        <label for="cs-currency" class="cs-gap" data-i18n="currency">Currency</label>
+        <select id="cs-currency" translate="no"><option>EUR</option><option>USD</option><option>GBP</option><option>CHF</option><option>CAD</option><option>AUD</option><option>SEK</option><option>NOK</option><option>DKK</option><option>PLN</option><option>CZK</option><option>RON</option></select>
+        <button type="submit" class="kn-main cs-gap" id="cs-create" data-i18n="create">Make the group</button>
+    </form>
+    <div class="kn" id="cs-group" hidden>
+        <h2 id="cs-name" tabindex="-1" translate="no"></h2>
+        <section class="cs-slip">
+            <ul id="cs-owe"></ul>
+            <p class="cs-even" id="cs-even"></p>
+            <p class="cs-total" id="cs-total"></p>
+        </section>
+        <p class="kn-note" id="cs-said" role="status"></p>
+        <button type="button" class="kn-main" id="cs-new" data-i18n="add">Add an expense</button>
+        <div class="kn-row">
+            <button type="button" id="cs-share" data-i18n="share">Share</button>
+            <button type="button" id="cs-copy" data-i18n="copy">Copy the link</button>
+            <button type="button" id="cs-sums" data-i18n="copy_sums">Copy the accounts</button>
+        </div>
+        <p><input id="cs-link" type="text" hidden readonly aria-label="The link of the group" data-i18n-attr="aria-label:link"></p>
+        <p class="kn-note" data-i18n="link_note">Whoever has the link sees everything and can write.</p>
+        <p class="kn-note" id="cs-copied" role="status"></p>
+        <p class="kn-note" id="cs-nosave" data-i18n="no_save" hidden>This browser saves nothing: keep the link somewhere, or you lose the group.</p>
+        <h3 id="cs-items-h" data-i18n="items">The expenses</h3>
+        <ol class="cs-list cs-items" id="cs-items"></ol>
+        <details><summary data-i18n="who">People and balances</summary>
+            <p class="kn-note" data-i18n="who_note">Plus: they get it back. Minus: they have to give it. To correct a name, tap it.</p>
+            <ul class="cs-list cs-who" id="cs-who"></ul>
+            <form class="cs-add" id="cs-add-person" novalidate>
+                <input id="cs-new-person" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Name of the new person" data-i18n-attr="aria-label:new_person">
+                <button type="submit" data-i18n="add_person">Add</button>
+            </form>
+        </details>
+        <p class="kn-note" id="cs-until"></p>
+        <p class="kn-note"><a href="spese.html" data-i18n="other">Other groups</a></p>
+        <button type="button" class="kn-off" id="cs-del" data-i18n="del">Delete the group</button>
+    </div>
+    <form class="kn" id="cs-form" hidden novalidate>
+        <h2 id="cs-form-h" tabindex="-1"></h2>
+        <p class="cs-pay-line" id="cs-pay-line"></p>
+        <div id="cs-what-box">
+            <label for="cs-what" data-i18n="what">What</label>
+            <input id="cs-what" type="text" maxlength="60" autocomplete="off" placeholder="Pizza" data-i18n-attr="placeholder:what_eg">
+        </div>
+        <label for="cs-amount" class="cs-gap" data-i18n="amount">How much</label>
+        <input id="cs-amount" class="cs-amount" type="text" inputmode="decimal" maxlength="16" autocomplete="off" translate="no" aria-describedby="cs-hint">
+        <p class="kn-note cs-hint" id="cs-hint"></p>
+        <fieldset class="cs-gap" id="cs-by-box">
+            <legend data-i18n="payer">Who paid</legend>
+            <div class="cs-chips" id="cs-by"></div>
+        </fieldset>
+        <fieldset class="cs-gap" id="cs-for-box">
+            <legend data-i18n="for_who">For whom</legend>
+            <p class="cs-row"><button type="button" class="cs-small" id="cs-all">Everybody</button></p>
+            <div class="cs-chips" id="cs-for"></div>
+        </fieldset>
+        <button type="submit" class="kn-main cs-gap" id="cs-save" data-i18n="save">Save</button>
+        <div class="kn-row">
+            <button type="button" id="cs-cancel" data-i18n="cancel">Cancel</button>
+            <button type="button" id="cs-remove" data-i18n="remove">Delete the expense</button>
+        </div>
+    </form>
+    <div id="vb-lang" style="text-align:center;margin:22px 0 10px"></div>
+    </main>
+<section class="vb-guide" aria-labelledby="vbg-h">
+  <div class="g-en" lang="en">
+    <h2 id="vbg-h">How to split the costs of a group</h2>
+    <p>For a dinner, a trip, a present, a shared flat. One person makes the group and sends the link; from then on everybody writes what they paid, from their own phone. At the top there is always the only thing that matters: who has to give how much to whom.</p>
+    <h3>How it works</h3>
+    <ul>
+      <li>Write the names, choose the currency and send the link. Nobody needs an account.</li>
+      <li>For each expense: what it was, how much, who paid and for whom. At the start it is for everybody; tap a name to leave that person out.</li>
+      <li>When a debt is settled, tap "Paid" next to it. The payment goes in the list, so nothing disappears.</li>
+      <li>Tap an expense to correct it or delete it. If two people change the same one at the same moment, the second is told and nothing is overwritten.</li>
+      <li>"Copy the accounts" gives you a text to paste in the chat of the group.</li>
+    </ul>
+    <h3>How the sums are made</h3>
+    <ul>
+      <li>Each expense is divided equally among the people it is for. If it does not divide evenly, somebody pays one cent more, and not always the same person: the parts always add up to the total.</li>
+      <li>The page then puts all the debts together, so that few payments are enough. That is why you may have to give money to somebody who never paid for you: it is worth the same.</li>
+      <li>You can write 12.50 or 12,50, and 1,200.00 or 1.200,00. Under the box you read what the page has understood.</li>
+    </ul>
+    <h3>What stays on the site</h3>
+    <p>The names, the expenses and the payments, for 180 days from the last change. Then it all deletes itself. Whoever made the group can delete it earlier, from the phone they made it with. Anybody who has the link can read and write, so send it only to the group. More on the <a href="privacy.php">privacy page</a>.</p>
+  </div>
+  <div class="g-it" lang="it">
+    <h2>Come si dividono le spese di un gruppo</h2>
+    <p>Per una cena, un viaggio, un regalo, una casa in comune. Uno crea il gruppo e manda il link; da lì ognuno scrive dal suo telefono che cosa ha pagato. In alto c'è sempre l'unica cosa che conta: chi deve dare quanto a chi.</p>
+    <h3>Come funziona</h3>
+    <ul>
+      <li>Scrivi i nomi, scegli la moneta e manda il link. Non serve un account a nessuno.</li>
+      <li>Per ogni spesa: che cos'era, quanto, chi ha pagato e per chi. All'inizio è per tutti; tocca un nome per lasciarlo fuori.</li>
+      <li>Quando un debito è saldato, tocca "Pagato" lì accanto. Il pagamento finisce nell'elenco, quindi non sparisce niente.</li>
+      <li>Tocca una spesa per correggerla o cancellarla. Se due persone cambiano la stessa nello stesso momento, la seconda viene avvisata e non si sovrascrive niente.</li>
+      <li>"Copia i conti" ti dà un testo da incollare nella chat del gruppo.</li>
+    </ul>
+    <h3>Come si fanno i conti</h3>
+    <ul>
+      <li>Ogni spesa si divide in parti uguali tra le persone per cui è stata fatta. Se non si divide bene, qualcuno paga un centesimo in più, e non sempre lo stesso: la somma delle parti fa sempre il totale.</li>
+      <li>Poi la pagina mette insieme tutti i debiti, così bastano pochi pagamenti. Per questo può capitarti di dare i soldi a uno che per te non ha mai pagato: il conto torna lo stesso.</li>
+      <li>Puoi scrivere 12,50 o 12.50, e 1.200,00 o 1,200.00. Sotto la casella leggi che cosa ha capito la pagina.</li>
+    </ul>
+    <h3>Che cosa resta sul sito</h3>
+    <p>I nomi, le spese e i pagamenti, per 180 giorni dall'ultima modifica. Poi si cancella tutto da solo. Chi ha creato il gruppo può cancellarlo prima, dal telefono con cui l'ha creato. Chi ha il link può leggere e scrivere, quindi mandalo solo al gruppo. Il resto è nella <a href="privacy.php">pagina sulla privacy</a>.</p>
+  </div>
+</section>
+</body>
+</html>

@@ -182,6 +182,10 @@ comandi Linux per problema, biglietto da visita. Funzionano nel browser, tranne 
 viaggio del pacchetto, che parlano con il server. Per aggiungerne uno: una voce in `$TOOLS`, un file in `js/strumenti/` e
 uno in `css/strumenti/`.
 
+Due strumenti hanno una pagina intera, e si trovano anche tra le cose da fare in gruppo di `pages/giochi.php`: **Dividi le spese**
+(`pages/spese.html`: chi deve quanto a chi, con pochi pagamenti e conti in centesimi) e **Quando ci vediamo?** (`pages/quando.html`: ognuno
+dice in quali giorni può, la pagina trova il migliore). Si crea, si manda il link, nessun account.
+
 ## Altre pagine
 
 - **Dizionario dei dialetti** (`pages/dialetti.php`): parole e modi di dire mandati dagli utenti, con l'audio facoltativo.
@@ -493,6 +497,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V107 | `conosci_quizzes`, `conosci_plays` (Quanto mi conosci?: domande scelte con la risposta, chi ha giocato e il punteggio; via dopo 30 giorni) |
 | V108 | `processo_games` (Il processo: stato della partita in JSON) |
 | V109 | `onda_games` (Sulla stessa onda: stato della partita in JSON, con il bersaglio segreto) |
+| V110 | `spese_groups`, `spese_items` (Dividi le spese: gruppo e persone, una riga per spesa in centesimi con la sua versione; via 180 giorni dopo l'ultima modifica), `quando_polls`, `quando_people` (Quando ci vediamo?: giorni proposti, risposte di ognuno; via 30 giorni dopo l'ultimo giorno) |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente
@@ -635,6 +640,8 @@ Tipi di materiale (`kind`): `appunti`, `slide`, `libro`, `domande`, `prova`, `al
 | `botola_solo.php`, `bandiere_solo.php`, `inventato_solo.php` | tutti | domande per le modalità senza stanza |
 | `dialetti.php` | tutti / registrati / admin | dizionario dei dialetti: lettura, invio con audio, segnalazioni, approvazione dell'admin |
 | `conosci.php` | tutti | Quanto mi conosci?: crea il quiz, lo fa giocare (le risposte giuste partono solo dopo quelle dell'amico), risultati e cancellazione con il codice segreto di chi l'ha creato |
+| `spese.php` | tutti con il link | Dividi le spese: crea il gruppo, aggiunge, corregge e toglie spese e persone, segna i pagamenti; chi ha creato il gruppo lo cancella. I conti li fa la pagina (`js/spese.js`) |
+| `quando.php` | tutti con il link | Quando ci vediamo?: crea la pagina con i giorni, raccoglie e cambia le risposte (con il segreto di quel telefono); chi l'ha creata toglie una persona o cancella tutto |
 | `segreto.php` | tutti | segreto che si autodistrugge: salva e restituisce una volta sola il testo cifrato nel browser |
 | `domain_check.php` | tutti | controllo di dominio a passi (DNS, certificato, posta, intestazioni) |
 | `viaggio.php`, `cofano.php` | tutti | tempi veri per "Il viaggio del tuo pacchetto" e "Sotto il cofano" (solo GET, niente sessione) |

@@ -1,0 +1,41 @@
+/* When do we meet?: a leaf of a calendar with the best day, the answers under it. Forms, notes and buttons are those of conosci.css (.kn), headings and lists of spese.css. */
+.qd-cal { max-width: 440px; padding: 12px; background: var(--well); border: 1px solid var(--line); border-radius: 10px; }
+.qd-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.qd-nav b { font-size: 1.2rem; }
+.qd-nav b::first-letter { text-transform: uppercase; }
+.qd-nav button { min-width: 48px; min-height: 44px; padding: 0; font-size: 1.3rem; }
+.qd-nav button:disabled, .qd-days button:disabled { opacity: 0.35; }
+.qd-week, .qd-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.qd-week { margin-bottom: 4px; color: var(--muted); }
+.qd-days button { min-width: 0; min-height: 44px; padding: 0; font: 700 1.1rem var(--digits); box-shadow: none; }
+.qd-days button[aria-pressed="true"] { background: var(--accent); color: #1d1108; }
+.kn .qd-check { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 10px 0 0; font-weight: 400; cursor: pointer; }
+.kn .qd-check input { flex: none; width: 24px; height: 24px; min-height: 0; accent-color: var(--accent); }
+
+/* the leaf: red head with the month, the number big, who can beside it */
+.qd-leaf { display: grid; grid-template-columns: minmax(118px, 34%) 1fr; color: #1c1712; background: #efe6d0; border-radius: 6px; box-shadow: 0 6px 0 #b9ad92; overflow: hidden; }
+.qd-leaf[hidden] { display: none; }
+.qd-leaf-top { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; padding: 8px 16px; color: #fff; background: #a93f2c; font-weight: 700; }
+.qd-leaf-date { padding: 10px 6px 16px; text-align: center; border-right: 2px dashed #b9ad92; }
+.qd-leaf-date strong { display: block; font: 800 clamp(4rem, 21vw, 5.6rem)/1 var(--serif); font-variant-numeric: lining-nums; }
+.qd-leaf-date span { font-weight: 700; line-height: 1.2; }
+.qd-leaf-who { min-width: 0; padding: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+.qd-leaf-who strong { font-size: 1.35rem; line-height: 1.15; }
+.qd-leaf-who p { margin: 8px 0 0; }
+.qd-empty { margin: 0; padding: 18px 16px; color: #1c1712; background: #efe6d0; border-radius: 6px; box-shadow: 0 6px 0 #b9ad92; font-weight: 700; font-size: 1.15rem; }
+
+#qd-slots fieldset { padding: 12px 0; border-bottom: 1px solid var(--line); }
+#qd-slots legend { float: left; width: 100%; font-size: 1.1rem; }
+#qd-slots legend::first-letter, .qd-all h4::first-letter { text-transform: uppercase; }
+.qd-row { clear: both; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 6px; }
+.qd-row > span { flex: 1 1 90px; }
+.qd-row .ar-bar { flex: 3 1 210px; margin: 0; }
+.qd-row .ar-bar button { min-height: 46px; }
+.qd-row .ar-bar .qd-a1[aria-pressed="true"] { background: var(--ok); }
+.qd-row .ar-bar .qd-a2[aria-pressed="true"] { background: var(--gold); }
+.qd-row .ar-bar .qd-a3[aria-pressed="true"] { background: #ff8f7a; }
+.qd-all { margin: 0; padding: 0; list-style: none; }
+.qd-all li { padding: 12px 2px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.qd-all h4 { margin: 0 0 4px; font-size: 1.1rem; }
+.qd-all p { margin: 2px 0; color: var(--muted); }
+.qd-all p b { color: var(--ink); }

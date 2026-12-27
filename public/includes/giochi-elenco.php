@@ -293,6 +293,22 @@ return [
         'how'  => ['it' => 'un telefono in mezzo al tavolo', 'en' => 'one phone in the middle of the table'],
     ],
     [
+        'group' => 'friends', 'href' => 'spese.html', 'title_it' => 'Dividi le spese: chi deve quanto a chi', 'icon' => '../assets/spese/icon.svg',
+        'name' => ['it' => 'Dividi le spese', 'en' => 'Split the costs'],
+        'line' => ['it' => 'Una cena, un viaggio, la casa: ognuno scrive che cosa ha pagato, la pagina dice chi deve quanto a chi.',
+                   'en' => 'A dinner, a trip, a flat: everybody writes what they paid, the page says who owes how much to whom.'],
+        'who'  => ['it' => '2–30 persone', 'en' => '2–30 people'],
+        'how'  => ['it' => 'un link nella chat del gruppo', 'en' => 'one link in the chat of the group'],
+    ],
+    [
+        'group' => 'friends', 'href' => 'quando.html', 'title_it' => 'Quando ci vediamo? Trova il giorno che va bene a tutti', 'icon' => '../assets/quando/icon.svg',
+        'name' => ['it' => 'Quando ci vediamo?', 'en' => 'When do we meet?'],
+        'line' => ['it' => 'Proponi qualche giorno, ognuno tocca quando può e la pagina trova il giorno migliore.',
+                   'en' => 'Propose a few days, everybody taps when they can and the page finds the best day.'],
+        'who'  => ['it' => '2–60 persone', 'en' => '2–60 people'],
+        'how'  => ['it' => 'un link nella chat del gruppo', 'en' => 'one link in the chat of the group'],
+    ],
+    [
         'group' => 'friends', 'href' => 'sorteggio.html', 'title_it' => 'Ruota dei nomi: chi viene interrogato, squadre e turni', 'icon' => '../assets/sorteggio/icon.svg',
         'name' => ['it' => 'Chi viene interrogato?', 'en' => 'Who goes next?'],
         'line' => ['it' => 'Una ruota che estrae un nome, fa le squadre o decide i turni. Da proiettare in classe.',

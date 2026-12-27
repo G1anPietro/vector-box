@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 109;
+const DB_SCHEMA_VERSION = 110;
 
 /**
  * Session bootstrap.
@@ -729,6 +729,49 @@ function migrateV91(PDO $db): void {
 
 /** v106: the questions people propose on pages/domande.html: in everybody's deck when an admin says yes (api/domande.php). No name and no account is kept.
  *  told: the admins have had their notification. */
+function migrateV110(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS spese_groups (     -- split the costs (api/spese.php), deleted 180 days after the last change by retention.php
+        id TEXT PRIMARY KEY,                     -- the code of the link
+        token_hash TEXT NOT NULL,                -- of the secret that stays on the phone of who made it
+        name TEXT NOT NULL,
+        currency TEXT NOT NULL,
+        people TEXT NOT NULL,                    -- [[number, name], …]
+        rev INTEGER NOT NULL DEFAULT 1,          -- one more at every change
+        changed_at INTEGER NOT NULL
+    ) WITHOUT ROWID");
+    $db->exec("CREATE INDEX IF NOT EXISTS idx_spese_groups_changed ON spese_groups(changed_at)");
+    $db->exec("CREATE TABLE IF NOT EXISTS spese_items (
+        group_id TEXT NOT NULL,
+        id TEXT NOT NULL,                        -- made by the page: the same expense sent twice counts once
+        what TEXT NOT NULL,
+        cents INTEGER NOT NULL,
+        paid_by INTEGER NOT NULL,
+        paid_for TEXT NOT NULL,                  -- [number, …]
+        pay INTEGER NOT NULL DEFAULT 0,          -- 1 = a debt given back
+        v INTEGER NOT NULL DEFAULT 1,            -- one more at every correction
+        created_at INTEGER NOT NULL,
+        UNIQUE (group_id, id)
+    )");
+    $db->exec("CREATE TABLE IF NOT EXISTS quando_polls (     -- when do we meet? (api/quando.php), deleted 30 days after the last day
+        id TEXT PRIMARY KEY,
+        token_hash TEXT NOT NULL,
+        title TEXT NOT NULL,
+        days TEXT NOT NULL,                      -- ['2027-01-05', …]
+        parts INTEGER NOT NULL DEFAULT 0,        -- 1 = morning, afternoon and evening of each day
+        last_day TEXT NOT NULL
+    ) WITHOUT ROWID");
+    $db->exec("CREATE INDEX IF NOT EXISTS idx_quando_polls_last ON quando_polls(last_day)");
+    $db->exec("CREATE TABLE IF NOT EXISTS quando_people (
+        id INTEGER PRIMARY KEY,
+        poll_id TEXT NOT NULL,
+        name TEXT NOT NULL,
+        name_key TEXT NOT NULL,                  -- the name for comparing
+        a TEXT NOT NULL,                         -- one character for each day or part: 0 no answer, 1 yes, 2 maybe, 3 no
+        secret_hash TEXT NOT NULL,               -- of the secret that lets that phone change it
+        UNIQUE (poll_id, name_key)
+    )");
+}
+
 function migrateV106(PDO $db): void {
     $db->exec("CREATE TABLE IF NOT EXISTS question_ideas (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -2204,6 +2247,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 109) {
             migrateV109($db);
+        }
+        if ($current < 110) {
+            migrateV110($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

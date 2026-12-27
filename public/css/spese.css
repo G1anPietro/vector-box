@@ -1,0 +1,53 @@
+/* Split the costs: a till receipt with who owes whom, the expenses under it. Forms, notes and buttons are those of conosci.css (.kn). */
+.kn h2 { margin: 4px 0 14px; font: 800 clamp(1.5rem, 7vw, 2.1rem)/1.1 var(--serif); overflow-wrap: anywhere; }
+.kn h2:focus { outline: none; }
+.kn select { width: 100%; min-height: 50px; font-size: 1.1rem; }
+.kn fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.kn legend { margin-bottom: 6px; padding: 0; font-weight: 700; }
+.cs-gap { margin-top: 20px !important; }
+.cs-people { display: grid; gap: 8px; margin-bottom: 8px; }
+.cs-small { min-height: 44px; }
+
+/* the receipt: cream paper, torn at the bottom */
+.cs-slip { padding: 18px 16px 26px; color: #1c1712; background: #efe6d0; --cut: 9px;
+    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--cut)) 51% repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - var(--cut)) no-repeat;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(2 * var(--cut)) 51% repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - var(--cut)) no-repeat; }
+.cs-slip ul { margin: 0; padding: 0; list-style: none; }
+.cs-slip li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; padding: 10px 0; border-bottom: 2px dashed #b9ad92; }
+.cs-slip p { margin: 0; font-size: 1.25rem; line-height: 1.25; overflow-wrap: anywhere; }
+.cs-slip strong { grid-column: 1; font: 700 1.7rem/1.1 var(--digits); overflow-wrap: anywhere; }
+.cs-slip li button { grid-area: 1 / 2 / span 2; min-height: 48px; color: #1c1712; background: #fbf6e8; border-color: #8d8371; box-shadow: 0 3px 0 #b9ad92; }
+.cs-slip button:focus-visible { outline-color: #1c1712; }
+.cs-slip .cs-total { display: flex; justify-content: space-between; gap: 12px; padding-top: 12px; font-size: 1.05rem; color: #554c3d; }
+.cs-total b { font: 700 1.1rem var(--digits); }
+.cs-slip [hidden] { display: none; }
+.cs-slip .cs-even:not([hidden]) { padding: 8px 0; font-weight: 700; }
+
+.cs-list { margin: 0; padding: 0; list-style: none; }
+.cs-list li { border-bottom: 1px solid var(--line); }
+.cs-list li > a { display: flex; align-items: center; min-height: 50px; color: var(--gold); font-weight: 700; overflow-wrap: anywhere; }
+.cs-items li > button { display: flex; justify-content: space-between; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 10px 2px; text-align: left; font-weight: 400; line-height: 1.3; background: none; border: 0; box-shadow: none; }
+.cs-items li > button:hover strong { text-decoration: underline; }
+.cs-list li span { min-width: 0; overflow-wrap: anywhere; }
+.cs-list strong { display: block; font-size: 1.15rem; }
+.cs-list small { font-size: 1rem; color: var(--muted); }
+.cs-sum { flex: none; font: 700 1.1rem var(--digits); white-space: nowrap; }
+.cs-who li > span { flex: 1; }
+.cs-who li { display: flex; align-items: center; gap: 10px; padding: 6px 2px; }
+.cs-who input { flex: 1; min-width: 0; }
+.cs-who button { min-height: 44px; padding: 6px 10px; }
+.cs-add { display: flex; gap: 10px; margin-top: 12px; }
+.cs-add input { flex: 1; min-width: 0; }
+
+/* who paid, for whom: one tap each */
+.cs-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.kn .cs-chips label { position: relative; display: block; margin: 0; max-width: 100%; }
+.kn .cs-chips input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.cs-chips span { display: block; min-height: 46px; padding: 11px 16px; line-height: 1.3; font-weight: 700; border: 2px solid var(--line); border-radius: 23px; background: var(--well); color: var(--muted); overflow-wrap: anywhere; }
+.cs-chips :checked + span { border-color: var(--accent); background: var(--accent-bg); color: var(--ink); }
+.cs-chips :checked + span::before { content: "✓ "; color: var(--accent); }
+.cs-chips :focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
+.kn .cs-amount { font: 700 1.9rem var(--digits); min-height: 62px; }
+.cs-hint { min-height: 1.5em; }
+.cs-row { display: flex; justify-content: space-between; align-items: end; gap: 10px; margin: 0 0 8px; }
+.cs-pay-line { font-size: 1.25rem; }
