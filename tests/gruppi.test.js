@@ -158,11 +158,11 @@ test('blocks: neither side can add the other; "leave and block" stops whoever ad
     await dan.post('/api/dm.php', { action: 'block', user_id: ids.gr_eve });
     const { id, refused } = await ok(eve, { action: 'create', name: 'Trappola', people: ['gr_dan', 'gr_bob'] });
     assert.deepEqual(refused, ['gr_dan']);
-    assert.equal((await act(eve, { action: 'add', id, username: 'gr_dan' })).json.code, 'blocked');
+    assert.equal((await act(eve, { action: 'add', id, username: 'gr_dan' })).json.code, 'cannot_add');
     const other = (await ok(dan, { action: 'create', name: 'D', people: ['gr_eve'] }));
     assert.deepEqual(other.refused, ['gr_eve']);
     await ok(bob, { action: 'leave', id, block: true });
-    assert.equal((await act(eve, { action: 'add', id, username: 'gr_bob' })).json.code, 'blocked');
+    assert.equal((await act(eve, { action: 'add', id, username: 'gr_bob' })).json.code, 'cannot_add');
     assert.ok(!(await list(bob)).some((g) => g.id === id));
 });
 

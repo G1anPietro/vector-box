@@ -29,6 +29,7 @@ const DESK_ICONS = [
     'lock'     => '<path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2"/>',
     'look'     => '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
     'qr'       => '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/>',
+    'group'    => '<circle cx="9" cy="9" r="3.5"/><path d="M2.5 19c0-4 2.8-5.5 6.5-5.5s6.5 1.5 6.5 5.5M15.5 5.8a3.5 3.5 0 0 1 0 6.4M18 14.2c2.2.9 3.5 2.4 3.5 4.8"/>',
     'back'     => '<path d="M20 12H5M11.5 5.5 5 12l6.5 6.5"/>',
     'more'     => '<path d="M5 12h.01M12 12h.01M19 12h.01"/>',
     'room'     => '<path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/>',
@@ -83,7 +84,7 @@ function langMenu(array $keep = []): string {
     return $h . '</div></details>';
 }
 
-/** $here: which entry is the page ('games', 'notes', 'toolbox', 'news', '' for none). $keep: the parameters the link to the other language must keep; null when the page has one language only. */
+/** $here: which entry is the page ('games', 'notes', 'toolbox', 'chat', 'news', '' for none). $keep: the parameters the link to the other language must keep; null when the page has one language only. */
 function deskBar(string $base, string $lang, string $here, ?array $keep = []): string {
     $it = $lang === 'it';
     $user = (string)($_SESSION['username'] ?? '');
@@ -92,6 +93,7 @@ function deskBar(string $base, string $lang, string $here, ?array $keep = []): s
         'games'   => ['pages/giochi.php', $it ? 'Giochi' : 'Games'],
         'notes'   => ['pages/appunti.php', $it ? 'Appunti' : 'Notes'],
         'toolbox' => ['pages/strumenti.php', $it ? 'Strumenti' : 'Tools'],
+        'chat'    => ['pages/chat.php', 'Chat'],
         'news'    => ['pages/novita.php', $it ? 'Novità' : 'News'],
     ];
     $h = '<header class="deskbar"><a class="brand" href="' . $base . 'index.php">Talvera</a><nav class="desknav" aria-label="' . ($it ? 'Sezioni' : 'Sections') . '">';

@@ -37,7 +37,7 @@ test('the page: no index, the bar, the rooms for everybody; the people only with
     assert.match(guest.text, /js\/csrf\.js\?v=\d+/);
     const user = new Client(site); await user.register('cx_user');
     const page = (await user.get('/pages/chat.php?lang=it')).text;
-    assert.match(page, /id="cx-people"/); assert.match(page, /id="dm-options"/); assert.match(page, /Cerca una persona o una stanza/);
+    assert.match(page, /id="cx-people"/); assert.match(page, /id="dm-options"/); assert.match(page, /Cerca una persona o un gruppo/);
     assert.match(page, /js\/dm-cifra\.js/);
     assert.match((await new Client(site).get('/pages/login.php?next=chat.php')).text, /name="next" value="chat.php"/);
 });
@@ -53,6 +53,7 @@ test('guests read and write in the rooms; the list has the login line instead of
     const p = await open(null);
     await p.waitForSelector('#cx-rooms .cx-item');
     assert.equal(await title(p), '#General', 'on a computer a room is open');
+    await p.click('#cx-tab-people');
     assert.ok(await p.isVisible('.cx-login a[href="login.php?next=chat.php"]'));
     assert.equal(await p.locator('#cx-people').count(), 0);
     assert.equal(await p.getAttribute('#cx-text', 'maxlength'), '500');
@@ -212,7 +213,7 @@ test('on a phone: the list first, a conversation takes the screen, the arrow and
     assert.equal(await m.evaluate(() => getComputedStyle(document.body).minHeight), '0px', 'no 100vh from scrivania.css: under the address bar of a phone it hides the box to write in');
     await m.waitForSelector('#cx-rooms .cx-item');
     assert.ok(await m.isVisible('.cx-side') && !await m.isVisible('#cx-open'), 'the list comes first');
-    await m.waitForSelector('#cx-people .cx-item .unread-badge');
+    await m.waitForSelector('#cx-tab-people .unread-badge');
     assert.equal(await unread(), 1, 'a message in a list that shows its number is not read');
     for (const back of [() => m.goBack(), () => m.tap('#cx-back')]) {
         await m.tap('#cx-rooms .cx-item >> nth=0');
@@ -224,6 +225,7 @@ test('on a phone: the list first, a conversation takes the screen, the arrow and
         assert.ok(!await m.isVisible('#cx-open'));
     }
     assert.equal(await unread(), 1);
+    await m.tap('#cx-tab-people');
     await m.tap('#cx-people .cx-item');
     await m.waitForSelector('#cx-log .m');
     assert.equal(await unread(), 0, 'now it is in front of the eyes: it is read');

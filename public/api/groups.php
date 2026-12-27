@@ -74,14 +74,14 @@ function groupName(mixed $name): string {
     return $name;
 }
 
-/** Adds one person (inside the transaction). Returns their id, or why not: 'no_user', 'blocked' (never says who blocked), 'already', 'full'. */
+/** Adds one person (inside the transaction). Returns their id, or why not: 'no_user', 'cannot_add' (a block, never says whose), 'already', 'full'. */
 function groupAdd(PDO $db, int $id, int $me, mixed $username): int|string {
     $st = $db->prepare('SELECT id FROM accounts WHERE username = :u');
     $st->execute([':u' => is_string($username) ? trim($username) : '']);
     $user = (int)$st->fetchColumn();
     if (!$user) return 'no_user';
     if ($user === $me) return 'already';
-    if (dmBlocked($db, $me, $user)) return 'blocked';
+    if (dmBlocked($db, $me, $user)) return 'cannot_add';
     $st = $db->prepare('SELECT COUNT(*) AS n, COALESCE(SUM(user_id = :u), 0) AS already FROM chat_group_members WHERE group_id = :g');
     $st->execute([':g' => $id, ':u' => $user]);
     $now = $st->fetch();
@@ -264,7 +264,7 @@ try {
 
     if ($action === 'add') {
         $r = groupAdd($db, $id, $me, $in['username'] ?? null);
-        if (!is_int($r)) groupFail($db, $r, ['no_user' => 'There is nobody with that name', 'blocked' => 'This person cannot be added', 'already' => 'Already in the group', 'full' => 'The group is full'][$r], $r === 'no_user' ? 404 : 409);
+        if (!is_int($r)) groupFail($db, $r, ['no_user' => 'There is nobody with that name', 'cannot_add' => 'This person cannot be added', 'already' => 'Already in the group', 'full' => 'The group is full'][$r], $r === 'no_user' ? 404 : 409);
         $db->exec('COMMIT');
         groupTell($db, [$r], $id, $group['name']);
         jsonResponse(['success' => true]);

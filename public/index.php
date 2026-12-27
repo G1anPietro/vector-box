@@ -52,7 +52,7 @@ $CARDS = [
     [
         'look' => 'dialect', 'href' => 'pages/chat.php',
         'name' => ['it' => 'Chat', 'en' => 'Chat'],
-        'line' => ['it' => 'Parla nelle stanze o in privato, in un posto solo.', 'en' => 'Talk in the rooms or in private, in one place.'],
+        'line' => ['it' => 'Stanze pubbliche, messaggi privati e gruppi.', 'en' => 'Public rooms, private messages and groups.'],
     ],
     [
         'look' => 'words', 'href' => 'pages/dialetti.php',
@@ -187,6 +187,12 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — appunti di classe, giochi, s
             </section>
             <?php endforeach; ?>
         </div>
+
+        <section class="win wide getapp"><div class="in">
+            <div><h2>Chat</h2>
+            <p class="lead"><?= tt('Public rooms, private messages and groups with your friends.', 'Stanze pubbliche, messaggi privati e gruppi con i tuoi amici.') ?></p></div>
+            <a class="btn" href="pages/chat.php"><?= tt('Open the chat', 'Apri la chat') ?></a>
+        </div></section>
 
         <?php if ($question): ?>
         <a class="win wide today" href="pages/domande.html?c=<?= urlencode($question['id']) ?>"><span class="lead"><?= tt('Question of the day', 'Domanda del giorno') ?></span> <b translate="no"><?= htmlspecialchars($question['q'][uiLang()] ?? $question['q']['en']) ?></b></a>

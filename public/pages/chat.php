@@ -1,6 +1,6 @@
 <?php
-// public/pages/chat.php — the chat of the rooms and the private messages in one app (js/chat.js, css/chat.css).
-// #room/<id> a room, #dm the people, #dm/<user name> one conversation. Without an account: the rooms only. It also opens inside a window of the desktop.
+// public/pages/chat.php — the public rooms, the private messages and the groups in one app (js/chat.js, css/chat.css).
+// #room/<id> a room, #dm the people, #dm/<user name> one conversation, #group/<id> a group. Without an account: the rooms only. It also opens inside a window of the desktop.
 require_once __DIR__ . '/../includes/head.php';
 require_once __DIR__ . '/../api/database.php';
 
@@ -20,7 +20,7 @@ $js = fn(string $f) => '<script src="../js/' . $f . '.js?v=' . $v . '"' . ($f ==
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#fffaf3">
     <meta name="robots" content="noindex">
-    <meta name="description" content="<?= tt('Talk in the rooms or in private, in one place.', 'Parla nelle stanze o in privato, in un posto solo.') ?>">
+    <meta name="description" content="<?= tt('Talk in the public rooms, in private or in a group of yours, in one place.', 'Parla nelle stanze pubbliche, in privato o in un gruppo tuo, in un posto solo.') ?>">
     <title><?= tt('Chat', 'Chat') ?> — Talvera</title>
     <?= deskHead('../') ?>
     <link rel="stylesheet" href="../css/chat.css?v=<?= $v ?>">
@@ -36,16 +36,23 @@ $js = fn(string $f) => '<script src="../js/' . $f . '.js?v=' . $v . '"' . ($f ==
     <div class="cx" id="cx">
         <aside class="cx-side" aria-label="<?= tt('Conversations', 'Conversazioni') ?>">
             <h1><?= tt('Chat', 'Chat') ?></h1>
-            <input type="search" id="cx-search" class="cx-field" maxlength="32" autocomplete="off" placeholder="<?= tt('Find a person or a room', 'Cerca una persona o una stanza') ?>" aria-label="<?= tt('Find a person or a room', 'Cerca una persona o una stanza') ?>">
-            <div class="cx-lists">
-                <h2><?= tt('Rooms', 'Stanze') ?></h2>
-                <div id="cx-rooms" class="cx-list"></div>
-                <h2 id="cx-people-h"><?= tt('People', 'Persone') ?></h2>
+            <div class="cx-tabs" role="tablist" aria-label="<?= tt('What to show', 'Che cosa mostrare') ?>">
+                <button type="button" role="tab" id="cx-tab-people" aria-controls="cx-panel-people" aria-selected="false" tabindex="-1"><span><?= tt('People', 'Persone') ?></span> <b class="unread-badge" hidden></b></button>
+                <button type="button" role="tab" id="cx-tab-rooms" aria-controls="cx-panel-rooms" aria-selected="true"><span><?= tt('Public rooms', 'Stanze pubbliche') ?></span> <b class="unread-badge" hidden></b></button>
+            </div>
+            <div class="cx-panel" role="tabpanel" id="cx-panel-people" aria-labelledby="cx-tab-people" hidden>
                 <?php if ($in): ?>
+                    <input type="search" id="cx-search" class="cx-field" maxlength="40" autocomplete="off" placeholder="<?= tt('Find a person or a group', 'Cerca una persona o un gruppo') ?>" aria-label="<?= tt('Find a person or a group', 'Cerca una persona o un gruppo') ?>">
+                    <button type="button" id="cx-newgroup" class="cx-new"><?= deskIcon('group') ?> <?= tt('New group', 'Nuovo gruppo') ?></button>
                     <div id="cx-people" class="cx-list"></div>
                 <?php else: ?>
+                    <p class="cx-login"><?= tt('With an account you write in private and make groups with the people you choose.', 'Con un account scrivi in privato e crei gruppi con le persone che scegli tu.') ?></p>
                     <p class="cx-login"><a href="login.php?next=chat.php"><?= tt('Log in for private messages', 'Accedi per i messaggi privati') ?></a></p>
                 <?php endif; ?>
+            </div>
+            <div class="cx-panel" role="tabpanel" id="cx-panel-rooms" aria-labelledby="cx-tab-rooms">
+                <p class="cx-login"><?= tt('Everybody can read here, also without an account.', 'Qui leggono tutti, anche senza account.') ?></p>
+                <div id="cx-rooms" class="cx-list"></div>
             </div>
         </aside>
 
@@ -55,6 +62,7 @@ $js = fn(string $f) => '<script src="../js/' . $f . '.js?v=' . $v . '"' . ($f ==
                 <header class="cx-head">
                     <button type="button" id="cx-back" class="cx-icon back-round" aria-label="<?= tt('Back to the list', 'Torna all’elenco') ?>"><?= deskIcon('back') ?></button>
                     <h2 id="cx-title" translate="no"></h2>
+                    <button type="button" id="cx-ginfo" class="cx-people-btn" aria-haspopup="dialog" hidden><?= deskIcon('group') ?> <span></span></button>
                     <div class="cx-menu" id="cx-menu-box" hidden>
                         <button type="button" id="cx-more" class="cx-icon" aria-label="<?= tt('Actions', 'Azioni') ?>" aria-haspopup="true" aria-expanded="false" aria-controls="cx-menu"><?= deskIcon('more') ?></button>
                         <div id="cx-menu" class="cx-pop" role="menu" hidden>
@@ -70,6 +78,12 @@ $js = fn(string $f) => '<script src="../js/' . $f . '.js?v=' . $v . '"' . ($f ==
                 <div id="dm-note" class="dm-note" role="status"></div>
                 <div id="cx-replying" class="chat-replying" hidden></div>
                 <form id="cx-form" class="cx-form">
+                    <div class="cx-menu" id="cx-plus-box">
+                        <button type="button" id="cx-plus" class="cx-icon" aria-label="<?= tt('Add something to the conversation', 'Aggiungi qualcosa alla conversazione') ?>" aria-haspopup="true" aria-expanded="false" aria-controls="cx-plus-menu"><svg class="di" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+                        <div id="cx-plus-menu" class="cx-pop up" role="menu" hidden>
+                            <button type="button" role="menuitem" id="cx-poll-btn" class="cx-mi"><?= deskIcon('stats') ?> <?= tt('Poll', 'Sondaggio') ?></button>
+                        </div>
+                    </div>
                     <textarea id="cx-text" rows="1" aria-label="<?= tt('Message', 'Messaggio') ?>" placeholder="<?= tt('Write a message', 'Scrivi un messaggio') ?>"></textarea>
                     <button type="submit" class="btn"><?= tt('Send', 'Invia') ?></button>
                 </form>
@@ -77,7 +91,44 @@ $js = fn(string $f) => '<script src="../js/' . $f . '.js?v=' . $v . '"' . ($f ==
         </section>
     </div>
 
+    <dialog id="cx-poll" class="dm-dialog" aria-labelledby="cx-poll-h">
+        <form id="cx-poll-form" class="cx-dform">
+            <h2 id="cx-poll-h"><?= tt('New poll', 'Nuovo sondaggio') ?></h2>
+            <label><?= tt('Question', 'Domanda') ?><input type="text" id="cx-poll-q" class="cx-input" maxlength="150" required autocomplete="off" placeholder="<?= tt('Pizza or sushi?', 'Pizza o sushi?') ?>"></label>
+            <fieldset id="cx-poll-choices"><legend><?= tt('Choices', 'Scelte') ?></legend></fieldset>
+            <button type="button" id="cx-poll-add" class="btn quiet"><?= tt('Add a choice', 'Aggiungi una scelta') ?></button>
+            <p class="cx-hint"><?= tt('One vote each, only with an account, and it can be changed. The others see the totals, not who voted what.', 'Un voto a testa, solo con un account, e si può cambiare. Gli altri vedono i totali, non chi ha votato cosa.') ?></p>
+            <p id="cx-poll-out" class="cx-err" role="alert"></p>
+            <div class="cx-btns"><button type="submit" class="btn"><?= tt('Send the poll', 'Invia il sondaggio') ?></button><button type="button" class="btn quiet" data-close><?= tt('Cancel', 'Annulla') ?></button></div>
+        </form>
+    </dialog>
+
     <?php if ($in): ?>
+    <template id="cx-gicon"><?= deskIcon('group') ?></template>
+    <dialog id="cx-group" class="dm-dialog" aria-labelledby="cx-group-h">
+        <form id="cx-group-form" class="cx-dform">
+            <h2 id="cx-group-h"><?= tt('New group', 'Nuovo gruppo') ?></h2>
+            <label><?= tt('Name of the group', 'Nome del gruppo') ?><input type="text" id="cx-group-name" class="cx-input" maxlength="40" required autocomplete="off"></label>
+            <div id="cx-group-find"></div>
+            <ul id="cx-group-picked" translate="no" aria-label="<?= tt('People in the new group', 'Persone nel nuovo gruppo') ?>"></ul>
+            <p class="cx-hint"><?= tt('Up to 50 people. You can add others later: whoever comes in sees everything written before too.', 'Fino a 50 persone. Puoi aggiungerne altre anche dopo: chi entra vede anche tutto quello che è stato scritto prima.') ?></p>
+            <p id="cx-group-out" class="cx-err" role="alert"></p>
+            <div class="cx-btns"><button type="submit" class="btn"><?= tt('Create the group', 'Crea il gruppo') ?></button><button type="button" class="btn quiet" data-close><?= tt('Cancel', 'Annulla') ?></button></div>
+        </form>
+    </dialog>
+    <dialog id="cx-info" class="dm-dialog" aria-labelledby="cx-info-h">
+        <h2 id="cx-info-h" translate="no"></h2>
+        <p class="cx-hint"><?= tt('Only the people of the group can read here. The messages are not end-to-end encrypted: whoever runs the server could technically read them, but there is no page or button to do it. If you report a message, the administrators see that one only.', 'Qui leggono solo le persone del gruppo. I messaggi non sono cifrati da un capo all’altro: chi gestisce il server tecnicamente potrebbe leggerli, ma non esiste una pagina o un pulsante per farlo. Se segnali un messaggio, gli amministratori vedono solo quello.') ?></p>
+        <div id="cx-owner" hidden>
+            <form id="cx-rename" class="cx-inline"><label><?= tt('Name of the group', 'Nome del gruppo') ?><input type="text" id="cx-rename-name" class="cx-input" maxlength="40" required autocomplete="off"></label><button type="submit" class="btn"><?= tt('Rename', 'Rinomina') ?></button></form>
+            <div id="cx-info-find"></div>
+            <p class="cx-hint"><?= tt('Whoever comes in sees everything written before too.', 'Chi entra vede anche tutto quello che è stato scritto prima.') ?></p>
+        </div>
+        <p id="cx-info-out" class="cx-err" role="alert"></p>
+        <h3><?= tt('People', 'Persone') ?> <span id="cx-info-n"></span></h3>
+        <ul id="cx-info-people"></ul>
+        <div class="cx-btns"><button type="button" class="btn" data-close><?= tt('Close', 'Chiudi') ?></button><button type="button" id="cx-leave" class="btn quiet"><?= tt('Leave the group', 'Esci dal gruppo') ?></button><button type="button" id="cx-drop" class="btn quiet" hidden><?= tt('Delete the group', 'Elimina il gruppo') ?></button></div>
+    </dialog>
     <dialog id="dm-options" class="dm-dialog" aria-labelledby="dm-options-h">
         <h2 id="dm-options-h"><?= tt('Private messages: options', 'Messaggi privati: opzioni') ?></h2>
         <h3><?= tt('Blocked people', 'Persone bloccate') ?></h3>
