@@ -77,11 +77,11 @@
 
     // The maps: what never changes is drawn here, the names come from the document (n), one for each place of `at`
     const MAPS = {
-        piazza: { box: '0 0 320 230', at: [[160, 34], [160, 138], [160, 206], [262, 88], [34, 28], [40, 122], [282, 122]],
-            draw: '<path class="r" d="M0 116h70M250 116h70"/><path class="g" d="M70 52h180v136H70z"/><path class="b" d="M112 14h96v38h-96z"/><path class="b" d="M236 72h52v26h-52z"/><circle class="p" cx="160" cy="118" r="7"/><path class="v" d="M160 184l-15-44M160 184l15-44"/><circle class="q" cx="160" cy="188" r="6"/><path class="n" d="M34 62V36M27 44l7-9 7 9"/>' },
-        fiume: { box: '0 0 320 230', at: [[52, 40], [268, 40], [160, 216], [160, 52], [62, 158], [258, 158], [190, 118]],
+        piazza: { box: '0 0 320 230', at: [[160, 34], [160, 138], [160, 206], [262, 88], [34, 28], [36, 106], [284, 116]],
+            draw: '<path class="r" d="M0 118h70M250 128h70"/><path class="g" d="M70 52h180v136H70z"/><path class="b" d="M112 14h96v38h-96z"/><path class="b" d="M236 72h52v26h-52z"/><circle class="p" cx="160" cy="118" r="7"/><path class="v" d="M160 184l-15-44M160 184l15-44"/><circle class="q" cx="160" cy="188" r="6"/><path class="n" d="M34 62V36M27 44l7-9 7 9"/>' },
+        fiume: { box: '0 0 320 230', at: [[52, 40], [268, 40], [160, 216], [160, 52], [108, 146], [214, 146], [192, 112]],
             draw: '<path class="w" d="M160-8c-14 60 14 100 0 238"/><path class="r" d="M60 66h200"/><path class="r" d="M56 70c-30 40 30 60 24 90s50 34 76 34 86-4 80-34 54-50 26-90"/><circle class="p" cx="56" cy="66" r="9"/><circle class="p" cx="262" cy="66" r="9"/><circle class="p" cx="160" cy="194" r="8"/>' },
-        campeggio: { box: '0 0 320 230', at: [[76, 66], [236, 76], [264, 210], [84, 166], [182, 124], [218, 124], [254, 124], [290, 124]],
+        campeggio: { box: '0 0 320 230', at: [[76, 66], [236, 76], [264, 210], [168, 178], [182, 124], [218, 124], [254, 124], [290, 124]],
             draw: '<path class="f" d="M12 14h296v176H278M250 190H98M66 190H12V14"/><rect class="w2" x="34" y="34" width="84" height="54" rx="20"/><path class="g" d="M164 88h144v64H164z"/><path class="l" d="M200 88v64M236 88v64M272 88v64"/><path class="t" d="M76 94c4 30 2 60 6 92M88 94c4 30 2 60 6 92"/><path class="n" d="M250 190h28"/><path class="m" d="M66 190h32"/>' },
     };
 

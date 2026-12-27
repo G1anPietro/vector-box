@@ -1,4 +1,5 @@
 /* Detective: the documents of a case on a desk, the notebook and the accusation beside them (on a phone one at a time). The rest is arcade.css */
+.dt [hidden] { display: none !important; }
 .dt-pick, .dt { width: 100%; max-width: 620px; }
 .dt-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 14px; }
 .dt-pick label { font-weight: 700; }

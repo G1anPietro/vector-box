@@ -33,7 +33,7 @@ Solo `textContent` o `setAttribute`: mai `innerHTML` con testo tradotto o dell'u
   metti `es.json`, `fr.json`, `de.json` (`{ "testo inglese": "traduzione" }`) nella stessa cartella e `node tools/lingue.js add <cartella>`: rifiuta chi ha
   perso un tag, un numero o un nome.
 - **Quello che scrivono le persone** non si traduce: mettilo in un elemento con `translate="no"` (`elemento.translate = false`).
-- **Restano in inglese:** il Dungeon (le frasi del gioco), le e-mail di phishing e il codice da correggere, i dialoghi della dogana, le domande dei quiz, le
+- **Restano in inglese:** il Dungeon (le frasi del gioco), le e-mail di phishing e il codice da correggere, i dialoghi della dogana, i casi di Detective, le domande dei quiz, le
   notizie della bacheca, gli appunti, le e-mail del sito. Il Dossier, il lettore e la pagina del progetto non hanno il menu delle lingue.
 - I **giochi da festa** hanno le cinque lingue per conto loro (`js/spia/i18n*.js` e `js/<gioco>/texts.js`): lì `lingue.js` traduce solo la guida.
 
