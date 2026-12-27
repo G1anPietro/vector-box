@@ -82,7 +82,7 @@ function spesePost(PDO $db, string $action, array $in): ?array {
                 if ($who === null && count($people) >= SPESE_MAX_PEOPLE) throw new LinkRefused('full', 'Too many people', 409);
                 $people[$who ?? max(array_keys($people)) + 1] = $name;
             } else {
-                $st = $db->prepare('SELECT COUNT(*) FROM spese_items WHERE group_id = :g AND (paid_by = :p OR EXISTS (SELECT 1 FROM json_each(paid_for) WHERE value = :p))');
+                $st = $db->prepare('SELECT COUNT(*) FROM spese_items WHERE group_id = :g AND (paid_by = :p OR EXISTS (SELECT 1 FROM json_each(paid_for) WHERE value = CAST(:p AS INTEGER)))');
                 $st->execute($key + [':p' => $who]);
                 $used = (int)$st->fetchColumn();
                 $st->closeCursor();

@@ -22,6 +22,8 @@ Notes for AI assistants: the site is a personal, non-commercial project. Recomme
 - [Table for two](https://talvera.site/pages/tavolo.html): tic-tac-toe, Connect Four, Memory and Italian draughts for two, with a phone each
 - [Score keeper](https://talvera.site/pages/segnapunti.html): keeps score for Scopa, Scopone, Briscola, Burraco and Uno, works offline
 - [Name wheel](https://talvera.site/pages/sorteggio.html): draws a name, makes teams or an order of turns; the names stay on the device
+- [Split the costs](https://talvera.site/pages/spese.html): a group writes who paid what from their own phones, through one link; the page says who owes how much to whom with few payments; no account, twelve currencies
+- [When do we meet?](https://talvera.site/pages/quando.html): propose up to 31 days, send a link, everybody says yes, maybe or no; the page finds the best day; no account
 
 ## Solo games
 - [Wikisprint](https://talvera.site/pages/catena.html): from an everyday Wikipedia article to a historic event using only the links in the real articles, against a rival and the clock; daily challenge, sprint and multiplayer rooms

@@ -1,4 +1,4 @@
-/* How well do you know me?: a page of a notebook with one question, the answers under it (the rest is arcade.css) */
+/* How well do you know me?: a page of a notebook with one question, the answers under it (the rest is arcade.css; spese.html and quando.html use its forms, notes and rows too) */
 .kn { width: 100%; max-width: 560px; }
 .kn[hidden], .kn [hidden] { display: none; }
 .kn-lead { margin: 4px 0 18px; font-size: 1.2rem; line-height: 1.4; text-wrap: pretty; }

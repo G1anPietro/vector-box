@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-lang-switch>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#16141c">
+    <title data-i18n="title">When do we meet? Find the day that suits everybody — Talvera · vector-box</title>
+    <!-- link previews; the domain is written out here (static page): change it with the domain -->
+    <meta name="description" content="Propose a few days, send the link and everybody taps when they can: the page says which is the best day. Free, no account." data-i18n-attr="content:desc">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="vector-box">
+    <meta property="og:title" content="When do we meet? Find the day that suits everybody — Talvera · vector-box">
+    <meta property="og:description" content="Propose a few days, send the link and everybody taps when they can: the page says which is the best day. Free, no account.">
+    <meta property="og:url" content="https://talvera.site/pages/quando.html">
+    <link rel="alternate" hreflang="it" href="https://talvera.site/pages/quando.html?lang=it">
+    <link rel="alternate" hreflang="en" href="https://talvera.site/pages/quando.html?lang=en">
+    <link rel="alternate" hreflang="x-default" href="https://talvera.site/pages/quando.html">
+    <meta property="og:image" content="https://talvera.site/assets/og/giochi.jpg">
+    <meta name="twitter:card" content="summary">
+    <script src="../js/i18n.js?v=1339920734"></script>
+    <link rel="icon" href="../assets/quando/icon.svg?v=1" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/arcade.css?v=1171045685">
+    <link rel="stylesheet" href="../css/conosci.css?v=1183381073">
+    <link rel="stylesheet" href="../css/spese.css?v=1402079516">
+    <link rel="stylesheet" href="../css/quando.css?v=1086029015">
+    <script src="../js/csrf.js?v=1507642355" defer></script>
+    <script src="../js/link.js?v=1024079601" defer></script>
+    <script src="../js/quando.js?v=1722334453" defer></script>
+    <script src="../js/visit.js?v=1068147432" defer></script>
+</head>
+<body>
+    <header class="ar-top" id="qd-top"><a href="giochi.php?g=friends" data-i18n="back">← Games</a><h1 data-i18n="h1">When do we meet?</h1></header>
+    <p class="idea-tab"><a href="idee.php?g=quando"><span class="g-en" lang="en">Got an idea? Tell me</span><span class="g-it" lang="it">Hai un'idea? Dimmela</span></a></p>
+    <main class="ar-main">
+    <div class="kn">
+        <p class="kn-err" id="qd-err" role="alert"></p>
+    </div>
+    <form class="kn" id="qd-start" hidden novalidate>
+        <div id="qd-yours" hidden>
+            <h2 data-i18n="yours">Your meetings</h2>
+            <ul class="cs-list" id="qd-list"></ul>
+            <h2 class="cs-gap" data-i18n="fresh">A new meeting</h2>
+        </div>
+        <p class="kn-lead" data-i18n="lead">Tap the possible days and send the link. Everybody says when they can, the page finds the best day.</p>
+        <label for="qd-title" data-i18n="what">What for</label>
+        <input id="qd-title" type="text" maxlength="60" autocomplete="off" translate="no" placeholder="Class dinner" data-i18n-attr="placeholder:what_eg">
+        <fieldset class="cs-gap">
+            <legend data-i18n="days">Which days</legend>
+            <div class="qd-cal">
+                <div class="qd-nav">
+                    <button type="button" id="qd-prev" aria-label="Month before" data-i18n-attr="aria-label:prev">‹</button>
+                    <b id="qd-month" translate="no" aria-live="polite"></b>
+                    <button type="button" id="qd-next" aria-label="Month after" data-i18n-attr="aria-label:next">›</button>
+                </div>
+                <div class="qd-week" id="qd-week" aria-hidden="true"></div>
+                <div class="qd-days" id="qd-days"></div>
+            </div>
+        </fieldset>
+        <p class="kn-note cs-hint" id="qd-count" role="status"></p>
+        <label class="qd-check"><input id="qd-parts" type="checkbox"> <span data-i18n="parts">Also ask for the morning, the afternoon or the evening</span></label>
+        <button type="submit" class="kn-main cs-gap" data-i18n="create">Make the link</button>
+    </form>
+    <div class="kn" id="qd-poll" hidden>
+        <h2 id="qd-name" tabindex="-1" translate="no"></h2>
+        <section class="qd-leaf" id="qd-leaf" hidden>
+            <div class="qd-leaf-top"><span data-i18n="best">The best day</span><span id="qd-leaf-month" translate="no"></span></div>
+            <div class="qd-leaf-date"><strong id="qd-leaf-day" translate="no"></strong><span id="qd-leaf-week"></span></div>
+            <div class="qd-leaf-who" id="qd-leaf-who"></div>
+        </section>
+        <p class="qd-empty" id="qd-empty"></p>
+        <p class="kn-note" id="qd-said" role="status"></p>
+        <div class="kn-row">
+            <button type="button" id="qd-share" data-i18n="share">Share</button>
+            <button type="button" id="qd-copy" data-i18n="copy">Copy the link</button>
+        </div>
+        <p><input id="qd-link" type="text" hidden readonly translate="no" aria-label="The link" data-i18n-attr="aria-label:link"></p>
+        <p class="kn-note" data-i18n="link_note">Whoever has the link sees the names and the answers.</p>
+        <p class="kn-note" id="qd-copied" role="status"></p>
+        <p class="kn-note" id="qd-nosave" data-i18n="no_save" hidden>This browser saves nothing: if you close the page you cannot change your answers any more.</p>
+        <form id="qd-mine" tabindex="-1" novalidate>
+            <h3 data-i18n="mine">And you, when can you?</h3>
+            <label for="qd-who" data-i18n="name">Your name</label>
+            <input id="qd-who" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" translate="no" aria-describedby="qd-who-note">
+            <p class="kn-note" id="qd-who-note" data-i18n="name_note">A nickname is enough.</p>
+            <div id="qd-slots"></div>
+            <div class="kn-row"><button type="button" id="qd-rest" data-i18n="rest">The rest is a no</button></div>
+            <button type="submit" class="kn-main" id="qd-send">Send the answers</button>
+        </form>
+        <details id="qd-answers"><summary data-i18n="all">All the answers</summary><ul class="qd-all" id="qd-all"></ul></details>
+        <p class="kn-note" id="qd-until"></p>
+        <p class="kn-note"><a href="quando.html" data-i18n="other">Other meetings</a></p>
+        <div id="qd-owner" hidden>
+            <details id="qd-people-box"><summary data-i18n="who">Who has answered</summary><ul class="cs-list cs-who" id="qd-people"></ul></details>
+            <button type="button" class="kn-off" id="qd-del" data-i18n="del">Delete everything</button>
+        </div>
+    </div>
+    <div id="vb-lang" style="text-align:center;margin:22px 0 10px"></div>
+    </main>
+<section class="vb-guide" aria-labelledby="vbg-h">
+  <div class="g-en" lang="en">
+    <h2 id="vbg-h">How to find a day that suits everybody</h2>
+    <p>In a chat with ten people "Friday?" never ends. Here you tap the days that are possible, send the link once, and everybody answers with a few taps from their own phone. At the top there is always the best day, with who can and who is missing.</p>
+    <h3>How it works</h3>
+    <ul>
+      <li>Write what you are meeting for and tap from one to 31 days on the calendar. If the time matters, ask for the morning, the afternoon or the evening too.</li>
+      <li>Send the link. Everybody writes a name and says yes, maybe or no for each day. Nobody needs an account.</li>
+      <li>The best day is the one with most people who can. If two are level, the one with more "maybe" wins, then the one with fewer "no", then the first.</li>
+      <li>You can change your answers whenever you like by opening the link again on the same phone.</li>
+      <li>Whoever made the page can take a person off or delete everything.</li>
+    </ul>
+    <h3>Tips</h3>
+    <ul>
+      <li>Propose few days. With four or five people answer at once, with thirty they put it off.</li>
+      <li>"The rest is a no" fills in the days you have not touched: tap the ones you can, then that button.</li>
+      <li>Write your own answers first, so the others see that somebody is already in.</li>
+    </ul>
+    <h3>What stays on the site</h3>
+    <p>What you are meeting for, the days, the names and the answers, until thirty days after the last day proposed. Then it all deletes itself. Anybody who has the link sees them, so send it only to the people concerned. The key that lets you change your answers stays on your phone: if you clear the browser you have to answer again with another name. More on the <a href="privacy.php">privacy page</a>.</p>
+  </div>
+  <div class="g-it" lang="it">
+    <h2>Come trovare un giorno che va bene a tutti</h2>
+    <p>In una chat di dieci persone "venerdì?" non finisce mai. Qui tocchi i giorni possibili, mandi il link una volta sola e ognuno risponde con pochi tocchi dal suo telefono. In alto c'è sempre il giorno migliore, con chi può e chi manca.</p>
+    <h3>Come funziona</h3>
+    <ul>
+      <li>Scrivi per che cosa vi vedete e tocca da uno a 31 giorni sul calendario. Se conta anche l'orario, chiedi mattina, pomeriggio o sera.</li>
+      <li>Manda il link. Ognuno scrive un nome e dice sì, forse o no per ogni giorno. Non serve un account a nessuno.</li>
+      <li>Il giorno migliore è quello in cui possono in più persone. A parità vince quello con più "forse", poi quello con meno "no", poi il primo.</li>
+      <li>Puoi cambiare le tue risposte quando vuoi, riaprendo il link sullo stesso telefono.</li>
+      <li>Chi ha creato la pagina può togliere una persona o cancellare tutto.</li>
+    </ul>
+    <h3>Consigli</h3>
+    <ul>
+      <li>Proponi pochi giorni. Con quattro o cinque la gente risponde subito, con trenta rimanda.</li>
+      <li>"Il resto è no" riempie i giorni che non hai toccato: tocca quelli in cui puoi, poi quel pulsante.</li>
+      <li>Rispondi tu per primo, così gli altri vedono che qualcuno c'è già.</li>
+    </ul>
+    <h3>Che cosa resta sul sito</h3>
+    <p>Per che cosa vi vedete, i giorni, i nomi e le risposte, fino a trenta giorni dopo l'ultimo giorno proposto. Poi si cancella tutto da solo. Chi ha il link li vede, quindi mandalo solo a chi serve. La chiave per cambiare le tue risposte resta sul tuo telefono: se svuoti il browser devi rispondere di nuovo con un altro nome. Il resto è nella <a href="privacy.php">pagina sulla privacy</a>.</p>
+  </div>
+</section>
+</body>
+</html>

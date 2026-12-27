@@ -16,7 +16,8 @@ test('the list, in Italian and English: every tool once, with its line, linked t
         const html = (await new Client(site).get('/pages/strumenti.php?lang=' + lang)).text;
         assert.match(html, title);
         for (const t of TOOLS) assert.equal(html.split(`href="?tool=${t}" data-tool="${t}"`).length, 2, lang + ' entry ' + t);
-        assert.equal((html.match(/<span class="line">[^<]{20,}<\/span>/g) || []).length, TOOLS.length, lang + ' one line each');
+        assert.equal((html.match(/<span class="line">[^<]{20,}<\/span>/g) || []).length, TOOLS.length + 2, lang + ' one line each');
+        for (const p of ['spese', 'quando']) assert.equal(html.split(`href="${p}.html" data-tool="${p}"`).length, 2, lang + ' page ' + p);
         assert.equal((html.match(/<section class="group /g) || []).length, 5, lang + ' groups');
         assert.ok(html.includes('id="tool-search"') && !html.includes('id="tool-json"') && !html.includes('js/strumenti/'), lang + ' only the list');
         assert.match(html, /js\/strumenti\.js\?v=\d+/, lang + ' search script');
@@ -74,7 +75,7 @@ test('an unknown ?tool= gets the generic page, without echoing the value', async
 test('the sitemap lists one URL per tool, the same tools the page has', async () => {
     const xml = await (await fetch(site.base + '/sitemap.php')).text();
     const page = (await new Client(site).get('/pages/strumenti.php?lang=en')).text;
-    const ids = [...page.matchAll(/data-tool="([a-z]+)"/g)].map((m) => m[1]);
+    const ids = [...page.matchAll(/\?tool=[a-z]+" data-tool="([a-z]+)"/g)].map((m) => m[1]);
     assert.deepEqual([...ids].sort(), [...TOOLS].sort());   // the page lists them by group
     for (const t of ids) assert.ok(xml.includes(`/pages/strumenti.php?tool=${t}</loc>`), 'sitemap ' + t);
 });

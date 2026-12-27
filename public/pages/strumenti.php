@@ -42,6 +42,11 @@ $TOOLS = [
     'mailheader' => [tt('E-mail header analyser', 'Analisi delle intestazioni e-mail'), tt('The path of a message and whether it is genuine (SPF, DKIM, DMARC).', 'Il percorso di un messaggio e se è autentico (SPF, DKIM, DMARC).'), 'srv', '<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>'],
     'comandi' => [tt('Linux commands by problem', 'Comandi Linux per problema'), tt('Search by what is wrong ("the disk is full"), not by name.', 'Cerca per problema ("il disco è pieno"), non per nome.'), 'srv', '<path d="M3 4h18v16H3zM7 9l3 3-3 3M13 15h4"/>'],
 ];
+// tools with a page of their own, first in "Every day": [name, line, icon, search words]; the page is <id>.html
+$PAGES = [
+    'spese' => [tt('Split the costs', 'Dividi le spese'), tt('Who owes how much to whom, after a dinner or a trip.', 'Chi deve quanto a chi, dopo una cena o un viaggio.'), '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h4"/>', 'conto dividere soldi debiti viaggio cena coinquilini tricount splitwise bill money debts trip dinner flatmates'],
+    'quando' => [tt('When do we meet?', 'Quando ci vediamo?'), tt('Everybody taps when they can, the page finds the best day.', 'Ognuno tocca quando può, la pagina trova il giorno migliore.'), '<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>', 'data giorno appuntamento sondaggio calendario riunione doodle date day poll calendar meeting schedule'],
+];
 // extra search words (both languages), only used by the search box
 $KW = [
     'media' => 'voti scuola pagella verifica interrogazione grades school marks average gpa',
@@ -194,6 +199,10 @@ require_once __DIR__ . '/../includes/scrivania.php';
         <section class="group <?= $look ?>">
             <h2><?= $group ?></h2>
             <div class="boxes">
+                <?php foreach ($key === 'day' ? $PAGES : [] as $id => [$name, $line, $icon, $words]): ?><a class="box" href="<?= $id ?>.html" data-tool="<?= $id ?>" data-k="<?= $words ?>">
+                    <span class="tile"><svg class="di" aria-hidden="true" viewBox="0 0 24 24"><?= $icon ?></svg></span>
+                    <span class="name"><?= $name ?></span><span class="line"><?= $line ?></span></a>
+                <?php endforeach; ?>
                 <?php foreach ($TOOLS as $id => [$name, $line, $grp, $icon]): if ($grp !== $key) continue; ?><a class="box" href="?tool=<?= $id ?>" data-tool="<?= $id ?>" data-k="<?= htmlspecialchars($KW[$id] ?? '', ENT_QUOTES) ?>">
                     <span class="tile"><svg class="di" aria-hidden="true" viewBox="0 0 24 24"><?= $icon ?></svg></span>
                     <span class="name"><?= $name ?></span><span class="line"><?= $line ?></span></a>
