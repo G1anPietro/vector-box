@@ -105,7 +105,11 @@
     };
     /** Our own half, complete with the addresses: with a server asked every two seconds, one message is better than many. */
     const half = async (pc) => {
-        if (pc.iceGatheringState !== 'complete') await new Promise((ok) => { pc.addEventListener('icegatheringstatechange', () => pc.iceGatheringState === 'complete' && ok()); setTimeout(ok, 2000); });
+        if (pc.iceGatheringState !== 'complete') await new Promise((ok) => {
+            pc.addEventListener('icegatheringstatechange', () => pc.iceGatheringState === 'complete' && ok());
+            pc.addEventListener('icecandidate', (e) => e.candidate?.type === 'srflx' && setTimeout(ok, 300));   // the address from outside is the last one that matters; "complete" may come seconds later
+            setTimeout(ok, 2000);
+        });
         return pc.localDescription;
     };
 
