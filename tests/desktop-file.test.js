@@ -258,3 +258,38 @@ test('on a phone: one touch opens, the button of every row has the menu, the fil
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await end(p);
 });
+
+test('the night button works in every style with a light: the pages in the windows follow, texts can be read, the glass stays glass', opts, async () => {
+    const p = await open(), root = (f) => p.evaluate(f);
+    await p.click('.os-icons [data-open="win-tools"]');
+    const page = p.frameLocator('#win-tools iframe').locator('html'); await page.locator('h1').waitFor();
+    await p.click('.os-icons [data-open="win-look"]');
+    const night = () => root(() => document.documentElement.classList.contains('night'));
+    /** The lowest contrast of the texts on the grounds of a style. */
+    const contrast = () => root(() => {
+        const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), s = getComputedStyle(document.documentElement);
+        const light = (v) => { g.fillStyle = s.getPropertyValue(v); g.fillRect(0, 0, 1, 1); const [r, b, c] = [...g.getImageData(0, 0, 1, 1).data].map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * b + 0.0722 * c; };
+        const all = [];
+        for (const t of ['--ink', '--ink-2', '--link', '--bad', '--good', '--warn']) for (const w of ['--win', '--card', '--bar']) { const [a, b] = [light(t), light(w)].sort((x, y) => y - x); all.push([(a + 0.05) / (b + 0.05), t + ' on ' + w]); }
+        return all.sort((x, y) => x[0] - y[0])[0];
+    });
+    const seen = new Set();
+    for (const l of ['talvera', 'aero', '1999']) {
+        await p.check(`[name="os-look"][value="${l}"]`);
+        assert.equal(await night(), false);
+        await p.click('.nightbtn');
+        assert.ok(await night(), l);
+        await p.waitForFunction(() => document.querySelector('#win-tools iframe').contentDocument.documentElement.classList.contains('night'), null, { timeout: 3000 });   // it hears of the choice a moment later
+        const [low, where] = await contrast();
+        assert.ok(low >= 4.5, `${l}: ${where} ${low}`);
+        const win = await root(() => getComputedStyle(document.documentElement).getPropertyValue('--win'));
+        assert.equal(await page.evaluate((e) => getComputedStyle(e).getPropertyValue('--win')), win, 'the same colours inside');
+        seen.add(win);
+        if (l === 'aero') assert.match(await root(() => getComputedStyle(document.getElementById('win-look')).backgroundColor + getComputedStyle(document.getElementById('win-look')).backdropFilter), /rgba\(.+, 0\.\d+\)blur/);
+        await p.click('.nightbtn');
+    }
+    assert.equal(seen.size, 3);
+    await p.check('[name="os-look"][value="cyber"]');
+    assert.ok(await night() && !await p.isVisible('.nightbtn'), 'Cyberpunk is always dark');
+    await end(p);
+});

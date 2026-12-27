@@ -38,6 +38,7 @@ body.home [hidden] { display: none !important; }
 .os-out a { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 46px; padding: 0 4px; font-weight: 600; text-decoration: none; }
 .os-out span { overflow: hidden; text-overflow: ellipsis; }
 .os-out .di { flex: none; width: 22px; height: 22px; }
+html.night :is(.os-start, .os-context, .os-ask) { border-color: var(--line); }
 .os-context { display: grid; min-width: 210px; padding: 6px; }
 .os-context button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 7px; background: none; text-align: left; }
 .os-context button:hover { background: var(--pick); }
@@ -153,6 +154,7 @@ body.home .terminal-input:focus-visible { outline: 0 !important; box-shadow: non
 /* the lines of an old monitor (css/components.css draws them for a black screen) */
 body.home.scanlines-active::after { opacity: 0.3; }
 html.night body.home.scanlines-active::after { opacity: 0.7; }
+html.night.retro1999 body.home.scanlines-active::after { opacity: 0.5; }
 
 /* the signatures of the wall (js/guestbook.js) use the old chat names */
 .chat-del-btn { margin-right: 5px; color: var(--bad); }
@@ -196,7 +198,7 @@ html.night body.home.scanlines-active::after { opacity: 0.7; }
     .os-files { grid-template: auto auto auto 1fr auto / minmax(0, 1fr); }
     .files-bar span { font-size: 15px; }
     #files-side { display: flex; padding: 4px 6px; overflow-x: auto; border: 0; border-bottom: 1px solid var(--line); }
-    #files-side button { flex: none; width: auto; min-height: 44px; }
+    #files-side button { flex: 1 0 auto; gap: 6px; width: auto; min-height: 44px; padding: 0 6px; font-size: 15px; }
     .files-head { display: none; }
     #files-list .item { grid-template-columns: 26px minmax(0, 1fr) auto; min-height: 48px; }
     #files-list .k { display: none; }
