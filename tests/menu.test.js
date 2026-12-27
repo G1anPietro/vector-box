@@ -91,7 +91,7 @@ test('the desktop moved to /desktop.php with its windows and a HOME link back to
     assert.ok(d.text.includes('id="win-terminal"') && d.text.includes('data-src="pages/chat.php"') && !d.text.includes('id="win-poker"'), 'poker is a page of the games shelf, not a window');
     assert.match(d.text, /<a href="index\.php">Back to the site<\/a>/);
     const tiles = [...d.text.matchAll(/id="tb-(win-[a-z]+)"/g)].map((m) => m[1]);
-    assert.ok(tiles.length === 20 && tiles.every((id) => d.text.includes(`<section id="${id}"`)), 'every app has its window: ' + tiles);
+    assert.ok(tiles.length === 21 && tiles.every((id) => d.text.includes(`<section id="${id}"`)), 'every app has its window: ' + tiles);
     assert.doesNotMatch(d.text, /pages\/(mail|stats|reader|resume)\.php/, 'the private apps only for who may open them');
     assert.match(d.text, /og:url" content="[^"]*\/desktop\.php"/);
     const nope = await fetch(site.base + '/nonexistent');

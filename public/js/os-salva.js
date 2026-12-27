@@ -88,11 +88,11 @@
         },
         stars(box, every) {
             const [g, w, h] = sheet(box), size = Math.max(w, h), put = (s, z) => Object.assign(s, { x: (Math.random() - 0.5) * size, y: (Math.random() - 0.5) * size, z, ink: any(INKS)[2], was: null }), all = Array.from({ length: 260 }, () => put({}, Math.random()));
-            every(30, () => {
+            every(24, () => {
                 g.fillStyle = '#000';
                 for (const s of all) if (s.was) g.fillRect(...s.was);
                 for (const s of all) {
-                    s.z -= 0.005;
+                    s.z -= 0.006;
                     const k = 0.35 / s.z, x = w / 2 + s.x * k, y = h / 2 + s.y * k, r = Math.min(6, 1 + 0.45 / s.z);
                     if (s.z <= 0.02 || x < 0 || y < 0 || x > w || y > h) { put(s, 1); continue; }
                     g.globalAlpha = Math.min(1, 1.15 - s.z); g.fillStyle = s.ink;
