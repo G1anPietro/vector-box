@@ -34,8 +34,8 @@ require_once __DIR__ . '/../includes/scrivania.php';
 
         <figure class="shot">
             <img src="../assets/home-menu.webp?v=<?= filemtime(__DIR__ . '/../assets/home-menu.webp') ?>" width="390" height="844" loading="lazy" decoding="async"
-                 alt="<?= $it ? 'La pagina iniziale sul telefono: in alto la frase del giorno in dialetto, poi i giochi con la casella per il codice della stanza, e sotto le icone del resto del sito.'
-                              : 'The home page on a phone, in Italian: the dialect phrase of the day at the top, then the games with the box for the room code, and below them the icons of the rest of the site.' ?>">
+                 alt="<?= $it ? 'La pagina iniziale sul telefono: in alto i giochi con la casella per il codice della stanza, sotto le icone del resto del sito.'
+                              : 'The home page on a phone, in Italian: the games at the top with the box for the room code, and below them the icons of the rest of the site.' ?>">
             <figcaption><?= $it ? 'La pagina iniziale: prima i giochi, il resto è più in basso.' : 'The home page: the games first, the rest is further down.' ?></figcaption>
         </figure>
 

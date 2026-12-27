@@ -13,7 +13,7 @@ Con `--fast` controlla solo la sintassi, in pochi secondi.
 
 ```
 public/                 l'unica cartella servita da nginx
-  index.php             la home (frase del giorno in dialetto, giochi, icone del resto, appunti: Wikipedia, strumenti, dialetti, desktop, account, novità, progetto,
+  index.php             la home (giochi, icone del resto, frase del giorno in dialetto, domanda del giorno, appunti: Wikipedia, strumenti, dialetti, desktop, account, novità, progetto,
                         mail temporanea; lettore, posta, Hunter e statistiche solo per chi può) e la pagina 404
   desktop.php           il desktop: icone, finestre, barra, menu ($APPS = elenco delle app; con una pagina, la finestra la mostra in un iframe)
   sitemap.php           elenco delle pagine pubbliche per i motori di ricerca

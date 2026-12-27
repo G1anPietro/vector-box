@@ -1,6 +1,6 @@
 <?php
-// public/index.php — the desk people land on: the sentence of the day to say in your dialect (in Italian; the question of the day in the other languages), the games,
-// the rest of the site as icons, then the class notes and what is new.
+// public/index.php — the desk people land on: the games, the rest of the site as icons, the sentence of the day to say in your dialect (only in Italian),
+// the question of the day, then the class notes and what is new.
 // nginx sends every unknown path here (try_files fallback): only "/" is the home page, the rest is a 404.
 $reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 if (!in_array($reqPath, ['/', '/index.php', null, false, ''], true)) {
@@ -151,23 +151,6 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — appunti di classe, giochi, s
     <main class="desk">
         <h1 class="sr">Talvera (vector-box)</h1>
 
-        <?php if ($dialect): ?>
-        <section class="win wide say" aria-labelledby="say-h"><div class="in">
-            <h2 id="say-h">Come si dice da te?</h2>
-            <p class="phrase">«<?= htmlspecialchars($dialect['phrase']) ?>»</p>
-            <form id="say" data-phrase="<?= htmlspecialchars($dialect['phrase']) ?>">
-                <label class="sr" for="say-d">Dialetto</label>
-                <select class="field" id="say-d" required><option value="">Il tuo dialetto…</option><?php foreach (DIALECTS as $id => $d): ?><option value="<?= $id ?>"><?= htmlspecialchars($d['it']) ?></option><?php endforeach; ?></select>
-                <label class="sr" for="say-t">Come lo dici</label>
-                <input class="field" id="say-t" required maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Come lo dici">
-                <button class="btn">Manda</button>
-            </form>
-            <p id="say-msg" role="status"></p>
-            <?php if ($dialect['said']): ?><ul class="said"><?php foreach ($dialect['said'] as $w): ?><li><b><?= htmlspecialchars(DIALECTS[$w['dialect']]['it'] ?? $w['dialect']) ?></b> <?= htmlspecialchars($w['term']) ?></li><?php endforeach; ?></ul><?php endif; ?>
-        </div></section>
-        <?php else: ?><?= $questionBox ?>
-        <?php endif; ?>
-
         <section class="win door games">
             <div class="in">
                 <h2><span class="tile"><?= deskIcon('games') ?></span><a href="pages/giochi.php"><?= $lang === 'it' ? 'Giocare' : 'Play' ?></a></h2>
@@ -193,6 +176,23 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — appunti di classe, giochi, s
         </nav>
         </section>
 
+        <?php if ($dialect): ?>
+        <section class="win wide say" aria-labelledby="say-h"><div class="in">
+            <h2 id="say-h">Come si dice da te?</h2>
+            <p class="phrase">«<?= htmlspecialchars($dialect['phrase']) ?>»</p>
+            <form id="say" data-phrase="<?= htmlspecialchars($dialect['phrase']) ?>">
+                <label class="sr" for="say-d">Dialetto</label>
+                <select class="field" id="say-d" required><option value="">Il tuo dialetto…</option><?php foreach (DIALECTS as $id => $d): ?><option value="<?= $id ?>"><?= htmlspecialchars($d['it']) ?></option><?php endforeach; ?></select>
+                <label class="sr" for="say-t">Come lo dici</label>
+                <input class="field" id="say-t" required maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Come lo dici">
+                <button class="btn">Manda</button>
+            </form>
+            <p id="say-msg" role="status"></p>
+            <?php if ($dialect['said']): ?><ul class="said"><?php foreach ($dialect['said'] as $w): ?><li><b><?= htmlspecialchars(DIALECTS[$w['dialect']]['it'] ?? $w['dialect']) ?></b> <?= htmlspecialchars($w['term']) ?></li><?php endforeach; ?></ul><?php endif; ?>
+        </div></section>
+        <?php endif; ?>
+        <?= $questionBox ?>
+
         <section class="win door notes">
             <div class="in">
                 <h2><span class="tile"><?= deskIcon('notes') ?></span><a href="pages/appunti.php"><?= $lang === 'it' ? 'Studiare' : 'Study' ?></a></h2>
@@ -201,8 +201,6 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — appunti di classe, giochi, s
                 <p class="go"><a class="btn" href="pages/appunti.php"><?= tt('Class notes', 'Appunti di classe') ?></a><a class="btn quiet" href="pages/appunti-guida.php"><?= tt('How they work', 'Come funzionano') ?></a></p>
             </div>
         </section>
-
-        <?= $dialect ? $questionBox : '' ?>
 
         <?php if (is_file(__DIR__ . '/assets/app/talvera.apk') && !str_contains((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), ' TalveraApp/')): ?>
         <section class="win wide getapp"><div class="in">
