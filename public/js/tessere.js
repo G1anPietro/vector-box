@@ -66,10 +66,10 @@
     let card = null, turned = null, lock = null;   // turned: null = as it fits best
     function fit() {
         if (!show.open) return;
-        const box = $('ts-stage'), w = box.clientWidth, h = box.clientHeight, qr = card.format === 'qr_code';
-        $('ts-turn').hidden = qr;
-        if (turned === null) turned = !qr && paint($('ts-big'), card, w, h, false, 4) < 2 && h > w;   // under a third of a millimetre many readers give up: along the phone there is more room
-        paint($('ts-big'), card, w, h, turned, 4);
+        const box = $('ts-stage'), w = box.clientWidth, h = box.clientHeight, qr = card.format === 'qr_code', width = (t) => paint($('ts-big'), card, w, h, t, 4);
+        if (turned === null) turned = !qr && width(false) < 2 && h > w;   // under a third of a millimetre many readers give up: along the phone there is more room
+        $('ts-turn').hidden = qr || width(!turned) < 1;   // the other way it would be too thin to be read
+        width(turned);
     }
     async function awake() {
         if (!show.open || document.hidden || !navigator.wakeLock || (lock && !lock.released)) return;
