@@ -25,6 +25,8 @@ const end = async (p) => { assert.deepEqual(p.errors, []); assert.deepEqual(p.po
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const states = (p) => p.evaluate(() => window.mics.map((t) => t.readyState).join());
 const has = (p, sel, cls, yes = true) => p.waitForFunction(([s, c, y]) => document.querySelector(s).classList.contains(c) === y, [sel, cls, yes]);
+/** Until it has recorded for most of a second (the beeps are twice a second); the time of the recording before is wiped first. */
+const goes = (p, n) => p.evaluate(() => { document.getElementById('rec-time').textContent = ''; }).then(() => p.waitForFunction((x) => window.mics.length === x && document.getElementById('rec-time').textContent > '0:00.8', n));
 const live = (p, sel = '.os-rec') => has(p, sel, 'live');
 const text = (p, id, re) => p.waitForFunction(([i, r]) => new RegExp(r).test(document.getElementById(i).textContent), [id, re.source]);
 const closed = (p) => p.waitForFunction(() => !document.getElementById('os-ask').open);
@@ -99,13 +101,13 @@ test('what can be done to a sound, measured: speed keeps the note, pitch keeps t
 });
 
 test('the microphone is off: window closed, put away, page hidden or left, and when the permission comes after the window was closed; a refusal is explained', opts, async () => {
-    const p = await open(), hide = (v) => p.evaluate((h) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); }, v), start = async (n) => { await p.click('#rec-go'); await live(p); await p.waitForFunction((x) => window.mics.length === x && document.getElementById('rec-time').textContent > '0:00.8', n); assert.match(await states(p), /live$/); };
+    const p = await open(), hide = (v) => p.evaluate((h) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); document.dispatchEvent(new Event('visibilitychange')); }, v), start = async (n) => { await p.click('#rec-go'); await live(p); await goes(p, n); assert.match(await states(p), /live$/); };
     await start(1); await hide(true); assert.equal(await states(p), 'ended'); await hide(false); await text(p, 'rec-note', /put away/); assert.ok(!await p.isDisabled('#rec-play'), 'what came before is kept');
-    await p.click('#rec-go'); await p.click('#ask-other'); await live(p); await p.waitForFunction(() => window.mics.length === 2 && document.getElementById('rec-time').textContent > '0:00.8'); await p.click('#win-rec .win-btn-min'); assert.match(await states(p), /ended$/);
-    await p.evaluate(() => openWindow('win-rec')); await p.click('#rec-go'); await p.click('#ask-other'); await p.waitForFunction(() => window.mics.length === 3 && document.getElementById('rec-time').textContent > '0:00.8');
+    await p.click('#rec-go'); await p.click('#ask-other'); await live(p); await goes(p, 2); await p.click('#win-rec .win-btn-min'); assert.match(await states(p), /ended$/);
+    await p.evaluate(() => openWindow('win-rec')); await p.click('#rec-go'); await p.click('#ask-other'); await goes(p, 3);
     await p.evaluate(() => closeWindow('win-rec')); assert.match(await states(p), /ended$/); await p.click('#ask-other'); await p.waitForFunction(() => document.getElementById('win-rec').classList.contains('hidden'));
     await p.evaluate(() => openWindow('win-rec')); await start(4); await p.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide'))); assert.match(await states(p), /ended$/);
-    await p.click('#rec-go'); await p.click('#ask-other'); await p.waitForFunction(() => window.mics.length === 5 && document.getElementById('rec-time').textContent > '0:00.8'); await p.evaluate(() => { window.mics.at(-1).dispatchEvent(new Event('ended')); }); await text(p, 'rec-note', /taken away/); assert.match(await states(p), /ended$/);
+    await p.click('#rec-go'); await p.click('#ask-other'); await goes(p, 5); await p.evaluate(() => { window.mics.at(-1).dispatchEvent(new Event('ended')); }); await text(p, 'rec-note', /taken away/); assert.match(await states(p), /ended$/);
     // the browser is still asking: closed in the meantime, then the permission comes
     await p.evaluate(() => { const old = navigator.mediaDevices.getUserMedia; navigator.mediaDevices.getUserMedia = async (c) => { await new Promise((r) => { window.allow = r; }); return old(c); }; });
     await p.click('#rec-go'); await p.click('#ask-other'); await p.waitForFunction(() => window.allow); await p.evaluate(() => { closeWindow('win-rec'); window.allow(); }); await p.waitForFunction(() => window.mics.length === 6 && window.mics[5].readyState === 'ended');
@@ -151,8 +153,8 @@ const EAR = () => {
     navigator.mediaDevices.getUserMedia = async () => { const s = ear(window.lastCtx).mic.stream.clone(); window.mics.push(...s.getTracks()); return s; };
 };
 test('a voice over the song: in the WAV it is where it was sung, it moves by what the slider says, and it is mixed as it is played', opts, async () => {
-    const p = await open('win-beat', EAR), A = blank(); A[4] = '1000001000100000'; A[1] = '0000000000000001';
-    await beat(p, 'sing.beat', song({ line: 'AA' }, A)); const alone = await exported(p), want = [0, 6, 10, 15, 16, 22, 26, 31].map((s) => s * 125);
+    const p = await open('win-beat', EAR), A = blank(); A[4] = '1000001000100000'; A[1] = '0000000000000100';
+    await beat(p, 'sing.beat', song({ line: 'AA' }, A)); const alone = await exported(p), want = [0, 6, 10, 13, 16, 22, 26, 29].map((s) => s * 125);
     await p.click('#beat-sing'); await live(p, '.os-beat'); await text(p, 'beat-tip', /Get ready: [1-4]/); assert.ok(await p.evaluate(() => document.getElementById('beat-grid').inert), 'the song does not change while somebody sings');
     await text(p, 'beat-tip', /Sing: 0:0[1-4]/); await has(p, '.os-beat', 'live', false); assert.equal(await states(p), 'ended', 'at the end of the song the microphone is off');
     await has(p, '.os-beat', 'on'); await p.click('#beat-play'); assert.ok(await p.isVisible('#beat-voice'));
@@ -182,7 +184,7 @@ test('on a phone: everything fits, a finger moves a handle, "back" switches the 
     await p.tap('#rec-go'); await live(p); await p.waitForFunction(() => document.getElementById('rec-time').textContent > '0:01'); await p.tap('#rec-go'); await has(p, '.os-rec', 'some'); assert.equal(await wide('.os-rec'), 0);
     const r = await p.locator('.rec-wave').boundingBox(), cdp = await p.context().newCDPSession(p), y = r.y + r.height / 2, touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y }] });
     await touch('touchStart', r.x + 11); for (let i = 1; i <= 8; i++) await touch('touchMove', r.x + 11 + i * r.width / 16); await touch('touchEnd'); const a = await p.evaluate(() => document.getElementById('rec-from').value / document.getElementById('rec-from').max); assert.ok(a > 0.4 && a < 0.6, `${a}`);
-    await p.waitForTimeout(400); await p.tap('#rec-go'); await p.tap('#ask-other'); await p.waitForFunction(() => window.mics.length === 2 && document.getElementById('rec-time').textContent > '0:00.8'); await p.tap('#win-rec .win-btn-back'); await p.waitForFunction(() => window.mics[1].readyState === 'ended'); await p.locator('#os-ask').waitFor(); await p.tap('#ask-other'); await closed(p);
+    await p.waitForTimeout(400); await p.tap('#rec-go'); await p.tap('#ask-other'); await goes(p, 2); await p.tap('#win-rec .win-btn-back'); await p.waitForFunction(() => window.mics[1].readyState === 'ended'); await p.locator('#os-ask').waitFor(); await p.tap('#ask-other'); await closed(p);
     await p.evaluate(() => openWindow('win-beat')); assert.equal(await wide('.os-beat'), 0); await p.tap('#beat-own'); await p.locator('#os-ask').waitFor({ timeout: 9000 }); await p.tap('#ask-yes'); await closed(p); assert.equal(await wide('.os-beat'), 0);
     await p.tap('[data-see="vol"]'); assert.ok(await p.isVisible('.beat-row:not([hidden]) .beat-more')); await end(p);
 });
