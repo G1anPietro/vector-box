@@ -30,7 +30,7 @@ $KINDS = [
     'daily'   => ['it' => 'Rompicapi del giorno', 'en' => 'Puzzles of the day'],
     'quiz'    => ['it' => 'Domande e parole', 'en' => 'Questions and words'],
     'cards'   => ['it' => 'Carte e tavolo', 'en' => 'Cards and table'],
-    'table'   => ['it' => 'Utili quando siete in gruppo', 'en' => 'Handy when you are a group'],
+    'table'   => ['it' => 'Utili in gruppo', 'en' => 'Handy when you are a group'],
     'arcade'  => ['it' => 'Arcade e riflessi', 'en' => 'Arcade and reflexes'],
     'puzzle'  => ['it' => 'Rompicapi', 'en' => 'Puzzles'],
     'other'   => ['it' => 'Altro', 'en' => 'Other'],

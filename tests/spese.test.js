@@ -263,3 +263,20 @@ test('in the browser: a group in Italian, a second phone in French, uneven amoun
         assert.deepEqual(errors, []);
     } finally { await b.close(); }
 });
+
+test('in the browser: the answer to an expense is lost on the way, the amount is corrected and sent again: one expense, the new amount', { skip: !pw && 'Playwright missing' }, async () => {
+    const g = (await create(await person())).json, b = await pw.chromium.launch();
+    try {
+        const p = await (await b.newContext({ locale: 'it-IT' })).newPage();
+        await p.goto(`${site.base}/pages/spese.html?lang=it#${g.id}`);
+        await p.click('#cs-new'); await p.fill('#cs-what', 'Gelato'); await p.fill('#cs-amount', '6'); await p.click('#cs-by label');
+        await p.route('**/api/spese.php', async (r) => { await r.fetch(); await r.abort(); }, { times: 1 });
+        await p.click('#cs-save');
+        await p.waitForFunction(() => /non risponde/.test(document.getElementById('cs-err').textContent));
+        assert.equal(await p.inputValue('#cs-what'), 'Gelato', 'what was written is still there');
+        await p.fill('#cs-amount', '7,5'); await p.click('#cs-save');
+        await p.waitForSelector('#cs-items li');
+        assert.deepEqual(site.db('SELECT what, cents FROM spese_items WHERE group_id = ?', [g.id]).map((x) => ({ ...x })), [{ what: 'Gelato', cents: 750 }]);
+        assert.match(await p.textContent('#cs-items li'), /7,50/);
+    } finally { await b.close(); }
+});

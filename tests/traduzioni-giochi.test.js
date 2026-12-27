@@ -55,6 +55,7 @@ for (const g of ARCADE) {
             }
         }
         if (html.includes('js/carte.js')) for (const [l, t] of Object.entries(dictionaries(read('js/carte.js')))) d[l] = { ...t, ...d[l] };   // Spider and FreeCell share the table and its texts
+        if (html.includes('js/link.js')) for (const [l, t] of Object.entries(dictionaries(read('js/link.js')))) d[l] = { ...t, ...d[l] };   // the pages "make it, send the link"
         const keys = new Set();
         for (const m of html.matchAll(/data-i18n="([^"]+)"/g)) keys.add(m[1]);
         for (const m of html.matchAll(/data-i18n-attr="([^"]+)"/g)) m[1].split(';').forEach((p) => keys.add(p.split(':')[1].trim()));
