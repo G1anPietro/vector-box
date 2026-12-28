@@ -191,26 +191,6 @@ input:-webkit-autofill:focus {
     font-weight: bold;
 }
 
-.vault-container {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    max-width: 600px;
-    margin: 0 auto;
-    width: 100%;
-}
-
-.vault-output-box {
-    background: rgba(0, 0, 0, 0.8);
-    border: 1px solid var(--border-color);
-    padding: 15px;
-    font-family: monospace;
-    font-size: 0.85rem;
-    min-height: 120px;
-    white-space: pre-wrap;
-    word-break: break-all;
-}
-
 /* Mobile Responsive Adjustments */
 @media (max-width: 768px) {
     .cyber-header {

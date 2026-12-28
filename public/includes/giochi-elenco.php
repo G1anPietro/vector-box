@@ -632,8 +632,8 @@ return [
     [
         'group' => 'solo', 'href' => 'vault.php', 'icon' => '../assets/vault/icon.svg',
         'name' => ['it' => 'ARG Vault', 'en' => 'ARG Vault'],
-        'line' => ['it' => 'Le chiavi sono nascoste in giro per il sito. Trovale e apri i file riservati.',
-                   'en' => 'The keys are hidden around the site. Find them and open the classified files.'],
+        'line' => ['it' => 'Nel server abita qualcuno dalla prima notte. Ha lasciato dodici nomi in giro per il sito: trovali.',
+                   'en' => 'Somebody has been living in the server since the first night, and left twelve names around the site: find them.'],
         'who'  => ['it' => '1 giocatore', 'en' => '1 player'],
         'how'  => ['it' => 'caccia al tesoro, senza fretta', 'en' => 'a treasure hunt, no rush'],
     ],

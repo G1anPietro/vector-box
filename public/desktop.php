@@ -41,7 +41,7 @@ $APPS = [
     'win-status'    => ['stats', tt('Server status', 'Stato del server'), 'top: 50px; left: 420px; width: 380px; height: 340px;'],
     'win-stats'     => $access['admin'] ? ['stats', tt('Statistics', 'Statistiche'), 'top: 30px; left: 250px; width: 1000px; height: 600px;', 'pages/stats.php'] : null,
     'win-dossier'   => $access['resume'] ? ['account', 'Dossier', 'top: 40px; left: 320px; width: 820px; height: 600px;', 'pages/resume.php'] : null,
-    'win-vault'     => ['lock', tt('Vault', 'Cassaforte'), 'top: 110px; left: 400px; width: 460px; height: 300px;'],
+    'win-vault'     => ['lock', 'ARG Vault', 'top: 24px; left: 290px; width: 940px; height: 640px;', 'pages/vault.php'],
     'win-virus'     => ['hunter', tt('Pretend viruses', 'Virus finti'), 'top: 30px; left: 360px; width: 560px; height: 560px;', null, true],
     'win-goals'     => ['star', tt('Hidden achievements', 'Obiettivi nascosti'), 'top: 30px; left: 380px; width: 520px; height: 560px;', null, true],
     'win-look'      => ['look', tt('Appearance', 'Aspetto'), 'top: 40px; left: 440px; width: 460px; height: 600px;'],
@@ -140,17 +140,6 @@ function osWindow(string $id): void {
                 <textarea id="public-msg-input"></textarea>
                 <button id="public-send-btn" type="button" class="btn"><?= tt('Send', 'Invia') ?></button>
                 <div id="public-msg-status" class="os-status" role="status"></div>
-            </div>
-        </section>
-
-        <?php osWindow('win-vault'); ?>
-            <div class="window-content-inner">
-                <label for="vault-key-input"><?= tt('There are keys hidden around the site. Found one? Try it here.', 'Nel sito sono nascoste delle chiavi. Ne hai trovata una? Provala qui.') ?></label>
-                <div class="os-row">
-                    <input type="text" id="vault-key-input" autocomplete="off" spellcheck="false">
-                    <button type="button" id="vault-unlock-btn" class="btn"><?= tt('Open', 'Apri') ?></button>
-                </div>
-                <div id="vault-output" class="os-status" role="status"></div>
             </div>
         </section>
 
@@ -398,6 +387,7 @@ function osWindow(string $id): void {
                     <label class="only-1999"><input type="radio" name="os-wall" value="bricks"><i data-wall="bricks"></i><span><?= tt('Bricks', 'Mattoni') ?></span></label>
                     <label class=""><input type="radio" name="os-wall" value="plain"><i data-wall="plain"></i><span><?= tt('Plain', 'Tinta unita') ?></span></label>
                     <label class="" hidden><input type="radio" name="os-wall" value="sky"><i data-wall="sky"></i><span><?= tt('Starry sky', 'Cielo stellato') ?></span></label>
+                    <label class="" id="wall-lamp" hidden><input type="radio" name="os-wall" value="lamp"><i data-wall="lamp"></i><span><?= tt('A light left on', 'Una luce accesa') ?></span></label>
                     <label class=""><input type="radio" name="os-wall" value="mine"><i data-wall="mine"></i><span><?= tt('My picture', 'La mia immagine') ?></span></label>
                 </fieldset>
                 <div class="os-row"><button type="button" class="btn quiet" id="wall-choose"><?= tt('Choose a picture', 'Scegli un’immagine') ?></button><button type="button" class="btn quiet" id="wall-forget" hidden><?= tt('Delete the picture', 'Elimina l’immagine') ?></button></div>

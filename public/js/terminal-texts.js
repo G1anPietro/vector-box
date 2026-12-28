@@ -73,7 +73,7 @@ const TERM_TEXTS = {
     c_uptime: ['How long the server has been on', 'Da quanto è acceso il server', 'Cuánto lleva encendido el servidor', 'Depuis quand le serveur est allumé', 'Wie lange der Server schon läuft'],
     c_fetch: ['The site, the server and your screen in short', 'Il sito, il server e il tuo schermo in breve', 'El sitio, el servidor y tu pantalla en breve', 'Le site, le serveur et ton écran en bref', 'Seite, Server und dein Bildschirm in Kürze'],
     c_poker: ['Opens the poker table', 'Apre il tavolo di poker', 'Abre la mesa de póker', 'Ouvre la table de poker', 'Öffnet den Pokertisch'],
-    c_vault: ['Opens the vault for the hidden keys', 'Apre la cassaforte per le chiavi nascoste', 'Abre la caja fuerte para las llaves ocultas', 'Ouvre le coffre pour les clés cachées', 'Öffnet den Tresor für die versteckten Schlüssel'],
+    c_vault: ['Opens the treasure hunt of the site', 'Apre la caccia al tesoro del sito', 'Abre la búsqueda del tesoro del sitio', 'Ouvre la chasse au trésor du site', 'Öffnet die Schatzsuche der Seite'],
     c_tools: ['Opens the page of the tools', 'Apre la pagina degli strumenti', 'Abre la página de herramientas', 'Ouvre la page des outils', 'Öffnet die Seite mit den Werkzeugen'],
 
     c_calc: ['Does the sums: + − * / ^ %, sqrt, sin, ln, pi…', 'Fa i conti: + − * / ^ %, sqrt, sin, ln, pi…', 'Hace cuentas: + − * / ^ %, sqrt, sin, ln, pi…', 'Calcule : + − * / ^ %, sqrt, sin, ln, pi…', 'Rechnet: + − * / ^ %, sqrt, sin, ln, pi…'],

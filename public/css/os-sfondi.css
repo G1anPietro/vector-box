@@ -22,6 +22,7 @@ html.night[data-wall="sea"], html.night [data-wall="sea"] { --wall: radial-gradi
 [data-wall="bricks"] { --wall: var(--veil), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 24' shape-rendering='crispEdges'%3E%3Cpath fill='%23b8b0a4' d='M0 0h48v24H0z'/%3E%3Cpath fill='%238a3324' d='M1 1h46v10H1zM0 13h23v10H0zM25 13h23v10H25z'/%3E%3Cpath fill='%23b5553f' d='M1 1h46v2H1zM0 13h23v2H0zM25 13h23v2H25z'/%3E%3C/svg%3E") 0 0 / 64px; }
 
 [data-wall="sky"] { --wall: radial-gradient(circle at 50% 50%, #fff6d2 0 1.4px, transparent 2px) 0 0 / 190px 170px, radial-gradient(circle at 20% 30%, #d3a9f5 0 1px, transparent 1.6px) 40px 60px / 130px 110px, radial-gradient(circle at 70% 60%, #b9d4ff 0 0.8px, transparent 1.4px) 0 0 / 70px 90px, linear-gradient(160deg, transparent 30%, rgba(190, 160, 245, 0.2) 46%, rgba(255, 220, 200, 0.14) 52%, transparent 68%), linear-gradient(#0b0e2b, #2b2450 62%, #5a3560); }   /* js/os-obiettivi.js opens it */
+[data-wall="lamp"] { --wall: url("../assets/desk/lamp.svg") 72% 100% / cover no-repeat #1b2040; }
 [data-wall="plain"] { --wall: linear-gradient(color-mix(in srgb, var(--link) 34%, var(--bar)) 0 0); }
 [data-wall="mine"] { --wall: var(--wall-mine, linear-gradient(var(--bar) 0 0)) center / cover no-repeat; }
 

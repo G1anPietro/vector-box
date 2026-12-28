@@ -72,6 +72,9 @@
             paint();
         });
         for (const r of all('[name="os-wall"]')) r.addEventListener('change', () => { window.vbWall(r.value); if (r.value === 'mine') window.dispatchEvent(new Event('vb-wall')); });
+        const lamp = () => { let z; try { z = JSON.parse(localStorage.getItem('vb_vault'))?.open?.z; } catch { /* no storage */ } $('wall-lamp').hidden = !z; };   // js/vault.js, also inside its window
+        lamp();
+        addEventListener('storage', lamp);
         for (const [id, o] of Object.entries(OPTIONS)) $(id).addEventListener('change', (e) => o.set(e.target.checked));
 
         // ---------- opening ----------

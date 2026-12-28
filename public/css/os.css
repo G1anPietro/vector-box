@@ -457,8 +457,6 @@ html.night.retro1999 body.home.scanlines-active::after { opacity: 0.5; }
 #guestbook-ticker:empty { display: none; }
 #guestbook-list { flex: 1; min-height: 80px; overflow-y: auto; }
 
-#vault-output .os-status, #vault-output { overflow-wrap: anywhere; }
-
 @media (min-width: 769px) {
     body.home { display: flex; flex-direction: column; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
     .desktop-viewport { flex: 1; min-height: 0; z-index: 1; }

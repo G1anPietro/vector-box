@@ -3,7 +3,7 @@
 require_once __DIR__ . '/../includes/head.php';
 require_once __DIR__ . '/../api/helpers.php';
 $v = fn(string $f) => '../' . $f . '?v=' . filemtime(__DIR__ . '/../' . $f);
-$title = tt('Vault: a treasure hunt all over the site', 'Vault: una caccia al tesoro in tutto il sito');
+$title = tt('ARG Vault: a treasure hunt all over the site', 'ARG Vault: una caccia al tesoro in tutto il sito');
 ?>
 <!DOCTYPE html>
 <html lang="<?= pageLang() ?>" data-lang-server>
@@ -21,7 +21,7 @@ $title = tt('Vault: a treasure hunt all over the site', 'Vault: una caccia al te
     <script src="<?= $v('js/vault.js') ?>" defer></script>
 </head>
 <body>
-    <header class="ar-top"><a href="giochi.php?g=solo"><?= tt('Games', 'Giochi') ?></a><h1>Vault</h1></header>
+    <header class="ar-top"><a href="giochi.php?g=solo"><?= tt('Games', 'Giochi') ?></a><h1 translate="no">ARG Vault</h1></header>
     <p class="idea-tab"><a href="idee.php?g=vault"><?= tt('Got an idea? Tell me', 'Hai un\'idea? Dimmela') ?></a></p>
     <main class="ar-main">
         <div class="va" id="vault" translate="no" data-src="<?= $v('assets/vault/rooms.json') ?>"></div>
