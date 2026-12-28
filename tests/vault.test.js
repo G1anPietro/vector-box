@@ -55,7 +55,8 @@ test('a new build keeps the sheets that people have already opened, and shows no
     const { key } = await V.attempt(toy.first, 'Red Fox');
     assert.equal((await V.reread(toy.data.boxes[0], key)).name, 'Red Fox');
     assert.equal(await V.reread(toy.data.boxes[1], key), null);
-    for (const w of ['Fox', 'FOX', 'Owl', 'Sheet', 'hint of', 'half', 'gift']) assert.ok(!toy.text.includes(w), w);
+    // long enough not to come out by chance in the scrambled letters ('Owl' did, once)
+    const low = toy.text.toLowerCase(); for (const w of ['red fox', 'redfox', 'blue owl', 'blueowl', 'red-fox', 'hint of', 'that is half', 'a gift', 'sheet 1']) assert.ok(!low.includes(w), w);
 });
 
 test('the page: both languages, and it counts as an opened game', async () => {
