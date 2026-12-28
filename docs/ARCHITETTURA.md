@@ -29,7 +29,7 @@ bin/                    programmi da riga di comando (cron/systemd), mai chiamat
 lib/                    codice Node usato da server.js e i JSON delle domande/parole dei giochi (letti dai *_lib.php)
 server.js               hub Node della chat (SSE) e vecchio pannello: NON esegue PHP
 tests/                  test automatici (node:test); tests/helpers.js avvia una copia pulita del sito
-tools/                  check.sh, backup.sh, generatori (make-lefty-css.py, make-error-pages.py, build-botola-q.py, make-world-map.py, build-catena.py),
+tools/                  check.sh, backup.sh, generatori (make-lefty-css.py, make-error-pages.py, build-botola-q.py, make-world-map.py, build-catena.py, build-vault.js),
                         stamp-assets.php, news.php, reset di password/TOTP, bot e bilanciamento del Dungeon, Whisper
 docs/                   questa documentazione
 data/                   (non in git, FUORI da public/) database SQLite, sessioni, libri, file delle classi, log
@@ -350,6 +350,11 @@ stanno in `$PAGES` di `strumenti.php`.
 l'ha creata salvato come hash, rifiuti con codice, una scrittura = un `BEGIN IMMEDIATE`, `linkServe()` fa tutto l'endpoint), lato pagina
 `js/link.js` (richieste, elenco tenuto sul telefono, copia e condividi). La scadenza va in
 `retentionDays()` e l'endpoint la controlla anche prima della pulizia.
+
+ARG Vault (`pages/vault.php`, `js/vault.js`): nomi, indizi, storia e posti **non sono nel repo**, stanno in una cartella privata del proprietario (`VAULT_DIR`, di suo
+`~/Documents/vector-box-note/vault`). `node tools/build-vault.js` li cifra in `assets/vault/rooms.json`: PBKDF2 sul nome, HKDF per ogni casella, AES-GCM. Le chiavi dei fogli
+restano in `chiavi.json` di quella cartella: rifarle chiude i fogli a chi li ha già aperti. `tests/vault.test.js` va a prendere ogni nome al suo posto se la cartella c'è,
+altrimenti salta quella parte. Se un test o un commit parla di uno di quei posti, non dice perché quella cosa è lì.
 
 ### Aggiungere un endpoint API
 

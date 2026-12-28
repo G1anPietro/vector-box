@@ -63,7 +63,7 @@ Le pagine del sito si aprono **dentro una finestra** e prendono lo stile del des
 | **Bacheca** | Lascia una firma visibile a tutti. |
 | **Scrivi all'admin** | Lascia un messaggio privato a chi gestisce il sito: arriva come notifica sul suo telefono. |
 | **Stato del server** | Da quanto è acceso, carico, memoria, servizi. |
-| **Cassaforte** | Il caveau dell'ARG: inserisci le chiavi trovate in giro per il sito. |
+| **ARG Vault** | La caccia al tesoro del sito: è la pagina `pages/vault.php`, con gli stessi progressi. |
 | **Aspetto** | Stile, sfondo, colori del terminale. |
 
 **Aspetto** ha quattro stili, ricordati dal browser (`css/os-stili.css`, `css/retro1999.css`): **Talvera** (quello del sito), **Cyberpunk** (il primo aspetto del desktop, l'unico con la
@@ -165,7 +165,7 @@ Tutti i giochi sono nella pagina **Giochi** (MENU → GIOCHI), in italiano, ingl
   imbattibile, o in due), **Snake** (scorrimento o tasti; si ferma quando la scheda è nascosta), **Forza 4** (computer
   a tre livelli o in due), **Dama italiana** (regole FID, computer a tre livelli o in due), **Impiccato** (parole italiane, 5 argomenti, serie di vittorie), **Simon** (luci e suoni).
 - **Node Breach**: trova la sequenza esadecimale nella griglia in 15 secondi.
-- **ARG Vault**: le chiavi sono nascoste in giro per il sito.
+- **ARG Vault** (`pages/vault.php`): dodici nomi nascosti in giro per il sito, ognuno apre un foglio della storia. Tre indizi per ogni casella; i progressi restano nel browser (`vb_vault`).
 - **Poker**: pagina `pages/poker.php` (nella pagina Giochi): Texas Hold'em a fiches finte, fino a 4 al tavolo; stanze pubbliche o private con codice, bot che riempiono i posti e si ritirano quando entrano persone, classifica (solo account).
   La mano migliore è scelta davvero (le cinque carte migliori su sette, kicker, scala minima A-2-3-4-5, piatto diviso
   in caso di parità); chi esce a metà mano passa il turno senza bloccare il tavolo.
