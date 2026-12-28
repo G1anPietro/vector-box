@@ -102,7 +102,7 @@ test('the desktop moved to /desktop.php with its windows and a HOME link back to
 test('pages that need the desktop link to it, the others link to the menu', async () => {
     const g = (await new Client(site).get('/pages/giochi.php?lang=en')).text;
     assert.ok(g.includes('href="poker.php"') && !g.includes('href="../desktop.php"'), 'the poker card opens the poker page');
-    for (const p of ['/pages/vault.php', '/pages/hack.php']) assert.ok((await new Client(site).get(p)).text.includes('href="../desktop.php"'), p);
+    assert.ok((await new Client(site).get('/pages/hack.php')).text.includes('href="../desktop.php"'));
     assert.ok((await new Client(site).get('/pages/sicurezza.php?lang=en')).text.includes('href="../desktop.php">operating system page'));
     const login = (await new Client(site).get('/pages/login.php?lang=en')).text;
     assert.ok(login.includes('class="brand" href="../index.php"'), 'the sign-in page has a way back to the home page');

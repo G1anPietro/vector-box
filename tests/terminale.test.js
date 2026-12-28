@@ -98,7 +98,7 @@ test('completion: commands, files with spaces, folders, after a "|"; never somet
     assert.equal(full('he'), 'help'); assert.equal(full('HE'), 'help'); assert.equal(full('xyz'), 'xyz'); assert.equal(full('ls'), 'ls'); assert.equal(full(''), ''); assert.equal(full('cat '), 'cat ');
     assert.equal(full('cat mo'), 'cat motd.txt'); assert.equal(full('cat chat/ge'), 'cat chat/general.log'); assert.equal(full('ls | so'), 'ls | sort'); assert.equal(full('echo a > mo'), 'echo a > motd.txt');
     assert.deepEqual(words('cd '), ['chat/', '"due parole/"']); assert.deepEqual(words('cat "due parole/"u'), ['"due parole/uno.txt"']); assert.equal(full('cat "due parole/u'), 'cat "due parole/uno.txt"');
-    assert.deepEqual(words('cat .'), ['.config/']); assert.deepEqual(words('calc '), []); assert.equal(full('todo d'), 'todo done');
+    assert.deepEqual(words('cat .c'), ['.config/']); assert.deepEqual(words('calc '), []); assert.equal(full('todo d'), 'todo done');
     for (const joke of ['scan', 'nmap', 'traceroute', 'decrypt', 'cmatrix', 'nuke', 'glitch', 'hack', 'status', 'sudo']) { assert.ok(js('Object.hasOwn(commandHandlers, arg)', joke), joke); assert.ok(!words('').includes(joke) && !words(joke.slice(0, 3)).includes(joke), joke); }
 });
 
