@@ -1,36 +1,32 @@
 <?php
-// public/pages/vault.php — the CIPHER_VAULT puzzle page (js/arg.js). Opened from the desktop; no API calls of its own.
+// public/pages/vault.php — the treasure hunt of the site (js/vault.js, css/vault.css): a night desk with twelve boxes. No API calls of its own.
 require_once __DIR__ . '/../includes/head.php';
+require_once __DIR__ . '/../api/helpers.php';
+$v = fn(string $f) => '../' . $f . '?v=' . filemtime(__DIR__ . '/../' . $f);
+$title = tt('Vault: a treasure hunt all over the site', 'Vault: una caccia al tesoro in tutto il sito');
 ?>
 <!DOCTYPE html>
-<html lang="<?= pageLang() ?>">
+<html lang="<?= pageLang() ?>" data-lang-server>
 <head>
-    <?php renderHead("SYSTEM // CIPHER_VAULT", true, ['js/arg.js']); ?>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#14182a">
+    <title><?= $title ?> — Talvera · vector-box</title>
+    <?= socialMeta($title . ' — Talvera · vector-box', tt('Somebody has been living in this server since the first night and left twelve names around the site. Find them: free, no account.', 'Nel server abita qualcuno dalla prima notte, e ha lasciato dodici nomi in giro per il sito. Trovali: gratis, senza account.'), '/pages/vault.php', '/assets/og/giochi.jpg') ?>
+    <link rel="icon" href="../assets/vault/icon.svg?v=2" type="image/svg+xml">
+    <script src="<?= $v('js/i18n.js') ?>"></script>
+    <link rel="stylesheet" href="<?= $v('css/arcade.css') ?>">
+    <link rel="stylesheet" href="<?= $v('css/vault.css') ?>">
+    <script src="<?= $v('js/back-step.js') ?>" defer></script>
+    <script src="<?= $v('js/vault.js') ?>" defer></script>
 </head>
 <body>
-    <canvas id="canvas" aria-hidden="true"></canvas>
-
-    <header class="cyber-header">
-        <div class="glitch">// ENCRYPTED_VAULT // ARG_DECRYPTOR</div>
-        <a href="idee.php?g=vault" class="nav-btn"><?= tt('GOT_AN_IDEA?', 'HAI_UN\'IDEA?') ?></a>
-        <a href="giochi.php?g=solo" class="nav-btn"><_ <?= tt('GAMES', 'GIOCHI') ?></a>
-        <a href="../desktop.php" class="nav-btn to-desktop"><_ <?= tt('BACK_TO_TERMINAL', 'TORNA_AL_TERMINALE') ?></a>
-    </header>
-
-    <main class="page-container-centered">
-        <div class="cyber-panel hack-container vault-container">
-            <h1 class="hack-title">>_ <?= tt('CIPHER_DECRYPTION_TERMINAL', 'TERMINALE_DECIFRATURA') ?></h1>
-            <p class="term-muted"><?= tt('Enter a decrypted key string discovered across the network logs to access classified system files.', 'Inserisci una chiave decifrata trovata nei log di rete per accedere ai file riservati del sistema.') ?></p>
-            
-            <div class="terminal-input-line">
-                <span class="prompt-symbol"><?= tt('KEY', 'CHIAVE') ?>:</span>
-                <input type="text" id="vault-key-input" aria-label="<?= tt('Key', 'Chiave') ?>" autocapitalize="characters" spellcheck="false" class="terminal-input" placeholder="<?= tt('Enter key...', 'Inserisci la chiave...') ?>" autocomplete="off">
-            </div>
-
-            <button id="vault-unlock-btn" class="nav-btn hack-reset-btn">>_ <?= tt('SUBMIT KEY', 'INVIA CHIAVE') ?></button>
-
-            <div id="vault-output" role="status" class="vault-output-box"></div>
-        </div>
+    <header class="ar-top"><a href="giochi.php?g=solo"><?= tt('Games', 'Giochi') ?></a><h1>Vault</h1></header>
+    <p class="idea-tab"><a href="idee.php?g=vault"><?= tt('Got an idea? Tell me', 'Hai un\'idea? Dimmela') ?></a></p>
+    <main class="ar-main">
+        <div class="va" id="vault" translate="no" data-src="<?= $v('assets/vault/rooms.json') ?>"></div>
+        <noscript><p><?= tt('This page needs JavaScript.', 'Questa pagina ha bisogno di JavaScript.') ?></p></noscript>
+        <div id="vb-lang"></div>
     </main>
 </body>
 </html>

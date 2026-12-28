@@ -1,0 +1,74 @@
+/* css/vault.css — pages/vault.php: the front desk of a small hotel at night. A wall, a letter, the register under the lamp, and the rack with twelve boxes and a drawer (the rest is arcade.css) */
+@font-face { font-family: "Caveat"; src: url("../assets/nonhomai/fonts/caveat-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+body:has(.va) { --bg: #14182a; --ink: #ece7da; --muted: #aeb2c6; --plank: #2a2f4a; --line: #434a6e; --edge: #0a0c17; --well: #0e1120; --gold: #e5b768;
+    --paper: #f3e9d2; --pen: #2b2440; --wood: #5b3822; --wood-2: #45291a; --hole: #1d120c; --brass: #d9ad5f;
+    background: radial-gradient(ellipse 720px 420px at 50% 210px, rgba(255, 205, 120, 0.10), transparent 70%), repeating-linear-gradient(90deg, #14182a 0 46px, #171c31 46px 92px); transition: background-color 1s; }
+body:has(.va) :is(.ar-top, .idea-tab) { max-width: 1040px; }
+.va { display: grid; gap: 26px; width: 100%; max-width: 560px; }
+.va h2 { margin: 0; font: 800 1.3rem/1.2 var(--serif); }
+.va p { margin: 0; }
+
+.va-letter { padding: 24px 22px 22px; color: var(--pen); background: linear-gradient(100deg, transparent 49.6%, rgba(43, 36, 64, 0.09) 50%, transparent 50.6%), var(--paper); border-radius: 2px; box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4); rotate: -0.5deg; }
+.va-letter p { padding-left: 1.1em; text-indent: -1.1em; font: 700 1.5rem/1.25 "Caveat", var(--serif); }
+.va-letter p + p { margin-top: 7px; }
+
+.va-register { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 18px 18px 16px; color: var(--pen); background: repeating-linear-gradient(transparent 0 33px, rgba(43, 36, 64, 0.13) 33px 34px), #fbf5e6; border: solid #7a2e35; border-width: 8px 8px 12px; border-radius: 6px; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4); }
+.va-register label, .va-said { grid-column: 1 / -1; }
+.va-register label { font-weight: 700; font-size: 1.1rem; }
+.va-register input { width: 100%; min-width: 0; min-height: 48px; padding: 2px 10px; color: var(--pen); background: #fffdf6; border: 0; border-bottom: 2px solid var(--pen); border-radius: 3px 3px 0 0; font: 700 1.7rem/1.2 "Caveat", var(--serif); }
+.va-register input:focus-visible { outline: 3px solid #7a2e35; outline-offset: 2px; }
+.va-register .va-sign { min-height: 48px; color: #fff6e6; background: #7a2e35; border-color: #5c1f26; box-shadow: 0 3px 0 #451419; }
+.va-register .va-sign:focus-visible { outline-color: var(--pen); }
+.va-said { min-height: 1.4em; font-size: 1.1rem; line-height: 1.4; }
+
+.va-rack { padding: 18px 16px 16px; background: repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.07) 0 3px, transparent 3px 11px), var(--wood); border-radius: 8px; box-shadow: inset 0 0 0 3px var(--wood-2), 0 12px 26px rgba(0, 0, 0, 0.45); }
+.va-count { padding: 2px 0 14px; color: #e9d5b8; }
+.va-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.va-box { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; width: 100%; height: 108px; padding: 8px 4px; overflow: hidden; background: linear-gradient(#0f0906, var(--hole) 45%, #2a1a11); border: 3px solid var(--wood-2); border-radius: 4px; box-shadow: inset 0 10px 14px #000; }
+.va-box:hover:not(:disabled) { border-color: var(--brass); }
+.va-box:active:not(:disabled) { transform: none; box-shadow: inset 0 10px 14px #000; }
+.va-plate { order: 2; min-width: 34px; padding: 2px 8px 1px; color: #2d1c08; background: linear-gradient(#efcf8c, var(--brass)); border-radius: 3px; font: 800 1.05rem/1.25 var(--serif); font-variant-numeric: lining-nums; text-align: center; }
+.va-slip { flex: 1; display: grid; align-content: center; justify-items: center; width: calc(100% - 6px); min-width: 0; color: var(--pen); background: var(--paper); border-radius: 2px; rotate: -1.5deg; }
+li:nth-child(3n + 2) .va-slip { rotate: 1.2deg; }
+.va-slip b { max-width: 100%; overflow-wrap: anywhere; font: 700 clamp(1rem, 4.7vw, 1.4rem)/1 "Caveat", var(--serif); }
+.va-slip span { font: 700 0.9rem/1.3 var(--digits); }
+.va-drawer { grid-column: 1 / -1; }
+.va-drawer .va-box { flex-direction: row; justify-content: center; height: 64px; background: linear-gradient(#6d4429, #573420); box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.16); }
+.va-drawer .va-box.open { flex-direction: row-reverse; background: linear-gradient(#0f0906, var(--hole)); }
+.va-drawer .va-slip { grid-auto-flow: column; gap: 14px; align-items: center; justify-content: center; height: 44px; rotate: none; }
+.va-drawer .va-slip b { font-size: 1.6rem; }
+.va-pc { display: inline-block; width: 20px; height: 15px; border: 2px solid var(--brass); border-radius: 2px; box-shadow: 0 5px 0 -2px var(--brass); }
+.va-box .va-pc { position: absolute; top: 22px; opacity: 0.75; }
+.va-legend { padding-top: 14px; font-size: 0.98rem; line-height: 1.35; color: #e9d5b8; }
+.va-legend .va-pc { margin: 0 5px 1px 0; vertical-align: -2px; }
+
+.va-sheet { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 26px 24px 20px; overflow-y: auto; color: var(--pen); background: var(--paper); border: 0; border-radius: 3px; box-shadow: 0 20px 60px #000; font-size: 1.14rem; line-height: 1.5; }
+.va-sheet::backdrop { background: rgba(8, 10, 20, 0.78); }
+.va-body p + p, .va-body h2 + p { margin-top: 12px; }
+.va-body h2:focus { outline: none; }
+.va-body h2.va-hand { font: 700 2.5rem/1.1 "Caveat", var(--serif); }
+.va-hour { font: 700 1.1rem/1.2 var(--digits); }
+.va-body .va-gift { margin-top: 20px; padding-top: 14px; border-top: 2px dashed rgba(43, 36, 64, 0.35); font-weight: 700; }
+.va-go { display: inline-block; margin-top: 10px; padding: 8px 0; color: #7a2e35; font-weight: 700; }
+.va-hints { margin: 14px 0 0; padding-left: 1.4em; }
+.va-hints li { padding-left: 4px; }
+.va-hints li + li { margin-top: 10px; }
+.va-hints li:focus { outline: none; }
+.va-sheet button { min-height: 46px; margin: 20px 10px 0 0; }
+.va-sheet .va-close { float: right; margin-right: 0; color: var(--pen); background: transparent; border-color: rgba(43, 36, 64, 0.5); box-shadow: none; }
+.va-sheet .va-close:focus-visible, .va-go:focus-visible { outline-color: #7a2e35; }
+.va-sheet.dark { color: var(--ink); background: #2b1a11; box-shadow: inset 0 0 0 3px var(--brass), 0 20px 60px #000; }
+.va-sheet.dark .va-more { color: #2d1c08; background: var(--brass); border-color: #b98a3c; }
+.va-sheet.dark .va-close { color: var(--ink); border-color: var(--brass); }
+.va-sheet.dark button:focus-visible { outline-color: #fff; }
+.va-need { color: var(--brass); font-weight: 700; }
+
+/* the end: the lamp is on */
+body.va-lit { --bg: #2e2433; background: radial-gradient(ellipse 1100px 800px at 50% 120px, rgba(255, 196, 104, 0.42), transparent 75%), repeating-linear-gradient(90deg, #2e2433 0 46px, #34283a 46px 92px); }
+
+@media (min-width: 960px) {
+    .va { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); grid-template-rows: auto 1fr; gap: 28px 34px; max-width: 1040px; align-items: start; }
+    .va-rack { grid-column: 2; grid-row: 1 / 3; }
+    .va-letter p { font-size: 1.62rem; }
+    .va-slip b { font-size: 1.35rem; }
+}
