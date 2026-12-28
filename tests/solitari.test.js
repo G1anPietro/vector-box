@@ -7,6 +7,9 @@ const { startSite } = require('./helpers');
 const load = (n) => require(path.join(__dirname, '..', 'public', 'js', n));
 const C = load('carte.js'), Sp = load('spider.js'), Fc = load('freecell.js');
 
+/** A FreeCell hint gives up after two seconds: here the clock stands still, or on a busy computer it would give up in games it can win. */
+const hint = (R, g) => { const { now } = Date; Date.now = () => 0; try { return R.hint(g); } finally { Date.now = now; } };
+
 /** 'Ks 9h' -> cards face up; '-Ks' is face down. */
 const cards = (t) => t.split(' ').filter(Boolean).map((x) => { const up = x[0] !== '-', v = up ? x : x.slice(1); return { s: v.slice(-1), r: C.RANK.indexOf(v.slice(0, -1)), up }; });
 const names = (pile) => pile.map((c) => (c.up ? '' : '-') + C.RANK[c.r] + c.s).join(' ');
@@ -152,7 +155,7 @@ test('random games never lose or double a card, and undo (the moves played again
 });
 
 test('the hints are legal, never go round in circles, and win real games', () => {
-    const follow = (R, o) => { const g = R.deal(o); for (let k = 0; k < 500 && !R.won(g); k++) { const m = R.hint(g); if (!m) return 'stopped'; assert.ok(R.play(g, m), JSON.stringify(m)); } return R.won(g) ? 'won' : 'circle'; };
+    const follow = (R, o) => { const g = R.deal(o); for (let k = 0; k < 500 && !R.won(g); k++) { const m = hint(R, g); if (!m) return 'stopped'; assert.ok(R.play(g, m), JSON.stringify(m)); } return R.won(g) ? 'won' : 'circle'; };
     for (let n = 2; n <= 6; n++) assert.equal(follow(Fc, { n }), 'won', 'freecell ' + n);
     const ends = Array.from({ length: 6 }, (_, i) => follow(Sp, { n: i + 1, suits: 1 }));
     assert.ok(ends.includes('won') && !ends.includes('circle'), ends.join());
@@ -214,7 +217,7 @@ test('in the browser: tap, drag, keyboard, undo, a reload, a win; Solitaire keep
         assert.equal(await pile('c0'), '3♦');
         // a whole game by its hints, almost: then Finish
         const log = []; const g = Fc.deal({ n: 2 });
-        while (!Fc.finish(g)) { const m = Fc.hint(g); Fc.play(g, m); log.push(m); }
+        while (!Fc.finish(g)) { const m = hint(Fc, g); Fc.play(g, m); log.push(m); }
         await put('vb_freecell', { o: { n: 2 }, log, ms: 65000 }, 'freecell');
         await p.click('[data-act="finish"]');
         await p.waitForSelector('#ct-dlg[open]', { timeout: 15000 });

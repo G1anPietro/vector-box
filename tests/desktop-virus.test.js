@@ -47,8 +47,8 @@ const clean = async (p) => assert.deepEqual(await p.evaluate(() => [document.que
 /** How each one shows, and how it is beaten with what a visitor can press. */
 const SIX = {
     1: { on: async (p) => {
-        const b = p.locator('.os-icons [data-open="win-games"]'), a = await b.boundingBox(); await p.mouse.move(a.x + 50, a.y + 30); await p.waitForTimeout(250);
-        const n = await b.boundingBox(); assert.ok(Math.hypot(n.x - a.x, n.y - a.y) > 60, 'it ran away');
+        const b = p.locator('.os-icons [data-open="win-games"]'), a = await b.boundingBox(); await p.mouse.move(a.x + 50, a.y + 30);
+        await b.evaluate(async (e, [x, y]) => { for (;;) { const n = e.getBoundingClientRect(); if (Math.hypot(n.x - x, n.y - y) > 60) return; await new Promise(requestAnimationFrame); } }, [a.x, a.y]);   // it runs away
     }, beat: async (p) => {
         const row = (await term(p, 'ps')).split('\n').find((l) => l.includes('96%')); assert.match(await term(p, 'kill 4'), /Time went on/); assert.ok(await p.locator('.vx-shy').count());
         assert.match(await term(p, 'kill ' + row.trim().split(' ')[0]), /stays that way/);
@@ -69,7 +69,7 @@ const SIX = {
         assert.equal(await p.evaluate(() => Object.keys(vbFiles.at(vbFiles.TRASH)).join()), 'old.txt', 'the real one is where it was');
     }, beat: async (p) => { await front(p, 'win-files'); await odd(p, 'trash_copy.zip').locator('.item').click(); await p.keyboard.press('Delete'); assert.equal(await odd(p, 'trash_copy.zip').count(), 1); await odd(p, 'trash_copy.zip').locator('.item').dblclick(); } },
     5: { on: async (p) => {
-        await p.waitForTimeout(800); assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.desktop-viewport')).rotate), '180deg');
+        await p.waitForFunction(() => getComputedStyle(document.querySelector('.desktop-viewport')).rotate === '180deg');
         const drag = async (sel) => { const r = await p.locator(sel).first().boundingBox(); await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await p.mouse.down(); await p.mouse.move(r.x - 200, r.y - 120, { steps: 4 }); await p.mouse.up(); };
         await drag('#win-look .window-header > span'); await drag('.os-icons [data-open="win-chat"]'); await same(p, 'nothing can be put in a wrong place');
     }, beat: async (p) => { await front(p, 'win-look'); await p.locator('.vx-floor select').selectOption('down'); } },

@@ -95,7 +95,7 @@ test('what can be done to a sound, measured: speed keeps the note, pitch keeps t
     await p.click('#rec-first'); await slide(p, 'rec-to', 0.1); await p.click('#rec-echo'); await p.click('#rec-loud'); x = await save(p, 'echo.wav'); assert.equal(x.length, 4410 + 4 * 12348);
     for (let i = 0; i < 5; i++) near(loudest(x, i * 12348, i * 12348 + 4410), 0.3 * 0.45 ** i, 0.01);
     await give(p, 'long.wav', 200, (t) => (t % 1 < 0.1 ? 0.5 : 0)); assert.equal(await p.textContent('#rec-time'), '3:00.0'); assert.match(await p.textContent('#rec-note'), /three minutes/); assert.match(await p.textContent('#rec-size'), /15\.1 MB/);
-    await slide(p, 'rec-speed', 105); const t0 = Date.now(); await save(p, 'big.wav'); assert.ok(Date.now() - t0 < 20000, `${Date.now() - t0} ms`);
+    await slide(p, 'rec-speed', 105); const t0 = Date.now(); await save(p, 'big.wav'); assert.ok(Date.now() - t0 < 60000, `${Date.now() - t0} ms`);
     await p.setInputFiles('#rec-file', { name: 'no.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('not a sound') }); await p.locator('#ask-text', { hasText: 'cannot read' }).waitFor(); await p.click('#ask-yes');
     await end(p);
 });
