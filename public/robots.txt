@@ -11,6 +11,8 @@ Disallow: /pages/dashboard.php
 Disallow: /pages/resume.php
 Disallow: /pages/stats.php
 
+# To the one who only ever answered with questions. Your name, thirteen places further on: RYVMN
+
 # Public pages (keep this domain in step with SITE_URL in .env)
 Sitemap: https://talvera.site/sitemap.php
 

@@ -82,6 +82,7 @@ function saveFileSystem() {
 }
 
 const fileSystem = loadFileSystem();
+if (fileSystem['~']?.children) fileSystem['~'].children['.guest_00000000'] ??= { type: 'file', content: 'T0RSQURFSw==' };
 let currentPath = ['~'];
 
 async function fetchChatRooms() {

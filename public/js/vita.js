@@ -12,6 +12,9 @@
         gun: ['........................O...........', '......................O.O...........', '............OO......OO............OO',
               '...........O...O....OO............OO', 'OO........O.....O...OO..............', 'OO........O...O.OO....O.O...........',
               '..........O.....O.......O...........', '...........O...O....................', '............OO......................'],
+        guest: ['.........O......................', '........O.......................', '..O...OOOO........O...O.........', '....O...O.O..O..................', '...OO..O...OO....OO.O..OOOOO....',
+                '...OO.....OO.O..OOOO.O..OO.O....', '....O....OO.....O.O.............', '...O.O...O...OOO..OO..O.O..O....', '.OOOO..O.O...OO.O.OOO...O.O.....', '...OO...O........O........O.O...',
+                '......OOO.OOO.OOO.....O.O.......', '........OOOOOOOOOOOO.O.......O..', '......OOOOO...OO..OOOOOO..OO....', '........OO.O........OO..........'],
     };
 
     const empty = (n = N) => new Uint8Array(n * n);
@@ -55,7 +58,7 @@
     VBI18N.add('it', {
         title: 'Gioco della vita — Talvera · vector-box', title_h: 'Gioco della vita', desc: 'Il Gioco della vita di Conway gratis nel browser: disegna le cellule, guardale nascere e morire. Nessun account.',
         back: '← Giochi', run: 'Avvia', stop: 'Ferma', step: 'Passo', random: 'Casuale', clear: 'Svuota', speed: 'Velocità', gen: 'Generazione', pop: 'Vive',
-        pattern: 'Schema', p_draw: 'Disegna tu', p_glider: 'Aliante', p_blinker: 'Lampeggiante', p_pulsar: 'Pulsar', p_gun: 'Cannone di Gosper', field: 'Campo di gioco',
+        pattern: 'Schema', p_draw: 'Disegna tu', p_glider: 'Aliante', p_blinker: 'Lampeggiante', p_pulsar: 'Pulsar', p_gun: 'Cannone di Gosper', p_guest: 'Ospite', field: 'Campo di gioco',
         help: 'Tocca o trascina sul campo per disegnare o cancellare le cellule. Una cellula viva con 2 o 3 vicine sopravvive, una morta con esattamente 3 vicine nasce. I bordi si collegano tra loro. Spazio avvia e ferma, S fa un passo.',
     });
     VBI18N.add('en', { run: 'Start', stop: 'Stop' });

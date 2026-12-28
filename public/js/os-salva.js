@@ -131,11 +131,16 @@
         },
         rain(box, every) {
             const [g, w, h] = sheet(box), S = 20, rows = Math.ceil(h / S), LETTERS = [...'abcdefghilmnopqrstuvzàèéìòù0123456789&?!'];
-            const put = (c, y) => Object.assign(c, { y, pace: 1 + Math.floor(Math.random() * 3), long: 6 + Math.floor(Math.random() * 20), ink: any(INKS), old: [] }), all = Array.from({ length: Math.ceil(w / S) }, () => put({}, -Math.floor(Math.random() * rows * 1.5)));
+            const put = (c, y) => Object.assign(c, { y, slow: null, pace: 1 + Math.floor(Math.random() * 3), long: 6 + Math.floor(Math.random() * 20), ink: any(INKS), old: [] }), all = Array.from({ length: Math.ceil(w / S) }, () => put({}, -Math.floor(Math.random() * rows * 1.5)));
             g.font = `600 ${S - 3}px ui-monospace, "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+            const PLAIN = String.fromCharCode(115, 111, 108, 97, 114, 105, 115);
             let t = 0;
             every(14, () => {
-                t++;
+                if (++t % 280 === 70) {
+                    const i = 2 + Math.floor(Math.random() * (all.length - 4));
+                    g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(i * S, 0, S, h);
+                    Object.assign(put(all[i], 2 + Math.floor(Math.random() * Math.max(1, rows - 14))), { slow: 0, pace: 3, long: 30, ink: ['#fff', '#fff', '#fff'] });
+                }
                 all.forEach((c, i) => {
                     if (t % c.pace) return;
                     const cell = (back, ink, alpha) => {
@@ -145,9 +150,9 @@
                         if (!ink) return;
                         g.globalAlpha = alpha; g.fillStyle = ink; g.fillText(c.old[back], i * S + S / 2, y * S + S / 2);
                     };
-                    c.old.unshift(any(LETTERS)); c.old.length = Math.min(c.old.length, c.long + 1);
+                    c.old.unshift(c.slow === null ? any(LETTERS) : PLAIN[c.slow++] || ' '); c.old.length = Math.min(c.old.length, c.long + 1);
                     cell(0, c.ink[2], 1); if (c.old.length > 1) cell(1, c.ink[1], 1);
-                    const half = c.long >> 1; if (c.old.length > half) cell(half, c.ink[1], 0.45);
+                    const half = c.long >> 1; if (c.old.length > half && c.slow === null) cell(half, c.ink[1], 0.45);
                     cell(c.long);
                     if (++c.y - c.long > rows) put(c, -Math.floor(Math.random() * 20));
                 });

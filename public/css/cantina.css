@@ -38,6 +38,8 @@ body:has(.cn) .ar-top, body:has(.cn) .idea-tab { max-width: 1060px; }
 .cn-plus { position: absolute; top: 40%; font: 700 1.3rem var(--digits); color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; pointer-events: none; white-space: nowrap; }
 .cn-led { animation: cn-blink 2.3s steps(1) infinite; }
 .cn-late { animation-delay: -1.1s; animation-duration: 3.1s; }
+@media (prefers-reduced-motion: no-preference) { .cn-tick { animation: cn-meter 21.9s steps(1) infinite; } }
+@keyframes cn-meter { 0%, 2.74%, 5.48%, 10.96%, 13.7%, 19.18%, 24.66%, 30.14%, 32.88%, 35.62%, 43.84%, 52.05%, 57.53%, 63.01%, 65.75%, 71.23%, 76.71%, 79.45% { opacity: 1; } 1.37%, 4.11%, 6.85%, 12.33%, 17.81%, 23.29%, 26.03%, 31.51%, 34.25%, 39.73%, 47.95%, 56.16%, 58.9%, 64.38%, 67.12%, 75.34%, 78.08%, 83.56% { opacity: 0.12; } }
 @keyframes cn-blink { 0%, 62%, 74% { opacity: 1; } 56%, 68% { opacity: 0.25; } }
 .cn-under { padding: 8px 2px 0; color: var(--muted); line-height: 1.35; }
 .cn-under > b { margin-right: 8px; color: var(--ink); }

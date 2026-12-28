@@ -17,6 +17,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
 </head>
 <body>
     <?= deskBar('../', pageLang(), '') ?>
+    <div class="mat" aria-hidden="true"></div>
     <main class="acc auth win"><?= deskTitle() ?><div class="in"><section class="card">
         <h1><?= tt('About', 'Chi siamo') ?></h1>
         <p><?= tt('vector-box is a personal project made and run by one person in their spare time. It started as a desktop-style site and grew into a place for games to play with friends, a small private library, shared class notes and a mailbox.', 'vector-box è un progetto personale fatto e gestito da una persona sola nel tempo libero. È nato come un sito in stile desktop ed è diventato un posto per giocare con gli amici, con una piccola biblioteca privata, gli appunti di classe condivisi e una casella di posta.') ?></p>

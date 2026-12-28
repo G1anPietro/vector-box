@@ -82,6 +82,12 @@
     max-width: 600px;
 }
 .credits-box a { color: inherit; }
+@media print {
+    #canvas { display: none; }
+    .credits-box { max-width: none; animation: none; }
+    .credits-box * { color: #000 !important; text-shadow: none !important; }
+    .credits-box::after { content: url("../assets/desk/card.svg"); display: block; margin-top: 24px; }
+}
 
 @keyframes fadeUp {
     0% { opacity: 0; transform: translateY(30px); }

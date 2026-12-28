@@ -15,6 +15,15 @@ VBI18N.add('it', {
   e503_page: '503 — Servizio non disponibile', e503_title: 'Servizio non disponibile', e503_text: 'Il sito è in manutenzione o sovraccarico. Riprovo da solo.',
   e504_page: '504 — Il server non risponde', e504_title: 'Il server non risponde', e504_text: 'Il server ci sta mettendo troppo. Riprovo da solo.',
 });
+(function () {
+  var h = document.querySelector('.err-code');
+  if (!h || h.textContent !== '404') return;
+  var b = document.createElement('button'), p = document.createElement('p');
+  b.type = 'button'; b.textContent = '0'; b.className = 'err-zero';
+  p.className = 'err-slip'; p.setAttribute('role', 'status');
+  b.addEventListener('click', function () { b.classList.add('open'); p.textContent = String.fromCharCode(72, 79, 85, 68, 73, 78, 73); });
+  h.replaceChildren('4', b, '4'); h.after(p);
+})();
 // Auto-retry for 5xx pages (<body data-retry="1">); hides "go back" when there is no history.
 (function () {
   var back = document.getElementById('err-back');

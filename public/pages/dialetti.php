@@ -24,7 +24,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
 </head>
 <body>
     <?= deskBar('../', pageLang(), '') ?>
-    <main class="acc dz win" id="dz" data-dialects="<?= htmlspecialchars(json_encode($dialects), ENT_QUOTES) ?>"><?= deskTitle('dialetti') ?><div class="in">
+    <main class="acc dz win" id="dz" data-dialects="<?= htmlspecialchars(json_encode($dialects), ENT_QUOTES) ?>"><?= deskTitle('dialetti ' . ['it' => '1M', 'en' => '2OW', 'es' => '3G', 'fr' => '4L', 'de' => '5I'][uiLang()]) ?><div class="in">
         <section class="card">
             <h1><?= tt('Dialect dictionary', 'Dizionario dei dialetti') ?></h1>
             <p class="hint"><?= tt('Words and sayings from the dialects, sent by people like you. Press play to hear them.', 'Parole e modi di dire dei dialetti, mandati da persone come te. Premi play per ascoltarli.') ?></p>

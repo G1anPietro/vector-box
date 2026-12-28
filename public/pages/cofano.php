@@ -4,6 +4,10 @@
 // live numbers of the site (api/cofano.php?action=live), both printed like terminal output. The page sets no cookie by itself.
 require_once __DIR__ . '/../includes/head.php';
 
+header('X-Past: 53 43');
+header('X-Present: 52 4F');
+header('X-Yet-To-Come: 4F 47 45');
+
 $lang = pageLang();
 $asset = fn(string $rel) => '../' . $rel . '?v=' . filemtime(__DIR__ . '/../' . $rel);
 $title = tt('Under the hood', 'Sotto il cofano');

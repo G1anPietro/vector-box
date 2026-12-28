@@ -70,6 +70,7 @@ $kinds = ['ean_13' => 'EAN-13', 'ean_8' => 'EAN-8', 'upc_a' => 'UPC-A', 'code_12
                 <button type="button" class="btn red" id="ts-del"><?= tt('Delete', 'Elimina') ?></button></p>
         </form>
         <noscript><p><?= tt('This page needs JavaScript.', 'Questa pagina ha bisogno di JavaScript.') ?></p></noscript>
+        <div class="ts-cloth" aria-hidden="true"></div>
     </div></main>
 
     <dialog id="ts-show" aria-labelledby="ts-shop">

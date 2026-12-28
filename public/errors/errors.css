@@ -10,6 +10,12 @@ html.night body::before { background-image: url("/assets/desk/sfondo-notte.svg")
 .err > * { margin: 0 24px; }
 .err > .err-tag { margin: 0; padding: 7px 16px; background: var(--bar); font-size: 15px; font-weight: 700; }
 .err > .err-code { margin-top: 20px; font-size: clamp(64px, 20vw, 104px); line-height: 1; font-weight: 800; letter-spacing: -0.03em; }
+.err-zero { display: inline-block; padding: 0; border: 0; border-radius: 12px; color: inherit; background: none; font: inherit; letter-spacing: inherit; cursor: inherit; transition: rotate 0.5s cubic-bezier(0.5, 0, 0.7, 1.6); }
+.err-zero:focus-visible { outline: 3px solid var(--ink); }
+.err-zero.open { rotate: 74deg; }
+.err > .err-slip:empty { display: none; }
+.err > .err-slip { width: fit-content; margin: -14px 24px 14px 76px; padding: 5px 14px; color: #241a3a; background: #ffe3a3; font-size: 20px; font-weight: 700; letter-spacing: 0.14em; rotate: -2deg; }
+@media (prefers-reduced-motion: reduce) { .err-zero { transition: none; } }
 .err-title { font-size: 24px; line-height: 1.25; font-weight: 800; }
 .err > .err-text { margin-top: 8px; color: var(--ink-2); }
 .err > .err-retry { margin-top: 12px; }
