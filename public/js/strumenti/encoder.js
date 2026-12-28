@@ -61,12 +61,17 @@
         b64Encode: (s) => btoa(Array.from(bytes(s), (b) => String.fromCharCode(b)).join('')),
         b64Decode: (s) => new TextDecoder().decode(Uint8Array.from(atob(s.trim()), (c) => c.charCodeAt(0))),
         hexEncode: (s) => bytes(s).map(hex).join(' '),
+        hexDecode: (s) => {
+            const h = s.replace(/0x|[\s,:]/gi, '');
+            if (!/^([0-9a-f]{2})*$/i.test(h)) throw new Error('not hexadecimal');
+            return new TextDecoder().decode(new Uint8Array((h.match(/../g) || []).map((x) => parseInt(x, 16))));
+        },
         sha256: async (s) => Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))).map(hex).join(''),
     };
     const MODES = {
         'b64-enc': ['Base64 Encode', api.b64Encode], 'b64-dec': ['Base64 Decode', api.b64Decode],
         'url-enc': ['URL Encode', encodeURIComponent], 'url-dec': ['URL Decode', decodeURIComponent],
-        'hex-enc': ['Hex Encode', api.hexEncode], 'sha256': ['SHA-256 Hash', api.sha256],
+        'hex-enc': ['Hex Encode', api.hexEncode], 'hex-dec': ['Hex Decode', api.hexDecode], 'sha256': ['SHA-256 Hash', api.sha256],
         'banner': ['ASCII Banner', api.banner], 'rot13': ['ROT13', (s) => shiftLetters(s, 13)], 'rot47': ['ROT47', api.rot47],
         'caesar': ['Caesar Shift (+key)', (s, k) => shiftLetters(s, k)], 'caesar-dec': ['Caesar Unshift (-key)', (s, k) => shiftLetters(s, -k)],
         'morse-enc': ['Morse Encode', api.morseEncode], 'morse-dec': ['Morse Decode', api.morseDecode],

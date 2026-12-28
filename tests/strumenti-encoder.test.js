@@ -15,6 +15,7 @@ test('url both ways', async () => {
 });
 test('hex and sha256', async () => {
     assert.equal(await c('hex-enc', 'è€'), 'c3 a8 e2 82 ac');
+    assert.equal(await c('hex-dec', '0xC3, a8 E282AC'), 'è€'); await assert.rejects(async () => c('hex-dec', 'c3 a'));
     assert.equal(await c('sha256', 'abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
 });
 test('rot13, rot47, caesar', async () => {
