@@ -24,6 +24,7 @@ const open = async (keep = {}, options = {}) => {
     await p.evaluate(() => { for (const id of ['win-virus', 'win-look', 'win-files', 'win-terminal']) openWindow(id); });
     await p.waitForTimeout(150);
     p.on('request', (r) => { if (r.method() !== 'GET') p.posts.push(r.url()); });
+    await p.evaluate(() => { saveFileSystem(); });   // what a new version adds to the files is saved before measuring
     p.first = await stored(p);
     return p;
 };
