@@ -4,7 +4,7 @@ Questa pagina è per chi **modifica** il codice (il proprietario o una sessione 
 strada fa una richiesta e, in fondo, **quali file toccare** per i cambi più comuni. La guida per chi usa il sito, l'elenco
 delle API e la pubblicazione sul server stanno in [DOCUMENTAZIONE.md](DOCUMENTAZIONE.md) e [DEPLOY.md](DEPLOY.md).
 
-Prima di chiudere qualsiasi modifica: `bash tools/check.sh` (sintassi di ogni file PHP e JS, poi tutti i test).
+Prima di chiudere qualsiasi modifica: `bash tools/check.sh --changed` (sintassi di ogni file PHP e JS, poi i test che riguardano i file cambiati: circa 30 secondi). Prima di mettere online: `bash tools/check.sh` (tutti i test).
 Con `--fast` controlla solo la sintassi, in pochi secondi.
 
 ---
