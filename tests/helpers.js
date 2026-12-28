@@ -6,7 +6,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const net = require('net');
-const { spawn, execFileSync } = require('child_process');
+const { DatabaseSync } = require('node:sqlite');   // a query in the test itself: starting PHP for each one cost 23 ms
+const { spawn } = require('child_process');
 
 const REPO = path.resolve(__dirname, '..');
 
@@ -42,6 +43,10 @@ async function waitForPort(port, timeoutMs = 5000) {
 async function startSite(env = {}) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vb-test-'));
     fs.cpSync(path.join(REPO, 'public'), path.join(root, 'public'), { recursive: true });
+    // a password is slow to work out on purpose (0.3 s): in this copy only, it is quick, or the tests spend minutes signing up
+    const login = path.join(root, 'public/api/login.php'), slow = 'password_hash($password, PASSWORD_DEFAULT)', source = fs.readFileSync(login, 'utf8');
+    if (!source.includes(slow)) throw new Error('login.php hashes in another way: change this line of tests/helpers.js too');
+    fs.writeFileSync(login, source.replace(slow, "password_hash($password, PASSWORD_BCRYPT, ['cost' => 4])"));
     fs.cpSync(path.join(REPO, 'lib'), path.join(root, 'lib'), { recursive: true });
     fs.cpSync(path.join(REPO, 'bin'), path.join(root, 'bin'), { recursive: true });
     fs.mkdirSync(path.join(root, 'data'), { mode: 0o750 });
@@ -49,7 +54,9 @@ async function startSite(env = {}) {
         Object.entries({ DEMO_CLASS: 'false', GEOIP_AUTO: 'false', STATUS_MEASURE: 'false', ...env }).map(([k, v]) => `${k}=${v}`).join('\n') + '\n');   // the example class is for demo.test.js only
 
     const port = await freePort();
-    const proc = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', path.join(root, 'public')], {
+    // the code cache: each request compiled everything again. The files are only just written, so without the last option they would not be kept
+    const cache = ['-d', 'opcache.enable_cli=1', '-d', 'opcache.revalidate_freq=0', '-d', 'opcache.file_update_protection=0'];
+    const proc = spawn('php', [...cache, '-S', `127.0.0.1:${port}`, '-t', path.join(root, 'public')], {
         env: { ...process.env, PHP_CLI_SERVER_WORKERS: '6' },
         stdio: 'ignore',
     });
@@ -60,10 +67,10 @@ async function startSite(env = {}) {
         root,
         /** Run SQL against the test DB (after the first request created it). */
         db(sql, params = []) {
-            const script = '$d = new PDO("sqlite:" . $argv[1]); $s = $d->prepare($argv[2]);'
-                + ' $s->execute(json_decode($argv[3], true)); echo json_encode($s->fetchAll(PDO::FETCH_ASSOC));';
-            const out = execFileSync('php', ['-r', script, path.join(root, 'data', 'vector_uplink.sqlite'), sql, JSON.stringify(params)]);
-            return JSON.parse(out.toString() || '[]');
+            const d = new DatabaseSync(path.join(root, 'data', 'vector_uplink.sqlite'), { enableForeignKeyConstraints: false, timeout: 60000 });   // both as PDO does
+            const value = (v) => (typeof v === 'boolean' || Number.isInteger(v) ? BigInt(v) : v);   // a whole number stays whole: as a double, 5 || '' would be '5.0'
+            const args = Array.isArray(params) ? params.map(value) : [Object.fromEntries(Object.entries(params).map(([k, v]) => [k, value(v)]))];
+            try { return d.prepare(sql).all(...args).map((row) => ({ ...row })); } finally { d.close(); }   // plain objects, for deepEqual
         },
         async stop() {
             proc.kill();
