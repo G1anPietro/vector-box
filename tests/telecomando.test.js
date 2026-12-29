@@ -36,6 +36,14 @@ test('the two messages: only for who has the code, delivered once', async () => 
     assert.equal((await c.post(url, { action: 'signal', room: ROOM, dev: A, to: B, body: 'x' })).status, 429, 'a room does not fill the disk');
 });
 
+/** What Dolphin 2412 makes of a packet with the settings of telecomandi.py (Dynamics.cpp, WiimoteEmu.cpp): where it points, and what the remote feels (x left, y back, z up). */
+const remote = (m) => {
+    const half = (v) => (v * 2) / 65535 - 1, aim = [half(m[53] * 256 + m[55]), half(m[52] * 256 + m[54])], roll = (m[42] - 128) / 127 * 90;
+    const turn = (axis, deg, v) => { const [i, j] = [[1, 2], [2, 0], [0, 1]][axis], c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180), o = [...v]; o[i] = v[i] * c - v[j] * s; o[j] = v[i] * s + v[j] * c; return o; };
+    const sent = [m.readFloatLE(76), -m.readFloatLE(84), -m.readFloatLE(80)];
+    return { aim, roll, feels: turn(1, roll, turn(2, aim[0] * 12.5, turn(0, aim[1] * 10, sent))) };
+};
+
 /** What Dolphin does (DualShockUDPClient.cpp): asks every second, checks the checksum, reads the fields at their place. */
 const listen = async () => {
     const socket = dgram.createSocket('udp4'), pads = {}, ports = {}, raw = {};
@@ -52,7 +60,7 @@ const listen = async () => {
         if (kind === 0x100002) {
             assert.equal(m.length, 100);
             const f = (at) => Math.round(m.readFloatLE(at) * 100) / 100 + 0;   // no "-0"
-            pads[m[20]] = { arrows: [m[47], m[46], m[45], m[44]].map((v) => (v ? 1 : 0)).join(''), cross: m[49], circle: m[50], square: m[48], up: m[47], share: m[36] & 1, l1: m[53], ps: m[38], c: m[52], z: m[54], nunchuk: m[36] & 4, stick: [m[40], m[41]], accel: [f(76), f(80), f(84)], gyro: [f(88), f(92), f(96)] };
+            pads[m[20]] = { arrows: [m[47], m[46], m[45], m[44]].map((v) => (v ? 1 : 0)).join(''), cross: m[49], circle: m[50], square: m[48], up: m[47], share: m[36] & 1, ps: m[38], c: m[36] & 2, z: m[39], ...remote(m), nunchuk: m[36] & 4, stick: [m[40], m[41]], accel: [f(76), f(80), f(84)], gyro: [f(88), f(92), f(96)] };
             (raw[m[20]] ??= []).push(m.readFloatLE(88));
         }
     });
@@ -94,7 +102,7 @@ test('two phones, the computer and Dolphin', { skip: (!chromium && 'Playwright m
     assert.equal(dolphin.pads[1].cross, 0, 'the second pressed nothing');
     await one.mouse.up();
     await until('A let go', () => dolphin.pads[0].cross === 0);
-    for (const [key, field] of [['b', 'circle'], ['one', 'square'], ['up', 'up'], ['minus', 'share'], ['center', 'l1'], ['home', 'ps']]) {
+    for (const [key, field] of [['b', 'circle'], ['one', 'square'], ['up', 'up'], ['minus', 'share'], ['home', 'ps']]) {
         await hold(two, key);
         await until(key, () => dolphin.pads[1][field] > 0);
         await two.mouse.up();
@@ -115,11 +123,11 @@ test('two phones, the computer and Dolphin', { skip: (!chromium && 'Playwright m
     await slide([[1, 0, '0100'], [0, -1, '1000'], [0, 1, '0010'], [-1, 0, '0001']]);
     await hold(one, 'up'); await until('the arrow that points up for who plays', () => dolphin.pads[0].arrows === '0100'); await one.mouse.up();
     await one.locator('#tc-side').click();
-    // The Nunchuk: attached by its button, with its stick; it and "sideways" exclude each other
+    // The Nunchuk: attached by its button, with its stick; sideways it is a game pad, and the arrows are not turned
     assert.deepEqual([dolphin.pads[0].nunchuk, dolphin.pads[0].stick, await one.locator('.stick').isVisible()], [0, [128, 128], false]);
     await one.locator('#tc-nunchuk').click();
     await until('attached', () => dolphin.pads[0].nunchuk > 0);
-    for (const key of ['c', 'z']) { await hold(one, key); await until(key, () => dolphin.pads[0][key] === 255); await one.mouse.up(); }
+    for (const key of ['c', 'z']) { await hold(one, key); await until(key, () => dolphin.pads[0][key] > 0); await one.mouse.up(); }
     const s = await one.locator('.stick').boundingBox(), to = (x, y) => one.mouse.move(s.x + s.width * (0.5 + x / 2), s.y + s.height * (0.5 + y / 2));
     await to(0, 0); await one.mouse.down();
     for (const [mx, my, want] of [[0, -0.9, [128, 255]], [0.9, 0, [255, 128]], [0, 0.9, [128, 1]], [-0.9, 0, [1, 128]]]) { await to(mx, my); await until(`stick ${mx} ${my}`, () => String(dolphin.pads[0].stick) === String(want)); }
@@ -128,16 +136,39 @@ test('two phones, the computer and Dolphin', { skip: (!chromium && 'Playwright m
     const inside = async () => one.locator('.face').evaluate((f) => [...f.querySelectorAll('button, .stick')].filter((b) => b.offsetWidth).every((b) => { const r = b.getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }));
     assert.ok(await inside(), 'all on the screen');
     await one.locator('#tc-side').click();
-    await until('detached', () => dolphin.pads[0].nunchuk === 0);
+    assert.ok(dolphin.pads[0].nunchuk > 0, 'still attached');
     assert.ok(await inside(), 'sideways too');
+    await slide([[1, 0, '1000'], [0, -1, '0001']]);
+    await one.locator('#tc-nunchuk').click();
+    await until('detached', () => dolphin.pads[0].nunchuk === 0);
     await one.locator('#tc-side').click();
     assert.deepEqual(dolphin.pads[0].accel, [0, -1, 0], 'flat on a table');
-    // Turned to the right and tilted up, as the sensors of a phone say it
-    await one.evaluate(() => {
-        setInterval(() => dispatchEvent(new DeviceMotionEvent('devicemotion', { accelerationIncludingGravity: { x: 9.80665, y: 4.903325, z: 0 }, rotationRate: { alpha: 20, beta: 10, gamma: -30 }, interval: 16 })), 16);
-    });
-    await until('motion', () => dolphin.pads[0].accel[0] === -1);
-    assert.deepEqual([dolphin.pads[0].accel[1], dolphin.pads[0].accel[2], dolphin.pads[0].gyro], [0, 0.5, [20, 30, 10]]);
+    // The pointer: the phone turns as its sensors say (g and degrees a second), Dolphin gets where it points
+    const move = (acc, turn) => one.evaluate(([[x, y, z], [alpha, beta, gamma]]) => {
+        clearInterval(window.moving);
+        window.moving = setInterval(() => dispatchEvent(new DeviceMotionEvent('devicemotion', { accelerationIncludingGravity: { x: x * 9.80665, y: y * 9.80665, z: z * 9.80665 }, rotationRate: { alpha, beta, gamma }, interval: 16 })), 16);
+    }, [acc, turn]);
+    const p0 = () => dolphin.pads[0], near = (got, want, by, what) => got.forEach((v, i) => assert.ok(Math.abs(v - want[i]) < by, `${what}: ${got} is not ${want}`)), still = [0, 0, 0], flat = [0, 0, 1];
+    await move(flat, still); await until('in the middle', () => p0().aim.every((v) => Math.abs(v) < 0.001));
+    await move(flat, [0, 0, -20]); await until('right, and it stops at the edge', () => p0().aim[0] === 1);
+    await until('at the edge the game feels the whole turn', () => p0().gyro[1] === 20);
+    near(p0().feels, [0, 0, 1], 0.02, 'flat');
+    await move(flat, [0, 0, 20]); await until('it comes back at once', () => p0().aim[0] < 0.9);
+    await move(flat, [0, 0, 1]); const slow = p0().aim[0]; await until('slow turns count too', () => p0().aim[0] < slow - 0.05);
+    await move(flat, still); await hold(one, 'center'); await until('center', () => p0().aim.every((v) => Math.abs(v) < 0.001)); await one.mouse.up();
+    await move(flat, [10, 0, 0]); await until('up', () => p0().aim[1] > 0.5); assert.ok(Math.abs(p0().aim[0]) < 0.05, 'and only up');
+    const lean = [-Math.sin(Math.PI / 9), 0, Math.cos(Math.PI / 9)];
+    await move(lean, still); await until('leaning right', () => Math.abs(p0().roll - 20) < 1);
+    near(p0().feels, [-lean[0], 0, lean[2]], 0.02, 'the game feels the phone as it is');
+    // Sideways with the Nunchuk: the top of the phone is on the left, up is its right edge
+    await one.locator('#tc-nunchuk').click(); await one.locator('#tc-side').click();
+    await move([0.5, 0, Math.sqrt(0.75)], still); await hold(one, 'center'); await until('center', () => p0().aim.every((v) => Math.abs(v) < 0.001)); await one.mouse.up();
+    await until('raised ahead, not leaning', () => Math.abs(p0().roll) < 1 && Math.abs(p0().feels[1] + 0.5) < 0.02);
+    await move([0.5, 0, Math.sqrt(0.75)], [0, -10, 0]); await until('up', () => p0().aim[1] > 0.3); assert.ok(Math.abs(p0().aim[0]) < 0.1, 'and only up');
+    // Sideways without it, a wheel: the pointer waits, the sensors go as they are
+    await one.locator('#tc-nunchuk').click(); await move([1, 0.5, 0], [20, 10, -30]);
+    await until('as they are', () => p0().roll === 0 && p0().gyro.join() === '20,30,10'); near(p0().feels, [-1, -0.5, 0], 0.02, 'a wheel');
+    await one.locator('#tc-side').click();
     assert.notEqual(dolphin.raw[0].at(-1), dolphin.raw[0].at(-2), 'never perfectly still: Dolphin would lose the pointer');
 
     // A phone that comes back finds its place; the page closed = no controllers
@@ -161,9 +192,20 @@ test('it sets Dolphin up, keeping the rest and the old files', { skip: !python &
     assert.match(read('DSUClient.ini'), /Enabled = True\nEntries = Phones:127\.0\.0\.1:26760;Mine:10\.0\.0\.9:26760;\n/);
     const remotes = read('WiimoteNew.ini');
     for (const n of [0, 1, 2, 3]) assert.match(remotes, new RegExp(`\\[Wiimote${n + 1}\\]\nDevice = DSUClient/${n}/Phones\nSource = 1\nButtons/A = Cross`));
-    assert.match(remotes, /Extension = `R3`\nNunchuk\/Buttons\/C = R1/);
+    assert.match(remotes, /Extension = `R3`\nNunchuk\/Buttons\/C = L3/);
+    assert.match(remotes, /IMUIR\/Enabled = False/);
     assert.match(remotes, /\[BalanceBoard\]\nDevice = Board/); assert.doesNotMatch(remotes, /Cursor/);
     assert.match(read('WiimoteNew.ini.before-phones'), /Device = Old/);
+});
+
+test('it notices a Dolphin set up by an older version', { skip: !python && 'Python missing' }, () => {
+    const fs = require('node:fs'), home = fs.mkdtempSync(path.join(site.root, 'home-')), dir = path.join(home, 'dolphin-emu');
+    const old = () => spawnSync('python3', ['-c', `import sys; sys.path.insert(0, ${JSON.stringify(path.join(site.root, 'public/assets/telecomando'))}); import telecomandi as t; print(t.old_settings()); t.set_up_dolphin("") if sys.argv[1:] else 0`, ...(old.fix ? ['fix'] : [])], { encoding: 'utf8', env: { ...process.env, HOME: home, XDG_CONFIG_HOME: home } }).stdout.split('\n')[0];
+    fs.mkdirSync(dir); fs.writeFileSync(path.join(dir, 'Dolphin.ini'), '[Core]\n');
+    assert.equal(old(), 'False', 'never set up: nothing to say');
+    fs.writeFileSync(path.join(dir, 'WiimoteNew.ini'), '[Wiimote1]\nDevice = DSUClient/0/Phones\nIMUIR/Recenter = L1\n');
+    old.fix = true; assert.equal(old(), 'True'); old.fix = false;
+    assert.equal(old(), 'False');
 });
 
 test('only the page of the site may speak to the program', { skip: !python && 'Python missing' }, async () => {

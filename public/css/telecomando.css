@@ -10,6 +10,7 @@
 .tc-players li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 60px; padding: 8px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
 .tc-players .on { background: var(--good-bg); }
 .tc-now { flex: 1; color: var(--ink-2); }
+#tc-speed { width: min(100%, 260px); min-height: 44px; vertical-align: middle; }
 #tc-go { min-width: 180px; min-height: 60px; font-size: 1.2em; }
 
 /* the remote: always upright on the glass, whatever the browser does when the phone turns */
@@ -23,6 +24,8 @@
 .side .face { padding: 12px max(20px, env(safe-area-inset-top)); gap: 10px 14px;
     grid-template: auto 3fr 2fr auto / minmax(0, 1.25fr) minmax(0, .8fr) minmax(0, .55fr) minmax(0, .7fr) minmax(0, .7fr); grid-template-areas: "s s s g g" "x a b o t" "x r r o t" "x r r c c"; }
 .nunchuk .face { grid-template: auto auto 5fr 3fr auto 2fr 2fr / repeat(4, minmax(0, 1fr)); grid-template-areas: "s s s s" "g g g g" "n n a a" "z e b b" "x x r r" "x x o t" "x x c c"; }
+/* both: like a game pad */
+.nunchuk.side .face { grid-template: auto repeat(4, minmax(0, 1fr)) / minmax(0, 1.5fr) minmax(0, .6fr) minmax(0, 1.2fr) minmax(0, .6fr) minmax(0, .6fr) minmax(0, 1.2fr); grid-template-areas: "s s s g g g" "n e x r r a" "n e x o t a" "n z x o t b" "n z x c c b"; }
 /* Full screen, some phones cover the top with the bar of the camera and do not say how tall it is */
 :fullscreen .face { padding-top: max(44px, env(safe-area-inset-top)); }
 :fullscreen .side .face { padding-top: 12px; padding-left: max(44px, env(safe-area-inset-top)); }

@@ -29,8 +29,9 @@ OURS = re.compile(r"https://(prova\.)?talvera\.site|http://(localhost|127\.0\.0\
 QUIET = 1.0   # seconds without news of a phone: its buttons are let go
 FORGET = 5.0  # seconds without a request: that Dolphin is gone
 # One phone, as the page sends it: player 0-3, running number, buttons, acceleration in g and rotation in degrees a second (x right, y to the top, z out of the screen),
-# stick of the Nunchuk (right and up are positive).
-PHONE = struct.Struct("<BIH6f2b")
+# stick of the Nunchuk (right and up are positive), pointer on the screen (0-65535, from the left and from the bottom), roll (127 = 90 degrees to the right).
+# The phone works the pointer out: Dolphin would add up the rotations, and lose the slow ones and those that arrive late.
+PHONE = struct.Struct("<BIH6f2b2Hb")
 A, B, ONE, TWO, MINUS, PLUS, HOME, UP, DOWN, LEFT, RIGHT, CENTER, C, Z, NUNCHUK = (1 << n for n in range(15))
 
 
@@ -42,6 +43,7 @@ class Pad:
     def rest(self):
         self.buttons = self.buttons & NUNCHUK  # it stays attached: games stop when it goes
         self.motion, self.stick = (0.0, 0.0, 1.0, 0.0, 0.0, 0.0), (0, 0)  # flat on a table
+        self.aim, self.roll = (32768, 32768), 0
 
 
 pads = [Pad() for _ in range(4)]
@@ -67,10 +69,11 @@ def pad_data(n):
     tremble = .002 if pad.count & 1 else -.002  # with perfectly still numbers Dolphin loses the pointer (seen with 2412)
     b, (ax, ay, az, gx, gy, gz) = pad.buttons, (v + tremble for v in pad.motion)
     held = lambda *bits: bytes(255 if b & bit else 0 for bit in bits)
-    first = sum(value for bit, value in ((LEFT, 128), (DOWN, 64), (RIGHT, 32), (UP, 16), (PLUS, 8), (NUNCHUK, 4), (MINUS, 1)) if b & bit)
-    second = sum(value for bit, value in ((ONE, 128), (A, 64), (B, 32), (TWO, 16), (C, 8), (CENTER, 4), (Z, 2)) if b & bit)
-    return message(0x100002, about(n) + struct.pack("<BIBBBB4B", 1, pad.count & 0xFFFFFFFF, first, second, bool(b & HOME), 0, *(max(0, 128 + v) for v in pad.stick), 128, 128)
-                   + held(LEFT, DOWN, RIGHT, UP, ONE, A, B, TWO, C, CENTER, Z, 0) + bytes(12)
+    first = sum(value for bit, value in ((LEFT, 128), (DOWN, 64), (RIGHT, 32), (UP, 16), (PLUS, 8), (NUNCHUK, 4), (C, 2), (MINUS, 1)) if b & bit)
+    second = sum(value for bit, value in ((ONE, 128), (A, 64), (B, 32), (TWO, 16)) if b & bit)
+    x, y = pad.aim
+    return message(0x100002, about(n) + struct.pack("<BIBBBB4B", 1, pad.count & 0xFFFFFFFF, first, second, bool(b & HOME), bool(b & Z), *(max(0, 128 + v) for v in pad.stick), 128 + pad.roll, 128)
+                   + held(LEFT, DOWN, RIGHT, UP, ONE, A, B, TWO) + bytes((y >> 8, x >> 8, y & 255, x & 255)) + bytes(12)
                    # Dolphin: up is -y, left is +x, forward is +z; pitch up, yaw right and roll right are positive
                    + struct.pack("<Q6f", time.monotonic_ns() // 1000, -ax, -az, ay, gx, -gz, gy))
 
@@ -147,7 +150,7 @@ async def page(reader, writer, dsu):
             return
         accept = base64.b64encode(hashlib.sha1((headers["sec-websocket-key"] + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest()).decode()
         writer.write(f"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\n\r\n".encode())
-        hello = json.dumps({"v": 2, "ips": addresses()[:8]}).encode()
+        hello = json.dumps({"v": 3, "again": old_settings(), "ips": addresses()[:8]}).encode()
         writer.write(bytes((0x81, 126)) + struct.pack(">H", len(hello)) + hello if len(hello) > 125 else bytes((0x81, len(hello))) + hello)
         print("The page is connected.")
         while True:
@@ -157,12 +160,13 @@ async def page(reader, writer, dsu):
             if kind == 9:
                 writer.write(bytes((0x8A, len(data))) + data)
             elif kind == 2 and len(data) == PHONE.size:
-                n, _, buttons, *motion, x, y = PHONE.unpack(data)
+                n, _, buttons, *motion, x, y, right, up, roll = PHONE.unpack(data)
                 if n < 4 and all(abs(v) < 1e5 for v in motion):  # false for "not a number" too
                     pad = pads[n]
                     if not pad.on:
                         print(f"Player {n + 1} is here.")
                     mine.add(n)
+                    pad.aim, pad.roll = (right, up), max(-127, roll)
                     pad.on, pad.seen, pad.buttons, pad.motion, pad.stick = True, time.monotonic(), buttons, tuple(motion), (x, y)
                     dsu.tell(n)
     except (asyncio.IncompleteReadError, asyncio.LimitOverrunError, asyncio.TimeoutError, ConnectionError, ValueError):
@@ -178,22 +182,37 @@ async def page(reader, writer, dsu):
 
 REMOTE = {
     "Source": "1", "Buttons/A": "Cross", "Buttons/B": "Circle", "Buttons/1": "Square", "Buttons/2": "Triangle", "Buttons/-": "Share", "Buttons/+": "Options",
-    "Buttons/Home": "PS", "D-Pad/Up": "`Pad N`", "D-Pad/Down": "`Pad S`", "D-Pad/Left": "`Pad W`", "D-Pad/Right": "`Pad E`", "IMUIR/Recenter": "L1",
+    "Buttons/Home": "PS",
+    # The pointer: two bytes on each axis, twice their value minus one. The roll goes to Dolphin too, or games lose the pointer when the remote is not level
+    "IR/Right": "(`L1` * 512 + `L2` * 2) / 257", "IR/Left": "1", "IR/Up": "(`R1` * 512 + `R2` * 2) / 257", "IR/Down": "1", "IMUIR/Enabled": "False",
+    "IR/Total Yaw": "25.", "IR/Total Pitch": "20.", "Tilt/Left": "`Right X-`", "Tilt/Right": "`Right X+`", "Tilt/Angle": "90.",
+    "IMUGyroscope/Dead Zone": "0.", "IMUGyroscope/Calibration Period": "0.",
+    "D-Pad/Up": "`Pad N`", "D-Pad/Down": "`Pad S`", "D-Pad/Left": "`Pad W`", "D-Pad/Right": "`Pad E`",
     **{f"IMUAccelerometer/{way}": f"`Accel {way}`" for way in ("Up", "Down", "Left", "Right", "Forward", "Backward")},
     **{f"IMUGyroscope/{way}": f"`Gyro {way}`" for way in ("Pitch Up", "Pitch Down", "Roll Left", "Roll Right", "Yaw Left", "Yaw Right")},
     # The phone attaches and detaches the Nunchuk while the game runs: 0 = nothing, 1 = Nunchuk. One phone is both hands: its motion goes to both
-    "Extension": "`R3`", "Nunchuk/Buttons/C": "R1", "Nunchuk/Buttons/Z": "R2",
+    "Extension": "`R3`", "Nunchuk/Buttons/C": "L3", "Nunchuk/Buttons/Z": "`Touch Button`",
     "Nunchuk/Stick/Up": "`Left Y+`", "Nunchuk/Stick/Down": "`Left Y-`", "Nunchuk/Stick/Left": "`Left X-`", "Nunchuk/Stick/Right": "`Left X+`",
     **{f"Nunchuk/IMUAccelerometer/{way}": f"`Accel {way}`" for way in ("Up", "Down", "Left", "Right", "Forward", "Backward")},
 }
 
 
-def set_up_dolphin(folder):
+def folders():
     home, data = Path.home(), Path(os.environ.get("APPDATA") or "/nowhere")
     usual = [Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config") / "dolphin-emu", home / ".var/app/org.DolphinEmu.dolphin-emu/config/dolphin-emu",
              home / "Documents/Dolphin Emulator/Config", home / "OneDrive/Documents/Dolphin Emulator/Config", data / "Dolphin Emulator/Config",
              home / "Library/Application Support/Dolphin/Config"]
-    found = [d for d in ([Path(folder)] if folder else usual) if (d / "Dolphin.ini").is_file()]
+    return [d for d in usual if (d / "Dolphin.ini").is_file()]
+
+
+def old_settings():
+    """Dolphin was set up by an older version of this program: the pointer would not work."""
+    texts = [f.read_text(encoding="utf-8", errors="replace") for d in folders() if (f := d / "WiimoteNew.ini").is_file()]
+    return any("DSUClient/0/Phones" in t and REMOTE["IR/Right"] not in t for t in texts)
+
+
+def set_up_dolphin(folder):
+    found = [d for d in ([Path(folder)] if folder else folders()) if (d / "Dolphin.ini").is_file()]
     if not found:
         sys.exit("I can't find Dolphin's settings: open Dolphin once and close it, or write the folder with Dolphin.ini after --dolphin.")
     for d in found:
@@ -229,6 +248,8 @@ async def main():
         await asyncio.start_server(lambda r, w: page(r, w, dsu), "127.0.0.1", PAGE_PORT)
     except OSError:
         sys.exit("The ports 26760 and 26761 are taken: is this program already running, or another one for controllers?")
+    if old_settings():
+        print("Dolphin still has the settings of an older version: stop me, close Dolphin and start me again with --dolphin.")
     print("Ready. Open talvera.site/pages/telecomando.php on this computer. Ctrl+C to stop.")
     while True:
         await asyncio.sleep(0.05)
