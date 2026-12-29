@@ -36,6 +36,7 @@ $key = fn(string $k, string $face, string $name): string => '<button type="butto
             <h2><?= tt('1. The program', '1. Il programma') ?></h2>
             <p id="tc-prog" role="status"></p>
             <div id="tc-how">
+                <p><?= tt('Use Chrome or Edge. If the browser asks to reach this device or the local network, allow it: without that the page cannot find the program.', 'Usa Chrome o Edge. Se il browser chiede di raggiungere questo dispositivo o la rete locale, permetti: senza, la pagina non trova il programma.') ?></p>
                 <p><?= tt('A page cannot talk to Dolphin by itself: this small program does it. It needs Python, and only this computer can reach it.', 'Una pagina da sola non può parlare con Dolphin: lo fa questo piccolo programma. Serve Python, e lo raggiunge solo questo computer.') ?></p>
                 <p><a class="btn" href="../assets/telecomando/telecomandi.py?v=<?= $v ?>" download="telecomandi.py"><?= tt('Download the program', 'Scarica il programma') ?></a></p>
                 <p><?= tt('The first time, with Dolphin closed, open a terminal in the folder of the file and write:', 'La prima volta, con Dolphin chiuso, apri un terminale nella cartella del file e scrivi:') ?> <code translate="no">python telecomandi.py --dolphin</code></p>
