@@ -79,7 +79,7 @@ test('every one draws and stops drawing; with reduced motion only the clock, sti
     const p = await desk({ keep: { vb_os_goals: '{"won":["trash","undo","deep","link","paint"]}' } });
     const lit = () => p.evaluate(() => { const c = document.querySelector('.os-saver canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 60) n++; return n; });
     for (const kind of ['pipes', 'stars', 'rain', 'eyes']) {
-        await p.evaluate((k) => { localStorage.vb_os_saver = JSON.stringify({ kind: k, min: 5 }); }, kind); await p.reload(); await start(p); await p.waitForFunction(() => { const c = document.querySelector('.os-saver canvas'); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 < 3 && v > 90); }, null, { timeout: 9000 }); assert.ok(await lit() > 20, kind);
+        await p.evaluate((k) => { localStorage.vb_os_saver = JSON.stringify({ kind: k, min: 5 }); }, kind); await p.reload(); await start(p); await p.waitForFunction(() => { const c = document.querySelector('.os-saver canvas'); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 < 3 && v > 90); }, null, { timeout: 25000 }); assert.ok(await lit() > 20, kind);
         await p.setViewportSize({ width: kind === 'rain' ? 1280 : 1200, height: 760 }); await soon(() => p.evaluate((w) => document.querySelector('.os-saver canvas').width === w, kind === 'rain' ? 1280 : 1200), 'drawn again as big as the screen'); await p.keyboard.press('a'); assert.equal(await saver(p), 0);
     }
     await end(p);

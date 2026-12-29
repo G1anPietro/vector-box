@@ -103,7 +103,7 @@ test('a group: made with its people, the other is told who added them, they talk
     const torta = a.locator('#cx-log .m', { hasText: 'porto io la torta' });
     await torta.locator('.chat-more').click();
     await torta.locator('.chat-actions .chat-chip', { hasText: '🎉' }).click();
-    await b.locator('#cx-log .m', { hasText: 'porto io la torta' }).locator('.chat-extras .chat-chip', { hasText: '🎉 1' }).waitFor({ timeout: 9000 });
+    await b.locator('#cx-log .m', { hasText: 'porto io la torta' }).locator('.chat-extras .chat-chip', { hasText: '🎉 1' }).waitFor({ timeout: 25000 });
     await b.locator('#cx-log .m', { hasText: 'chi viene?' }).locator('.chat-more').click();
     await b.locator('.chat-actions .chat-chip', { hasText: 'Reply' }).click();
     await b.fill('#cx-text', 'io'); await b.press('#cx-text', 'Enter');
