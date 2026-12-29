@@ -28,6 +28,7 @@ $key = fn(string $k, string $face, string $name): string => '<button type="butto
         <div id="tc-start" hidden>
             <p class="lead"><?= tt('Hold the phone like the remote: the top towards the TV.', 'Tieni il telefono come il telecomando: la parte alta verso la TV.') ?></p>
             <p><?= tt('When the game wants the remote sideways, press “Sideways” and turn the phone with its top to the left: the arrows go under the left thumb, 1 and 2 under the right one.', 'Quando il gioco vuole il telecomando in orizzontale, premi “Orizzontale” e gira il telefono con la parte alta a sinistra: le frecce vanno sotto il pollice sinistro, 1 e 2 sotto il destro.') ?></p>
+            <p><?= tt('For the games with the Nunchuk, press “Nunchuk”: the stick, C and Z appear, and the game sees it attached.', 'Per i giochi con il Nunchuk, premi “Nunchuk”: compaiono la levetta, C e Z, e il gioco lo vede collegato.') ?></p>
             <p><button type="button" class="btn" id="tc-go"><?= tt('Start', 'Inizia') ?></button></p>
             <p class="muted"><?= tt('If the phone asks, allow the motion sensors. Hold it tight, or use a case with a strap.', 'Se il telefono lo chiede, permetti i sensori di movimento. Tienilo ben stretto, o usa una custodia con il laccetto.') ?></p>
         </div>
@@ -50,13 +51,16 @@ $key = fn(string $k, string $face, string $name): string => '<button type="butto
             <ol id="tc-players" class="tc-players"></ol>
             <h2><?= tt('3. Play', '3. Si gioca') ?></h2>
             <p><?= tt('Start the game in Dolphin. If the hand on the screen drifts away, point the phone at the middle of the TV and press “Center”.', 'Avvia il gioco in Dolphin. Se la mano sullo schermo si sposta, punta il telefono al centro della TV e premi “Centra”.') ?></p>
+            <p><?= tt('Late? The phone shows the delay to this computer, in thousandths of a second. If it is low, the rest comes from the TV: turn on its game mode.', 'In ritardo? Il telefono mostra il ritardo verso questo computer, in millesimi di secondo. Se è basso, il resto viene dalla TV: accendi la modalità gioco.') ?></p>
         </div>
         <noscript><p><?= tt('JavaScript is needed here.', 'Qui serve JavaScript.') ?></p></noscript>
     </div></main>
     <div id="tc-pad" class="pad" hidden>
         <div class="face">
-            <p class="state"><span id="tc-leds" aria-hidden="true"><i></i><i></i><i></i><i></i></span> <span id="tc-state" role="status"></span></p>
-            <button type="button" id="tc-side" class="k-side" aria-pressed="false"><?= tt('Sideways', 'Orizzontale') ?></button>
+            <p class="state"><span id="tc-leds" aria-hidden="true"><i></i><i></i><i></i><i></i></span> <span id="tc-state" role="status"></span> <span id="tc-ms"></span></p>
+            <div class="modes"><button type="button" id="tc-side" class="k-side" aria-pressed="false"><?= tt('Sideways', 'Orizzontale') ?></button><button type="button" id="tc-nunchuk" class="k-side" aria-pressed="false" translate="no">Nunchuk</button></div>
+            <div class="stick" role="img" aria-label="<?= tt('Stick of the Nunchuk', 'Levetta del Nunchuk') ?>"><i></i></div>
+            <?= $key('c', 'C', 'C') . $key('z', 'Z', 'Z') ?>
             <div class="cross"><?= $key('up', '▲', tt('Up', 'Su')) . $key('left', '◀', tt('Left', 'Sinistra')) . $key('right', '▶', tt('Right', 'Destra')) . $key('down', '▼', tt('Down', 'Giù')) ?></div>
             <?= $key('a', 'A', 'A') . $key('b', 'B', 'B') ?>
             <div class="row"><?= $key('minus', '−', tt('Minus', 'Meno')) . $key('home', '⌂', 'Home') . $key('plus', '+', tt('Plus', 'Più')) ?></div>

@@ -28,18 +28,20 @@ PAGE_PORT, DSU_PORT = 26761, 26760
 OURS = re.compile(r"https://(prova\.)?talvera\.site|http://(localhost|127\.0\.0\.1)(:\d+)?")
 QUIET = 1.0   # seconds without news of a phone: its buttons are let go
 FORGET = 5.0  # seconds without a request: that Dolphin is gone
-# One phone, as the page sends it: player 0-3, running number, buttons, acceleration in g and rotation in degrees a second (x right, y to the top, z out of the screen).
-PHONE = struct.Struct("<BIH6f")
-A, B, ONE, TWO, MINUS, PLUS, HOME, UP, DOWN, LEFT, RIGHT, CENTER = (1 << n for n in range(12))
+# One phone, as the page sends it: player 0-3, running number, buttons, acceleration in g and rotation in degrees a second (x right, y to the top, z out of the screen),
+# stick of the Nunchuk (right and up are positive).
+PHONE = struct.Struct("<BIH6f2b")
+A, B, ONE, TWO, MINUS, PLUS, HOME, UP, DOWN, LEFT, RIGHT, CENTER, C, Z, NUNCHUK = (1 << n for n in range(15))
 
 
 class Pad:
     def __init__(self):
-        self.on, self.seen, self.count = False, 0.0, 0
+        self.on, self.seen, self.count, self.buttons = False, 0.0, 0, 0
         self.rest()
 
     def rest(self):
-        self.buttons, self.motion = 0, (0.0, 0.0, 1.0, 0.0, 0.0, 0.0)  # flat on a table
+        self.buttons = self.buttons & NUNCHUK  # it stays attached: games stop when it goes
+        self.motion, self.stick = (0.0, 0.0, 1.0, 0.0, 0.0, 0.0), (0, 0)  # flat on a table
 
 
 pads = [Pad() for _ in range(4)]
@@ -65,10 +67,10 @@ def pad_data(n):
     tremble = .002 if pad.count & 1 else -.002  # with perfectly still numbers Dolphin loses the pointer (seen with 2412)
     b, (ax, ay, az, gx, gy, gz) = pad.buttons, (v + tremble for v in pad.motion)
     held = lambda *bits: bytes(255 if b & bit else 0 for bit in bits)
-    first = sum(value for bit, value in ((LEFT, 128), (DOWN, 64), (RIGHT, 32), (UP, 16), (PLUS, 8), (MINUS, 1)) if b & bit)
-    second = sum(value for bit, value in ((ONE, 128), (A, 64), (B, 32), (TWO, 16), (CENTER, 4)) if b & bit)
-    return message(0x100002, about(n) + struct.pack("<BIBBBB4B", 1, pad.count & 0xFFFFFFFF, first, second, bool(b & HOME), 0, 128, 128, 128, 128)
-                   + held(LEFT, DOWN, RIGHT, UP, ONE, A, B, TWO, 0, CENTER, 0, 0) + bytes(12)
+    first = sum(value for bit, value in ((LEFT, 128), (DOWN, 64), (RIGHT, 32), (UP, 16), (PLUS, 8), (NUNCHUK, 4), (MINUS, 1)) if b & bit)
+    second = sum(value for bit, value in ((ONE, 128), (A, 64), (B, 32), (TWO, 16), (C, 8), (CENTER, 4), (Z, 2)) if b & bit)
+    return message(0x100002, about(n) + struct.pack("<BIBBBB4B", 1, pad.count & 0xFFFFFFFF, first, second, bool(b & HOME), 0, *(max(0, 128 + v) for v in pad.stick), 128, 128)
+                   + held(LEFT, DOWN, RIGHT, UP, ONE, A, B, TWO, C, CENTER, Z, 0) + bytes(12)
                    # Dolphin: up is -y, left is +x, forward is +z; pitch up, yaw right and roll right are positive
                    + struct.pack("<Q6f", time.monotonic_ns() // 1000, -ax, -az, ay, gx, -gz, gy))
 
@@ -145,7 +147,7 @@ async def page(reader, writer, dsu):
             return
         accept = base64.b64encode(hashlib.sha1((headers["sec-websocket-key"] + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest()).decode()
         writer.write(f"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\n\r\n".encode())
-        hello = json.dumps({"ips": addresses()[:8]}).encode()
+        hello = json.dumps({"v": 2, "ips": addresses()[:8]}).encode()
         writer.write(bytes((0x81, 126)) + struct.pack(">H", len(hello)) + hello if len(hello) > 125 else bytes((0x81, len(hello))) + hello)
         print("The page is connected.")
         while True:
@@ -155,13 +157,13 @@ async def page(reader, writer, dsu):
             if kind == 9:
                 writer.write(bytes((0x8A, len(data))) + data)
             elif kind == 2 and len(data) == PHONE.size:
-                n, _, buttons, *motion = PHONE.unpack(data)
+                n, _, buttons, *motion, x, y = PHONE.unpack(data)
                 if n < 4 and all(abs(v) < 1e5 for v in motion):  # false for "not a number" too
                     pad = pads[n]
                     if not pad.on:
                         print(f"Player {n + 1} is here.")
                     mine.add(n)
-                    pad.on, pad.seen, pad.buttons, pad.motion = True, time.monotonic(), buttons, tuple(motion)
+                    pad.on, pad.seen, pad.buttons, pad.motion, pad.stick = True, time.monotonic(), buttons, tuple(motion), (x, y)
                     dsu.tell(n)
     except (asyncio.IncompleteReadError, asyncio.LimitOverrunError, asyncio.TimeoutError, ConnectionError, ValueError):
         pass
@@ -179,6 +181,10 @@ REMOTE = {
     "Buttons/Home": "PS", "D-Pad/Up": "`Pad N`", "D-Pad/Down": "`Pad S`", "D-Pad/Left": "`Pad W`", "D-Pad/Right": "`Pad E`", "IMUIR/Recenter": "L1",
     **{f"IMUAccelerometer/{way}": f"`Accel {way}`" for way in ("Up", "Down", "Left", "Right", "Forward", "Backward")},
     **{f"IMUGyroscope/{way}": f"`Gyro {way}`" for way in ("Pitch Up", "Pitch Down", "Roll Left", "Roll Right", "Yaw Left", "Yaw Right")},
+    # The phone attaches and detaches the Nunchuk while the game runs: 0 = nothing, 1 = Nunchuk. One phone is both hands: its motion goes to both
+    "Extension": "`R3`", "Nunchuk/Buttons/C": "R1", "Nunchuk/Buttons/Z": "R2",
+    "Nunchuk/Stick/Up": "`Left Y+`", "Nunchuk/Stick/Down": "`Left Y-`", "Nunchuk/Stick/Left": "`Left X-`", "Nunchuk/Stick/Right": "`Left X+`",
+    **{f"Nunchuk/IMUAccelerometer/{way}": f"`Accel {way}`" for way in ("Up", "Down", "Left", "Right", "Forward", "Backward")},
 }
 
 

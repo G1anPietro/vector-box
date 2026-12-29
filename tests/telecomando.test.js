@@ -52,7 +52,7 @@ const listen = async () => {
         if (kind === 0x100002) {
             assert.equal(m.length, 100);
             const f = (at) => Math.round(m.readFloatLE(at) * 100) / 100 + 0;   // no "-0"
-            pads[m[20]] = { arrows: [m[47], m[46], m[45], m[44]].map((v) => (v ? 1 : 0)).join(''), cross: m[49], circle: m[50], square: m[48], up: m[47], share: m[36] & 1, l1: m[53], ps: m[38], accel: [f(76), f(80), f(84)], gyro: [f(88), f(92), f(96)] };
+            pads[m[20]] = { arrows: [m[47], m[46], m[45], m[44]].map((v) => (v ? 1 : 0)).join(''), cross: m[49], circle: m[50], square: m[48], up: m[47], share: m[36] & 1, l1: m[53], ps: m[38], c: m[52], z: m[54], nunchuk: m[36] & 4, stick: [m[40], m[41]], accel: [f(76), f(80), f(84)], gyro: [f(88), f(92), f(96)] };
             (raw[m[20]] ??= []).push(m.readFloatLE(88));
         }
     });
@@ -115,6 +115,22 @@ test('two phones, the computer and Dolphin', { skip: (!chromium && 'Playwright m
     await slide([[1, 0, '0100'], [0, -1, '1000'], [0, 1, '0010'], [-1, 0, '0001']]);
     await hold(one, 'up'); await until('the arrow that points up for who plays', () => dolphin.pads[0].arrows === '0100'); await one.mouse.up();
     await one.locator('#tc-side').click();
+    // The Nunchuk: attached by its button, with its stick; it and "sideways" exclude each other
+    assert.deepEqual([dolphin.pads[0].nunchuk, dolphin.pads[0].stick, await one.locator('.stick').isVisible()], [0, [128, 128], false]);
+    await one.locator('#tc-nunchuk').click();
+    await until('attached', () => dolphin.pads[0].nunchuk > 0);
+    for (const key of ['c', 'z']) { await hold(one, key); await until(key, () => dolphin.pads[0][key] === 255); await one.mouse.up(); }
+    const s = await one.locator('.stick').boundingBox(), to = (x, y) => one.mouse.move(s.x + s.width * (0.5 + x / 2), s.y + s.height * (0.5 + y / 2));
+    await to(0, 0); await one.mouse.down();
+    for (const [mx, my, want] of [[0, -0.9, [128, 255]], [0.9, 0, [255, 128]], [0, 0.9, [128, 1]], [-0.9, 0, [1, 128]]]) { await to(mx, my); await until(`stick ${mx} ${my}`, () => String(dolphin.pads[0].stick) === String(want)); }
+    await one.mouse.up(); await until('the stick comes back', () => String(dolphin.pads[0].stick) === '128,128');
+    await until('the delay', async () => /^\d+ ms$/.test(await one.locator('#tc-ms').textContent()));
+    const inside = async () => one.locator('.face').evaluate((f) => [...f.querySelectorAll('button, .stick')].filter((b) => b.offsetWidth).every((b) => { const r = b.getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }));
+    assert.ok(await inside(), 'all on the screen');
+    await one.locator('#tc-side').click();
+    await until('detached', () => dolphin.pads[0].nunchuk === 0);
+    assert.ok(await inside(), 'sideways too');
+    await one.locator('#tc-side').click();
     assert.deepEqual(dolphin.pads[0].accel, [0, -1, 0], 'flat on a table');
     // Turned to the right and tilted up, as the sensors of a phone say it
     await one.evaluate(() => {
@@ -145,6 +161,7 @@ test('it sets Dolphin up, keeping the rest and the old files', { skip: !python &
     assert.match(read('DSUClient.ini'), /Enabled = True\nEntries = Phones:127\.0\.0\.1:26760;Mine:10\.0\.0\.9:26760;\n/);
     const remotes = read('WiimoteNew.ini');
     for (const n of [0, 1, 2, 3]) assert.match(remotes, new RegExp(`\\[Wiimote${n + 1}\\]\nDevice = DSUClient/${n}/Phones\nSource = 1\nButtons/A = Cross`));
+    assert.match(remotes, /Extension = `R3`\nNunchuk\/Buttons\/C = R1/);
     assert.match(remotes, /\[BalanceBoard\]\nDevice = Board/); assert.doesNotMatch(remotes, /Cursor/);
     assert.match(read('WiimoteNew.ini.before-phones'), /Device = Old/);
 });
