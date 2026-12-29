@@ -184,19 +184,19 @@ function disegnaPlayerLeft(array &$g, int $pid): void {
  * the one before, -31..31) or "_" and four characters (an absolute place on the 1024 x 1024 sheet), see js/disegna/tela.js.
  * Returns [ops, number of points], or null when anything is not right.
  */
-function disegnaCleanOps($raw): ?array {
-    if (!is_array($raw) || !array_is_list($raw) || !$raw || count($raw) > DISEGNA_BATCH_OPS) return null;
+function disegnaCleanOps($raw, int $maxOps = DISEGNA_BATCH_OPS, int $maxPoints = DISEGNA_BATCH_POINTS): ?array {
+    if (!is_array($raw) || !array_is_list($raw) || !$raw || count($raw) > $maxOps) return null;
     $points = 0;
     $in = fn($v, int $n) => is_int($v) && $v >= 0 && $v < $n;
     foreach ($raw as $op) {
         if ($op === 'u' || $op === 'c') continue;
         if (!is_array($op) || !array_is_list($op) || count($op) !== 4 || !is_string($op[3])) return null;
         if (!$in($op[0], 10000) || !$in($op[1], DISEGNA_COLORS) || !$in($op[2], DISEGNA_SIZES)) return null;
-        if (strlen($op[3]) > 5 * DISEGNA_BATCH_POINTS || !preg_match('/^_[A-Za-z0-9.-]{4}(?:[A-Za-z0-9.-]{2}|_[A-Za-z0-9.-]{4})*+$/D', $op[3])) return null;
+        if (strlen($op[3]) > 5 * $maxPoints || !preg_match('/^_[A-Za-z0-9.-]{4}(?:[A-Za-z0-9.-]{2}|_[A-Za-z0-9.-]{4})*+$/D', $op[3])) return null;
         $far = substr_count($op[3], '_');
         $points += $far + intdiv(strlen($op[3]) - 5 * $far, 2);
     }
-    return $points > DISEGNA_BATCH_POINTS ? null : [$raw, $points];
+    return $points > $maxPoints ? null : [$raw, $points];
 }
 
 /** Adds one batch to the drawing of this turn. Returns an error code or null. */

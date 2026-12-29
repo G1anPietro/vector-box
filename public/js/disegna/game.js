@@ -23,11 +23,10 @@ window.DisegnaGame = (() => {
     const sheet = Tela.create();
     let tid = null, since = 0;       // the turn on the sheet and the last batch received
     let busy = false, timer = null, asked = false;  // the loop that asks for new strokes
-    let queue = [], sending = false, sendTimer = null, stroke = null, nextId = 1;
-    const pen = { color: 1, size: 1 };
+    let queue = [], sending = false, sendTimer = null;
 
     function newTurn() {
-        tid = G().tid; since = 0; asked = false; queue = []; stroke = null; nextId = 1;
+        tid = G().tid; since = 0; asked = false; queue = [];
         sheet.clear();
     }
 
@@ -43,7 +42,6 @@ window.DisegnaGame = (() => {
             if (g.tid === tid) {
                 since = r.n; quiet = !r.ops.length;
                 sheet.apply(r.ops);
-                nextId = Math.max(nextId, ...sheet.strokes.map((s) => s.id + 1));
             }
             if (G() && r.beat !== G().beat) window.SpiaApp.refresh();
         } catch (e) { /* offline or thrown out: the state request deals with it */ }
@@ -79,56 +77,14 @@ window.DisegnaGame = (() => {
         if (queue.length && !sendTimer) sendTimer = setTimeout(send, SEND_MS * window.SpiaApp.pace());
     }
 
-    // ---------- the finger ----------
-    function place(e) {
-        const r = sheet.el.getBoundingClientRect(), k = Tela.SIDE / r.width;
-        const at = (v) => Math.max(0, Math.min(Tela.SIDE - 1, Math.round(v * k)));
-        return [at(e.clientX - r.left), at(e.clientY - r.top)];
-    }
-    function mark(points) {
-        const { id, color, size } = stroke, last = queue[queue.length - 1];
-        sheet.apply([[id, color, size, Tela.encode(points)]]);
-        if (last && last[0] === id) last[3].push(...points); else add([id, color, size, points]);
-        stroke.last = points[points.length - 1];
-    }
-    sheet.el.addEventListener('pointerdown', (e) => {
-        if (!G() || !iDraw() || stroke || e.button > 0) return;
-        e.preventDefault();
-        try { sheet.el.setPointerCapture(e.pointerId); } catch (err) { /* the finger is already up */ }
-        C.ui.holding = true;   // app.js does not redraw the page under a finger
-        stroke = { id: nextId++, pointer: e.pointerId, ...pen };
-        mark([place(e)]);
+    const tools = Tela.pen(sheet, () => C, {
+        may: () => G() && iDraw(),
+        piece({ id, color, size }, points) {
+            const last = queue[queue.length - 1];
+            if (last && last[0] === id) last[3].push(...points); else add([id, color, size, [...points]]);
+        },
+        act: add,
     });
-    sheet.el.addEventListener('pointermove', (e) => {
-        if (!stroke || e.pointerId !== stroke.pointer) return;
-        const points = [];
-        let [x, y] = stroke.last;
-        for (const ev of (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e])) {
-            const p = place(ev);
-            if (Math.hypot(p[0] - x, p[1] - y) < 5) continue;   // closer than that nobody sees the difference
-            points.push(p); [x, y] = p;
-        }
-        if (points.length) mark(points);
-    });
-    const lift = (e) => { if (stroke && e.pointerId === stroke.pointer) { stroke = null; C.ui.holding = false; C.scheduleRender(); } };
-    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) sheet.el.addEventListener(ev, lift);
-
-    function tools() {
-        const group = (key, names, cls, n, face) => h('div', { class: 'di-' + cls, role: 'group', 'aria-label': t(key) }, t(names).split('|').slice(n).map((label, i) => {
-            const v = i + n;
-            return h('button', { class: `di-tool ${cls}${v}`, title: label, 'aria-label': label, 'aria-pressed': String(pen[cls] === v), onclick: (e) => {
-                pen[cls] = v;
-                e.currentTarget.closest('.di-tools').querySelectorAll(`.di-tool[class*="${cls}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
-            } }, face(v));
-        }));
-        const dot = (style) => h('span', { class: 'di-dot', style, 'aria-hidden': 'true' });
-        return h('div', { class: 'di-tools' },
-            group('di_color', 'di_colors', 'color', 0, (v) => dot(`background:${Tela.COLORS[v]}`)),
-            h('div', { class: 'di-row' },
-                group('di_size', 'di_sizes', 'size', 0, (v) => dot(`width:${8 + v * 8}px;height:${8 + v * 8}px`)),
-                h('button', { class: 'btn small', onclick: () => { if (sheet.strokes.length) { sheet.apply(['u']); add('u'); } } }, t('di_undo')),
-                h('button', { class: 'btn small', onclick: () => C.askConfirm(t('di_clear_q'), t('di_clear'), () => { sheet.clear(); add('c'); }, true) }, t('di_clear'))));
-    }
 
     // ---------- screens ----------
     let anchor = { key: '', at: 0 }, endTimer = null;
