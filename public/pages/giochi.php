@@ -38,7 +38,7 @@ $KINDS = [
 $KIND_OF = [
     'spia' => 'bluff', 'lupus' => 'bluff', 'undercover' => 'bluff', 'bugiardo' => 'bluff', 'dadi' => 'bluff',
     'nonhomai' => 'talk', 'conosci' => 'talk', 'domande' => 'talk', 'appuntamento' => 'talk', 'vergogna' => 'talk', 'processo' => 'talk', 'onda' => 'talk', 'scritto' => 'talk', 'missioni' => 'bluff', 'dieci' => 'talk', 'storia' => 'talk', 'probabile' => 'talk', 'preferiresti' => 'talk', 'obbligo' => 'talk', 'bingo' => 'talk', 'nomi' => 'quiz', 'quizlive' => 'quiz',
-    'bomba' => 'action', 'codenames' => 'action', 'disegna' => 'action', 'mimo' => 'action', 'nascondino' => 'action', 'navale' => 'action', 'proibita' => 'action', 'scommessa' => 'action',
+    'bomba' => 'action', 'codenames' => 'action', 'disegna' => 'action', 'telefono' => 'action', 'mimo' => 'action', 'nascondino' => 'action', 'navale' => 'action', 'proibita' => 'action', 'scommessa' => 'action',
     'botola' => 'quiz', 'indovina' => 'quiz', 'bandiere' => 'quiz', 'inventato' => 'quiz', 'impiccato' => 'quiz', 'vuln' => 'quiz', 'phishing' => 'quiz', 'subnet' => 'quiz', 'dogana' => 'quiz', 'catena' => 'quiz', 'vero' => 'quiz', 'altobasso' => 'quiz', 'detective' => 'quiz',
     'parola' => 'daily', 'cruciverba' => 'daily', 'nonogramma' => 'daily', 'sudoku' => 'daily', 'scacchi' => 'daily',
     'cucu' => 'cards', 'tavolo' => 'cards', 'poker' => 'cards', 'solitario' => 'cards', 'spider' => 'cards', 'freecell' => 'cards', 'blackjack' => 'cards', 'roulette' => 'cards',

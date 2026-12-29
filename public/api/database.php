@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 116;
+const DB_SCHEMA_VERSION = 117;
 
 /**
  * Session bootstrap.
@@ -816,6 +816,21 @@ function migrateV111(PDO $db): void {
 }
 
 /** v116: Secret Missions (missioni, on the shared rooms): the match as JSON. */
+function migrateV117(PDO $db): void {
+    // "Telefono senza fili" (telefono, on the shared rooms): the match as JSON, and one row per drawing. AUTOINCREMENT: the phones keep a drawing by its number
+    $db->exec("CREATE TABLE IF NOT EXISTS telefono_games (
+        room_id INTEGER PRIMARY KEY,
+        state TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+    )");
+    $db->exec("CREATE TABLE IF NOT EXISTS telefono_draws (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        room_id INTEGER NOT NULL,
+        ops TEXT NOT NULL
+    )");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_telefono_draws ON telefono_draws (room_id)');
+}
+
 function migrateV116(PDO $db): void {
     $db->exec("CREATE TABLE IF NOT EXISTS missioni_games (
         room_id INTEGER PRIMARY KEY,
@@ -2384,6 +2399,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 116) {
             migrateV116($db);
+        }
+        if ($current < 117) {
+            migrateV117($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

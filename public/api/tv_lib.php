@@ -40,6 +40,7 @@ const TV_FIELDS = [
     'navale' => ['status', 'phase', 'rules' => ['size'], 'teams', 'ready', 'boards' => ['*' => ['shots', 'hits', 'sunk']], 'turn', 'shooter', 'last' => ['team', 'p', 'cell', 'hit', 'sunk'], 'result' => ['winner', 'reason']],
     // Memory: 'cards' has a drawing only for the cards that are face up (tavoloView)
     'tavolo' => ['status', 'phase', 'kind', 'seats', 'turn', 'last', 'line', 'board', 'cards', 'open', 'owner', 'result' => ['winner', 'reason']],
+    'telefono' => ['status', 'phase', 'active', 'step', 'steps', 'done', 'left', 'at', 'total', 'pages' => ['*' => ['p', 'k', 't', 'tr', 'd', 'n']], 'result' => ['reason', 'rows', 'winners']],
     'disegna' => ['status', 'phase', 'active', 'turn', 'turns', 'tid', 'beat', 'drawer', 'scores', 'got', 'feed', 'mask', 'left', 'last', 'result'],
     // no place at all, not even the area: who hides, who was found, the hints as words
     'nascondino' => ['status', 'phase', 'rules' => ['radius', 'move'], 'active', 'hiders', 'seekers', 'loose', 'ready', 'found' => ['*' => ['p', 't', 'by']], 'left', 'next_left',

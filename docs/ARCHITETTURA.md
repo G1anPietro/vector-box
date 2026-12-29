@@ -234,6 +234,10 @@ installato (pacchetto `zxing-cpp`): rilegge i disegni con un lettore che non è 
 su punti, dimensione e frequenza) e chi guarda chiede solo le righe dopo l'ultima che ha (`GET ?action=draw&turn=&since=`, sola lettura); `beat` dice quando
 rileggere lo stato. Il formato è in `js/disegna/tela.js` e lo controlla `disegnaCleanOps()`: si cambiano insieme. Parole in `lib/disegna-q.json`.
 
+**Telefono senza fili** (`telefono`): tutti lavorano insieme, ognuno su una catena diversa (`telefonoChain()`); la pagina da fare la decide l'ultima pagina vera
+(`telefonoTask()`). I disegni arrivano interi e stanno in `telefono_draws`; si chiedono una volta sola per numero (`GET ?action=page&id=`) e `telefonoDrawing()` li dà
+solo a chi ci deve lavorare o quando la lettura ci è arrivata. Foglio e strumenti sono quelli di Disegna e indovina: `pen()` e `picture()` in `js/disegna/tela.js`. Idee: `lib/telefono-q.json`.
+
 **Nascondino in città** (`nascondino`): l'unica pagina `.php` tra i giochi delle stanze, perché nginx vieta la posizione (`Permissions-Policy`) alle pagine statiche.
 Il telefono manda `pos` ogni 6 secondi (non cambia la versione della stanza); agli indizi risponde il server, quindi dov'è nascosto qualcuno non esce mai verso gli altri
 telefoni: ogni campo nuovo di `nascondinoView()` va controllato con quel test. Le posizioni si cancellano in `nascondinoForget()` (10 minuti dopo la fine) e

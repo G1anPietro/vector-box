@@ -81,6 +81,7 @@ const MOVES = {
     dadi: (v) => [{ action: 'bid', n: (v.bid ? v.bid.n : 0) + 1, f: any([2, 3, 4, 5, 6]) }, { action: 'doubt' }],
     navale: () => [{ action: 'ready' }, { action: 'shoot', cell: any([...Array(64).keys()]) }],
     tavolo: () => [{ action: 'move', move: any([...Array(20).keys()]) }],
+    telefono: (v) => (v.phase === 'show' ? [{ action: 'next', at: v.at }] : [{ action: 'page', step: v.step, text: 'a dog on the moon', ops: [[1, 1, 1, '_AAAA']] }]),
     disegna: () => [{ action: 'pick', choice: any([0, 1, 2]) }, { action: 'guess', text: 'something' }],
     nascondino: (v) => { const at = { lat: 45.5 + Math.random() / 1000, lng: 9.2 + Math.random() / 1000, acc: 5 }, target = (v.loose || [])[0]; return [{ action: 'pos', ...at }, { action: 'hidden', ...at }, { action: 'answer', text: 'a tree' }, { action: 'ask', target, kind: 'radar', r: any(v.radar || [0]), ...at }, { action: 'ask', target, kind: 'ask', ...at }]; },
     spia: (v, id, ids) => [{ action: 'seen' }, { action: 'vote_call' }, { action: 'vote', target: any(ids) }, { action: 'guess', location_id: 1 }],
@@ -205,6 +206,12 @@ const SECRETS = {
     }).some(Boolean),
     tavolo: (g) => { const down = Object.keys(g.cards).filter((i) => g.owner[i] === null && !g.open.includes(+i)); return turn(g.cards, (i) => down.includes(i)); },   // Memory: the cards face down
     nascondino: (g) => (spin(g.pos, ([lat, lng, ...x]) => [lat + 0.001, lng - 0.001, ...x]), spin(g.spot, (x) => (Array.isArray(x) ? [x[0] + 0.001, ...x.slice(1)] : x)), spin(g.codes, (c) => String((+c + 1) % 10000).padStart(4, '0'))),
+    telefono(g) {   // the pages not read yet
+        const [c, n] = g.at || [-1, 0];
+        let changed = false;
+        g.chains.forEach((chain, i) => chain.forEach((p, k) => { if ((i > c || (i === c && k > n)) && p.k === 'text') { p.t = 'another secret'; changed = true; } }));
+        return changed;
+    },
     disegna: (g) => {
         g.opts.reverse();
         if (g.phase === 'choose') return true;

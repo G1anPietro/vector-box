@@ -84,6 +84,14 @@ return [
         'how'  => ['it' => 'un telefono a testa', 'en' => 'one phone each'],
     ],
     [
+        'group' => 'friends', 'href' => 'telefono.html', 'icon' => '../assets/telefono/icon.svg',
+        'name' => ['it' => 'Telefono senza fili', 'en' => 'Broken telephone'],
+        'line' => ['it' => 'Una frase, un disegno, una frase, un disegno. Ognuno vede solo la pagina prima della sua: alla fine si legge tutto.',
+                   'en' => 'A sentence, a drawing, a sentence, a drawing. You only see the page before yours: at the end everything is read out.'],
+        'who'  => ['it' => '3–12 giocatori', 'en' => '3–12 players'],
+        'how'  => ['it' => 'un telefono a testa', 'en' => 'one phone each'],
+    ],
+    [
         'group' => 'friends', 'href' => 'nascondino.php', 'icon' => '../assets/nascondino/icon.svg',
         'name' => ['it' => 'Nascondino in città', 'en' => 'Hide and seek in town'],
         'line' => ['it' => 'All’aperto, con il GPS: qualcuno si nasconde dentro un cerchio sulla mappa, gli altri lo cercano con gli indizi.',

@@ -10,7 +10,7 @@
     let lang = I.initial(saved, LANGS, (late) => { lang = document.documentElement.lang = late; if (view) draw(); else if (!key) entry(); });
     document.documentElement.lang = lang;
     const PREFIX = { lupus: 'lw_', cucu: 'cu_', botola: 'bo_', probabile: 'pr_', preferiresti: 'pf_', bomba: 'bm_', undercover: 'uc_', mimo: 'mm_', obbligo: 'ob_', proibita: 'pb_', indovina: 'iv_', bugiardo: 'lb_',
-        bandiere: 'bd_', bingo: 'bg_', storia: 'st_', scommessa: 'sc_', inventato: 'vi_', dieci: 'dz_', nomi: 'nm_', quizlive: 'ql_', codenames: 'cn_', dadi: 'db_', navale: 'bn_', tavolo: 'tv_', disegna: 'di_', nascondino: 'hs_', vergogna: 'vg_', processo: 'pc_', onda: 'wv_', scritto: 'sw_', missioni: 'mi_', spia: '' };
+        bandiere: 'bd_', bingo: 'bg_', storia: 'st_', scommessa: 'sc_', inventato: 'vi_', dieci: 'dz_', nomi: 'nm_', quizlive: 'ql_', codenames: 'cn_', dadi: 'db_', navale: 'bn_', tavolo: 'tv_', disegna: 'di_', telefono: 'tf_', nascondino: 'hs_', vergogna: 'vg_', processo: 'pc_', onda: 'wv_', scritto: 'sw_', missioni: 'mi_', spia: '' };
 
     // The words of this page: it, en, es, fr, de. The rest comes from the texts of each game.
     const W = {
@@ -315,6 +315,18 @@
             return { points: g.scores, now: g.drawer, done: g.got, top, notes: g.last && Object.fromEntries(Object.entries(g.last.gain).map(([p, n]) => [p, '+' + n])),
                 body: h('div', 'drawing', sheet.el, h('div', 'aside', note(w('draws', { p: name(g.drawer) })), word, said)) };
         },
+        /** Broken telephone: while the pages are made, who is done; then the page that is read, with the one before it beside. */
+        telefono(g) {
+            const hearts = g.result && Object.fromEntries(g.result.rows.map((r) => [r.p, '♥ ' + r.n]));
+            if (g.result) return { notes: hearts, body: huge(won(g.result.winners)) };
+            if (g.phase === 'make') return { done: g.done, top: t('tf_step', { n: g.step + 1, m: g.steps }), body: [huge(w('phones')), big(w('phones_d'))] };
+            const real = g.pages.filter((p) => p.k !== 'skip'), p = g.pages[g.pages.length - 1], before = real[real.indexOf(p) - 1];
+            const show = (x) => (x.k === 'draw' ? drawn(x.d, t('tf_drew', { p: name(x.p) })) : big(x.tr ? tx(x.tr) : x.t));
+            const said = note(t(p.k === 'skip' ? 'tf_skipped' : p.k === 'draw' ? 'tf_drew' : before ? 'tf_wrote' : 'tf_began', { p: name(p.p) }) + (p.n ? ' · ♥ ' + p.n : ''));
+            const top = t('tf_chain', { n: g.at[0] + 1, m: g.total });
+            if (!before || p.k === 'skip') return { now: p.p, top, body: [said, p.k === 'skip' ? null : show(p)] };
+            return { now: p.p, top, body: h('div', 'drawing', show(p.k === 'draw' ? p : before), h('div', 'aside', p.k === 'draw' ? show(before) : null, said, p.k === 'draw' ? null : show(p))) };
+        },
         /** No map here: where the seekers are is on their phones only. */
         nascondino(g) {
             const min = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, far = (n) => (n >= 1000 ? `${(n / 1000).toLocaleString(lang)} km` : `${n} m`);
@@ -456,6 +468,15 @@
         } catch (e) { /* the state request says what is wrong */ }
         looking = false;
         drawTimer = setTimeout(watchDrawing, DRAW_MS * pace);
+    }
+
+    /** A finished drawing of "Broken telephone", asked for once by its number. */
+    const pictures = new Map();
+    function drawn(d, label) {
+        const box = h('div', 'picture');
+        if (!pictures.has(d)) pictures.set(d, ask('page&id=' + d, { 'X-Spia-Tv': key }).then((r) => r.ops));
+        pictures.get(d).then((ops) => box.append(Tela.picture(ops, label)), () => pictures.delete(d));
+        return box;
     }
 
     // ---------- the way in ----------

@@ -127,22 +127,27 @@ try {
             }
             jsonResponse(tvView($db, tvRoom($db, (string)$_SERVER['HTTP_X_SPIA_TV']) ?? spiaFail('gone', 404)));
         }
-        if (!in_array($action, ['state', 'draw', 'dial'], true)) spiaUnknown();
+        if (!in_array($action, ['state', 'draw', 'dial', 'page'], true)) spiaUnknown();
         $turn = (int)($_GET['turn'] ?? 0); $since = (int)($_GET['since'] ?? 0);
         if ($action === 'draw' && isset($_SERVER['HTTP_X_SPIA_TV'])) {
             jsonResponse(disegnaStrokesSince($db, (int)(tvRoom($db, (string)$_SERVER['HTTP_X_SPIA_TV']) ?? spiaFail('gone', 404))['id'], $turn, $since));
         }
 
+        if ($action === 'page' && isset($_SERVER['HTTP_X_SPIA_TV'])) {
+            jsonResponse(telefonoDrawing($db, tvRoom($db, (string)$_SERVER['HTTP_X_SPIA_TV']) ?? spiaFail('gone', 404), null, (int)($_GET['id'] ?? 0)) ?? spiaFail('not_now', 404));
+        }
+
         // check the phone BEFORE taking the write lock: anonymous polls must not queue behind the chat and poker writes
         $tk = (string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '');
         if (!preg_match('/^[a-f0-9]{48}$/', $tk)) spiaFail('no_device', 401);
-        $known = $db->prepare('SELECT room_id FROM spia_devices WHERE token_hash = :h');
+        $known = $db->prepare('SELECT room_id, id FROM spia_devices WHERE token_hash = :h');
         $known->execute([':h' => spiaTokenHash($tk)]);
-        $exists = $known->fetchColumn();
+        [$exists, $phone] = $known->fetch(PDO::FETCH_NUM) ?: [null, null];
         $known = null;   // free the read before the write lock (see poker.php)
         if (!$exists) spiaFail('gone', 404);
         if ($action === 'draw') jsonResponse(disegnaStrokesSince($db, (int)$exists, $turn, $since));
         if ($action === 'dial') jsonResponse(ondaDial($db, (int)$exists));
+        if ($action === 'page') jsonResponse(telefonoDrawing($db, spiaRoom($db, (int)$exists), ['id' => $phone], (int)($_GET['id'] ?? 0)) ?? spiaFail('not_now', 404));
 
         $db->exec('BEGIN IMMEDIATE');
         $device = spiaDevice($db);
@@ -206,7 +211,7 @@ try {
     if (in_array($action, ['set_questions', 'load_sample'], true) && !checkRateLimit('quizlive_set', 60, 600)) spiaFail('slow_down', 429);
     // Wikisprint: one request per article opened, so its own, larger bucket
     if (in_array($action, ['move', 'sabotage'], true) && !checkRateLimit('catena_move', 120, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
-    if (in_array($action, ['clue', 'guess', 'pass'], true) && !checkRateLimit('party_act', 90, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
+    if (in_array($action, ['clue', 'guess', 'pass', 'page', 'like'], true) && !checkRateLimit('party_act', 90, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
     if ($action === 'card_add' && !checkRateLimit('vergogna_card', 60, 3600)) spiaFail('slow_down', 429);
     if (($action === 'black' || ($action === 'play' && is_array($in['cards'] ?? null) && array_filter($in['cards'], 'is_string'))) && !checkRateLimit('vergogna_write', 150, 3600, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
     if ($action === 'pos' && !checkRateLimit('nascondino_pos', 40, 60, 'dev:' . substr(spiaTokenHash((string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '')), 0, 24))) spiaFail('slow_down', 429);
