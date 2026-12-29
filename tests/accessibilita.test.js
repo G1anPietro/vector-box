@@ -27,7 +27,7 @@ test('the language menus have a name that contains their visible letters (EN: En
     assert.match(fs.readFileSync(path.join(PUB, 'js/i18n.js'), 'utf8'), /menu\.setAttribute\('aria-label', lang === 'it' \? 'Lingua' : 'Language'\)/);
     for (const f of ['js/dungeon.js']) assert.match(fs.readFileSync(path.join(PUB, f), 'utf8'), /l\.toUpperCase\(\) \+ ' – ' \+ \(l === 'it' \? 'Italiano' : 'English'\)/, f);
     for (const f of ['js/spia/app.js', 'js/nonhomai/app.js']) assert.match(fs.readFileSync(path.join(PUB, f), 'utf8'), /'aria-label': lang\.toUpperCase\(\) \+ ' – ' \+ t\('language'\)/, f);
-    assert.match(fs.readFileSync(path.join(PUB, 'includes/scrivania.php'), 'utf8'), /<summary aria-label="' \. tt\('Language: ', 'Lingua: '\) \. UI_LANGS\[\$now\]/);
+    assert.match(fs.readFileSync(path.join(PUB, 'includes/scrivania.php'), 'utf8'), /<summary aria-label="' \. strtoupper\(\$now\) \. ', ' \. tt\('language: ', 'lingua: '\) \. UI_LANGS\[\$now\]/);
 });
 
 test('news board: the progress bar has a name (the title of the item)', () => {

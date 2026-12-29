@@ -56,7 +56,7 @@ $js = fn(string $f) => '<script src="../js/' . $f . '.js?v=' . $v . '"' . ($f ==
             </div>
         </aside>
 
-        <section class="cx-conv" id="cx-conv" aria-label="<?= tt('Conversation', 'Conversazione') ?>">
+        <main class="cx-conv" id="cx-conv" aria-label="<?= tt('Conversation', 'Conversazione') ?>">
             <p class="cx-empty" id="cx-empty"><?= tt('Choose a conversation', 'Scegli una conversazione') ?></p>
             <div class="cx-open" id="cx-open" hidden>
                 <header class="cx-head">
@@ -88,7 +88,7 @@ $js = fn(string $f) => '<script src="../js/' . $f . '.js?v=' . $v . '"' . ($f ==
                     <button type="submit" class="btn"><?= tt('Send', 'Invia') ?></button>
                 </form>
             </div>
-        </section>
+        </main>
     </div>
 
     <dialog id="cx-poll" class="dm-dialog" aria-labelledby="cx-poll-h">

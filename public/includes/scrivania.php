@@ -102,7 +102,7 @@ function deskHead(string $base): string {
 /** The menu of the languages ($keep: the other parameters of the address). */
 function langMenu(array $keep = []): string {
     $now = uiLang();
-    $h = '<details class="lang" translate="no"><summary aria-label="' . tt('Language: ', 'Lingua: ') . UI_LANGS[$now] . '">' . strtoupper($now) . '</summary><div>';
+    $h = '<details class="lang" translate="no"><summary aria-label="' . strtoupper($now) . ', ' . tt('language: ', 'lingua: ') . UI_LANGS[$now] . '">' . strtoupper($now) . '</summary><div>';
     foreach (UI_LANGS as $l => $name) $h .= '<a href="?' . htmlspecialchars(http_build_query(array_filter($keep) + ['lang' => $l])) . '" lang="' . $l . '" hreflang="' . $l . '"' . ($l === $now ? ' aria-current="true"' : '') . '>' . $name . '</a>';
     return $h . '</div></details>';
 }

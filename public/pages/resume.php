@@ -41,7 +41,7 @@ $L = fn(string $i, string $e) => $it ? $i : $e;
         <button class="pill" type="button" id="print"><?= $L('Stampa o salva PDF', 'Print or save as PDF') ?></button>
     </nav>
 
-    <article class="sheet">
+    <main class="sheet">
         <header class="who">
             <h1>Denys Khavruniak</h1>
             <p class="role"><?= $L('Studente di informatica', 'Computer science student') ?></p>
@@ -146,6 +146,6 @@ $L = fn(string $i, string $e) => $it ? $i : $e;
             </div>
 
         </div>
-    </article>
+    </main>
 </body>
 </html>
