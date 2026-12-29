@@ -253,10 +253,10 @@ test('three browsers play a match: write, draw with the finger, describe, read, 
         await fan.locator('.tf-page').nth(2).waitFor();
         await fan.locator('.tf-page').first().locator('button.tf-heart').click();
         await fan.locator('.tf-heart[aria-pressed="true"]').waitFor();
-        for (let i = 0; i < 7 && r.game().phase === 'show'; i++) {
+        for (let i = 0; i < 30 && r.game().phase === 'show'; i++) {   // a click before the page has the new state counts for nothing
             const at = String(r.game().at);
             await pages[0].locator('.tf > .btn.primary').click();
-            for (let k = 0; k < 50 && String(r.game().at) === at && r.game().phase === 'show'; k++) await new Promise((ok) => setTimeout(ok, 100));
+            for (let k = 0; k < 15 && String(r.game().at) === at && r.game().phase === 'show'; k++) await new Promise((ok) => setTimeout(ok, 100));
         }
         await pages[1].locator('.tf-past summary').first().click();
         await pages[1].locator('.tf-past[open] svg path').waitFor();
