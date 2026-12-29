@@ -1,0 +1,243 @@
+#!/usr/bin/env python3
+"""Phones as Wii Remotes in Dolphin: talvera.site/pages/telecomando.php talks to this program, this program talks to Dolphin.
+
+    python telecomandi.py             keep it running while you play
+    python telecomandi.py --dolphin   first sets Dolphin up for four phones (close Dolphin before; the old files are kept as *.before-phones)
+                                      if it does not find Dolphin, write after it the folder with Dolphin.ini
+
+Only this computer can reach it (127.0.0.1): the page on port 26761 (WebSocket), Dolphin on port 26760 (DSU, the "cemuhook" protocol,
+https://v1993.github.io/cemuhook-protocol/). Python 3.9 or later, nothing to install.
+"""
+import asyncio
+import base64
+import configparser
+import hashlib
+import json
+import os
+import re
+import shutil
+import socket
+import struct
+import subprocess
+import sys
+import time
+import zlib
+from pathlib import Path
+
+PAGE_PORT, DSU_PORT = 26761, 26760
+OURS = re.compile(r"https://(prova\.)?talvera\.site|http://(localhost|127\.0\.0\.1)(:\d+)?")
+QUIET = 1.0   # seconds without news of a phone: its buttons are let go
+FORGET = 5.0  # seconds without a request: that Dolphin is gone
+# One phone, as the page sends it: player 0-3, running number, buttons, acceleration in g and rotation in degrees a second (x right, y to the top, z out of the screen).
+PHONE = struct.Struct("<BIH6f")
+A, B, ONE, TWO, MINUS, PLUS, HOME, UP, DOWN, LEFT, RIGHT, CENTER = (1 << n for n in range(12))
+
+
+class Pad:
+    def __init__(self):
+        self.on, self.seen, self.count = False, 0.0, 0
+        self.rest()
+
+    def rest(self):
+        self.buttons, self.motion = 0, (0.0, 0.0, 1.0, 0.0, 0.0, 0.0)  # flat on a table
+
+
+pads = [Pad() for _ in range(4)]
+clients = {}  # address of a Dolphin -> {pad: time of its last request}
+server_id = int.from_bytes(os.urandom(4), "little")
+
+
+def message(kind, body):
+    """A packet of the server: its checksum is worked out with zeros in its own place."""
+    packet = bytearray(struct.pack("<4sHHIII", b"DSUS", 1001, len(body) + 4, 0, server_id, kind) + body)
+    packet[8:12] = struct.pack("<I", zlib.crc32(packet))
+    return bytes(packet)
+
+
+def about(n):
+    # number, state (2 = connected), model (2 = full gyroscope), connection (2 = Bluetooth), address, battery (5 = full)
+    return struct.pack("<BBBB6sB", n, 2, 2, 2, bytes((2, 0, 0, 0, 0, n + 1)), 5) if pads[n].on else struct.pack("<BBBB6sB", n, 0, 0, 0, bytes(6), 0)
+
+
+def pad_data(n):
+    pad = pads[n]
+    b, (ax, ay, az, gx, gy, gz) = pad.buttons, pad.motion
+    pad.count += 1
+    held = lambda *bits: bytes(255 if b & bit else 0 for bit in bits)
+    first = sum(value for bit, value in ((LEFT, 128), (DOWN, 64), (RIGHT, 32), (UP, 16), (PLUS, 8), (MINUS, 1)) if b & bit)
+    second = sum(value for bit, value in ((ONE, 128), (A, 64), (B, 32), (TWO, 16), (CENTER, 4)) if b & bit)
+    return message(0x100002, about(n) + struct.pack("<BIBBBB4B", 1, pad.count & 0xFFFFFFFF, first, second, bool(b & HOME), 0, 128, 128, 128, 128)
+                   + held(LEFT, DOWN, RIGHT, UP, ONE, A, B, TWO, 0, CENTER, 0, 0) + bytes(12)
+                   # Dolphin: up is -y, left is +x, forward is +z; pitch up, yaw right and roll right are positive
+                   + struct.pack("<Q6f", time.monotonic_ns() // 1000, -ax, -az, ay, gx, -gz, gy))
+
+
+class Dsu(asyncio.DatagramProtocol):
+    def connection_made(self, transport):
+        self.transport = transport
+
+    def datagram_received(self, data, address):
+        if len(data) < 20 or data[:4] != b"DSUC":
+            return
+        kind, body = struct.unpack_from("<I", data, 16)[0], data[20:]
+        if kind == 0x100000:
+            self.transport.sendto(message(kind, struct.pack("<H", 1001)), address)
+        elif kind == 0x100001 and len(body) >= 4:
+            for n in body[4:4 + min(4, max(0, struct.unpack_from("<i", body)[0]))]:
+                if n < 4:
+                    self.transport.sendto(message(kind, about(n) + b"\0"), address)
+        elif kind == 0x100002 and len(body) >= 8:
+            if address not in clients:
+                print("Dolphin is listening.")
+            wanted = [body[1]] if body[0] & 1 else [n for n in range(4) if body[0] & 2 and body[2:8] == about(n)[4:10]] if body[0] else range(4)
+            for n in wanted:
+                if n < 4:
+                    clients.setdefault(address, {})[n] = time.monotonic()
+
+    def error_received(self, error):
+        pass  # a Dolphin that has just been closed
+
+    def tell(self, n):
+        if not pads[n].on:
+            return
+        packet = pad_data(n)
+        for address, asked in clients.items():
+            if n in asked:
+                self.transport.sendto(packet, address)
+
+
+def addresses():
+    """The addresses of this computer at home: the page gives them to the phones, as browsers hide them."""
+    found = set()
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("192.0.2.1", 9))  # sends nothing: it only chooses the way out
+            found.add(s.getsockname()[0])
+    except OSError:
+        pass
+    try:
+        found.update(a[4][0] for a in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET))
+    except OSError:
+        pass
+    if shutil.which("ip"):
+        found.update(re.findall(r"inet ([\d.]+)", subprocess.run(["ip", "-4", "-o", "addr"], capture_output=True, text=True).stdout))
+    return sorted(a for a in found if not a.startswith("127."))
+
+
+async def frame(reader):
+    """One message of the page: (kind, bytes). The page's are short, whole and masked, as browsers send them."""
+    first, second = await reader.readexactly(2)
+    size = second & 127
+    if not second & 128 or size > 125:
+        raise ValueError("not one of ours")
+    mask, data = await reader.readexactly(4), await reader.readexactly(size)
+    return first & 15, bytes(c ^ mask[i % 4] for i, c in enumerate(data))
+
+
+async def page(reader, writer, dsu):
+    mine = set()
+    try:
+        head = (await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), 5)).decode("latin-1")
+        headers = {k.strip().lower(): v.strip() for k, _, v in (line.partition(":") for line in head.split("\r\n")[1:])}
+        if not OURS.fullmatch(headers.get("origin", "")) or "sec-websocket-key" not in headers:
+            writer.write(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+            return
+        accept = base64.b64encode(hashlib.sha1((headers["sec-websocket-key"] + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest()).decode()
+        writer.write(f"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\n\r\n".encode())
+        hello = json.dumps({"ips": addresses()[:8]}).encode()
+        writer.write(bytes((0x81, 126)) + struct.pack(">H", len(hello)) + hello if len(hello) > 125 else bytes((0x81, len(hello))) + hello)
+        print("The page is connected.")
+        while True:
+            kind, data = await frame(reader)
+            if kind == 8:
+                return
+            if kind == 9:
+                writer.write(bytes((0x8A, len(data))) + data)
+            elif kind == 2 and len(data) == PHONE.size:
+                n, _, buttons, *motion = PHONE.unpack(data)
+                if n < 4 and all(abs(v) < 1e5 for v in motion):  # false for "not a number" too
+                    pad = pads[n]
+                    if not pad.on:
+                        print(f"Player {n + 1} is here.")
+                    mine.add(n)
+                    pad.on, pad.seen, pad.buttons, pad.motion = True, time.monotonic(), buttons, tuple(motion)
+                    dsu.tell(n)
+    except (asyncio.IncompleteReadError, asyncio.LimitOverrunError, asyncio.TimeoutError, ConnectionError, ValueError):
+        pass
+    finally:
+        for n in mine:
+            pads[n].on = False
+            pads[n].rest()
+        if mine:
+            print("The page was closed.")
+        writer.close()
+
+
+REMOTE = {
+    "Source": "1", "Buttons/A": "Cross", "Buttons/B": "Circle", "Buttons/1": "Square", "Buttons/2": "Triangle", "Buttons/-": "Share", "Buttons/+": "Options",
+    "Buttons/Home": "PS", "D-Pad/Up": "`Pad N`", "D-Pad/Down": "`Pad S`", "D-Pad/Left": "`Pad W`", "D-Pad/Right": "`Pad E`", "IMUIR/Recenter": "L1",
+    **{f"IMUAccelerometer/{way}": f"`Accel {way}`" for way in ("Up", "Down", "Left", "Right", "Forward", "Backward")},
+    **{f"IMUGyroscope/{way}": f"`Gyro {way}`" for way in ("Pitch Up", "Pitch Down", "Roll Left", "Roll Right", "Yaw Left", "Yaw Right")},
+}
+
+
+def set_up_dolphin(folder):
+    home, data = Path.home(), Path(os.environ.get("APPDATA") or "/nowhere")
+    usual = [Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config") / "dolphin-emu", home / ".var/app/org.DolphinEmu.dolphin-emu/config/dolphin-emu",
+             home / "Documents/Dolphin Emulator/Config", home / "OneDrive/Documents/Dolphin Emulator/Config", data / "Dolphin Emulator/Config",
+             home / "Library/Application Support/Dolphin/Config"]
+    found = [d for d in ([Path(folder)] if folder else usual) if (d / "Dolphin.ini").is_file()]
+    if not found:
+        sys.exit("I can't find Dolphin's settings: open Dolphin once and close it, or write the folder with Dolphin.ini after --dolphin.")
+    for d in found:
+        def change(name, fn):
+            ini, file = configparser.RawConfigParser(delimiters="=", comment_prefixes=("#", ";"), strict=False), d / name
+            ini.optionxform = str
+            if file.is_file():
+                ini.read(file, encoding="utf-8-sig")
+                if not (old := file.with_name(name + ".before-phones")).exists():
+                    shutil.copyfile(file, old)
+            fn(ini)
+            with file.open("w", encoding="utf-8") as out:
+                ini.write(out)
+
+        def server(ini):
+            others = [e for e in ini.get("Server", "Entries", fallback="").split(";") if e.strip() and not e.startswith("Phones:")]
+            ini.read_dict({"Server": {"Enabled": "True", "Entries": ";".join([f"Phones:127.0.0.1:{DSU_PORT}", *others]) + ";"}})
+
+        def remotes(ini):
+            for n in range(4):
+                ini[f"Wiimote{n + 1}"] = {"Device": f"DSUClient/{n}/Phones", **REMOTE}
+
+        change("DSUClient.ini", server)
+        change("WiimoteNew.ini", remotes)
+        change("Dolphin.ini", lambda ini: ini.read_dict({"Input": {"BackgroundInput": "True"}}))  # the page may have the keyboard
+        print(f"Dolphin is ready for four phones: {d}")
+
+
+async def main():
+    loop = asyncio.get_running_loop()
+    try:
+        _, dsu = await loop.create_datagram_endpoint(Dsu, local_addr=("127.0.0.1", DSU_PORT))
+        await asyncio.start_server(lambda r, w: page(r, w, dsu), "127.0.0.1", PAGE_PORT)
+    except OSError:
+        sys.exit("The ports 26760 and 26761 are taken: is this program already running, or another one for controllers?")
+    print("Ready. Open talvera.site/pages/telecomando.php on this computer. Ctrl+C to stop.")
+    while True:
+        await asyncio.sleep(0.05)
+        now = time.monotonic()
+        for address in [a for a, asked in clients.items() if now - max(asked.values()) > FORGET]:
+            del clients[address]
+        for n, pad in enumerate(pads):
+            if pad.on and now - pad.seen > QUIET:
+                pad.rest()
+                dsu.tell(n)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["--dolphin"]:
+        set_up_dolphin(" ".join(sys.argv[2:]))
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        pass

@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 117;
+const DB_SCHEMA_VERSION = 118;
 
 /**
  * Session bootstrap.
@@ -813,6 +813,19 @@ function migrateV111(PDO $db): void {
         state TEXT NOT NULL,
         updated_at INTEGER NOT NULL
     )");
+}
+
+/** v118: phones as Wii Remotes (pages/telecomando.php): the two messages with which a phone and the computer find each other. Deleted on delivery. */
+function migrateV118(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS pad_signals (
+        id INTEGER PRIMARY KEY,
+        room TEXT NOT NULL,                      -- random, only in the QR code
+        dev TEXT NOT NULL,                       -- who it is for
+        sender TEXT NOT NULL,
+        body TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+    )");
+    $db->exec('CREATE INDEX IF NOT EXISTS idx_pad_signals_dev ON pad_signals (room, dev)');
 }
 
 /** v116: Secret Missions (missioni, on the shared rooms): the match as JSON. */
@@ -2402,6 +2415,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 117) {
             migrateV117($db);
+        }
+        if ($current < 118) {
+            migrateV118($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

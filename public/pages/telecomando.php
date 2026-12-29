@@ -1,0 +1,69 @@
+<?php
+// public/pages/telecomando.php — phones as Wii Remotes for Dolphin (js/telecomando.js, css/telecomando.css). One page, two sides: opened on the computer it shows
+// a QR code; opened from that code (#room) it is the remote. The phone talks straight to the computer (WebRTC, api/pad_signal.php introduces them), and there a
+// small program (assets/telecomando/telecomandi.py) gives everything to Dolphin.
+define('VB_PAD_PAGE', true);
+require_once __DIR__ . '/../includes/head.php';
+require_once __DIR__ . '/../includes/scrivania.php';
+
+initSession();
+$v = max(array_map(fn($f) => (int)@filemtime(__DIR__ . '/../' . $f), ['js/csrf.js', 'js/vendor/qrcode.js', 'js/telecomando.js', 'css/telecomando.css', 'assets/telecomando/telecomandi.py']));
+$key = fn(string $k, string $face, string $name): string => '<button type="button" class="k k-' . $k . '" data-k="' . $k . '" aria-label="' . $name . '">' . $face . '</button>';
+?>
+<!DOCTYPE html>
+<html lang="<?= pageLang() ?>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#fffaf3">
+    <title><?= tt('Phones as Wii Remotes', 'Telefoni come telecomandi Wii') ?> — Talvera</title>
+    <meta name="description" content="<?= tt('Play Wii games in Dolphin with your phones as remotes: buttons, motion and pointer, up to four players, no app.', 'Gioca ai giochi Wii in Dolphin con i telefoni come telecomandi: tasti, movimento e puntatore, fino a quattro giocatori, senza app.') ?>">
+    <?= deskHead('../') ?>
+    <link rel="stylesheet" href="../css/telecomando.css?v=<?= $v ?>">
+</head>
+<body>
+    <?= deskBar('../', pageLang(), '') ?>
+    <main class="doc win"><?= deskTitle() ?><div class="in">
+        <h1><?= tt('Phones as Wii Remotes', 'Telefoni come telecomandi Wii') ?></h1>
+        <div id="tc-start" hidden>
+            <p class="lead"><?= tt('Hold the phone like the remote: the top towards the TV.', 'Tieni il telefono come il telecomando: la parte alta verso la TV.') ?></p>
+            <p><?= tt('When the game wants the remote sideways, press “Sideways” and turn the phone with its top to the left: the arrows go under the left thumb, 1 and 2 under the right one.', 'Quando il gioco vuole il telecomando in orizzontale, premi “Orizzontale” e gira il telefono con la parte alta a sinistra: le frecce vanno sotto il pollice sinistro, 1 e 2 sotto il destro.') ?></p>
+            <p><button type="button" class="btn" id="tc-go"><?= tt('Start', 'Inizia') ?></button></p>
+            <p class="muted"><?= tt('If the phone asks, allow the motion sensors. Hold it tight, or use a case with a strap.', 'Se il telefono lo chiede, permetti i sensori di movimento. Tienilo ben stretto, o usa una custodia con il laccetto.') ?></p>
+        </div>
+        <div id="tc-pc" hidden>
+            <p class="lead"><?= tt('For Dolphin, the Wii emulator, on this computer. Your friends scan a code and play: no app, no account.', 'Per Dolphin, l’emulatore della Wii, su questo computer. Gli amici inquadrano un codice e giocano: niente app, niente account.') ?></p>
+            <h2><?= tt('1. The program', '1. Il programma') ?></h2>
+            <p id="tc-prog" role="status"></p>
+            <div id="tc-how">
+                <p><?= tt('A page cannot talk to Dolphin by itself: this small program does it. It needs Python, and only this computer can reach it.', 'Una pagina da sola non può parlare con Dolphin: lo fa questo piccolo programma. Serve Python, e lo raggiunge solo questo computer.') ?></p>
+                <p><a class="btn" href="../assets/telecomando/telecomandi.py?v=<?= $v ?>" download="telecomandi.py"><?= tt('Download the program', 'Scarica il programma') ?></a></p>
+                <p><?= tt('The first time, with Dolphin closed, open a terminal in the folder of the file and write:', 'La prima volta, con Dolphin chiuso, apri un terminale nella cartella del file e scrivi:') ?> <code translate="no">python telecomandi.py --dolphin</code></p>
+                <p><?= tt('It sets Dolphin up for four phones and stays running. The next times', 'Prepara Dolphin per quattro telefoni e resta acceso. Le volte dopo basta') ?> <code translate="no">python telecomandi.py</code><?= tt(' is enough.', '.') ?></p>
+            </div>
+            <h2><?= tt('2. The phones', '2. I telefoni') ?></h2>
+            <div class="tc-join">
+                <div id="tc-qr"></div>
+                <p><?= tt('Scan it with every phone, on the same Wi-Fi as this computer (the hotspot of a phone is fine too). Leave this page open while you play.', 'Inquadralo con ogni telefono, sullo stesso Wi-Fi di questo computer (va bene anche l’hotspot di un telefono). Lascia aperta questa pagina mentre giocate.') ?></p>
+            </div>
+            <ol id="tc-players" class="tc-players"></ol>
+            <h2><?= tt('3. Play', '3. Si gioca') ?></h2>
+            <p><?= tt('Start the game in Dolphin. If the hand on the screen drifts away, point the phone at the middle of the TV and press “Center”.', 'Avvia il gioco in Dolphin. Se la mano sullo schermo si sposta, punta il telefono al centro della TV e premi “Centra”.') ?></p>
+        </div>
+        <noscript><p><?= tt('JavaScript is needed here.', 'Qui serve JavaScript.') ?></p></noscript>
+    </div></main>
+    <div id="tc-pad" class="pad" hidden>
+        <div class="face">
+            <p class="state"><span id="tc-leds" aria-hidden="true"><i></i><i></i><i></i><i></i></span> <span id="tc-state" role="status"></span></p>
+            <button type="button" id="tc-side" class="k-side" aria-pressed="false"><?= tt('Sideways', 'Orizzontale') ?></button>
+            <div class="cross"><?= $key('up', '▲', tt('Up', 'Su')) . $key('left', '◀', tt('Left', 'Sinistra')) . $key('right', '▶', tt('Right', 'Destra')) . $key('down', '▼', tt('Down', 'Giù')) ?></div>
+            <?= $key('a', 'A', 'A') . $key('b', 'B', 'B') ?>
+            <div class="row"><?= $key('minus', '−', tt('Minus', 'Meno')) . $key('home', '⌂', 'Home') . $key('plus', '+', tt('Plus', 'Più')) ?></div>
+            <?= $key('center', tt('Center', 'Centra'), tt('Center the pointer', 'Centra il puntatore')) . $key('one', '1', '1') . $key('two', '2', '2') ?>
+        </div>
+    </div>
+    <?php foreach (['csrf', 'vendor/qrcode', 'telecomando'] as $f): ?>
+    <script src="../js/<?= $f ?>.js?v=<?= $v ?>" defer></script>
+    <?php endforeach; ?>
+</body>
+</html>

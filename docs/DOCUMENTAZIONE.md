@@ -538,6 +538,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V115 | `pronostici_games`, `pronostici_people` (Pronostici: domande con la risposta giusta quando si sa, chiusura in UTC, scelte di ognuno; via 180 giorni dopo l'ultima modifica o la chiusura) |
 | V116 | `missioni_games` (Missioni segrete: stato della partita in JSON, con la missione segreta di ognuno; la stanza vive tre giorni senza mosse) |
 | V117 | `telefono_games` (Telefono senza fili: stato della partita in JSON, con le frasi) e `telefono_draws` (un disegno per riga; via con la stanza o alla partita dopo) |
+| V118 | `pad_signals` (telefoni come telecomandi Wii: i due messaggi con cui telefono e computer si trovano; via alla consegna o dopo un minuto) |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente
@@ -602,6 +603,10 @@ A scelta, spento all'inizio (finestra File). `js/os-account.js` manda l'albero q
 | GET `[?rev=N]` | `uid`, `on`, `rev`, `data` (`same: true` senza dati se N è l'ultimo) |
 | POST `{action:"save", rev, data}` | `rev` nuovo; 409 con `rev` e `data` se nel frattempo è cambiato |
 | POST `{action:"off"}` | la copia sul server viene cancellata |
+
+### Telefoni come telecomandi Wii — `pad_signal.php` (chiunque abbia il codice del QR)
+POST `{action:"take", room, dev}` dà i messaggi per `dev` e li cancella; `{action:"signal", room, dev, to, body}` ne lascia uno (uno nuovo dello stesso telefono sostituisce il vecchio, al massimo 20 per stanza). Il computer è sempre `cccccccccccccccc`. La stanza è un numero a caso di 64 bit che sta solo nel QR, dopo `#`, quindi non arriva al server con l'indirizzo della pagina.
+Il telefono manda tasti e sensori a ogni lettura (circa 60 al secondo) su un canale senza ritrasmissioni: un pacchetto perso lo corregge il successivo. Il programma dà alla pagina gli indirizzi di casa del computer, perché i browser li nascondono dietro un nome `.local` che alcune reti non portano. `telecomandi.py --dolphin [cartella]` scrive `DSUClient.ini`, `WiimoteNew.ini` e `BackgroundInput` in `Dolphin.ini`, tenendo i vecchi come `*.before-phones`. Assi: x a destra, y verso l'alto del telefono, z fuori dallo schermo (l'iPhone dà l'accelerazione con il segno opposto).
 
 ### Manda a un altro mio dispositivo — `device_send.php` (registrati, solo i propri dispositivi)
 

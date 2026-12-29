@@ -47,6 +47,7 @@ $PAGES = [
     'spese' => [tt('Split the costs', 'Dividi le spese'), tt('Who owes how much to whom, after a dinner or a trip.', 'Chi deve quanto a chi, dopo una cena o un viaggio.'), '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h4"/>', 'conto dividere soldi debiti viaggio cena coinquilini tricount splitwise bill money debts trip dinner flatmates'],
     'manda' => [tt('Send to another device of yours', 'Manda a un altro tuo dispositivo'), tt('Files of any size from the phone to the computer and back, without a cable.', 'File di qualsiasi grandezza dal telefono al computer e viceversa, senza cavo.'), '<path d="M15 7l5 5-5 5M20 12h-9a7 7 0 0 0-7 7"/>', 'send transfer share file airdrop wifi trasferire inviare condividere telefono computer foto'],
     'tessere' => [tt('My cards', 'Tessere'), tt('The loyalty cards of the shops on your phone, ready for the till.', 'Le carte fedeltà dei negozi sul telefono, pronte per la cassa.'), '<path d="M3 6h18v13H3zM7 10v5M10 10v5M12.5 10v5M15 10v5M17.5 10v5"/>', 'fedeltà fidelity loyalty punti spesa supermercato negozio codice a barre barcode ean qr cassa points shop supermarket wallet stocard'],
+    'telecomando' => [tt('Phones as Wii Remotes', 'Telefoni come telecomandi Wii'), tt('Play Wii games in Dolphin with your friends’ phones as controllers.', 'Gioca ai giochi Wii in Dolphin con i telefoni degli amici come controller.'), '<path d="M8 2h8v20H8zM12 5v4M10 7h4M10 13h4M11 18h2"/>', 'wii remote wiimote dolphin controller gamepad joystick telecomando emulatore emulator party tv amici friends'],
     'quando' => [tt('When do we meet?', 'Quando ci vediamo?'), tt('Everybody taps when they can, the page finds the best day.', 'Ognuno tocca quando può, la pagina trova il giorno migliore.'), '<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>', 'data giorno appuntamento sondaggio calendario riunione doodle date day poll calendar meeting schedule'],
     'pronostici' => [tt('Predictions', 'Pronostici'), tt('Everybody picks before the match, the page counts the points after.', 'Ognuno sceglie prima della partita, la pagina conta i punti dopo.'), '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7zM6 6l3 3M9 6l-3 3M15 15l3 3M18 15l-3 3"/>', 'schedina totocalcio sanremo partita scommessa indovinare classifica amici match bet guess football eurovision ranking friends'],
 ];
@@ -202,7 +203,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         <section class="group <?= $look ?>">
             <h2><?= $group ?></h2>
             <div class="boxes">
-                <?php foreach ($key === 'day' ? $PAGES : [] as $id => [$name, $line, $icon, $words]): ?><a class="box" href="<?= $id . (in_array($id, ['manda', 'tessere'], true) ? '.php' : '.html') ?>" data-tool="<?= $id ?>" data-k="<?= $words ?>">
+                <?php foreach ($key === 'day' ? $PAGES : [] as $id => [$name, $line, $icon, $words]): ?><a class="box" href="<?= $id . (in_array($id, ['manda', 'tessere', 'telecomando'], true) ? '.php' : '.html') ?>" data-tool="<?= $id ?>" data-k="<?= $words ?>">
                     <span class="tile"><svg class="di" aria-hidden="true" viewBox="0 0 24 24"><?= $icon ?></svg></span>
                     <span class="name"><?= $name ?></span><span class="line"><?= $line ?></span></a>
                 <?php endforeach; ?>

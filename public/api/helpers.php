@@ -645,6 +645,9 @@ function sendPageSecurityHeaders(): void {
         $connect[] = $m[1]; // chat hub on another origin
     }
 
+    // The page of the Wii Remotes gives what the phones send to a program on the same computer (assets/telecomando/telecomandi.py).
+    if (defined('VB_PAD_PAGE')) $connect[] = 'ws://127.0.0.1:26761';
+
     // Pages that show Google ads (they define VB_ADS_PAGE before including head.php, and only
     // when adsOn()) must let AdSense and Google's consent message load their
     // scripts, frames and images. Those pages are static content: no user input on them.
