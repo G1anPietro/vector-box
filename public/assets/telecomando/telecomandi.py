@@ -61,8 +61,9 @@ def about(n):
 
 def pad_data(n):
     pad = pads[n]
-    b, (ax, ay, az, gx, gy, gz) = pad.buttons, pad.motion
     pad.count += 1
+    tremble = .002 if pad.count & 1 else -.002  # with perfectly still numbers Dolphin loses the pointer (seen with 2412)
+    b, (ax, ay, az, gx, gy, gz) = pad.buttons, (v + tremble for v in pad.motion)
     held = lambda *bits: bytes(255 if b & bit else 0 for bit in bits)
     first = sum(value for bit, value in ((LEFT, 128), (DOWN, 64), (RIGHT, 32), (UP, 16), (PLUS, 8), (MINUS, 1)) if b & bit)
     second = sum(value for bit, value in ((ONE, 128), (A, 64), (B, 32), (TWO, 16), (CENTER, 4)) if b & bit)

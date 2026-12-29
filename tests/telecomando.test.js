@@ -38,7 +38,7 @@ test('the two messages: only for who has the code, delivered once', async () => 
 
 /** What Dolphin does (DualShockUDPClient.cpp): asks every second, checks the checksum, reads the fields at their place. */
 const listen = async () => {
-    const socket = dgram.createSocket('udp4'), pads = {}, ports = {};
+    const socket = dgram.createSocket('udp4'), pads = {}, ports = {}, raw = {};
     const ask = (kind, body) => {
         const p = Buffer.concat([Buffer.from('DSUC'), Buffer.alloc(16), body]);
         p.writeUInt16LE(1001, 4); p.writeUInt16LE(body.length + 4, 6); p.writeUInt32LE(kind, 16); p.writeUInt32LE(zlib.crc32(p), 8);
@@ -53,13 +53,14 @@ const listen = async () => {
             assert.equal(m.length, 100);
             const f = (at) => Math.round(m.readFloatLE(at) * 100) / 100 + 0;   // no "-0"
             pads[m[20]] = { arrows: [m[47], m[46], m[45], m[44]].map((v) => (v ? 1 : 0)).join(''), cross: m[49], circle: m[50], square: m[48], up: m[47], share: m[36] & 1, l1: m[53], ps: m[38], accel: [f(76), f(80), f(84)], gyro: [f(88), f(92), f(96)] };
+            (raw[m[20]] ??= []).push(m.readFloatLE(88));
         }
     });
     const again = setInterval(() => {
         ask(0x100001, Buffer.from([4, 0, 0, 0, 0, 1, 2, 3]));
         for (let n = 0; n < 4; n++) ask(0x100002, Buffer.from([1, n, 0, 0, 0, 0, 0, 0]));
     }, 200);
-    return { pads, ports, close: () => { clearInterval(again); socket.close(); } };
+    return { pads, ports, raw, close: () => { clearInterval(again); socket.close(); } };
 };
 const until = async (what, fn) => { for (let i = 0; i < 150; i++) { if (await fn()) return; await new Promise((ok) => { setTimeout(ok, 100); }); } assert.fail(what); };
 
@@ -117,10 +118,11 @@ test('two phones, the computer and Dolphin', { skip: (!chromium && 'Playwright m
     assert.deepEqual(dolphin.pads[0].accel, [0, -1, 0], 'flat on a table');
     // Turned to the right and tilted up, as the sensors of a phone say it
     await one.evaluate(() => {
-        setInterval(() => dispatchEvent(new DeviceMotionEvent('devicemotion', { accelerationIncludingGravity: { x: 9.80665, y: 4.903325, z: 0 }, rotationRate: { alpha: -30, beta: 20, gamma: 10 }, interval: 16 })), 16);
+        setInterval(() => dispatchEvent(new DeviceMotionEvent('devicemotion', { accelerationIncludingGravity: { x: 9.80665, y: 4.903325, z: 0 }, rotationRate: { alpha: 20, beta: 10, gamma: -30 }, interval: 16 })), 16);
     });
     await until('motion', () => dolphin.pads[0].accel[0] === -1);
     assert.deepEqual([dolphin.pads[0].accel[1], dolphin.pads[0].accel[2], dolphin.pads[0].gyro], [0, 0.5, [20, 30, 10]]);
+    assert.notEqual(dolphin.raw[0].at(-1), dolphin.raw[0].at(-2), 'never perfectly still: Dolphin would lose the pointer');
 
     // A phone that comes back finds its place; the page closed = no controllers
     await one.reload(); await one.locator('#tc-go').click();

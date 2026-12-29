@@ -46,7 +46,7 @@
             if (a?.x == null) return;
             sensed = Date.now();
             gyro ||= r?.alpha != null;
-            motion = [a.x, a.y, a.z].map((v) => sign * v / 9.80665).concat(r?.beta ?? 0, r?.gamma ?? 0, r?.alpha ?? 0);
+            motion = [a.x, a.y, a.z].map((v) => sign * v / 9.80665).concat(r?.alpha ?? 0, r?.beta ?? 0, r?.gamma ?? 0);   // around x, y, z: not the order of deviceorientation
             send();
         });
         setInterval(() => { if (Date.now() - sensed > 200) { motion = [0, 0, 1, 0, 0, 0]; send(); } }, 50);   // no sensors: the buttons work all the same
