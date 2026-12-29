@@ -10,9 +10,11 @@ const opts = { skip: !chromium && 'Playwright missing' };
 let site, browser;
 before(async () => { if (!chromium) return; site = await startSite({ CSP_ENFORCE: 'true' }); browser = await chromium.launch(); });
 after(async () => { if (!chromium) return; await browser.close(); await site.stop(); });
+// Always midday in the pages that keep the real time: between midnight and one the desktop gives the goal "midnight" by itself
+const off = 12 - new Date().getUTCHours(), MIDDAY = `Etc/GMT${off > 0 ? '-' : '+'}${Math.abs(off)}`;
 /** keep: what the browser already has in localStorage. clock: the time of the page is moved by the test. */
 const desk = async ({ keep = {}, clock = false, ...options } = {}) => {
-    const p = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', locale: 'en-US', ...options })).newPage();
+    const p = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', locale: 'en-US', ...(clock ? {} : { timezoneId: MIDDAY }), ...options })).newPage();
     p.errors = []; p.on('pageerror', (e) => p.errors.push(e.message)); p.on('console', (m) => { if (/Content Security Policy/.test(m.text())) p.errors.push(m.text()); });
     if (clock) await p.clock.install({ time: new Date('2026-12-27T15:00:00') });
     await p.addInitScript((k) => { if (self === top && !localStorage.vb_test) { localStorage.vb_test = '1'; Object.assign(localStorage, k); } }, keep);
