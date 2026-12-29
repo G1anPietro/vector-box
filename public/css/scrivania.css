@@ -183,3 +183,5 @@ main.win { width: calc(100% - 32px); margin: 26px auto 40px; padding: 0; }
 [data-avvisi]:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; background: var(--pick); border: 1px solid var(--link); border-radius: 10px; }
 div[data-avvisi] p { flex: 1 1 220px; margin: 0; }
 [data-avvisi="ask"]:not([hidden]) { margin: 12px auto 0; width: calc(100% - 32px); max-width: 780px; background: var(--win); }
+/* what is under a part that is still being filled in waits (3 s at most), or it would jump down */
+@keyframes vb-later { from { visibility: hidden; } }

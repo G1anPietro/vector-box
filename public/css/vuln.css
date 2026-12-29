@@ -32,3 +32,4 @@
     .ar-main > * { grid-column: 1 / -1; }
     .ar-main > .ar-bar { grid-column: auto; margin-bottom: 8px; }
 }
+main:has(> #vu-code:empty) > :is(.ar-help, #vb-lang), main:has(> #vu-code:empty) ~ .vb-guide { animation: vb-later 3s step-end; }

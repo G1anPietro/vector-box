@@ -25,3 +25,4 @@
 .dz-status-rejected { color: var(--bad); }
 .dz-file label { min-width: 0; }
 .dz input[type=file] { width: 100%; }
+.dz-tabs:empty ~ *, .card:has(> #dzList:empty):has(> #dzEmpty[hidden]) ~ .card { animation: vb-later 3s step-end; }

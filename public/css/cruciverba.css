@@ -28,3 +28,4 @@
     .cw-now { margin-top: 0; width: 100%; } .gi-tools { width: 100%; margin-top: 8px; } #pa-keys { margin-top: 4px; width: 100%; }
     .ar-top { margin-bottom: 6px; padding-bottom: 4px; } .gi-info { margin-bottom: 4px; }
 }
+main:has(> #cw-play[hidden]) > :is(.cw-lists, .ar-help, #gi-nav), main:has(> #cw-play[hidden]) ~ .vb-guide { animation: vb-later 3s step-end; }

@@ -35,3 +35,4 @@
 .kn summary { padding: 12px 2px; min-height: 44px; font-weight: 700; color: var(--gold); cursor: pointer; }
 .kn-off { margin-top: 26px; min-height: 44px; }
 #kn-share[hidden] + #kn-copy { background: var(--accent); border-color: var(--accent); color: #1d1108; }   /* no Share menu in this browser: copying is the main thing */
+main:not(:has(> .kn[id]:not([hidden]))) ~ .vb-guide, main:not(:has(> .kn[id]:not([hidden]))) #vb-lang { animation: vb-later 3s step-end; }

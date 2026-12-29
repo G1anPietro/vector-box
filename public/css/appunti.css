@@ -290,7 +290,8 @@ button.mini { min-height: 34px; padding: 4px 10px; font-size: 14px; }
 .guide code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9em; background: var(--sunk); padding: 1px 5px; border-radius: 5px; }
 @media (max-width: 640px) { .guide .steps { grid-template-columns: 1fr; } }
 
-.foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px)); background: var(--night); color: #fff; font-size: 14px; }
+@keyframes vb-later { from { visibility: hidden; } }
+.foot { animation: vb-later 2s step-end;   /* it would jump down while the board fills in */ display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px)); background: var(--night); color: #fff; font-size: 14px; }
 .foot a { color: inherit; }
 
 @media (max-width: 640px) {

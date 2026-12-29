@@ -15,6 +15,8 @@ $title = tt('ARG Vault: a treasure hunt all over the site', 'ARG Vault: una cacc
     <?= socialMeta($title . ' — Talvera · vector-box', tt('Somebody has been living in this server since the first night and left twelve names around the site. Find them: free, no account.', 'Nel server abita qualcuno dalla prima notte, e ha lasciato dodici nomi in giro per il sito. Trovali: gratis, senza account.'), '/pages/vault.php', '/assets/og/giochi.jpg') ?>
     <link rel="icon" href="../assets/vault/icon.svg?v=2" type="image/svg+xml">
     <script src="<?= $v('js/i18n.js') ?>"></script>
+    <?php foreach (['lupus/fonts/alegreya', 'nonhomai/fonts/caveat-700'] as $font): ?><link rel="preload" href="../assets/<?= $font ?>.woff2" as="font" type="font/woff2" crossorigin><?php endforeach; ?>
+
     <link rel="stylesheet" href="<?= $v('css/arcade.css') ?>">
     <link rel="stylesheet" href="<?= $v('css/vault.css') ?>">
     <script src="<?= $v('js/back-step.js') ?>" defer></script>

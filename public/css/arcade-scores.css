@@ -25,3 +25,4 @@
 .boards .vbs li::before, .boards .vbs time, .boards .vbs-note { color: var(--ink-2); }
 .boards .vbs li { max-width: none; }
 @media (pointer: coarse) { .boards .vbs li { margin-top: 0; } }
+.boards .group:has(.vbs-slot:empty) ~ .group, .boards:has(.vbs-slot:empty) ~ .foot { animation: vb-later 3s step-end; }

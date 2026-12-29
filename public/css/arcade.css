@@ -63,6 +63,8 @@ select, .ar-select { background: var(--well); color: var(--ink); border: 1px sol
 .ar-msg:not(:empty) { background: var(--plank); border-left: 4px solid var(--gold); border-radius: 4px; }
 .ar-help { max-width: 52ch; color: var(--muted); font-size: 1rem; line-height: 1.45; margin-top: 14px; text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+/* what is under a game waits (3 s at most) until the game is drawn: it would jump down */
+@keyframes vb-later { from { visibility: hidden; } }
 /* pause (VBFx.bindPause): the board is hidden while paused; the header buttons sit together; the sound switch is a small square */
 .ar-paused { visibility: hidden; }
 .ar-hbtns { display: flex; gap: 6px; align-items: center; }

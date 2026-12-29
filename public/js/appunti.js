@@ -97,6 +97,7 @@
         const want = Number(selectId || stored(STORE_KEY));
         const pick = classes.find((c) => c.id === want) || classes[0];
         sel.value = String(pick.id);
+        $('#demo-banner').hidden = !pick.demo;      // now, together with the rest: later it would push everything down
         await openClass(pick.id);
     }
 

@@ -95,7 +95,8 @@ function nightButton(string $lang): string {
 /** The <link> of the look, to put before the page's own stylesheets, and its small script. */
 function deskHead(string $base): string {
     $v = fn(string $f) => $base . $f . '?v=' . filemtime(__DIR__ . '/../' . $f);
-    return '<link rel="stylesheet" href="' . $v('css/scrivania.css') . '">' . "\n    " . nightScript($base) . "\n"
+    return '<link rel="preload" href="' . $base . 'assets/desk/fonts/onest.woff2" as="font" type="font/woff2" crossorigin>' . "\n    "   // with the page, or the text jumps when it arrives
+        . '<link rel="stylesheet" href="' . $v('css/scrivania.css') . '">' . "\n    " . nightScript($base) . "\n"
         . '    <script src="' . $v('js/scrivania.js') . '" defer></script>';
 }
 
