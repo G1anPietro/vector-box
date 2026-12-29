@@ -41,9 +41,9 @@ $mb = fn(int $bytes) => round($bytes / 1e6);
             <div><b><?= $soli + $amici ?></b><span>giochi</span></div>
             <div><b><?= $pagine ?></b><span>pagine</span></div>
             <div><b><?= $mb($peso) ?> MB</b><span>tutto il sito</span></div>
-            <div><b>180.000</b><span>righe di codice</span></div>
-            <div><b>2.000</b><span>test automatici</span></div>
-            <div><b>1.000+</b><span>modifiche registrate (commit)</span></div>
+            <div><b>190.000</b><span>righe di codice</span></div>
+            <div><b>2.100</b><span>test automatici</span></div>
+            <div><b>1.200+</b><span>modifiche registrate (commit)</span></div>
             <div><b><?= DB_SCHEMA_VERSION ?></b><span>versioni del database</span></div>
             <div><b>5</b><span>lingue</span></div>
         </div>
