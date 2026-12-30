@@ -64,6 +64,8 @@ main.stats { max-width: 1240px; }
 .bars { list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .bars li { display: grid; grid-template-columns: minmax(90px, 40%) 1fr auto; align-items: center; gap: 10px; font-size: 15px; }
 .bars .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#provenienza .label { white-space: normal; }
+#provenienza h3 { margin: 18px 0 8px; font-size: 16px; }
 .bars .track { height: 10px; background: var(--tint); border-radius: 5px; }
 .bars .fill { display: block; height: 100%; background: var(--link); border-radius: 5px; }
 .bars .value { font-variant-numeric: tabular-nums; }

@@ -38,15 +38,21 @@ foreach (['visits.log.1', 'visits.log'] as $f) {
 
 $perDay = [];
 for ($i = $days - 1; $i >= 0; $i--) $perDay[date('Y-m-d', strtotime("-$i days"))] = 0;
-$count = fn(callable $key) => (function () use ($rows, $key) {
+$count = fn(callable $key, int $max = 8) => (function () use ($rows, $key, $max) {
     $n = [];
     foreach ($rows as $r) { $k = $key($r); if ($k !== null) $n[$k] = ($n[$k] ?? 0) + 1; }
     arsort($n);
-    return array_slice($n, 0, 8, true);
+    return array_slice($n, 0, $max, true);
 })();
 foreach ($rows as $r) if (isset($perDay[$r['day']])) $perDay[$r['day']]++;
 $pages = $count(fn($r) => $r['page']);
-$refs = $count(fn($r) => $r['ref'] === '-' ? tt('direct / app', 'diretto / app') : $r['ref']);
+$GROUPS = ['search' => tt('A search engine', 'Un motore di ricerca'), 'ai' => tt('An AI (ChatGPT and others)', 'Un’AI (ChatGPT e altre)'), 'social' => tt('A social network', 'Un social'), 'chat' => tt('A chat or an e-mail', 'Una chat o una mail'),
+    'invite' => tt('An invitation: the link or the QR of a game', 'Un invito: link o QR di una partita'), 'app' => tt('The Talvera app', 'L’app Talvera'), 'site' => tt('Another site', 'Un altro sito'),
+    'link' => tt('Not said, first time, on an inner page: often a link sent in a chat', 'Non detto, prima volta, su una pagina interna: spesso un link mandato in chat'),
+    'none' => tt('Not said, first time, on the home page', 'Non detto, prima volta, sulla home'), 'back' => tt('Not said, they had already been here: they come back by themselves', 'Non detto, c’erano già stati: tornano da soli')];
+$sourceOf = fn(array $r) => visitSourceName($r['ref'], $r['page'], $r['returning']);
+$refs = $count(fn($r) => $GROUPS[$sourceOf($r)[0]], 20);
+$refNames = $count(fn($r) => $sourceOf($r)[1] ?: null, 25);
 $devices = $count(fn($r) => $r['device']);
 $users = $count(fn($r) => $r['user'] === '-' ? null : $r['user']);
 // the games (every static page /pages/<game>.html): how many visits each one had and how many of those were people coming back
@@ -263,11 +269,15 @@ function barList(array $items, int $total, callable $h): void {
             </details>
         </section>
 
+        <section class="panel-s" id="provenienza"><h2><?= tt('Where they come from', 'Da dove arrivano') ?></h2><?php barList($refs, $total, $h); ?>
+            <?php if ($refNames): ?><h3><?= tt('One by one', 'Uno per uno') ?></h3><?php barList($refNames, $total, $h); endif; ?>
+            <p class="note"><?= tt('Many do not say it: WhatsApp never does, nor an address typed or saved. The words searched on Google are only in Search Console.', 'Molti non lo dicono: WhatsApp mai, e nemmeno chi scrive l’indirizzo o l’ha salvato. Le parole cercate su Google si vedono solo in Search Console.') ?></p>
+        </section>
+
         <section class="panel-s"><h2><?= tt('Games', 'Giochi') ?></h2><p class="hint"><?= tt('Visits to each game page; the percentage is how many of those were people coming back.', 'Visite a ogni pagina di gioco; la percentuale è quante erano di persone che tornano.') ?></p><?php barList($gameLabels, array_sum($gameVisits), $h); ?></section>
 
         <div class="grid">
             <section class="panel-s"><h2><?= tt('Landing pages', 'Pagine di arrivo') ?></h2><?php barList($pages, $total, $h); ?></section>
-            <section class="panel-s"><h2><?= tt('Where they come from', 'Da dove arrivano') ?></h2><?php barList($refs, $total, $h); ?></section>
             <section class="panel-s"><h2><?= tt('Devices', 'Dispositivi') ?></h2><?php barList($devices, $total, $h); ?></section>
             <section class="panel-s"><h2><?= tt('Users with an account', 'Utenti con account') ?></h2><?php barList($users, $total, $h); ?></section>
         </div>
@@ -355,7 +365,7 @@ function barList(array $items, int $total, callable $h): void {
                     <tr><td><?= $h(substr($r['at'], 5, 11)) ?></td>
                         <td><?= $r['user'] !== '-' ? $h($r['user']) : ($r['returning'] ? tt('returning', 'di ritorno') : tt('new', 'nuovo')) ?></td>
                         <td><?= $h($r['page']) ?></td><td><?= $h($r['device']) ?></td>
-                        <td><?= $r['ref'] !== '-' ? $h($r['ref']) : '–' ?></td><td class="mono"><?= $h($r['ip']) ?></td>
+                        <td><?php [$g, $n] = $sourceOf($r); echo $h($n ?: ['invite' => tt('invitation', 'invito'), 'app' => 'app'][$g] ?? '–'); ?></td><td class="mono"><?= $h($r['ip']) ?></td>
                         <td><?php $cc = $ccOf($r['ip']); echo $ccKnown($cc) ? '<span class="cc">' . $h($cc) . '</span>' : '–'; ?></td></tr>
                 <?php endforeach; ?>
                 </tbody>

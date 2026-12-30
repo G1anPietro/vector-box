@@ -407,6 +407,7 @@ cercano nella cronologia, Ctrl+L pulisce, Ctrl+C butta la riga, Ctrl + / Ctrl �
   che il browser aspetta, si ferma entro 140 secondi (nginx ne concede 180) con il messaggio "Gemini è sovraccarico".
 - **Registro visite**: `includes/head.php` (pagine PHP) e `api/visit.php` (pagine statiche) chiamano `recordVisit()`;
   una visita è "nuova" dopo 30 minuti di assenza: una riga in `data/visits.log` e una notifica ntfy.
+  L'ultima colonna dice da dove arriva (`visitSource()`): il sito, `app`, `invito` (link di una stanza, senza il codice) o niente; i nomi e i gruppi mostrati in Amministrazione → Visite sono in `VISIT_SOURCES`.
 
 ## 3. Struttura delle cartelle
 
@@ -653,7 +654,7 @@ Il telefono manda tasti e sensori a ogni lettura (circa 60 al secondo) su un can
 | `poker_leaderboard.php` | tutti | classifica (`top`, e `me` se hai fatto l'accesso) |
 | `guestbook.php` | tutti / admin | GET: ultime frasi; POST `{action:"sign", message}` · admin `{action:"delete", id}` |
 | `report.php` | tutti | POST `{kind:"chat"|"guestbook"|"group", id}`: segnala un messaggio agli admin (notifica); chi segnala non viene salvato. `group`: solo chi è nel gruppo, e gli admin leggono solo quel messaggio |
-| `visit.php` | tutti | GET `?p=/pages/…` → 204 (registro visite delle pagine statiche) |
+| `visit.php` | tutti | GET `?p=/pages/…&r=<sito da cui si arriva>` → 204 (registro visite delle pagine statiche) |
 
 ### Appunti di classe (registrati)
 

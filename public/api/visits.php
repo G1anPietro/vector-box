@@ -32,6 +32,51 @@ function visitDescribeUa(string $ua): string {
     return $os ? "$browser, $os" : $browser;
 }
 
+/** Known sources: [group, name, pattern of the host (or of the Android app)]. The first match wins. */
+const VISIT_SOURCES = [
+    ['ai', 'ChatGPT', '~(^|\.)(chatgpt|openai)\.com$|^com\.openai\.~'], ['ai', 'Gemini', '~^gemini\.google\.~'], ['ai', 'Claude', '~(^|\.)claude\.ai$~'],
+    ['ai', 'Perplexity', '~(^|\.)perplexity\.ai$~'], ['ai', 'Copilot', '~^copilot\.~'],
+    ['search', 'Google', '~^(www\.|m\.)?google\.|googlequicksearchbox$~'], ['search', 'Bing', '~(^|\.)bing\.com$~'], ['search', 'DuckDuckGo', '~duckduckgo~'], ['search', 'Ecosia', '~ecosia~'],
+    ['search', 'Yahoo', '~(^|\.)yahoo\.~'], ['search', 'Qwant', '~qwant~'], ['search', 'Brave', '~^search\.brave\.~'], ['search', 'Startpage', '~startpage~'], ['search', 'Yandex', '~(^|\.)yandex\.~'], ['search', 'Baidu', '~(^|\.)baidu\.~'],
+    ['chat', 'Telegram', '~(^|\.)telegram\.|(^|\.)t\.me$~'], ['chat', 'WhatsApp', '~whatsapp|^wa\.me$~'], ['chat', 'Discord', '~discord~'], ['chat', 'Teams', '~(^|\.)teams\.~'],
+    ['chat', 'Gmail', '~^mail\.google\.|^com\.google\.android\.gm$~'], ['chat', 'Outlook', '~(^|\.)outlook\.~'],
+    ['social', 'Instagram', '~instagram~'], ['social', 'Facebook', '~(^|\.)(facebook|fb)\.~'], ['social', 'TikTok', '~tiktok~'], ['social', 'YouTube', '~youtube~'], ['social', 'X', '~^(www\.|mobile\.)?(x|twitter)\.com$|^t\.co$~'],
+    ['social', 'Reddit', '~reddit~'], ['social', 'Snapchat', '~snapchat~'], ['social', 'Threads', '~(^|\.)threads\.~'], ['social', 'LinkedIn', '~linkedin|^lnkd\.in$~'], ['social', 'Pinterest', '~pinterest~'],
+];
+
+/** The source of a logged visit: [group, name]. Without one: ['back' | 'link' | 'none', '']. */
+function visitSourceName(string $ref, string $page, bool $returning): array {
+    $ref = strtolower($ref);
+    if ($ref === 'invito') return ['invite', ''];
+    if ($ref === 'app' || $ref === 'tauri.localhost') return ['app', ''];
+    $site = strtolower((string)parse_url((string)envValue('SITE_URL', ''), PHP_URL_HOST));
+    if ($ref === '' || $ref === '-' || preg_replace('/^www\./', '', $ref) === preg_replace('/^www\./', '', $site) || str_ends_with($ref, '.duckdns.org')) {   // the old address of the site
+        return [$returning ? 'back' : (in_array($page, ['/', '/index.php'], true) ? 'none' : 'link'), ''];
+    }
+    foreach (VISIT_SOURCES as [$group, $name, $host]) if (preg_match($host, $ref)) return [$group, $name];
+    return ['site', $ref];
+}
+
+/**
+ * Where a visit comes from, as it goes in the log: the host of the other site, 'app' (our Android app), 'invito' (the link of a room or of
+ * something made for friends) or ''. $query is the one of the page: only its kind is kept, never the code of a room.
+ */
+function visitSource(string $refHost, array $query, string $ua): string {
+    $clean = fn(string $s) => substr(preg_replace('/[^a-z0-9._-]/', '', strtolower($s)) ?? '', 0, 80);
+    $bare = fn(string $s) => preg_replace('/^www\.|:\d+$/', '', strtolower($s));
+    if (str_contains($ua, ' TalveraApp/')) return 'app';
+    if ($refHost !== '' && $bare($refHost) !== $bare((string)($_SERVER['HTTP_HOST'] ?? ''))) return $clean($refHost);
+    // the browser inside a social app says no site, but its own name; ChatGPT and others write theirs in the link
+    foreach (['Instagram' => 'instagram.com', 'FBAN' => 'facebook.com', 'FBAV' => 'facebook.com', 'musical_ly' => 'tiktok.com', 'BytedanceWebview' => 'tiktok.com', 'Snapchat' => 'snapchat.com'] as $in => $host) {
+        if (str_contains($ua, $in)) return $host;
+    }
+    if (is_string($query['utm_source'] ?? null) && $clean($query['utm_source']) !== '') return $clean($query['utm_source']);
+    if (isset($query['fbclid'])) return 'facebook.com';
+    if (isset($query['room']) || isset($query['sfida'])) return 'invito';
+    foreach ($query as $v) if (is_string($v) && preg_match('/^[A-Za-z0-9_-]{22}$/', $v)) return 'invito';   // js/link.js
+    return '';
+}
+
 /** Who is browsing, without creating a session for people who don't have one yet. */
 function visitUser(): array {
     if (session_status() !== PHP_SESSION_ACTIVE && empty($_SESSION) && isset($_COOKIE[session_name()])) {
@@ -61,7 +106,8 @@ function mostPlayed(int $max): array {
     } catch (Throwable $e) { return []; }
 }
 
-function recordVisit(string $page): void {
+/** $from and $query: for a static page, where its beacon says they come from (visit.php). */
+function recordVisit(string $page, ?string $from = null, ?array $query = null): void {
     try {
         if (PHP_SAPI === 'cli' || ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') return;
         $purpose = strtolower(($_SERVER['HTTP_SEC_PURPOSE'] ?? '') . ($_SERVER['HTTP_PURPOSE'] ?? '') . ($_SERVER['HTTP_X_MOZ'] ?? ''));
@@ -99,9 +145,7 @@ function recordVisit(string $page): void {
         $user = visitUser();
         $device = visitDescribeUa($ua);
         $page = substr(preg_replace('/[^\x20-\x7E]/', '', $page) ?? '', 0, 120);
-        $ref = (string)parse_url((string)($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_HOST);
-        $self = (string)($_SERVER['HTTP_HOST'] ?? '');
-        $ref = ($ref !== '' && strcasecmp($ref, $self) !== 0) ? substr(preg_replace('/[^\x20-\x7E]/', '', $ref) ?? '', 0, 80) : '';
+        $ref = visitSource($from ?? (string)parse_url((string)($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_HOST), $query ?? $_GET, $ua);
 
         // ---- the log file (data/, outside the web root) ----
         $logFile = dirname(__DIR__, 2) . '/data/visits.log';
@@ -122,7 +166,9 @@ function recordVisit(string $page): void {
 
         // ntfy is somebody else's server: no name and no IP leave the site (they are in the log above and in the statistics)
         $who = $user['name'] !== '' ? 'Un utente registrato' : ($returning ? 'Visitatore di ritorno' : 'Nuovo visitatore');
-        $body = "$who su $page\n$device" . ($ref !== '' ? "\nda $ref" : '');
+        [$group, $name] = visitSourceName($ref, $page, $returning);
+        $from = $name ?: (['invite' => 'un invito', 'app' => 'app Talvera'][$group] ?? '');
+        $body = "$who su $page\n$device" . ($from !== '' ? "\nda $from" : '');
         register_shutdown_function(function () use ($url, $body) {
             if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
             $ch = curl_init($url);

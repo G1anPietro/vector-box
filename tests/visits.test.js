@@ -98,6 +98,29 @@ test.describe('visits', () => {
         assert.equal(pushes.length, pushesBefore);
     });
 
+    test('where they come from: the other site, an invitation, a social app, our app; never the code of a room', async () => {
+        const from = async (ip, url, headers = {}) => {
+            await new Client(site).get(url, { headers: { 'User-Agent': FIREFOX, 'X-Forwarded-For': ip, ...headers } });
+            return logLines().at(-1).split('\t').slice(1).filter((x, i) => i === 0 || i === 5);
+        };
+        const page = `${site.base}/pages/spia.html`, beacon = '/api/visit.php?p=%2Fpages%2Fspia.html';
+        let n = 0; const is = async (want, ...a) => { const ip = `198.51.100.${100 + n++}`; assert.deepEqual(await from(ip, ...a), [ip, want]); };
+        await is('www.google.com', '/pages/giochi.php', { Referer: 'https://www.google.com/' });
+        await is('org.telegram.messenger', '/pages/giochi.php', { Referer: 'android-app://org.telegram.messenger/' });
+        await is('-', '/pages/giochi.php', { Referer: `${site.base}/pages/x.php` });
+        await is('invito', '/pages/partite.php?sfida=ABCDEFGH');
+        await is('chatgpt.com', '/pages/giochi.php?utm_source=chatgpt.com');
+        await is('instagram.com', '/pages/giochi.php', { 'User-Agent': 'Mozilla/5.0 (iPhone) Mobile/15E148 Instagram 300.0' });
+        await is('app', '/pages/giochi.php', { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) Chrome/130 Safari/537.36 TalveraApp/0.1.21' });
+        await is('www.bing.com', beacon + '&r=www.bing.com', { Referer: page });
+        await is('invito', beacon, { Referer: page + '?room=ABCD' });
+        await is('scriptx.example', beacon + '&r=' + encodeURIComponent('<script>x.example\t'), { Referer: page });
+        await is('-', beacon + '&r[]=x', { Referer: page });
+        await sleep(300);
+        assert.ok(pushes.some((p) => /\nda Google$/.test(p.body)) && pushes.some((p) => /\nda un invito$/.test(p.body)));
+        assert.ok(!fs.readFileSync(path.join(site.root, 'data', 'visits.log'), 'utf8').includes('ABCD'));
+    });
+
     test('the beacon only accepts site paths', async () => {
         await visit('198.51.100.30', '/api/visit.php?p=https%3A%2F%2Fevil.example%2F');
         await sleep(200);
@@ -112,7 +135,7 @@ test.describe('visit statistics page', () => {
         try {
             await fetch(`${site.base}/index.php`);
             const day = new Date().toISOString().slice(0, 10);
-            const line = (ip, user, page, back) => [`${day} 10:00:00`, ip, user, page, 'Firefox, Android', back ? 'returning' : 'first', '-'].join('\t');
+            const line = (ip, user, page, back, ref = '-') => [`${day} 10:00:00`, ip, user, page, 'Firefox, Android', back ? 'returning' : 'first', ref].join('\t');
             fs.writeFileSync(path.join(site.root, 'data/visits.log'), [line('1.1.1.1', '-', '/pages/giochi.php', false),
                 line('1.1.1.2', 'mario', '/pages/spia.html', true), line('1.1.1.3', '-', '/pages/giochi.php', false)].join('\n') + '\n');
             assert.equal((await fetch(`${site.base}/pages/stats.php`)).status, 403);
@@ -124,6 +147,11 @@ test.describe('visit statistics page', () => {
             assert.match(html, /\/pages\/giochi\.php<\/span>.*?<span class="value">2 /s);
             assert.match(html, />mario</);
             assert.match((await admin.get('/desktop.php')).text, /href="pages\/stats\.php"/);
+            const refs = ['www.google.it', 'com.google.android.googlequicksearchbox', 'gemini.google.com', 'web.telegram.org', 'l.instagram.com', 'invito', 'app', 'blog.example', 'old.duckdns.org', '-'];
+            fs.writeFileSync(path.join(site.root, 'data/visits.log'), refs.map((r, i) => line('1.1.2.' + i, '-', '/pages/spia.html', false, r)).join('\n') + '\n');
+            const box = (await admin.get('/pages/stats.php?days=7')).text.split('id="provenienza"')[1].split('</section>')[0];
+            const n = (label) => +(box.match(new RegExp(`<span class="label"[^>]*>${label}[^<]*</span>.*?class="value">(\\d+)`)) || [])[1];
+            assert.deepEqual(['A search engine', 'An AI', 'A chat', 'A social', 'An invitation', 'The Talvera app', 'Another site', 'Not said, first time, on an inner page', 'Google', 'blog.example'].map(n), [2, 1, 1, 1, 1, 1, 1, 2, 2, 1]);
         } finally { await site.stop(); }
     });
 });
