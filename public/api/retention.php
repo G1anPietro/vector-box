@@ -65,6 +65,7 @@ function runRetention(PDO $db): array {
     $run('dm', 'DELETE FROM dm_messages WHERE created_at < :d', [':d' => $date(retentionDays('DM'))]);
     $run('group_messages', 'DELETE FROM chat_group_messages WHERE created_at < :d', [':d' => $date(retentionDays('DM'))]);
     $run('notifications', 'DELETE FROM notifications WHERE created_at < :t', [':t' => $day(retentionDays('NOTIF'))]);
+    $run('admin_alerts', 'DELETE FROM admin_alerts WHERE at < :t', [':t' => $day(90)]);   // like the visits: they may hold an address
     $run('app_devices', 'DELETE FROM app_devices WHERE last_seen < :t', [':t' => $day(retentionDays('SESSIONS'))]);
     $run('turn_matches', "DELETE FROM turn_matches WHERE (status = 'ended' AND moved_at < :t) OR (status = 'wait' AND created_at < :w)", [':t' => $day(retentionDays('MATCHES')), ':w' => $day(14)]);
     $run('match_notices', "DELETE FROM notifications WHERE kind = 'partita' AND url != '/pages/partite.php' AND url NOT IN (SELECT '/pages/partita.php?id=' || id FROM turn_matches UNION SELECT '/pages/partite.php#sfida-' || id FROM turn_matches)");   // they name the opponent and open nothing any more

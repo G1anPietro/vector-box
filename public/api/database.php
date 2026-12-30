@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 118;
+const DB_SCHEMA_VERSION = 119;
 
 /**
  * Session bootstrap.
@@ -813,6 +813,29 @@ function migrateV111(PDO $db): void {
         state TEXT NOT NULL,
         updated_at INTEGER NOT NULL
     )");
+}
+
+/** v119: the machines of the house and the alerts read back from ntfy (api/famiglia_lib.php). */
+function migrateV119(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS machine_reports (
+        name TEXT PRIMARY KEY,
+        at INTEGER NOT NULL,
+        data TEXT NOT NULL                       -- {battery, charging, jobs}
+    )");
+    $db->exec("CREATE TABLE IF NOT EXISTS admin_alerts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,    -- the phones keep the last one they saw
+        ntfy_id TEXT NOT NULL UNIQUE,
+        at INTEGER NOT NULL,
+        title TEXT NOT NULL,
+        body TEXT NOT NULL,
+        priority INTEGER NOT NULL
+    )");
+    $db->exec("CREATE TABLE IF NOT EXISTS alert_sources (
+        source TEXT PRIMARY KEY,                 -- hash of the ntfy address, which is a secret
+        last_id TEXT,
+        tried_at INTEGER NOT NULL
+    )");
+    addColumnIfMissing($db, 'app_devices', 'alert_seen', 'INTEGER');   // the last alert this phone was told about
 }
 
 /** v118: phones as Wii Remotes (pages/telecomando.php): the two messages with which a phone and the computer find each other. Deleted on delivery. */
@@ -2418,6 +2441,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 118) {
             migrateV118($db);
+        }
+        if ($current < 119) {
+            migrateV119($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

@@ -16,6 +16,7 @@ require_once __DIR__ . '/../public/api/partite_lib.php';
 require_once __DIR__ . '/../public/api/spia_lib.php';
 require_once __DIR__ . '/../public/api/nascondino_lib.php';
 require_once __DIR__ . '/../public/api/mailer.php';
+require_once __DIR__ . '/../public/api/famiglia_lib.php';
 
 $now = time();
 foreach ($argv as $arg) {
@@ -47,6 +48,7 @@ $turnsSent = $safe('turns', fn() => turnsRun($bellsDb, $now));
 $digests = $safe('digests', fn() => digestRun($bellsDb, $now));
 $reviews = $safe('review reminders', fn() => reviewRemindRun($bellsDb, $now));
 $matches = $safe('matches by turns', fn() => matchesRun($bellsDb, $now));
+$safe('alerts', fn() => alertsCollect($bellsDb));   // ntfy keeps them for 12 hours only
 $safe('new cards', fn() => vergognaTellAdmins($bellsDb));   // cards people wrote in Cards Without Shame, waiting for an admin
 $safe('new questions', fn() => questionsTellAdmins($bellsDb));   // the same for the questions proposed on pages/domande.html
 $safe('hide and seek positions', fn() => nascondinoWipe($bellsDb));   // the places of the matches nobody came back to

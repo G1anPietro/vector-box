@@ -6,13 +6,14 @@
 // POST ?off=1   -> forgets this phone (log out). No CSRF token: a browser never adds this header by itself.
 require_once __DIR__ . '/chat_lib.php';
 require_once __DIR__ . '/rate_limiter.php';
+require_once __DIR__ . '/famiglia_lib.php';
 
 header('Cache-Control: no-store');
 try {
     if (!checkRateLimit('app_notify', 600, 3600)) jsonFail('slow_down', 'Too many requests', 429);
     $token = preg_match('/^Bearer ([0-9a-f]{64})$/', (string)($_SERVER['HTTP_AUTHORIZATION'] ?? ''), $x) ? $x[1] : '';
     $db = getDbConnection();
-    $st = $db->prepare('SELECT d.id, d.user_id, d.group_seen, a.lang FROM app_devices d JOIN accounts a ON a.id = d.user_id WHERE d.token_hash = :h AND a.is_banned = 0');
+    $st = $db->prepare('SELECT d.id, d.user_id, d.group_seen, d.alert_seen, a.lang, a.is_admin FROM app_devices d JOIN accounts a ON a.id = d.user_id WHERE d.token_hash = :h AND a.is_banned = 0');
     $st->execute([':h' => hash('sha256', $token)]);
     $dev = $st->fetch();
     if (!$dev) jsonFail('unknown_device', 'Unknown device', 401);
@@ -54,6 +55,11 @@ try {
             $items[] = ['id' => 'g' . $r['id'], 'channel' => 'messaggi', 'title' => $r['name'], 'url' => '/pages/chat.php#group/' . $r['id'],
                         'body' => $it ? ($c === 1 ? 'Un messaggio nel gruppo' : "$c messaggi nel gruppo") : ($c === 1 ? 'A message in the group' : "$c messages in the group")];
         }
+    }
+    if ((int)$dev['is_admin'] === 1) {   // what goes to the owner's ntfy: the first time only where to start from
+        $top = (int)$db->query('SELECT MAX(id) FROM admin_alerts')->fetchColumn();
+        if ($dev['alert_seen'] !== null && isset($_GET['n'], $_GET['m'])) $items = [...$items, ...alertsForApp($db, (int)$dev['alert_seen'], $dev['lang'] !== 'en')];
+        if ($dev['alert_seen'] === null || (int)$dev['alert_seen'] !== $top) $db->prepare('UPDATE app_devices SET alert_seen = :a WHERE id = :i')->execute([':a' => $top, ':i' => $dev['id']]);
     }
     jsonResponse(['success' => true, 'n' => $n, 'm' => $m, 'items' => $items]);
 } catch (Throwable $e) {
