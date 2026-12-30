@@ -995,7 +995,7 @@ di Gemini, così l'avviso ntfy lo segnala), `client_max_body_size 100M` e `fastc
 
 ## 7–25/12 — app Android, chat, profili, partite a turni, controllo totale (schema v96)
 - **App Android** (`pages/app.php`; il progetto è fuori da questo repository, l'APK sta in `public/assets/app/`): porta con sé i giochi, quindi funziona senza internet, mostra le notifiche del sito
-  (`api/app_notifiche.php`, `js/avvisi.js`) e si aggiorna da sola con un pulsante. Test: `tests/app.test.js`.
+  (`api/app_notifiche.php`, `js/avvisi.js`) e si aggiorna da sola con un pulsante (dalla 0.1.21 è un servizio: va avanti anche fuori dall'app, riprende un download interrotto e si installa quando si esce). Test: `tests/app.test.js`.
 - **Chat** (v85): sondaggi, citazioni, reazioni. **Messaggi privati** (v86): non letti e cifratura da un capo all'altro facoltativa (`js/dm-cifra.js`). Test: `tests/chat-sondaggi.test.js`, `tests/dm-cifra.test.js`.
 - **Profili, traguardi, il tuo anno** (v93–v94, `api/profilo_lib.php`), **pagina di stato** (v90, `pages/stato.php`), **modalità notte** (`js/tema.js`).
 - **Partite a turni** (v95, `pages/partite.php`) e **flashcard** per gli Appunti (v95, `pages/appunti-flashcard.php`); «Chiedi agli appunti» e **verifica simulata** (v92, `api/appunti_studio_lib.php`).
