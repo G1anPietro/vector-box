@@ -134,7 +134,7 @@ test.describe('visit statistics page', () => {
         const site = await startSite();
         try {
             await fetch(`${site.base}/index.php`);
-            const day = new Date().toISOString().slice(0, 10);
+            const day = require('node:child_process').execFileSync('php', ['-r', 'echo date("Y-m-d");']).toString();   // the day of PHP: after midnight it is not the one of UTC
             const line = (ip, user, page, back, ref = '-') => [`${day} 10:00:00`, ip, user, page, 'Firefox, Android', back ? 'returning' : 'first', ref].join('\t');
             fs.writeFileSync(path.join(site.root, 'data/visits.log'), [line('1.1.1.1', '-', '/pages/giochi.php', false),
                 line('1.1.1.2', 'mario', '/pages/spia.html', true), line('1.1.1.3', '-', '/pages/giochi.php', false)].join('\n') + '\n');
