@@ -27,7 +27,7 @@ main.stats { max-width: 1240px; }
 .panel-s { min-width: 0; margin-bottom: 32px; }
 .panel-s h2 { font-size: 1.15rem; }
 .sect-title { font-size: 1.4rem; }
-.sub-title { margin-top: 22px; font-size: 1.05rem; }
+.stats .sub-title { margin-top: 26px; font-size: 1.05rem; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 0 32px; }
 .empty, .note, .hint { color: var(--ink-2); font-size: 15px; }
 .note, .hint { margin: 8px 0; max-width: 80ch; }
