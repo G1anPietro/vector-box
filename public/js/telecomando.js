@@ -31,8 +31,9 @@
 
     function phone() {
         const me = kept('vb_pad_dev', hex), packet = new DataView(new ArrayBuffer(PACKET));
-        let held = 0, motion = [0, 0, 1, 0, 0, 0], sensed = 0, gyro = false, count = 0, channel = null, stick = [0, 0], tries = 0, unheard = 0, drop = null;
+        let held = 0, motion = [0, 0, 1, 0, 0, 0], sensed = 0, gyro = false, count = 0, channel = null, stick = [0, 0], tries = 0, unheard = 0, drop = null, player = 0;
         const state = (text, n = 0) => { $('tc-state').textContent = text; [...$('tc-leds').children].forEach((led, i) => led.classList.toggle('on', i === n - 1)); };
+        const who = () => player && state(!sensed ? T('No motion sensors: buttons only', 'Niente sensori di movimento: solo i tasti') : !gyro ? T('No gyroscope in this phone: it cannot point', 'Questo telefono non ha il giroscopio: non può puntare') : T('Player', 'Giocatore') + ' ' + player, player);
         const send = () => {
             if (channel?.readyState !== 'open' || channel.bufferedAmount > PACKET * 2) return;   // on a bad network the old readings are thrown away, not queued
             packet.setUint32(1, count = (count + 1) >>> 0, true);
@@ -44,7 +45,8 @@
             channel.send(packet.buffer);
         };
         // The iPhone gives the acceleration with the opposite sign of what the standard says
-        const sign = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? -1 : 1;
+        const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), sign = apple ? -1 : 1;
+        $('tc-apple').hidden = !apple;
         // The pointer, -1 to 1 on each axis, worked out here from the rotation. It goes on a little past the edges, as a real remote does: coming back it finds its place.
         const YAW = 12.5, PITCH = 10, PAST = 1.4, RAD = Math.PI / 180;   // degrees from the middle to the edge in Dolphin (telecomandi.py)
         const speed = $('tc-speed'), within = (v, most) => Math.max(-most, Math.min(most, v)), dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
@@ -78,10 +80,12 @@
             const [dx, dy, dr] = told.map((v, i) => (dt ? (v - was[i]) / dt : 0));
             motion = [-(x * cx - acc[1] * sx), -(y * cy + z * sy), z * cy - y * sy, turn[0] - dy, turn[1] - dr, turn[2] + dx];
         };
-        addEventListener('devicemotion', ({ accelerationIncludingGravity: a, rotationRate: r, timeStamp }) => {
+        const moved = ({ accelerationIncludingGravity: a, rotationRate: r, timeStamp }) => {
             if (a?.x == null) return;
+            const news = !sensed || (!gyro && r?.alpha != null);
             sensed = Date.now();
             gyro ||= r?.alpha != null;
+            if (news) who();
             // Sideways with the Nunchuk it is held like a game pad, but for the game it is a remote that points ahead
             const ahead = ([x, y, z]) => (side && nunchuk ? [-y, x, z] : [x, y, z]), acc = ahead([a.x, a.y, a.z].map((v) => sign * v / 9.80665));
             if (side && !nunchuk) raised = 0; else if (centre || (!up && nunchuk)) level(acc);
@@ -90,7 +94,7 @@
             sense(lower(acc), lower(ahead([r?.alpha ?? 0, r?.beta ?? 0, r?.gamma ?? 0])), read ? within(Math.max(0, timeStamp - read) / 1000, 0.1) : 0);   // around x, y, z: not the order of deviceorientation
             read = timeStamp;
             send();
-        });
+        };
         setInterval(() => { if (Date.now() - sensed > 200) { motion = [0, 0, 1, 0, 0, 0]; send(); } }, 50);   // no sensors: the buttons work all the same
 
         // Held sideways, the top of the phone is on the left: the arrow that points up for who plays is the right one of the remote, and so on
@@ -142,6 +146,8 @@
         // Keyboards and screen readers send a click without a finger
         pad.addEventListener('click', async (e) => { const k = e.target.closest?.('.k')?.dataset.k; if (!k || e.detail) return; fingers.set('key', [k]); press(); await wait(120); fingers.delete('key'); press(); });
         pad.addEventListener('contextmenu', (e) => e.preventDefault());
+        // Safari on the iPhone: a finger that slides from the side of the screen goes back a page, two taps zoom, a long one selects
+        for (const touch of ['touchstart', 'touchmove']) pad.addEventListener(touch, (e) => { if (e.cancelable && !e.target.closest('.k-side')) e.preventDefault(); }, { passive: false });
 
         // The browser may turn the page with the phone: the buttons stay where the hand has them
         const turn = () => {
@@ -176,7 +182,7 @@
                 unheard = 0;
                 if (typeof m === 'number') { $('tc-ms').textContent = Math.round(performance.now() - m) + ' ms'; return; }
                 if (m.full) return state(T('There are already four players.', 'Ci sono già quattro giocatori.'));
-                state(!sensed ? T('No motion sensors: buttons only', 'Niente sensori di movimento: solo i tasti') : !gyro ? T('No gyroscope in this phone: it cannot point', 'Questo telefono non ha il giroscopio: non può puntare') : T('Player', 'Giocatore') + ' ' + m.player, m.player);
+                player = m.player; who();
             };
             line.onclose = over;
             pc.addEventListener('connectionstatechange', async () => {
@@ -194,7 +200,7 @@
                 }
                 if (pc.remoteDescription) await Promise.race([ended, wait(10000).then(() => worked && ended)]);
             } catch (e) { console.warn(e); }
-            channel = null;
+            channel = null; player = 0;
             $('tc-ms').textContent = '';
             pc.close();
             return worked;
@@ -205,7 +211,9 @@
         $('tc-go').addEventListener('click', async () => {
             const allowed = window.DeviceMotionEvent?.requestPermission?.().catch(() => '');   // the iPhone asks, and only from a touch
             document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation.lock('portrait')).catch(() => {});
-            await allowed;
+            // Refused once, Safari does not ask again until it is closed: say so, and at the second touch play with the buttons
+            if (await allowed === 'denied' && $('tc-denied').hidden) { $('tc-denied').hidden = false; return; }
+            addEventListener('devicemotion', moved);
             document.body.classList.add('playing');
             pad.hidden = false;
             awake();

@@ -89,6 +89,11 @@ test('two phones, the computer and Dolphin', { skip: (!chromium && 'Playwright m
         await p.locator('#tc-go').click();
         return p;
     };
+    // The iPhone asks for the sensors: refused, it says so and stays there, once
+    const refused = await (await browser.newContext({ locale: 'en-GB' })).newPage();
+    await refused.addInitScript(() => { DeviceMotionEvent.requestPermission = async () => 'denied'; });
+    await refused.goto(`${site.base}/pages/telecomando.php#${code}`); await refused.locator('#tc-go').click(); await refused.getByText('The motion sensors were refused').waitFor();
+    assert.equal(await refused.locator('#tc-pad').isVisible(), false); await refused.locator('#tc-go').click(); await refused.locator('#tc-pad').waitFor(); await refused.close();
     const one = await phone();
     await one.getByText('No motion sensors').waitFor({ timeout: 25000 });
     const two = await phone();
@@ -138,6 +143,10 @@ test('two phones, the computer and Dolphin', { skip: (!chromium && 'Playwright m
     await one.locator('#tc-side').click();
     assert.ok(dolphin.pads[0].nunchuk > 0, 'still attached');
     assert.ok(await inside(), 'sideways too');
+    const at = async (q) => one.locator(q).evaluate((e) => { const r = e.getBoundingClientRect(); return [r.y + r.height / 2, 0 - r.x - r.width / 2]; });   // from the left and from the top, for who holds it
+    const [c, z, lever, arrowsAt, a, b] = await Promise.all(['.k-c', '.k-z', '.stick', '.cross', '.k-a', '.k-b'].map(at));
+    assert.ok(c[1] < lever[1] && z[1] < lever[1] && Math.abs((c[0] + z[0]) / 2 - lever[0]) < 5, 'C and Z over the stick');
+    assert.ok(arrowsAt[0] > 500 && a[1] < arrowsAt[1] && b[1] < arrowsAt[1] && lever[0] < 300, 'the arrows on the right, under A and B');
     await slide([[1, 0, '1000'], [0, -1, '0001']]);
     await one.locator('#tc-nunchuk').click();
     await until('detached', () => dolphin.pads[0].nunchuk === 0);

@@ -16,19 +16,18 @@
 /* the remote: always upright on the glass, whatever the browser does when the phone turns */
 .playing { overflow: hidden; }
 .playing > :not(.pad) { display: none; }
-.pad { position: fixed; inset: 0; z-index: 10; background: var(--win); color: var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.face { position: absolute; top: 50%; left: 50%; width: 100vw; height: 100vh; height: 100dvh; transform: translate(-50%, -50%) rotate(var(--turned, 0deg)); box-sizing: border-box;
-    padding: 14px 14px max(14px, env(safe-area-inset-bottom)); display: grid; gap: 10px;
+.pad { position: fixed; inset: 0; z-index: 10; box-sizing: border-box; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); container-type: size; display: grid; grid-template: 100% / 100%; place-items: center; overflow: hidden; background: var(--win); color: var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* as large as what is left inside the notch and the edges, on whatever side they are */
+.face { width: 100vw; width: 100cqw; height: 100vh; height: 100cqh; transform: rotate(var(--turned, 0deg)); box-sizing: border-box; padding: 14px; display: grid; gap: 10px;
     grid-template: auto auto 5fr 4fr auto 3fr / 1fr 1fr 1fr; grid-template-areas: "s s s" "g g g" "x x x" "a a b" "r r r" "c o t"; }
-.across .face { width: 100vh; width: 100dvh; height: 100vw; }
-.side .face { padding: 12px max(20px, env(safe-area-inset-top)); gap: 10px 14px;
+.across .face { width: 100vh; width: 100cqh; height: 100vw; height: 100cqw; }
+.side .face { padding: 12px 20px; gap: 10px 14px;
     grid-template: auto 3fr 2fr auto / minmax(0, 1.25fr) minmax(0, .8fr) minmax(0, .55fr) minmax(0, .7fr) minmax(0, .7fr); grid-template-areas: "s s s g g" "x a b o t" "x r r o t" "x r r c c"; }
 .nunchuk .face { grid-template: auto auto 5fr 3fr auto 2fr 2fr / repeat(4, minmax(0, 1fr)); grid-template-areas: "s s s s" "g g g g" "n n a a" "z e b b" "x x r r" "x x o t" "x x c c"; }
-/* both: like a game pad */
-.nunchuk.side .face { grid-template: auto repeat(4, minmax(0, 1fr)) / minmax(0, 1.5fr) minmax(0, .6fr) minmax(0, 1.2fr) minmax(0, .6fr) minmax(0, .6fr) minmax(0, 1.2fr); grid-template-areas: "s s s g g g" "n e x r r a" "n e x o t a" "n z x o t b" "n z x c c b"; }
+/* both: like a game pad, C and Z over the stick for the left thumb, A and B over the arrows for the right one */
+.nunchuk.side .face { grid-template: auto minmax(0, 1.1fr) repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)) repeat(2, minmax(0, .75fr)) repeat(2, minmax(0, 1fr)); grid-template-areas: "s s s g g g" "e z r r a b" "n n o t x x" "n n c c x x"; }
 /* Full screen, some phones cover the top with the bar of the camera and do not say how tall it is */
-:fullscreen .face { padding-top: max(44px, env(safe-area-inset-top)); }
-:fullscreen .side .face { padding-top: 12px; padding-left: max(44px, env(safe-area-inset-top)); }
+:fullscreen .pad { padding-top: max(44px, env(safe-area-inset-top)); }
 .face .state { grid-area: s; display: flex; align-items: center; gap: 12px; min-height: 30px; margin: 0; line-height: 1.2; }
 #tc-leds { display: flex; gap: 6px; }
 #tc-leds i { width: 12px; height: 12px; border: 1px solid var(--field); border-radius: 3px; }
@@ -41,6 +40,7 @@
 .k-side { flex: 1; min-height: 44px; border-width: 1px; border-radius: 12px; background: var(--bar); font-size: 1rem; touch-action: manipulation; }
 .cross { grid-area: x; place-self: center; height: 100%; aspect-ratio: 1; max-width: 100%; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); background: var(--tint); border-radius: 50%; }
 :is(.side, .nunchuk) .cross { width: 100%; height: auto; max-height: 100%; }
+.nunchuk.side :is(.cross, .stick) { width: auto; height: 100%; max-width: 100%; }
 .cross .k { pointer-events: none; }
 .stick { grid-area: n; place-self: center; width: 100%; max-height: 100%; aspect-ratio: 1; display: grid; place-items: center; background: var(--tint); border: 2px solid var(--field); border-radius: 50%; box-sizing: border-box; touch-action: none; }
 .stick i { width: 46%; height: 46%; border-radius: 50%; background: var(--card); border: 2px solid var(--field); box-sizing: border-box; pointer-events: none; transform: translate(calc(var(--x, 0) * 58%), calc(var(--y, 0) * 58%)); }
