@@ -1004,3 +1004,11 @@ di Gemini, così l'avviso ntfy lo segnala), `client_max_body_size 100M` e `fastc
 - **Controllo totale (24–25/12):** ogni parte del sito riletta e provata nel browser, ogni gioco giocato fino alla fine, con più telefoni dove serve; un test per ogni difetto corretto.
 - **Velocità:** ogni pagina scarica solo i testi della sua lingua (gli Appunti una invece di due, i giochi da festa due invece di cinque), i luoghi della spia solo nella spia,
   le conversazioni di posta con una query sola. Numeri prima e dopo in `docs/OTTIMIZZAZIONE.md`.
+
+## 26–30/12 — app per Linux, posizione GPS, integrali, giochi con l'aspetto del sito (schema v120)
+- **App per Linux** (`pages/app.php`: Android e Linux insieme, con la tabella di cosa fa ognuna): stesso progetto Tauri fuori da questo repository, `talvera.deb`, `talvera.tar.gz` e `linux.txt`
+  (la versione) in `public/assets/app/`, messi lì da `tools/pubblica-linux.sh` di quel progetto. Si presenta come `TalveraDesktop/x.y.z` (niente annunci); i telecomandi Wii partono con un bottone.
+- **Posizione GPS** (`pages/posizione.php`, `js/posizione.js`, `js/mappe.js`): solo nell'app Android; posto fisso, percorso, levetta. La posizione inventata resta sul telefono.
+- **Strumenti nuovi**: metadati, PDF, impronta dei file, testo, percentuali, reti, equazioni: tutto nel browser. **Integrali** (`js/integrali.js`): teoria da zero, esercizi, soluzione passo per passo;
+  la foto dell'esercizio va a Gemini (`api/foto_esercizio.php`: account, 18 anni, 40 al giorno a testa e 150 in tutto, spento con `AI_PHOTO=false`).
+- **Giochi da soli**: `css/arcade.css` ha la tavolozza del sito, giorno e notte. Test: `tests/arcade-stile.test.js`, `tests/integrali.test.js`, `tests/strumenti-file.test.js`, `tests/posizione.test.js`, `tests/app.test.js`.
