@@ -35,6 +35,29 @@ test('one phone: the panel shows the place, the spy and the roles, with and with
         await hold(p); await check();
         await p.getByText('Chiudi', { exact: true }).click();
         await ctx.setOffline(true); await hold(p); await check();
+        await p.getByText('Chiudi', { exact: true }).click();
+
+        // the spy gets a role of the place that nobody has, the same after a reload; marked as "you", its card looks like the others
+        await ctx.setOffline(false);
+        const fake = async () => (await p.locator('section.panel li', { hasText: truth.spy }).filter({ hasText: 'SPIA' }).innerText()).match(/finto: ([^),]+)/)[1];
+        await hold(p); await check(); const role = await fake();
+        const roles = await p.evaluate(async () => { const st = SpiaApp.state, place = SpiaLocal.free().location_id, all = (await (await fetch('../assets/spia/locations.json')).json()).locations.find((l) => l.id === place).roles;
+            const taken = st.cards.filter((c) => !c.spy).map((c) => c.role); return all.map((_, i) => i).filter((i) => !taken.includes(i)).map((i) => SpiaApp.roleName(place, i, [])); });
+        assert.ok(roles.includes(role), role);
+        const again = async () => { await p.reload(); await p.waitForFunction(() => window.__spiaExt && window.SpiaApp?.state?.local); };
+        await again(); await hold(p); assert.equal(await fake(), role); await p.getByText('Chiudi', { exact: true }).click();
+        const card = () => p.evaluate((n) => { const st = SpiaApp.state, c = st.cards.find((x) => x.player_id === st.players.find((y) => y.name === n).id); return { spy: c.spy, x: c.x, text: c.spy ? '' : SpiaApp.locName(c.location_id, []) + '|' + SpiaApp.roleName(c.location_id, c.role, []) }; }, truth.spy);
+        assert.deepEqual(await card(), { spy: true, x: undefined, text: '' }, 'nobody is marked by itself: a friend who is the spy must know it');
+        await p.evaluate((n) => localStorage.setItem('spia_ext', JSON.stringify({ ...JSON.parse(localStorage.getItem('spia_ext')), me: n })), truth.spy);
+        await again(); await p.waitForFunction(() => SpiaApp.state.cards.some((c) => c.x));
+        assert.deepEqual(await card(), { spy: false, x: 1, text: truth.place + '|' + role });
+        await hold(p); await check(); await p.getByText('Chiudi', { exact: true }).click();
+
+        // the mark is put by holding the name in the list of the players, before the round
+        await p.evaluate(() => { localStorage.removeItem('spia_ext'); SpiaLocal.create({}, ['Anna', 'Bruno', 'Carla']); }); await again();
+        const chip = await p.locator('#my-players .name-chip', { hasText: 'Bruno' }).locator('span').last().boundingBox();
+        await p.mouse.move(chip.x + 5, chip.y + 5); await p.mouse.down(); await p.waitForTimeout(1000); await p.mouse.up();
+        assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('spia_ext')).me), 'Bruno');
         const [, other] = await open(null);
         await hold(other); assert.equal(await other.evaluate(() => !!window.__spiaExt), false); assert.equal(await other.getByText('LIVE').count(), 0);
     } finally { await browser.close(); await site.stop(); }

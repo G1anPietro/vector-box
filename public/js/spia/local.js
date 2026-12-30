@@ -362,5 +362,9 @@ window.SpiaLocal = (() => {
         setData, defaults, create, act,
         state: () => view(),
         active: () => !!g,
+        free: () => {   // the place, and its roles that nobody has (all of them when they are all taken)
+            const r = g && g.round, free = r ? freeRoles(r) : [];
+            return r && { location_id: r.location_id, roles: free.length ? free : rolePool(r.location_id, r.rules) };
+        },
     };
 })();
