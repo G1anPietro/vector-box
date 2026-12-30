@@ -1,0 +1,8 @@
+/* css/strumenti/percentuali.css — percentages as sentences. */
+#tool-percentuali .pc-one { padding: 12px 0; border-top: 1px solid var(--line); }
+#tool-percentuali .pc-one:first-child { border-top: 0; padding-top: 0; }
+#tool-percentuali h3 { margin: 0 0 6px; }
+#tool-percentuali p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+#tool-percentuali input.input { width: 104px; }
+#tool-percentuali .pc-out { font-size: 20px; }
+#tool-percentuali .pc-out b { color: var(--link); }

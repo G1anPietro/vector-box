@@ -1,0 +1,12 @@
+/* css/strumenti/equazioni.css — equations with their steps. */
+#tool-equazioni .eq-in { font-family: ui-monospace, Consolas, monospace; font-size: 20px; }
+#tool-equazioni .eq-keys { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+#tool-equazioni .eq-keys .btn { min-width: 48px; min-height: 44px; }
+#tool-equazioni .eq-steps { margin: 14px 0; padding-left: 24px; }
+#tool-equazioni .eq-steps li { margin: 0; padding: 6px 0; }
+#tool-equazioni .eq-steps span, #tool-equazioni .eq-end span { color: var(--ink-2); }
+#tool-equazioni .eq-steps span { display: block; font-size: 15px; }
+#tool-equazioni b { overflow-wrap: anywhere; user-select: text; }
+#tool-equazioni .eq-end { display: grid; gap: 6px; padding: 14px; border-radius: 12px; background: var(--good-bg); font-size: 20px; }
+#tool-equazioni .eq-end > span { font-size: 16px; }
+#tool-equazioni small { font-weight: 400; color: var(--ink-2); }

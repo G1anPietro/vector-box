@@ -1,0 +1,10 @@
+/* css/strumenti/impronta.css — fingerprint of a file. */
+#tool-impronta .fp-row { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 12px; margin: 14px 0; align-items: end; }
+#tool-impronta .fp-box { display: grid; gap: 8px; justify-items: start; padding: 12px 14px; border-radius: 10px; background: var(--bar); }
+#tool-impronta .fp-box b, #tool-impronta .fp-sum { overflow-wrap: anywhere; user-select: text; }
+#tool-impronta .fp-sum { font-size: 17px; }
+#tool-impronta .fp-say { font-weight: 700; }
+#tool-impronta .fp-say:empty { display: none; }
+#tool-impronta .ok { color: var(--good); }
+#tool-impronta .no { color: var(--bad); }
+@media (max-width: 520px) { #tool-impronta .fp-row { grid-template-columns: 1fr; } }

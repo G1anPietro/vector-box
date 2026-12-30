@@ -1,0 +1,10 @@
+/* css/strumenti/pdf.css — PDFs together, page by page. */
+#tool-pdf .pf-list { list-style: none; margin: 0; padding: 0; }
+#tool-pdf .pf-list li { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--line); }
+#tool-pdf .pf-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+#tool-pdf .pf-head b { flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
+#tool-pdf .pf-btns { display: flex; gap: 6px; }
+#tool-pdf .pf-btns .btn { min-width: 44px; min-height: 44px; }
+#tool-pdf .pf-list .md-row { margin: 8px 0 0; }
+#tool-pdf .pf-head .hint { margin: 0; }
+#tool-pdf .pf-out:not(:empty) { margin-bottom: 14px; }

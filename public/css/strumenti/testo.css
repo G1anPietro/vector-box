@@ -1,0 +1,5 @@
+/* css/strumenti/testo.css — tidy up a text. */
+#tool-testo .tx-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+#tool-testo .tx-row .btn { min-height: 44px; }
+#tool-testo h3 { margin: 14px 0 0; }
+#tool-testo .tx-row .hint { margin: 0; }

@@ -11,3 +11,12 @@
 .md-field { display: grid; gap: 4px; font-weight: 700; color: var(--ink-2); }
 .md-field .input { font-weight: 400; }
 .md-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; align-items: end; }
+/* the box where files are dropped (pictures, metadata, PDF, fingerprint) */
+.tool .im-zone { display: grid; place-items: center; gap: 4px; min-height: 130px; padding: 16px; border: 2px dashed var(--field); border-radius: 12px; text-align: center; cursor: pointer; }
+.tool .im-zone b { font-size: 20px; color: var(--link); }
+.tool .im-zone.over { background: var(--pick); }
+.tool .im-zone:focus-within { outline: 3px solid var(--link); outline-offset: 2px; }
+.tool .im-file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.tool .btn[hidden], .tool [hidden] { display: none; }
+.tool .bad { color: var(--bad); font-weight: 700; }
+.tool .bad:empty { display: none; }

@@ -1,0 +1,20 @@
+/* css/strumenti/metadati.css — hidden data of the files. */
+#tool-metadati .mt-list { list-style: none; margin: 14px 0 0; padding: 0; }
+#tool-metadati .mt-list li { margin: 0; padding: 14px 0; border-top: 1px solid var(--line); }
+#tool-metadati .mt-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; }
+#tool-metadati .mt-head b { overflow-wrap: anywhere; }
+#tool-metadati .mt-found { margin: 10px 0; }
+#tool-metadati .mt-found div { display: grid; grid-template-columns: minmax(110px, 34%) minmax(0, 1fr); gap: 12px; padding: 6px 10px; border-radius: 8px; }
+#tool-metadati .mt-found dt { color: var(--ink-2); }
+#tool-metadati .mt-found dd { margin: 0; overflow-wrap: anywhere; user-select: text; }
+#tool-metadati .mt-found .hot { background: var(--warn-bg); }
+#tool-metadati .mt-found .hot dd { font-weight: 700; }
+#tool-metadati .mt-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+#tool-metadati .mt-edit { display: grid; gap: 12px; margin: 14px 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+#tool-metadati .mt-edit[hidden] { display: none; }
+#tool-metadati .mt-edit .input { width: 100%; box-sizing: border-box; }
+#tool-metadati .mt-edit p { margin: 0; }
+#tool-metadati .mt-edit .btn { justify-self: start; }
+#tool-metadati .mt-out:not(:empty) { margin-top: 12px; }
+#tool-metadati .mt-ok { color: var(--good); font-weight: 700; }
+#tool-metadati .mt-head .hint { margin: 0; }

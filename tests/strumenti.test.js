@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { startSite, Client } = require('./helpers');
 
-const TOOLS = ['media', 'timer', 'conta', 'verita', 'immagini', 'permessi', 'encoder', 'password', 'crack', 'jwt', 'qr', 'json', 'diff', 'regex', 'basi', 'tempo', 'colori', 'unita', 'cron', 'nginx', 'dominio', 'mailheader', 'viaggio', 'comandi', 'biglietto', 'battitura', 'segreto'];
+const TOOLS = ['media', 'timer', 'conta', 'verita', 'immagini', 'permessi', 'encoder', 'password', 'crack', 'jwt', 'qr', 'json', 'diff', 'regex', 'basi', 'tempo', 'colori', 'unita', 'cron', 'nginx', 'dominio', 'mailheader', 'viaggio', 'comandi', 'biglietto', 'battitura', 'segreto', 'integrali', 'metadati', 'pdf', 'testo', 'percentuali', 'equazioni', 'reti', 'impronta'];
 let site;
 test.before(async () => { site = await startSite(); });
 test.after(() => site.stop());
@@ -16,8 +16,8 @@ test('the list, in Italian and English: every tool once, with its line, linked t
         const html = (await new Client(site).get('/pages/strumenti.php?lang=' + lang)).text;
         assert.match(html, title);
         for (const t of TOOLS) assert.equal(html.split(`href="?tool=${t}" data-tool="${t}"`).length, 2, lang + ' entry ' + t);
-        assert.equal((html.match(/<span class="line">[^<]{20,}<\/span>/g) || []).length, TOOLS.length + 6, lang + ' one line each');
-        for (const [p, ext] of [['spese', 'html'], ['quando', 'html'], ['pronostici', 'html'], ['manda', 'php'], ['tessere', 'php'], ['telecomando', 'php']]) assert.equal(html.split(`href="${p}.${ext}" data-tool="${p}"`).length, 2, lang + ' page ' + p);
+        assert.equal((html.match(/<span class="line">[^<]{20,}<\/span>/g) || []).length, TOOLS.length + 7, lang + ' one line each');
+        for (const [p, ext] of [['spese', 'html'], ['quando', 'html'], ['pronostici', 'html'], ['manda', 'php'], ['tessere', 'php'], ['telecomando', 'php'], ['posizione', 'php']]) assert.equal(html.split(`href="${p}.${ext}" data-tool="${p}"`).length, 2, lang + ' page ' + p);
         assert.equal((html.match(/<section class="group /g) || []).length, 5, lang + ' groups');
         assert.ok(html.includes('id="tool-search"') && !html.includes('id="tool-json"') && !html.includes('js/strumenti/'), lang + ' only the list');
         assert.match(html, /js\/strumenti\.js\?v=\d+/, lang + ' search script');

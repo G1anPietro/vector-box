@@ -1,0 +1,10 @@
+/* css/strumenti/reti.css — subnets. */
+#tool-reti .rt-in { font-family: ui-monospace, Consolas, monospace; font-size: 20px; }
+#tool-reti .rt-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
+#tool-reti .rt-facts dt { color: var(--ink-2); font-size: 15px; }
+#tool-reti .rt-facts dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; user-select: text; }
+#tool-reti .rt-bin { margin: 0; font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; color: var(--ink-2); }
+#tool-reti .rt-bin b { color: var(--link); }
+#tool-reti .rt-scroll { max-height: 420px; margin-top: 12px; overflow: auto; }
+#tool-reti table { width: 100%; border-collapse: collapse; font-family: ui-monospace, Consolas, monospace; font-size: 15px; }
+#tool-reti th, #tool-reti td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
