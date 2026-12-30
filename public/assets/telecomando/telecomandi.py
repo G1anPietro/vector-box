@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Phones as Wii Remotes in Dolphin: talvera.site/pages/telecomando.php talks to this program, this program talks to Dolphin.
+"""Phones as Wii Remotes in Dolphin, or in another game that reads DSU controllers: talvera.site/pages/telecomando.php talks to this program, this program talks to the game.
 
-    python telecomandi.py             keep it running while you play
-    python telecomandi.py --dolphin   first sets Dolphin up for four phones (close Dolphin before; the old files are kept as *.before-phones)
-                                      if it does not find Dolphin, write after it the folder with Dolphin.ini
+    python telecomandi.py                (python3 on Linux) keep it running while you play
+    python telecomandi.py --no-dolphin   the same, for other games: it leaves the settings of Dolphin alone
+    python telecomandi.py --dolphin      first sets Dolphin up for four phones (close Dolphin before; the old files are kept as *.before-phones)
+                                         if it does not find Dolphin, write after it the folder with Dolphin.ini
 
-Only this computer can reach it (127.0.0.1): the page on port 26761 (WebSocket), Dolphin on port 26760 (DSU, the "cemuhook" protocol,
+Only this computer can reach it (127.0.0.1): the page on port 26761 (WebSocket), the game on port 26760 (DSU, the "cemuhook" protocol,
 https://v1993.github.io/cemuhook-protocol/). Python 3.9 or later, nothing to install.
 """
 import asyncio
@@ -95,7 +96,7 @@ class Dsu(asyncio.DatagramProtocol):
                     self.transport.sendto(message(kind, about(n) + b"\0"), address)
         elif kind == 0x100002 and len(body) >= 8:
             if address not in clients:
-                print("Dolphin is listening.")
+                print("The game is listening.")
             wanted = [body[1]] if body[0] & 1 else [n for n in range(4) if body[0] & 2 and body[2:8] == about(n)[4:10]] if body[0] else range(4)
             for n in wanted:
                 if n < 4:
@@ -254,7 +255,8 @@ async def main():
         await asyncio.start_server(lambda r, w: page(r, w, dsu), "127.0.0.1", PAGE_PORT)
     except OSError:
         sys.exit("The ports 26760 and 26761 are taken: is this program already running, or another one for controllers?")
-    update_dolphin()
+    if "--no-dolphin" not in sys.argv[1:]:
+        update_dolphin()
     print("Ready. Open talvera.site/pages/telecomando.php on this computer. Ctrl+C to stop.")
     while True:
         await asyncio.sleep(0.05)

@@ -34,7 +34,7 @@ $key = fn(string $k, string $face, string $name): string => '<button type="butto
             <p class="muted"><?= tt('If the phone asks, allow the motion sensors. Hold it tight, or use a case with a strap.', 'Se il telefono lo chiede, permetti i sensori di movimento. Tienilo ben stretto, o usa una custodia con il laccetto.') ?></p>
         </div>
         <div id="tc-pc" hidden>
-            <p class="lead"><?= tt('For Dolphin, the Wii emulator, on this computer. Your friends scan a code and play: no app, no account.', 'Per Dolphin, l’emulatore della Wii, su questo computer. Gli amici inquadrano un codice e giocano: niente app, niente account.') ?></p>
+            <p class="lead"><?= tt('For Dolphin, the Wii emulator, on this computer (Windows or Linux). Your friends scan a code and play: no app, no account.', 'Per Dolphin, l’emulatore della Wii, su questo computer (Windows o Linux). Gli amici inquadrano un codice e giocano: niente app, niente account.') ?></p>
             <h2><?= tt('1. The program', '1. Il programma') ?></h2>
             <p id="tc-prog" role="status"></p>
             <div id="tc-how">
@@ -43,6 +43,7 @@ $key = fn(string $k, string $face, string $name): string => '<button type="butto
                 <p><a class="btn" href="../assets/telecomando/telecomandi.py?v=<?= $v ?>" download="telecomandi-3.py"><?= tt('Download the program', 'Scarica il programma') ?></a></p>
                 <p><?= tt('The first time, with Dolphin closed, open a terminal in the folder of the file and write:', 'La prima volta, con Dolphin chiuso, apri un terminale nella cartella del file e scrivi:') ?> <code translate="no">python telecomandi-3.py --dolphin</code></p>
                 <p><?= tt('It sets Dolphin up for four phones and stays running. The next times', 'Prepara Dolphin per quattro telefoni e resta acceso. Le volte dopo basta') ?> <code translate="no">python telecomandi-3.py</code><?= tt(' is enough.', '.') ?></p>
+                <p><?= tt('On Linux write', 'Su Linux scrivi') ?> <code translate="no">python3</code> <?= tt('instead of', 'al posto di') ?> <code translate="no">python</code>.</p>
             </div>
             <h2><?= tt('2. The phones', '2. I telefoni') ?></h2>
             <div class="tc-join">

@@ -219,6 +219,12 @@ test('it updates a Dolphin set up by an older version', { skip: !python && 'Pyth
     assert.equal(old(), 'False', 'once');
 });
 
+test('--no-dolphin leaves the settings of Dolphin alone', { skip: !python && 'Python missing' }, () => {
+    const start = (...args) => spawnSync('python3', ['-c', `import asyncio, sys; sys.path.insert(0, ${JSON.stringify(path.join(site.root, 'public/assets/telecomando'))}); import telecomandi as t
+t.PAGE_PORT = t.DSU_PORT = 0; t.update_dolphin = lambda: print('updated'); asyncio.run(asyncio.wait_for(t.main(), .5))`, ...args], { encoding: 'utf8' }).stdout;
+    assert.match(start(), /updated\nReady/); assert.match(start('--no-dolphin'), /^Ready/);
+});
+
 test('only the page of the site may speak to the program', { skip: !python && 'Python missing' }, async () => {
     const http = require('node:http');
     const status = (origin) => new Promise((ok, no) => {
