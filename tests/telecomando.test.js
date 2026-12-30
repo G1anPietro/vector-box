@@ -158,6 +158,19 @@ test('two phones, the computer and Dolphin', { skip: (!chromium && 'Playwright m
         window.moving = setInterval(() => dispatchEvent(new DeviceMotionEvent('devicemotion', { accelerationIncludingGravity: { x: x * 9.80665, y: y * 9.80665, z: z * 9.80665 }, rotationRate: { alpha, beta, gamma }, interval: 16 })), 16);
     }, [acc, turn]);
     const p0 = () => dolphin.pads[0], near = (got, want, by, what) => got.forEach((v, i) => assert.ok(Math.abs(v - want[i]) < by, `${what}: ${got} is not ${want}`)), still = [0, 0, 0], flat = [0, 0, 1];
+    // Whole movements, with their own clock: [seconds, rotation] one after the other, from the middle; the gravity follows
+    const swing = (steps) => one.evaluate((steps) => {
+        clearInterval(window.moving);
+        let g = [0, 0, 1], t = window.clock ?? performance.now() + 1e6;
+        const read = (rate) => { const e = new DeviceMotionEvent('devicemotion', { accelerationIncludingGravity: { x: g[0] * 9.80665, y: g[1] * 9.80665, z: g[2] * 9.80665 }, rotationRate: { alpha: rate[0], beta: rate[1], gamma: rate[2] }, interval: 16 }); Object.defineProperty(e, 'timeStamp', { value: t += 1000 / 60 }); dispatchEvent(e); };
+        read([0, 0, 0]);   // the jump of the clock
+        for (const [seconds, rate] of steps) for (let i = 0; i < seconds * 60; i++) {
+            const [p, q, r] = rate.map((v) => v * Math.PI / 180 / 60), [x, y, z] = g, v = [x + y * r - z * q, y + z * p - x * r, z + x * q - y * p], long = Math.hypot(...v);
+            g = v.map((c) => c / long); read(rate);
+        }
+        window.clock = t; window.moving = setInterval(() => read([0, 0, 0]), 16);
+    }, steps);
+    const middle = async () => { await move(flat, still); await hold(one, 'center'); await until('center', () => p0().aim.every((v) => Math.abs(v) < 0.001)); await one.mouse.up(); };
     await move(flat, still); await until('in the middle', () => p0().aim.every((v) => Math.abs(v) < 0.001));
     await move(flat, [0, 0, -20]); await until('right, and it stops at the edge', () => p0().aim[0] === 1);
     await until('at the edge the game feels the whole turn', () => p0().gyro[1] === 20);
@@ -166,6 +179,11 @@ test('two phones, the computer and Dolphin', { skip: (!chromium && 'Playwright m
     await move(flat, [0, 0, 1]); const slow = p0().aim[0]; await until('slow turns count too', () => p0().aim[0] < slow - 0.05);
     await move(flat, still); await hold(one, 'center'); await until('center', () => p0().aim.every((v) => Math.abs(v) < 0.001)); await one.mouse.up();
     await move(flat, [10, 0, 0]); await until('up', () => p0().aim[1] > 0.5); assert.ok(Math.abs(p0().aim[0]) < 0.05, 'and only up');
+    await middle(); await swing([[0.5, [0, 0, -100]], [0.5, [0, 0, 100]], [1, still]]);   // 50 degrees, three times the way to the edge
+    await until('past the edge and back: where it was', () => p0().aim.every((v) => Math.abs(v) < 0.03));
+    await middle(); await swing([[3, [0, 0, -2]], [1, still]]); await until('6 slow degrees are 6 degrees', () => Math.abs(p0().aim[0] - 6 / 15) < 0.03);
+    await middle(); await swing([[0.25, [20, 0, 0]], [0.5, [0, 120, 0]], [1, still]]); await until('the wrist rolls, the hand stays', () => Math.abs(p0().aim[0]) < 0.05 && Math.abs(p0().aim[1] - 5 / 9) < 0.05);
+    await middle();
     const lean = [-Math.sin(Math.PI / 9), 0, Math.cos(Math.PI / 9)];
     await move(lean, still); await until('leaning right', () => Math.abs(p0().roll - 20) < 1);
     near(p0().feels, [-lean[0], 0, lean[2]], 0.02, 'the game feels the phone as it is');

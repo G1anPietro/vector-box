@@ -40,19 +40,50 @@
             packet.setUint16(5, held, true);
             motion.forEach((v, i) => packet.setFloat32(7 + i * 4, v, true));
             stick.forEach((v, i) => packet.setInt8(31 + i, v));
-            aim.forEach((v, i) => packet.setUint16(33 + i * 2, Math.round((within(v, 1) + 1) * 32767.5), true));
+            aim.forEach((v, i) => packet.setUint16(33 + i * 2, Math.round((v + 1) * 32767.5), true));
             packet.setInt8(37, Math.round(roll / 90 * 127));
             channel.send(packet.buffer);
         };
         // The iPhone gives the acceleration with the opposite sign of what the standard says
         const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), sign = apple ? -1 : 1;
         $('tc-apple').hidden = !apple;
-        // The pointer, -1 to 1 on each axis, worked out here from the rotation. It goes on a little past the edges, as a real remote does: coming back it finds its place.
-        const YAW = 12.5, PITCH = 10, PAST = 1.4, RAD = Math.PI / 180;   // degrees from the middle to the edge in Dolphin (telecomandi.py)
+        const YAW = 12.5, PITCH = 10, RAD = Math.PI / 180;   // degrees from the middle to the edge in Dolphin (telecomandi.py)
         const speed = $('tc-speed'), within = (v, most) => Math.max(-most, Math.min(most, v)), dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
-        try { speed.value = localStorage.getItem('vb_pad_speed') ?? speed.value; } catch { /* the usual one */ }
-        speed.addEventListener('input', () => { try { localStorage.setItem('vb_pad_speed', speed.value); } catch { /* not kept */ } });
+        const cross3 = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], unit = (v) => { const n = Math.hypot(...v) || 1; return v.map((c) => c / n); };
+        try { speed.value = localStorage.getItem('vb_pad_pace') ?? speed.value; } catch { /* the usual one */ }
+        speed.addEventListener('input', () => { try { localStorage.setItem('vb_pad_pace', speed.value); } catch { /* not kept */ } });
         let aim = [0, 0], roll = 0, up = null, raised = 0, read = 0, centre = false, told = [0, 0, 0];   // up: where the sky is, for the remote; told: aim and roll of the last reading
+        /** Where the phone points, in degrees to the right and up from where it was centred. It is a direction, not a sum of movements: past the edge of the screen it goes on, and coming back it finds its place. */
+        const pointer = () => {
+            const STILL = 1.2, QUICKER = 0.25, PACE = 1.5, part = (hertz, dt) => 1 - Math.exp(-2 * Math.PI * hertz * dt);   // One Euro filter: Hz at rest, more Hz for each degree a second, Hz of the speed itself
+            let sky = null, ahead = null, heading = 0, out = [0, 0], last = [0, 0], pace = 0, rest = 0, bias = [0, 0, 0];
+            const centre = () => { ahead = null; };
+            const point = (acc, turn, dt) => {
+                const size = Math.hypot(...acc);
+                if (!sky || (!ahead && Math.abs(size - 1) < 0.1)) sky = unit(acc);   // centred: from here on nothing of the old errors is left
+                rest = Math.hypot(...turn) < 0.3 && Math.abs(size - 1) < 0.05 ? rest + dt : 0;   // on a table: what the gyroscope says there is its own error
+                if (rest > 0.5) bias = bias.map((v, i) => v + (turn[i] - v) * part(0.3, dt));
+                // The rotation carries the sky, the weight corrects it slowly, and only when the hand is not shaking
+                const w = turn.map((v, i) => (v - bias[i]) * RAD * dt), carried = cross3(sky, w), trust = part(0.12, dt) * Math.max(0, 1 - Math.abs(size - 1) / 0.25), weight = size > 0.2 ? unit(acc) : sky;
+                sky = unit(sky.map((v, i) => { const now = v + carried[i]; return now + (weight[i] - now) * trust; }));
+                if (!ahead) {
+                    const flat = cross3(sky, [1, 0, 0]);
+                    ahead = unit(Math.hypot(...flat) > 0.3 ? flat : [0, 1, 0].map((v, i) => v - sky[i] * sky[1]));
+                    heading = pace = 0; out = [0, 0]; last = [0, 0];
+                }
+                const high = dot(sky, ahead);
+                heading -= (dot(w, sky) - dot(w, ahead) * high) / Math.max(0.1, 1 - high * high) / RAD;   // without the wrist that rolls: pointing up, it would push the hand to a side
+                const now = [heading, Math.asin(within(high, 1)) / RAD];
+                if (dt) {
+                    pace += (Math.hypot(now[0] - last[0], now[1] - last[1]) / dt - pace) * part(PACE, dt);
+                    const near = part(STILL + QUICKER * pace, dt);
+                    out = out.map((v, i) => v + (now[i] - v) * near);
+                }
+                last = now;
+                return out;
+            };
+            return { centre, point };
+        }, hand = pointer();
         /** How the phone is held now becomes "level": held upright in front of the face, games would believe in a remote that points at the ceiling, and turn the pointer upside down. */
         const level = ([x, y, z]) => { raised = Math.hypot(y, z) > 0.3 ? Math.atan2(y, z) : raised; };
         /** acc in g and turn in degrees a second, as the remote feels them: x right, y to its top, z out of its face. */
@@ -65,16 +96,11 @@
             up = up.map((v) => v / long);
             if (side && !nunchuk) roll = 0;   // a wheel or a pad: the pointer waits where it is
             else if (gyro) {
-                const right = [1 - up[0] * up[0], -up[0] * up[1], -up[0] * up[2]], flat = Math.hypot(...right);   // to the right of who points, along the floor
-                if (flat > 0.3) {
-                    const left = dot(turn, up), rise = dot(turn, right) / flat, move = speed.value * Math.min(1, Math.hypot(left, rise) / 1.5) * dt;   // under 1.5 degrees a second it is the hand that trembles
-                    aim = [within(aim[0] - left * move / YAW, PAST), within(aim[1] + rise * move / PITCH, PAST)];
-                }
                 roll = within(Math.atan2(-up[0], up[2]) / RAD, 90) * within(Math.max(0, Math.hypot(up[0], up[2]) - 0.3) / 0.3, 1);   // a remote that points at the ceiling has no roll
             }
             // Dolphin turns the remote by aim and roll and adds that to what the sensors say: it is taken away here, so games feel the phone as it is
             const was = told;
-            told = [within(aim[0], 1) * YAW, within(aim[1], 1) * PITCH, roll];
+            told = [aim[0] * YAW, aim[1] * PITCH, roll];
             const [cx, cy, cr] = told.map((v) => Math.cos(v * RAD)), [sx, sy, sr] = told.map((v) => Math.sin(v * RAD));
             const x = -acc[0] * cr - acc[2] * sr, z = -acc[0] * sr + acc[2] * cr, y = -acc[1] * cx - x * sx;
             const [dx, dy, dr] = told.map((v, i) => (dt ? (v - was[i]) / dt : 0));
@@ -91,7 +117,9 @@
             if (side && !nunchuk) raised = 0; else if (centre || (!up && nunchuk)) level(acc);
             centre = false;
             const lower = ([x, y, z]) => [x, y * Math.cos(raised) - z * Math.sin(raised), y * Math.sin(raised) + z * Math.cos(raised)];
-            sense(lower(acc), lower(ahead([r?.alpha ?? 0, r?.beta ?? 0, r?.gamma ?? 0])), read ? within(Math.max(0, timeStamp - read) / 1000, 0.1) : 0);   // around x, y, z: not the order of deviceorientation
+            const rate = ahead([r?.alpha ?? 0, r?.beta ?? 0, r?.gamma ?? 0]), dt = read ? within(Math.max(0, timeStamp - read) / 1000, 0.1) : 0;   // around x, y, z: not the order of deviceorientation
+            if (gyro && !(side && !nunchuk)) { const [right, high] = hand.point(acc, rate, dt); aim = [within(right * speed.value / 15, 1), within(high * speed.value / 9, 1)]; }   // at speed 1, 15 and 9 degrees from the middle to the edge
+            sense(lower(acc), lower(rate), dt);
             read = timeStamp;
             send();
         };
@@ -104,7 +132,7 @@
         const press = () => {
             const seen = new Set([...fingers.values()].flat()), now = [...seen].reduce((bits, k) => bits | 1 << KEYS.indexOf(side && !nunchuk && SIDEWAYS[k] || k), nunchuk ? 1 << KEYS.indexOf('nunchuk') : 0);
             if (now & ~held) navigator.vibrate?.(12);
-            if (seen.has('center') && !(held & 1 << KEYS.indexOf('center'))) { aim = [0, 0]; up = null; centre = true; }
+            if (seen.has('center') && !(held & 1 << KEYS.indexOf('center'))) { aim = [0, 0]; up = null; centre = true; hand.centre(); }
             held = now;
             for (const b of pad.querySelectorAll('.k')) b.classList.toggle('on', seen.has(b.dataset.k));
             send();
@@ -163,6 +191,7 @@
         };
         const hold = (sideways, two) => {
             [side, nunchuk, up] = [sideways, two, null];
+            hand.centre();
             try { sessionStorage.setItem('vb_pad_nunchuk', nunchuk ? '1' : '0'); } catch { /* not kept */ }
             letGo(); turn();
         };
