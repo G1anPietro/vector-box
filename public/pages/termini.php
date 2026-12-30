@@ -7,7 +7,7 @@ require_once __DIR__ . '/../includes/termini.php';
 $lang = pageLang();
 $it = $lang === 'it';
 $title = ($it ? 'Termini d’uso' : 'Terms of use') . ' — Talvera · vector-box';
-$updated = '2026-12-27';
+$updated = '2026-12-30';
 require_once __DIR__ . '/../includes/scrivania.php';
 ?>
 <!DOCTYPE html>
@@ -45,6 +45,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
             <li>Pubblicare contenuti illegali o spam, e contenuti sessuali o violenti fuori dai giochi per adulti qui sotto.</li>
             <li>Caricare opere protette da diritto d’autore (libri, manuali, film, musica) senza averne il diritto.</li>
             <li>Attaccare il sito, aggirare i suoi limiti o rovinare i giochi agli altri con programmi automatici. Se trovi una falla, scrivici: vedi la pagina <a href="sicurezza.php">Sicurezza</a>.</li>
+            <li>Usare la posizione GPS inventata dell’app per ingannare qualcuno, per far credere di essere altrove in un’emergenza, o per barare nei giochi del sito. Altri giochi e servizi possono vietarla: le loro regole le rispetti tu.</li>
         </ul>
         <h2>Quello che scrivi e carichi</h2>
         <p>Resta tuo. Ci permetti solo di conservarlo e mostrarlo alle persone a cui è destinato, finché non lo cancelli o finché non scade. Ne sei responsabile tu.</p>
@@ -86,6 +87,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
             <li>Publishing illegal content or spam, and sexual or violent content outside the games for adults described below.</li>
             <li>Uploading works protected by copyright (books, textbooks, films, music) without having the right to.</li>
             <li>Attacking the site, getting around its limits or spoiling the games for others with automatic programs. If you find a flaw, write to us: see the <a href="sicurezza.php">Security</a> page.</li>
+            <li>Using the made-up GPS position of the app to deceive somebody, to look elsewhere in an emergency, or to cheat in the games of the site. Other games and services may forbid it: following their rules is up to you.</li>
         </ul>
         <h2>What you write and upload</h2>
         <p>It stays yours. You only allow us to keep it and show it to the people it is meant for, until you delete it or it expires. You are responsible for it.</p>

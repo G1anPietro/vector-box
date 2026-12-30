@@ -10,7 +10,7 @@ $it = $lang === 'it';
 $email = supportEmail();
 $mailto = $email ? '<a href="mailto:' . htmlspecialchars($email) . '">' . htmlspecialchars($email) . '</a>' : '';
 $cspOn = strtolower((string)envValue('CSP_ENFORCE', 'false')) === 'true';   // the same test as sendPageSecurityHeaders()
-$updated = '2026-12-27';
+$updated = '2026-12-30';
 require_once __DIR__ . '/../api/attacks.php';
 $atk = attacksRead();   // only totals, only when fresh
 $weekLine = $atk && time() - (int)$atk['generated_at'] < 2 * 86400
@@ -100,6 +100,8 @@ require_once __DIR__ . '/../includes/scrivania.php';
             <li>I file stanno <strong>fuori dalla cartella pubblica</strong>: non hanno un indirizzo diretto, li consegna il sito dopo aver controllato chi li chiede.</li>
             <li>Negli appunti di classe ci sono limiti di dimensione per file e per classe, e il materiale lo vedono solo i membri della classe e l'amministratore.</li>
             <li>I <strong>link temporanei</strong> al materiale sono codici casuali lunghi: il server ne tiene solo l'impronta, scadono, si possono revocare e possono avere un numero massimo di aperture.</li>
+            <li>Gli strumenti che aprono un file (dati nascosti, PDF, impronta, immagini) <strong>non lo caricano</strong>: lavorano nel tuo browser. Dopo aver tolto i dati nascosti, il file nuovo viene riletto per controllare che non ne resti traccia; quello che si vede nella foto o c’è scritto nel testo, però, resta.</li>
+            <li>La foto di un esercizio passa dal server solo per essere letta e non viene salvata: si accettano solo immagini JPEG, entro una grandezza e un numero al giorno.</li>
         </ul>
 
         <h2>Chat e messaggi privati</h2>
@@ -130,6 +132,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
             <li>I link temporanei e quelli nelle e-mail portano il codice nell'indirizzo, che resta nei registri del server: trattali come una chiave.</li>
             <li>Se il contatore dei limiti si guasta, quasi tutti i limiti lasciano passare invece di fermare il sito (accesso e registrazione no).</li>
             <li>Il materiale degli appunti di classe può essere letto da un servizio esterno di intelligenza artificiale: quando e come è scritto nella pagina privacy. Non caricare dati personali.</li>
+            <li>La posizione inventata dell'app Android usa la funzione di prova del telefono: le altre app possono accorgersene, e mentre è accesa anche «trova il mio telefono» vede quella finta. Resta sempre una notifica per spegnerla.</li>
             <li>È un server di casa: può restare spento o irraggiungibile.</li>
         </ul>
 
@@ -207,6 +210,8 @@ require_once __DIR__ . '/../includes/scrivania.php';
             <li>Files live <strong>outside the public folder</strong>: they have no direct address; the site hands them out after checking who is asking.</li>
             <li>Class notes have size limits per file and per class, and the material is visible only to the members of the class and the admin.</li>
             <li><strong>Temporary links</strong> to material are long random codes: the server keeps only their fingerprint, they expire, can be revoked and can have a maximum number of openings.</li>
+            <li>The tools that open a file (hidden data, PDF, fingerprint, pictures) <strong>do not upload it</strong>: they work in your browser. After taking out the hidden data the new file is read again to check that nothing is left; what can be seen in the photo or read in the text, though, stays.</li>
+            <li>The photo of an exercise goes through the server only to be read and is not saved: only JPEG pictures are accepted, within a size and a number per day.</li>
         </ul>
 
         <h2>Chat and private messages</h2>
@@ -237,6 +242,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
             <li>Temporary links and the links in e-mails carry their code in the address, which stays in the server's logs: treat them like a key.</li>
             <li>If the limit counter breaks, almost all limits let requests through rather than stopping the site (login and sign-up do not).</li>
             <li>Class-notes material can be read by an outside artificial-intelligence service: when and how is on the privacy page. Do not upload personal data.</li>
+            <li>The made-up position of the Android app uses the test function of the phone: other apps can notice it, and while it is on “find my phone” sees the false one too. A notification to switch it off is always there.</li>
             <li>It is a home server: it can be off or unreachable.</li>
         </ul>
 
