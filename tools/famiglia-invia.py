@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sends the state of this machine to pages/famiglia.php of the site. A timer runs it once a minute; it needs no root.
+"""Sends the state of this machine to pages/famiglia.php of the site, at least every 10 minutes (a timer); it needs no root. Not sent = exit code 1.
 
 ~/.config/famiglia/config:   url=https://.../api/famiglia.php    name=t14    token=<FAMILY_TOKEN of the server>   (chmod 600)
 ~/.config/famiglia/jobs:     optional program; each line it prints is one job: kind<TAB>name<TAB>percent<TAB>note   (kind: download or print, percent may be empty)

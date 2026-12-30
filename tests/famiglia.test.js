@@ -76,7 +76,7 @@ test.describe('family', () => {
         const t14 = box(await page(), 't14');
         assert.match(t14, /^on"/); assert.match(t14, /<b>100%<\/b>, plugged in/); assert.match(t14, /&lt;b&gt;iso&lt;\/b&gt;<\/b> 40%/);
         assert.ok(!t14.includes('n'.repeat(81)));
-        site.db("UPDATE machine_reports SET at = at - 1000 WHERE name = 't14'");
+        site.db("UPDATE machine_reports SET at = at - 1600 WHERE name = 't14'");
         assert.match(box(await page(), 't14'), /^off"[^]*silent: off, asleep or without network/);
     });
 

@@ -7,7 +7,7 @@
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/attacks.php';   // attacksNotify()
 
-const FAMILY_FRESH = 180;          // seconds: a machine that reports every minute and is silent for this long is off, asleep or without network
+const FAMILY_FRESH = 1500;         // seconds: a machine sends when something changes, or every 10 minutes; silent for this long it is off, asleep or without network
 const FAMILY_LOW_BATTERY = 20;     // %
 const ALERTS_EVERY = 120;          // seconds between two readings of ntfy
 const ALERTS_QUIET = 2;            // ntfy priority: this one and lower (the visits) are counted, not listed one by one
