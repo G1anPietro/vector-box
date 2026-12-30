@@ -216,8 +216,26 @@ test('two phones, the computer and Dolphin', { skip: (!chromium && 'Playwright m
     await one.locator('#tc-track').click(); await one.locator('#tc-side').click(); await one.locator('#tc-nunchuk').click(); await until('off: the phone points again', () => p0().aim[0] > 0.1);
     assert.notEqual(dolphin.raw[0].at(-1), dolphin.raw[0].at(-2), 'never perfectly still: Dolphin would lose the pointer');
 
-    // A phone that comes back finds its place; the page closed = no controllers
-    await one.reload(); await one.locator('#tc-go').click();
+    {
+        // Its buttons where who plays wants them: dragged, made bigger, swapped, kept for that way of holding it; meanwhile the game hears nothing
+        const box = (k) => one.locator(k).boundingBox(), mid = (b) => [b.x + b.width / 2, b.y + b.height / 2], near = (p, q, m = 6) => Math.hypot(p[0] - q[0], p[1] - q[1]) < m;
+        const drag = async (from, to) => { await one.mouse.move(...from); await one.mouse.down(); await one.mouse.move(...to, { steps: 4 }); await one.mouse.up(); };
+        const a0 = await box('.k-a'), b0 = await box('.k-b');
+        await one.locator('#tc-edit').click(); assert.ok(near(mid(await box('.k-b')), mid(b0)), 'opening it moves nothing');
+        await drag(mid(a0), [mid(a0)[0] + 20, mid(a0)[1] - 90]); assert.ok(near(mid(await box('.k-a')), [mid(a0)[0] + 20, mid(a0)[1] - 90])); assert.equal(p0().cross, 0, 'no A while it is moved');
+        const g = mid(await box('.grip')), w0 = (await box('.k-a')).width; await drag(g, [g[0] - 40, g[1] - 10]); assert.ok(Math.abs((await box('.k-a')).width - (w0 - 40)) < 6);
+        const at = [mid(await box('.k-a')), mid(await box('.k-b'))]; await one.locator('#tc-swap').click(); await one.mouse.click(...at[1]);
+        assert.ok(near(mid(await box('.k-a')), at[1]) && near(mid(await box('.k-b')), at[0]), 'swapped');
+        await one.mouse.move(...mid(await box('.k-b'))); await one.mouse.down(); await one.mouse.move(-300, -300); await one.mouse.up();
+        const out = await box('.k-b'), bar = await box('.modes.bar'); assert.ok(out.x >= 0 && out.y >= bar.y + bar.height - 1, 'never off the glass, nor under the bar');
+        if (process.env.SHOTS) await one.screenshot({ path: process.env.SHOTS + '/tasti.png' });
+        await one.locator('#tc-done').click(); const kept = await box('.k-a'); await hold(one, 'a'); await until('A works where it is now', () => p0().cross === 255); await one.mouse.up();
+        await one.locator('#tc-side').click(); assert.equal(await one.locator('.placed').count(), 0, 'sideways has its own'); await one.locator('#tc-side').click();
+        // A phone that comes back finds its place, and its buttons where they were; the page closed = no controllers
+        await one.reload(); await one.locator('#tc-go').click();
+        let now; await until('the buttons are back', async () => { now = await box('.k-a'); return now && near(mid(now), mid(kept)); }); await one.locator('#tc-edit').click(); await one.locator('#tc-reset').click(); await one.locator('#tc-reset').click();
+        assert.ok(near(mid(await box('.k-a')), mid(a0)) && !(await one.locator('.placed').count()), 'as at the start');
+    }
     await until('back', async () => await page.locator('.tc-players .on').count() === 2);
     assert.equal(await one.locator('#tc-leds i').first().getAttribute('class'), 'on');
     // A line that dies without a word: the phone notices and comes back by itself

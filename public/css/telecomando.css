@@ -58,3 +58,18 @@
 .side:not(.nunchuk, .track) .row { grid-template-columns: 1fr; }
 .k-center { grid-area: c; min-height: 52px; font-size: 1.05rem; } .k-one { grid-area: o; } .k-two { grid-area: t; }
 .side.nunchuk.track .k-center { font-size: .85rem; }
+/* Put where who plays wants them: --cx --cy the middle, --wide --high the size, in parts of the face */
+.pad .face .placed { position: absolute; grid-area: auto; place-self: start; left: var(--cx); top: var(--cy); width: var(--wide); height: var(--high); min-height: 0; max-width: none; max-height: none; transform: translate(-50%, -50%); box-sizing: border-box; }
+.pad .face .placed.round { height: auto; aspect-ratio: 1; }
+.cross .k { font-size: var(--letter, 1.7rem); }
+#tc-edit { flex: 0 0 48px; font-size: 1.3rem; }
+.pad:not(.editing) :is(.bar, .grip), .editing :is(.state, .modes):not(.bar) { display: none; }
+.state, .modes { position: relative; z-index: 2; }
+.bar label { white-space: nowrap; } .bar input { flex: 1; min-width: 0; min-height: 30px; margin: 0; } .bar output { min-width: 2.2em; text-align: right; color: var(--ink-2); }
+.modes.bar { gap: 6px; } .bar .k-side { font-size: .95rem; } .bar .k-side.sign { flex: 0 0 44px; font-size: 1.4rem; } .bar .k-side:disabled { opacity: .45; }
+.editing :is(.glass, .stick, .face > .k, .row .k) { border-style: dashed; }
+.editing .cross { outline: 2px dashed var(--field); }
+.editing .picked { outline: 3px solid var(--link); outline-offset: 2px; z-index: 1; }
+.grip { position: absolute; z-index: 3; width: 44px; height: 44px; transform: translate(-50%, -50%); display: grid; place-items: center; touch-action: none; }
+.grip::after { content: ""; width: 22px; height: 22px; border-radius: 50%; background: var(--link); border: 3px solid var(--win); }
+.grip[hidden] { display: none; }

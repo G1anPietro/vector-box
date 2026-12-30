@@ -51,7 +51,13 @@
         const speed = $('tc-speed'), within = (v, most) => Math.max(-most, Math.min(most, v)), dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
         const cross3 = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]], unit = (v) => { const n = Math.hypot(...v) || 1; return v.map((c) => c / n); };
         try { speed.value = localStorage.getItem('vb_pad_pace') ?? speed.value; } catch { /* the usual one */ }
-        speed.addEventListener('input', () => { try { localStorage.setItem('vb_pad_pace', speed.value); } catch { /* not kept */ } });
+        const speedNow = $('tc-speed-now'), paced = (from) => {   // one before playing, one while playing
+            speed.value = speedNow.value = from.value;
+            $('tc-speed-is').textContent = speed.value + '×';
+            try { localStorage.setItem('vb_pad_pace', speed.value); } catch { /* not kept */ }
+        };
+        paced(speed);
+        for (const one of [speed, speedNow]) one.addEventListener('input', () => paced(one));
         let aim = [0, 0], roll = 0, up = null, raised = 0, read = 0, centre = false, told = [0, 0, 0];   // up: where the sky is, for the remote; told: aim and roll of the last reading
         /** Where the phone points, in degrees to the right and up from where it was centred. It is a direction, not a sum of movements: past the edge of the screen it goes on, and coming back it finds its place. */
         const pointer = () => {
@@ -167,16 +173,112 @@
         };
         const tap = async (k, id) => { fingers.set(id, [k]); press(); await wait(120); fingers.delete(id); press(); };
         const letGo = () => { fingers.clear(); thumb = glide = null; push(0, 0); press(); };
+        // The buttons where who plays wants them, for each way of holding the phone: [middle x, middle y, width, height], in parts of the face
+        const face = pad.querySelector('.face'), grip = pad.querySelector('.grip'), LEAST = 40;
+        const THINGS = { glass, stick: lever, cross, ...Object.fromEntries(['a', 'b', 'c', 'z', 'one', 'two', 'minus', 'home', 'plus', 'center'].map((k) => [k, pad.querySelector('.k-' + k)])) };
+        const round = (name) => name === 'cross' || name === 'stick', mode = () => [side && 'side', nunchuk && 'nunchuk', track && 'track'].filter(Boolean).join('+') || 'upright';
+        let places = {}, editing = false, picked = null, grab = null, swapping = false, sure = 0;
+        try {
+            for (const [m, all] of Object.entries(JSON.parse(localStorage.getItem('vb_pad_places')) ?? {})) {
+                const good = Object.entries(all).filter(([name, box]) => name in THINGS && box?.length === 4 && box.every((v) => Number.isFinite(v) && v >= 0 && v <= 1));
+                if (good.length) places[m] = Object.fromEntries(good);
+            }
+        } catch { places = {}; }
+        const keep = () => { try { localStorage.setItem('vb_pad_places', JSON.stringify(places)); } catch { /* not kept */ } };
+        const size = () => [face.clientWidth || 1, face.clientHeight || 1];
+        /** The line under the bar, that nothing may cover: without its buttons there'd be no way back. */
+        const under = () => { const bar = pad.querySelector(editing ? '.modes.bar' : '.modes:not(.bar)'); return bar.offsetTop + bar.offsetHeight + 6; };
+        /** The same box, whole on this glass: the phone may have been turned, or be another size than when it was put there. */
+        const fit = (name, [x, y, w, h]) => {
+            const [W, H] = size(), top = under(), most = [W - 4, H - top - 4];
+            let wide = within(Math.max(LEAST, w * W), most[0]), high = round(name) ? wide : within(Math.max(LEAST, h * H), most[1]);
+            if (round(name)) wide = high = Math.min(wide, most[1]);
+            return [Math.max(wide / 2 + 2, Math.min(W - wide / 2 - 2, x * W)) / W, Math.max(top + high / 2, Math.min(H - high / 2 - 2, y * H)) / H, wide / W, high / H];
+        };
+        const place = () => {
+            const all = places[mode()] ?? {}, [W, H] = size();
+            for (const [name, thing] of Object.entries(THINGS)) {
+                const box = all[name] && fit(name, all[name]);
+                thing.classList.toggle('placed', !!box);
+                thing.classList.toggle('round', !!box && round(name));
+                thing.classList.toggle('picked', editing && picked === name);
+                ['--cx', '--cy', '--wide', '--high'].forEach((v, i) => (box ? thing.style.setProperty(v, box[i] * 100 + '%') : thing.style.removeProperty(v)));
+                const small = box ? Math.min(box[2] * W, box[3] * H) : 0, letter = !box ? '' : Math.round(name === 'cross' ? within(small / 7, 27) : name === 'center' ? Math.max(10, Math.min(17, box[2] * W / 6)) : Math.min(name === 'a' || name === 'b' || (side && (name === 'one' || name === 'two')) ? 42 : 27, small * 0.5)) + 'px';
+                if (name === 'cross') { if (letter) thing.style.setProperty('--letter', letter); else thing.style.removeProperty('--letter'); } else if (name !== 'glass' && name !== 'stick') thing.style.fontSize = letter;
+            }
+            const box = editing && picked && all[picked] && fit(picked, all[picked]);
+            grip.hidden = !box;
+            if (box) { grip.style.left = (box[0] + box[2] / 2) * 100 + '%'; grip.style.top = (box[1] + box[3] / 2) * 100 + '%'; }
+            for (const id of ['tc-less', 'tc-more', 'tc-swap']) $(id).disabled = !box;
+            $('tc-reset').disabled = !places[mode()];
+            $('tc-swap').setAttribute('aria-pressed', swapping);
+        };
+        /** From the first change on this way of holding it has places of its own: all of them, or the others would move to fill the gap. */
+        let first = null;   // where they are as it opens: the other bar is a little shorter, and they'd jump
+        const measure = () => {
+            const [W, H] = size();
+            return Object.fromEntries(Object.entries(THINGS).filter(([, thing]) => thing.offsetWidth).map(([name, thing]) => [name, [(thing.offsetLeft + thing.offsetWidth / 2) / W, (thing.offsetTop + thing.offsetHeight / 2) / H, thing.offsetWidth / W, thing.offsetHeight / H]]));
+        };
+        const own = () => places[mode()] ??= structuredClone(first);
+        const put = (name, box) => { own()[name] = fit(name, box); place(); };
+        const edit = (on) => {
+            letGo();
+            if (on) first = places[mode()] ? null : measure();
+            [editing, picked, grab, swapping] = [on, null, null, false];
+            $('tc-reset').textContent = T('Reset', 'Ripristina'); clearTimeout(sure); sure = 0;
+            pad.classList.toggle('editing', on);
+            place();
+        };
+        const grow = (by) => { const [x, y, w, h] = own()[picked]; put(picked, [x, y, Math.min(1, w * by), Math.min(1, h * by)]); keep(); };
+        $('tc-edit').addEventListener('click', () => edit(true));
+        $('tc-done').addEventListener('click', () => edit(false));
+        $('tc-less').addEventListener('click', () => grow(1 / 1.12));
+        $('tc-more').addEventListener('click', () => grow(1.12));
+        $('tc-swap').addEventListener('click', () => { swapping = !swapping; place(); });
+        $('tc-reset').addEventListener('click', () => {   // asked twice: there's no way back
+            const button = $('tc-reset');
+            clearTimeout(sure);
+            if (!sure) { button.textContent = T('Sure?', 'Sicuro?'); sure = setTimeout(() => { sure = 0; button.textContent = T('Reset', 'Ripristina'); }, 3000); return; }
+            sure = 0; button.textContent = T('Reset', 'Ripristina');
+            delete places[mode()]; picked = null; swapping = false;
+            keep(); edit(false);   // which shows them as they were at first
+        });
+        const pick = (e) => {
+            const name = Object.keys(THINGS).find((n) => THINGS[n].contains(e.target)), pull = grip.contains(e.target);
+            if (grab || (!name && !pull)) return;
+            if (swapping && name && name !== picked) {
+                const all = own(), [one, two] = [all[picked], all[name]], [W, H] = size();
+                const into = (n, [x, y, w, h]) => { const d = Math.min(w * W, h * H); return round(n) ? [x, y, d / W, d / H] : [x, y, w, h]; };
+                [all[picked], all[name]] = [fit(picked, into(picked, two)), fit(name, into(name, one))];
+                swapping = false; keep(); place();
+                return;
+            }
+            if (!pull) { picked = name; swapping = false; }
+            own();
+            grab = { id: e.pointerId, x: e.clientX, y: e.clientY, box: places[mode()][picked], pull };
+            place();
+        };
+        const move = (e) => {
+            const a = -turned * RAD, px = e.clientX - grab.x, py = e.clientY - grab.y, [W, H] = size(), right = px * Math.cos(a) - py * Math.sin(a), down = px * Math.sin(a) + py * Math.cos(a), [x, y, w, h] = grab.box;
+            if (!grab.pull) return put(picked, [within(x + right / W, 1), within(y + down / H, 1), w, h]);
+            // From its corner: the opposite one stays
+            const more = round(picked) ? [Math.max(right, down), Math.max(right, down)] : [right, down], wide = Math.max(LEAST, Math.min(W, w * W + more[0])), high = Math.max(LEAST, Math.min(H, h * H + more[1]));
+            put(picked, [x + (wide / W - w) / 2, y + (high / H - h) / 2, wide / W, high / H]);
+        };
+        const settle = () => { grab = null; keep(); };
+
         pad.addEventListener('pointerdown', (e) => {
-            if (e.target.closest('.k-side')) return;
+            if (e.target.closest('.k-side, .bar')) return;
             e.preventDefault();
             e.target.releasePointerCapture?.(e.pointerId);
+            if (editing) return pick(e);
             if (lever.contains(e.target)) { if (thumb === null) { thumb = e.pointerId; push(...from(lever, e)); } return; }
             if (e.target === glass) { glide ??= { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, far: 0, at: performance.now(), aim }; return; }
             const k = e.target.closest('.k')?.dataset.k, on = cross.contains(e.target);
             if (on || k) { fingers.set(e.pointerId, on ? arrows(e) : [k]); if (on) e.target.closest('.cross').dataset.finger = e.pointerId; press(); }
         });
         pad.addEventListener('pointermove', (e) => {
+            if (e.pointerId === grab?.id) return move(e);
             if (e.pointerId === thumb) return push(...from(lever, e));
             if (e.pointerId === glide?.id) return slide(e);
             if (cross.dataset.finger !== String(e.pointerId) || !fingers.has(e.pointerId)) return;
@@ -185,12 +287,12 @@
         });
         /** A quick touch that did not slide is A, where the pointer was. */
         const lift = (up) => { const { at, far, aim: was } = glide; glide = null; if (up && far < 10 && performance.now() - at < 220) { aim = was; tap('a', 'tap'); } };
-        for (const end of ['pointerup', 'pointercancel']) addEventListener(end, (e) => { if (e.pointerId === thumb) { thumb = null; push(0, 0); } if (e.pointerId === glide?.id) lift(end === 'pointerup'); if (cross.dataset.finger === String(e.pointerId)) delete cross.dataset.finger; if (fingers.delete(e.pointerId)) press(); });
+        for (const end of ['pointerup', 'pointercancel']) addEventListener(end, (e) => { if (e.pointerId === grab?.id) settle(); if (e.pointerId === thumb) { thumb = null; push(0, 0); } if (e.pointerId === glide?.id) lift(end === 'pointerup'); if (cross.dataset.finger === String(e.pointerId)) delete cross.dataset.finger; if (fingers.delete(e.pointerId)) press(); });
         // Keyboards and screen readers send a click without a finger
-        pad.addEventListener('click', (e) => { const k = e.target.closest?.('.k')?.dataset.k; if (k && !e.detail) tap(k, 'key'); });
+        pad.addEventListener('click', (e) => { const k = e.target.closest?.('.k')?.dataset.k; if (k && !e.detail && !editing) tap(k, 'key'); });
         pad.addEventListener('contextmenu', (e) => e.preventDefault());
         // Safari on the iPhone: a finger that slides from the side of the screen goes back a page, two taps zoom, a long one selects
-        for (const touch of ['touchstart', 'touchmove']) pad.addEventListener(touch, (e) => { if (e.cancelable && !e.target.closest('.k-side')) e.preventDefault(); }, { passive: false });
+        for (const touch of ['touchstart', 'touchmove']) pad.addEventListener(touch, (e) => { if (e.cancelable && !e.target.closest('.k-side, .bar')) e.preventDefault(); }, { passive: false });
 
         // The browser may turn the page with the phone: the buttons stay where the hand has them
         const turn = () => {
@@ -205,6 +307,7 @@
             $('tc-track').setAttribute('aria-pressed', track);
             $('tc-side').textContent = side ? T('Upright', 'Verticale') : T('Sideways', 'Orizzontale');
             $('tc-side').setAttribute('aria-pressed', side);
+            place();
         };
         const hold = (sideways, two) => {
             [side, nunchuk, up] = [sideways, two, null];
@@ -267,6 +370,7 @@
             addEventListener('devicemotion', moved);
             document.body.classList.add('playing');
             pad.hidden = false;
+            turn();   // only now the glass has a size, and the buttons that were moved find their place
             awake();
             document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') awake(); else letGo(); });
             for (let failed = 0; ;) {
