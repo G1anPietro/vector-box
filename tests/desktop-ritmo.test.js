@@ -80,9 +80,10 @@ test('the file: a small text, opened with a double click, saved again, asked for
     await p.click('#win-beat .win-btn-close'); await p.click('#ask-yes'); await p.waitForFunction(() => document.getElementById('win-beat').classList.contains('hidden')); assert.equal(JSON.parse((await kept()).content).parts.A[5], '0001100000000000');
     await p.reload(); await p.evaluate(() => { closeWindow('win-terminal'); openWindow('win-files'); }); await p.locator('#files-side button', { hasText: 'Desktop' }).click();
     await p.locator('#files-list li[data-name="mine.beat"] .item').dblclick(); await named(p, 'Desktop/mine.beat'); assert.equal(await row(p, 5), '0001100000000000'); assert.equal(await p.inputValue('#beat-bpm'), '95');
+    // the dialog closes a moment before its answer arrives: wait for the rhythm, not for the dialog
     // nothing changed: it closes without asking. A new rhythm from the list
-    await p.click('#beat-new'); await p.selectOption('#ask-list', 'Trap'); await p.click('#ask-yes'); await closed(p); assert.equal(await p.inputValue('#beat-bpm'), '140'); assert.equal(await p.textContent('#beat-name'), 'Not saved yet');
-    await p.click('#beat-new'); await p.click('#ask-other'); await closed(p); assert.equal(await p.evaluate(() => document.querySelectorAll('#beat-grid [aria-pressed="true"].cell').length), 0);
+    await p.click('#beat-new'); await p.selectOption('#ask-list', 'Trap'); await p.click('#ask-yes'); await p.waitForFunction(() => document.getElementById('beat-bpm').value === '140'); assert.equal(await p.textContent('#beat-name'), 'Not saved yet');
+    await p.click('#beat-new'); await p.click('#ask-other'); await p.waitForFunction(() => !document.querySelector('#beat-grid [aria-pressed="true"].cell'));
     await p.click('#beat-export'); await p.locator('#ask-text', { hasText: 'empty' }).waitFor(); await p.click('#ask-yes'); await closed(p);
     for (const bad of ['{', '{}', 'null', JSON.stringify(song({ line: 'AZ' })), JSON.stringify(song({ bpm: '9' })), JSON.stringify(song({ parts: { B: ['<b>'] } })), JSON.stringify(song({ vol: [1] }))]) { await bring(p, 'bad.beat', bad); await p.locator('#ask-text', { hasText: 'damaged' }).waitFor(); await p.click('#ask-yes'); await closed(p); }
     await bring(p, 'wild.beat', song({ bpm: 9999, swing: -5, vol: Array(8).fill(1e9), extra: '<img>' })); await named(p, 'wild.beat'); assert.deepEqual([await p.inputValue('#beat-bpm'), await p.inputValue('#beat-swing')], ['180', '0']);
