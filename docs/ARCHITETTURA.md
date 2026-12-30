@@ -293,6 +293,7 @@ Gli scacchi qui hanno la loro pagina, `scacchiera.html#match-ID`; orologio, patt
 
 **Notifiche dell'app Android**: `js/avvisi.js` (blocco `noticesBox()` di `includes/scrivania.php`) chiede il permesso e un codice (`notifiche.php`, `app_on`,
 tabella `app_devices`); il telefono lo usa ogni 15 minuti con `api/app_notifiche.php`, senza sessione. Tutto ciò che passa da `notifyUsers()` arriva anche lì.
+Quali suonano lo sceglie l'account (`accounts.app_silent`, `api/app_suoni_lib.php`, in `pages/account.php#sounds`): le silenziose partono nel canale `visite` dell'app. Un avviso nuovo del server va riconosciuto in `alertKind()`, altrimenti conta come "problema" e suona.
 
 **Famiglia** (`pages/famiglia.php`, solo admin, `api/famiglia_lib.php`): il server fa un ping alle macchine con un indirizzo (`FAMILY_MACHINES`); le altre mandano da sole il loro stato almeno ogni 10
 minuti con `tools/famiglia-invia.py` (batteria, più i lavori scritti dal programma `~/.config/famiglia/jobs`). Gli avvisi si rileggono da ntfy (`alertsCollect`, dal lavoratore ogni due minuti

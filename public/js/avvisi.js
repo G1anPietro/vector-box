@@ -95,6 +95,18 @@
         Promise.race([here.off().catch(() => {}), new Promise((ok) => setTimeout(ok, 3000))]).then(() => { location.href = a.href; });
     });
 
+    // which kinds make a sound in the app (pages/account.php)
+    document.addEventListener('change', async (e) => {
+        const box = e.target.closest('[data-sound]');
+        if (!box) return;
+        const msg = document.getElementById('sound-msg');
+        box.disabled = true;
+        try { await post({ action: 'app_sound', kind: box.dataset.sound, on: box.checked }); msg.textContent = T('Saved.', 'Salvato.'); }
+        catch (err) { box.checked = !box.checked; msg.textContent = T('That did not work: check the network and try again.', 'Non ha funzionato: controlla la rete e riprova.'); }
+        box.disabled = false;
+        box.focus();
+    });
+
     let asked = true;
     try { asked = localStorage.getItem('vb_avvisi') === '1'; } catch (e) { /* private window: no strip */ }
     document.querySelectorAll('[data-avvisi]').forEach((box) => { if (box.dataset.avvisi !== 'ask' || (inApp && !asked)) fill(box); });

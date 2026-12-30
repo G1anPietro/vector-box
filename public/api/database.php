@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 119;
+const DB_SCHEMA_VERSION = 120;
 
 /**
  * Session bootstrap.
@@ -813,6 +813,11 @@ function migrateV111(PDO $db): void {
         state TEXT NOT NULL,
         updated_at INTEGER NOT NULL
     )");
+}
+
+/** v120: the kinds of notifications that come without a sound in the Android app (api/app_suoni_lib.php), separated by commas; NULL = never chosen. */
+function migrateV120(PDO $db): void {
+    addColumnIfMissing($db, 'accounts', 'app_silent', 'TEXT');
 }
 
 /** v119: the machines of the house and the alerts read back from ntfy (api/famiglia_lib.php). */
@@ -2444,6 +2449,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 119) {
             migrateV119($db);
+        }
+        if ($current < 120) {
+            migrateV120($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

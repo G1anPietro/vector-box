@@ -5,6 +5,7 @@ require_once __DIR__ . '/../api/database.php';
 require_once __DIR__ . '/../api/mailer.php';
 require_once __DIR__ . '/../api/rate_limiter.php';
 require_once __DIR__ . '/../api/records_lib.php';
+require_once __DIR__ . '/../api/app_suoni_lib.php';
 
 initSession(true);
 
@@ -302,6 +303,19 @@ require_once __DIR__ . '/../includes/scrivania.php';
                 <h3><?= tt('Notifications on this device', 'Notifiche su questo dispositivo') ?></h3>
                 <?= noticesBox('../', 'full') ?>
             </div>
+
+            <?php $st = getDbConnection()->prepare('SELECT (SELECT COUNT(*) FROM app_devices WHERE user_id = a.id) AS phones, app_silent FROM accounts a WHERE id = :i');
+            $st->execute([':i' => $account['id']]); $app = $st->fetch();
+            if ($app['phones'] || str_contains((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), ' TalveraApp/')): $silent = appSilent($app['app_silent']); ?>
+            <div class="card" id="sounds">
+                <h3><?= tt('Sounds of the app', 'Suoni dell’app') ?></h3>
+                <p class="hint"><?= tt('The ones you turn off still arrive, without a sound. It holds for all your phones with the app.', 'Quelle che spegni arrivano lo stesso, senza suono. Vale per tutti i tuoi telefoni con l’app.') ?></p>
+                <?php foreach (appKinds(!empty($account['is_admin'])) as $kind => $name): ?>
+                <label class="check"><input type="checkbox" data-sound="<?= $kind ?>" <?= in_array($kind, $silent, true) ? '' : 'checked' ?>> <?= tt(...$name) ?></label>
+                <?php endforeach; ?>
+                <p class="hint" id="sound-msg" role="status"></p>
+            </div>
+            <?php endif; ?>
 
             <!-- Language: the switch reloads the page and remembers the choice on the account (e-mails and notifications follow it) -->
             <div class="card">

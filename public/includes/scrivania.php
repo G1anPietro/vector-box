@@ -24,6 +24,7 @@ const DESK_ICONS = [
     'tempmail' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     'mail'     => '<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>',
     'hunter'   => '<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>',
+    'family'   => '<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>',
     'app'      => '<path d="M7 3h10v18H7zM11 18h2"/>',
     'wall'     => '<path d="M4 20l4-1L20 7l-3-3L5 16zM14 7l3 3M13 20h7"/>',
     'send'     => '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
@@ -128,7 +129,7 @@ function deskBar(string $base, string $lang, string $here, ?array $keep = []): s
     if ($keep !== null) $h .= langMenu($keep);
     if ($in) $h .= '<a class="turncount" href="' . $base . 'pages/partite.php" hidden>' . deskIcon('games') . '<b class="unread-badge"></b></a>'
         . '<a class="dmcount" href="' . $base . 'pages/chat.php#dm" hidden>' . deskIcon('mail') . '<b class="unread-badge"></b></a>';   // js/scrivania.js shows it when something is unread
-    return $h . '<a class="user" href="' . $base . ($in ? 'pages/account.php' : 'pages/login.php') . '">' . ($in ? htmlspecialchars($user) : ($it ? 'Accedi' : 'Log in')) . '</a></header>'
+    return $h . '<a class="user"' . (!empty($_SESSION['is_admin']) ? ' data-family' : '') . ' href="' . $base . ($in ? 'pages/account.php' : 'pages/login.php') . '">' . ($in ? htmlspecialchars($user) : ($it ? 'Accedi' : 'Log in')) . '</a></header>'
         . ($in && str_contains((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), ' TalveraApp/') ? noticesBox($base, 'ask') : '');   // the app offers its notifications once
 }
 

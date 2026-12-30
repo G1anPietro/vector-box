@@ -120,8 +120,36 @@ test.describe('family', () => {
         say('Disk space low', '9%'); say('visit', 'a', 2); say('visit', 'b', 2); again();
         await run('php', [path.join(site.root, 'bin/appunti-ai.php'), '--bells-only']);   // the timer of the server
         const items = await mine('?n=0&m=0');
+        assert.deepEqual(items.map((i) => [i.title, i.channel, i.kind]).sort(), [['Disk space low', 'avvisi', undefined], ['Visits to the site', 'visite', undefined]], 'the visits come without a sound until somebody chooses');
         assert.deepEqual(items.map((i) => [i.title, i.body, i.url]).sort(), [['Disk space low', '9%', '/pages/famiglia.php'], ['Visits to the site', '2 new visits', '/pages/famiglia.php']]);
         assert.deepEqual(await mine('?n=0&m=0'), []); assert.deepEqual(await theirs('?n=0&m=0'), []);
+    });
+
+    test('the card on the home page is only for the admin, and the bar tells the app', async () => {
+        for (const [who, there] of [[admin, true], [user, false], [new Client(site), false]]) {
+            const html = (await who.get('/index.php')).text;
+            assert.equal(html.includes('href="pages/famiglia.php"'), there); assert.equal(/<a class="user" data-family /.test(html), there);
+        }
+    });
+
+    test('each account chooses what makes a sound in the app; the kinds of the server are of the admin', async () => {
+        const { token } = (await admin.post('/api/notifiche.php', { action: 'app_on' })).json, q = '?n=0&m=0';
+        const items = async () => (await (await fetch(site.base + '/api/app_notifiche.php' + q, { headers: { Authorization: 'Bearer ' + token } })).json()).items;
+        const boxes = async (who) => Object.fromEntries([...(await who.get('/pages/account.php')).text.matchAll(/data-sound="(\w+)" (checked)?/g)].map((m) => [m[1], !!m[2]]));
+        const set = (who, kind, on, o) => who.post('/api/notifiche.php', { action: 'app_sound', kind, on }, o);
+        await items();
+        assert.deepEqual(await boxes(admin), { messaggi: true, partite: true, avvisi: true, problemi: true, batteria: true, lavori: true, scritti: true, hunter: true, attacchi: false, riepilogo: false, visite: false });
+        assert.deepEqual(Object.keys(await boxes(user)), ['messaggi', 'partite', 'avvisi']);
+        assert.equal((await set(user, 'hunter', false)).status, 400); assert.equal((await set(admin, 'boh', false)).status, 400);
+        assert.equal((await set(admin, 'visite', true, { csrf: false })).status, 403);
+        for (const [k, on] of [['visite', true], ['batteria', false], ['hunter', false], ['hunter', true], ['messaggi', false]]) assert.equal((await set(admin, k, on)).status, 200);
+        const now = await boxes(admin);
+        assert.deepEqual([now.visite, now.batteria, now.hunter, now.messaggi, now.attacchi], [true, false, true, false, false]);
+        for (const t of ['t14: batteria bassa', 't14: download finito', 'Banned: sshd', 'ASTA 30 EUR - ebay', 'vector-box: sito']) say(t, 'x');
+        say('visit', 'c', 2);
+        await user.post('/api/dm.php', { action: 'send', to: site.db("SELECT id FROM accounts WHERE username = 'root_admin'")[0].id, body: 'ciao' });
+        again(); await page();
+        assert.deepEqual(Object.fromEntries((await items()).map((i) => [i.title, i.channel])), { 't14: batteria bassa': 'visite', 't14: download finito': 'avvisi', 'Banned: sshd': 'visite', 'ASTA 30 EUR - ebay': 'avvisi', 'vector-box: sito': 'avvisi', 'Visits to the site': 'avvisi', plain_user: 'visite' });
     });
 
     test('the administration page: what needs a look, the ways to the other pages, the latest alerts', async () => {
@@ -129,7 +157,7 @@ test.describe('family', () => {
         const first = await html();
         assert.match(first, /<a href="famiglia\.php">An important alert in the last 24 hours/);   // the backup, priority 5
         for (const p of ['famiglia', 'admin_users', 'mail', 'newsletter', 'hunter', 'stato']) assert.ok(first.includes(`href="${p}.php"`), p);
-        assert.match(first, /Disk space low/); assert.ok(!first.includes('someone'), 'no visits among the alerts');
+        assert.match(first, /vector-box: sito/); assert.ok(!first.includes('someone'), 'no visits among the alerts');
         site.db('UPDATE admin_alerts SET at = at - 90000');
         assert.ok(!(await html()).includes('important alert in'));
     });

@@ -66,6 +66,7 @@ $v = max(filemtime(__DIR__ . '/../css/famiglia.css'), filemtime(__DIR__ . '/../j
         </ul>
 
         <h2><?= tt('Alerts', 'Avvisi') ?></h2>
+        <p><a href="account.php#sounds"><?= tt('Choose which ones make a sound in the app', 'Scegli quali suonano nell’app') ?></a></p>
         <?php if (!$ntfy): ?><p class="muted"><?= tt('ntfy does not answer now: the latest ones may be missing.', 'ntfy adesso non risponde: possono mancare gli ultimi.') ?></p><?php endif; ?>
         <?php if (!$alerts): ?><p class="muted"><?= tt('None yet.', 'Ancora nessuno.') ?></p><?php else: $list($alerts); endif; ?>
         <?php if ($quiet): ?><details id="fa-quiet"><summary><?= tt('Visits to the site', 'Visite al sito') ?></summary><?php $list($quiet); ?></details><?php endif; ?>

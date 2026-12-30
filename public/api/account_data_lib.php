@@ -39,7 +39,7 @@ function accountEraseBlocker(PDO $db, int $userId): ?string {
 function accountExport(PDO $db, int $userId): array {
     $one = function (string $sql, array $p = []) use ($db) { $st = $db->prepare($sql); $st->execute($p); return $st->fetch() ?: null; };
     $all = function (string $sql, array $p = []) use ($db) { $st = $db->prepare($sql); $st->execute($p); return $st->fetchAll(); };
-    $acc = $one('SELECT id, username, theme, is_admin, can_read_books, can_upload_books, is_banned, banned_until, created_at, bio, can_view_resume, ads_free, can_use_mail, can_use_hunter, lang, email, email_verified, email_optin, email_optin_at, profile_vis, profile_books
+    $acc = $one('SELECT id, username, theme, is_admin, can_read_books, can_upload_books, is_banned, banned_until, created_at, bio, can_view_resume, ads_free, can_use_mail, can_use_hunter, lang, app_silent, email, email_verified, email_optin, email_optin_at, profile_vis, profile_books
                  FROM accounts WHERE id = :i', [':i' => $userId]);
     if (!$acc) return [];
     $u = [':i' => $userId];

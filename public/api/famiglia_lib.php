@@ -136,14 +136,28 @@ function alertsCollect(PDO $db): bool {
     return $all;
 }
 
+/** Which line of the settings an alert belongs to (APP_KINDS_ADMIN). What is not recognised is a problem: better a sound too many than a fault nobody hears. */
+function alertKind(string $title, int $priority): string {
+    return match (true) {
+        $priority <= ALERTS_QUIET => 'visite',
+        str_ends_with($title, ': batteria bassa') => 'batteria',
+        str_ends_with($title, ': download finito'), str_ends_with($title, ': stampa finita') => 'lavori',
+        str_starts_with($title, 'Banned: '), $title === 'SSH guessing' => 'attacchi',
+        (bool)preg_match('/^(ASTA )?\d+ EUR - /', $title) => 'hunter',
+        $title === 'Daily digest', str_starts_with($title, 'Music Sync Complete') => 'riepilogo',
+        $title === 'New Public Terminal Transmission' => 'scritti',
+        default => 'problemi',
+    };
+}
+
 /** The alerts after $seen for the app: the important ones one by one (the newest 10), the visits in one line. */
 function alertsForApp(PDO $db, int $seen, bool $it): array {
-    $st = $db->prepare('SELECT id, title, body FROM admin_alerts WHERE id > :s AND priority > ' . ALERTS_QUIET . ' ORDER BY id DESC LIMIT 10');
+    $st = $db->prepare('SELECT id, title, body, priority FROM admin_alerts WHERE id > :s AND priority > ' . ALERTS_QUIET . ' ORDER BY id DESC LIMIT 10');
     $st->execute([':s' => $seen]);
-    $items = array_map(fn($r) => ['id' => 'a' . $r['id'], 'channel' => 'avvisi', 'title' => $r['title'] ?: 'Server', 'body' => $r['body'], 'url' => '/pages/famiglia.php'], $st->fetchAll());
+    $items = array_map(fn($r) => ['id' => 'a' . $r['id'], 'channel' => 'avvisi', 'kind' => alertKind($r['title'], (int)$r['priority']), 'title' => $r['title'] ?: 'Server', 'body' => $r['body'], 'url' => '/pages/famiglia.php'], $st->fetchAll());
     $st = $db->prepare('SELECT COUNT(*) FROM admin_alerts WHERE id > :s AND priority <= ' . ALERTS_QUIET);
     $st->execute([':s' => $seen]);
-    if ($n = (int)$st->fetchColumn()) $items[] = ['id' => 'visite', 'channel' => 'visite', 'title' => $it ? 'Visite al sito' : 'Visits to the site', 'url' => '/pages/famiglia.php',
+    if ($n = (int)$st->fetchColumn()) $items[] = ['id' => 'visite', 'channel' => 'avvisi', 'kind' => 'visite', 'title' => $it ? 'Visite al sito' : 'Visits to the site', 'url' => '/pages/famiglia.php',
         'body' => $it ? ($n === 1 ? 'Una visita nuova' : "$n visite nuove") : ($n === 1 ? 'A new visit' : "$n new visits")];
     return $items;
 }

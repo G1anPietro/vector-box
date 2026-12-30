@@ -7,13 +7,14 @@
 require_once __DIR__ . '/chat_lib.php';
 require_once __DIR__ . '/rate_limiter.php';
 require_once __DIR__ . '/famiglia_lib.php';
+require_once __DIR__ . '/app_suoni_lib.php';
 
 header('Cache-Control: no-store');
 try {
     if (!checkRateLimit('app_notify', 600, 3600)) jsonFail('slow_down', 'Too many requests', 429);
     $token = preg_match('/^Bearer ([0-9a-f]{64})$/', (string)($_SERVER['HTTP_AUTHORIZATION'] ?? ''), $x) ? $x[1] : '';
     $db = getDbConnection();
-    $st = $db->prepare('SELECT d.id, d.user_id, d.group_seen, d.alert_seen, a.lang, a.is_admin FROM app_devices d JOIN accounts a ON a.id = d.user_id WHERE d.token_hash = :h AND a.is_banned = 0');
+    $st = $db->prepare('SELECT d.id, d.user_id, d.group_seen, d.alert_seen, a.lang, a.is_admin, a.app_silent FROM app_devices d JOIN accounts a ON a.id = d.user_id WHERE d.token_hash = :h AND a.is_banned = 0');
     $st->execute([':h' => hash('sha256', $token)]);
     $dev = $st->fetch();
     if (!$dev) jsonFail('unknown_device', 'Unknown device', 401);
@@ -61,6 +62,13 @@ try {
         if ($dev['alert_seen'] !== null && isset($_GET['n'], $_GET['m'])) $items = [...$items, ...alertsForApp($db, (int)$dev['alert_seen'], $dev['lang'] !== 'en')];
         if ($dev['alert_seen'] === null || (int)$dev['alert_seen'] !== $top) $db->prepare('UPDATE app_devices SET alert_seen = :a WHERE id = :i')->execute([':a' => $top, ':i' => $dev['id']]);
     }
+    // "visite" is the name of the channel without sound in the app (0.1.18 and later; an older one rings)
+    $silent = appSilent($dev['app_silent']);
+    foreach ($items as &$i) {
+        if (in_array($i['kind'] ?? $i['channel'], $silent, true)) $i['channel'] = 'visite';
+        unset($i['kind']);
+    }
+    unset($i);
     jsonResponse(['success' => true, 'n' => $n, 'm' => $m, 'items' => $items]);
 } catch (Throwable $e) {
     failInternal('APP_NOTIFY', $e);

@@ -46,6 +46,11 @@ $access = homeAccess();   // private cards (book reader, statistics) only for th
 // The icons under the games. look: its icon (DESK_ICONS in includes/scrivania.php) and its colour (.mcard in css/giochi.css); line: shown on hover.
 $CARDS = [
     [
+        'look' => 'family', 'href' => 'pages/famiglia.php', 'private' => true, 'show' => $access['admin'],
+        'name' => ['it' => 'Famiglia', 'en' => 'Family'],
+        'line' => ['it' => 'Macchine di casa, download e avvisi.', 'en' => 'Machines of the house, downloads and alerts.'],
+    ],
+    [
         'look' => 'books', 'href' => 'pages/reader.php', 'private' => true, 'show' => $access['books'],
         'name' => ['it' => 'Lettore di libri', 'en' => 'Book reader'],
         'line' => ['it' => 'La biblioteca privata: leggi i libri e riprendi da dove eri rimasto.',

@@ -11,11 +11,13 @@
 //      {action:"delete", ids:[..]} | {action:"delete", kind} | {action:"delete", all:true}
 //      {action:"save_prefs", class_id, prefs:{promemoria, turno, annuncio, slots:[d2,d1,sera]}}; GET ?action=prefs&class_id
 //      {action:"app_on"}       -> a token for the Android app on this phone (it asks api/app_notifiche.php with it)
+//      {action:"app_sound", kind, on} -> whether that kind of notification makes a sound in the Android app
 //      {action:"test"}         -> sends a test push to my devices
 //      {action:"bell_notify", class_id, on} -> push 5 minutes before the end of each lesson: next subject and room
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/rate_limiter.php';
 require_once __DIR__ . '/notifiche_lib.php';
+require_once __DIR__ . '/app_suoni_lib.php';
 
 initSession();
 requireLogin();
@@ -111,6 +113,23 @@ try {
         $db->prepare('INSERT INTO app_devices (user_id, token_hash, created_at, last_seen) VALUES (:u, :h, :t, :t)')->execute([':u' => $me, ':h' => hash('sha256', $token), ':t' => time()]);
         $db->prepare('DELETE FROM app_devices WHERE user_id = :u AND id NOT IN (SELECT id FROM app_devices WHERE user_id = :u ORDER BY last_seen DESC, id DESC LIMIT 10)')->execute([':u' => $me]);
         jsonResponse(['success' => true, 'token' => $token]);
+    }
+
+    if ($action === 'app_sound') {
+        if (!checkRateLimit('app_sound', 120, 3600, 'user:' . $me)) jsonFail('slow_down', 'Too many changes, try later', 429);
+        $kind = is_string($in['kind'] ?? null) ? $in['kind'] : '';
+        if (!isset(appKinds(sessionIsAdmin())[$kind])) jsonFail('unknown_kind', 'Unknown kind');
+        $db->exec('BEGIN IMMEDIATE');   // two quick taps: neither is lost
+        try {
+            $st = $db->prepare('SELECT app_silent FROM accounts WHERE id = :u');
+            $st->execute([':u' => $me]);
+            $saved = $st->fetchColumn();
+            $silent = array_diff(appSilent($saved === null ? null : (string)$saved), [$kind]);
+            if (empty($in['on'])) $silent[] = $kind;
+            $db->prepare('UPDATE accounts SET app_silent = :s WHERE id = :u')->execute([':s' => implode(',', $silent), ':u' => $me]);
+            $db->exec('COMMIT');
+        } catch (Throwable $e) { $db->exec('ROLLBACK'); throw $e; }
+        jsonResponse(['success' => true]);
     }
 
     if ($action === 'bell_notify') {

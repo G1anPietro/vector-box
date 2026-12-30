@@ -43,13 +43,13 @@
 .mcard:hover { background: var(--bar); }
 .mcard .tile { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--c, #2a3f9d); color: #fff; }
 .mcard .tile .di { width: 24px; height: 24px; }
-.mcard .name { font-weight: 700; font-size: 16px; line-height: 1.2; overflow-wrap: anywhere; }
+.mcard .name { font-weight: 700; font-size: 16px; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
 @media (max-width: 760px) { .icons { grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 4px 6px; padding: 8px 10px 10px; } .mcard .name { font-size: 15px; } }
 .mcard .badge { position: absolute; top: 4px; left: 38px; width: 20px; height: 20px; border-radius: 50%; background: var(--sun); display: grid; place-items: center; }
 .mcard .badge svg { width: 12px; height: 12px; fill: none; stroke: var(--ink); stroke-width: 2.5; }
 .games { --c: #b93420; } .notes { --c: #1c6b55; } .toolbox { --c: #6a4a12; } .wiki { --c: #2a3f9d; } .mcard.os { --c: #14141c; }
 .mcard.os .tile { color: #7dffb0; } .mcard.account { --c: #44356b; } .mcard.news { --c: #a3421b; } .mcard.project { --c: #1f5f7a; } .mcard.tempmail { --c: #7a2f3f; } .mcard.dialect { --c: #2a3f9d; } .mcard.words { --c: #1c6b55; }
-.mcard.books { --c: #6a4a12; } .mcard.mail { --c: #1f5f7a; } .mcard.hunter { --c: #1c6b55; } .mcard.stats { --c: #44356b; }
+.mcard.books { --c: #6a4a12; } .mcard.mail { --c: #1f5f7a; } .mcard.hunter { --c: #1c6b55; } .mcard.stats { --c: #44356b; } .mcard.family { --c: #a3421b; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 18px; }
 .ways { display: flex; flex-wrap: wrap; gap: 8px; }
 .rows { list-style: none; padding: 6px 18px 10px; }
