@@ -23,7 +23,7 @@ $when = function (int $t): string {
 };
 $list = function (array $rows) use ($h, $when): void {
     echo '<ul class="fa-alerts" translate="no">';
-    foreach ($rows as $a) echo '<li' . ($a['priority'] >= 4 ? ' class="high"' : '') . '><time>' . $when((int)$a['at']) . '</time><div><b>' . $h($a['title']) . '</b><p>' . nl2br($h($a['body'])) . '</p></div></li>';
+    foreach ($rows as $a) echo '<li' . ($a['priority'] >= 4 ? ' class="high"' : '') . '><time>' . $when((int)$a['at']) . '</time><div><b>' . $h($a['title']) . '</b><p>' . nl2br(preg_replace('#^https?://\S+$#m', '<a href="$0" target="_blank" rel="noopener noreferrer">$0</a>', $h($a['body']))) . '</p></div></li>';
     echo '</ul>';
 };
 $v = max(filemtime(__DIR__ . '/../css/famiglia.css'), filemtime(__DIR__ . '/../js/famiglia.js'), filemtime(__DIR__ . '/../js/csrf.js'));

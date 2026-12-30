@@ -93,8 +93,10 @@ test.describe('family', () => {
 
     test('the alerts of ntfy are on the page once, the visits apart, and only what is new is asked', async () => {
         say('Backup <i>', 'FAILED', 5); say('visit', 'someone', 2);
+        say('50 EUR', 'A board'); kept.at(-1).click = 'https://shop.example/a?b=1&c="x'; say('odd', 'link'); kept.at(-1).click = 'javascript:alert(1)';
         again(); const html = await page(); again(); await page(); await page();
         assert.equal(html.split('Backup &lt;i&gt;').length, 2);
+        assert.ok(html.includes('<a href="https://shop.example/a?b=1&amp;c=&quot;x" target="_blank"') && !html.includes('javascript:'), 'the link of the alert, only http');
         assert.ok(html.indexOf('someone') > html.indexOf('id="fa-quiet"'));
         assert.equal(site.db('SELECT COUNT(*) AS n FROM admin_alerts')[0].n, kept.length);
         assert.equal(asked.at(-1), kept.at(-1).id);

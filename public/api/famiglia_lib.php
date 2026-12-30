@@ -126,7 +126,7 @@ function alertsCollect(PDO $db): bool {
             foreach (explode("\n", $text) as $line) {
                 $m = json_decode($line, true);
                 if (!is_array($m) || ($m['event'] ?? '') !== 'message' || !is_string($m['id'] ?? null)) continue;
-                $ins->execute([':i' => $m['id'], ':a' => (int)($m['time'] ?? time()), ':t' => textCut((string)($m['title'] ?? ''), 200), ':b' => textCut((string)($m['message'] ?? ''), 2000), ':p' => (int)($m['priority'] ?? 3)]);
+                $ins->execute([':i' => $m['id'], ':a' => (int)($m['time'] ?? time()), ':t' => textCut((string)($m['title'] ?? ''), 200), ':b' => textCut((string)($m['message'] ?? ''), 2000) . (preg_match('#^https?://\S{1,500}$#', (string)($m['click'] ?? '')) ? "\n" . $m['click'] : ''), ':p' => (int)($m['priority'] ?? 3)]);
                 $last = $m['id'];
             }
             if ($last !== null) $db->prepare('UPDATE alert_sources SET last_id = :i WHERE source = :s')->execute([':i' => $last, ':s' => $key]);
@@ -143,7 +143,7 @@ function alertsForApp(PDO $db, int $seen, bool $it): array {
     $items = array_map(fn($r) => ['id' => 'a' . $r['id'], 'channel' => 'avvisi', 'title' => $r['title'] ?: 'Server', 'body' => $r['body'], 'url' => '/pages/famiglia.php'], $st->fetchAll());
     $st = $db->prepare('SELECT COUNT(*) FROM admin_alerts WHERE id > :s AND priority <= ' . ALERTS_QUIET);
     $st->execute([':s' => $seen]);
-    if ($n = (int)$st->fetchColumn()) $items[] = ['id' => 'visite', 'channel' => 'avvisi', 'title' => $it ? 'Visite al sito' : 'Visits to the site', 'url' => '/pages/famiglia.php',
+    if ($n = (int)$st->fetchColumn()) $items[] = ['id' => 'visite', 'channel' => 'visite', 'title' => $it ? 'Visite al sito' : 'Visits to the site', 'url' => '/pages/famiglia.php',
         'body' => $it ? ($n === 1 ? 'Una visita nuova' : "$n visite nuove") : ($n === 1 ? 'A new visit' : "$n new visits")];
     return $items;
 }
