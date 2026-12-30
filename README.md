@@ -161,3 +161,11 @@ the technical one is section 6 of the documentation. **Found a vulnerability?** 
 On the server: `sudo bash updatesite.sh` (pulls `main`, keeps local edits in a stash, updates dependencies, fixes the
 permissions of `data/`, runs the migrations as the PHP user, bumps the version used for cache-busting). `.env` must
 already exist there. The full checklist is [`docs/DEPLOY.md`](docs/DEPLOY.md).
+
+## Licence
+
+Copyright (C) 2026 G1anPietro. The code is under the [GNU Affero General Public License, version 3](LICENSE): you may use it, change it and share it,
+also for money. If you share a changed version, or let people use it over a network, you must offer them its source under the same licence. There is no warranty.
+
+The parts made by others keep their own licences: [`public/js/vendor/`](public/js/vendor/LICENSES.txt), [Stockfish](public/js/stockfish/LICENSE.txt)
+(GPL-3.0), the fonts (`LICENSE.txt` next to them), and the data named on the site's credits page (`public/pages/credits.php`) or in the file that builds them.

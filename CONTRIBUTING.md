@@ -35,6 +35,9 @@ The tests start a throwaway copy of the site with an empty database: they never 
 - Changed something you can see? Add a screenshot, on a phone and in the dark mode too.
 - No new dependency for a few lines of code.
 
+Your code stays yours. By sending it you agree to share it under the licence of the project, the [AGPL-3.0](LICENSE).
+Code or data from others: only if its licence allows it, and say where it comes from.
+
 ## Rules of the code
 
 The tests catch some of these, not all.
