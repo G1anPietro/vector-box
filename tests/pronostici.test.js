@@ -174,7 +174,7 @@ test('in the browser: made in Italy, played in Germany and New York, closed, mar
         assert.equal(await g.isVisible('#pr-owner'), false);
         await g.click('#pr-send'); await g.waitForFunction(() => document.getElementById('pr-err').textContent.length > 5);
         for (const [p, name, k] of [[a, 'Ale', 0], [g, 'Bea', 0], [n, 'Cid', 1]]) { await pick(p, 0, k); await p.fill('#pr-who', name); }
-        await Promise.all([a, g, n].map(sent));
+        for (const p of [a, g, n]) await sent(p);   // one after the other: level, they are listed in the order they answered
         await again(g); await g.waitForFunction(() => /3/.test(document.getElementById('pr-count').textContent));
         assert.ok(!/Ale|Cid/.test(await g.textContent('main')), 'no names before the closing');
         // later, on the same phone: the picks are there and can be changed; a new question does not touch what is being picked
