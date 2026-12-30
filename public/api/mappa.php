@@ -1,17 +1,18 @@
 <?php
-// public/api/mappa.php — the map pictures of "Hide and seek in town" (js/nascondino/mappa.js).
-// GET ?z=15&x=17000&y=11700 with the header X-Spia-Device -> a 256 x 256 PNG of OpenStreetMap
+// public/api/mappa.php — the map pictures of "Hide and seek in town" and of "Change the GPS position" (js/mappe.js).
+// GET ?z=15&x=17000&y=11700 with the header X-Spia-Device (a room of the game) or signed in -> a 256 x 256 PNG of OpenStreetMap
 //     400 bad_tile   403 no_device   404 off   429 slow_down   502 unavailable
 //
 // The pictures pass through here so that OpenStreetMap never sees the players' addresses. Rules of their server that this file keeps
 // (operations.osmfoundation.org/policies/tiles): a User-Agent of our own, their cache times (at least 7 days), If-None-Match for an old
-// picture, nothing fetched that nobody is looking at, no headless browsing: only a phone inside a room of this game may ask.
+// picture, nothing fetched that nobody is looking at, no headless browsing: only a phone inside a room of the game, or an account, may ask.
 // The attribution is on the map. The copies are in data/tmp/tiles (not in the backup); retention.php throws away the old ones. Switch: MAPS=false in .env. MAP_USER_AGENT should name the site and a contact address.
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/rate_limiter.php';
 require_once __DIR__ . '/spia_lib.php';
 
-const MAP_MIN_ZOOM = 11;
+const MAP_MIN_ZOOM = 11;      // of the game; an account can see the whole world
+const MAP_WORLD_ZOOM = 2;
 const MAP_MAX_ZOOM = 18;
 const MAP_KEEP = 7 * 86400;
 const MAP_PER_ADDRESS = 400;  // new pictures an hour: a match in a new place takes about forty
@@ -55,13 +56,21 @@ try {
     if (strtolower((string)envValue('MAPS', 'true')) === 'false') jsonFail('off', 'The maps are switched off', 404);
     $n = fn(string $k) => preg_match('/^\d{1,7}$/D', (string)($_GET[$k] ?? '')) ? (int)$_GET[$k] : -1;
     [$z, $x, $y] = [$n('z'), $n('x'), $n('y')];
-    if ($z < MAP_MIN_ZOOM || $z > MAP_MAX_ZOOM || $x < 0 || $y < 0 || $x >= 2 ** $z || $y >= 2 ** $z) jsonFail('bad_tile', 'No such place', 400);
+    if ($z < MAP_WORLD_ZOOM || $z > MAP_MAX_ZOOM || $x < 0 || $y < 0 || $x >= 2 ** $z || $y >= 2 ** $z) jsonFail('bad_tile', 'No such place', 400);
 
-    $token = (string)($_SERVER['HTTP_X_SPIA_DEVICE'] ?? '');
-    $st = getDbConnection()->prepare("SELECT 1 FROM spia_devices d JOIN spia_rooms r ON r.id = d.room_id WHERE d.token_hash = :h AND r.game = 'nascondino'");
-    $st->execute([':h' => spiaTokenHash($token)]);
-    if (!$st->fetchColumn()) jsonFail('no_device', 'Only for a room of the game', 403);
-    if (!checkRateLimit('map_tiles', 600, 600, 'dev:' . substr(spiaTokenHash($token), 0, 24))) jsonFail('slow_down', 'Too many requests, try again later', 429);
+    if (isset($_SERVER['HTTP_X_SPIA_DEVICE'])) {
+        $hash = spiaTokenHash((string)$_SERVER['HTTP_X_SPIA_DEVICE']);
+        $st = getDbConnection()->prepare("SELECT 1 FROM spia_devices d JOIN spia_rooms r ON r.id = d.room_id WHERE d.token_hash = :h AND r.game = 'nascondino'");
+        $st->execute([':h' => $hash]);
+        if (!$st->fetchColumn()) jsonFail('no_device', 'Only for a room of the game', 403);
+        if ($z < MAP_MIN_ZOOM) jsonFail('bad_tile', 'No such place', 400);
+        $who = 'dev:' . substr($hash, 0, 24);
+    } else {
+        initSession();
+        if (empty($_SESSION['user_id']) || !sessionAccountRow()) jsonFail('no_device', 'Only for a room of the game or an account', 403);
+        $who = 'user:' . (int)$_SESSION['user_id'];
+    }
+    if (!checkRateLimit('map_tiles', 600, 600, $who)) jsonFail('slow_down', 'Too many requests, try again later', 429);
 
     $file = dirname(__DIR__, 2) . "/data/tmp/tiles/$z/$x/$y";
     [$memo, $png] = array_pad(explode("\n", (string)@file_get_contents($file), 2), 2, '');

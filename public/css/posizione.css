@@ -1,0 +1,46 @@
+/* css/posizione.css — the panel of the made-up GPS position (on top of css/account.css). */
+#gps { display: grid; gap: 12px; margin: 14px 0; }
+#gps p { margin: 0; }
+#gps [hidden] { display: none; }
+#gps .bad { color: var(--bad); font-weight: 700; }
+#gps .bad:empty { display: none; }
+#gps .md-field { display: grid; gap: 4px; font-weight: 700; color: var(--ink-2); }
+#gps .md-field .input { width: 100%; box-sizing: border-box; font-weight: 400; }
+#gps .md-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 12px 0; align-items: end; }
+#gps .btn { min-height: 44px; }
+.gp-setup { padding: 14px; border: 2px solid var(--warn); border-radius: 12px; }
+.gp-setup h2 { margin: 0; font-size: 20px; }
+.gp-state { padding: 10px 14px; border-radius: 10px; background: var(--bar); }
+.gp-state.on { background: var(--good-bg); }
+.gp-find { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.gp-found { display: grid; gap: 6px; }
+.gp-found:empty { display: none; }
+.gp-found .btn { justify-content: start; text-align: left; }
+.gp-found span { font-weight: 400; }
+.gp-map { height: min(56vh, 460px); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bar); isolation: isolate; }
+html.night .gp-map .leaflet-tile { filter: brightness(.78); }
+.gp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gp-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.gp-tabs [aria-pressed=true] { background: var(--link); color: var(--card); }
+.gp-row label { position: relative; cursor: pointer; }
+.gp-row label:focus-within { outline: 3px solid var(--link); outline-offset: 2px; }
+#gps .im-file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.gp-check { display: flex; align-items: center; gap: 10px; min-height: 48px; }
+.gp-check input { width: 24px; height: 24px; accent-color: var(--link); }
+.gp-ask { padding: 10px 14px; border-radius: 10px; background: var(--warn-bg); }
+#gps summary { min-height: 44px; padding: 10px 0; font-weight: 700; cursor: pointer; }
+.gp-go { margin-top: 12px; }
+.gp-go .btn { flex: 1; min-height: 52px; font-size: 18px; }
+.gp-saved ul { list-style: none; margin: 0; padding: 0; }
+.gp-saved li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 0; padding: 4px 0; border-top: 1px solid var(--line); }
+.gp-saved h2 { margin: 14px 0 6px; font-size: 20px; }
+.gp-use { min-height: 44px; border: 0; background: none; color: var(--link); font: inherit; font-weight: 600; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.gp-dot { border: 3px solid #fff; border-radius: 50%; background: #5a2a82; box-shadow: 0 1px 4px rgb(0 0 0 / .6); box-sizing: border-box; }
+.gp-dot.end { background: #b3261e; }
+.gp-dot.me { background: #1a73e8; }
+.gp-line { stroke: #5a2a82; stroke-width: 5; stroke-opacity: .8; }
+.gp-area { stroke: #5a2a82; stroke-width: 2; fill: #5a2a82; fill-opacity: .15; }
+.acc #gps [hidden] { display: none; }
+.acc .card ul { padding-left: 22px; }
+.acc .card h2 + ul { margin-top: 6px; }
+.acc .card ul + h2 { margin-top: 20px; }

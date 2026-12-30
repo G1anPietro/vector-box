@@ -41,7 +41,7 @@ $url = 'https://talvera.site/pages/nascondino.php';
     <div id="app">
         <noscript><p style="padding:24px">Hide and seek needs JavaScript.</p></noscript>
     </div>
-    <?php foreach (['csrf', 'spia/i18n', 'spia/local', 'nascondino/texts', 'vendor/leaflet', 'nascondino/mappa', 'nascondino/game', 'back-step', 'vendor/qrcode', 'spia/app'] as $f): ?>
+    <?php foreach (['csrf', 'spia/i18n', 'spia/local', 'nascondino/texts', 'vendor/leaflet', 'mappe', 'nascondino/mappa', 'nascondino/game', 'back-step', 'vendor/qrcode', 'spia/app'] as $f): ?>
     <script src="<?= $v("js/$f.js") ?>"></script>
     <?php endforeach; ?>
 <section class="vb-guide" aria-labelledby="vbg-h">

@@ -2,6 +2,7 @@
 // public/api/meteo.php — the weather of a city, for the terminal's "meteo" command.
 // GET ?city=Roma&lang=it -> {success, place, country, now:{temp, feels, humidity, wind, code}, days:[{date, min, max, rain, code} x3]}
 //     400 bad_city   404 off, not_found   429 slow_down   502 unavailable
+// GET ?city=Roma&places -> {success, places:[{name, country, lat, lng}]}: only where it is, for the map of pages/posizione.php; signed in
 //
 // Data: Open-Meteo.com (CC BY 4.0: the attribution is printed by the terminal and is in pages/credits.php).
 // ATTENTION: the free API is ONLY for non-commercial use, under 10000 calls a day. If the site ever shows ads or earns money, switch this
@@ -70,6 +71,20 @@ try {
     if (!preg_match("/^[\p{L}\p{M}\p{N} ,.'’\-]{2,60}$/uD", $city)) jsonFail('bad_city', 'Write the name of a city', 400);
     $lang = ($_GET['lang'] ?? '') === 'it' ? 'it' : 'en';
     if (!checkRateLimit('meteo', 20, 600)) jsonFail('slow_down', 'Too many requests, try again later', 429);
+
+    if (isset($_GET['places'])) {
+        initSession();
+        requireLogin();
+        if (!checkRateLimit('meteo_all', METEO_PER_HOUR, 3600, 'all')) jsonFail('slow_down', 'Too many requests, try again later', 429);
+        $geo = meteoFetch('geocoding-api', 'search', ['name' => $city, 'count' => 6, 'language' => $lang, 'format' => 'json']);
+        if ($geo === null) jsonFail('unavailable', 'The search does not answer', 502);
+        $places = [];
+        foreach ((array)($geo['results'] ?? []) as $p) {
+            if (!is_array($p) || !is_numeric($p['latitude'] ?? null) || !is_numeric($p['longitude'] ?? null)) continue;
+            $places[] = ['name' => textCut((string)($p['name'] ?? $city), 80), 'country' => textCut(implode(', ', array_filter([(string)($p['admin1'] ?? ''), (string)($p['country'] ?? '')])), 120), 'lat' => (float)$p['latitude'], 'lng' => (float)$p['longitude']];
+        }
+        jsonResponse(['success' => true, 'places' => $places]);
+    }
 
     $db = getDbConnection();
     $key = $lang . ':' . strtolower($city);
