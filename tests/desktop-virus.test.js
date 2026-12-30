@@ -59,8 +59,8 @@ const SIX = {
         for (let i = 0; i < 12; i++) await p.locator('.vx-win .win-btn-close').last().click(); const n = await p.locator('.vx-win').count(); assert.ok(n > 8 && n <= 12, 'more and more, but not for ever: ' + n);
     }, beat: async (p) => { await p.locator('.vx-bar').click(); await p.locator('.vx-win', { hasText: 'The others are copies' }).locator('.win-btn-close').click(); } },
     3: { on: async (p) => {
-        await p.locator('.vx-paper.over').waitFor(); await p.waitForTimeout(800); assert.equal((await p.locator('.vx-word .stay').allTextContents()).join(''), 'isaac');
-        const y = await p.evaluate(() => { const f = document.querySelector('.vx-paper').getBoundingClientRect(); return [...document.querySelectorAll('.down')].every((s) => { const r = s.getBoundingClientRect(); return r.bottom <= f.bottom + 1 && r.top > f.bottom - 75; }); }); assert.ok(y, 'all in a heap at the bottom');
+        await p.locator('.vx-paper.over').waitFor(); assert.equal((await p.locator('.vx-word .stay').allTextContents()).join(''), 'isaac');
+        await p.waitForFunction(() => { const f = document.querySelector('.vx-paper').getBoundingClientRect(); return [...document.querySelectorAll('.down')].every((s) => { const r = s.getBoundingClientRect(); return r.bottom <= f.bottom + 1 && r.top > f.bottom - 75; }); }, null, { timeout: 10000 });   // all in a heap at the bottom, when they have finished falling
     }, beat: async (p) => {
         await front(p, 'win-files'); await odd(p, 'font.dll').locator('.item').click(); await p.keyboard.press('Delete'); assert.equal(await p.locator('#files-odd li').count(), 2);
         await odd(p, 'isaac.dll').locator('.more').click(); await p.locator('#os-context').getByRole('menuitem', { name: 'Delete' }).click();
