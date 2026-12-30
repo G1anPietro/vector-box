@@ -186,7 +186,8 @@
             try {
                 await pc.setLocalDescription();
                 await ask({ action: 'signal', room, dev: me, to: PC, body: JSON.stringify({ ...await half(pc), n }) });
-                for (let i = 0; i < 12 && !worked && !pc.remoteDescription; i++) {
+                // Not longer: a request taken by a page that was closing gets no answer, and has to be made again
+                for (let i = 0; i < 7 && !worked && !pc.remoteDescription; i++) {
                     await wait(800);
                     const answer = (await ask({ action: 'take', room, dev: me })).signals.map((s) => JSON.parse(s.body)).find((s) => s.n === n);   // not the late answer to a try before
                     if (answer) await pc.setRemoteDescription(answer);
