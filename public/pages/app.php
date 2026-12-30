@@ -106,7 +106,7 @@ $mb = fn(string $f) => number_format(filesize($dir . $f) / 1e6, 1, tt('.', ','),
         <h3><?= tt('Good to know', 'Da sapere') ?></h3>
         <ul>
             <li><?= tt('Games marked “Needs internet”, class notes, tools and the account open the site inside the app.', 'I giochi con “Serve internet”, gli appunti, gli strumenti e l’account aprono il sito dentro l’app.') ?></li>
-            <li><?= tt('When there is a new version the app tells you: tap “Update” and it downloads and installs it by itself. The first time Android asks if Talvera may install apps: allow it. Your scores stay.', 'Quando c’è una versione nuova l’app ti avvisa: tocca “Aggiorna” e la scarica e la installa da sola. La prima volta Android chiede se Talvera può installare app: consentilo. I punteggi restano.') ?></li>
+            <li><?= tt('When there is a new version the app tells you: tap “Update” and it downloads and installs it by itself. From 0.1.21 you can leave the app meanwhile: it goes on alone. The first time Android asks if Talvera may install apps: allow it. Your scores stay.', 'Quando c’è una versione nuova l’app ti avvisa: tocca “Aggiorna” e la scarica e la installa da sola. Dalla 0.1.21 intanto puoi uscire dall’app: va avanti lo stesso. La prima volta Android chiede se Talvera può installare app: consentilo. I punteggi restano.') ?></li>
             <?php if (!$mine): ?><li><?= tt('With version 0.1.1 or older, download the app from here one last time and install it over the old one.', 'Con la versione 0.1.1 o più vecchia, scarica l’app da qui un’ultima volta e installala sopra la vecchia.') ?></li><?php endif; ?>
 
             <li><?= tt('The app and the browser keep separate scores.', 'L’app e il browser tengono i punteggi separati.') ?></li>
