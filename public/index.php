@@ -207,11 +207,11 @@ $title = $lang === 'it' ? 'Talvera (vector-box) — appunti di classe, giochi, s
             </div>
         </section>
 
-        <?php if (is_file(__DIR__ . '/assets/app/talvera.apk') && !str_contains((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), ' TalveraApp/')): ?>
+        <?php if (is_file(__DIR__ . '/assets/app/talvera.apk') && !preg_match('~ Talvera(App|Desktop)/~', (string)($_SERVER['HTTP_USER_AGENT'] ?? ''))): ?>
         <section class="win wide getapp"><div class="in">
             <img src="assets/app/icon.png" alt="" width="56" height="56" loading="lazy">
-            <div><h2><?= tt('Talvera on your Android phone', 'Talvera sul tuo telefono Android') ?></h2>
-            <p class="lead"><?= tt('The games also without internet, and the notifications.', 'I giochi anche senza internet, e le notifiche.') ?></p></div>
+            <div><h2><?= tt('Talvera on Android and Linux', 'Talvera su Android e Linux') ?></h2>
+            <p class="lead"><?= tt('The games also without internet, and functions that a site cannot have.', 'I giochi anche senza internet, e funzioni che un sito non può avere.') ?></p></div>
             <a class="btn" href="pages/app.php"><?= tt('Download the app', 'Scarica l’app') ?></a>
         </div></section>
         <?php endif; ?>

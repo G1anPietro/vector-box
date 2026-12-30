@@ -38,6 +38,20 @@ test('the page gives a real APK with its version, in both languages, and stays o
     assert.match(await v.text(), /^\d+\.\d+\.\d+$/);
 });
 
+test('the Linux app: two packages, their version for the app, and no download for who has the latest', { skip: !fs.existsSync(path.join(__dirname, '../public/assets/app/talvera.deb')) }, async () => {
+    const v = await fetch(site.base + '/pages/app.php?version=linux'), version = await v.text();
+    assert.equal(v.headers.get('access-control-allow-origin'), 'tauri://localhost'); assert.match(version, /^\d+\.\d+\.\d+$/);
+    for (const [kind, magic, name] of [['deb', '!<arch>', `talvera-${version}.deb`], ['tar', '\x1f\x8b', `talvera-${version}.tar.gz`]]) {
+        const d = await fetch(site.base + '/pages/app.php?download=' + kind), b = Buffer.from(await d.arrayBuffer());
+        assert.ok(d.headers.get('content-disposition').endsWith(`"${name}"`)); assert.equal(b.subarray(0, magic.length).toString('latin1'), magic); assert.ok(b.length > 1e6);
+    }
+    for (const bad of ['../x', 'exe', 'version.txt']) assert.match((await fetch(site.base + '/pages/app.php?download=' + bad)).headers.get('content-type'), /html/);
+    const open = async (ua) => (await fetch(site.base + '/pages/app.php?lang=it', { headers: { 'User-Agent': ua } })).text();
+    assert.ok((await open('Mozilla/5.0')).includes('?download=deb'));
+    const mine = await open('Mozilla/5.0 (X11; Linux x86_64) TalveraDesktop/' + version); assert.ok(mine.includes('Hai già l’ultima versione') && !mine.includes('?download=deb'));
+    assert.ok((await open('Mozilla/5.0 (X11; Linux x86_64) TalveraDesktop/0.0.1')).includes('?download=deb'));
+});
+
 test('inside the app the page updates it with one button and never offers a file; the versions that cannot do it keep the download', { skip: !HERE }, async () => {
     const open = async (v) => (await fetch(site.base + '/pages/app.php?lang=it', { headers: { 'User-Agent': 'Mozilla/5.0 (Linux; Android 14) TalveraApp/' + v } })).text();
     const old = await open('0.1.1'), mid = await open('0.1.2'), last = await open((await (await fetch(site.base + '/pages/app.php?version')).text()).trim());

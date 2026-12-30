@@ -9,8 +9,9 @@ $giochi = array_filter(require __DIR__ . '/../includes/giochi-elenco.php', fn($g
 $soli = count(array_filter($giochi, fn($g) => $g['group'] === 'solo'));
 $amici = count($giochi) - $soli;
 $pagine = count(glob(__DIR__ . '/*.{php,html}', GLOB_BRACE)) + 2;   // and the home, the desktop and the TV page; dashboard.php is only a redirect
-$peso = $app = 0;   // bytes of the site and of the Android app
+$peso = $app = 0;   // bytes of the site and of the Android app (the Linux packages count in neither)
 foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__), FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD) as $f) {
+    if (in_array($f->getFilename(), ['talvera.deb', 'talvera.tar.gz'], true)) continue;
     if ($f->getExtension() === 'apk') $app += $f->getSize(); else $peso += $f->getSize();
 }
 $mb = fn(int $bytes) => round($bytes / 1e6);
@@ -126,9 +127,9 @@ $mb = fn(int $bytes) => round($bytes / 1e6);
             <li>I messaggi privati si possono cifrare da un capo all'altro: il server vede solo testo illeggibile.</li>
             <li>Chi ha il permesso ha un indirizzo <code>@talvera.site</code> con una casella vera: ricerca, bozze, conversazioni.</li>
         </ul></details>
-        <details class="part"><summary><b>L'app per Android</b> <span>i giochi in tasca, scritta in Rust</span></summary><ul>
-            <li>È fatta con Tauri: i giochi da soli stanno dentro l'app e funzionano senza connessione, il resto è il sito.</li>
-            <li>Mostra le notifiche senza passare da servizi esterni e si aggiorna con un pulsante. Si scarica dalla <a href="app.php">sua pagina</a>.</li>
+        <details class="part"><summary><b>Le app per Android e Linux</b> <span>i giochi anche senza rete, scritte in Rust</span></summary><ul>
+            <li>Sono fatte con Tauri: i giochi da soli stanno dentro l'app e funzionano senza connessione, il resto è il sito.</li>
+            <li>Quella per Android mostra le notifiche senza passare da servizi esterni, cambia la posizione GPS e si aggiorna con un pulsante; quella per Linux trasforma i telefoni in telecomandi Wii. Si scaricano dalla <a href="app.php">loro pagina</a>.</li>
         </ul></details>
         <details class="part"><summary><b>Privacy</b> <span>pochi dati, e te li puoi riprendere</span></summary><ul>
             <li>Due pulsanti: uno scarica tutti i propri dati, l'altro cancella l'account. I dati vecchi si cancellano da soli.</li>

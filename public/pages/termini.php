@@ -31,7 +31,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         <h2>Chi gestisce il sito</h2>
         <p>Talvera (talvera.site, detto anche vector-box) è un sito personale e gratuito gestito da Denys Khavruniak, in Italia. Per scrivere, anche se sei un’autorità: <a href="mailto:<?= htmlspecialchars(supportEmail()) ?>"><?= htmlspecialchars(supportEmail()) ?></a> o la pagina <a href="contatti.php">Contatti</a>, in italiano o in inglese. Come vengono trattati i dati è spiegato nella pagina <a href="privacy.php">Privacy</a>.</p>
         <h2>Cosa offre</h2>
-        <p>Giochi, strumenti, una chat, appunti di classe e altre pagine, gratis, sul sito e nell’app Android: queste regole valgono per tutti e due. È un progetto fatto da una persona sola: può cambiare, fermarsi o perdere dati. Tieni una copia di quello che per te è importante.</p>
+        <p>Giochi, strumenti, una chat, appunti di classe e altre pagine, gratis, sul sito e nelle app per Android e Linux: queste regole valgono per tutti. È un progetto fatto da una persona sola: può cambiare, fermarsi o perdere dati. Tieni una copia di quello che per te è importante.</p>
         <h2>Il tuo account</h2>
         <ul>
             <li>Per la maggior parte delle pagine non serve. Se hai meno di 14 anni, crealo solo insieme a un genitore.</li>
@@ -73,7 +73,7 @@ require_once __DIR__ . '/../includes/scrivania.php';
         <h2>Who runs the site</h2>
         <p>Talvera (talvera.site, also called vector-box) is a personal, free website run by Denys Khavruniak, in Italy. To write, authorities included: <a href="mailto:<?= htmlspecialchars(supportEmail()) ?>"><?= htmlspecialchars(supportEmail()) ?></a> or the <a href="contatti.php">Contact</a> page, in Italian or in English. How data is handled is explained on the <a href="privacy.php">Privacy</a> page.</p>
         <h2>What it offers</h2>
-        <p>Games, tools, a chat, class notes and other pages, for free, on the site and in the Android app: these rules cover both. One person makes it: it may change, stop or lose data. Keep a copy of whatever matters to you.</p>
+        <p>Games, tools, a chat, class notes and other pages, for free, on the site and in the apps for Android and Linux: these rules cover all of them. One person makes it: it may change, stop or lose data. Keep a copy of whatever matters to you.</p>
         <h2>Your account</h2>
         <ul>
             <li>Most pages do not need one. If you are under 14, create it only together with a parent.</li>
