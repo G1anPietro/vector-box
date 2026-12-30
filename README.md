@@ -85,7 +85,7 @@ npm test                          # needs only PHP and Node on the PATH, no npm 
 node --test tests/chat.test.js    # one file
 ```
 
-About 2,000 tests in 239 files (`node:test`). Each suite starts a throwaway copy of the site on a free port with an empty database, so
+About 2,200 tests in more than 250 files (`node:test`). Each suite starts a throwaway copy of the site on a free port with an empty database, so
 the real one is never touched. Before a commit: `npm test`, `php -l` on every PHP file touched and `node --check` on
 every JS file touched. Every new endpoint or page gets a test.
 
@@ -98,7 +98,7 @@ public/               the web root (the only folder the web server serves)
   pages/              pages: games, reader, class notes, account, privacy, security, admin panels
   api/                JSON endpoints and shared libraries
     helpers.php         env, client IP, JSON answers, CSRF/login/admin guards, security headers
-    database.php        connection, session start, versioned migrations (schema v115)
+    database.php        connection, session start, versioned migrations
     rate_limiter.php    SQLite-backed rate limits
   includes/           head.php (headers, version, visit log), ads.php, appunti-top.php, home-access.php (who sees the private home cards)
   js/ css/ assets/    scripts, styles, icons, self-hosted fonts
@@ -117,19 +117,8 @@ data/                 (not in git) database, sessions, uploads, logs
 
 ## Contributing
 
-- Keep changes small and separate; say what a commit does in its message.
-- **State-changing endpoint:** call `requireCsrf()` (and `requireAdmin()` for admin ones), report errors with
-  `failInternal()` (never the exception text), add `checkRateLimit()` if it can be abused, and write a test.
-- **Database change:** a new `migrateVN()` in `public/api/database.php`, bump `DB_SCHEMA_VERSION`, call it from
-  `runMigrations()`. No DDL on normal requests.
-- **User text** goes into the page with `textContent`, never `innerHTML`.
-- **Client IP:** only through `getClientIp()`.
-- **New game on the Games page:** one entry in `public/includes/giochi-elenco.php`.
-- **After changing a css or js file that a static page (`*.html`) loads:** `php tools/stamp-assets.php` (it renews the `?v=` that nginx caches for a year; the tests fail if it is stale).
-- After changing `public/css/appunti.css` run `python3 tools/make-lefty-css.py`.
-- The repository is public: no secrets, no personal data, never `.env` or `data/`.
-
-More recipes are in section 10 of the documentation.
+[CONTRIBUTING.md](CONTRIBUTING.md) has the rules of the code and how to check a change, [AGENTS.md](AGENTS.md) the instructions for AI agents,
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) how we treat each other. More recipes are in section 10 of the documentation.
 
 ## Offline Wikipedia
 
@@ -165,7 +154,7 @@ stored outside the web root, one-use chat stream tokens, Web Push only to the br
 
 The plain-language version, with the honest limits, is the site's security page (`public/pages/sicurezza.php`);
 the technical one is section 6 of the documentation. **Found a vulnerability?** See
-[`public/.well-known/security.txt`](public/.well-known/security.txt): please report it privately first.
+[SECURITY.md](SECURITY.md): please report it privately first.
 
 ## Deploy
 

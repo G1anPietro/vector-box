@@ -1,0 +1,9 @@
+name: Idea
+description: Something new or something better. English or Italian. / Una cosa nuova o migliore. In inglese o in italiano.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like, and what for? / Cosa vorresti e a cosa serve?
+    validations: { required: true }

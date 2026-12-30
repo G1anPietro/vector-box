@@ -1,0 +1,24 @@
+name: Bug / Qualcosa non funziona
+description: Something does not work. English or Italian. / Qualcosa non funziona. In inglese o in italiano.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect? / Cosa succede e cosa ti aspettavi?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to repeat it / Come si ripete
+      placeholder: "1. ...\n2. ..."
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes:
+      label: Page and device / Pagina e dispositivo
+      placeholder: "/pages/tetris.html, Firefox, Android"
+    validations: { required: true }
+  - type: markdown
+    attributes:
+      value: Issues are public. No passwords or personal data, in the screenshots too. / Le segnalazioni sono pubbliche. Niente password o dati personali, neanche nelle foto.
