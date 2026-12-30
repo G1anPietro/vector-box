@@ -72,9 +72,13 @@ const listen = async () => {
 };
 const until = async (what, fn) => { for (let i = 0; i < 150; i++) { if (await fn()) return; await new Promise((ok) => { setTimeout(ok, 100); }); } assert.fail(what); };
 
-test('two phones, the computer and Dolphin', { skip: (!chromium && 'Playwright missing') || (!python && 'Python missing') }, async () => {
+const start = async () => {
     program = spawn('python3', ['-u', path.join(site.root, 'public/assets/telecomando/telecomandi.py')], { stdio: ['ignore', 'pipe', 'inherit'] });
     await new Promise((ok, no) => { program.stdout.once('data', ok); program.once('exit', () => no(new Error('the program stopped: ports taken?'))); });
+};
+
+test('two phones, the computer and Dolphin', { skip: (!chromium && 'Playwright missing') || (!python && 'Python missing') }, async () => {
+    await start();
     dolphin = await listen();
     const page = await (await browser.newContext({ locale: 'en-GB' })).newPage(), errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -292,6 +296,7 @@ t.PAGE_PORT = t.DSU_PORT = 0; t.update_dolphin = lambda: print('updated'); async
 });
 
 test('only the page of the site may speak to the program', { skip: !python && 'Python missing' }, async () => {
+    if (!program) await start();   // without Playwright the test of the two phones, that starts it, is skipped
     const http = require('node:http');
     const status = (origin) => new Promise((ok, no) => {
         const r = http.get({ port: 26761, host: '127.0.0.1', headers: { Origin: origin, Connection: 'Upgrade', Upgrade: 'websocket', 'Sec-WebSocket-Version': '13', 'Sec-WebSocket-Key': 'AAAAAAAAAAAAAAAAAAAAAA==' } }, (a) => { a.resume(); ok(a.statusCode); });
