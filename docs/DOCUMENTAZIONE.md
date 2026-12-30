@@ -1,6 +1,6 @@
 # vector-box — documentazione
 
-> Aggiornata al 2026-12-27 (schema del database **v116**, circa 2.000 test in 239 file). Mappa del codice: [`ARCHITETTURA.md`](ARCHITETTURA.md). Codice: <https://github.com/G1anPietro/vector-box>
+> Aggiornata al 2026-12-30 (schema del database **v120**, circa 2.200 test in 260 file). Mappa del codice: [`ARCHITETTURA.md`](ARCHITETTURA.md). Codice: <https://github.com/G1anPietro/vector-box>
 
 vector-box è un sito personale: una home a schede e un piccolo sistema operativo nel browser (app, finestre e terminale). Dentro ci sono una chat con stanze e messaggi privati, un lettore di libri privato, giochi da festa per
 telefono e giochi da soli, gli **Appunti di classe** (appunti condivisi per classe, riassunti e dispense scritti da un'AI,

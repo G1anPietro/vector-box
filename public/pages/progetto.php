@@ -9,11 +9,12 @@ $giochi = array_filter(require __DIR__ . '/../includes/giochi-elenco.php', fn($g
 $soli = count(array_filter($giochi, fn($g) => $g['group'] === 'solo'));
 $amici = count($giochi) - $soli;
 $pagine = count(glob(__DIR__ . '/*.{php,html}', GLOB_BRACE)) + 2;   // and the home, the desktop and the TV page; dashboard.php is only a redirect
-$peso = $app = 0;   // bytes of the site and of the Android app (the Linux packages count in neither)
+$peso = $app = 0;   // bytes of the site and of the Android app (the Linux packages count in neither: $linux)
 foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__), FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD) as $f) {
     if (in_array($f->getFilename(), ['talvera.deb', 'talvera.tar.gz'], true)) continue;
     if ($f->getExtension() === 'apk') $app += $f->getSize(); else $peso += $f->getSize();
 }
+$linux = (int) @filesize(__DIR__ . '/../assets/app/talvera.deb');
 $mb = fn(int $bytes) => round($bytes / 1e6);
 ?>
 <!DOCTYPE html>
@@ -42,8 +43,8 @@ $mb = fn(int $bytes) => round($bytes / 1e6);
             <div><b><?= $soli + $amici ?></b><span>giochi</span></div>
             <div><b><?= $pagine ?></b><span>pagine</span></div>
             <div><b><?= $mb($peso) ?> MB</b><span>tutto il sito</span></div>
-            <div><b>190.000</b><span>righe di codice</span></div>
-            <div><b>2.100</b><span>test automatici</span></div>
+            <div><b>200.000</b><span>righe di codice</span></div>
+            <div><b>2.200</b><span>test automatici</span></div>
             <div><b>1.200+</b><span>modifiche registrate (commit)</span></div>
             <div><b><?= DB_SCHEMA_VERSION ?></b><span>versioni del database</span></div>
             <div><b>5</b><span>lingue</span></div>
@@ -82,12 +83,14 @@ $mb = fn(int $bytes) => round($bytes / 1e6);
 
         <h2 id="peso">Quanto è grande</h2>
         <ul>
-            <li><strong>Il sito:</strong> <?= $pagine ?> pagine in <?= $mb($peso) ?> MB, più o meno come quattro foto fatte con il telefono. Dentro ci sono il codice, le immagini, le carte dei giochi e le traduzioni.</li>
+            <li><strong>Il sito:</strong> <?= $pagine ?> pagine in <?= $mb($peso) ?> MB, più o meno come cinque foto fatte con il telefono. Dentro ci sono il codice, le immagini, le carte dei giochi e le traduzioni.</li>
 <?php if ($app): ?>
             <li><strong>L'app per Android:</strong> <?= $mb($app) ?> MB da scaricare.</li>
+<?php endif; if ($linux): ?>
+            <li><strong>L'app per Linux:</strong> <?= $mb($linux) ?> MB da scaricare.</li>
 <?php endif; ?>
             <li><strong>I file delle persone:</strong> circa 300 MB fra libri, foto, audio e database. Non stanno nella cartella pubblica.</li>
-            <li><strong>La copia di Wikipedia:</strong> 32 GB, quasi duemila volte il sito che la ospita.</li>
+            <li><strong>La copia di Wikipedia:</strong> 32 GB, circa <?= number_format(round(32e9 / $peso, -2), 0, ',', '.') ?> volte il sito che la ospita.</li>
         </ul>
 
         <h2 id="parti">Le parti</h2>
@@ -103,11 +106,18 @@ $mb = fn(int $bytes) => round($bytes / 1e6);
             <li>Dal Solitario al Sudoku, dal Tris con un computer imbattibile al Gioco della vita di Conway.</li>
             <li>Le regole sono separate dalla grafica, così i test le provano senza aprire un browser.</li>
             <li>Il Dungeon del Server ha una classifica: il server rigioca da capo tutte le mosse e accetta il punteggio solo se torna.</li>
+            <li>Tetris, Parola del giorno, scacchi e gli altri hanno lo stesso aspetto del resto del sito, di giorno e di notte.</li>
+        </ul></details>
+        <details class="part"><summary><b>Il telefono come telecomando</b> <span>per i giochi Wii sul computer</span></summary><ul>
+            <li>Si inquadra un QR e il telefono diventa un <a href="telecomando.php">telecomando Wii</a> per l'emulatore Dolphin: tasti, movimento, Nunchuk e puntatore, fino a quattro giocatori.</li>
+            <li>Il telefono parla direttamente con il computer (WebRTC), circa 60 volte al secondo: il sito li fa solo incontrare.</li>
+            <li>I tasti si spostano, si ingrandiscono e si scambiano; chi non vuole puntare con il polso usa un trackpad.</li>
         </ul></details>
         <details class="part"><summary><b>Studiare</b> <span>gli appunti condivisi di una classe</span></summary><ul>
             <li>Foto, audio e file delle lezioni si caricano a pezzi, quindi riprendono anche se cade la connessione.</li>
             <li>Un'AI li unisce in appunti, schemi, riassunti, flashcard e quiz, divisi per materia e argomento. Lavora solo nelle classi dichiarate di soli maggiorenni.</li>
             <li>Le risposte dei quiz le giudica il server: la pagina non conosce quella giusta prima che tu risponda.</li>
+            <li>Gli <a href="strumenti.php?tool=integrali">integrali</a> si studiano da zero: lezioni, esercizi e ogni passaggio della soluzione, calcolato sul dispositivo. L'esercizio si può anche fotografare.</li>
             <li>Ci sono la ricerca nel materiale, il calendario, i turni delle interrogazioni e una classe di esempio aperta a tutti.</li>
         </ul></details>
         <details class="part"><summary><b>Il sistema operativo</b> <span>finestre, file e terminale nel browser</span></summary><ul>
@@ -121,6 +131,7 @@ $mb = fn(int $bytes) => round($bytes / 1e6);
             <li>La <a href="wikipedia.php">Wikipedia in italiano</a> è una copia completa (agosto 2026) che vive sul server: la serve il programma libero
             <a href="https://www.kiwix.org" rel="noopener">Kiwix</a>, senza pubblicità né tracciamento. I testi sono di Wikipedia (licenza CC BY-SA).</li>
             <li>Gli <a href="strumenti.php">strumenti</a> fanno i loro calcoli nel browser quando possono, così quello che scrivi non parte.</li>
+            <li>Anche i file restano sul dispositivo: si tolgono i dati nascosti da foto, documenti e video, si uniscono e si dividono i PDF, senza caricarli.</li>
         </ul></details>
         <details class="part"><summary><b>Parlarsi</b> <span>chat, messaggi privati, posta</span></summary><ul>
             <li>Stanze con sondaggi, citazioni e reazioni, che si aggiornano in diretta.</li>
@@ -138,7 +149,7 @@ $mb = fn(int $bytes) => round($bytes / 1e6);
         <details class="part"><summary><b>Sotto il cofano</b> <span>come si cambia senza rompere</span></summary><ul>
             <li>Ogni test avvia una copia del sito con un database vuoto e la usa come farebbe una persona. Prima di pubblicare devono passare tutti.</li>
             <li>Le novità passano prima da un sito di prova, separato da quello vero.</li>
-            <li>Prima dell'ultima versione ogni gioco è stato giocato dall'inizio alla fine, su schermi di misure diverse, per trovare quello che i test non vedono.</li>
+            <li>A dicembre 2026 ogni gioco è stato giocato dall'inizio alla fine, su schermi di misure diverse, per trovare quello che i test non vedono.</li>
             <li>Tutte le pagine usano gli stessi colori con un nome: la modalità notte cambia solo quelli.</li>
         </ul></details>
 
@@ -172,6 +183,9 @@ $mb = fn(int $bytes) => round($bytes / 1e6);
             su una copia del database.</p></details>
         <details class="part"><summary><b>Una password finita su GitHub</b> <span>e perché cancellare il file non basta</span></summary><p>All'inizio un file di configurazione con delle password era stato pubblicato per errore. Le password vanno cambiate (quello
             che è stato pubblico va considerato visto) e la storia del repository è stata riscritta per toglierlo.</p></details>
+        <details class="part"><summary><b>Il puntatore che si perdeva</b> <span>il telefono come telecomando Wii</span></summary><p>Un telefono non ha la telecamera a infrarossi del telecomando vero, quindi il puntatore va ricavato dai sensori di movimento:
+            era lento e dopo poco non era più al centro. Ho spostato il calcolo sul telefono e l'ho rifatto più volte provandolo giocando.
+            Alla fine ho aggiunto un trackpad: per puntare, un dito è più preciso di un sensore.</p></details>
         <details class="part"><summary><b>Server a batteria</b> <span>la batteria scesa al 4%</span></summary><p>Staccando il caricatore la batteria è scesa al 4% e le porte USB hanno iniziato a staccarsi (rete e disco dei backup). Nessun
             dato perso; ora un avviso arriva appena il caricatore si stacca.</p></details>
 
@@ -180,7 +194,7 @@ $mb = fn(int $bytes) => round($bytes / 1e6);
             <li>È il lavoro di una persona sola: nessun controllo di sicurezza fatto da professionisti esterni.</li>
             <li>Un solo server in una casa: se manca la corrente o la connessione il sito non c'è, e le copie di sicurezza stanno nella stessa casa.</li>
             <li>Chi dimentica la password la recupera da solo soltanto se aveva confermato un indirizzo e-mail.</li>
-            <li>L'AI degli appunti usa il livello gratuito di un servizio esterno: poche richieste al giorno, e può sbagliare.</li>
+            <li>L'AI degli appunti usa il livello gratuito di un servizio esterno: poche richieste al giorno, e può sbagliare. Lo stesso servizio legge le foto degli esercizi, solo per chi è maggiorenne e lo attiva.</li>
             <li>SQLite e un solo computer bastano per un gruppo di amici e qualche classe, non per migliaia di persone insieme.</li>
         </ul>
 
