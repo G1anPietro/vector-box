@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { startSite, Client } = require('./helpers');
+const { startSite, Client, makeAdmin } = require('./helpers');
 
 let site;
 test.before(async () => { site = await startSite(); });
@@ -272,6 +272,16 @@ test('rate limit: a phone cannot spam the game actions', async () => {
     let last = 0;
     for (let i = 0; i < 95; i++) last = (await r.a.post({ action: 'pass', player_id: r.id.P1 })).status;
     assert.equal(last, 429);
+});
+
+test('the admin LIVE view has the secret map, nobody else gets it', async () => {
+    const r = await room(4);
+    await r.a.post({ action: 'start' });
+    const g = r.game(), admin = await makeAdmin(site, 'codenames_admin');
+    const P = (await admin.get('/api/spia.php?action=live')).json.rooms.find((x) => x.code === r.code).codenames;
+    assert.deepEqual(P.map, g.map); assert.deepEqual(P.words, g.words); assert.deepEqual(P.left, { r: g.map.filter((c) => c === 'r').length, b: g.map.filter((c) => c === 'b').length });
+    assert.match((await admin.get('/api/spia.php?action=ext')).text, /codenamesCard\(room, title\)\)/);
+    assert.equal((await r.a.c.get('/api/spia.php?action=live')).status, 400);
 });
 
 test('translations: the five languages have the same keys, every key the game uses exists, no markup', () => {

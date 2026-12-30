@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { startSite, Client } = require('./helpers');
+const { startSite, Client, makeAdmin } = require('./helpers');
 const { encode } = require('../public/js/disegna/tela.js');
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return {}; } })();
 
@@ -199,6 +199,17 @@ test('a television gets a drawing only when it is read', async () => {
     await r.a.post({ action: 'next', at: [0, 0] });
     assert.equal((await ask({ 'X-Spia-Tv': key })).status, 200);
     assert.equal((await ask({})).status, 401);
+});
+
+test('the admin LIVE view has every chain, nobody else gets it', async () => {
+    const r = await room();
+    await r.a.post({ action: 'start' });
+    await everybody(r);
+    const admin = await makeAdmin(site, 'telefono_admin');
+    const P = (await admin.get('/api/spia.php?action=live')).json.rooms.find((x) => x.code === r.code).telefono;
+    assert.deepEqual(P.chains.map((c) => c[0].t), r.game().chains.map((c) => c[0].t)); assert.ok(P.chains[0][0].t);
+    assert.match((await admin.get('/api/spia.php?action=ext')).text, /telefonoCard\(room, title\)\)/);
+    assert.equal((await r.a.c.get('/api/spia.php?action=live')).status, 400);
 });
 
 test('the bank: enough ideas for twelve, five languages, short enough, no doubles; every text used exists in five languages', () => {

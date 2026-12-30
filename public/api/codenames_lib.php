@@ -264,10 +264,11 @@ function codenamesView(PDO $db, array $room, array $device, bool $adminSession):
     return $view;
 }
 
-/** For the admin LIVE panel (no secret: the admin script has no card for this game yet). */
+/** For the admin LIVE panel (admin only): the secret map too. */
 function codenamesLiveInfo(PDO $db, int $roomId): ?array {
     $g = codenamesLoad($db, $roomId);
     if (!$g) return null;
     return ['status' => $g['status'], 'phase' => $g['phase'], 'turn' => $g['turn'],
-        'left' => ['r' => codenamesLeft($g, 'r'), 'b' => codenamesLeft($g, 'b')]];
+        'left' => ['r' => codenamesLeft($g, 'r'), 'b' => codenamesLeft($g, 'b')],
+        'words' => $g['words'], 'map' => $g['map'], 'up' => $g['up'], 'clue' => $g['clue']];
 }

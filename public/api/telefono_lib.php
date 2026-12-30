@@ -287,3 +287,10 @@ function telefonoView(PDO $db, array $room, array $device, bool $adminSession): 
     ];
     return $view;
 }
+
+/** For the admin LIVE panel (admin only): every chain so far, the written pages in full and only the fact that there is a drawing. */
+function telefonoLiveInfo(PDO $db, int $roomId): ?array {
+    $g = telefonoLoad($db, $roomId);
+    return $g ? ['status' => $g['status'], 'phase' => $g['phase'], 'step' => $g['step'] + 1, 'steps' => $g['steps'], 'done' => $g['done'],
+        'chains' => array_map(fn($c) => array_map(fn($p) => telefonoPage($p, []), $c), $g['chains'])] : null;
+}

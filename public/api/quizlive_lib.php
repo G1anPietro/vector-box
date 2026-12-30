@@ -258,3 +258,12 @@ function quizliveView(PDO $db, array $room, array $device, bool $adminSession): 
     ];
     return $view;
 }
+
+/** For the admin LIVE panel (admin only): the question with the right answer, what everybody chose and the points. */
+function quizliveLiveInfo(PDO $db, int $roomId): ?array {
+    $g = quizliveLoad($db, $roomId);
+    if (!$g) return null;
+    $row = $g['status'] === 'play' ? ($g['qs'][$g['n'] - 1] ?? null) : null;
+    return ['status' => $g['status'], 'phase' => $g['phase'], 'n' => $g['n'], 'total' => count($g['qs']), 'q' => $row,
+        'answers' => (object)array_map(fn($a) => $a['c'], $g['answers']), 'points' => (object)$g['points']];
+}

@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { startSite, Client } = require('./helpers');
+const { startSite, Client, makeAdmin } = require('./helpers');
 
 const ROOT = path.join(__dirname, '..');
 let site;
@@ -222,6 +222,18 @@ test('a player who leaves drops out of the match; when nobody is left the match 
     await r.b.post({ action: 'player_remove', player_id: r.id.P1 });
     Q = (await r.a.state()).quizlive;
     assert.equal(Q.status, 'ended'); assert.equal(Q.result.reason, 'nobody_left');
+});
+
+test('the admin LIVE view has the right answer and what everybody chose, nobody else gets it', async () => {
+    const r = await room();
+    await r.a.post({ action: 'start' });
+    const right = cur(r).r;
+    assert.equal((await ans(r, 1, right)).status, 200);
+    const admin = await makeAdmin(site, 'quizlive_admin');
+    const P = (await admin.get('/api/spia.php?action=live')).json.rooms.find((x) => x.code === r.code).quizlive;
+    assert.equal(P.q.r, right); assert.deepEqual(P.answers, { [r.id.P1]: right });
+    assert.match((await admin.get('/api/spia.php?action=ext')).text, /quizliveCard\(room, title\)\)/);
+    assert.equal((await r.b.c.get('/api/spia.php?action=live')).status, 400);
 });
 
 test('rate limit: too many question saves from one address are refused with 429', async () => {
