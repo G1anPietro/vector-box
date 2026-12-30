@@ -12,7 +12,7 @@ html.cyber body.home:not(.no-glass) :is(.cyber-panel, .taskbar, .os-start) { bac
 html.cyber .window-header { background: color-mix(in srgb, var(--accent-color) 11%, transparent); border-bottom: 1px solid var(--border-color); color: var(--accent-color); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
 html.cyber .window-header > span::before { content: ">_ "; }
 html.cyber .win-btn:hover { background: var(--accent-color); color: var(--bg-color); }
-html.cyber :is(.os-icons, .os-apps) .di { background: color-mix(in srgb, var(--bg-color) 80%, transparent); border: 1px solid var(--border-color); border-radius: 3px; box-shadow: none; }
+html.cyber :is(.os-icons, .os-apps) .di { color: var(--link); background: color-mix(in srgb, var(--bg-color) 80%, transparent); border: 1px solid var(--border-color); border-radius: 3px; box-shadow: none; }
 html.cyber :is(.os-icons, .os-apps) button:hover .di { background: var(--accent-color); color: var(--bg-color); box-shadow: 0 0 14px var(--accent-color); }
 html.cyber .os-icons span { padding-inline: 2px; background: color-mix(in srgb, var(--bg-color) 82%, transparent); color: var(--accent-color); border-radius: 2px; }
 html.cyber body.home :is(.os-icons, .os-apps) button { font-size: 12.5px; }

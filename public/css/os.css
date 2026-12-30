@@ -11,11 +11,26 @@ body.home [hidden] { display: none !important; }
 
 /* ---------- the icons on the desk and in the start menu ---------- */
 :is(.os-icons, .os-apps) button { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; padding: 6px 2px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: 600 14px/1.2 "Onest", system-ui, sans-serif; text-align: center; }
-:is(.os-icons, .os-apps) .di { flex: none; width: 50px; height: 50px; padding: 11px; border-radius: 13px; background: var(--win); color: var(--link); box-shadow: 0 3px 0 rgba(36, 16, 48, 0.35); }
-:is(.os-icons, .os-apps) button:hover .di { background: var(--bar); }
+:is(.os-icons, .os-apps) .di { flex: none; width: 50px; height: 50px; padding: 11px; border-radius: 13px; background: var(--app, var(--win)); color: var(--app-ink, var(--link)); box-shadow: 0 3px 0 rgba(36, 16, 48, 0.35); }
+:is(.os-icons, .os-apps) button:hover .di { background: var(--app, var(--bar)); }
+:is(.os-icons, .os-apps) [data-open]:hover .di { filter: brightness(1.2); }
+/* one colour for each app, the same as its card on the home page (css/giochi.css); the other three styles have their own icons (css/os-stili.css, css/retro1999.css) */
+[data-open] { --app-ink: #fff; }
+:is([data-open="win-terminal"], [data-open="win-vault"]) { --app: #14141c; }
+[data-open="win-terminal"] { --app-ink: #7dffb0; }
+[data-open="win-vault"] { --app-ink: #ffcf70; }
+:is([data-open="win-chat"], [data-open="win-wiki"]) { --app: #2a3f9d; }
+:is([data-open="win-mail"], [data-open="win-browser"], [data-open="win-msgbox"]) { --app: #1f5f7a; }
+:is([data-open="win-files"], [data-open="win-tools"], [data-open="win-books"]) { --app: #6a4a12; }
+:is([data-open="win-send"], [data-open="win-notes"]) { --app: #1c6b55; }
+:is([data-open="win-pad"], [data-open="win-guestbook"]) { --app: #a3421b; }
+:is([data-open="win-paint"], [data-open="win-look"]) { --app: #8e2f6e; }
+:is([data-open="win-music"], [data-open="win-games"]) { --app: #b93420; }
+:is([data-open="win-rec"], [data-open="win-dossier"]) { --app: #7a2f3f; }
+:is([data-open="win-beat"], [data-open="win-status"], [data-open="win-stats"]) { --app: #5f4a9a; }
 .os-icons span { max-width: 100%; padding: 1px 7px 2px; border-radius: 7px; background: rgba(36, 14, 48, 0.72); color: #fff; min-width: min-content; }   /* a long word is never cut, it goes a bit out of its column */
 .os-apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-.os-apps .di { width: 44px; height: 44px; padding: 9px; background: var(--pick); box-shadow: none; }
+.os-apps .di { width: 44px; height: 44px; padding: 9px; background: var(--app, var(--pick)); box-shadow: none; }
 
 /* ---------- the bar ---------- */
 .taskbar { position: relative; z-index: 50; display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 10px; background: var(--win); border-top: 1px solid var(--night); font-weight: 600; font-size: 15px; }
