@@ -45,6 +45,15 @@ test('the Linux app: two packages, their version for the app, and no download fo
         const d = await fetch(site.base + '/pages/app.php?download=' + kind), b = Buffer.from(await d.arrayBuffer());
         assert.ok(d.headers.get('content-disposition').endsWith(`"${name}"`)); assert.equal(b.subarray(0, magic.length).toString('latin1'), magic); assert.ok(b.length > 1e6);
     }
+    // a download cut halfway goes on from where it was; if the file changed meanwhile it starts again
+    const part = (headers) => fetch(site.base + '/pages/app.php?download=tar', { headers }), all = await part({}), whole = Buffer.from(await all.arrayBuffer()), tag = all.headers.get('etag'), half = whole.length >> 1;
+    assert.equal(all.status, 200); assert.equal(all.headers.get('accept-ranges'), 'bytes');
+    const rest = await part({ Range: `bytes=${half}-`, 'If-Range': tag });
+    assert.equal(rest.status, 206); assert.equal(rest.headers.get('content-range'), `bytes ${half}-${whole.length - 1}/${whole.length}`);
+    assert.ok(Buffer.concat([whole.subarray(0, half), Buffer.from(await rest.arrayBuffer())]).equals(whole));
+    assert.ok(Buffer.from(await (await part({ Range: 'bytes=5-9' })).arrayBuffer()).equals(whole.subarray(5, 10)));
+    const other = await part({ Range: 'bytes=5-', 'If-Range': '"old"' }); assert.equal(other.status, 200); assert.equal((await other.arrayBuffer()).byteLength, whole.length);
+    assert.equal((await part({ Range: `bytes=${whole.length}-` })).status, 416);
     for (const bad of ['../x', 'exe', 'version.txt']) assert.match((await fetch(site.base + '/pages/app.php?download=' + bad)).headers.get('content-type'), /html/);
     const open = async (ua) => (await fetch(site.base + '/pages/app.php?lang=it', { headers: { 'User-Agent': ua } })).text();
     assert.ok((await open('Mozilla/5.0')).includes('?download=deb'));

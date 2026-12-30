@@ -26,8 +26,22 @@ if (is_string($get) && isset($FILES[$get]) && is_file($dir . $FILES[$get][0])) {
     [$name, $type] = $FILES[$get];
     header('Content-Type: ' . $type);
     header('Content-Disposition: attachment; filename="' . preg_replace('/\./', '-' . ($get === 'apk' ? $version : $linux) . '.', $name, 1) . '"');
-    header('Content-Length: ' . filesize($dir . $name));
-    readfile($dir . $name);
+    // a download cut halfway goes on from where it was, if the file is still the same one
+    $size = filesize($dir . $name); $from = 0; $to = $size - 1;
+    $tag = '"' . filemtime($dir . $name) . '-' . $size . '"';
+    header('Accept-Ranges: bytes');
+    header('ETag: ' . $tag);
+    if (preg_match('/^bytes=(\d{1,12})-(\d{0,12})$/', $_SERVER['HTTP_RANGE'] ?? '', $m) && ($_SERVER['HTTP_IF_RANGE'] ?? $tag) === $tag) {
+        $from = (int)$m[1];
+        $to = $m[2] === '' ? $to : min($to, (int)$m[2]);
+        if ($from > $to) { http_response_code(416); header("Content-Range: bytes */$size"); exit; }
+        http_response_code(206);
+        header("Content-Range: bytes $from-$to/$size");
+    }
+    header('Content-Length: ' . ($to - $from + 1));
+    $f = fopen($dir . $name, 'rb');
+    fseek($f, $from);
+    for ($left = $to - $from + 1; $left > 0 && !connection_aborted() && ($part = fread($f, min(65536, $left))) !== false && $part !== ''; $left -= strlen($part)) echo $part;
     exit;
 }
 $mb = fn(string $f) => number_format(filesize($dir . $f) / 1e6, 1, tt('.', ','), '') . ' MB';
