@@ -125,6 +125,8 @@ test('two phones, the computer and Dolphin', { skip: (!chromium && 'Playwright m
     // On the glass, which has not turned: the top of the phone (y = 0) is the left of who plays, the right edge is their up
     const [k1, k2, x] = await twoKeys();
     assert.ok(x.y < 100 && k1.y > 400 && k2.y > k1.y && Math.abs(k1.x - k2.x) < 5, 'arrows on the left, 1 and 2 side by side on the right');
+    const [ka, kb] = [await one.locator('.k-a').boundingBox(), await one.locator('.k-b').boundingBox()];
+    assert.ok(kb.y < ka.y && ka.y < x.y + x.height && kb.x > x.x + x.width - 5 && k2.y + k2.height < 760, 'B and A over the arrows, and some room at the right edge');
     await slide([[1, 0, '0100'], [0, -1, '1000'], [0, 1, '0010'], [-1, 0, '0001']]);
     await hold(one, 'up'); await until('the arrow that points up for who plays', () => dolphin.pads[0].arrows === '0100'); await one.mouse.up();
     await one.locator('#tc-side').click();
@@ -201,6 +203,17 @@ test('two phones, the computer and Dolphin', { skip: (!chromium && 'Playwright m
     await one.locator('#tc-nunchuk').click(); await move([1, 0.5, 0], [20, 10, -30]);
     await until('as they are', () => p0().roll === 0 && p0().gyro.join() === '20,30,10'); near(p0().feels, [-1, -0.5, 0], 0.02, 'a wheel');
     await one.locator('#tc-side').click();
+    // The trackpad: the finger moves the pointer and leaves it there, a quick tap is A, and the phone that turns moves nothing
+    await one.locator('#tc-track').click(); await move(flat, [0, 0, -20]); await until('the game still feels it', () => p0().gyro[1] === 20);
+    const glass = async (dx, dy) => { const g = await one.locator('.glass').boundingBox(), [x, y] = [g.x + g.width / 2, g.y + g.height / 2]; await one.mouse.move(x, y); await one.mouse.down(); if (dx || dy) await one.mouse.move(x + dx, y + dy, { steps: 5 }); };
+    const points = (x, y) => () => Math.abs(p0().aim[0] - x) < 0.02 && Math.abs(p0().aim[1] - y) < 0.02;
+    await until('the pointer waits', points(0, 0)); await glass(65, -39); await until('right and up', points(0.5, 0.5)); await one.mouse.up();
+    await new Promise((ok) => { setTimeout(ok, 300); }); assert.ok(points(0.5, 0.5)() && p0().cross === 0 && p0().roll === 0, 'it stays, and a slide is not A');
+    await glass(0, 0); await one.mouse.up(); await until('a tap is A', () => p0().cross === 255); await until('and only a moment', () => p0().cross === 0); assert.ok(points(0.5, 0.5)());
+    await hold(one, 'center'); await until('center', points(0, 0)); await one.mouse.up();
+    await one.locator('#tc-nunchuk').click(); await one.locator('#tc-side').click(); assert.ok(await inside(), 'with the trackpad too');
+    await glass(0, 65); await until('sideways, right for who holds it', points(0.5, 0)); await one.mouse.up();
+    await one.locator('#tc-track').click(); await one.locator('#tc-side').click(); await one.locator('#tc-nunchuk').click(); await until('off: the phone points again', () => p0().aim[0] > 0.1);
     assert.notEqual(dolphin.raw[0].at(-1), dolphin.raw[0].at(-2), 'never perfectly still: Dolphin would lose the pointer');
 
     // A phone that comes back finds its place; the page closed = no controllers

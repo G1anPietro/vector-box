@@ -33,7 +33,7 @@
         const me = kept('vb_pad_dev', hex), packet = new DataView(new ArrayBuffer(PACKET));
         let held = 0, motion = [0, 0, 1, 0, 0, 0], sensed = 0, gyro = false, count = 0, channel = null, stick = [0, 0], tries = 0, unheard = 0, drop = null, player = 0;
         const state = (text, n = 0) => { $('tc-state').textContent = text; [...$('tc-leds').children].forEach((led, i) => led.classList.toggle('on', i === n - 1)); };
-        const who = () => player && state(!sensed ? T('No motion sensors: buttons only', 'Niente sensori di movimento: solo i tasti') : !gyro ? T('No gyroscope in this phone: it cannot point', 'Questo telefono non ha il giroscopio: non può puntare') : T('Player', 'Giocatore') + ' ' + player, player);
+        const who = () => player && state(!sensed ? T('No motion sensors: buttons only', 'Niente sensori di movimento: solo i tasti') : !gyro && !track ? T('No gyroscope in this phone: to point, use “Trackpad”', 'Questo telefono non ha il giroscopio: per puntare usa “Trackpad”') : T('Player', 'Giocatore') + ' ' + player, player);
         const send = () => {
             if (channel?.readyState !== 'open' || channel.bufferedAmount > PACKET * 2) return;   // on a bad network the old readings are thrown away, not queued
             packet.setUint32(1, count = (count + 1) >>> 0, true);
@@ -94,7 +94,7 @@
             } else up = acc;
             const long = Math.hypot(...up) || 1;
             up = up.map((v) => v / long);
-            if (side && !nunchuk) roll = 0;   // a wheel or a pad: the pointer waits where it is
+            if (track || (side && !nunchuk)) roll = 0;   // a wheel or a pad: the pointer waits where it is
             else if (gyro) {
                 roll = within(Math.atan2(-up[0], up[2]) / RAD, 90) * within(Math.max(0, Math.hypot(up[0], up[2]) - 0.3) / 0.3, 1);   // a remote that points at the ceiling has no roll
             }
@@ -118,17 +118,17 @@
             centre = false;
             const lower = ([x, y, z]) => [x, y * Math.cos(raised) - z * Math.sin(raised), y * Math.sin(raised) + z * Math.cos(raised)];
             const rate = ahead([r?.alpha ?? 0, r?.beta ?? 0, r?.gamma ?? 0]), dt = read ? within(Math.max(0, timeStamp - read) / 1000, 0.1) : 0;   // around x, y, z: not the order of deviceorientation
-            if (gyro && !(side && !nunchuk)) { const [right, high] = hand.point(acc, rate, dt); aim = [within(right * speed.value / 15, 1), within(high * speed.value / 9, 1)]; }   // at speed 1, 15 and 9 degrees from the middle to the edge
+            if (gyro && !track && !(side && !nunchuk)) { const [right, high] = hand.point(acc, rate, dt); aim = [within(right * speed.value / 15, 1), within(high * speed.value / 9, 1)]; }   // at speed 1, 15 and 9 degrees from the middle to the edge
             sense(lower(acc), lower(rate), dt);
             read = timeStamp;
             send();
         };
-        setInterval(() => { if (Date.now() - sensed > 200) { motion = [0, 0, 1, 0, 0, 0]; send(); } }, 50);   // no sensors: the buttons work all the same
+        setInterval(() => { if (Date.now() - sensed > 200) { sense([0, 0, 1], [0, 0, 0], 0.05); send(); } }, 50);   // no sensors: the buttons and the trackpad work all the same
 
         // Held sideways, the top of the phone is on the left: the arrow that points up for who plays is the right one of the remote, and so on
-        const pad = $('tc-pad'), cross = pad.querySelector('.cross'), SIDEWAYS = { up: 'right', right: 'down', down: 'left', left: 'up' }, fingers = new Map(), lever = pad.querySelector('.stick');
-        let side = false, turned = 0, nunchuk = false, thumb = null;   // thumb: the finger on the stick
-        try { nunchuk = sessionStorage.getItem('vb_pad_nunchuk') === '1'; } catch { /* not kept */ }
+        const pad = $('tc-pad'), cross = pad.querySelector('.cross'), SIDEWAYS = { up: 'right', right: 'down', down: 'left', left: 'up' }, fingers = new Map(), lever = pad.querySelector('.stick'), glass = pad.querySelector('.glass');
+        let side = false, turned = 0, nunchuk = false, track = false, thumb = null, glide = null;   // thumb: the finger on the stick; glide: the one on the trackpad
+        try { nunchuk = sessionStorage.getItem('vb_pad_nunchuk') === '1'; track = localStorage.getItem('vb_pad_track') === '1'; } catch { /* not kept */ }
         const press = () => {
             const seen = new Set([...fingers.values()].flat()), now = [...seen].reduce((bits, k) => bits | 1 << KEYS.indexOf(side && !nunchuk && SIDEWAYS[k] || k), nunchuk ? 1 << KEYS.indexOf('nunchuk') : 0);
             if (now & ~held) navigator.vibrate?.(12);
@@ -137,10 +137,12 @@
             for (const b of pad.querySelectorAll('.k')) b.classList.toggle('on', seen.has(b.dataset.k));
             send();
         };
+        /** A movement on the glass, for who holds the phone. */
+        const spin = (dx, dy) => { const a = -turned * RAD; return [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)]; };
         /** Where a finger is, from the middle of a round thing as wide as 2, for who holds the phone. */
         const from = (thing, e) => {
-            const box = thing.getBoundingClientRect(), a = -turned * Math.PI / 180, r = box.width / 2, dx = (e.clientX - box.x - r) / r, dy = (e.clientY - box.y - box.height / 2) / r;
-            return [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)];
+            const box = thing.getBoundingClientRect(), r = box.width / 2;
+            return spin((e.clientX - box.x - r) / r, (e.clientY - box.y - box.height / 2) / r);
         };
         /** The arrows under a finger, two on the diagonals: it counts from the middle of the cross, so a thumb never has to be lifted or looked at. */
         const arrows = (e) => {
@@ -155,24 +157,37 @@
             lever.style.setProperty('--y', -stick[1] / 127);
             send();
         };
-        const letGo = () => { fingers.clear(); thumb = null; push(0, 0); press(); };
+        /** The trackpad: the pointer moves as much as the finger, and stays where it is left. At speed 1, 130 pixels from the middle to the side. */
+        const slide = (e) => {
+            const [dx, dy] = spin(e.clientX - glide.x, e.clientY - glide.y), pace = speed.value / 130;
+            glide.far = Math.max(glide.far, Math.hypot(e.clientX - glide.x0, e.clientY - glide.y0));
+            [glide.x, glide.y] = [e.clientX, e.clientY];
+            aim = [within(aim[0] + dx * pace, 1), within(aim[1] - dy * pace * 15 / 9, 1)];
+            send();
+        };
+        const tap = async (k, id) => { fingers.set(id, [k]); press(); await wait(120); fingers.delete(id); press(); };
+        const letGo = () => { fingers.clear(); thumb = glide = null; push(0, 0); press(); };
         pad.addEventListener('pointerdown', (e) => {
             if (e.target.closest('.k-side')) return;
             e.preventDefault();
             e.target.releasePointerCapture?.(e.pointerId);
             if (lever.contains(e.target)) { if (thumb === null) { thumb = e.pointerId; push(...from(lever, e)); } return; }
+            if (e.target === glass) { glide ??= { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, far: 0, at: performance.now(), aim }; return; }
             const k = e.target.closest('.k')?.dataset.k, on = cross.contains(e.target);
             if (on || k) { fingers.set(e.pointerId, on ? arrows(e) : [k]); if (on) e.target.closest('.cross').dataset.finger = e.pointerId; press(); }
         });
         pad.addEventListener('pointermove', (e) => {
             if (e.pointerId === thumb) return push(...from(lever, e));
+            if (e.pointerId === glide?.id) return slide(e);
             if (cross.dataset.finger !== String(e.pointerId) || !fingers.has(e.pointerId)) return;
             const now = arrows(e);
             if (String(now) !== String(fingers.get(e.pointerId))) { fingers.set(e.pointerId, now); press(); }
         });
-        for (const end of ['pointerup', 'pointercancel']) addEventListener(end, (e) => { if (e.pointerId === thumb) { thumb = null; push(0, 0); } if (cross.dataset.finger === String(e.pointerId)) delete cross.dataset.finger; if (fingers.delete(e.pointerId)) press(); });
+        /** A quick touch that did not slide is A, where the pointer was. */
+        const lift = (up) => { const { at, far, aim: was } = glide; glide = null; if (up && far < 10 && performance.now() - at < 220) { aim = was; tap('a', 'tap'); } };
+        for (const end of ['pointerup', 'pointercancel']) addEventListener(end, (e) => { if (e.pointerId === thumb) { thumb = null; push(0, 0); } if (e.pointerId === glide?.id) lift(end === 'pointerup'); if (cross.dataset.finger === String(e.pointerId)) delete cross.dataset.finger; if (fingers.delete(e.pointerId)) press(); });
         // Keyboards and screen readers send a click without a finger
-        pad.addEventListener('click', async (e) => { const k = e.target.closest?.('.k')?.dataset.k; if (!k || e.detail) return; fingers.set('key', [k]); press(); await wait(120); fingers.delete('key'); press(); });
+        pad.addEventListener('click', (e) => { const k = e.target.closest?.('.k')?.dataset.k; if (k && !e.detail) tap(k, 'key'); });
         pad.addEventListener('contextmenu', (e) => e.preventDefault());
         // Safari on the iPhone: a finger that slides from the side of the screen goes back a page, two taps zoom, a long one selects
         for (const touch of ['touchstart', 'touchmove']) pad.addEventListener(touch, (e) => { if (e.cancelable && !e.target.closest('.k-side')) e.preventDefault(); }, { passive: false });
@@ -185,7 +200,9 @@
             pad.classList.toggle('across', turned % 180 !== 0);
             pad.classList.toggle('side', side);
             pad.classList.toggle('nunchuk', nunchuk);
+            pad.classList.toggle('track', track);
             $('tc-nunchuk').setAttribute('aria-pressed', nunchuk);
+            $('tc-track').setAttribute('aria-pressed', track);
             $('tc-side').textContent = side ? T('Upright', 'Verticale') : T('Sideways', 'Orizzontale');
             $('tc-side').setAttribute('aria-pressed', side);
         };
@@ -197,6 +214,11 @@
         };
         $('tc-side').addEventListener('click', () => hold(!side, nunchuk));
         $('tc-nunchuk').addEventListener('click', () => hold(side, !nunchuk));
+        $('tc-track').addEventListener('click', () => {
+            track = !track; aim = [0, 0];
+            try { localStorage.setItem('vb_pad_track', track ? '1' : '0'); } catch { /* not kept */ }
+            hold(side, nunchuk); who();
+        });
         addEventListener('resize', turn); screen.orientation?.addEventListener('change', turn); press(); turn();
 
         /** One connection, until it falls: true = it had worked. */

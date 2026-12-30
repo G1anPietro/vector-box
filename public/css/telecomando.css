@@ -21,11 +21,16 @@
 .face { width: 100vw; width: 100cqw; height: 100vh; height: 100cqh; transform: rotate(var(--turned, 0deg)); box-sizing: border-box; padding: 14px; display: grid; gap: 10px;
     grid-template: auto auto 5fr 4fr auto 3fr / 1fr 1fr 1fr; grid-template-areas: "s s s" "g g g" "x x x" "a a b" "r r r" "c o t"; }
 .across .face { width: 100vh; width: 100cqh; height: 100vw; height: 100cqw; }
+.track .face { grid-template: auto auto 5fr 3fr auto 2fr 2fr / repeat(4, minmax(0, 1fr)); grid-template-areas: "s s s s" "g g g g" "p p p p" "a a b b" "x x r r" "x x o t" "x x c c"; }
+/* sideways: B and A over the arrows; the empty column brings what is on the right nearer to the thumb */
 .side .face { padding: 12px 20px; gap: 10px 14px;
-    grid-template: auto 3fr 2fr auto / minmax(0, 1.25fr) minmax(0, .8fr) minmax(0, .55fr) minmax(0, .7fr) minmax(0, .7fr); grid-template-areas: "s s s g g" "x a b o t" "x r r o t" "x r r c c"; }
+    grid-template: auto 2fr 3fr auto / repeat(2, minmax(0, .75fr)) minmax(0, .6fr) repeat(2, minmax(0, .8fr)) minmax(0, .4fr); grid-template-areas: "s s s g g g" "b a r o t ." "x x r o t ." "x x r c c ."; }
+.side.track .face { grid-template-columns: repeat(2, minmax(0, .75fr)) minmax(0, 1.2fr) repeat(2, minmax(0, .55fr)) minmax(0, .4fr); grid-template-areas: "s s g g g g" "b a p o t ." "x x p o t ." "x x r c c ."; }
 .nunchuk .face { grid-template: auto auto 5fr 3fr auto 2fr 2fr / repeat(4, minmax(0, 1fr)); grid-template-areas: "s s s s" "g g g g" "n n a a" "z e b b" "x x r r" "x x o t" "x x c c"; }
-/* both: like a game pad, C and Z over the stick for the left thumb, A and B over the arrows for the right one */
-.nunchuk.side .face { grid-template: auto minmax(0, 1.1fr) repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)) repeat(2, minmax(0, .75fr)) repeat(2, minmax(0, 1fr)); grid-template-areas: "s s s g g g" "e z r r a b" "n n o t x x" "n n c c x x"; }
+.nunchuk.track .face { grid-template-areas: "s s s s" "g g g g" "n n p p" "z e a b" "x x r r" "x x o t" "x x c c"; }
+/* both: like a game pad, C and Z over the stick for the left thumb, A and B over the arrows (or the trackpad) for the right one */
+.nunchuk.side .face { grid-template: auto minmax(0, 1.1fr) repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)) repeat(2, minmax(0, .75fr)) repeat(2, minmax(0, 1fr)) minmax(0, .4fr); grid-template-areas: "s s s g g g g" "e z r r a b ." "n n o t x x ." "n n c c x x ."; }
+.nunchuk.side.track .face { grid-template: auto minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, .6fr) / repeat(2, minmax(0, 1fr)) repeat(2, minmax(0, .45fr)) minmax(0, .75fr) repeat(2, minmax(0, 1fr)) minmax(0, .4fr); grid-template-areas: "s s s g g g g g" "e z r r r a b ." "n n x x x p p ." "n n o t c p p ."; }
 /* Full screen, some phones cover the top with the bar of the camera and do not say how tall it is */
 :fullscreen .pad { padding-top: max(44px, env(safe-area-inset-top)); }
 .face .state { grid-area: s; display: flex; align-items: center; gap: 12px; min-height: 30px; margin: 0; line-height: 1.2; }
@@ -39,14 +44,17 @@
 .k-side[aria-pressed=true] { background: var(--link); border-color: var(--link); color: var(--win); }
 .k-side { flex: 1; min-height: 44px; border-width: 1px; border-radius: 12px; background: var(--bar); font-size: 1rem; touch-action: manipulation; }
 .cross { grid-area: x; place-self: center; height: 100%; aspect-ratio: 1; max-width: 100%; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); background: var(--tint); border-radius: 50%; }
-:is(.side, .nunchuk) .cross { width: 100%; height: auto; max-height: 100%; }
-.nunchuk.side :is(.cross, .stick) { width: auto; height: 100%; max-width: 100%; }
+:is(.nunchuk, .track) .cross { width: 100%; height: auto; max-height: 100%; }
+.side :is(.cross, .stick) { width: auto; height: 100%; max-width: 100%; }
 .cross .k { pointer-events: none; }
 .stick { grid-area: n; place-self: center; width: 100%; max-height: 100%; aspect-ratio: 1; display: grid; place-items: center; background: var(--tint); border: 2px solid var(--field); border-radius: 50%; box-sizing: border-box; touch-action: none; }
 .stick i { width: 46%; height: 46%; border-radius: 50%; background: var(--card); border: 2px solid var(--field); box-sizing: border-box; pointer-events: none; transform: translate(calc(var(--x, 0) * 58%), calc(var(--y, 0) * 58%)); }
-.pad:not(.nunchuk) :is(.stick, .k-c, .k-z) { display: none; }
+.glass { grid-area: p; background: var(--tint); border: 2px dashed var(--field); border-radius: 18px; touch-action: none; }
+.pad:not(.nunchuk) :is(.stick, .k-c, .k-z), .pad:not(.track) .glass { display: none; }
 .k-up { grid-area: 1 / 2; } .k-left { grid-area: 2 / 1; } .k-right { grid-area: 2 / 3; } .k-down { grid-area: 3 / 2; }
 .k-a { grid-area: a; } .k-b { grid-area: b; } .k-c { grid-area: e; } .k-z { grid-area: z; } .k-a, .k-b, .side .k-one, .side .k-two { font-size: 2.6rem; }
 .row { grid-area: r; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .row .k { min-height: 52px; }
+.side:not(.nunchuk, .track) .row { grid-template-columns: 1fr; }
 .k-center { grid-area: c; min-height: 52px; font-size: 1.05rem; } .k-one { grid-area: o; } .k-two { grid-area: t; }
+.side.nunchuk.track .k-center { font-size: .85rem; }
