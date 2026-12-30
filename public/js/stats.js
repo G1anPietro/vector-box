@@ -112,6 +112,9 @@
     };
     const show = (id) => {
         for (const [k, s] of secs) s.hidden = k !== id;
+        const range = document.querySelector('.range');
+        range.hidden = !['visite', 'mappa', 'bot'].includes(id);   // the others do not depend on the period
+        for (const l of range.querySelectorAll('a')) l.hash = 'sez-' + id;
         for (const a of links) { if (a.dataset.sec === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
     };
     window.addEventListener('hashchange', () => { show(fromHash()); window.scrollTo({ top: 0 }); });

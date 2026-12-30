@@ -1,5 +1,6 @@
 <?php
-// public/pages/stats.php — visit statistics for the admin, read from data/visits.log (+ visits.log.1).
+// public/pages/stats.php — the administration page: what needs a look, the ways to the other admin pages, and the statistics of the visits,
+// read from data/visits.log (+ visits.log.1).
 // Each log line is one NEW visit (same IP + browser not seen for VISIT_GAP_MIN minutes), tab separated:
 // date time, ip, user, page, device, first|returning, referrer host.
 require_once __DIR__ . '/../includes/head.php';
@@ -8,6 +9,8 @@ require_once __DIR__ . '/../api/bots.php';
 require_once __DIR__ . '/../api/geoip.php';
 require_once __DIR__ . '/../api/attacks.php';
 require_once __DIR__ . '/../api/traceroute_lib.php';
+require_once __DIR__ . '/../api/stato_lib.php';
+require_once __DIR__ . '/../includes/scrivania.php';
 
 initSession();
 if (empty($_SESSION['is_admin'])) {
@@ -135,8 +138,30 @@ foreach (['bots.log', 'bots.log.1'] as $f) {          // every bot line of the p
 uasort($byCountry, fn($a, $b) => (($b['h'] ?? 0) + ($b['b'] ?? 0)) <=> (($a['h'] ?? 0) + ($a['b'] ?? 0)));
 uasort($ipTop, fn($a, $b) => (($b['h'] ?? 0) + ($b['b'] ?? 0)) <=> (($a['h'] ?? 0) + ($a['b'] ?? 0)));
 $ipTop = array_slice($ipTop, 0, 15, true);
-$SECTIONS = ['visite' => tt('Visits', 'Visite'), 'mappa' => tt('Countries and addresses', 'Paesi e indirizzi'), 'bot' => 'Bot', 'attacchi' => tt('Attacks', 'Attacchi'), 'velocita' => tt('Speed', 'Velocità'), 'pacchetti' => tt('Packet map', 'Mappa dei pacchetti')];
+$SECTIONS = ['riepilogo' => tt('Overview', 'Riepilogo'), 'visite' => tt('Visits', 'Visite'), 'mappa' => tt('Countries and addresses', 'Paesi e indirizzi'), 'bot' => 'Bot', 'attacchi' => tt('Attacks', 'Attacchi'), 'velocita' => tt('Speed', 'Velocità'), 'pacchetti' => tt('Packet map', 'Mappa dei pacchetti')];
 $ccKnown = fn($cc) => preg_match('/^[A-Z]{2}$/', $cc) && $cc !== '??';
+
+// ---- the overview: only what is wrong gets a line ----
+$db = getDbConnection();
+$todo = [];   // [text, address]
+$names = ['site' => tt('Site', 'Sito'), 'chat' => 'Chat', 'games' => tt('Games', 'Giochi'), 'notes' => tt('Class notes', 'Appunti'), 'mail' => tt('Mail', 'Posta')];
+$broken = array_keys(array_filter(statoRead()['now'], fn($x) => $x === false));
+if ($broken) $todo[] = [tt('Not working now: ', 'Adesso non funziona: ') . implode(', ', array_map(fn($p) => $names[$p] ?? $p, $broken)), 'stato.php'];
+$diskFree = attacksDiskPct($dir);
+if ($diskFree < 15) $todo[] = [tt("Little space on the disk: $diskFree% free", "Poco spazio sul disco: $diskFree% libero"), ''];
+$st = $db->prepare('SELECT COUNT(*) FROM admin_alerts WHERE priority >= 4 AND at > :t');
+$st->execute([':t' => time() - 86400]);
+if ($n = (int)$st->fetchColumn()) $todo[] = [$n === 1 ? tt('An important alert in the last 24 hours', 'Un avviso importante nelle ultime 24 ore') : tt("$n important alerts in the last 24 hours", "$n avvisi importanti nelle ultime 24 ore"), 'famiglia.php'];
+$lastAlerts = $db->query('SELECT at, title, body FROM admin_alerts WHERE priority > 2 ORDER BY at DESC, id DESC LIMIT 5')->fetchAll();
+$people = (int)$db->query('SELECT COUNT(*) FROM accounts')->fetchColumn();
+$TOOLS = [
+    ['famiglia.php', tt('Family', 'Famiglia'), tt('machines, downloads, alerts', 'macchine, download, avvisi')],
+    ['admin_users.php', tt('Users', 'Utenti'), tt('permissions, bans, admin actions', 'permessi, ban, azioni degli admin')],
+    ['mail.php', tt('Mail', 'Posta'), tt('the mailboxes of the site', 'le caselle del sito')],
+    ['newsletter.php', 'Newsletter', tt('write to who asked for the news', 'scrivi a chi vuole le novità')],
+    ['hunter.php', 'Hunter', tt('used parts at a good price', 'usato a buon prezzo')],
+    ['stato.php', tt('Site status', 'Stato del sito'), tt('the last 90 days', 'gli ultimi 90 giorni')],
+];
 
 function barList(array $items, int $total, callable $h): void {
     if (!$items) { echo '<p class="empty">' . tt('No data yet.', 'Ancora nessun dato.') . '</p>'; return; }
@@ -155,26 +180,21 @@ function barList(array $items, int $total, callable $h): void {
 <!DOCTYPE html>
 <html lang="<?= pageLang() ?>">
 <head>
-    <?php renderHead(tt('Statistics // Vector-Box', 'Statistiche // Vector-Box'), true); ?>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#fffaf3">
     <meta name="robots" content="noindex">
+    <title><?= tt('Administration', 'Amministrazione') ?> — Talvera · vector-box</title>
+    <script src="../js/csrf.js?v=<?= filemtime(__DIR__ . '/../js/csrf.js') ?>"></script>
+    <?= deskHead('../') ?>
     <link rel="stylesheet" href="../css/stats.css?v=<?= filemtime(__DIR__ . '/../css/stats.css') ?>">
     <script src="../js/stats.js?v=<?= filemtime(__DIR__ . '/../js/stats.js') ?>" defer></script>
     <script src="../js/stats-route.js?v=<?= filemtime(__DIR__ . '/../js/stats-route.js') ?>" defer></script>
 </head>
-<body class="stats-page">
-    <header class="cyber-header">
-        <div class="glitch">// <?= tt('STATISTICS', 'STATISTICHE') ?></div>
-        <a href="../index.php" class="nav-btn">// HOME</a>
-    </header>
-
-    <main class="stats">
-        <h1 class="sr-only"><?= tt('Statistics', 'Statistiche') ?></h1>
-        <nav class="range" aria-label="<?= tt('Period', 'Periodo') ?>">
-            <?php foreach ([7, 30, 90] as $d): ?>
-                <a href="?days=<?= $d ?>" class="<?= $d === $days ? 'on' : '' ?>" <?= $d === $days ? 'aria-current="page"' : '' ?>><?= tt("Last $d days", "Ultimi $d giorni") ?></a>
-            <?php endforeach; ?>
-        </nav>
-
+<body>
+    <?= deskBar('../', pageLang(), '', ['days' => $days]) ?>
+    <main class="stats win"><?= deskTitle('amministrazione') ?><div class="in">
+        <h1><?= tt('Administration', 'Amministrazione') ?></h1>
         <div class="stats-layout">
         <aside class="stats-side">
             <nav id="stats-list" class="stats-nav" aria-label="<?= tt('Sections', 'Sezioni') ?>">
@@ -183,6 +203,29 @@ function barList(array $items, int $total, callable $h): void {
             </nav>
         </aside>
         <div class="stats-content">
+        <div class="sec" id="sez-riepilogo">
+        <?php if ($todo): ?><section class="todo"><h2><?= tt('To look at', 'Da guardare') ?></h2><ul><?php foreach ($todo as [$text, $href]): ?><li><?= $href ? '<a href="' . $href . '">' . $h($text) . '</a>' : $h($text) ?></li><?php endforeach; ?></ul></section>
+        <?php else: ?><p class="all-ok"><?= tt('Nothing to look at: the site works and there are no important alerts.', 'Niente da guardare: il sito funziona e non ci sono avvisi importanti.') ?></p><?php endif; ?>
+        <section class="tiles">
+            <div class="tile"><span class="big"><?= $todayCount ?></span><span><?= tt('visits today', 'visite oggi') ?></span></div>
+            <div class="tile"><span class="big"><?= $people ?></span><span><?= tt('people with an account', 'persone con un account') ?></span></div>
+            <div class="tile"><span class="big"><?= $botToday ?></span><span><?= tt('bot requests today', 'richieste di bot oggi') ?></span></div>
+            <div class="tile"><span class="big"><?= $diskFree ?>%</span><span><?= tt('of the disk is free', 'del disco è libero') ?></span></div>
+        </section>
+        <section class="panel-s"><h2><?= tt('Pages of the administration', 'Pagine di amministrazione') ?></h2>
+            <ul class="tools"><?php foreach ($TOOLS as [$href, $name, $line]): ?><li><a href="<?= $href ?>"><b><?= $name ?></b><span><?= $line ?></span></a></li><?php endforeach; ?></ul>
+        </section>
+        <section class="panel-s"><h2><?= tt('Latest alerts', 'Ultimi avvisi') ?></h2>
+            <?php if (!$lastAlerts): ?><p class="empty"><?= tt('None yet.', 'Ancora nessuno.') ?></p><?php else: ?>
+            <ul class="alerts" translate="no"><?php foreach ($lastAlerts as $a): ?><li><time><?= (new DateTimeImmutable('@' . (int)$a['at']))->setTimezone(new DateTimeZone(STATO_TZ))->format('d/m H:i') ?></time><b><?= $h($a['title']) ?></b> <span><?= $h($a['body']) ?></span></li><?php endforeach; ?></ul>
+            <a href="famiglia.php"><?= tt('All the alerts', 'Tutti gli avvisi') ?></a><?php endif; ?>
+        </section>
+        </div>
+        <nav class="range" aria-label="<?= tt('Period', 'Periodo') ?>">
+            <?php foreach ([7, 30, 90] as $d): ?>
+                <a href="?days=<?= $d ?>" class="<?= $d === $days ? 'on' : '' ?>" <?= $d === $days ? 'aria-current="page"' : '' ?>><?= tt("Last $d days", "Ultimi $d giorni") ?></a>
+            <?php endforeach; ?>
+        </nav>
         <div class="sec" id="sez-visite">
         <section class="tiles">
             <div class="tile"><span class="big"><?= $todayCount ?></span><span><?= tt('visits today', 'visite oggi') ?></span></div>
@@ -220,6 +263,7 @@ function barList(array $items, int $total, callable $h): void {
             <section class="panel-s"><h2><?= tt('Users with an account', 'Utenti con account') ?></h2><?php barList($users, $total, $h); ?></section>
         </div>
 
+        <p class="note"><?= tt('A visit counts as new when the same IP with the same browser was not seen for 30 minutes. Robots, server checks and link previews are not counted.', 'Una visita è nuova quando lo stesso IP con lo stesso browser non si vedeva da 30 minuti. Robot, controlli del server e anteprime dei link non sono contati.') ?></p>
         </div>
         <div class="sec" id="sez-mappa">
         <section class="panel-s" id="mappa">
@@ -335,6 +379,7 @@ function barList(array $items, int $total, callable $h): void {
             </table></div>
             <?php endif; ?>
         </section>
+        <p class="note"><?php if (pageLang() === 'it'): ?>I bot sono contati solo quando la richiesta arriva a PHP (pagine e indirizzi sconosciuti); quello che nginx scarta da solo non si vede qui. Gli scraper noti (SEO, dati) e chi sonda indirizzi come wp-login o .env più di 8 volte in un'ora vengono respinti. Non sono visite: la tabella "Ultime visite" non li include.<?php else: ?>Bots are counted only when the request reaches PHP (pages and unknown addresses); whatever nginx drops by itself does not show here. Known scrapers (SEO, data) and anyone probing addresses such as wp-login or .env more than 8 times in an hour are turned away. They are not visits: the "Latest visits" table does not include them.<?php endif; ?></p>
         </div>
         <div class="sec" id="sez-attacchi">
         <?php $atk = attacksRead(); ?>
@@ -434,9 +479,7 @@ function barList(array $items, int $total, callable $h): void {
         </div>
         </div>
         </div>
-        <p class="note"><?php if (pageLang() === 'it'): ?>I bot sono contati solo quando la richiesta arriva a PHP (pagine e indirizzi sconosciuti); quello che nginx scarta da solo non si vede qui. Gli scraper noti (SEO, dati) e chi sonda indirizzi come wp-login o .env più di 8 volte in un'ora vengono respinti. Non sono visite: la tabella "Ultime visite" non li include.<?php else: ?>Bots are counted only when the request reaches PHP (pages and unknown addresses); whatever nginx drops by itself does not show here. Known scrapers (SEO, data) and anyone probing addresses such as wp-login or .env more than 8 times in an hour are turned away. They are not visits: the "Latest visits" table does not include them.<?php endif; ?></p>
-        <p class="note"><?= tt('A visit counts as new when the same IP with the same browser was not seen for 30 minutes. Robots, server checks and link previews are not counted.', 'Una visita è nuova quando lo stesso IP con lo stesso browser non si vedeva da 30 minuti. Robot, controlli del server e anteprime dei link non sono contati.') ?></p>
-    </main>
+    </div></main>
     <div class="tip" id="tip" hidden></div>
 </body>
 </html>

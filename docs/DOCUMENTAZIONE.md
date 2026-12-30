@@ -372,7 +372,7 @@ cercano nella cronologia, Ctrl+L pulisce, Ctrl+C butta la riga, Ctrl + / Ctrl �
 | **Giochi** | Pagine statiche `pages/<gioco>.html`. Da festa: tutti sulle stanze di `api/spia.php`, con un motore `api/<gioco>_lib.php` per gioco e domande/parole in `lib/<gioco>-q.json`. Da soli: regole nel `js/` del gioco (provate in Node), record nel browser e sull'account (`api/records.php`), classifiche in `api/game_scores.php`; alcuni hanno un endpoint che giudica (`subnet.php`, `vuln.php`, `parola.php`). Poker: `pages/poker.php`, `api/poker.php`, `js/poker.js`. |
 | **Pagine pubbliche** | Giochi, Supporta (`ads.php`), Dona (`dona.php`), Dove vanno i soldi (`soldi.php`), Privacy, Sicurezza (`sicurezza.php`, con `/.well-known/security.txt`), Il progetto, Credits. Curriculum (`resume.php`) privato. |
 | **Account e dati** | `pages/account.php`, `api/account_data.php` (esporta/cancella), `api/retention.php` (cancellazione automatica dei dati vecchi), `js/cookie_consent.js` (annunci di Google solo dopo il consenso). |
-| **Amministrazione** | Persone (`pages/admin_users.php`, `api/admin_users.php`), posta personale @dominio (`pages/mail.php`, `api/webmail.php`, `api/mail_inbound.php`, `js/webmail.js`; guida in `docs/POSTA.md`), newsletter (`pages/newsletter.php`, `api/mail.php`), coda di invio (`api/mailer.php`, `bin/mail-worker.php`), donatori (`api/donors.php`), statistiche di visite e bot (`pages/stats.php`, `api/bots.php`). |
+| **Amministrazione** | Persone (`pages/admin_users.php`, `api/admin_users.php`), posta personale @dominio (`pages/mail.php`, `api/webmail.php`, `api/mail_inbound.php`, `js/webmail.js`; guida in `docs/POSTA.md`), newsletter (`pages/newsletter.php`, `api/mail.php`), coda di invio (`api/mailer.php`, `bin/mail-worker.php`), donatori (`api/donors.php`), pagina di amministrazione con riepilogo e statistiche di visite e bot (`pages/stats.php`, `api/bots.php`), macchine di casa e avvisi (`pages/famiglia.php`). |
 | **Appunti di classe** | `pages/appunti.php`, `js/appunti.js`; API `api/classi.php`, `api/appunti.php`, `api/notifiche.php`; lavoratore AI `bin/appunti-ai.php` (Gemini, promemoria). |
 | **Strumenti** | `pages/strumenti.php`, `js/strumenti/`, `css/strumenti/`; lato server solo `api/domain_check.php`, `api/segreto.php`, `api/viaggio.php`. |
 | **Altre pagine** | Dialetti (`api/dialetti.php`), mail temporanea (`api/tempmail.php`), Hunter (`pages/hunter.php`, `api/hunter_hide.php`), Novità (`api/news.php`), Sotto il cofano (`api/cofano.php`), classifiche (`pages/classifiche.php`). |
@@ -539,6 +539,7 @@ SQLite in modalità WAL. Lo schema ha una versione (`PRAGMA user_version`, oggi 
 | V116 | `missioni_games` (Missioni segrete: stato della partita in JSON, con la missione segreta di ognuno; la stanza vive tre giorni senza mosse) |
 | V117 | `telefono_games` (Telefono senza fili: stato della partita in JSON, con le frasi) e `telefono_draws` (un disegno per riga; via con la stanza o alla partita dopo) |
 | V118 | `pad_signals` (telefoni come telecomandi Wii: i due messaggi con cui telefono e computer si trovano; via alla consegna o dopo un minuto) |
+| V119 | `machine_reports` (l'ultimo stato mandato da ogni macchina di casa), `admin_alerts` (avvisi riletti da ntfy, 90 giorni), `alert_sources` (fin dove è stato letto ogni indirizzo ntfy); `app_devices.alert_seen` |
 
 **Regole:** mai DDL fuori dalle migrazioni; ogni modifica = nuova `migrateVN()` + `DB_SCHEMA_VERSION` + chiamata in
 `runMigrations()` (`updatesite.sh` legge la versione attesa da `database.php`). Sul server il database non va aperto con `sqlite3` da un utente
@@ -705,6 +706,7 @@ Tipi di materiale (`kind`): `appunti`, `slide`, `libro`, `domande`, `prova`, `al
 | `scacchi.php` | tutti (POST: registrati) | GET: i propri numeri di scacchi e i dieci Elo più alti contro persone; POST `{data}`: salva i numeri della pagina (massimo 60 KB, li rilegge solo chi li ha scritti) |
 | `flashcard.php` | membri della classe | mazzi di carte domanda/risposta, propri o condivisi con la classe: `list`, `deck`, `asked` (GET), `save`, `delete`, `review`, `generate` (POST); salvare un mazzo cambiato altrove dà 409 `changed` |
 | `app_notifiche.php` | app Android (token del telefono) | notifiche e avvisi dei messaggi privati dopo l'ultimo visto; `Authorization: Bearer`, senza cookie né CSRF; `?off=1` dimentica il telefono |
+| `famiglia.php` | admin (CSRF) / macchine (`FAMILY_TOKEN`) | POST `{action: "wake", name}`: accende una macchina (Wake-on-LAN); POST con `Authorization: Bearer`: una macchina manda batteria e lavori in corso |
 | `parola_top.php` | tutti | le serie più lunghe della Parola del giorno (solo quelle viste dal server) |
 | `records.php` | registrati | record personali dei giochi da soli (`submit`, `sync`) |
 | `game_scores.php` | tutti / registrati | classifiche Top 10 (Tetris, 2048, Snake, Campo minato, Subnetting rush) |
@@ -826,6 +828,7 @@ Si parte da `.env.example`, che spiega ogni voce.
 | `STATUS_CHECKS` | servizi mostrati nella finestra STATUS (max 8) |
 | `ADSENSE_CLIENT`, `ADSENSE_SLOT_GAMES`, `ADSENSE_SLOT_SUPPORT` | annunci: spenti (e nessun avviso sui cookie) finché manca uno slot, vedi `docs/ADSENSE.md` |
 | `VISIT_NTFY_URL`, `VISIT_NOTIFY`, `VISIT_GAP_MIN`, `VISIT_NOTIFY_MAX_PER_HOUR` | registro visite e notifiche |
+| `FAMILY_MACHINES`, `FAMILY_TOKEN` | macchine di `pages/famiglia.php` (nome, indirizzo, MAC) e segreto con cui mandano il loro stato |
 | `MC_DIR`, `WAKE_SCRIPT` | vecchio pannello Node (Minecraft, Wake-on-LAN) |
 | `GEMINI_API_KEY`, `GEMINI_AUTH` | chiave di Google AI Studio per gli Appunti; `bearer` per le chiavi nuove `AQ.` se Google rifiuta l'header |
 | `GEMINI_MODEL_FAST`, `GEMINI_FAST_RPM`, `GEMINI_FAST_RPD`, `GEMINI_MODEL_SMART`, `GEMINI_SMART_RPM`, `GEMINI_SMART_RPD` | modelli e limiti gratuiti (al minuto e al giorno); `php bin/appunti-ai.php --models` elenca i modelli della chiave |

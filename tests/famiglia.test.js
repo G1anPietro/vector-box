@@ -118,8 +118,18 @@ test.describe('family', () => {
         say('Disk space low', '9%'); say('visit', 'a', 2); say('visit', 'b', 2); again();
         await run('php', [path.join(site.root, 'bin/appunti-ai.php'), '--bells-only']);   // the timer of the server
         const items = await mine('?n=0&m=0');
-        assert.deepEqual(items.map((i) => [i.title, i.body, i.url]).sort(), [['Disk space low', '9%', '/pages/famiglia.php'], ['Visite al sito', '2 visite nuove', '/pages/famiglia.php']]);
+        assert.deepEqual(items.map((i) => [i.title, i.body, i.url]).sort(), [['Disk space low', '9%', '/pages/famiglia.php'], ['Visits to the site', '2 new visits', '/pages/famiglia.php']]);
         assert.deepEqual(await mine('?n=0&m=0'), []); assert.deepEqual(await theirs('?n=0&m=0'), []);
+    });
+
+    test('the administration page: what needs a look, the ways to the other pages, the latest alerts', async () => {
+        const html = async () => (await admin.get('/pages/stats.php?lang=en')).text.split('id="sez-riepilogo"')[1].split('id="sez-visite"')[0];
+        const first = await html();
+        assert.match(first, /<a href="famiglia\.php">An important alert in the last 24 hours/);   // the backup, priority 5
+        for (const p of ['famiglia', 'admin_users', 'mail', 'newsletter', 'hunter', 'stato']) assert.ok(first.includes(`href="${p}.php"`), p);
+        assert.match(first, /Disk space low/); assert.ok(!first.includes('someone'), 'no visits among the alerts');
+        site.db('UPDATE admin_alerts SET at = at - 90000');
+        assert.ok(!(await html()).includes('important alert in'));
     });
 
     test('tools/famiglia-invia.py sends the battery and the jobs', async () => {

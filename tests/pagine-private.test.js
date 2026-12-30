@@ -9,7 +9,7 @@ test.before(async () => { site = await startSite(); });
 test.after(() => site.stop());
 
 test('refused pages: 403, a real page in both languages, nothing of the page itself', async () => {
-    for (const p of ['admin_users', 'stats', 'newsletter', 'mail', 'hunter', 'reader', 'resume']) {
+    for (const p of ['admin_users', 'famiglia', 'stats', 'newsletter', 'mail', 'hunter', 'reader', 'resume']) {
         for (const [lang, h1, login] of [['it', 'Pagina privata', 'Accedi'], ['en', 'Private page', 'Log in']]) {
             const r = await fetch(`${site.base}/pages/${p}.php`, { headers: { Cookie: 'vb_lang=' + lang } });
             const html = await r.text();

@@ -70,7 +70,7 @@ test('private cards: the book reader only for who may read books, statistics onl
     const admin = await makeAdmin(site, 'menu_admin');
     const home = (await admin.get('/?lang=en')).text;
     assert.ok(has(home, 'reader') && has(home, 'stats'), 'the admin sees both');
-    assert.match(home, /Book reader/); assert.match(home, /Statistics/); assert.match(home, /Private/);
+    assert.match(home, /Book reader/); assert.match(home, /Administration/); assert.match(home, /Private/);
     assert.ok(has(home, 'mail') && !has(page, 'mail') && !home.includes('STATISTICS'), 'the admin also sees Mail (a plain account does not); nothing else is on the menu');
 
     assert.equal((await admin.post('/api/moderate_book_access.php', { action: 'grant', username: 'menu_reader' })).json.success, true);

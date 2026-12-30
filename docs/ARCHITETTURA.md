@@ -294,6 +294,10 @@ Gli scacchi qui hanno la loro pagina, `scacchiera.html#match-ID`; orologio, patt
 **Notifiche dell'app Android**: `js/avvisi.js` (blocco `noticesBox()` di `includes/scrivania.php`) chiede il permesso e un codice (`notifiche.php`, `app_on`,
 tabella `app_devices`); il telefono lo usa ogni 15 minuti con `api/app_notifiche.php`, senza sessione. Tutto ciò che passa da `notifyUsers()` arriva anche lì.
 
+**Famiglia** (`pages/famiglia.php`, solo admin, `api/famiglia_lib.php`): il server fa un ping alle macchine con un indirizzo (`FAMILY_MACHINES`); le altre mandano da sole il loro stato una volta al
+minuto con `tools/famiglia-invia.py` (batteria, più i lavori scritti dal programma `~/.config/famiglia/jobs`). Gli avvisi si rileggono da ntfy (`alertsCollect`, dal lavoratore ogni due minuti
+e all'apertura della pagina): chi scrive a ntfy compare qui e nell'app degli admin senza cambiare niente. Le visite (priorità 2 o meno) nell'app sono una riga sola.
+
 **Giochi in due con un telefono a testa** (`tavolo.html`, gioco `tavolo`): Tris, Forza 4, Memory e dama stanno in un solo modulo, `api/tavolo_lib.php`,
 e in una sola tabella; l'impostazione `kind` dice quale. Per aggiungerne uno: il nome in `TAVOLO_KINDS`, la mossa in `tavoloMove()`, che cosa vedono i
 telefoni in `tavoloView()`, il disegno in `js/tavolo/game.js` e i testi `tv_*`. Le regole della dama esistono due volte, `js/dama-regole.js` (pagina e

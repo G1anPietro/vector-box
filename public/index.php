@@ -116,8 +116,8 @@ $CARDS = [
     ],
     [
         'look' => 'stats', 'href' => 'pages/stats.php', 'private' => true, 'show' => $access['admin'],
-        'name' => ['it' => 'Statistiche', 'en' => 'Statistics'],
-        'line' => ['it' => 'Visite al sito e pagine più viste.', 'en' => 'Site visits and most viewed pages.'],
+        'name' => ['it' => 'Amministrazione', 'en' => 'Administration'],
+        'line' => ['it' => 'Avvisi, macchine di casa, utenti e statistiche.', 'en' => 'Alerts, machines of the house, users and statistics.'],
     ],
 ];
 $PICKS = ['spia', 'vergogna', 'lupus', 'scacchiera', 'tetris', 'dadi', 'navale', 'bandiere', 'solitario', 'cucu'];   // a phone shows the first five

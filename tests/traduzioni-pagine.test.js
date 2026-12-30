@@ -34,8 +34,8 @@ test('admin pages and the home page of a logged-in admin follow the language', a
             assert.ok(!check(visibleText(r.text)), `${p} ?lang=${lang} still reads ${name}`);
         }
     }
-    assert.match((await admin.get('/desktop.php?lang=en')).text, /<span>Statistics</);
-    assert.match((await admin.get('/desktop.php?lang=it')).text, /<span>Statistiche</);
+    assert.match((await admin.get('/desktop.php?lang=en')).text, /<span>Administration</);
+    assert.match((await admin.get('/desktop.php?lang=it')).text, /<span>Amministrazione</);
 });
 
 test('every PHP page loads i18n.js before any deferred script and the desktop has the link to the other language', async () => {
