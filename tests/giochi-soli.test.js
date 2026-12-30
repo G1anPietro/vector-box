@@ -55,14 +55,14 @@ test('the solo games in a browser', { skip: !chromium && 'Playwright missing' },
             await p.focus('.ar-top a'); await p.keyboard.press('Enter'); await p.waitForURL(/giochi\.php/);
         });
         await t.test('defend the server: a tower can be built while paused, and the message says it is still paused', async () => {
-            const p = await open('difesa'), box = await p.locator('#df-canvas').boundingBox();
-            const tap = (x, y) => p.mouse.click(box.x + (x + 0.5) * box.width / 12, box.y + (y + 0.5) * box.height / 8);
+            const p = await open('difesa');
+            const tap = async (x, y) => { const box = await p.locator('#df-canvas').boundingBox(); await p.mouse.click(box.x + (x + 0.5) * box.width / 12, box.y + (y + 0.5) * box.height / 8); };
             await p.click('#df-go'); assert.equal(await p.textContent('#df-best'), '1'); await p.click('#df-pause'); await tap(5, 2);
             assert.equal(await p.textContent('#df-bytes'), '100'); assert.match(await p.textContent('#df-msg'), /In pausa/);
         });
         await t.test('defend the server: sounds when a tower is built or refused, when a wave starts, when a virus falls or gets through', async () => {
-            const p = await open('difesa'), box = await p.locator('#df-canvas').boundingBox();
-            const tap = (x, y) => p.mouse.click(box.x + (x + 0.5) * box.width / 12, box.y + (y + 0.5) * box.height / 8);
+            const p = await open('difesa');
+            const tap = async (x, y) => { const box = await p.locator('#df-canvas').boundingBox(); await p.mouse.click(box.x + (x + 0.5) * box.width / 12, box.y + (y + 0.5) * box.height / 8); };
             await p.evaluate(() => { window.heard = []; VBFx.play = (n) => window.heard.push(n); });
             const heard = () => p.evaluate(() => window.heard.splice(0));
             await tap(5, 2); await tap(5, 1); assert.deepEqual(await heard(), ['click', 'bad']);
