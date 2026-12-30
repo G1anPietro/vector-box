@@ -5,7 +5,7 @@
     'use strict';
     const $ = (id) => document.getElementById(id), it = document.documentElement.lang === 'it', T = (en, ita) => (it ? ita : en);
     const hex = () => [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join('');
-    const kept = (key, make) => { try { let v = sessionStorage.getItem(key); if (!v) sessionStorage.setItem(key, v = make()); return v; } catch { return make(); } };
+    const kept = (key, make, where = 'sessionStorage') => { try { let v = window[where].getItem(key); if (!v) window[where].setItem(key, v = make()); return v; } catch { return make(); } };
     const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
     const PC = 'c'.repeat(16), PACKET = 38, VERSION = 3, KEYS = ['a', 'b', 'one', 'two', 'minus', 'plus', 'home', 'up', 'down', 'left', 'right', 'center', 'c', 'z', 'nunchuk'];   // the order of the bits in telecomandi.py
     const room = /^#[0-9a-f]{16}$/.test(location.hash) ? location.hash.slice(1) : '';
@@ -31,7 +31,7 @@
 
     function phone() {
         const me = kept('vb_pad_dev', hex), packet = new DataView(new ArrayBuffer(PACKET));
-        let held = 0, motion = [0, 0, 1, 0, 0, 0], sensed = 0, gyro = false, count = 0, channel = null, stick = [0, 0];
+        let held = 0, motion = [0, 0, 1, 0, 0, 0], sensed = 0, gyro = false, count = 0, channel = null, stick = [0, 0], tries = 0, unheard = 0, drop = null;
         const state = (text, n = 0) => { $('tc-state').textContent = text; [...$('tc-leds').children].forEach((led, i) => led.classList.toggle('on', i === n - 1)); };
         const send = () => {
             if (channel?.readyState !== 'open' || channel.bufferedAmount > PACKET * 2) return;   // on a bad network the old readings are thrown away, not queued
@@ -39,18 +39,20 @@
             packet.setUint16(5, held, true);
             motion.forEach((v, i) => packet.setFloat32(7 + i * 4, v, true));
             stick.forEach((v, i) => packet.setInt8(31 + i, v));
-            aim.forEach((v, i) => packet.setUint16(33 + i * 2, Math.round((v + 1) * 32767.5), true));
+            aim.forEach((v, i) => packet.setUint16(33 + i * 2, Math.round((within(v, 1) + 1) * 32767.5), true));
             packet.setInt8(37, Math.round(roll / 90 * 127));
             channel.send(packet.buffer);
         };
         // The iPhone gives the acceleration with the opposite sign of what the standard says
         const sign = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? -1 : 1;
-        // The pointer, -1 to 1 on each axis, worked out here from the rotation. It stops at the edges: pushing against one puts it right again.
-        const YAW = 12.5, PITCH = 10, RAD = Math.PI / 180;   // degrees from the middle to the edge in Dolphin (telecomandi.py)
+        // The pointer, -1 to 1 on each axis, worked out here from the rotation. It goes on a little past the edges, as a real remote does: coming back it finds its place.
+        const YAW = 12.5, PITCH = 10, PAST = 1.4, RAD = Math.PI / 180;   // degrees from the middle to the edge in Dolphin (telecomandi.py)
         const speed = $('tc-speed'), within = (v, most) => Math.max(-most, Math.min(most, v)), dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
         try { speed.value = localStorage.getItem('vb_pad_speed') ?? speed.value; } catch { /* the usual one */ }
         speed.addEventListener('input', () => { try { localStorage.setItem('vb_pad_speed', speed.value); } catch { /* not kept */ } });
-        let aim = [0, 0], roll = 0, up = null, read = 0, told = [0, 0, 0];   // up: where the sky is, for the remote; told: aim and roll of the last reading
+        let aim = [0, 0], roll = 0, up = null, raised = 0, read = 0, centre = false, told = [0, 0, 0];   // up: where the sky is, for the remote; told: aim and roll of the last reading
+        /** How the phone is held now becomes "level": held upright in front of the face, games would believe in a remote that points at the ceiling, and turn the pointer upside down. */
+        const level = ([x, y, z]) => { raised = Math.hypot(y, z) > 0.3 ? Math.atan2(y, z) : raised; };
         /** acc in g and turn in degrees a second, as the remote feels them: x right, y to its top, z out of its face. */
         const sense = (acc, turn, dt) => {
             if (up) {
@@ -61,17 +63,18 @@
             up = up.map((v) => v / long);
             if (side && !nunchuk) roll = 0;   // a wheel or a pad: the pointer waits where it is
             else if (gyro) {
-                const level = [1 - up[0] * up[0], -up[0] * up[1], -up[0] * up[2]], flat = Math.hypot(...level);   // to the right of who points, along the floor
+                const right = [1 - up[0] * up[0], -up[0] * up[1], -up[0] * up[2]], flat = Math.hypot(...right);   // to the right of who points, along the floor
                 if (flat > 0.3) {
-                    const left = dot(turn, up), rise = dot(turn, level) / flat, move = speed.value * Math.min(1, Math.hypot(left, rise) / 1.5) * dt;   // under 1.5 degrees a second it is the hand that trembles
-                    aim = [within(aim[0] - left * move / YAW, 1), within(aim[1] + rise * move / PITCH, 1)];
+                    const left = dot(turn, up), rise = dot(turn, right) / flat, move = speed.value * Math.min(1, Math.hypot(left, rise) / 1.5) * dt;   // under 1.5 degrees a second it is the hand that trembles
+                    aim = [within(aim[0] - left * move / YAW, PAST), within(aim[1] + rise * move / PITCH, PAST)];
                 }
                 roll = within(Math.atan2(-up[0], up[2]) / RAD, 90) * within(Math.max(0, Math.hypot(up[0], up[2]) - 0.3) / 0.3, 1);   // a remote that points at the ceiling has no roll
             }
             // Dolphin turns the remote by aim and roll and adds that to what the sensors say: it is taken away here, so games feel the phone as it is
-            const [cx, cy, cr] = [aim[0] * YAW, aim[1] * PITCH, roll].map((v) => Math.cos(v * RAD)), [sx, sy, sr] = [aim[0] * YAW, aim[1] * PITCH, roll].map((v) => Math.sin(v * RAD));
-            const x = -acc[0] * cr - acc[2] * sr, z = -acc[0] * sr + acc[2] * cr, y = -acc[1] * cx - x * sx, was = told;
-            told = [aim[0] * YAW, aim[1] * PITCH, roll];
+            const was = told;
+            told = [within(aim[0], 1) * YAW, within(aim[1], 1) * PITCH, roll];
+            const [cx, cy, cr] = told.map((v) => Math.cos(v * RAD)), [sx, sy, sr] = told.map((v) => Math.sin(v * RAD));
+            const x = -acc[0] * cr - acc[2] * sr, z = -acc[0] * sr + acc[2] * cr, y = -acc[1] * cx - x * sx;
             const [dx, dy, dr] = told.map((v, i) => (dt ? (v - was[i]) / dt : 0));
             motion = [-(x * cx - acc[1] * sx), -(y * cy + z * sy), z * cy - y * sy, turn[0] - dy, turn[1] - dr, turn[2] + dx];
         };
@@ -80,8 +83,11 @@
             sensed = Date.now();
             gyro ||= r?.alpha != null;
             // Sideways with the Nunchuk it is held like a game pad, but for the game it is a remote that points ahead
-            const ahead = ([x, y, z]) => (side && nunchuk ? [-y, x, z] : [x, y, z]);
-            sense(ahead([a.x, a.y, a.z].map((v) => sign * v / 9.80665)), ahead([r?.alpha ?? 0, r?.beta ?? 0, r?.gamma ?? 0]), read ? within(Math.max(0, timeStamp - read) / 1000, 0.1) : 0);   // around x, y, z: not the order of deviceorientation
+            const ahead = ([x, y, z]) => (side && nunchuk ? [-y, x, z] : [x, y, z]), acc = ahead([a.x, a.y, a.z].map((v) => sign * v / 9.80665));
+            if (side && !nunchuk) raised = 0; else if (centre || (!up && nunchuk)) level(acc);
+            centre = false;
+            const lower = ([x, y, z]) => [x, y * Math.cos(raised) - z * Math.sin(raised), y * Math.sin(raised) + z * Math.cos(raised)];
+            sense(lower(acc), lower(ahead([r?.alpha ?? 0, r?.beta ?? 0, r?.gamma ?? 0])), read ? within(Math.max(0, timeStamp - read) / 1000, 0.1) : 0);   // around x, y, z: not the order of deviceorientation
             read = timeStamp;
             send();
         });
@@ -94,7 +100,7 @@
         const press = () => {
             const seen = new Set([...fingers.values()].flat()), now = [...seen].reduce((bits, k) => bits | 1 << KEYS.indexOf(side && !nunchuk && SIDEWAYS[k] || k), nunchuk ? 1 << KEYS.indexOf('nunchuk') : 0);
             if (now & ~held) navigator.vibrate?.(12);
-            if (seen.has('center')) aim = [0, 0];
+            if (seen.has('center') && !(held & 1 << KEYS.indexOf('center'))) { aim = [0, 0]; up = null; centre = true; }
             held = now;
             for (const b of pad.querySelectorAll('.k')) b.classList.toggle('on', seen.has(b.dataset.k));
             send();
@@ -162,10 +168,12 @@
         const connect = async () => {
             const pc = connection(), line = pc.createDataChannel('pad', { ordered: false, maxRetransmits: 0 });
             let worked = false, over;
-            const ended = new Promise((ok) => { over = ok; });
+            const ended = new Promise((ok) => { over = drop = ok; }), n = ++tries;
+            unheard = 0;
             line.onopen = () => { worked = true; channel = line; send(); };
             line.onmessage = ({ data }) => {
                 const m = JSON.parse(data);
+                unheard = 0;
                 if (typeof m === 'number') { $('tc-ms').textContent = Math.round(performance.now() - m) + ' ms'; return; }
                 if (m.full) return state(T('There are already four players.', 'Ci sono già quattro giocatori.'));
                 state(!sensed ? T('No motion sensors: buttons only', 'Niente sensori di movimento: solo i tasti') : !gyro ? T('No gyroscope in this phone: it cannot point', 'Questo telefono non ha il giroscopio: non può puntare') : T('Player', 'Giocatore') + ' ' + m.player, m.player);
@@ -177,11 +185,11 @@
             });
             try {
                 await pc.setLocalDescription();
-                await ask({ action: 'signal', room, dev: me, to: PC, body: JSON.stringify(await half(pc)) });
+                await ask({ action: 'signal', room, dev: me, to: PC, body: JSON.stringify({ ...await half(pc), n }) });
                 for (let i = 0; i < 12 && !worked && !pc.remoteDescription; i++) {
                     await wait(800);
-                    const answer = (await ask({ action: 'take', room, dev: me })).signals.pop();
-                    if (answer) await pc.setRemoteDescription(JSON.parse(answer.body));
+                    const answer = (await ask({ action: 'take', room, dev: me })).signals.map((s) => JSON.parse(s.body)).find((s) => s.n === n);   // not the late answer to a try before
+                    if (answer) await pc.setRemoteDescription(answer);
                 }
                 if (pc.remoteDescription) await Promise.race([ended, wait(10000).then(() => worked && ended)]);
             } catch (e) { console.warn(e); }
@@ -190,7 +198,8 @@
             pc.close();
             return worked;
         };
-        setInterval(() => { if (channel?.readyState === 'open') channel.send(String(performance.now())); }, 2000);   // the page of the computer sends it back: the delay between the two
+        // The page of the computer sends it back: the delay between the two. Three without an answer = the line is dead (the phone was locked, the page opened again), and the browser would take half a minute to say so
+        setInterval(() => { if (channel?.readyState !== 'open') return; if (++unheard > 3) drop(); else channel.send(String(performance.now())); }, 1000);
         const awake = async () => { try { await navigator.wakeLock.request('screen'); } catch { /* not in this browser */ } };
         $('tc-go').addEventListener('click', async () => {
             const allowed = window.DeviceMotionEvent?.requestPermission?.().catch(() => '');   // the iPhone asks, and only from a touch
@@ -210,7 +219,7 @@
     }
 
     function computer() {
-        const code = kept('vb_pad_room', hex), players = [null, null, null, null];   // {dev, pc, line, last}: a phone that comes back finds its place
+        const code = kept('vb_pad_room', hex, 'localStorage'), players = [null, null, null, null];   // {dev, pc, line, last}: a phone that comes back finds its place
         let program = null, ips = [], old = false, again = false;
         const draw = () => $('tc-players').replaceChildren(...players.map((p, i) => {
             const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span');
@@ -235,9 +244,9 @@
             ws.onclose = () => { program = null; told(); setTimeout(plug, 2000); };
         };
         const told = () => {
-            $('tc-prog').textContent = program ? old ? T('It is running, but it is an old version: stop it, download the new one and start it with --dolphin.', 'È acceso, ma è una versione vecchia: fermalo, scarica quella nuova e avviala con --dolphin.') : again ? T('It is running, but Dolphin has the old settings: close Dolphin, stop the program and start it with --dolphin.', 'È acceso, ma Dolphin ha le impostazioni vecchie: chiudi Dolphin, ferma il programma e avvialo con --dolphin.') : T('It is running.', 'È acceso.') : T('It is not running on this computer, or this browser does not let the page reach it.', 'Su questo computer non è acceso, o questo browser non lascia che la pagina lo raggiunga.');
-            $('tc-prog').className = program && !old && !again ? 'yes' : 'no';
-            $('tc-how').hidden = !!program && !old && !again;
+            $('tc-prog').textContent = program ? old ? T('It is running, but it is an old version: stop it, download the new one and start it with --dolphin.', 'È acceso, ma è una versione vecchia: fermalo, scarica quella nuova e avviala con --dolphin.') : again ? T('It is running, and it has updated the settings of Dolphin: if Dolphin was open, close it and open it again.', 'È acceso, e ha aggiornato le impostazioni di Dolphin: se Dolphin era aperto, chiudilo e riaprilo.') : T('It is running.', 'È acceso.') : T('It is not running on this computer, or this browser does not let the page reach it.', 'Su questo computer non è acceso, o questo browser non lascia che la pagina lo raggiunga.');
+            $('tc-prog').className = program && !old ? 'yes' : 'no';
+            $('tc-how').hidden = !!program && !old;
         };
 
         const hear = async (dev, offer) => {
@@ -264,7 +273,7 @@
             pc.addEventListener('connectionstatechange', () => { if (pc.connectionState === 'failed') pc.close(); draw(); });
             await pc.setRemoteDescription(offer);
             await pc.setLocalDescription();
-            await ask({ action: 'signal', room: code, dev: PC, to: dev, body: JSON.stringify(await half(pc, ips)) });
+            await ask({ action: 'signal', room: code, dev: PC, to: dev, body: JSON.stringify({ ...await half(pc, ips), n: offer.n }) });
         };
         const look = async () => {
             try { for (const s of (await ask({ action: 'take', room: code, dev: PC })).signals) hear(s.from, JSON.parse(s.body)).catch(console.warn); } catch (e) { console.warn(e); }

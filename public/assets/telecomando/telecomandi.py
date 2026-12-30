@@ -47,6 +47,7 @@ class Pad:
 
 
 pads = [Pad() for _ in range(4)]
+updated = False  # this time it has changed the settings of Dolphin
 clients = {}  # address of a Dolphin -> {pad: time of its last request}
 server_id = int.from_bytes(os.urandom(4), "little")
 
@@ -150,7 +151,7 @@ async def page(reader, writer, dsu):
             return
         accept = base64.b64encode(hashlib.sha1((headers["sec-websocket-key"] + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest()).decode()
         writer.write(f"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\n\r\n".encode())
-        hello = json.dumps({"v": 3, "again": old_settings(), "ips": addresses()[:8]}).encode()
+        hello = json.dumps({"v": 3, "again": updated, "ips": addresses()[:8]}).encode()
         writer.write(bytes((0x81, 126)) + struct.pack(">H", len(hello)) + hello if len(hello) > 125 else bytes((0x81, len(hello))) + hello)
         print("The page is connected.")
         while True:
@@ -205,10 +206,15 @@ def folders():
     return [d for d in usual if (d / "Dolphin.ini").is_file()]
 
 
-def old_settings():
-    """Dolphin was set up by an older version of this program: the pointer would not work."""
-    texts = [f.read_text(encoding="utf-8", errors="replace") for d in folders() if (f := d / "WiimoteNew.ini").is_file()]
-    return any("DSUClient/0/Phones" in t and REMOTE["IR/Right"] not in t for t in texts)
+def update_dolphin():
+    """The folders set up by an older version of this program, where the pointer would not work, get the settings of this one."""
+    global updated
+    for d in folders():
+        text = f.read_text(encoding="utf-8", errors="replace") if (f := d / "WiimoteNew.ini").is_file() else ""
+        if "DSUClient/0/Phones" in text and REMOTE["IR/Right"] not in text:
+            set_up_dolphin(d)
+            updated = True
+            print("If Dolphin was open, close it and open it again.")
 
 
 def set_up_dolphin(folder):
@@ -248,8 +254,7 @@ async def main():
         await asyncio.start_server(lambda r, w: page(r, w, dsu), "127.0.0.1", PAGE_PORT)
     except OSError:
         sys.exit("The ports 26760 and 26761 are taken: is this program already running, or another one for controllers?")
-    if old_settings():
-        print("Dolphin still has the settings of an older version: stop me, close Dolphin and start me again with --dolphin.")
+    update_dolphin()
     print("Ready. Open talvera.site/pages/telecomando.php on this computer. Ctrl+C to stop.")
     while True:
         await asyncio.sleep(0.05)

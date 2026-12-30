@@ -80,7 +80,7 @@ test('two phones, the computer and Dolphin', { skip: (!chromium && 'Playwright m
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(`${site.base}/pages/telecomando.php`);
     await page.locator('#tc-prog.yes').waitFor();
-    const code = await page.evaluate(() => sessionStorage.getItem('vb_pad_room'));
+    const code = await page.evaluate(() => localStorage.getItem('vb_pad_room'));
 
     const phone = async () => {
         const p = await (await browser.newContext({ locale: 'en-GB', viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true })).newPage();
@@ -152,7 +152,7 @@ test('two phones, the computer and Dolphin', { skip: (!chromium && 'Playwright m
     await move(flat, still); await until('in the middle', () => p0().aim.every((v) => Math.abs(v) < 0.001));
     await move(flat, [0, 0, -20]); await until('right, and it stops at the edge', () => p0().aim[0] === 1);
     await until('at the edge the game feels the whole turn', () => p0().gyro[1] === 20);
-    near(p0().feels, [0, 0, 1], 0.02, 'flat');
+    near(p0().feels, [0, 0, 1], 0.02, 'flat'); assert.equal(p0().aim[0], 1);
     await move(flat, [0, 0, 20]); await until('it comes back at once', () => p0().aim[0] < 0.9);
     await move(flat, [0, 0, 1]); const slow = p0().aim[0]; await until('slow turns count too', () => p0().aim[0] < slow - 0.05);
     await move(flat, still); await hold(one, 'center'); await until('center', () => p0().aim.every((v) => Math.abs(v) < 0.001)); await one.mouse.up();
@@ -163,7 +163,12 @@ test('two phones, the computer and Dolphin', { skip: (!chromium && 'Playwright m
     // Sideways with the Nunchuk: the top of the phone is on the left, up is its right edge
     await one.locator('#tc-nunchuk').click(); await one.locator('#tc-side').click();
     await move([0.5, 0, Math.sqrt(0.75)], still); await hold(one, 'center'); await until('center', () => p0().aim.every((v) => Math.abs(v) < 0.001)); await one.mouse.up();
-    await until('raised ahead, not leaning', () => Math.abs(p0().roll) < 1 && Math.abs(p0().feels[1] + 0.5) < 0.02);
+    await until('held like that = level, not leaning', () => Math.abs(p0().roll) < 1 && Math.abs(p0().feels[1]) < 0.02 && Math.abs(p0().feels[2] - 1) < 0.02);
+    // Past upright, in front of the face: still level, and right is right (Dolphin turned the pointer upside down)
+    const face = [Math.sin(100 * Math.PI / 180), 0, Math.cos(100 * Math.PI / 180)];
+    await move(face, still); await hold(one, 'center'); await one.mouse.up(); await until('level', () => p0().aim.every((v) => Math.abs(v) < 0.001) && Math.abs(p0().feels[2] - 1) < 0.02 && Math.abs(p0().roll) < 1);
+    await move(face, face.map((v) => v * -10)); await until('right', () => p0().aim[0] > 0.3); assert.ok(Math.abs(p0().aim[1]) < 0.05, 'and only right');
+    await hold(one, 'center'); await one.mouse.up(); await move([0.5, 0, Math.sqrt(0.75)], still); await hold(one, 'center'); await until('center', () => p0().aim.every((v) => Math.abs(v) < 0.001)); await one.mouse.up();
     await move([0.5, 0, Math.sqrt(0.75)], [0, -10, 0]); await until('up', () => p0().aim[1] > 0.3); assert.ok(Math.abs(p0().aim[0]) < 0.1, 'and only up');
     // Sideways without it, a wheel: the pointer waits, the sensors go as they are
     await one.locator('#tc-nunchuk').click(); await move([1, 0.5, 0], [20, 10, -30]);
@@ -175,7 +180,13 @@ test('two phones, the computer and Dolphin', { skip: (!chromium && 'Playwright m
     await one.reload(); await one.locator('#tc-go').click();
     await until('back', async () => await page.locator('.tc-players .on').count() === 2);
     assert.equal(await one.locator('#tc-leds i').first().getAttribute('class'), 'on');
-    await page.close();
+    // A line that dies without a word: the phone notices and comes back by itself
+    const lights = () => one.locator('#tc-leds .on').count(), stuck = page.evaluate(() => { const end = Date.now() + 6000; while (Date.now() < end); });
+    await until('it notices', async () => !(await lights())); await stuck; await until('it is back', async () => await lights() === 1);
+    // The page closed and opened again has the same code
+    const again = await page.context().newPage(); await page.close(); await again.goto(`${site.base}/pages/telecomando.php`);
+    await until('both find the new page', async () => await again.locator('.tc-players .on').count() === 2);
+    await again.close();
     await until('nobody', () => dolphin.ports[0] === 0 && dolphin.ports[1] === 0);
     assert.deepEqual(errors, []);
 });
@@ -198,14 +209,14 @@ test('it sets Dolphin up, keeping the rest and the old files', { skip: !python &
     assert.match(read('WiimoteNew.ini.before-phones'), /Device = Old/);
 });
 
-test('it notices a Dolphin set up by an older version', { skip: !python && 'Python missing' }, () => {
+test('it updates a Dolphin set up by an older version', { skip: !python && 'Python missing' }, () => {
     const fs = require('node:fs'), home = fs.mkdtempSync(path.join(site.root, 'home-')), dir = path.join(home, 'dolphin-emu');
-    const old = () => spawnSync('python3', ['-c', `import sys; sys.path.insert(0, ${JSON.stringify(path.join(site.root, 'public/assets/telecomando'))}); import telecomandi as t; print(t.old_settings()); t.set_up_dolphin("") if sys.argv[1:] else 0`, ...(old.fix ? ['fix'] : [])], { encoding: 'utf8', env: { ...process.env, HOME: home, XDG_CONFIG_HOME: home } }).stdout.split('\n')[0];
+    const old = () => spawnSync('python3', ['-c', `import sys; sys.path.insert(0, ${JSON.stringify(path.join(site.root, 'public/assets/telecomando'))}); import telecomandi as t; t.update_dolphin(); print(t.updated)`], { encoding: 'utf8', env: { ...process.env, HOME: home, XDG_CONFIG_HOME: home } }).stdout.trim().split('\n').at(-1);
     fs.mkdirSync(dir); fs.writeFileSync(path.join(dir, 'Dolphin.ini'), '[Core]\n');
     assert.equal(old(), 'False', 'never set up: nothing to say');
     fs.writeFileSync(path.join(dir, 'WiimoteNew.ini'), '[Wiimote1]\nDevice = DSUClient/0/Phones\nIMUIR/Recenter = L1\n');
-    old.fix = true; assert.equal(old(), 'True'); old.fix = false;
-    assert.equal(old(), 'False');
+    assert.equal(old(), 'True'); assert.match(fs.readFileSync(path.join(dir, 'WiimoteNew.ini'), 'utf8'), /IMUIR\/Enabled = False/);
+    assert.equal(old(), 'False', 'once');
 });
 
 test('only the page of the site may speak to the program', { skip: !python && 'Python missing' }, async () => {
