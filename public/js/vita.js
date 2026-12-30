@@ -71,7 +71,6 @@
         const DELAYS = [800, 500, 300, 200, 120, 80, 50, 30];
         let cells = empty(), gen = 0, timer = null, paint = null;
 
-        const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#ff8a3d';
         function size() {
             const px = Math.min(window.innerWidth - 24, 480);
             const dpr = window.devicePixelRatio || 1;
@@ -82,7 +81,7 @@
         function draw() {
             const c = canvas.width / N;
             ctx.fillStyle = '#14121a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = css('--accent');
+            ctx.fillStyle = '#ff8a3d';
             for (let i = 0; i < cells.length; i++) if (cells[i]) ctx.fillRect((i % N) * c + 0.5, ((i / N) | 0) * c + 0.5, c - 1, c - 1);
             $('vi-gen').textContent = String(gen);
             $('vi-pop').textContent = String(population(cells));

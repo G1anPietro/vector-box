@@ -1,5 +1,5 @@
 #tr-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(92vw, 380px, max(240px, 100vh - 24px)); aspect-ratio: 1; }
-.cell { padding: 0; border-radius: 8px; background: #322d45; font: 700 clamp(2.4rem, 14vw, 4rem) ui-monospace, monospace; line-height: 1; color: var(--ink); }
+.cell { --ink: #f4eefb; --muted: #b9b0cc; --accent: #ff8a3d; --accent-bg: #4a2c1c; padding: 0; border-radius: 8px; background: #322d45; font: 700 clamp(2.4rem, 14vw, 4rem) ui-monospace, monospace; line-height: 1; color: var(--ink); }
 .cell.x { color: var(--accent); }
 .cell.o { color: #4cc9f0; }
 .cell.win { background: var(--accent-bg); border-color: var(--accent); }

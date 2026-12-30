@@ -1,7 +1,7 @@
 /* Roulette: the wheel, and a table with the zero at the top (three numbers a row), so it fits a phone held upright.
    The green felt is the one of Blackjack; red, black and green are the colours of the numbers, the same day and night. */
 :root { --felt: #0f4d33; --felt-line: #cfe9dc; --rl-red: #b71c1c; --rl-black: #16141c; --rl-green: #1a6b47; }
-.rl-play { width: 100%; max-width: 460px; display: grid; gap: 14px; justify-items: center; }
+.rl-play { --gold: #f2c66d; width: 100%; max-width: 460px; display: grid; gap: 14px; justify-items: center; }
 .rl-wheel { width: min(72vw, 270px); display: block; }
 #rl-rotor { transition: transform 4.2s cubic-bezier(0.15, 0.6, 0.25, 1); }
 .rl-wheel text { fill: #fff; font: 700 9px var(--digits); text-anchor: middle; dominant-baseline: central; }
@@ -36,10 +36,11 @@ li.rl-red, .rl-cell.rl-red { background: var(--rl-red); } li.rl-black, .rl-cell.
 #rl-board .rl-chip { z-index: 3; }
 button > .rl-chip { top: auto; bottom: 4px; transform: translateX(-50%); }   /* under the name of the bet */
 .rl-cols button > .rl-chip { left: auto; right: 4px; bottom: 7px; transform: none; }
-.rl-go { background: var(--accent); border-color: var(--accent); color: #1d1108; min-width: 110px; }
+.rl-go { background: var(--accent); border-color: var(--accent); color: var(--on); min-width: 110px; }
 button:disabled { opacity: 0.45; }
 [hidden] { display: none !important; }
 @media (min-width: 900px) {   /* the wheel beside the table */
+    body { --wide: 980px; }
     .rl-play { max-width: 940px; grid-template-columns: 1fr 460px; column-gap: 40px; align-items: start; }
     .rl-side { position: sticky; top: 16px; }
     .rl-wheel { width: 100%; max-width: 400px; }

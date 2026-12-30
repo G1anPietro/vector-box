@@ -10,7 +10,7 @@
 .kn .pr-when { max-width: 320px; }
 .pr-more { min-height: 48px; width: 100%; }
 
-.pr-first #pr-share, .pr-first #pr-share[hidden] + #pr-copy { background: var(--accent); border-color: var(--accent); color: #1d1108; }   /* nobody has answered: sending the link is the next thing */
+.pr-first #pr-share, .pr-first #pr-share[hidden] + #pr-copy { background: var(--accent); border-color: var(--accent); color: var(--on); }   /* nobody has answered: sending the link is the next thing */
 .pr-state { margin: 0 0 4px; font-size: 1.15rem; line-height: 1.4; }
 .pr-state b { color: var(--gold); }
 .kn .pr-q, .pr-slip { margin: 14px 0; padding: 14px 16px 8px; color: #1c1712; background: #efe6d0; border-radius: 4px; box-shadow: 0 6px 0 #b9ad92; }

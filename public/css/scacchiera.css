@@ -1,12 +1,12 @@
 /* The chess page (pages/scacchiera.html): board on the left, panel on the right; on a phone one above the other. The board itself is in scacchi.css, the
  * colours and the buttons in arcade.css. The felt green is the only colour of this page: the panel is the table the board stands on. */
 .cs { --felt: #1d3a30; --felt-2: #274b3e; --felt-ink: #e9f1ea; --felt-dim: #a9c4b5; }
-.cs .ar-top, .cs .idea-tab { max-width: 1060px; }
+.cs { --wide: 1100px; }
 .cs main { width: 100%; max-width: 1060px; }
 .cs [hidden] { display: none !important; }
 .cs-tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 12px; background: var(--well); border: 1px solid var(--line); border-radius: 10px; }
 .cs-tabs button { flex: 1 1 auto; min-width: 0; padding: 8px 6px; background: transparent; border-color: transparent; box-shadow: none; color: var(--muted); }
-.cs-tabs button[aria-pressed="true"] { background: var(--accent); color: #1d1108; }
+.cs-tabs button[aria-pressed="true"] { background: var(--accent); color: var(--on); }
 .cs-table { display: grid; gap: 12px; }
 .cs-left { min-width: 0; }
 .cs-boardrow { display: flex; justify-content: center; gap: 6px; }
@@ -29,13 +29,13 @@
 .cs-taken { display: flex; align-items: center; min-height: 18px; color: var(--muted); font-size: .9rem; }
 .cs-taken .sc-p { width: 18px; height: 18px; margin-right: -6px; } .cs-taken .sc-p:last-of-type { margin-right: 4px; }
 .cs-clock { flex: none; padding: 5px 10px; border-radius: 6px; background: var(--well); color: var(--muted); font: 700 1.35rem/1.1 var(--digits); }
-.cs-who.active .cs-clock { background: var(--ink); color: #1d1108; }
+.cs-who.active .cs-clock { background: var(--ink); color: var(--on); }
 .cs-who.active .cs-clock.low { background: #b3261e; color: #fff; }
 
 /* the panel */
 .cs-side { min-width: 0; }
 .cs .ar-msg { margin: 0 0 10px; } .cs .ar-msg:empty { display: none; }
-#cs-panel { display: grid; gap: 12px; align-content: start; padding: 14px; border-radius: 12px; background: var(--felt); color: var(--felt-ink); }
+#cs-panel { --ink: var(--felt-ink); --muted: var(--felt-dim); --accent: #ff8a3d; --on: #1d1108; --gold: #f2c66d; --well: #14261f; --panel: #16261f; --line: #3c6a59; --plank: var(--felt-2); --bad: #ff9a8c; --ok: #7fe3a8; display: grid; gap: 12px; align-content: start; padding: 14px; border-radius: 12px; background: var(--felt); color: var(--felt-ink); }
 #cs-panel > * { margin: 0; min-width: 0; }
 #cs-panel h2 { font-size: 1.35rem; line-height: 1.15; } #cs-panel h3 { font-size: 1.1rem; }
 #cs-panel a { color: var(--gold); }
@@ -43,7 +43,7 @@
 #cs-panel button { background: var(--felt-2); border-color: #3c6a59; color: var(--felt-ink); min-height: 44px; }
 #cs-panel button:disabled { opacity: .5; }
 #cs-panel button[aria-pressed="true"] { border-color: var(--accent); background: #16261f; }
-#cs-panel :is(button, a).cs-main { background: var(--accent); border-color: var(--accent); color: #1d1108; }
+#cs-panel :is(button, a).cs-main { background: var(--accent); border-color: var(--accent); color: var(--on); }
 .cs-note { color: var(--felt-dim); line-height: 1.4; }
 .up { color: #7fe3a8; } .down { color: #ffb0a0; }
 .cs-acts { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -86,7 +86,7 @@
 .cs-dot, .sc-badge { background: #6b6780; color: #fff; }
 .cs-dot { display: inline-block; min-width: 26px; margin-right: 8px; padding: 0 3px; border-radius: 11px; font: 700 13px/22px var(--digits); text-align: center; }
 .cs-dot.g-best, .sc-badge.g-best, .cs-dot.g-great, .sc-badge.g-great { background: #2c7d4f; } .cs-dot.g-good, .sc-badge.g-good { background: #4f7a5f; } .cs-dot.g-book, .sc-badge.g-book { background: #6f5134; }
-.cs-dot.g-slip, .sc-badge.g-slip { background: #e8b923; color: #1d1108; } .cs-dot.g-error, .sc-badge.g-error { background: #e07b28; color: #1d1108; } .cs-dot.g-blunder, .sc-badge.g-blunder { background: #b3261e; }
+.cs-dot.g-slip, .sc-badge.g-slip { background: #e8b923; color: var(--on); } .cs-dot.g-error, .sc-badge.g-error { background: #e07b28; color: var(--on); } .cs-dot.g-blunder, .sc-badge.g-blunder { background: #b3261e; }
 #cs-panel .cs-moves .g-slip { color: #f2cf5b; } #cs-panel .cs-moves .g-error { color: #ffa561; } #cs-panel .cs-moves .g-blunder { color: #ff9a8c; }
 .cs-say.g-slip { border-color: #e8b923; } .cs-say.g-error { border-color: #e07b28; } .cs-say.g-blunder { border-color: #e4604f; } .cs-say:is(.g-best, .g-great, .g-good) { border-color: #3ddc84; }
 .sc-arrows .better { fill: #2c7d4f; stroke: #2c7d4f; }
@@ -103,7 +103,7 @@
 .cs-list li > div:first-child:not(.cs-acts), #cs-panel .cs-list li > button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; } .cs-list span:nth-child(2) { flex: 1 1 auto; min-width: 0; } .cs-list b, .cs-list small { display: block; } .cs-list small { font-weight: 400; color: var(--felt-dim); }
 .cs-list li > .cs-acts { margin-top: 6px; } #cs-panel .cs-list .mine { border-color: var(--accent); }
 .cs-top { padding-left: 1.6em; } .cs-top li { padding: 3px 0; } .cs-top a { margin-right: 10px; }
-#cs-ask { max-width: 340px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); } #cs-ask::backdrop { background: #000a; } #cs-ask p { margin: 0 0 14px; font-size: 1.15rem; } #cs-ask .cs-main { background: var(--accent); border-color: var(--accent); color: #1d1108; }
+#cs-ask { max-width: 340px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); } #cs-ask::backdrop { background: #000a; } #cs-ask p { margin: 0 0 14px; font-size: 1.15rem; } #cs-ask .cs-main { background: var(--accent); border-color: var(--accent); color: var(--on); }
 
 @media (max-width: 859px) { .cs-noboard .cs-left { display: none; } #cs-panel { padding: 12px; } }
 @media (min-width: 860px) {

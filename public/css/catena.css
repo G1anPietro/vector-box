@@ -33,8 +33,8 @@
 .cv-list { margin: 0; padding-left: 1.4em; line-height: 1.6; }
 #cv-standings { width: fit-content; margin: 0 auto 16px; text-align: left; }
 
-.cv-goal { margin: 4px 0 8px; padding: 8px 12px; border: 2px solid #ff5a5a; border-radius: 10px; background: var(--panel); }
-.cv-goal strong { color: #ff7a7a; }
+.cv-goal { margin: 4px 0 8px; padding: 8px 12px; border: 2px solid var(--bad); border-radius: 10px; background: var(--panel); }
+.cv-goal strong { color: var(--bad); }
 .cv-race { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
 .cv-race[hidden] { display: none; }
 .cv-track { flex: 1; height: 12px; border-radius: 6px; background: var(--well); border: 1px solid var(--line); overflow: hidden; }
@@ -63,7 +63,7 @@
 
 /* desktop: like the Wikipedia site, a wide article column and the game in a sticky side column */
 @media (min-width: 900px) {
-    body.cv-playing .ar-top { max-width: 1400px; }
+    body.cv-playing { --wide: 1400px; }
     #cv-play:not([hidden]) { max-width: 1400px; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
     .cv-hud { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
     .cv-hud .ar-bar { justify-content: flex-start; }

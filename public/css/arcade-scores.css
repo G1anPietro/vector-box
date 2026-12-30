@@ -1,28 +1,23 @@
 /* the Top 10 panel of js/arcade-scores.js (game pages and pages/classifiche.php) */
 #vb-top, .vbs-slot { width: 100%; max-width: 420px; margin: 14px auto 0; }
-.vbs { background: #1f1c29; border: 1px solid #3a3550; border-radius: 10px; padding: 10px 12px; color: #e8e6f0; font: 0.95rem/1.4 "Alegreya", Georgia, serif; text-align: left; }
-.vbs h2 { margin: 0 0 6px; font-size: 1rem; color: #ff8a3d; }
+.vbs { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; color: var(--ink); font: 16px/1.4 "Onest", system-ui, sans-serif; text-align: left; }
+.vbs h2 { margin: 0 0 6px; font-size: 1rem; color: var(--link); }
 .vbs ol { list-style: none; counter-reset: r; margin: 0; padding: 0; }
-.vbs li { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; border-top: 1px solid #2c2839; }
-.vbs li::before { counter-increment: r; content: counter(r) "."; width: 1.6em; color: #a9a5ba; }
+.vbs li { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; border-top: 1px solid var(--line); }
+.vbs li::before { counter-increment: r; content: counter(r) "."; width: 1.6em; color: var(--ink-2); }
 .vbs-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; }
-.vbs li b { font-family: "Courier Prime", ui-monospace, monospace; }
-.vbs time { color: #a9a5ba; font-size: 0.75rem; }
+.vbs li b { font-variant-numeric: tabular-nums; }
+.vbs time { color: var(--ink-2); font-size: 0.75rem; }
 @media (pointer: coarse) { .vbs li { padding: 0; } .vbs-name { padding: 11px 0; } }   /* a finger needs 44 px */
-.vbs-note { margin: 6px 0 0; color: #a9a5ba; }
-.vbs-note a { color: #ff8a3d; }
+.vbs-note { margin: 6px 0 0; color: var(--ink-2); }
+.vbs-note a { color: var(--link); }
 .vbs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; margin-top: 12px; }
 .vbs-slot { max-width: none; margin: 0; }
 .vbs-cell h3 { font-size: 1rem; margin-bottom: 6px; }
-.vbs h2 { border: 0; padding: 0; font-family: "Alegreya", Georgia, serif; font-weight: 800; } .vbs h2::before, .vbs h2::after { display: none; }
+.vbs h2 { border: 0; padding: 0; font-weight: 800; } .vbs h2::before, .vbs h2::after { display: none; }
 
-/* on the page of the leaderboards the panels are light, like its window */
 .boards { max-width: 1160px; }
 .boards .group { margin-top: 30px; }
-.boards .vbs { background: var(--card); border-color: var(--line); color: var(--ink); font: 16px/1.4 "Onest", system-ui, sans-serif; }
-.boards .vbs h2, .boards .vbs-note a { color: var(--link); font-family: inherit; }
-.boards .vbs li { border-color: var(--line); }
-.boards .vbs li::before, .boards .vbs time, .boards .vbs-note { color: var(--ink-2); }
 .boards .vbs li { max-width: none; }
 @media (pointer: coarse) { .boards .vbs li { margin-top: 0; } }
 .boards .group:has(.vbs-slot:empty) ~ .group, .boards:has(.vbs-slot:empty) ~ .foot { animation: vb-later 3s step-end; }

@@ -6,7 +6,7 @@
 .sp-game b { font-size: 1.45rem; line-height: 1.15; }
 .sp-game span { font-weight: 400; color: var(--muted); }
 .sp-main { margin-bottom: 22px; border-color: var(--accent); }
-.sp-big { width: 100%; min-height: 56px; margin-top: 18px; background: var(--accent); border-color: var(--accent); color: #1d1108; font-size: 1.25rem; }
+.sp-big { width: 100%; min-height: 56px; margin-top: 18px; background: var(--accent); border-color: var(--accent); color: var(--on); font-size: 1.25rem; }
 .sp-big:disabled { background: var(--plank); border-color: var(--line); color: var(--muted); }
 .sp-line, .sp-each { margin-top: 18px; }
 .sp-label { display: block; margin: 0 0 8px; font-weight: 700; }
@@ -50,7 +50,7 @@
 .sp-foot { position: sticky; bottom: 0; margin-top: 18px; padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--bg); border-top: 1px solid var(--line); }
 .sp-foot p { margin: 0; text-align: center; font-weight: 700; }
 .sp-foot .sp-big { margin-top: 8px; }
-.sp-del { display: block; margin: 14px auto 0; background: none; color: #ffb3a6; box-shadow: none; min-height: 44px; }
+.sp-del { display: block; margin: 14px auto 0; background: none; color: var(--bad); box-shadow: none; min-height: 44px; }
 #sp-app h2:focus { outline: none; }
 .sp-board:has(.sp-side:nth-child(4)) .sp-name { font-size: 1rem; }
 @media (orientation: landscape) and (max-height: 500px) {   /* a phone on its side: the sum beside Save, more room for the lines */

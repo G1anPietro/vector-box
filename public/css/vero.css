@@ -10,12 +10,12 @@
 .vr-out:not(:empty) { margin-top: 16px; padding: 2px 0 0; }
 .vr-stamp { display: inline-block; margin: 0 12px 0 2px; padding: 5px 12px 3px; border: 3px solid; border-radius: 6px; font: 700 1.15rem/1.1 var(--digits); text-transform: uppercase; transform: rotate(-4deg); }
 .vr-stamp.yes { color: var(--ok); }
-.vr-stamp.no { color: #ff8f7a; }
+.vr-stamp.no { color: var(--bad); }
 .vr-hit { font-weight: 700; }
 .vr-why { margin: 14px 0 6px; font-size: 1.12rem; line-height: 1.45; text-wrap: pretty; }
 .vr-src { margin: 0; color: var(--muted); }
 .vr-src a { color: var(--gold); display: inline-block; padding: 10px 0; }
-.vr-next { display: block; width: 100%; max-width: 560px; min-height: 52px; margin-top: 12px; font-size: 1.1rem; background: var(--accent); border-color: var(--accent); color: #1d1108; }
+.vr-next { display: block; width: 100%; max-width: 560px; min-height: 52px; margin-top: 12px; font-size: 1.1rem; background: var(--accent); border-color: var(--accent); color: var(--on); }
 .vr-next[hidden], .vr-answer[hidden] { display: none; }
 @media (prefers-reduced-motion: no-preference) {
     .vr-stamp { animation: vr-stamp 0.22s ease-out; }

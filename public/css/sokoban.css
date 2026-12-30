@@ -1,5 +1,5 @@
 /* Sokoban: the frame (header, buttons, score boxes, messages) is css/arcade.css; only the warehouse, the pad and the list of levels are here */
-#sk-board { --c: min(calc(min(100vw - 24px, 520px) / var(--w)), calc(max(200px, 100svh - 365px) / var(--h)), 56px); position: relative; display: grid; grid-template-columns: repeat(var(--w), var(--c)); grid-auto-rows: var(--c); touch-action: none; user-select: none; -webkit-user-select: none; }
+#sk-board { --gold: #d08a3e; --edge: #3a2216; --c: min(calc(min(100vw - 24px, 520px) / var(--w)), calc(max(200px, 100svh - 365px) / var(--h)), 56px); position: relative; display: grid; grid-template-columns: repeat(var(--w), var(--c)); grid-auto-rows: var(--c); touch-action: none; user-select: none; -webkit-user-select: none; }
 #sk-board .wall { background: var(--line); border-radius: 3px; box-shadow: inset 0 calc(var(--c) * 0.12) 0 color-mix(in srgb, var(--muted) 45%, var(--line)), inset 0 0 0 1px var(--edge); }
 #sk-board :is(.floor, .goal) { background: var(--panel); box-shadow: inset 0 0 0 0.5px var(--well); }
 #sk-board .goal::after { content: ""; display: block; width: 34%; height: 34%; margin: 33%; border-radius: 50%; border: 3px solid var(--gold); }
@@ -17,7 +17,7 @@
 #sk-undo { grid-column: 1 / 2; grid-row: 1; font-size: 0.9rem; }
 #sk-undo:disabled { opacity: 0.5; }
 .sk-pad [data-dir="u"] { grid-column: 2; grid-row: 1; }
-#sk-next { margin-top: 10px; min-height: 48px; background: var(--accent); border-color: var(--accent); color: #1d1108; }
+#sk-next { margin-top: 10px; min-height: 48px; background: var(--accent); border-color: var(--accent); color: var(--on); }
 #sk-next[hidden] { display: none; }
 
 .sk-levels { width: 100%; max-width: 560px; margin-top: 20px; }
@@ -32,7 +32,7 @@
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 600px) {   /* a phone on its side: the arrows beside the warehouse */
     .ar-top { margin-bottom: 6px; padding-bottom: 4px; }
     .ar-main { width: 100%; max-width: 720px; display: grid; grid-template-columns: minmax(0, 1fr) 216px; column-gap: 20px; align-items: start; justify-items: center; }
-    #sk-board { --c: min(calc(min(100vw - 270px, 480px) / var(--w)), calc((100svh - 90px) / var(--h)), 48px); grid-area: 1 / 1 / span 4; }
+    #sk-board { --gold: #d08a3e; --edge: #3a2216; --c: min(calc(min(100vw - 270px, 480px) / var(--w)), calc((100svh - 90px) / var(--h)), 48px); grid-area: 1 / 1 / span 4; }
     .ar-main > .ar-bar, .ar-main > .ar-msg, #sk-next, .sk-pad { grid-column: 2; margin: 0 0 6px; }
     .ar-main > .ar-bar > .ar-box { padding-inline: 8px; }
     .ar-main > .ar-help, .sk-levels, .ar-main > #vb-lang { grid-column: 1 / -1; }

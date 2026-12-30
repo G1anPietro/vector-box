@@ -1,17 +1,17 @@
 /* pages/sorteggio.html — the wheel of names, teams, turns; made to be read from the last row of desks */
 [hidden] { display: none !important; }
 .so-wrap { width: 100%; max-width: 1080px; }
-.ar-top { max-width: 1080px; }
+body { --wide: 1120px; }
 #so-names { max-width: 560px; margin: 0 auto; }
 #so-names h2, .so-side h2 { margin: 0 0 8px; font-size: 1.5rem; line-height: 1.15; }
 #so-text { width: 100%; min-height: 260px; margin-top: 6px; padding: 12px 14px; border: 1px solid var(--muted); border-radius: 8px; background: var(--well); color: var(--ink); font: 700 1.15rem/1.5 var(--serif); resize: vertical; }
 #so-text:focus-visible, .so-check input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .so-label { font-weight: 700; }
-.so-main { min-height: 56px; padding: 10px 28px; background: var(--accent); border-color: var(--accent); color: #1d1108; font-size: 1.3rem; }
+.so-main { min-height: 56px; padding: 10px 28px; background: var(--accent); border-color: var(--accent); color: var(--on); font-size: 1.3rem; }
 .so-main:disabled { background: var(--plank); border-color: var(--line); color: var(--muted); }
 .so-main[aria-disabled="true"] { opacity: 0.5; }
 #so-names .so-main { width: 100%; margin-top: 12px; }
-#so-err, #so-few { margin: 8px 0 0; color: #ffb3a6; font-weight: 700; }
+#so-err, #so-few { margin: 8px 0 0; color: var(--bad); font-weight: 700; }
 #so-err:empty, #so-few:empty { display: none; }
 #so-play { display: grid; gap: 28px; }
 #so-play > .ar-bar { margin: 0 auto; width: 100%; max-width: 560px; }

@@ -10,7 +10,7 @@
 /* the meter: red DENIED on the left, green ADMITTED on the right, a marker that moves */
 .dg-meter { margin-bottom: 12px; scroll-margin-top: 8px; }
 .dg-ends { display: flex; justify-content: space-between; font: 700 0.8rem var(--digits); letter-spacing: 0.1em; margin-bottom: 4px; }
-.dg-no { color: #ff6b6b; }
+.dg-no { color: var(--bad); }
 .dg-yes { color: var(--accent); }
 .dg-track { position: relative; height: 18px; border-radius: 9px; border: 1px solid var(--line);
     background: linear-gradient(90deg, #7a1f2b 0%, #b8452f 30%, #8a7a2a 55%, #1d6b3f 60%, #00c853 100%); }
@@ -70,7 +70,7 @@
 .dg-stamp { display: inline-block; margin: 6px 0; padding: 8px 16px; font: 700 clamp(1.3rem, 6vw, 1.9rem) var(--digits); letter-spacing: 0.06em;
     border: 4px double; border-radius: 8px; transform: rotate(-6deg); animation: dg-stamp 0.35s ease-out; }
 .dg-stamp.ok { color: var(--accent); border-color: var(--accent); }
-.dg-stamp.no { color: #ff6b6b; border-color: #ff6b6b; font-size: clamp(1rem, 4.6vw, 1.5rem); }
+.dg-stamp.no { color: var(--bad); border-color: var(--bad); font-size: clamp(1rem, 4.6vw, 1.5rem); }
 @keyframes dg-stamp { from { transform: rotate(-6deg) scale(2.2); opacity: 0; } to { transform: rotate(-6deg) scale(1); opacity: 1; } }
 
 @media (max-width: 420px) {

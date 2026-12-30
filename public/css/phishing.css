@@ -28,14 +28,14 @@
 .ph-url { position: sticky; bottom: 0; margin: 6px 8px 0; padding: 6px 10px; background: #2b2738; color: #e8e6f0; border-radius: 6px; font: 0.78rem/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
 .ph-choice { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
 .ph-choice button { min-width: 140px; font-weight: 700; }
-#ph-yes { border-color: #ff5e5e; color: #ff8a8a; }
+#ph-yes { border-color: var(--bad); color: var(--bad); }
 #ph-no { border-color: var(--ok); color: var(--ok); }
 #ph-info, #ph-end { width: min(100%, 560px); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-top: 12px; }
 #ph-info h2, #ph-end h2 { font-size: 1.05rem; margin: 0 0 4px; }
 #ph-info.right { border-color: var(--ok); }
 #ph-info.right h2 { color: var(--ok); }
-#ph-info.wrong { border-color: #ff5e5e; }
-#ph-info.wrong h2 { color: #ff8a8a; }
+#ph-info.wrong { border-color: var(--bad); }
+#ph-info.wrong h2 { color: var(--bad); }
 #ph-info p, #ph-end p { margin: 6px 0; line-height: 1.45; overflow-wrap: anywhere; }
 #ph-info ul, #ph-end ul, #ph-end ol { margin: 4px 0 6px; padding-left: 20px; line-height: 1.45; }
 #ph-end h3 { font-size: 0.95rem; margin: 12px 0 2px; color: var(--accent); }
