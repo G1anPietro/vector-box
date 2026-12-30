@@ -121,3 +121,9 @@ test('a search of Wikipedia goes straight to the results of the copy that is ser
     assert.equal(r.status, 302);
     assert.match(r.headers.get('location'), /^\/wiki\/search\?content=wikipedia_it_\w+-?\d*&pattern=Dante\+%26\+Beatrice$/);
 });
+
+test('the project page: the numbers measured by tools/numeri.php are there, none is zero', async () => {
+    const n = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '../public/includes/numeri.json'), 'utf8'));
+    const { text } = await new Client(site).get('/pages/progetto.php');
+    for (const k of ['righe', 'test', 'commit']) assert.ok(n[k] > 1000 && text.includes(`<b>${String(n[k]).replace(/\B(?=(\d{3})+$)/g, '.')}</b>`), k);
+});

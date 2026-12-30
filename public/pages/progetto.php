@@ -15,6 +15,8 @@ foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__
     if ($f->getExtension() === 'apk') $app += $f->getSize(); else $peso += $f->getSize();
 }
 $linux = (int) @filesize(__DIR__ . '/../assets/app/talvera.deb');
+$numeri = json_decode((string)@file_get_contents(__DIR__ . '/../includes/numeri.json'), true) ?: [];   // lines, tests, commits: tools/numeri.php measures them at every deploy
+$num = fn(string $k) => number_format($numeri[$k] ?? 0, 0, ',', '.');
 $mb = fn(int $bytes) => round($bytes / 1e6);
 ?>
 <!DOCTYPE html>
@@ -43,9 +45,9 @@ $mb = fn(int $bytes) => round($bytes / 1e6);
             <div><b><?= $soli + $amici ?></b><span>giochi</span></div>
             <div><b><?= $pagine ?></b><span>pagine</span></div>
             <div><b><?= $mb($peso) ?> MB</b><span>tutto il sito</span></div>
-            <div><b>200.000</b><span>righe di codice</span></div>
-            <div><b>2.200</b><span>test automatici</span></div>
-            <div><b>1.200+</b><span>modifiche registrate (commit)</span></div>
+            <div><b><?= $num('righe') ?></b><span>righe di codice</span></div>
+            <div><b><?= $num('test') ?></b><span>test automatici</span></div>
+            <div><b><?= $num('commit') ?></b><span>modifiche registrate (commit)</span></div>
             <div><b><?= DB_SCHEMA_VERSION ?></b><span>versioni del database</span></div>
             <div><b>5</b><span>lingue</span></div>
         </div>
@@ -83,7 +85,7 @@ $mb = fn(int $bytes) => round($bytes / 1e6);
 
         <h2 id="peso">Quanto è grande</h2>
         <ul>
-            <li><strong>Il sito:</strong> <?= $pagine ?> pagine in <?= $mb($peso) ?> MB, più o meno come cinque foto fatte con il telefono. Dentro ci sono il codice, le immagini, le carte dei giochi e le traduzioni.</li>
+            <li><strong>Il sito:</strong> <?= $pagine ?> pagine in <?= $mb($peso) ?> MB, più o meno come <?= max(2, (int)round($peso / 4.5e6)) ?> foto fatte con il telefono. Dentro ci sono il codice, le immagini, le carte dei giochi e le traduzioni.</li>
 <?php if ($app): ?>
             <li><strong>L'app per Android:</strong> <?= $mb($app) ?> MB da scaricare.</li>
 <?php endif; if ($linux): ?>
