@@ -28,6 +28,7 @@ from pathlib import Path
 PAGE_PORT, DSU_PORT = 26761, 26760
 OURS = re.compile(r"https://(prova\.)?talvera\.site|http://(localhost|127\.0\.0\.1)(:\d+)?")
 QUIET = 1.0   # seconds without news of a phone: its buttons are let go
+SHORT = 0.05  # seconds a button stays down at least: after a hitch of the network a quick tap comes whole at once, and a game that looks 60 times a second would miss it
 FORGET = 5.0  # seconds without a request: that Dolphin is gone
 # One phone, as the page sends it: player 0-3, running number, buttons, acceleration in g and rotation in degrees a second (x right, y to the top, z out of the screen),
 # stick of the Nunchuk (right and up are positive), pointer on the screen (0-65535, from the left and from the bottom), roll (127 = 90 degrees to the right).
@@ -39,12 +40,22 @@ A, B, ONE, TWO, MINUS, PLUS, HOME, UP, DOWN, LEFT, RIGHT, CENTER, C, Z, NUNCHUK 
 class Pad:
     def __init__(self):
         self.on, self.seen, self.count, self.buttons = False, 0.0, 0, 0
+        self.fingers, self.since = 0, {}  # what the phone says is down, and when each button went down
         self.rest()
 
     def rest(self):
         self.buttons = self.buttons & NUNCHUK  # it stays attached: games stop when it goes
+        self.fingers = self.buttons
         self.motion, self.stick = (0.0, 0.0, 1.0, 0.0, 0.0, 0.0), (0, 0)  # flat on a table
         self.aim, self.roll = (32768, 32768), 0
+
+    def press(self, fingers, now):
+        """The buttons for the game: those down, and those let go too soon for it to have seen them."""
+        for bit in (1 << i for i in range(15)):
+            if fingers & bit and not self.fingers & bit:
+                self.since[bit] = now
+        self.fingers = fingers
+        self.buttons = fingers | sum(bit for bit, when in self.since.items() if now - when < SHORT and bit != NUNCHUK)
 
 
 pads = [Pad() for _ in range(4)]
@@ -169,7 +180,8 @@ async def page(reader, writer, dsu):
                         print(f"Player {n + 1} is here.")
                     mine.add(n)
                     pad.aim, pad.roll = (right, up), max(-127, roll)
-                    pad.on, pad.seen, pad.buttons, pad.motion, pad.stick = True, time.monotonic(), buttons, tuple(motion), (x, y)
+                    pad.on, pad.seen, pad.motion, pad.stick = True, time.monotonic(), tuple(motion), (x, y)
+                    pad.press(buttons, pad.seen)
                     dsu.tell(n)
     except (asyncio.IncompleteReadError, asyncio.LimitOverrunError, asyncio.TimeoutError, ConnectionError, ValueError):
         pass
@@ -266,6 +278,9 @@ async def main():
         for n, pad in enumerate(pads):
             if pad.on and now - pad.seen > QUIET:
                 pad.rest()
+                dsu.tell(n)
+            elif pad.buttons != pad.fingers:   # let go, and no news since
+                pad.press(pad.fingers, now)
                 dsu.tell(n)
 
 

@@ -204,7 +204,7 @@ test('two phones, the computer and Dolphin', { skip: (!chromium && 'Playwright m
     await until('as they are', () => p0().roll === 0 && p0().gyro.join() === '20,30,10'); near(p0().feels, [-1, -0.5, 0], 0.02, 'a wheel');
     await one.locator('#tc-side').click();
     // The trackpad: the finger moves the pointer and leaves it there, a quick tap is A, and the phone that turns moves nothing
-    await one.locator('#tc-track').click(); await move(flat, [0, 0, -20]); await until('the game still feels it', () => p0().gyro[1] === 20);
+    await one.locator('#tc-track').click(); await move(flat, [0, 0, -20]); await until('the game still feels it', () => Math.abs(p0().gyro[1] - 20) < 0.5 && p0().roll === 0);
     const glass = async (dx, dy) => { const g = await one.locator('.glass').boundingBox(), [x, y] = [g.x + g.width / 2, g.y + g.height / 2]; await one.mouse.move(x, y); await one.mouse.down(); if (dx || dy) await one.mouse.move(x + dx, y + dy, { steps: 5 }); };
     const points = (x, y) => () => Math.abs(p0().aim[0] - x) < 0.02 && Math.abs(p0().aim[1] - y) < 0.02;
     await until('the pointer waits', points(0, 0)); await glass(65, -39); await until('right and up', points(0.5, 0.5)); await one.mouse.up();
@@ -213,6 +213,14 @@ test('two phones, the computer and Dolphin', { skip: (!chromium && 'Playwright m
     await hold(one, 'center'); await until('center', points(0, 0)); await one.mouse.up();
     await one.locator('#tc-nunchuk').click(); await one.locator('#tc-side').click(); assert.ok(await inside(), 'with the trackpad too');
     await glass(0, 65); await until('sideways, right for who holds it', points(0.5, 0)); await one.mouse.up();
+    // The end of a touch that was never told does not leave the trackpad stuck: the next finger has it
+    await one.locator('#tc-side').click();
+    await one.locator('.glass').evaluate((g) => { const b = g.getBoundingClientRect(); g.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 77, clientX: b.x + 20, clientY: b.y + 20 })); });
+    const was = p0().aim[0]; await glass(-40, 0); await until('the new finger moves it', () => p0().aim[0] < was - 0.2); await one.mouse.up();
+    // Held upright in front of the face, the game still sees a remote that points ahead (or it takes the pointer away), and it is told of the real roll
+    await move([0, Math.sin(80 * Math.PI / 180), Math.cos(80 * Math.PI / 180)], still); await until('the level comes along', () => p0().feels[2] > 0.8);
+    await move([Math.sin(0.5), 0, Math.cos(0.5)], still); await until('the roll is told', () => Math.abs(p0().roll) > 20);
+    await move(flat, [0, 0, -20]); await one.locator('#tc-side').click();
     await one.locator('#tc-track').click(); await one.locator('#tc-side').click(); await one.locator('#tc-nunchuk').click(); await until('off: the phone points again', () => p0().aim[0] > 0.1);
     assert.notEqual(dolphin.raw[0].at(-1), dolphin.raw[0].at(-2), 'never perfectly still: Dolphin would lose the pointer');
 

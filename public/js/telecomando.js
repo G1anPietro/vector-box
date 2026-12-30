@@ -92,6 +92,12 @@
         }, hand = pointer();
         /** How the phone is held now becomes "level": held upright in front of the face, games would believe in a remote that points at the ceiling, and turn the pointer upside down. */
         const level = ([x, y, z]) => { raised = Math.hypot(y, z) > 0.3 ? Math.atan2(y, z) : raised; };
+        /** With the trackpad nobody minds how the phone is held, but a game takes the pointer away from a remote that points at the ceiling: past LEAN up or down, "level" comes along. */
+        const LEAN = 30 * RAD, follow = ([x, y, z], dt) => {
+            if (Math.hypot(y, z) < 0.3 || Math.abs(Math.hypot(x, y, z) - 1) > 0.25) return;   // on its side, or shaken
+            const off = Math.atan2(Math.sin(Math.atan2(y, z) - raised), Math.cos(Math.atan2(y, z) - raised));
+            raised += (off - within(off, LEAN)) * Math.min(1, dt * 8);
+        };
         /** acc in g and turn in degrees a second, as the remote feels them: x right, y to its top, z out of its face. */
         const sense = (acc, turn, dt) => {
             if (up) {
@@ -100,8 +106,8 @@
             } else up = acc;
             const long = Math.hypot(...up) || 1;
             up = up.map((v) => v / long);
-            if (track || (side && !nunchuk)) roll = 0;   // a wheel or a pad: the pointer waits where it is
-            else if (gyro) {
+            if (side && !nunchuk && !track) roll = 0;   // a wheel: the pointer waits where it is
+            else if (gyro || track) {   // with the trackpad too: a game that feels a roll it is not told of loses the pointer
                 roll = within(Math.atan2(-up[0], up[2]) / RAD, 90) * within(Math.max(0, Math.hypot(up[0], up[2]) - 0.3) / 0.3, 1);   // a remote that points at the ceiling has no roll
             }
             // Dolphin turns the remote by aim and roll and adds that to what the sensors say: it is taken away here, so games feel the phone as it is
@@ -124,6 +130,7 @@
             centre = false;
             const lower = ([x, y, z]) => [x, y * Math.cos(raised) - z * Math.sin(raised), y * Math.sin(raised) + z * Math.cos(raised)];
             const rate = ahead([r?.alpha ?? 0, r?.beta ?? 0, r?.gamma ?? 0]), dt = read ? within(Math.max(0, timeStamp - read) / 1000, 0.1) : 0;   // around x, y, z: not the order of deviceorientation
+            if (track && !(side && !nunchuk)) follow(acc, dt);
             if (gyro && !track && !(side && !nunchuk)) { const [right, high] = hand.point(acc, rate, dt); aim = [within(right * speed.value / 15, 1), within(high * speed.value / 9, 1)]; }   // at speed 1, 15 and 9 degrees from the middle to the edge
             sense(lower(acc), lower(rate), dt);
             read = timeStamp;
@@ -270,10 +277,10 @@
         pad.addEventListener('pointerdown', (e) => {
             if (e.target.closest('.k-side, .bar')) return;
             e.preventDefault();
-            e.target.releasePointerCapture?.(e.pointerId);
+            if (e.target.hasPointerCapture?.(e.pointerId)) e.target.releasePointerCapture(e.pointerId);
             if (editing) return pick(e);
-            if (lever.contains(e.target)) { if (thumb === null) { thumb = e.pointerId; push(...from(lever, e)); } return; }
-            if (e.target === glass) { glide ??= { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, far: 0, at: performance.now(), aim }; return; }
+            if (lever.contains(e.target)) { thumb = e.pointerId; push(...from(lever, e)); return; }   // the newest finger has it: the end of the one before may never have been told
+            if (e.target === glass) { glide = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, far: 0, at: performance.now(), aim }; return; }
             const k = e.target.closest('.k')?.dataset.k, on = cross.contains(e.target);
             if (on || k) { fingers.set(e.pointerId, on ? arrows(e) : [k]); if (on) e.target.closest('.cross').dataset.finger = e.pointerId; press(); }
         });
@@ -361,10 +368,16 @@
         };
         // The page of the computer sends it back: the delay between the two. Three without an answer = the line is dead (the phone was locked, the page opened again), and the browser would take half a minute to say so
         setInterval(() => { if (channel?.readyState !== 'open') return; if (++unheard > 3) drop(); else channel.send(String(performance.now())); }, 1000);
+        // A swipe or the back key leaves the full screen: the button to go back to it is there only then, and only where a page can ask
+        const page = document.documentElement, full = () => page.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation.lock('portrait')).catch(() => {});
+        const whole = () => { $('tc-full').hidden = !page.requestFullscreen || !!document.fullscreenElement; };
+        $('tc-full').addEventListener('click', full);
+        document.addEventListener('fullscreenchange', () => { whole(); letGo(); turn(); });
+        whole();
         const awake = async () => { try { await navigator.wakeLock.request('screen'); } catch { /* not in this browser */ } };
         $('tc-go').addEventListener('click', async () => {
             const allowed = window.DeviceMotionEvent?.requestPermission?.().catch(() => '');   // the iPhone asks, and only from a touch
-            document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation.lock('portrait')).catch(() => {});
+            full();
             // Refused once, Safari does not ask again until it is closed: say so, and at the second touch play with the buttons
             if (await allowed === 'denied' && $('tc-denied').hidden) { $('tc-denied').hidden = false; return; }
             addEventListener('devicemotion', moved);

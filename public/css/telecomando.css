@@ -66,6 +66,7 @@
 .pad:not(.editing) :is(.bar, .grip), .editing :is(.state, .modes):not(.bar) { display: none; }
 .state, .modes { position: relative; z-index: 2; }
 .bar label { white-space: nowrap; } .bar input { flex: 1; min-width: 0; min-height: 30px; margin: 0; } .bar output { min-width: 2.2em; text-align: right; color: var(--ink-2); }
+#tc-full { flex: 0 0 48px; display: grid; place-items: center; } #tc-full[hidden] { display: none; }
 .modes.bar { gap: 6px; } .bar .k-side { font-size: .95rem; } .bar .k-side.sign { flex: 0 0 44px; font-size: 1.4rem; } .bar .k-side:disabled { opacity: .45; }
 .editing :is(.glass, .stick, .face > .k, .row .k) { border-style: dashed; }
 .editing .cross { outline: 2px dashed var(--field); }
