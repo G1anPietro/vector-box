@@ -63,6 +63,14 @@ test.describe('the statistics page', () => {
     });
     test.after(async () => { await site.stop(); });
 
+    test('every address of the visitors once, the last seen first, without the robots', async () => {
+        const html = await (await fetch(`${site.base}/pages/stats.php?days=7&lang=it`, { headers: { Cookie: admin.cookieHeader() } })).text();
+        const table = html.split('id="sez-indirizzi"')[1].split('</section>')[0], ips = [...table.matchAll(/class="mono">([^<]+)</g)].map((m) => m[1]);
+        assert.equal(new Set(ips).size, ips.length); assert.deepEqual(ips.filter((ip) => /^(5\.1|8\.8|60\.)/.test(ip)), ['8.8.8.8', '5.1.1.2', '5.1.1.1']);
+        assert.match(table, /8\.8\.8\.8<[\s\S]*?>ada</);
+        assert.ok(html.includes(`<span class="big">${ips.length}</span><span><a href="#sez-indirizzi">`));
+    });
+
     test('admin only; the map has the countries, the counts, the table and the bots in red', async () => {
         const guest = await fetch(`${site.base}/pages/stats.php`);
         assert.equal(guest.status, 403);

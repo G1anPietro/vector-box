@@ -74,6 +74,8 @@ main.stats { max-width: 1240px; }
 .tbl th { color: var(--ink-2); font-weight: 600; }
 .tbl .mono { font-family: ui-monospace, monospace; font-size: 14px; color: var(--ink-2); }
 .scroll { overflow-x: auto; }
+.scroll.long { max-height: 60vh; overflow-y: auto; }
+.scroll.long th { position: sticky; top: 0; background: var(--card); }
 .stats details { margin-top: 10px; font-size: 15px; }
 .stats details .tbl { max-width: 340px; margin-top: 8px; }
 .cc { display: inline-block; min-width: 2.1em; padding: 0 4px; border: 1px solid var(--line); border-radius: 5px; font-size: 13px; color: var(--ink-2); text-align: center; }

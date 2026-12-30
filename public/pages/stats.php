@@ -66,6 +66,14 @@ $returning = count(array_filter($rows, fn($r) => $r['returning']));
 $todayCount = $perDay[$today] ?? 0;
 $maxDay = max(1, max($perDay));
 $recent = array_slice(array_reverse($rows), 0, 25);
+$ips = [];   // every address of the visitors (robots are not in this log), the one seen last first
+foreach (array_reverse($rows) as $r) {
+    $v = &$ips[$r['ip']];
+    $v ??= ['n' => 0, 'last' => $r['at'], 'page' => $r['page'], 'devices' => [], 'users' => []];
+    $v['n']++; $v['first'] = $r['at']; $v['devices'][$r['device']] = 1;
+    if ($r['user'] !== '-') $v['users'][$r['user']] = 1;
+    unset($v);
+}
 $h = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES);
 $months = pageLang() === 'it'
     ? ['01' => 'gen', '02' => 'feb', '03' => 'mar', '04' => 'apr', '05' => 'mag', '06' => 'giu', '07' => 'lug', '08' => 'ago', '09' => 'set', '10' => 'ott', '11' => 'nov', '12' => 'dic']
@@ -138,7 +146,7 @@ foreach (['bots.log', 'bots.log.1'] as $f) {          // every bot line of the p
 uasort($byCountry, fn($a, $b) => (($b['h'] ?? 0) + ($b['b'] ?? 0)) <=> (($a['h'] ?? 0) + ($a['b'] ?? 0)));
 uasort($ipTop, fn($a, $b) => (($b['h'] ?? 0) + ($b['b'] ?? 0)) <=> (($a['h'] ?? 0) + ($a['b'] ?? 0)));
 $ipTop = array_slice($ipTop, 0, 15, true);
-$SECTIONS = ['riepilogo' => tt('Overview', 'Riepilogo'), 'visite' => tt('Visits', 'Visite'), 'mappa' => tt('Countries and addresses', 'Paesi e indirizzi'), 'bot' => 'Bot', 'attacchi' => tt('Attacks', 'Attacchi'), 'velocita' => tt('Speed', 'Velocità'), 'pacchetti' => tt('Packet map', 'Mappa dei pacchetti')];
+$SECTIONS = ['riepilogo' => tt('Overview', 'Riepilogo'), 'visite' => tt('Visits', 'Visite'), 'indirizzi' => tt('IP addresses', 'Indirizzi IP'), 'mappa' => tt('Countries', 'Paesi'), 'bot' => 'Bot', 'attacchi' => tt('Attacks', 'Attacchi'), 'velocita' => tt('Speed', 'Velocità'), 'pacchetti' => tt('Packet map', 'Mappa dei pacchetti')];
 $ccKnown = fn($cc) => preg_match('/^[A-Z]{2}$/', $cc) && $cc !== '??';
 
 // ---- the overview: only what is wrong gets a line ----
@@ -231,6 +239,7 @@ function barList(array $items, int $total, callable $h): void {
             <div class="tile"><span class="big"><?= $todayCount ?></span><span><?= tt('visits today', 'visite oggi') ?></span></div>
             <div class="tile"><span class="big"><?= $total ?></span><span><?= tt("visits in $days days", "visite in $days giorni") ?></span></div>
             <div class="tile"><span class="big"><?= $unique ?></span><span><?= tt('different visitors', 'visitatori diversi') ?></span></div>
+            <div class="tile"><span class="big"><?= count($ips) ?></span><span><a href="#sez-indirizzi"><?= tt('different IP addresses', 'indirizzi IP diversi') ?></a></span></div>
             <div class="tile"><span class="big"><?= $total ? round(100 * $returning / $total) : 0 ?>%</span><span><?= tt("return ($returning)", "tornano ($returning)") ?></span></div>
         </section>
 
@@ -264,6 +273,24 @@ function barList(array $items, int $total, callable $h): void {
         </div>
 
         <p class="note"><?= tt('A visit counts as new when the same IP with the same browser was not seen for 30 minutes. Robots, server checks and link previews are not counted.', 'Una visita è nuova quando lo stesso IP con lo stesso browser non si vedeva da 30 minuti. Robot, controlli del server e anteprime dei link non sono contati.') ?></p>
+        </div>
+        <div class="sec" id="sez-indirizzi">
+        <section class="panel-s">
+            <h2><?= tt('Addresses of the visitors', 'Indirizzi dei visitatori') ?> (<?= count($ips) ?>)</h2>
+            <?php if (!$ips): ?><p class="empty"><?= tt('No visit recorded yet.', 'Ancora nessuna visita registrata.') ?></p><?php else: ?>
+            <div class="scroll long" tabindex="0" role="region" aria-label="<?= tt('Addresses of the visitors', 'Indirizzi dei visitatori') ?>"><table class="tbl">
+                <thead><tr><th>IP</th><th><?= tt('Country', 'Paese') ?></th><th><?= tt('Who', 'Chi') ?></th><th><?= tt('Visits', 'Visite') ?></th><th><?= tt('First', 'Prima volta') ?></th><th><?= tt('Last', 'Ultima volta') ?></th><th><?= tt('Last page', 'Ultima pagina') ?></th><th><?= tt('Device', 'Dispositivo') ?></th></tr></thead>
+                <tbody>
+                <?php foreach ($ips as $ip => $v): $cc = $ccOf((string)$ip); ?>
+                    <tr><td class="mono"><?= $h((string)$ip) ?></td><td><?= $ccKnown($cc) ? '<span class="cc">' . $h($cc) . '</span> ' . $h($countryName($cc)) : '–' ?></td>
+                        <td translate="no"><?= $v['users'] ? $h(implode(', ', array_keys($v['users']))) : '–' ?></td><td><?= $v['n'] ?></td>
+                        <td><?= $h(substr($v['first'], 5, 11)) ?></td><td><?= $h(substr($v['last'], 5, 11)) ?></td><td><?= $h($v['page']) ?></td><td><?= $h(implode(' · ', array_keys($v['devices']))) ?></td></tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table></div>
+            <p class="note"><?= tt('Robots are not here. An address is not a person: a phone changes it often, and everybody in a house or a school has the same one.', 'I robot non ci sono. Un indirizzo non è una persona: un telefono lo cambia spesso, e chi sta nella stessa casa o scuola ha lo stesso.') ?></p>
+            <?php endif; ?>
+        </section>
         </div>
         <div class="sec" id="sez-mappa">
         <section class="panel-s" id="mappa">
