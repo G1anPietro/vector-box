@@ -48,15 +48,18 @@
     }
     async function command(b) {
         const { do: action, name } = b.dataset;
-        if (action === 'off' && !confirm(T(`Turn ${name} off?`, `Spegnere ${name}?`))) return;
+        const ask = { off: T(`Shut ${name} down? Its programs close, and what is not saved is lost.`, `Spegnere ${name}? I programmi si chiudono e quello che non è salvato si perde.`),
+            hibernate: T(`Hibernate ${name}? Everything stays open, but it may not wake from here: somebody may have to press its button.`, `Ibernare ${name}? Resta tutto aperto, ma da qui potrebbe non risvegliarsi: forse bisogna premere il suo tasto.`) }[action];
+        if (ask && !confirm(ask)) return;
         b.disabled = true;
         const r = await post(action, name).catch(() => ({}));
         b.disabled = false;
         msg.textContent = r.success ? { monitor_on: T(`${name}: monitor on.`, `${name}: monitor acceso.`), monitor_off: T(`${name}: monitor off.`, `${name}: monitor spento.`),
-            lock: T(`${name}: screen locked.`, `${name}: schermo bloccato.`), off: T(`${name} is turning off.`, `${name} si sta spegnendo.`) }[action]
+            lock: T(`${name}: screen locked.`, `${name}: schermo bloccato.`), unlock: T(`${name}: screen unlocked.`, `${name}: schermo sbloccato.`),
+            hibernate: T(`${name} is hibernating.`, `${name} si sta ibernando.`), off: T(`${name} is turning off.`, `${name} si sta spegnendo.`) }[action]
             : r.code === 'nobody' ? T(`Nobody is logged in on ${name}: there is no screen to command.`, `Su ${name} nessuno ha fatto l’accesso: non c’è uno schermo da comandare.`)
-                : T(`${name} did not answer: try again.`, `${name} non ha risposto: riprova.`);
-        if (r.success && action === 'off') setTimeout(() => refresh().catch(() => {}), 15000);
+                : r.code === 'failed' ? T(`${name} answered, but could not do it.`, `${name} ha risposto, ma non ci è riuscito.`) : T(`${name} did not answer: try again.`, `${name} non ha risposto: riprova.`);
+        if (r.success && ask) setTimeout(() => refresh().catch(() => {}), 15000);
     }
     document.addEventListener('click', (e) => {
         const b = e.target.closest('[data-wake], [data-do]');

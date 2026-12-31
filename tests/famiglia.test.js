@@ -74,15 +74,16 @@ test.describe('family', () => {
         say('ok\r\n');
         assert.equal((await go(user, 'off')).status, 403); assert.equal((await go(admin, 'off', 'desk', { csrf: false })).status, 403);
         for (const n of ['main', 'server', 'nas', 'nobody', ['desk']]) assert.equal((await go(admin, 'off', n)).status, 404);   // no user, or one that ssh would read as an option
-        for (const a of ['hibernate', 'monitor_on; reboot', '', ['off']]) assert.equal((await go(admin, a)).status, 400);
+        for (const a of ['shutdown', 'monitor_on; reboot', '', ['off']]) assert.equal((await go(admin, a)).status, 400);
         assert.deepEqual(asked(), []);
-        for (const a of ['monitor_on', 'monitor_off', 'lock', 'off']) assert.equal((await go(admin, a)).status, 200);
-        assert.deepEqual(asked().map((l) => l.split(' ').slice(-2).join(' ')), ['monitor-on', 'monitor-off', 'lock', 'hibernate'].map((w) => 'owner@127.0.0.1 ' + w));
+        for (const a of ['monitor_on', 'monitor_off', 'lock', 'unlock', 'hibernate', 'off']) assert.equal((await go(admin, a)).status, 200);
+        assert.deepEqual(asked().map((l) => l.split(' ').slice(-2).join(' ')), ['monitor-on', 'monitor-off', 'lock', 'unlock', 'hibernate', 'shutdown'].map((w) => 'owner@127.0.0.1 ' + w));
         assert.match(asked()[0], /-i \/keys\/main .*StrictHostKeyChecking=yes -o UserKnownHostsFile=\/keys\/main\.hosts/);
         say('nobody\n'); let r = await go(admin, 'monitor_off'); assert.equal(r.status, 409); assert.equal(r.json.code, 'nobody');
+        say('failed\n'); assert.equal((await go(admin, 'unlock')).json.code, 'failed');
         for (const t of ['', 'Welcome\nok']) { say(t); r = await go(admin, 'lock'); assert.equal(r.status, 502); assert.equal(r.json.code, 'no_answer'); }
         const html = await page();
-        assert.deepEqual([...box(html, 'desk').matchAll(/data-do="(\w+)"/g)].map((m) => m[1]), ['monitor_on', 'monitor_off', 'lock', 'off']);
+        assert.deepEqual([...box(html, 'desk').matchAll(/data-do="(\w+)"/g)].map((m) => m[1]), ['monitor_on', 'monitor_off', 'lock', 'unlock', 'hibernate', 'off']);
         assert.doesNotMatch(box(html, 'main') + box(html, 'server') + box(html, 'nas'), /data-do|data-dark/);
         assert.ok(!html.includes('owner') && !html.includes('/keys/'));
     });
@@ -149,7 +150,7 @@ test.describe('family', () => {
             if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
             await p.locator('[data-do="off"]').click(); assert.equal(last(), 'monitor-off', 'it said no');
             await p.locator('[data-do="off"]').click(); await p.locator('#fa-msg', { hasText: 'desk si sta spegnendo' }).waitFor();
-            assert.equal(last(), 'hibernate'); assert.equal(questions.length, 2);
+            assert.equal(last(), 'shutdown'); assert.equal(questions.length, 2);
         } finally { fs.writeFileSync(env, before); await browser.close(); }
     });
 

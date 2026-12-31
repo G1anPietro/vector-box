@@ -62,7 +62,7 @@ $v = max(filemtime(__DIR__ . '/../css/famiglia.css'), filemtime(__DIR__ . '/../j
                 <?php if ($m['at'] !== null): ?><p class="muted"><?= tt('Last update at', 'Ultimo aggiornamento alle') ?> <?= $when($m['at']) ?></p><?php endif; ?>
                 <?php if ($m['mac'] !== '' && !$m['on']): ?><p class="fa-do"><button type="button" class="btn" data-wake="<?= $h($name) ?>"><?= tt('Turn on', 'Accendi') ?></button><?php if ($m['user'] !== ''): ?>
                     <button type="button" class="btn" data-wake="<?= $h($name) ?>" data-dark><?= tt('Turn on, monitor off', 'Accendi a monitor spento') ?></button><?php endif; ?></p><?php endif; ?>
-                <?php if ($m['user'] !== '' && $m['on']): ?><p class="fa-do"><?php foreach (['monitor_on' => tt('Monitor on', 'Accendi il monitor'), 'monitor_off' => tt('Monitor off', 'Spegni il monitor'), 'lock' => tt('Lock the screen', 'Blocca lo schermo'), 'off' => tt('Turn the PC off', 'Spegni il PC')] as $do => $label): ?>
+                <?php if ($m['user'] !== '' && $m['on']): ?><p class="fa-do"><?php foreach (['monitor_on' => tt('Monitor on', 'Accendi il monitor'), 'monitor_off' => tt('Monitor off', 'Spegni il monitor'), 'lock' => tt('Lock', 'Blocca'), 'unlock' => tt('Unlock', 'Sblocca'), 'hibernate' => tt('Hibernate', 'Iberna'), 'off' => tt('Shut down', 'Spegni')] as $do => $label): ?>
                     <button type="button" class="btn" data-do="<?= $do ?>" data-name="<?= $h($name) ?>"><?= $label ?></button><?php endforeach; ?></p><?php endif; ?>
             </li>
         <?php endforeach; ?>

@@ -10,7 +10,7 @@
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/attacks.php';   // attacksNotify()
 
-const FAMILY_ACTIONS = ['monitor_on' => 'monitor-on', 'monitor_off' => 'monitor-off', 'lock' => 'lock', 'off' => 'hibernate'];   // asked by the page => said to the machine
+const FAMILY_ACTIONS = ['monitor_on' => 'monitor-on', 'monitor_off' => 'monitor-off', 'lock' => 'lock', 'unlock' => 'unlock', 'hibernate' => 'hibernate', 'off' => 'shutdown'];   // asked by the page => said to the machine
 const FAMILY_FRESH = 1500;         // seconds: a machine sends when something changes, or every 10 minutes; silent for this long it is off, asleep or without network
 const FAMILY_LOW_BATTERY = 20;     // %
 const ALERTS_EVERY = 120;          // seconds between two readings of ntfy
@@ -107,7 +107,7 @@ function familyWake(string $mac): bool {
     return $ok;
 }
 
-/** Says one of FAMILY_ACTIONS to a machine. Its answer: "ok", "nobody" (nobody is logged in: there is no screen to command), '' when it did not answer. */
+/** Says one of FAMILY_ACTIONS to a machine. Its answer: "ok", "nobody" (nobody is logged in: there is no screen to command), "failed", '' when it did not answer. */
 function familyTell(array $m, string $action): string {
     $key = (string)envValue('FAMILY_SSH_KEY', '');
     if ($key === '' || $m['ip'] === '' || $m['user'] === '') return '';
@@ -117,7 +117,7 @@ function familyTell(array $m, string $action): string {
     $said = trim((string)stream_get_contents($pipes[1], 200));
     fclose($pipes[1]);
     proc_close($p);
-    return in_array($said, ['ok', 'nobody'], true) ? $said : '';
+    return in_array($said, ['ok', 'nobody', 'failed'], true) ? $said : '';
 }
 
 /** Copies the new alerts from ntfy (it keeps them for 12 hours) into admin_alerts, every ALERTS_EVERY seconds at most. False: ntfy did not answer. */

@@ -2,7 +2,7 @@
 // public/api/famiglia.php — the machines of the house (famiglia_lib.php).
 //
 // POST {action: "wake", name}                                   the admin turns a machine on (session + CSRF)
-// POST {action: "monitor_on" | "monitor_off" | "lock" | "off", name}   the admin commands a machine that is on (FAMILY_ACTIONS)
+// POST {action: "monitor_on" | "monitor_off" | "lock" | "unlock" | "hibernate" | "off", name}   the admin commands a machine that is on (FAMILY_ACTIONS)
 // POST {name, battery, charging, jobs: [{name, kind, pct, note}]}   a machine sends its own state: `Authorization: Bearer FAMILY_TOKEN`.
 //      No CSRF token here: a browser never adds that header by itself.
 require_once __DIR__ . '/famiglia_lib.php';
@@ -32,6 +32,7 @@ try {
         if (!checkRateLimit('family_do', 40, 600)) jsonFail('slow_down', 'Too many attempts', 429);
         $said = familyTell($machine, $action);
         if ($said === 'nobody') jsonFail('nobody', 'Nobody is logged in there', 409);
+        if ($said === 'failed') jsonFail('failed', 'The machine could not do it', 502);
         if ($said !== 'ok') jsonFail('no_answer', 'The machine did not answer', 502);
         jsonResponse(['success' => true]);
     }

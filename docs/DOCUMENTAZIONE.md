@@ -707,7 +707,7 @@ Tipi di materiale (`kind`): `appunti`, `slide`, `libro`, `domande`, `prova`, `al
 | `scacchi.php` | tutti (POST: registrati) | GET: i propri numeri di scacchi e i dieci Elo più alti contro persone; POST `{data}`: salva i numeri della pagina (massimo 60 KB, li rilegge solo chi li ha scritti) |
 | `flashcard.php` | membri della classe | mazzi di carte domanda/risposta, propri o condivisi con la classe: `list`, `deck`, `asked` (GET), `save`, `delete`, `review`, `generate` (POST); salvare un mazzo cambiato altrove dà 409 `changed` |
 | `app_notifiche.php` | app Android (token del telefono) | notifiche e avvisi dei messaggi privati dopo l'ultimo visto; `Authorization: Bearer`, senza cookie né CSRF; `?off=1` dimentica il telefono |
-| `famiglia.php` | admin (CSRF) / macchine (`FAMILY_TOKEN`) | POST `{action: "wake", name}`: accende una macchina (Wake-on-LAN); `monitor_on`, `monitor_off`, `lock`, `off`: la comanda via SSH (`FAMILY_ACTIONS`); POST con `Authorization: Bearer`: una macchina manda batteria e lavori in corso |
+| `famiglia.php` | admin (CSRF) / macchine (`FAMILY_TOKEN`) | POST `{action: "wake", name}`: accende una macchina (Wake-on-LAN); `monitor_on`, `monitor_off`, `lock`, `unlock`, `hibernate`, `off`: la comanda via SSH (`FAMILY_ACTIONS`); POST con `Authorization: Bearer`: una macchina manda batteria e lavori in corso |
 | `parola_top.php` | tutti | le serie più lunghe della Parola del giorno (solo quelle viste dal server) |
 | `records.php` | registrati | record personali dei giochi da soli (`submit`, `sync`) |
 | `game_scores.php` | tutti / registrati | classifiche Top 10 (Tetris, 2048, Snake, Campo minato, Subnetting rush) |
