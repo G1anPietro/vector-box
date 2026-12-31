@@ -11,10 +11,14 @@ const { promisify } = require('util');
 const run = promisify(require('child_process').execFile);   // never the Sync one: the false ntfy lives in this process
 const { startSite, Client, makeAdmin, freePort, REPO } = require('./helpers');
 
+let chromium = null;
+try { ({ chromium } = require('playwright')); } catch (e) { /* the browser part is skipped */ }
+
 const TOKEN = 'x'.repeat(40);
 
 test.describe('family', () => {
     let site, ntfy, udp, admin, user, up = true;
+    const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'vb-ssh-')), path0 = process.env.PATH;   // a false ssh: writes what it was given and says what is in `says`
     const kept = [], packets = [], asked = [];
     const say = (title, message, priority) => kept.push({ id: 'id' + kept.length, time: Math.floor(Date.now() / 1000), event: 'message', topic: 't', title, message, ...(priority ? { priority } : {}) });
 
@@ -35,13 +39,16 @@ test.describe('family', () => {
         udp = dgram.createSocket('udp4');
         udp.on('message', (m) => packets.push(m));
         await new Promise((ok) => udp.bind(0, '127.0.0.1', ok));
+        fs.writeFileSync(path.join(bin, 'ssh'), `#!/bin/sh\nprintf '%s\\n' "$*" >> ${bin}/asked\ncat ${bin}/says\n`, { mode: 0o755 });
+        process.env.PATH = bin + ':' + path0;
         site = await startSite({
+            FAMILY_SSH_KEY: '/keys/main',
             NTFY_TOPIC_URL: `http://127.0.0.1:${port}/t`, VISIT_NOTIFY: 'false', FAMILY_TOKEN: TOKEN, FAMILY_WAKE_ADDR: `127.0.0.1:${udp.address().port}`,
-            FAMILY_MACHINES: '"server|127.0.0.1, main|192.0.2.1|02:00:00:aa:bb:cc, t14, bad name|x|y"',
+            FAMILY_MACHINES: '"server|127.0.0.1, main|192.0.2.1|02:00:00:aa:bb:cc, desk|127.0.0.1|02:00:00:aa:bb:dd|owner, nas|192.0.2.2||-oProxyCommand=x, t14, bad name|x|y"',
         });
         admin = await makeAdmin(site); user = new Client(site); await user.register('plain_user');
     });
-    test.after(async () => { ntfy.close(); udp.close(); await site.stop(); });
+    test.after(async () => { process.env.PATH = path0; ntfy.close(); udp.close(); await site.stop(); fs.rmSync(bin, { recursive: true, force: true }); });
 
     const again = () => site.db('UPDATE alert_sources SET tried_at = 0');
     const page = async () => (await admin.get('/pages/famiglia.php?lang=en')).text;
@@ -59,6 +66,25 @@ test.describe('family', () => {
         await new Promise((ok) => setTimeout(ok, 100));
         assert.equal(packets.length, 3);
         assert.equal(packets[0].toString('hex'), 'ff'.repeat(6) + '020000aabbcc'.repeat(16));
+    });
+
+    test('the admin commands a machine that has an SSH user: only the known words, and what it answers', async () => {
+        const say = (t) => fs.writeFileSync(path.join(bin, 'says'), t), asked = () => { try { return fs.readFileSync(path.join(bin, 'asked'), 'utf8').trim().split('\n'); } catch (e) { return []; } };
+        const go = (who, action, name = 'desk', o) => who.post('/api/famiglia.php', { action, name }, o);
+        say('ok\r\n');
+        assert.equal((await go(user, 'off')).status, 403); assert.equal((await go(admin, 'off', 'desk', { csrf: false })).status, 403);
+        for (const n of ['main', 'server', 'nas', 'nobody', ['desk']]) assert.equal((await go(admin, 'off', n)).status, 404);   // no user, or one that ssh would read as an option
+        for (const a of ['hibernate', 'monitor_on; reboot', '', ['off']]) assert.equal((await go(admin, a)).status, 400);
+        assert.deepEqual(asked(), []);
+        for (const a of ['monitor_on', 'monitor_off', 'lock', 'off']) assert.equal((await go(admin, a)).status, 200);
+        assert.deepEqual(asked().map((l) => l.split(' ').slice(-2).join(' ')), ['monitor-on', 'monitor-off', 'lock', 'hibernate'].map((w) => 'owner@127.0.0.1 ' + w));
+        assert.match(asked()[0], /-i \/keys\/main .*StrictHostKeyChecking=yes -o UserKnownHostsFile=\/keys\/main\.hosts/);
+        say('nobody\n'); let r = await go(admin, 'monitor_off'); assert.equal(r.status, 409); assert.equal(r.json.code, 'nobody');
+        for (const t of ['', 'Welcome\nok']) { say(t); r = await go(admin, 'lock'); assert.equal(r.status, 502); assert.equal(r.json.code, 'no_answer'); }
+        const html = await page();
+        assert.deepEqual([...box(html, 'desk').matchAll(/data-do="(\w+)"/g)].map((m) => m[1]), ['monitor_on', 'monitor_off', 'lock', 'off']);
+        assert.doesNotMatch(box(html, 'main') + box(html, 'server') + box(html, 'nas'), /data-do|data-dark/);
+        assert.ok(!html.includes('owner') && !html.includes('/keys/'));
     });
 
     test('what answers is on, what does not is off and has the button; a machine that only reports is unknown until it does', async () => {
@@ -101,6 +127,30 @@ test.describe('family', () => {
         assert.equal(site.db('SELECT COUNT(*) AS n FROM admin_alerts')[0].n, kept.length);
         assert.equal(asked.at(-1), kept.at(-1).id);
         const n = asked.length; await page(); assert.equal(asked.length, n);   // not at every opening
+    });
+
+    test('in the browser: turned on with the monitor off, then turned off after a question', { skip: !chromium && 'Playwright missing' }, async () => {
+        const env = path.join(site.root, '.env'), before = fs.readFileSync(env, 'utf8'), browser = await chromium.launch();
+        const last = () => fs.readFileSync(path.join(bin, 'asked'), 'utf8').trim().split(' ').at(-1);
+        try {
+            fs.writeFileSync(env, before.replace('desk|127.0.0.1', 'desk|192.0.2.9'));   // off
+            fs.writeFileSync(path.join(bin, 'says'), 'ok\n'); fs.writeFileSync(path.join(bin, 'asked'), '');
+            const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, locale: 'it-IT' });
+            await ctx.addCookies([...(admin.cookies instanceof Map ? admin.cookies : Object.entries(admin.cookies))].map(([name, value]) => ({ name, value: String(value), url: site.base })));
+            const p = await ctx.newPage(), questions = [];
+            p.on('dialog', (d) => { questions.push(d.message()); questions.length > 1 ? d.accept() : d.dismiss(); });
+            await p.goto(site.base + '/pages/famiglia.php?lang=it');
+            await p.locator('[data-wake="desk"][data-dark]').click();
+            await p.locator('#fa-msg', { hasText: 'Segnale inviato' }).waitFor();
+            fs.writeFileSync(env, before);   // it has started
+            await p.locator('#fa-msg', { hasText: 'desk è accesa, a monitor spento.' }).waitFor({ timeout: 20000 });
+            assert.equal(last(), 'monitor-off');
+            assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+            if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
+            await p.locator('[data-do="off"]').click(); assert.equal(last(), 'monitor-off', 'it said no');
+            await p.locator('[data-do="off"]').click(); await p.locator('#fa-msg', { hasText: 'desk si sta spegnendo' }).waitFor();
+            assert.equal(last(), 'hibernate'); assert.equal(questions.length, 2);
+        } finally { fs.writeFileSync(env, before); await browser.close(); }
     });
 
     test('ntfy down: the page opens, says so and keeps the old ones', async () => {

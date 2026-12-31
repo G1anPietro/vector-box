@@ -60,7 +60,10 @@ $v = max(filemtime(__DIR__ . '/../css/famiglia.css'), filemtime(__DIR__ . '/../j
                 <p class="fa-job"><?= $j['kind'] === 'print' ? tt('Printing', 'Stampa') : 'Download' ?>: <b translate="no"><?= $h($j['name']) ?></b><?= $j['pct'] === null ? '' : ' ' . (int)$j['pct'] . '%' ?><?php if ($j['note'] !== ''): ?> <span class="muted" translate="no"><?= $h($j['note']) ?></span><?php endif; ?></p>
                 <?php if ($j['pct'] !== null): ?><progress max="100" value="<?= (int)$j['pct'] ?>" aria-label="<?= $h($j['name']) ?>"></progress><?php endif; endforeach; ?>
                 <?php if ($m['at'] !== null): ?><p class="muted"><?= tt('Last update at', 'Ultimo aggiornamento alle') ?> <?= $when($m['at']) ?></p><?php endif; ?>
-                <?php if ($m['mac'] !== '' && !$m['on']): ?><button type="button" class="btn" data-wake="<?= $h($name) ?>"><?= tt('Turn on', 'Accendi') ?></button><?php endif; ?>
+                <?php if ($m['mac'] !== '' && !$m['on']): ?><p class="fa-do"><button type="button" class="btn" data-wake="<?= $h($name) ?>"><?= tt('Turn on', 'Accendi') ?></button><?php if ($m['user'] !== ''): ?>
+                    <button type="button" class="btn" data-wake="<?= $h($name) ?>" data-dark><?= tt('Turn on, monitor off', 'Accendi a monitor spento') ?></button><?php endif; ?></p><?php endif; ?>
+                <?php if ($m['user'] !== '' && $m['on']): ?><p class="fa-do"><?php foreach (['monitor_on' => tt('Monitor on', 'Accendi il monitor'), 'monitor_off' => tt('Monitor off', 'Spegni il monitor'), 'lock' => tt('Lock the screen', 'Blocca lo schermo'), 'off' => tt('Turn the PC off', 'Spegni il PC')] as $do => $label): ?>
+                    <button type="button" class="btn" data-do="<?= $do ?>" data-name="<?= $h($name) ?>"><?= $label ?></button><?php endforeach; ?></p><?php endif; ?>
             </li>
         <?php endforeach; ?>
         </ul>

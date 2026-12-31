@@ -1,24 +1,29 @@
 <?php
 // public/api/famiglia_lib.php — the machines of the house and the alerts sent to the owner's phone (pages/famiglia.php, admin only).
 //
-// .env: FAMILY_MACHINES  "name|address|MAC, name|address, name": the address is pinged, the MAC gives the button that turns it on, a bare name only reports by itself
+// .env: FAMILY_MACHINES  "name|address|MAC|user, name|address, name": the address is pinged, the MAC gives the button that turns it on, a bare name only reports by itself;
+//                        the user gives the buttons of FAMILY_ACTIONS, over SSH
+//       FAMILY_SSH_KEY   the key for that; next to it <key>.hosts, the known host keys. On the machine the key must be tied to one program (command="..." in authorized_keys):
+//                        this site is public, whoever broke in must find those words there and not a shell
 //       FAMILY_TOKEN     the secret (32 characters or more) with which a machine sends its own state (tools/famiglia-invia.py -> api/famiglia.php)
 // The alerts are read back from ntfy: whoever sends one there (the site, the backup, the server's own checks) needs no change to appear here.
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/attacks.php';   // attacksNotify()
 
+const FAMILY_ACTIONS = ['monitor_on' => 'monitor-on', 'monitor_off' => 'monitor-off', 'lock' => 'lock', 'off' => 'hibernate'];   // asked by the page => said to the machine
 const FAMILY_FRESH = 1500;         // seconds: a machine sends when something changes, or every 10 minutes; silent for this long it is off, asleep or without network
 const FAMILY_LOW_BATTERY = 20;     // %
 const ALERTS_EVERY = 120;          // seconds between two readings of ntfy
 const ALERTS_QUIET = 2;            // ntfy priority: this one and lower (the visits) are counted, not listed one by one
 
-/** [name => ['ip' => string, 'mac' => string]], '' when missing. A wrong address or MAC is dropped. */
+/** [name => ['ip' => string, 'mac' => string, 'user' => string]], '' when missing. A wrong address, MAC or user is dropped. */
 function familyMachines(): array {
     $out = [];
     foreach (explode(',', (string)envValue('FAMILY_MACHINES', '')) as $one) {
-        [$name, $ip, $mac] = array_map('trim', explode('|', $one)) + ['', '', ''];
+        [$name, $ip, $mac, $user] = array_map('trim', explode('|', $one)) + ['', '', '', ''];
         if (!preg_match('/^[a-z0-9-]{1,30}$/i', $name)) continue;
-        $out[$name] = ['ip' => filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '', 'mac' => preg_match('/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/i', $mac) ? $mac : ''];
+        $out[$name] = ['ip' => filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '', 'mac' => preg_match('/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/i', $mac) ? $mac : '',
+                       'user' => preg_match('/^[a-z0-9_][a-z0-9_.-]{0,31}$/i', $user) ? $user : ''];
     }
     return $out;
 }
@@ -100,6 +105,19 @@ function familyWake(string $mac): bool {
     for ($i = 0; $i < 3; $i++) $ok = @fwrite($s, $packet) === 102 && $ok;   // UDP may lose one
     fclose($s);
     return $ok;
+}
+
+/** Says one of FAMILY_ACTIONS to a machine. Its answer: "ok", "nobody" (nobody is logged in: there is no screen to command), '' when it did not answer. */
+function familyTell(array $m, string $action): string {
+    $key = (string)envValue('FAMILY_SSH_KEY', '');
+    if ($key === '' || $m['ip'] === '' || $m['user'] === '') return '';
+    $p = proc_open(['timeout', '15', 'ssh', '-n', '-T', '-F', '/dev/null', '-i', $key, '-o', 'BatchMode=yes', '-o', 'IdentitiesOnly=yes', '-o', 'ConnectTimeout=4', '-o', 'StrictHostKeyChecking=yes',
+                    '-o', "UserKnownHostsFile=$key.hosts", $m['user'] . '@' . $m['ip'], FAMILY_ACTIONS[$action]], [1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
+    if (!$p) return '';
+    $said = trim((string)stream_get_contents($pipes[1], 200));
+    fclose($pipes[1]);
+    proc_close($p);
+    return in_array($said, ['ok', 'nobody'], true) ? $said : '';
 }
 
 /** Copies the new alerts from ntfy (it keeps them for 12 hours) into admin_alerts, every ALERTS_EVERY seconds at most. False: ntfy did not answer. */

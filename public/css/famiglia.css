@@ -5,7 +5,8 @@
 .fa-machines li { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
 .fa-machines h3 { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
 .fa-machines p, .fa-alerts p { font-size: 15px; }
-.fa-machines .btn { align-self: flex-start; }
+.doc .fa-do { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fa-do .btn { padding: 10px 8px; font-size: 15px; }
 .fa-state { font-size: 14px; font-weight: 700; color: var(--ink-2); }
 .fa-state::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border: 2px solid currentColor; border-radius: 50%; }
 .on .fa-state { color: var(--good); }
