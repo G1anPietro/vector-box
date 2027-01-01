@@ -1,7 +1,7 @@
 // tests/spia-admin-telefono.test.js — the admin LIVE panel of the spy game when everybody shares one phone: the match is only in that phone.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startSite, makeAdmin } = require('./helpers');
+const { startSite, makeAdmin, Client } = require('./helpers');
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) { /* the browser part is skipped */ }
 
@@ -60,5 +60,59 @@ test('one phone: the panel shows the place, the spy and the roles, with and with
         assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('spia_ext')).me), 'Bruno');
         const [, other] = await open(null);
         await hold(other); assert.equal(await other.evaluate(() => !!window.__spiaExt), false); assert.equal(await other.getByText('LIVE').count(), 0);
+    } finally { await browser.close(); await site.stop(); }
+});
+
+test('one phone in other hands: the admin sees the match, closing it takes it away; rooms nobody uses are not in the list', { skip: !chromium }, async () => {
+    const site = await startSite(), browser = await chromium.launch();
+    try {
+        const admin = await makeAdmin(site), rooms = async () => (await admin.get('/api/spia.php?action=live')).json.rooms;
+        const until = async (f) => { for (let i = 0; i < 60; i++) { const x = await f(); if (x) return x; await new Promise((r) => setTimeout(r, 150)); } assert.fail('never happened'); };
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' }), p = await ctx.newPage(), errors = [];
+        p.on('pageerror', (e) => errors.push(e.message));
+        await p.goto(site.base + '/pages/spia.html'); await p.waitForFunction(() => window.SpiaApp && window.SESSION_STATE);
+        await p.evaluate(() => { SpiaLocal.create({}, ['Anna', 'Bruno', 'Carla', 'Dario']); localStorage.setItem('spia_mode', JSON.stringify('local')); });
+        await p.reload(); await p.waitForFunction(() => window.SpiaApp?.state?.local);
+        assert.equal((await until(async () => (await rooms())[0])).round, null);
+        await p.evaluate(() => { SpiaLocal.act('start'); SpiaApp.refresh(); });
+        const live = await until(async () => (await rooms()).find((r) => r.round)), truth = await p.evaluate(() => ({ cards: SpiaApp.state.cards, place: SpiaLocal.free().location_id }));
+        assert.equal(live.code, ''); assert.equal(live.round.location_id, truth.place); assert.equal(live.round.spy_count, 1);
+        assert.deepEqual(live.players.map((x) => [x.name, x.spy, x.role]), ['Anna', 'Bruno', 'Carla', 'Dario'].map((n, i) => [n, truth.cards[i].spy, truth.cards[i].role ?? null]));
+
+        // the panel, opened on the admin's own phone from the first page of the game
+        const mine = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' });
+        await mine.addCookies([...admin.cookies].map(([name, value]) => ({ name, value: String(value), url: site.base })));
+        const a = await mine.newPage(); await a.goto(site.base + '/pages/spia.html'); await a.waitForFunction(() => window.__spiaExt);
+        const b = await a.locator('#spia-title').boundingBox(); await a.mouse.move(b.x + 40, b.y + 10); await a.mouse.down(); await a.waitForTimeout(1000); await a.mouse.up();
+        const card = a.locator('section.panel', { hasText: '📱' }); await card.waitFor();
+        assert.equal(await card.locator('li', { hasText: 'SPIA' }).count(), 1); assert.match(await card.innerText(), /Anna[\s\S]*Dario/);
+        if (process.env.SHOT2) await a.screenshot({ path: process.env.SHOT2 });
+
+        // closed on the phone: gone from the server too
+        await p.getByLabel('Menu').click(); await p.getByText('Termina la partita', { exact: true }).click(); await p.screenshot({ path: process.env.SHOT || '/dev/null', type: 'png' });
+        await p.locator('.btn.danger', { hasText: /^Esci$/ }).last().click();
+        await until(async () => !(await rooms()).length);
+        const id = await p.evaluate(() => JSON.parse(localStorage.getItem('spia_live_id'))), guest = await new Client(site).init();
+        const send = (body) => guest.post('/api/spia.php', { action: 'local_live', id, ...body });
+
+        // rubbish is refused or cleaned, and the copy goes away by itself
+        assert.equal((await send({ id: 'x' })).status, 401); assert.equal((await new Client(site).post('/api/spia.php', { action: 'local_live', id })).status, 403);
+        assert.equal((await send({ players: [{ name: ['x'] }, 7, { name: '  Eva ', spy: 'yes', role: '1' }], round: { location_id: 'nowhere', custom_locations: 5 } })).status, 200);
+        const [odd] = await rooms(); assert.deepEqual([odd.round, odd.players.length, odd.players[0].name, odd.players[0].spy, odd.players[0].role], [null, 1, 'Eva', null, null]);
+        site.db('UPDATE spia_local SET updated_at = updated_at - 1801'); assert.equal((await rooms()).length, 0);
+
+        // rooms: in the list while a phone is there, out of it when nobody has opened it for half an hour or nothing has moved for two
+        const room = async (game) => (await guest.post('/api/spia.php', { action: 'create', game, players: ['Uno'] })).json.code;
+        const shown = async (code) => (await rooms()).some((r) => r.code === code), age = (code, seen, moved) => {
+            site.db('UPDATE spia_devices SET last_seen = ? WHERE room_id = (SELECT id FROM spia_rooms WHERE code = ?)', [Math.floor(Date.now() / 1000) - seen, code]);
+            site.db('UPDATE spia_rooms SET updated_at = ? WHERE code = ?', [Math.floor(Date.now() / 1000) - moved, code]); };
+        const spy = await room('spia'), missions = await room('missioni');
+        assert.ok(await shown(spy)); assert.ok(await shown(missions));
+        age(spy, 1700, 7000); assert.ok(await shown(spy));
+        age(spy, 1900, 1900); assert.equal(await shown(spy), false);
+        age(spy, 5, 7300); assert.equal(await shown(spy), false);
+        age(missions, 20000, 80000); assert.ok(await shown(missions));
+        age(missions, 22000, 22000); assert.equal(await shown(missions), false);
+        assert.deepEqual(errors, []);
     } finally { await browser.close(); await site.stop(); }
 });

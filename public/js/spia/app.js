@@ -389,6 +389,25 @@
         }
     }
 
+    /** One phone alone: a copy of the match for the admin LIVE panel (said in privacy.php). Nobody waits for it, and no error is shown. */
+    let shared = '', shareAt = 0;
+    async function shareLocal(closed = false) {
+        if (!navigator.onLine || (!closed && Date.now() < shareAt)) return;
+        shareAt = Date.now() + 3000;
+        if (!window.SESSION_STATE && !await loadSession()) return;
+        if (window.SESSION_STATE.isAdmin) return;   // the panel reads this phone by itself
+        let id = store.get('spia_live_id');
+        if (closed && !id) return;
+        if (!id) store.set('spia_live_id', id = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, '0')).join(''));
+        const r = !closed && state && state.round;
+        const body = JSON.stringify({ action: 'local_live', id,
+            players: closed || !state ? [] : state.players.map((p) => { const c = state.cards.find((x) => x.player_id === p.id) || {}; return { name: p.name, spy: c.spy, role: c.role, out: !!c.out }; }),
+            round: r ? { number: r.number, status: r.status, location_id: Local.free().location_id, custom_locations: r.custom_locations } : null });
+        if (body === shared) return;
+        shared = body;
+        try { if (!(await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })).ok) throw 0; } catch (e) { shared = ''; shareAt = Date.now() + 30000; }
+    }
+
     async function poll() {
         clearTimeout(pollTimer);
         if (mode === 'online' && token) {
@@ -401,6 +420,7 @@
             }
         } else if (mode === 'local') {
             applyState(Local.state());
+            shareLocal();
         }
         const delay = document.hidden ? (LG && LG.pocket ? POLL_POCKET_MS : POLL_HIDDEN_MS) : (mode === 'local' ? 1000 : (LG && LG.pollMs && LG.pollMs()) || POLL_MS);
         if (mode) pollTimer = setTimeout(poll, delay * pace);
@@ -428,6 +448,7 @@
     }
 
     function exitRoom() {
+        if (mode === 'local') shareLocal(true);
         mode = null;
         token = null;
         state = null;

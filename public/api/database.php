@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/helpers.php';
 
-const DB_SCHEMA_VERSION = 120;
+const DB_SCHEMA_VERSION = 121;
 
 /**
  * Session bootstrap.
@@ -811,6 +811,15 @@ function migrateV111(PDO $db): void {
     $db->exec("CREATE TABLE IF NOT EXISTS scritto_games (
         room_id INTEGER PRIMARY KEY,
         state TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+    )");
+}
+
+/** v121: the spy game on one phone alone, a copy for the admin LIVE panel (spiaLocalSave in api/spia_lib.php). */
+function migrateV121(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS spia_local (
+        token_hash TEXT PRIMARY KEY,
+        state TEXT NOT NULL,                     -- a room in the shape of spiaLiveView()
         updated_at INTEGER NOT NULL
     )");
 }
@@ -2452,6 +2461,9 @@ function runMigrations(PDO $db): void {
         }
         if ($current < 120) {
             migrateV120($db);
+        }
+        if ($current < 121) {
+            migrateV121($db);
         }
         $db->exec('PRAGMA user_version = ' . DB_SCHEMA_VERSION);
         $db->exec('COMMIT');

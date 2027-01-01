@@ -10,6 +10,7 @@ const SPIA_NAME_MAX = 24;
 const SPIA_OFFLINE_AFTER = 20;   // seconds without a poll -> phone shown as offline
 const SPIA_HOST_TIMEOUT = 30;    // seconds -> host role moves automatically
 const SPIA_ROOM_TTL = 86400;     // idle rooms are deleted after a day
+const SPIA_LIVE_SEEN = 1800;     // admin LIVE panel: a room no phone has opened for half an hour is over
 const MISSIONI_ROOM_TTL = 259200;   // Secret Missions lasts an evening or a trip: three days
 const MISSIONI_HOST_AWAY = 10800;   // and its phones are in a pocket: while it is played the host changes only after three hours
 const SPIA_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I/O (look like 1/0)
@@ -722,11 +723,39 @@ function spiaView(PDO $db, array $room, array $device, bool $adminSession): arra
     return $view;
 }
 
-/** Admin LIVE panel: every active room with the full truth. */
+/** "Who's the Spy" on one phone alone is played inside the phone: this is the copy it sends for the LIVE panel. No players = the match was closed. */
+function spiaLocalSave(PDO $db, array $in): void {
+    $id = is_string($in['id'] ?? null) ? $in['id'] : '';
+    if (!preg_match('/^[a-f0-9]{48}$/', $id)) spiaFail('no_device', 401);
+    $players = [];
+    foreach (array_slice(is_array($in['players'] ?? null) ? $in['players'] : [], 0, SPIA_MAX_PLAYERS) as $p) {
+        $name = is_string($p['name'] ?? null) ? spiaCleanName($p['name']) : '';
+        if ($name === '') continue;
+        $players[] = ['id' => count($players) + 1, 'name' => $name, 'score' => 0, 'me' => false, 'online' => true,
+            'spy' => is_bool($p['spy'] ?? null) ? $p['spy'] : null, 'role' => is_int($p['role'] ?? null) ? $p['role'] : null,
+            'fake_role' => null, 'out' => empty($p['out']) ? null : 'out', 'voted_for' => null];
+    }
+    $r = is_array($in['round'] ?? null) ? $in['round'] : [];
+    $loc = is_string($r['location_id'] ?? null) ? $r['location_id'] : '';
+    $custom = spiaSanitizeSettings(['custom_locations' => $r['custom_locations'] ?? []], [])['custom_locations'];
+    $known = isset(spiaLocationsData()['locations'][$loc]) || (preg_match('/^c(\d{1,2})$/', $loc, $m) && isset($custom[(int)$m[1]]));
+    $room = ['code' => '', 'game' => 'spia', 'updated_at' => time(), 'phones' => 1, 'phones_online' => 1, 'players' => $players,
+        'round' => $known ? ['number' => (int)($r['number'] ?? 0), 'status' => ($r['status'] ?? '') === 'ended' ? 'ended' : 'play', 'location_id' => $loc,
+            'spy_count' => count(array_filter($players, fn($p) => $p['spy'] === true)), 'custom_locations' => $custom, 'vote_open' => false, 'result' => null] : null];
+    $db->exec('DELETE FROM spia_local WHERE updated_at < ' . (time() - SPIA_LIVE_SEEN));
+    if ($players) {
+        $db->prepare('INSERT OR REPLACE INTO spia_local (token_hash, state, updated_at) VALUES (:h, :s, :t)')
+           ->execute([':h' => spiaTokenHash($id), ':s' => json_encode($room), ':t' => time()]);
+    } else $db->prepare('DELETE FROM spia_local WHERE token_hash = :h')->execute([':h' => spiaTokenHash($id)]);
+}
+
+/** Admin LIVE panel: every room being played, with the full truth. Secret Missions is played with the phones away, so it stays longer. */
 function spiaLiveView(PDO $db): array {
-    $rooms = $db->query('SELECT * FROM spia_rooms WHERE updated_at > ' . (time() - SPIA_ROOM_TTL) . ' ORDER BY updated_at DESC LIMIT 30')->fetchAll();
-    $out = [];
     $now = time();
+    $rooms = $db->query("SELECT * FROM spia_rooms r WHERE updated_at > CASE game WHEN 'missioni' THEN " . ($now - SPIA_ROOM_TTL) . ' ELSE ' . ($now - 7200) . " END
+        AND EXISTS (SELECT 1 FROM spia_devices d WHERE d.room_id = r.id AND d.last_seen > CASE r.game WHEN 'missioni' THEN " . ($now - 21600) . ' ELSE ' . ($now - SPIA_LIVE_SEEN) . ' END)
+        ORDER BY updated_at DESC LIMIT 30')->fetchAll();
+    $out = array_map(fn($s) => json_decode($s, true), $db->query('SELECT state FROM spia_local WHERE updated_at > ' . ($now - SPIA_LIVE_SEEN) . ' ORDER BY updated_at DESC LIMIT 30')->fetchAll(PDO::FETCH_COLUMN));
     foreach ($rooms as $room) {
         $players = spiaPlayers($db, (int)$room['id']);
         $devSt = $db->prepare('SELECT id, last_seen FROM spia_devices WHERE room_id = :r');

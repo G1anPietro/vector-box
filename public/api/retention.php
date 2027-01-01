@@ -62,6 +62,7 @@ function runRetention(PDO $db): array {
     $run('news_ideas', 'DELETE FROM news_ideas WHERE created_at < :t', [':t' => $day(retentionDays('CHAT'))]);
     $run('vergogna_cards', "DELETE FROM vergogna_cards WHERE status != 'ok' AND created_at < :t", [':t' => $day(retentionDays('CHAT'))]);
     $run('question_ideas', "DELETE FROM question_ideas WHERE status != 'ok' AND created_at < :t", [':t' => $day(retentionDays('CHAT'))]);
+    $run('spia_local', 'DELETE FROM spia_local WHERE updated_at < :t', [':t' => $now - 1800]);
     $run('dm', 'DELETE FROM dm_messages WHERE created_at < :d', [':d' => $date(retentionDays('DM'))]);
     $run('group_messages', 'DELETE FROM chat_group_messages WHERE created_at < :d', [':d' => $date(retentionDays('DM'))]);
     $run('notifications', 'DELETE FROM notifications WHERE created_at < :t', [':t' => $day(retentionDays('NOTIF'))]);

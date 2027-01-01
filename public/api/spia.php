@@ -8,7 +8,7 @@
 // GET  ?action=draw&turn=&since=      -> "Draw and guess": the strokes after the last batch this phone (or television) has
 // GET  ?action=tv&code=ABCD           -> the key of a television for that room; ?action=tv with the header X-Spia-Tv -> what it shows (tv_lib.php)
 // POST {action: create|join|leave|kick|host|take|player_add|player_remove|settings|
-//               start|seen|vote_call|vote|vote_close|guess|end|reset_scores, ...}
+//               local_live (the match on one phone alone, for the admin)|start|seen|vote_call|vote|vote_close|guess|end|reset_scores, ...}
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/rate_limiter.php';
 require_once __DIR__ . '/spia_lib.php';
@@ -166,6 +166,12 @@ try {
     requireCsrf();
     $in = readJsonBody();
     $action = (string)($in['action'] ?? '');
+
+    if ($action === 'local_live') {
+        if (!checkRateLimit('spia_local', 300, 600)) spiaFail('slow_down', 429);
+        spiaLocalSave($db, $in);
+        jsonResponse(['success' => true]);
+    }
 
     // --- Entering a room (no device yet) ---
     if ($action === 'create') {
