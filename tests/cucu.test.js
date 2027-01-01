@@ -177,3 +177,18 @@ test('admin power: only when declared in the settings, only the site admin, anno
     await toSwap(plain, [['d', 8], ['c', 2], ['s', 6]]);
     assert.equal((await plain.a.post({ action: 'admin_power', player_id: plain.id.P1 })).status, 409, 'off unless declared');
 });
+
+test('a site admin picks their own card from the deck: nobody is told, nobody else can, and no card is ever there twice', async () => {
+    const r = await cucuRoom({}, await makeAdmin(site, 'cu_pick')), pick = (who, name, card) => who.post({ action: 'my_card', player_id: r.id[name], card });
+    await toSwap(r, [['d', 1], ['c', 2], ['s', 3]]);
+    const seen = (await r.b.state()).cucu;
+    assert.equal((await pick(r.a, 'P1', ['d', 10])).status, 200);
+    assert.deepEqual((await r.a.state()).cucu.me[0].card, ['d', 10]);
+    const g = r.game(); assert.ok(g.deck.some((c) => c[0] === 'd' && c[1] === 1), 'the old card went back to the deck'); assert.equal(g.deck.length, 5);
+    assert.deepEqual((await r.b.state()).cucu, seen, 'the other phones see nothing');
+    for (const card of [['c', 2], ['d', 10], ['x', 1], 'd10', null]) assert.equal((await pick(r.a, 'P1', card)).status, 409, 'not in the deck');
+    assert.equal((await pick(r.a, 'P2', ['d', 5])).status, 403, 'only a player of this phone');
+    const no = await pick(r.b, 'P2', ['d', 5]), typo = await r.b.post({ action: 'my_cardd' });
+    assert.deepEqual([no.status, no.json], [typo.status, typo.json], 'for the others it does not exist');
+    const end = r.game(); end.phase = 'recite'; r.setGame(end); assert.equal((await pick(r.a, 'P1', ['d', 5])).status, 409);
+});

@@ -723,24 +723,30 @@ function spiaView(PDO $db, array $room, array $device, bool $adminSession): arra
     return $view;
 }
 
-/** "Who's the Spy" on one phone alone is played inside the phone: this is the copy it sends for the LIVE panel. No players = the match was closed. */
+const SPIA_LOCAL_GAMES = ['spia', 'botola', 'bandiere', 'nonhomai'];   // played on one phone alone, without a room
+
+/** A match played inside one phone: this is the copy it sends (js/telefono-solo.js) for the LIVE panel. No players = the match was closed. */
 function spiaLocalSave(PDO $db, array $in): void {
     $id = is_string($in['id'] ?? null) ? $in['id'] : '';
     if (!preg_match('/^[a-f0-9]{48}$/', $id)) spiaFail('no_device', 401);
+    $game = in_array($in['game'] ?? null, SPIA_LOCAL_GAMES, true) ? $in['game'] : spiaFail('bad_game');
+    $num = fn($v) => is_int($v) ? max(0, min(999999, $v)) : null;
     $players = [];
     foreach (array_slice(is_array($in['players'] ?? null) ? $in['players'] : [], 0, SPIA_MAX_PLAYERS) as $p) {
         $name = is_string($p['name'] ?? null) ? spiaCleanName($p['name']) : '';
         if ($name === '') continue;
         $players[] = ['id' => count($players) + 1, 'name' => $name, 'score' => 0, 'me' => false, 'online' => true,
             'spy' => is_bool($p['spy'] ?? null) ? $p['spy'] : null, 'role' => is_int($p['role'] ?? null) ? $p['role'] : null,
-            'fake_role' => null, 'out' => empty($p['out']) ? null : 'out', 'voted_for' => null];
+            'fake_role' => null, 'out' => empty($p['out']) ? null : 'out', 'voted_for' => null, 'lives' => $num($p['lives'] ?? null), 'points' => $num($p['points'] ?? null)];
     }
     $r = is_array($in['round'] ?? null) ? $in['round'] : [];
     $loc = is_string($r['location_id'] ?? null) ? $r['location_id'] : '';
     $custom = spiaSanitizeSettings(['custom_locations' => $r['custom_locations'] ?? []], [])['custom_locations'];
     $known = isset(spiaLocationsData()['locations'][$loc]) || (preg_match('/^c(\d{1,2})$/', $loc, $m) && isset($custom[(int)$m[1]]));
-    $room = ['code' => '', 'game' => 'spia', 'updated_at' => time(), 'phones' => 1, 'phones_online' => 1, 'players' => $players,
-        'round' => $known ? ['number' => (int)($r['number'] ?? 0), 'status' => ($r['status'] ?? '') === 'ended' ? 'ended' : 'play', 'location_id' => $loc,
+    $ended = ($r['status'] ?? '') === 'ended';
+    $text = fn($k) => is_string($r[$k] ?? null) ? spiaCleanText($r[$k], 300) : '';
+    $room = ['code' => '', 'game' => $game, 'local' => $game === 'spia' ? null : ['round' => $num($r['number'] ?? null), 'ended' => $ended, 'question' => $text('question'), 'answer' => $text('answer')], 'updated_at' => time(), 'phones' => 1, 'phones_online' => 1, 'players' => $players,
+        'round' => $known ? ['number' => (int)($r['number'] ?? 0), 'status' => $ended ? 'ended' : 'play', 'location_id' => $loc,
             'spy_count' => count(array_filter($players, fn($p) => $p['spy'] === true)), 'custom_locations' => $custom, 'vote_open' => false, 'result' => null] : null];
     $db->exec('DELETE FROM spia_local WHERE updated_at < ' . (time() - SPIA_LIVE_SEEN));
     if ($players) {

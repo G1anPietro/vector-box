@@ -1,7 +1,7 @@
 // public/js/nonhomai/app.js
 // "Non ho mai…" (Never have I ever): one phone in the middle of the table, works offline.
 // Categories, family mode, custom cards and an optional lives counter. Everything is stored on
-// the phone (localStorage). UI strings come from js/spia/i18n.js (nh_* keys); user text always
+// the phone (localStorage); with the lives on, names and lives also reach the admin LIVE panel (js/telefono-solo.js), never the sentences. UI strings come from js/spia/i18n.js (nh_* keys); user text always
 // goes in with textContent.
 (() => {
     'use strict';
@@ -307,7 +307,13 @@
                 h('div', { class: 'sheet-body' }, body)));
     }
 
+    /** Names and lives only: what people admit stays at the table. */
+    const share = () => window.VBPhoneMatch('nonhomai', game && settings.lives ? {
+        round: { number: game.history.length + 1, status: alive().length > 1 ? 'play' : 'ended' },
+        players: players.map((p) => ({ name: p.name, lives: p.lives, out: p.lives <= 0 })) } : null);
+
     function render() {
+        share();
         const keep = {};
         app.querySelectorAll('input[id]').forEach((el) => { if (el.type !== 'checkbox') keep[el.id] = el.value; });
         // the same control keeps the focus: by id, or by its place in the page

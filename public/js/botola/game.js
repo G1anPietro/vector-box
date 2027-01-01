@@ -211,7 +211,10 @@ window.BotolaGame = (() => {
         get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
         set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
     };
-    const render = () => C.scheduleRender(true);   // forced: the solo state is not part of the room render signature
+    const render = () => { share(); C.scheduleRender(true); };   // forced: the solo state is not part of the room render signature
+    const share = () => window.VBPhoneMatch('botola', solo && solo.kind === 'pass' && solo.players && solo.screen !== 'setup' ? {
+        round: { number: solo.round, status: solo.screen === 'over' ? 'ended' : 'play', question: solo.q ? qText(solo.q) : '', answer: solo.screen === 'reveal' ? solo.reveal.answer : '' },
+        players: solo.players.map((p) => ({ name: p.name, lives: p.lives, out: p.lives <= 0 })) } : null);
     const soloStop = () => { if (solo) { clearTimeout(solo.timer); clearInterval(ticker); } };
     const go = (screen, extra = {}) => { soloStop(); Object.assign(solo, extra, { screen }); render(); };
     const TIMES = { easy: 20, normal: 15, hard: 10, rising: 15 };

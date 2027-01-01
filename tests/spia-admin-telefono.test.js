@@ -92,11 +92,11 @@ test('one phone in other hands: the admin sees the match, closing it takes it aw
         await p.getByLabel('Menu').click(); await p.getByText('Termina la partita', { exact: true }).click(); await p.screenshot({ path: process.env.SHOT || '/dev/null', type: 'png' });
         await p.locator('.btn.danger', { hasText: /^Esci$/ }).last().click();
         await until(async () => !(await rooms()).length);
-        const id = await p.evaluate(() => JSON.parse(localStorage.getItem('spia_live_id'))), guest = await new Client(site).init();
-        const send = (body) => guest.post('/api/spia.php', { action: 'local_live', id, ...body });
+        const id = await p.evaluate(() => localStorage.getItem('vb_phone_match')), guest = await new Client(site).init();
+        const send = (body) => guest.post('/api/spia.php', { action: 'local_live', game: 'spia', id, ...body });
 
         // rubbish is refused or cleaned, and the copy goes away by itself
-        assert.equal((await send({ id: 'x' })).status, 401); assert.equal((await new Client(site).post('/api/spia.php', { action: 'local_live', id })).status, 403);
+        assert.equal((await send({ id: 'x' })).status, 401); assert.equal((await send({ game: 'poker' })).status, 400); assert.equal((await new Client(site).post('/api/spia.php', { action: 'local_live', game: 'spia', id })).status, 403);
         assert.equal((await send({ players: [{ name: ['x'] }, 7, { name: '  Eva ', spy: 'yes', role: '1' }], round: { location_id: 'nowhere', custom_locations: 5 } })).status, 200);
         const [odd] = await rooms(); assert.deepEqual([odd.round, odd.players.length, odd.players[0].name, odd.players[0].spy, odd.players[0].role], [null, 1, 'Eva', null, null]);
         site.db('UPDATE spia_local SET updated_at = updated_at - 1801'); assert.equal((await rooms()).length, 0);
@@ -114,5 +114,35 @@ test('one phone in other hands: the admin sees the match, closing it takes it aw
         age(missions, 20000, 80000); assert.ok(await shown(missions));
         age(missions, 22000, 22000); assert.equal(await shown(missions), false);
         assert.deepEqual(errors, []);
+    } finally { await browser.close(); await site.stop(); }
+});
+
+test('Botola, Flags and Never have I ever on one phone: names, lives and points in the panel, never the sentences; alone is nobody\'s business', { skip: !chromium }, async () => {
+    const site = await startSite(), browser = await chromium.launch();
+    try {
+        const admin = await makeAdmin(site), rooms = async () => (await admin.get('/api/spia.php?action=live')).json.rooms;
+        const until = async (f) => { for (let i = 0; i < 80; i++) { const x = await f(); if (x) return x; await new Promise((r) => setTimeout(r, 150)); } assert.fail('never happened'); };
+        const phone = async (page, before) => { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' }), p = await ctx.newPage(), sent = [];
+            p.on('pageerror', (e) => assert.fail(e.message)); p.on('request', (r) => { if (r.method() === 'POST' && (r.postData() || '').includes('local_live')) sent.push(r.postData()); });
+            if (before) await ctx.addInitScript(before); await p.goto(site.base + '/pages/' + page); return [p, sent]; };
+        const mine = (game) => async () => (await rooms()).find((r) => r.game === game);
+        const [[bo], [bd], [nh, nhSent], [alone, aloneSent]] = await Promise.all([phone('botola.html'), phone('bandiere.html'),
+            phone('nonhomai.html', () => { if (localStorage.nh_players) return; localStorage.nh_settings = JSON.stringify({ lives: true, livesN: 3 }); localStorage.nh_players = JSON.stringify([{ name: 'Ada', lives: 3 }, { name: 'Ugo', lives: 3 }]); }), phone('botola.html')]);
+        for (const p of [bo, bd]) { await p.getByRole('button', { name: 'Un telefono per tutti' }).click(); const names = p.locator('.bo-row input, .bd-row input'); await names.nth(0).fill('Ada'); await names.nth(1).fill('Ugo'); await p.locator('.btn.primary.big').click(); }
+        await nh.locator('.btn.primary.big').first().click();
+        await alone.getByRole('button', { name: 'Gioca da solo' }).click(); await alone.getByRole('button', { name: 'Via con il quiz' }).click(); await alone.locator('.bo-opts').waitFor();
+        const [B, F, N] = await Promise.all(['botola', 'bandiere', 'nonhomai'].map((g) => until(mine(g))));
+        for (const r of [B, F, N]) { assert.deepEqual(r.players.map((x) => x.name), ['Ada', 'Ugo']); assert.equal(r.round, null); assert.equal(r.local.round, 1); }
+        assert.equal(B.players[0].lives, 1); assert.ok(B.local.question.length > 5); assert.equal(F.players[0].points, 0); assert.equal(N.players[1].lives, 3); assert.equal(N.local.question, '');
+        assert.ok(!nhSent.join().includes('ai mai') && !nhSent.join().includes('history')); assert.deepEqual(aloneSent, []);
+
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' });
+        await ctx.addCookies([...admin.cookies].map(([name, value]) => ({ name, value: String(value), url: site.base })));
+        const a = await ctx.newPage(); await a.goto(site.base + '/pages/cucu.html'); await a.waitForFunction(() => window.__spiaExt);
+        await a.locator('#spia-title').hover({ position: { x: 40, y: 10 } }); await a.mouse.down(); await a.waitForTimeout(1000); await a.mouse.up();
+        await a.locator('section.panel', { hasText: 'Non ho mai' }).waitFor(); assert.equal(await a.locator('section.panel', { hasText: '📱' }).count(), 3);
+        if (process.env.SHOT3) await a.screenshot({ path: process.env.SHOT3 });
+        await bo.evaluate(() => history.back()); await nh.evaluate(() => history.back()); await nh.locator('.sheet .btn.primary').click();
+        await until(async () => !(await mine('botola')()) && !(await mine('nonhomai')()));
     } finally { await browser.close(); await site.stop(); }
 });

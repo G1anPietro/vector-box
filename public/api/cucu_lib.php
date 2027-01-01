@@ -361,6 +361,16 @@ function cucuHandle(PDO $db, array $room, array $device, bool $isHost, array $in
             $g['admin_used'] = true;
             cucuEvent($g, ['t' => 'admin_power', 'p' => $pid]);
             break;
+        case 'my_card':
+            // The LIVE panel of a site admin (lib/spia-admin.js): a card still in the deck instead of the one of a player on this phone. Anybody else: no such action
+            if (!$siteAdmin) return null;
+            if (!$playing || !in_array($g['phase'], ['knock', 'swap'], true)) return 'not_now';
+            $pid = $own($pidIn);
+            if ($pid === null || !isset($g['cards'][(string)$pid])) return 'not_your_player';
+            $i = array_search($in['card'] ?? null, $g['deck'], true);
+            if ($i === false) return 'bad_target';
+            [$g['cards'][(string)$pid], $g['deck'][$i]] = [$g['deck'][$i], $g['cards'][(string)$pid]];
+            break;
         default:
             return null;
     }
@@ -423,5 +433,5 @@ function cucuLiveInfo(PDO $db, int $roomId): ?array {
     $g = cucuLoad($db, $roomId);
     if (!$g) return null;
     return ['status' => $g['status'], 'phase' => $g['phase'], 'hand' => $g['hand'], 'dealer' => $g['dealer'],
-            'lives' => $g['lives'], 'cards' => $g['cards'], 'turn' => $g['turn']];
+            'lives' => $g['lives'], 'cards' => $g['cards'], 'turn' => $g['turn'], 'deck' => $g['deck']];
 }

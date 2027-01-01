@@ -259,7 +259,10 @@ window.BandiereGame = (() => {
         get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
         set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
     };
-    const render = () => C.scheduleRender(true);   // forced: the solo state is not part of the room render signature
+    const render = () => { share(); C.scheduleRender(true); };   // forced: the solo state is not part of the room render signature
+    const share = () => window.VBPhoneMatch('bandiere', solo && solo.kind === 'pass' && solo.players && solo.screen !== 'setup' ? {
+        round: { number: solo.round, status: solo.screen === 'over' ? 'ended' : 'play', question: solo.q ? `${solo.q.flag || ''} ${solo.q.prompt ? pick(solo.q.prompt) : ''}` : '' },
+        players: solo.players.map((p) => ({ name: p.name, points: p.points })) } : null);
     const soloStop = () => { if (solo) { clearTimeout(solo.timer); clearInterval(ticker); } };
     const go = (screen, extra = {}) => { soloStop(); Object.assign(solo, extra, { screen, since: Date.now() }); render(); };
     /** The second half of a double tap on an answer must not press the button that has just appeared under the finger. */
