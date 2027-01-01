@@ -117,6 +117,43 @@ test('one phone in other hands: the admin sees the match, closing it takes it aw
     } finally { await browser.close(); await site.stop(); }
 });
 
+test('one phone, seen from another device: every round has its fake role for the spy, also when the phone is the admin\'s, with the card disguised', { skip: !chromium }, async () => {
+    const site = await startSite(), browser = await chromium.launch();
+    try {
+        const admin = await makeAdmin(site);
+        const until = async (f) => { for (let i = 0; i < 80; i++) { const x = await f(); if (x) return x; await new Promise((r) => setTimeout(r, 150)); } assert.fail('never happened'); };
+        await Promise.all(['Visitor', 'Admin'].map(async (who) => {
+            const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' });
+            if (who === 'Admin') await ctx.addCookies([...admin.cookies].map(([name, value]) => ({ name, value: String(value), url: site.base })));
+            const p = await ctx.newPage(), ready = () => p.waitForFunction((a) => window.SpiaApp?.state?.local && window.SESSION_STATE && (!a || window.__spiaExt), who === 'Admin');
+            await p.goto(site.base + '/pages/spia.html'); await p.waitForFunction(() => window.SpiaApp && window.SESSION_STATE);
+            await p.evaluate((w) => { SpiaLocal.create({ spies: 2 }, [w, 'Bruno', 'Carla', 'Dario', 'Elio']); SpiaLocal.act('start'); localStorage.setItem('spia_mode', JSON.stringify('local')); localStorage.setItem('spia_ext', JSON.stringify({ me: w })); }, who);
+            await p.reload(); await ready();
+            const room = async (n) => (await admin.get('/api/spia.php?action=live')).json.rooms.find((r) => r.players[0].name === who && r.round?.number === n);
+            for (let n = 1; n <= 4; n++) {
+                // the truth is in the saved match: the card of the admin who is the spy is disguised on the page
+                const real = await p.evaluate(() => { const r = JSON.parse(localStorage.getItem('spia_local')).round; return { place: r.location_id, assign: Object.values(r.assign), card: SpiaApp.state.cards[0] }; });
+                const check = (r) => {
+                    assert.equal(r.round.location_id, real.place); assert.equal(r.round.spy_count, 2);
+                    assert.deepEqual(r.players.map((x) => [x.spy, x.role]), real.assign.map((x) => [x.spy, x.role]));
+                    const all = r.players.map((x) => (x.spy ? x.fake_role : x.role));
+                    assert.ok(all.every(Number.isInteger), JSON.stringify(r.players)); assert.equal(new Set(all).size, 5, 'a role nobody else has');
+                    return r.players.map((x) => x.fake_role);
+                };
+                let fake = check(await until(() => room(n)));
+                if (who === 'Admin') fake = await until(async () => { const f = check(await room(n)); return (!real.card.x || f[0] === real.card.role) && f; });
+                await p.evaluate(() => { SpiaLocal.act('seen', { player_id: 2 }); SpiaLocal.act('end'); SpiaApp.refresh(); });
+                assert.deepEqual(check(await until(async () => { const r = await room(n); return r.round.status === 'ended' && r; })), fake, 'the same for the whole round');
+                await p.evaluate(() => { SpiaLocal.act('start'); SpiaApp.refresh(); });
+            }
+            if (who === 'Visitor') return;
+            await p.locator('#spia-title').hover({ position: { x: 40, y: 10 } }); await p.mouse.down(); await p.waitForTimeout(1000); await p.mouse.up();
+            await p.waitForResponse('**/api/spia.php?action=live'); await p.waitForTimeout(300);
+            assert.equal(await p.locator('section.panel', { hasText: 'Admin' }).filter({ hasText: '📱' }).count(), 1, 'its own match once');
+        }));
+    } finally { await browser.close(); await site.stop(); }
+});
+
 test('Botola, Flags and Never have I ever on one phone: names, lives and points in the panel, never the sentences; alone is nobody\'s business', { skip: !chromium }, async () => {
     const site = await startSite(), browser = await chromium.launch();
     try {

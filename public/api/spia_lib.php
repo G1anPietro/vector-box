@@ -737,13 +737,30 @@ function spiaLocalSave(PDO $db, array $in): void {
         if ($name === '') continue;
         $players[] = ['id' => count($players) + 1, 'name' => $name, 'score' => 0, 'me' => false, 'online' => true,
             'spy' => is_bool($p['spy'] ?? null) ? $p['spy'] : null, 'role' => is_int($p['role'] ?? null) ? $p['role'] : null,
-            'fake_role' => null, 'out' => empty($p['out']) ? null : 'out', 'voted_for' => null, 'lives' => $num($p['lives'] ?? null), 'points' => $num($p['points'] ?? null)];
+            'fake_role' => is_int($p['fake'] ?? null) ? $p['fake'] : null, 'out' => empty($p['out']) ? null : 'out', 'voted_for' => null, 'lives' => $num($p['lives'] ?? null), 'points' => $num($p['points'] ?? null)];
     }
     $r = is_array($in['round'] ?? null) ? $in['round'] : [];
     $loc = is_string($r['location_id'] ?? null) ? $r['location_id'] : '';
     $custom = spiaSanitizeSettings(['custom_locations' => $r['custom_locations'] ?? []], [])['custom_locations'];
     $known = isset(spiaLocationsData()['locations'][$loc]) || (preg_match('/^c(\d{1,2})$/', $loc, $m) && isset($custom[(int)$m[1]]));
     $ended = ($r['status'] ?? '') === 'ended';
+    if ($known) {   // a role of the place for every spy, one nobody has: the same for the whole round
+        $st = $db->prepare('SELECT state FROM spia_local WHERE token_hash = :h');
+        $st->execute([':h' => spiaTokenHash($id)]);
+        $was = json_decode((string)$st->fetchColumn(), true);
+        $same = ($was['round']['number'] ?? null) === (int)($r['number'] ?? 0) && ($was['round']['location_id'] ?? null) === $loc;
+        $old = $same ? array_column($was['players'], 'fake_role', 'name') : [];
+        $pool = spiaRolePool($loc, ['custom_locations' => $custom, 'family' => !empty($r['family'])]);
+        $taken = array_column($players, 'role');
+        foreach ($players as &$p) {
+            if ($p['spy'] !== true) { $p['fake_role'] = null; continue; }
+            $free = array_values(array_diff($pool, $taken)) ?: $pool;
+            $keep = array_values(array_filter([$p['fake_role'], $old[$p['name']] ?? null], fn($x) => in_array($x, $free, true)));
+            $p['fake_role'] = $keep[0] ?? ($free ? spiaPick($free) : null);
+            $taken[] = $p['fake_role'];
+        }
+        unset($p);
+    }
     $text = fn($k) => is_string($r[$k] ?? null) ? spiaCleanText($r[$k], 300) : '';
     $room = ['code' => '', 'game' => $game, 'local' => $game === 'spia' ? null : ['round' => $num($r['number'] ?? null), 'ended' => $ended, 'question' => $text('question'), 'answer' => $text('answer')], 'updated_at' => time(), 'phones' => 1, 'phones_online' => 1, 'players' => $players,
         'round' => $known ? ['number' => (int)($r['number'] ?? 0), 'status' => $ended ? 'ended' : 'play', 'location_id' => $loc,

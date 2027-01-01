@@ -389,13 +389,12 @@
         }
     }
 
-    /** The match on one phone alone, for the admin LIVE panel (js/telefono-solo.js); an admin's panel reads its own phone by itself. */
+    /** The match on one phone alone, for the admin LIVE panel (js/telefono-solo.js). */
     function shareLocal() {
-        if (window.SESSION_STATE && window.SESSION_STATE.isAdmin) return;
         const r = state.round;
         window.VBPhoneMatch('spia', {
             players: state.players.map((p) => { const c = state.cards.find((x) => x.player_id === p.id) || {}; return { name: p.name, spy: c.spy, role: c.role, out: !!c.out }; }),
-            round: r ? { number: r.number, status: r.status, location_id: Local.free().location_id, custom_locations: r.custom_locations } : null });
+            round: r ? { number: r.number, status: r.status, location_id: Local.free().location_id, custom_locations: r.custom_locations, family: !!state.settings.family } : null });
     }
 
     async function poll() {
