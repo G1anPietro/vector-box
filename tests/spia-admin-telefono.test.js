@@ -21,7 +21,7 @@ test('one phone: the panel shows the place, the spy and the roles, with and with
             if (cookies) await p.waitForFunction(() => window.__spiaExt);
             return [ctx, p];
         };
-        const hold = async (p) => { const b = await p.locator('#spia-title').boundingBox(); await p.mouse.move(b.x + 40, b.y + 10); await p.mouse.down(); await p.waitForTimeout(1000); await p.mouse.up(); };
+        const hold = async (p) => { await p.locator('#spia-title').hover({ position: { x: 40, y: 10 } }); await p.mouse.down(); await p.waitForTimeout(1000); await p.mouse.up(); };
         const [ctx, p] = await open(admin.cookies);
         const truth = await p.evaluate(() => { const st = SpiaApp.state, name = (id) => st.players.find((x) => x.id === id).name, place = st.cards.find((c) => !c.spy).location_id;
             return { spy: name(st.cards.find((c) => c.spy).player_id), place: SpiaApp.locName(place, []), roles: st.cards.filter((c) => !c.spy).map((c) => [name(c.player_id), SpiaApp.roleName(place, c.role, [])]) }; });
@@ -83,7 +83,7 @@ test('one phone in other hands: the admin sees the match, closing it takes it aw
         const mine = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'it-IT' });
         await mine.addCookies([...admin.cookies].map(([name, value]) => ({ name, value: String(value), url: site.base })));
         const a = await mine.newPage(); await a.goto(site.base + '/pages/spia.html'); await a.waitForFunction(() => window.__spiaExt);
-        const b = await a.locator('#spia-title').boundingBox(); await a.mouse.move(b.x + 40, b.y + 10); await a.mouse.down(); await a.waitForTimeout(1000); await a.mouse.up();
+        await a.locator('#spia-title').hover({ position: { x: 40, y: 10 } }); await a.mouse.down(); await a.waitForTimeout(1000); await a.mouse.up();
         const card = a.locator('section.panel', { hasText: '📱' }); await card.waitFor();
         assert.equal(await card.locator('li', { hasText: 'SPIA' }).count(), 1); assert.match(await card.innerText(), /Anna[\s\S]*Dario/);
         if (process.env.SHOT2) await a.screenshot({ path: process.env.SHOT2 });
