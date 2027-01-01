@@ -246,8 +246,12 @@ test('your year: the numbers of the year, an honest "from" where the site does n
     assert.equal(late.messages.n, 5, 'what the retention deletes is not counted');
     assert.equal(year(Date.UTC(2027, 1, 2) / 1000).year, 2027);
 
+    // the page shows the year of today (in January the one before): its own messages, so the test does not expire with the calendar
+    const now = new Date(), y0 = now.getUTCFullYear() - (now.getUTCMonth() === 0 ? 1 : 0), day = now.getUTCMonth() === 0 ? `${y0}-12-20` : `${y0}-01-20`;
+    msg(`${day} 10:00:00`, 8);
+    const shown = year(Math.floor(now / 1000));
     const full = (await carl.get('/pages/anno.php?lang=en')).text;
-    for (const x of ['id="pic"', '>7<', 'the site did not keep count before', '>5 May<']) assert.ok(full.includes(x), x);
+    for (const x of ['id="pic"', `>${shown.messages.n}<`, `>20 ${day.slice(5, 7) === '12' ? 'December' : 'January'}<`, ...(shown.rooms?.from || shown.messages.from ? ['the site did not keep count before'] : [])]) assert.ok(full.includes(x), x);
     assert.equal((await new Client(site).get('/pages/anno.php')).status, 302);
     assert.ok(!(await bea.get('/pages/anno.php?lang=en&u=pr_carl')).text.includes('40 '), 'no way to ask for somebody else');
 });
