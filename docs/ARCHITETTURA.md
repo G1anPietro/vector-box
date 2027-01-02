@@ -60,7 +60,7 @@ data/                   (non in git, FUORI da public/) database SQLite, sessioni
 ### Una pagina PHP (`public/pages/*.php`, `public/index.php`)
 
 1. `require_once includes/head.php`: manda le intestazioni di sicurezza (`sendPageSecurityHeaders()`), ferma i bot
-   molesti (`botBlockIfAbusive()`), registra la visita (`recordVisit()`), ogni tanto fa pulizia (`maybeRunRetention()`)
+   molesti (`botBlockIfAbusive()`), conta i bot dichiarati (le visite le manda `js/visit.js`, `visitScript()`), ogni tanto fa pulizia (`maybeRunRetention()`)
    e definisce `APP_VERSION`, il `?v=` di ogni CSS/JS.
 2. `initSession()` (in `database.php`) apre la sessione, ricontrolla sul database che l'account esista e sia ancora
    admin, dà un nome `guest_xxxxxxxx` a chi non è entrato e **chiude subito la sessione** (sola lettura).

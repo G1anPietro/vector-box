@@ -21,6 +21,7 @@ $title = tt('ARG Vault: a treasure hunt all over the site', 'ARG Vault: una cacc
     <link rel="stylesheet" href="<?= $v('css/vault.css') ?>">
     <script src="<?= $v('js/back-step.js') ?>" defer></script>
     <script src="<?= $v('js/vault.js') ?>" defer></script>
+    <?= visitScript('../') ?>
 </head>
 <body>
     <header class="ar-top"><a href="giochi.php?g=solo"><?= tt('Games', 'Giochi') ?></a><h1 translate="no">ARG Vault</h1></header>

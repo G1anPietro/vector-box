@@ -56,6 +56,7 @@ $S = [   // the texts the script needs
     <script src="../js/csrf.js?v=<?= $v('js/csrf.js') ?>"></script>
     <script src="../js/i18n.js?v=<?= $v('js/i18n.js') ?>"></script>
     <script src="../js/poker.js?v=<?= $v('js/poker.js') ?>" defer></script>
+    <?= visitScript('../') ?>
 </head>
 <body class="shelf-page pk-page">
     <header class="top">

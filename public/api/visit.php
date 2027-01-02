@@ -1,5 +1,5 @@
 <?php
-// public/api/visit.php — beacon for the static pages (games), which don't go through PHP.
+// public/api/visit.php — the beacon of every page (js/visit.js): somebody is there.
 // GET ?p=/pages/spia.html&r=www.google.com (the site they come from, if it is another one) -> 204. Only records a visit (see visits.php); changes nothing else,
 // so no CSRF token is needed (and a beacon can't send one).
 require_once __DIR__ . '/helpers.php';
@@ -7,7 +7,7 @@ require_once __DIR__ . '/rate_limiter.php';
 require_once __DIR__ . '/visits.php';
 
 header('Cache-Control: no-store');
-if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET' || !checkRateLimit('visit_beacon', 30, 60, null, false)) {
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET' || !checkRateLimit('visit_beacon', 120, 60, null, false)) {
     http_response_code(204);
     exit();
 }

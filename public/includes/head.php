@@ -4,9 +4,18 @@
 require_once __DIR__ . '/../api/helpers.php';
 sendPageSecurityHeaders();
 require_once __DIR__ . '/../api/bots.php';
-botBlockIfAbusive();
 require_once __DIR__ . '/../api/visits.php';
-recordVisit((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH));
+botBlockIfAbusive();
+// a program that says it is one is counted here; a visit only when somebody is at the page (js/visit.js)
+botNotePageRequest(substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 400), (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH));
+
+/** Every page has it in its <head>: deskHead() and nightScript() (scrivania.php) and renderHead() already do. */
+function visitScript(string $base): string {
+    static $done = false;   // the desktop is made of two of them
+    if ($done) return '';
+    $done = true;
+    return '<script src="' . $base . 'js/visit.js?v=' . filemtime(__DIR__ . '/../js/visit.js') . '" defer></script>';
+}
 require_once __DIR__ . '/../api/retention.php';
 maybeRunRetention();
 
@@ -64,6 +73,8 @@ function renderHead($title = "Node // Vector-Box", $isSubpage = false, $customSc
     <?php if (($saved = savedAccountTheme()) !== null): ?><meta name="vb-theme" content="<?php echo htmlspecialchars($saved); ?>"><?php endif; ?>
     <meta name="vb-lang" content="<?php echo pageLang(); ?>">
     <script src="<?php echo $pathPrefix; ?>js/csrf.js?v=<?php echo $ver; ?>"></script>
+    <?php echo visitScript($pathPrefix); ?>
+
     <script src="<?php echo $pathPrefix; ?>js/i18n.js?v=<?php echo $ver; ?>"></script>
     <script src="<?php echo $pathPrefix; ?>js/i18n-ui.js?v=<?php echo $ver; ?>"></script>
 

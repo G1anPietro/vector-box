@@ -86,7 +86,7 @@ function deskIcon(string $name): string {
 
 /** Night mode: js/tema.js is not deferred, the page must not flash white first. */
 function nightScript(string $base): string {
-    return '<script src="' . $base . 'js/tema.js?v=' . filemtime(__DIR__ . '/../js/tema.js') . '"></script>';
+    return '<script src="' . $base . 'js/tema.js?v=' . filemtime(__DIR__ . '/../js/tema.js') . '"></script>' . visitScript($base);
 }
 
 function nightButton(string $lang): string {

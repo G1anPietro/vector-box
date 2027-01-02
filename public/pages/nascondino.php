@@ -36,6 +36,7 @@ $url = 'https://talvera.site/pages/nascondino.php';
     <link rel="stylesheet" href="<?= $v('css/spia.css') ?>">
     <link rel="stylesheet" href="<?= $v('css/leaflet.css') ?>">
     <link rel="stylesheet" href="<?= $v('css/nascondino.css') ?>">
+    <?= visitScript('../') ?>
 </head>
 <body>
     <div id="app">

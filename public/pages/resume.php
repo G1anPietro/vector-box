@@ -32,6 +32,7 @@ $L = fn(string $i, string $e) => $it ? $i : $e;
     <meta name="description" content="<?= $L('Studente di informatica: Linux, reti, server e sviluppo web.', 'Computer science student: Linux, networking, servers and web development.') ?>">
     <link rel="stylesheet" href="../css/resume.css?v=5">
     <script src="../js/resume.js?v=1" defer></script>
+    <?= visitScript('../') ?>
 </head>
 <body>
     <nav class="tools" aria-label="<?= $L('Strumenti', 'Tools') ?>">

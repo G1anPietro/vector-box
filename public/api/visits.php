@@ -1,14 +1,15 @@
 <?php
 // public/api/visits.php — visit log + phone notification for every NEW visit.
 //
-// recordVisit() is called by includes/head.php (every PHP page) and by api/visit.php (a
-// tiny beacon that the static game pages call). A visit is "new" when the same visitor
+// recordVisit() is called by api/visit.php, the beacon that every page sends (js/visit.js) when somebody
+// touches it or stays on it: four "visits" out of five were programs that pretend to be a browser and only
+// read the HTML (January 2027). A visit is "new" when the same visitor
 // (IP + browser) has not been seen for VISIT_GAP_MIN minutes (default 30): then one line
 // goes to data/visits.log and one ntfy notification is sent, after the page has been
 // delivered (never slows the page down). Page views inside a visit are not logged.
 //
 // Skipped (but counted by bots.php): bots and crawlers, the server itself (health checks), link previews/prefetch.
-// Not notified (but logged): admins, and anything beyond VISIT_NOTIFY_MAX_PER_HOUR.
+// Not counted: admins. Not notified (but logged): anything beyond VISIT_NOTIFY_MAX_PER_HOUR.
 // .env: VISIT_NTFY_URL (default: NTFY_TOPIC_URL), VISIT_NOTIFY=false to turn the
 // notifications off, VISIT_GAP_MIN, VISIT_NOTIFY_MAX_PER_HOUR (default 20).
 require_once __DIR__ . '/helpers.php';
@@ -106,8 +107,16 @@ function mostPlayed(int $max): array {
     } catch (Throwable $e) { return []; }
 }
 
-/** $from and $query: for a static page, where its beacon says they come from (visit.php). */
-function recordVisit(string $page, ?string $from = null, ?array $query = null): void {
+/**
+ * Is this line of visits.log (its columns) a person? The ones with 'ok' at the end come from the beacon. Before it every request for a PHP page was a
+ * visit: of those only the signed-in people are sure, and the static pages, which already needed JavaScript.
+ */
+function visitIsPerson(array $c): bool {
+    return ($c[7] ?? '') === 'ok' || $c[2] !== '-' || str_ends_with($c[3], '.html');
+}
+
+/** $from and $query: where the beacon says they come from (visit.php). */
+function recordVisit(string $page, string $from, array $query): void {
     try {
         if (PHP_SAPI === 'cli' || ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') return;
         $purpose = strtolower(($_SERVER['HTTP_SEC_PURPOSE'] ?? '') . ($_SERVER['HTTP_PURPOSE'] ?? '') . ($_SERVER['HTTP_X_MOZ'] ?? ''));
@@ -117,6 +126,8 @@ function recordVisit(string $page, ?string $from = null, ?array $query = null): 
         if (visitIsBot($ua)) { botNotePageRequest($ua, $page); return; }
         $ip = getClientIp();
         if ($ip === '127.0.0.1' || $ip === '::1') return; // the server checking itself
+        $user = visitUser();
+        if ($user['admin']) return;
 
         $now = time();
         $gap = max(1, (int)envValue('VISIT_GAP_MIN', '30')) * 60;
@@ -142,22 +153,21 @@ function recordVisit(string $page, ?string $from = null, ?array $query = null): 
            ->execute([':h' => $hash, ':t' => $now]);
         $returning = $lastSeen !== false;
 
-        $user = visitUser();
         $device = visitDescribeUa($ua);
         $page = substr(preg_replace('/[^\x20-\x7E]/', '', $page) ?? '', 0, 120);
-        $ref = visitSource($from ?? (string)parse_url((string)($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_HOST), $query ?? $_GET, $ua);
+        $ref = visitSource($from, $query, $ua);
 
         // ---- the log file (data/, outside the web root) ----
         $logFile = dirname(__DIR__, 2) . '/data/visits.log';
         if (is_file($logFile) && filesize($logFile) > VISIT_LOG_MAX_BYTES) {
             @rename($logFile, $logFile . '.1');
         }
-        $line = sprintf("%s\t%s\t%s\t%s\t%s\t%s\t%s\n", date('Y-m-d H:i:s'), $ip,
+        $line = sprintf("%s\t%s\t%s\t%s\t%s\t%s\t%s\tok\n", date('Y-m-d H:i:s'), $ip,
             $user['name'] !== '' ? $user['name'] : '-', $page, $device, $returning ? 'returning' : 'first', $ref !== '' ? $ref : '-');
         @file_put_contents($logFile, $line, FILE_APPEND | LOCK_EX);
 
         // ---- the phone notification, after the response has gone out ----
-        if (strtolower((string)envValue('VISIT_NOTIFY', 'true')) === 'false' || $user['admin']) return;
+        if (strtolower((string)envValue('VISIT_NOTIFY', 'true')) === 'false') return;
         $url = (string)(envValue('VISIT_NTFY_URL', '') ?: envValue('NTFY_TOPIC_URL', ''));
         if (!preg_match('#^(https://|http://127\.0\.0\.1[:/])#', $url)) return; // http only for local tests
         $max = (int)envValue('VISIT_NOTIFY_MAX_PER_HOUR', '20');

@@ -2,7 +2,7 @@
 // public/pages/stats.php — the administration page: what needs a look, the ways to the other admin pages, and the statistics of the visits,
 // read from data/visits.log (+ visits.log.1).
 // Each log line is one NEW visit (same IP + browser not seen for VISIT_GAP_MIN minutes), tab separated:
-// date time, ip, user, page, device, first|returning, referrer host.
+// date time, ip, user, page, device, first|returning, referrer host, ok (visitIsPerson).
 require_once __DIR__ . '/../includes/head.php';
 require_once __DIR__ . '/../api/database.php';
 require_once __DIR__ . '/../api/bots.php';
@@ -22,7 +22,8 @@ if (!in_array($days, [7, 30, 90], true)) $days = 30;
 $today = date('Y-m-d');
 $since = date('Y-m-d', strtotime("-" . ($days - 1) . " days"));
 
-$rows = [];
+$rows = []; $unsure = 0;
+$admins = getDbConnection()->query('SELECT username FROM accounts WHERE is_admin = 1')->fetchAll(PDO::FETCH_COLUMN);   // their own visits say nothing about the site
 $dir = dirname(__DIR__, 2) . '/data/';
 foreach (['visits.log.1', 'visits.log'] as $f) {
     if (!is_file($dir . $f)) continue;
@@ -30,7 +31,8 @@ foreach (['visits.log.1', 'visits.log'] as $f) {
         $c = explode("\t", $line);
         if (count($c) < 7) continue;
         $day = substr($c[0], 0, 10);
-        if ($day < $since || $day > $today) continue;
+        if ($day < $since || $day > $today || in_array($c[2], $admins, true)) continue;
+        if (!visitIsPerson($c)) { $unsure++; continue; }
         $rows[] = ['at' => $c[0], 'day' => $day, 'ip' => $c[1], 'user' => $c[2], 'page' => $c[3], 'device' => $c[4],
                    'returning' => $c[5] === 'returning', 'ref' => $c[6]];
     }
@@ -248,6 +250,8 @@ function barList(array $items, int $total, callable $h): void {
             <div class="tile"><span class="big"><?= count($ips) ?></span><span><a href="#sez-indirizzi"><?= tt('different IP addresses', 'indirizzi IP diversi') ?></a></span></div>
             <div class="tile"><span class="big"><?= $total ? round(100 * $returning / $total) : 0 ?>%</span><span><?= tt("return ($returning)", "tornano ($returning)") ?></span></div>
         </section>
+        <p class="note"><?= tt('A visit counts when somebody touches the page or keeps it open in front of them for ten seconds; yours (administrators) are not counted.', 'Una visita conta quando qualcuno tocca la pagina o la tiene aperta davanti a sé per dieci secondi; le tue (amministratori) non contano.') ?>
+            <?php if ($unsure): ?><?= tt("$unsure lines of the old counter are left out: almost all of them were programs that pretend to be a browser.", "Restano fuori $unsure righe del vecchio contatore: quasi tutte erano programmi che si fingono un browser.") ?><?php endif; ?></p>
 
         <section class="panel-s">
             <h2><?= tt('Visits per day', 'Visite al giorno') ?></h2>

@@ -11,7 +11,7 @@ test('stats: games section counts visits per game page and the returning share; 
     try {
         const admin = await makeAdmin(site, 'stat_admin');
         const now = new Date().toISOString().slice(0, 10) + ' 12:00:00';
-        const line = (ip, page, kind) => [now, ip, '-', page, 'mobile', kind, '-'].join('\t');
+        const line = (ip, page, kind) => [now, ip, '-', page, 'mobile', kind, '-', 'ok'].join('\t');
         fs.writeFileSync(path.join(site.root, 'data', 'visits.log'), [
             line('1.1.1.1', '/pages/nomi.html', 'first'), line('2.2.2.2', '/pages/nomi.html', 'returning'),
             line('3.3.3.3', '/pages/nomi.html', 'returning'), line('4.4.4.4', '/pages/dieci.html', 'first'), line('5.5.5.5', '/', 'first'),

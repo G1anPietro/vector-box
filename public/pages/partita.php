@@ -21,6 +21,7 @@ $v = fn(string $f) => '../' . $f . '?v=' . (int)@filemtime(__DIR__ . '/../' . $f
     <?php endforeach; ?>
     <?php foreach (['js/csrf.js', 'js/spia/i18n.js', 'js/dama-regole.js', 'js/dama-campo.js', 'js/tavolo/texts.js', 'js/tavolo/game.js', 'js/partita.js'] as $f): ?><script src="<?= $v($f) ?>" defer></script>
     <?php endforeach; ?>
+    <?= visitScript('../') ?>
 </head>
 <body class="by-turns">
     <div id="app">

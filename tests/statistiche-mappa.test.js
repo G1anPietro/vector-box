@@ -51,8 +51,8 @@ test.describe('the statistics page', () => {
         execFileSync('php', ['-r', `require ${JSON.stringify(path.join(REPO, 'public/api/geoip.php'))}; geoipBuild($argv[1], $argv[2], 1);`, gz, path.join(d, 'geoip-country.bin')]);
         const t = (n) => `${day} 10:0${n}:00`;
         fs.writeFileSync(path.join(d, 'visits.log'), [
-            [t(1), '5.1.1.1', '-', '/', 'Chrome / Windows', 'first', '-'],
-            [t(2), '5.1.1.2', '-', '/', 'Safari / iPhone', 'first', '-'],
+            [t(1), '5.1.1.1', '-', '/', 'Chrome / Windows', 'first', '-', 'ok'],
+            [t(2), '5.1.1.2', '-', '/', 'Safari / iPhone', 'first', '-', 'ok'],
             [t(3), '8.8.8.8', 'ada', '/pages/giochi.php', 'Firefox / Linux', 'returning', 'google.com'],
         ].map((c) => c.join('\t')).join('\n') + '\n');
         fs.writeFileSync(path.join(d, 'bots.log'), [

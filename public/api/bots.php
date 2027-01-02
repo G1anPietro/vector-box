@@ -16,7 +16,7 @@ const BOT_KINDS = ['crawler' => 'Motori di ricerca e anteprime', 'ai' => 'Crawle
 function visitIsBot(string $ua): bool {
     if ($ua === '') return true;
     return (bool)preg_match('/bot|crawl|spider|slurp|preview|monitor|uptime|curl|wget|python|httpclient|go-http|java\/|'
-        . 'headless|lighthouse|facebookexternalhit|whatsapp|telegram|discord|mediapartners|adsbot|feedfetcher|scan/i', $ua);
+        . 'headless|lighthouse|facebookexternalhit|whatsapp|telegram|discord|mediapartners|adsbot|feedfetcher|scan|zgrab|okhttp|axios|node-fetch|scrapy|libwww|phantomjs/i', $ua);
 }
 
 /** [kind, label] for a User-Agent that looks automated, or null for a normal browser. */
